@@ -2,17 +2,14 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,9 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货订单")
 public class BulkOrderDto {
 
@@ -33,7 +27,7 @@ public class BulkOrderDto {
     private Long version;
 
     @Schema(description = "订单编号")
-    private No no;
+    private OrderNo no;
 
     @NotNull(message = "订单日期不能为空")
     @Schema(description = "订单日期")
@@ -100,8 +94,8 @@ public class BulkOrderDto {
     @Schema(description = "报价单明细ID")
     private Long quotationItemId;
 
-    @Schema(description = "报价项信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private QuotationItemVo quotation;
+    @Schema(description = "报价单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkQuotationItemVo quotationItem;
 
     @Schema(description = "大货规划ID")
     private Long bomId;
@@ -171,7 +165,6 @@ public class BulkOrderDto {
     private FactoryVo factory;
 
     @Schema(description = "订单状态")
-    @Builder.Default
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
 
     @Size(max = 500, message = "备注长度不能超过500个字符")
@@ -179,29 +172,65 @@ public class BulkOrderDto {
     private String remark;
 
     @Valid
-    @Schema(description = "订单色码数量明细")
+    @Schema(description = "订单明细（含成品与样品）")
     private List<BulkOrderItemDto> items;
 
-    @Valid
-    @Schema(description = "订单样品明细")
-    private List<BulkOrderSampleDto> samples;
-
     @Schema(description = "报价状态")
-    @Builder.Default
-    private IsCompleted quotationStatus = IsCompleted.PENDING;
+    private CompleteStatus quotationStatus = CompleteStatus.PENDING;
 
     @Schema(description = "预算状态")
-    @Builder.Default
-    private IsCompleted budgetStatus = IsCompleted.PENDING;
+    private CompleteStatus budgetStatus = CompleteStatus.PENDING;
 
     @Schema(description = "排产状态")
-    @Builder.Default
-    private IsCompleted scheduleStatus = IsCompleted.PENDING;
+    private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+    @Data
+    @Schema(description = "大货订单明细")
+    public static class BulkOrderItemDto {
+
+        @Schema(description = "ID")
+        private Long id;
+
+        @Schema(description = "是否样品")
+        private Boolean isSample = false;
+
+        @NotBlank(message = "尺码不能为空")
+        @Size(max = 50, message = "尺码长度不能超过50个字符")
+        @Schema(description = "尺码")
+        private String size;
+
+        @NotNull(message = "数量不能为空")
+        @Schema(description = "数量")
+        private Integer originalQuantity;
+
+        @Schema(description = "加裁数量")
+        private Integer cuttingQuantity;
+
+        @Schema(description = "加裁率(%)")
+        private BigDecimal cuttingRate;
+
+        @Schema(description = "总数量")
+        private Integer totalQuantity;
+
+        @Size(max = 100, message = "备注长度不能超过100个字符")
+        @Schema(description = "备注")
+        private String remark;
+
+        @Size(max = 50, message = "样品类型长度不能超过50个字符")
+        @Schema(description = "样品类型（仅样品）")
+        private String name;
+
+        @Schema(description = "交付时间（仅样品）")
+        private LocalDate deliveryTime;
+
+        @Schema(description = "是否收费（仅样品）")
+        private Boolean isCharge;
+    }
 }
 

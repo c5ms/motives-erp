@@ -1,12 +1,12 @@
 package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -29,9 +29,9 @@ import java.util.List;
 public class DeliveryRequest extends AbstractDomainRoot {
 
     // 委托编号
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     // 货物类型
     @Enumerated(EnumType.STRING)

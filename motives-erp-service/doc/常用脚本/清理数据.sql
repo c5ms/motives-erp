@@ -1,3 +1,2 @@
-delete from com_material_price;
-delete from com_material;
-delete from com_material_type;
+delete from sys_material;
+delete from sys_material_type;

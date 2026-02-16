@@ -64,7 +64,6 @@ import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderA
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import InventoryTransferOrderService from "@/application/service/InventoryTransferOrderService.ts";
@@ -72,7 +71,6 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import InventoryTransferOrderItems from "@/application/view/domain/inventory/InventoryTransferOrderItems.vue";
 
 const props = defineProps<{

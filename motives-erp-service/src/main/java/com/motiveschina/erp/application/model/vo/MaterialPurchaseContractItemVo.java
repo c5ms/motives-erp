@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -27,5 +29,11 @@ public class MaterialPurchaseContractItemVo {
 
     @Schema(description = "订单信息")
     private BulkOrderVo bulkOrder;
+
+    @Schema(description = "采购金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchaseAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraAmount;
 }
 

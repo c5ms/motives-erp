@@ -1,18 +1,12 @@
 package com.motiveschina.erp.application.model.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "钉钉审批详情")
 public class DingApprovalDetailDto {
 
@@ -59,9 +53,6 @@ public class DingApprovalDetailDto {
     private List<CcUserDto> ccUsers;
 
     @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
     @Schema(description = "抄送人信息")
     public static class CcUserDto {
         @Schema(description = "用户ID")
@@ -75,9 +66,6 @@ public class DingApprovalDetailDto {
     }
 
     @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
     @Schema(description = "操作记录")
     public static class OperationRecordDto {
         @Schema(description = "操作类型")
@@ -106,9 +94,6 @@ public class DingApprovalDetailDto {
     }
 
     @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
     @Schema(description = "任务信息")
     public static class TaskDto {
         @Schema(description = "任务ID")

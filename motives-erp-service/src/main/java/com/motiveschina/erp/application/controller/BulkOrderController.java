@@ -2,11 +2,10 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
-import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
-import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.BulkOrderService;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,6 +28,7 @@ public class BulkOrderController {
 
     private final BulkOrderService bulkOrderService;
     private final BulkOrderConverter bulkOrderConverter;
+    private final BulkOrderRepository bulkOrderRepository;
 
     @Operation(summary = "保存")
     @PostMapping("bulkOrder.save")
@@ -40,13 +40,15 @@ public class BulkOrderController {
     @Operation(summary = "根据ID获取")
     @GetMapping("bulkOrder.getById")
     public Optional<BulkOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkOrderConverter.toDto(id);
+        return bulkOrderRepository.findById(id)
+            .map(bulkOrderConverter::toDto);
     }
 
     @Operation(summary = "根据订单编号获取")
     @GetMapping("bulkOrder.getByNo")
-    public Optional<BulkOrderDto> getByNo(@Parameter(description = "订单编号") @RequestParam No no) {
-        return bulkOrderConverter.toDtoByNo(no);
+    public Optional<BulkOrderDto> getByNo(@Parameter(description = "订单编号") @RequestParam OrderNo no) {
+        return  bulkOrderRepository.findByNo(no)
+            .map(bulkOrderConverter::toDto);
     }
 
     @Operation(summary = "分页查询")
@@ -73,10 +75,10 @@ public class BulkOrderController {
 
     @Operation(summary = "保存订单明细")
     @PostMapping("bulkOrder.saveItems")
-    public List<BulkOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
-                                            @RequestBody List<BulkOrderItemDto> itemDtos) {
+    public List<BulkOrderDto.BulkOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                                                         @RequestBody List<BulkOrderDto.BulkOrderItemDto> itemDtos) {
         var items = bulkOrderService.saveItems(orderId, itemDtos);
-        return items.stream().map(bulkOrderConverter::toItemDto).toList();
+        return items.stream().map(bulkOrderConverter::toDto).toList();
     }
 
     @Operation(summary = "删除订单明细")
@@ -84,21 +86,6 @@ public class BulkOrderController {
     public void deleteItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
                             @RequestBody List<Long> itemIds) {
         bulkOrderService.deleteItems(orderId, itemIds);
-    }
-
-    @Operation(summary = "保存订单样品明细")
-    @PostMapping("bulkOrder.saveSamples")
-    public List<BulkOrderSampleDto> saveSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
-                                                @RequestBody List<BulkOrderSampleDto> sampleDtos) {
-        var items = bulkOrderService.saveSamples(orderId, sampleDtos);
-        return items.stream().map(bulkOrderConverter::toSampleDto).toList();
-    }
-
-    @Operation(summary = "删除订单样品明细")
-    @PostMapping("bulkOrder.deleteSamples")
-    public void deleteSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
-                              @RequestBody List<Long> sampleIds) {
-        bulkOrderService.deleteSamples(orderId, sampleIds);
     }
 
 }

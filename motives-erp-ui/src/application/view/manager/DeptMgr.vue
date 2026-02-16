@@ -12,7 +12,7 @@
 
       <div class="grow">
         <el-empty v-if="!selectedDept" description="请选择部门以查看用户"/>
-        <app-grid-view v-if="selectedDept" :grid="userGrid" pagination  show-query-form @query="queryUser">
+        <app-grid-view v-if="selectedDept" :grid="userGrid" pagination show-query-form @query="queryUser">
           <template #form>
             <app-grid-param label="姓名">
               <el-input v-model="userGridQuery.query.name" clearable>

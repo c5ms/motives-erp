@@ -1,8 +1,9 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,50 +15,60 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryCtx {
 
-    //来源
+    // 来源
     @Column(name = "source")
     private InventorySource source;
 
-    // --------------------------- 采购场景  ------------------
-    //物料采购计划
+    // 库存类型
+    @Column(name = "type")
+    private InventoryType type;
+
+    // 关联客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "rel_customer_id")
+    private Customer customer;
+
+    // 关联采购计划
     @Column(name = "rel_material_purchase_id")
     private Long materialPurchaseId;
 
-
-    // ---------------------------  调拨场景  ------------------
-    // 调拨场景
+    // 关联调拨单
     @Column(name = "rel_transfer_id")
     private Long transferOrderId;
-
-
-    // --------------------------- 上面是来源，下面是目的 ------------------
-
-    //目的类型
-    @Column(name = "type")
-    private InventoryType type;
 
     // 关联大货订单
     @Column(name = "rel_bulk_order_id")
     private Long bulkOrderId;
 
+    // 关联采购单
+    @Column(name = "rel_purchase_order_id")
+    private Long purchaseOrderId;
+
     // 大货款号
     @Column(name = "style_no")
     private String styleNo;
 
-    // 备料业务
-    @Column(name = "rel_preparation_id")
-    private Long preparationId;
-
-
-    public static InventoryCtx materialPurchaseReceiptCtx(MaterialPurchaseReceiptItem receiptItem, String styleNo) {
+    public static InventoryCtx fromPurchase(MaterialPurchase purchase) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
-        ctx.setType(InventoryType.BULK_MATERIAL);
-        ctx.setBulkOrderId(receiptItem.getBulkOrderId());
-        ctx.setStyleNo(styleNo);
-        ctx.setMaterialPurchaseId(receiptItem.getPurchaseId());
+        ctx.setType(toInventoryType(purchase.getPurpose()));
+        ctx.setBulkOrderId(purchase.getBulkOrderId());
+        ctx.setPurchaseOrderId(purchase.getPurchaseOrderId());
+        ctx.setMaterialPurchaseId(purchase.getId());
+        ctx.setStyleNo(purchase.getStyleNo());
+        ctx.setCustomer(purchase.getCustomer());
         return ctx;
     }
+
+    private static InventoryType toInventoryType(MaterialRequestPurpose purpose) {
+        if (purpose == null) return InventoryType.BULK_MATERIAL;
+        return switch (purpose) {
+            case PREPARE_FOR_CUSTOMER, PREPARE_FOR_INTERNAL -> InventoryType.PREPARATION_MATERIAL;
+            default -> InventoryType.BULK_MATERIAL;
+        };
+    }
+
+
 
     public static InventoryCtx forward(InventoryCtx ctx) {
         var newCtx = new InventoryCtx();
@@ -66,6 +77,7 @@ public class InventoryCtx {
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
         newCtx.setStyleNo(ctx.getStyleNo());
         newCtx.setMaterialPurchaseId(ctx.getMaterialPurchaseId());
+        newCtx.setPurchaseOrderId(ctx.getPurchaseOrderId());
         return newCtx;
     }
 
@@ -76,7 +88,7 @@ public class InventoryCtx {
         ctx.setType(InventoryType.BULK_MATERIAL);
         ctx.setStyleNo(receiptItem.getStyleNo());
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
-        ctx.setPreparationId(receiptItem.getPreparationId());
+        ctx.setPurchaseOrderId(receiptItem.getPurchaseOrderId());
         ctx.setTransferOrderId(receiptItem.getTransfer().getId());
         return ctx;
     }

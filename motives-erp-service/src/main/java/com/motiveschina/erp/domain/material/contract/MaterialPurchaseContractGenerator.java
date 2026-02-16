@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.sys.file.SysFile;
 
 public interface MaterialPurchaseContractGenerator {
 

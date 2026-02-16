@@ -26,11 +26,11 @@
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算金额" prop="item.adjustedPrice" width="200">
           <rich-cell-editor v-if="row.isEditing"
-                           v-model="row.item.adjustedPrice"
-                           :is-editing="row.isEditing"
-                           :precision="2"
-                           type="number"
-                           @change="() => onItemChanged(row)"/>
+                            v-model="row.item.adjustedPrice"
+                            :is-editing="row.isEditing"
+                            :precision="2"
+                            type="number"
+                            @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{ row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入金额' }} </span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="备注" prop="item.feeRemark" width="150">

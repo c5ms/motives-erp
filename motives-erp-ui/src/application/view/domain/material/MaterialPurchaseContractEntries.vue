@@ -4,7 +4,7 @@
       <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
         <el-table-column v-slot="{row}" label="业务" min-width="200">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-          <material-preparation-cell v-if="row.preparation" :preparation="row.preparation as any" border/>
+          <material-purchase-order-cell v-if="row.preparation" :order="row.preparation as any" border/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="物料信息" min-width="260">
           <material-cell :columns="4" :material="row.material" show-main show-others border/>
@@ -56,7 +56,7 @@
         </el-table-column>
         <el-table-column v-slot="{row}" label="收料工厂" min-width="130">
           <div class="rich-cell-box">
-          <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
+            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
           </div>
         </el-table-column>
       </el-table>
@@ -68,7 +68,7 @@
         <el-button v-if="isEditing" :icon="Check" :loading="isSaving" type="success" @click="handleSave">保存</el-button>
         <el-button v-if="isEditing" :icon="Close" @click="handleCancel">取消</el-button>
       </template>
-      <el-table :data="receiveFactoryList" border empty-text="暂无收料工厂数据" row-key="id" show-overflow-tooltip>
+      <el-table :data="receiverList" border empty-text="暂无收料方数据" :row-key="(row, index) => row.factoryId ?? index" show-overflow-tooltip>
         <el-table-column v-slot="{row}" label="工厂" min-width="200">
           <factory-cell v-if="row.factory" :factory="row.factory"/>
           <span v-else class="text-gray-400">-</span>
@@ -99,14 +99,14 @@
 import {Check, Close, Edit, FactoryBuilding, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
-import type {MaterialPurchaseContractReceiveFactoryDto} from "@/application/model/dto/MaterialPurchaseContractReceiveFactoryDto.ts";
+import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemDefaults} from "@/application/common/const.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
@@ -114,7 +114,7 @@ import {ref} from "vue";
 const props = defineProps<{
   entryList?: Array<MaterialPurchaseContractEntryDto>;
   currency?: string;
-  receiveFactoryList?: Array<MaterialPurchaseContractReceiveFactoryDto>;
+  receiverList?: Array<MaterialPurchaseReceiverDto>;
   contractId?: number;
   canEdit?: boolean;
 }>()
@@ -123,10 +123,10 @@ const emits = defineEmits(['saved'])
 
 const isEditing = ref(false)
 const isSaving = ref(false)
-const editingData = ref<MaterialPurchaseContractReceiveFactoryDto[]>([])
+const editingData = ref<MaterialPurchaseReceiverDto[]>([])
 
 const handleEdit = () => {
-  editingData.value = props.receiveFactoryList ? props.receiveFactoryList.map(item => ({...item})) : []
+  editingData.value = props.receiverList ? props.receiverList.map(item => ({...item})) : []
   isEditing.value = true
 }
 
@@ -142,8 +142,8 @@ const handleSave = async () => {
   }
   try {
     isSaving.value = true
-    await materialPurchaseContractApi.saveReceiveFactories(props.contractId, editingData.value)
-    Notifier.messageSuccess('收料工厂信息已保存')
+    await materialPurchaseContractApi.saveReceivers(props.contractId, editingData.value)
+    Notifier.messageSuccess('物料采购收料方已保存')
     isEditing.value = false
     emits('saved')
   } catch (e) {

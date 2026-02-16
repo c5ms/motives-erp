@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
 import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,7 +59,7 @@ public class AuthController {
 
             return LoginResult.ok();
         } catch (TeaException e) {
-            throw SystemConstants.ERROR_DING_LOGIN_ERROR.message(e.getMessage()).toException();
+            throw com.motiveschina.erp.framework.core.BusinessException.of(e.getMessage());
         }
     }
 
@@ -78,10 +78,9 @@ public class AuthController {
         var userDto = dingUserRepository.findById(subject.getUserId())
             .map(dingUserConvertor::toAuthedUserDto)
             .orElse(null);
-        return AuthenticationDto.builder()
-            .subject(subject)
-            .user(userDto)
-            .build();
+        return new AuthenticationDto()
+            .setSubject(subject)
+            .setUser(userDto);
     }
 
 }

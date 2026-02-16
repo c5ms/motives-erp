@@ -28,12 +28,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Search } from "@icon-park/vue-next";
+import {ref, watch} from "vue";
+import {Search} from "@icon-park/vue-next";
 import ForwarderSelectWindow from "@/application/view/support/select/ForwarderSelectWindow.vue";
 import forwarderApi from "@/application/api/forwarderApi.ts";
 import type ForwarderDto from "@/application/model/dto/ForwarderDto.ts";
-import { useDebounceFn } from "@vueuse/core";
+import {useDebounceFn} from "@vueuse/core";
 
 defineProps<{
   disabled?: boolean;
@@ -84,8 +84,8 @@ const search = async (queryString: string, cb: (list: ForwarderDto[]) => void) =
   try {
     loading.value = true;
     const res = await forwarderApi.query(
-      { name: queryString.trim() },
-      { page: 0, size: 30 }
+      {name: queryString.trim()},
+      {page: 0, size: 30}
     );
     const list = res?.items ?? [];
     cb(list);
@@ -117,6 +117,6 @@ watch(
   (newId) => {
     if (newId !== selected.value?.id) debouncedLoad(newId!);
   },
-  { immediate: true }
+  {immediate: true}
 );
 </script>

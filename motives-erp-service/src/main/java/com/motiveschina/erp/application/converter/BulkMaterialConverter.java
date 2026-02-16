@@ -1,21 +1,22 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialConsumption;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialSkuConfig;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -23,91 +24,38 @@ import java.util.stream.Collectors;
 public class BulkMaterialConverter {
 
     private final BulkMaterialRepository bulkMaterialRepository;
-
-    public Optional<BulkMaterialDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return bulkMaterialRepository.findById(id).map(this::toDto);
-    }
+    private final MaterialRepository materialRepository;
+    private final ModelMapper modelMapper;
 
     public BulkMaterialDto toDto(BulkMaterial material) {
-        if (material == null) {
-            return null;
-        }
-
-        return BulkMaterialDto.builder()
-            .id(material.getId())
-            .version(material.getVersion())
-            .category(material.getCategory())
-            .name(material.getName())
-            .part(material.getPart())
-            .materialId(material.getMaterial() != null ? material.getMaterial().getId() : null)
-            .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterial()))
-            .acquireType(material.getAcquireType())
-            .progress(material.getProgress())
-            .status(material.getStatus())
-            .quotationConsumption(material.getQuotationConsumption())
-            .orderConsumption(material.getOrderConsumption())
-            .isConsumptionSeparated(material.isConsumptionSeparated())
-            .isSkuBased(material.isSkuBased())
-            .skuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
-            .consumptions(toConsumptionDtos(material.getConsumptions()))
-            .customerMaterialCode(material.getCustomerMaterialCode())
-            .isCustomerSpecified(material.isCustomerSpecified())
-            .bomId(material.getGroup() != null ? material.getGroup().getId() : null)
-            .build();
+        if (material == null) return null;
+        return modelMapper.map(material, BulkMaterialDto.class)
+            .setMaterial(toMaterialVo(material.getMaterial()))
+            .setSkuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
+            .setConsumptions(material.getConsumptions() != null ? material.getConsumptions().stream().map(c -> modelMapper.map(c, BulkMaterialConsumptionDto.class)).toList() : null)
+            .setBomId(material.getGroup() != null ? material.getGroup().getId() : null);
     }
 
     public BulkMaterialVo toVo(BulkMaterial material) {
-        if (material == null) {
-            return null;
-        }
-        return BulkMaterialVo.builder()
-            .id(material.getId())
-            .category(material.getCategory())
-            .name(material.getName())
-            .part(material.getPart())
-            .type(material.getType())
-            .materialId(null != material.getMaterial() ? material.getMaterial().getId() : null)
-            .status(material.getStatus())
-            .quotationConsumption(material.getQuotationConsumption())
-            .orderConsumption(material.getOrderConsumption())
-            .isConsumptionSeparated(material.isConsumptionSeparated())
-            .isSkuBased(material.isSkuBased())
-            .build();
-
+        if (material == null) return null;
+        return modelMapper.map(material, BulkMaterialVo.class);
     }
 
     private List<BulkMaterialSkuConfigDto> toSkuConfigDtos(List<BulkMaterialSkuConfig> skuConfigs) {
-        if (skuConfigs == null) {
-            return null;
-        }
+        if (skuConfigs == null) return null;
         return skuConfigs.stream()
-            .map(config -> BulkMaterialSkuConfigDto.builder()
-                .skuCode(config.getSkuCode())
-                .materialId(config.getMaterialId())
-                .material(SpringUtil.getBean(MaterialConverter.class).toVo(config.getMaterialId()).orElse(null))
-                .build())
-            .collect(Collectors.toList());
+            .map(config -> modelMapper.map(config, BulkMaterialSkuConfigDto.class)
+                .setMaterial(Optional.ofNullable(config.getMaterialId()).flatMap(materialRepository::findById).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null)))
+            .toList();
     }
 
-    private List<BulkMaterialConsumptionDto> toConsumptionDtos(List<BulkMaterialConsumption> consumptions) {
-        if (consumptions == null) {
-            return null;
-        }
-        return consumptions.stream()
-            .map(consumption -> BulkMaterialConsumptionDto.builder()
-                .garmentSize(consumption.getGarmentSize())
-                .orderConsumption(consumption.getOrderConsumption())
-                .build())
-            .collect(Collectors.toList());
+    private MaterialVo toMaterialVo(com.motiveschina.erp.domain.sys.material.Material material) {
+        if (material == null) return null;
+        return modelMapper.map(material, MaterialVo.class);
     }
 
     public Optional<BulkMaterialVo> toVo(Long bulkMaterialId) {
-        if (null == bulkMaterialId) {
-            return Optional.empty();
-        }
+        if (bulkMaterialId == null) return Optional.empty();
         return bulkMaterialRepository.findById(bulkMaterialId).map(this::toVo);
     }
 }

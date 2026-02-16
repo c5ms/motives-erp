@@ -34,18 +34,18 @@
                 <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data.status"/>
               </el-form-item>
               <el-form-item label="结算状态" prop="settlementStatus">
-                <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractSettlementStatus" :value="contractDetail.data.settlementStatus"/>
+                <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data.settlementStatus"/>
               </el-form-item>
-              <el-form-item label="公司抬头" prop="companyProfileId">
-                <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" :disabled="permissions.isReviewStatus()" clearable placeholder="请选择公司抬头" @change="handleCompanyProfileChange"/>
-                <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
+              <el-form-item label="公司抬头" prop="companyId">
+                <company-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyId" :disabled="permissions.isReviewStatus()" clearable placeholder="请选择公司抬头" @change="handleCompanyChange"/>
+                <span v-else>{{ contractDetail.data.company?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="签约地点" prop="signingPlace">
                 <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" :disabled="permissions.isReviewStatus()" clearable maxlength="50"/>
                 <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input  type="number" v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :disabled="permissions.isReviewStatus()" :max="100" :min="0" :precision="2" align="left"/>
+                <el-input type="number" v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :disabled="permissions.isReviewStatus()" :max="100" :min="0" :precision="2" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits: 2}) + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
@@ -90,13 +90,13 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="合同明细">
-            <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :items="contractDetail.data.items || []" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
+          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :items="contractDetail.data.items || []" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="采购项目">
           <purchase-contract-summaries v-if="contractDetail.data" :currency="contractDetail.data.currency" :summary-list="contractDetail.data.summaries || []"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receive-factory-list="contractDetail.data.receiveFactories || []" @saved="loadContract"/>
+          <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receiver-list="contractDetail.data.receivers || []" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同条款">
           <purchase-contract-clause v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -126,10 +126,9 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
-import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
+import type CompanyDto from "@/application/model/dto/CompanyDto.ts";
 import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractItems.vue";
 import PurchaseContractSummaries from "@/application/view/domain/material/MaterialPurchaseContractSummaries.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
@@ -161,7 +160,7 @@ const permissions = {
     return PurchaseContractService.canReview(contractDetail.data!);
   },
   revoke() {
-    return  true;
+    return true;
     return PurchaseContractService.canRevoke(contractDetail.data!);
   },
   isReviewStatus() {
@@ -182,9 +181,9 @@ const loadContract = async () => {
   }
 };
 
-const handleCompanyProfileChange = (profile: CompanyProfileDto) => {
-  contractDetail.data.companyProfileId = profile.id;
-  contractDetail.data.companyProfile = profile;
+const handleCompanyChange = (profile: CompanyDto) => {
+  contractDetail.data.companyId = profile.id;
+  contractDetail.data.company = profile;
 };
 
 const handleSaveContract = async () => {

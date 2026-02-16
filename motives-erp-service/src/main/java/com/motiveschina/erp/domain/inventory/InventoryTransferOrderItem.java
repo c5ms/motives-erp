@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -43,8 +43,8 @@ public class InventoryTransferOrderItem extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "preparation_id")
-    private Long preparationId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")

@@ -45,8 +45,8 @@
 </template>
 
 <script lang="ts" setup>
-import { watch } from "vue";
-import { Search, Undo } from "@icon-park/vue-next";
+import {watch} from "vue";
+import {Search, Undo} from "@icon-park/vue-next";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

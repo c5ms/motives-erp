@@ -28,8 +28,23 @@
 
       <app-panel :icon="List" title="核料明细">
         <el-table :data="orderDetail.data!.items || []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
-          <el-table-column label="物料" min-width="200" v-slot="{row}">
-            <span>{{ row.material?.name || row.material?.internalArticle || '-' }}</span>
+          <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{row}">
+            <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="规格" prop="material.specification" width="100" v-slot="{row}">
+            <span>{{ row.material?.specification || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="纱织" prop="material.construction" width="90" v-slot="{row}">
+            <span>{{ row.material?.construction || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="密度" prop="material.density" width="90" v-slot="{row}">
+            <span>{{ row.material?.density || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="克重" prop="material.weight" width="80" align="right" v-slot="{row}">
+            <span>{{ row.material?.weight != null ? row.material.weight : '-' }}</span>
+          </el-table-column>
+          <el-table-column label="颜色" prop="material.color" width="100" v-slot="{row}">
+            <span>{{ row.material?.color || '-' }}</span>
           </el-table-column>
           <el-table-column label="领料数量" prop="receivedQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="理论消耗" prop="expectedConsumeQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>

@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.financial;
 
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -23,7 +23,7 @@ public class PaymentOrder extends AbstractDomainRoot {
      * 支付单编号
      */
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     /**
      * 银行单号

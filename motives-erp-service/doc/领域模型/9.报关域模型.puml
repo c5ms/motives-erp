@@ -1,0 +1,45 @@
+@startuml
+
+title 报关域业务模型
+left to right direction
+
+package 基础域 #lightcyan {
+    class 公司 {
+        名称
+    }
+}
+
+package 报关域.export #lightorange {
+    class 出口报关委托 {
+        编号
+        相关发票
+        公司
+        汇率
+        报关单ID
+        状态:草稿/已生效
+    }
+    class 报关商品 {
+        报关委托
+        走货计划ID
+        元素序号
+    }
+}
+
+package 大货域 #lightblue {
+    class 走货计划 {
+        编号
+        发票号
+    }
+}
+
+' 关系定义
+公司 "1" --> "n" 出口报关委托
+出口报关委托 "1" --> "n" 报关商品
+报关商品 ..> 走货计划 : 关联
+
+note right of 出口报关委托
+  根据走货计划汇总发票号。
+  商品关联走货计划，支撑报关单生成。
+end note
+
+@enduml

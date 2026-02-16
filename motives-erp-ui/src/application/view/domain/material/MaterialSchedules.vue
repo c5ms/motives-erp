@@ -139,7 +139,7 @@
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInPurchaseUnit(row)"  warning-if-overflow/>
+                <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
               <div class="text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
@@ -194,7 +194,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Add, Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
+import {Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialPurchaseApi from "@/application/api/materialPurchaseApi.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";

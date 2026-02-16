@@ -4,20 +4,21 @@ import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
 import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.customs.export.CusExpRequest;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestFilter;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
@@ -37,18 +38,18 @@ public class CusExpRequestService {
     private final CusExpRequestRepository cusExpRequestRepository;
     private final CusExpRequestGoodRepository cusExpRequestGoodRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final CompanyProfileRepository companyProfileRepository;
+    private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
 
     @Transactional(readOnly = true)
     public Page<CusExpRequest> query(CusExpRequestQuery query, Pageable pageable) {
-        var filter = CusExpRequestFilter.builder()
-            .no(query.getNo())
-            .companyProfileId(query.getCompanyProfileId())
-            .status(query.getStatus())
-            .build();
-        return cusExpRequestRepository.findAll(filter.toSpec(), pageable);
+        var spec = Specifications.query(CusExpRequest.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(CusExpRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(Objects.nonNull(query.getCompanyId()), (root, q, b) -> b.equal(root.get(CusExpRequest.Fields.company).get("id"), query.getCompanyId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(CusExpRequest.Fields.status), query.getStatus()))
+            .getSpec();
+        return cusExpRequestRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -62,15 +63,15 @@ public class CusExpRequestService {
         }
 
         if (request.isNew()) {
-            request.setNo(ServiceUtils.nextNo(NoType.CUSTOMS_EXPORT_REQUEST));
-            if (dto.getCompanyProfileId() != null) {
-                request.setCompanyProfile(companyProfileRepository.require(dto.getCompanyProfileId()));
+            request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_CUSTOMS_EXPORT_REQUEST));
+            if (dto.getCompanyId() != null) {
+                request.setCompany(companyRepository.require(dto.getCompanyId()));
             }
         } else {
-            if (dto.getCompanyProfileId() != null) {
-                request.setCompanyProfile(companyProfileRepository.require(dto.getCompanyProfileId()));
+            if (dto.getCompanyId() != null) {
+                request.setCompany(companyRepository.require(dto.getCompanyId()));
             } else {
-                request.setCompanyProfile(null);
+                request.setCompany(null);
             }
         }
 

@@ -1,11 +1,11 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSettlementStatus;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
+import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,7 +29,7 @@ public class MaterialPurchaseContractVo {
     private Long version;
 
     @Schema(description = "合同编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -44,10 +44,10 @@ public class MaterialPurchaseContractVo {
     private MaterialPurchaseContractStatus status;
 
     @Schema(description = "结算状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseContractSettlementStatus settlementStatus;
+    private SettlementStatus settlementStatus;
 
     @Schema(description = "公司抬头ID")
-    private Long companyProfileId;
+    private Long companyId;
 
     @Schema(description = "合同条款ID")
     private Long clauseId;

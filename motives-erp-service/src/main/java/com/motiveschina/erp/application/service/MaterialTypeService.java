@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.MaterialTypeDto;
-import com.motiveschina.erp.domain.common.material.MaterialType;
-import com.motiveschina.erp.domain.common.material.MaterialTypeRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialType;
+import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

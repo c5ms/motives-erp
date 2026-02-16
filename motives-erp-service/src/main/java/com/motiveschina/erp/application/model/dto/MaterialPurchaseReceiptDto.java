@@ -2,24 +2,18 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "采购收料单")
 public class MaterialPurchaseReceiptDto {
 
@@ -39,7 +33,7 @@ public class MaterialPurchaseReceiptDto {
     private MaterialCategory materialCategory;
 
     @Schema(description = "收料单编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "收料日期", required = true)
     private LocalDate receiveDate;

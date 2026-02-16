@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.ForwarderConverter;
 import com.motiveschina.erp.application.model.dto.ForwarderDto;
 import com.motiveschina.erp.application.model.query.ForwarderQuery;
 import com.motiveschina.erp.application.service.ForwarderService;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +26,7 @@ public class ForwarderController {
 
     private final ForwarderService forwarderService;
     private final ForwarderConverter forwarderConverter;
+    private final ForwarderRepository forwarderRepository;
 
     @Operation(summary = "保存")
     @PostMapping("forwarder.save")
@@ -36,7 +38,7 @@ public class ForwarderController {
     @Operation(summary = "根据ID获取")
     @GetMapping("forwarder.getById")
     public Optional<ForwarderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return forwarderConverter.toDto(id);
+        return forwarderRepository.findById(id).map(forwarderConverter::toDto);
     }
 
     @Operation(summary = "删除")

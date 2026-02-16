@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.dto.BulkQuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.application.service.BulkQuotationService;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,6 +30,7 @@ public class BulkQuotationController {
 
     private final BulkQuotationService bulkQuotationService;
     private final BulkQuotationConverter bulkQuotationConverter;
+    private final BulkQuotationRepository bulkQuotationRepository;
 
     @Operation(summary = "保存")
     @PostMapping("quotation.save")
@@ -40,7 +42,7 @@ public class BulkQuotationController {
     @Operation(summary = "根据ID获取")
     @GetMapping("quotation.getById")
     public Optional<BulkQuotationDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkQuotationConverter.toDto(id);
+        return bulkQuotationRepository.findById(id).map(bulkQuotationConverter::toDto);
     }
 
     @Operation(summary = "删除")

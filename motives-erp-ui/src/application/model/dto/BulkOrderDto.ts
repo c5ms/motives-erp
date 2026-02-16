@@ -1,6 +1,5 @@
 import type BulkOrderBudget from "./BulkOrderBudget.ts";
 import type BulkOrderItemDto from "./BulkOrderItemDto.ts";
-import type BulkOrderSampleDto from "./BulkOrderSampleDto.ts";
 import type CustomerVo from "../vo/CustomerVo";
 import type BulkQuotationItemVo from "../vo/BulkQuotationItemVo.ts";
 import type BulkBomVo from "@/application/model/vo/BulkBomVo.ts";
@@ -34,7 +33,7 @@ export default interface BulkOrderDto {
   image?: string;
   customerId?: number;
   customer?: CustomerVo;
-  quotation?: BulkQuotationItemVo | null;
+  quotationItem?: BulkQuotationItemVo | null;
   quotationId?: number | null;
   quotationItemId?: number | null;
   bomId?: number | null;
@@ -57,7 +56,6 @@ export default interface BulkOrderDto {
   budgetStatus?: string;
   remark?: string;
   items?: BulkOrderItemDto[];
-  samples?: BulkOrderSampleDto[];
   createAt?: string;
   updateAt?: string;
 }

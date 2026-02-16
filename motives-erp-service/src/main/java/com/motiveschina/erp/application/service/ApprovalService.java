@@ -10,10 +10,18 @@ import com.motiveschina.erp.application.model.query.DingApprovalQuery;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.common.user.DingDeptRepository;
-import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.approval.DingApproval;
+import com.motiveschina.erp.domain.approval.DingApprovalField;
+import com.motiveschina.erp.domain.approval.DingApprovalOperation;
+import com.motiveschina.erp.domain.approval.DingApprovalOperationType;
+import com.motiveschina.erp.domain.approval.DingApprovalRepository;
+import com.motiveschina.erp.domain.approval.DingApprovalStatus;
+import com.motiveschina.erp.domain.approval.DingApprovalTabType;
+import com.motiveschina.erp.domain.approval.DingApprovalTask;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,34 +50,20 @@ public class ApprovalService {
 
     @Transactional(readOnly = true)
     public Page<DingApproval> queryPurchase(DingApprovalQuery query, Pageable pageable) {
-        //todo 查询优化
-        var filterBuilder = DingApprovalFilter.builder()
-            .processInstanceId(query.getProcessInstanceId())
-            .title(query.getTitle())
-            .status(query.getStatus())
-            .processCode(dingProperties.getCode().getPurchase())
-            .businessId(query.getBusinessId())
-            .contractNo(query.getContractNo());
-
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!SecurityUtils.isAnonymous()) {
-            DingUser user = (DingUser) ServiceUtils.getCurrentUser();
-            String currentUserId = user.getUserId();
-
+            String currentUserId = ((DingUser) ServiceUtils.getCurrentUser()).getUserId();
             DingApprovalTabType tabType = query.getTabType();
-            if (DingApprovalTabType.ALL == tabType) {
-                filterBuilder.allExecutedUserIds(currentUserId);
-            } else if (DingApprovalTabType.PENDING == tabType) {
-                filterBuilder.waitExecutorUserIds(currentUserId);
-            } else if (DingApprovalTabType.PROCESSED == tabType) {
-                filterBuilder.executedUserIds(currentUserId);
-            } else if (DingApprovalTabType.MY_INITIATED == tabType) {
-                filterBuilder.originatorUserId(currentUserId);
-            } else if (DingApprovalTabType.CC_TO_ME == tabType) {
-                filterBuilder.ccUserId(currentUserId);
-            }
+            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = currentUserId;
+            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = currentUserId;
+            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds = currentUserId;
+            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = currentUserId;
+            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = currentUserId;
         }
-
-        return dingApprovalRepository.query(filterBuilder.build(), pageable);
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getContractNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        return dingApprovalRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -91,12 +85,11 @@ public class ApprovalService {
         List<DingApprovalDetailDto.TaskDto> tasks = new ArrayList<>();
         if (approval.getTasks() != null) {
             for (DingApprovalTask task : approval.getTasks()) {
-                DingApprovalDetailDto.TaskDto dto = DingApprovalDetailDto.TaskDto.builder()
-                    .taskId(task.getTaskId())
-                    .taskStatus(task.getTaskStatus())
-                    .taskResult(task.getTaskResult())
-                    .userId(task.getUserId())
-                    .build();
+                DingApprovalDetailDto.TaskDto dto = new DingApprovalDetailDto.TaskDto()
+                    .setTaskId(task.getTaskId())
+                    .setTaskStatus(task.getTaskStatus())
+                    .setTaskResult(task.getTaskResult())
+                    .setUserId(task.getUserId());
                 if (task.getCreateAt() != null) {
                     dto.setCreateTime(Timestamp.valueOf(task.getCreateAt()).getTime());
                 }
@@ -137,12 +130,11 @@ public class ApprovalService {
         if (approval.getOperations() != null) {
             for (DingApprovalOperation record : approval.getOperations()) {
                 if (record.getType() != null && allowedOperationTypes.contains(record.getType())) {
-                    DingApprovalDetailDto.OperationRecordDto dto = DingApprovalDetailDto.OperationRecordDto.builder()
-                        .operationType(record.getType().name())
-                        .userId(record.getUserId())
-                        .result(record.getResult() != null ? record.getResult().name() : null)
-                        .remark(record.getRemark())
-                        .build();
+                    DingApprovalDetailDto.OperationRecordDto dto = new DingApprovalDetailDto.OperationRecordDto()
+                        .setOperationType(record.getType().name())
+                        .setUserId(record.getUserId())
+                        .setResult(record.getResult() != null ? record.getResult().name() : null)
+                        .setRemark(record.getRemark());
                     if (record.getOperationDate() != null) {
                         dto.setDate(Timestamp.valueOf(record.getOperationDate()).getTime());
                     }
@@ -172,44 +164,43 @@ public class ApprovalService {
                 if (StringUtils.isNotBlank(userId)) {
                     dingUserRepository.findByUserId(userId)
                         .ifPresent(dingUser -> {
-                            DingApprovalDetailDto.CcUserDto ccUser = DingApprovalDetailDto.CcUserDto.builder()
-                                .userId(userId)
-                                .userName(dingUser.getName())
-                                .avatar(dingUser.getAvatar())
-                                .build();
+                            DingApprovalDetailDto.CcUserDto ccUser = new DingApprovalDetailDto.CcUserDto()
+                                .setUserId(userId)
+                                .setUserName(dingUser.getName())
+                                .setAvatar(dingUser.getAvatar());
                             ccUsers.add(ccUser);
                         });
                 }
             }
         }
 
-        DingApprovalDetailDto.DingApprovalDetailDtoBuilder builder = DingApprovalDetailDto.builder()
-            .processInstanceId(processInstanceId)
-            .title(approval.getTitle())
-            .status(approval.getStatus() != null ? approval.getStatus().name() : null)
-            .formComponentValues(formComponentValues)
-            .operationRecords(operationRecords)
-            .tasks(tasks)
-            .ccUsers(ccUsers);
+        var dto = new DingApprovalDetailDto()
+            .setProcessInstanceId(processInstanceId)
+            .setTitle(approval.getTitle())
+            .setStatus(approval.getStatus() != null ? approval.getStatus().name() : null)
+            .setFormComponentValues(formComponentValues)
+            .setOperationRecords(operationRecords)
+            .setTasks(tasks)
+            .setCcUsers(ccUsers);
 
         if (approval.getCreateAt() != null) {
-            builder.createTime(Timestamp.valueOf(approval.getCreateAt()).getTime());
+            dto.setCreateTime(Timestamp.valueOf(approval.getCreateAt()).getTime());
         }
         if (approval.getFinishTime() != null) {
-            builder.finishTime(Timestamp.valueOf(approval.getFinishTime()).getTime());
+            dto.setFinishTime(Timestamp.valueOf(approval.getFinishTime()).getTime());
         }
         if (approval.getOriginatorUserId() != null) {
-            builder.originatorUserId(approval.getOriginatorUserId());
+            dto.setOriginatorUserId(approval.getOriginatorUserId());
             dingUserRepository.findByUserId(approval.getOriginatorUserId())
-                .ifPresent(dingUser -> builder.originatorUserName(dingUser.getName()));
+                .ifPresent(dingUser -> dto.setOriginatorUserName(dingUser.getName()));
         }
         if (approval.getOriginatorDeptName() != null) {
-            builder.originatorDeptName(approval.getOriginatorDeptName());
+            dto.setOriginatorDeptName(approval.getOriginatorDeptName());
         }
         if (StringUtils.isNotBlank(approval.getBusinessId())) {
-            builder.businessId(approval.getBusinessId());
+            dto.setBusinessId(approval.getBusinessId());
         }
-        return builder.build();
+        return dto;
     }
 
     private Long getRunningTaskId(String processInstanceId) {
@@ -278,6 +269,34 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void refreshFromProcessInstance(DingApproval approval) {
         approvalManager.refreshReview(approval);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<DingApproval> buildDingApprovalSpec(String processInstanceId, String title, String status,
+            String processCode, String businessId, String contractNo, String originatorUserId,
+            String allExecutedUserIds, String waitExecutorUserIds, String executedUserIds, String ccUserId) {
+        return Specifications.query(DingApproval.class)
+            .and(StringUtils.isNotBlank(processInstanceId), (root, q, b) -> b.like(root.get(DingApproval.Fields.processInstanceId), "%" + processInstanceId + "%"))
+            .and(StringUtils.isNotBlank(title), (root, q, b) -> b.like(root.get(DingApproval.Fields.title), "%" + title + "%"))
+            .and(StringUtils.isNotBlank(status), (root, q, b) -> {
+                try {
+                    return b.equal(root.get(DingApproval.Fields.status), DingApprovalStatus.valueOf(status));
+                } catch (IllegalArgumentException e) {
+                    return b.disjunction();
+                }
+            })
+            .and(StringUtils.isNotBlank(processCode), (root, q, b) -> b.equal(root.get(DingApproval.Fields.processCode), processCode))
+            .and(StringUtils.isNotBlank(businessId), (root, q, b) -> b.like(root.get(DingApproval.Fields.businessId), "%" + businessId + "%"))
+            .and(StringUtils.isNotBlank(contractNo), (root, q, b) -> {
+                var basicInfoPath = root.get(DingApproval.Fields.basicInfo).as(String.class);
+                var extractedContractNo = b.function("JSON_EXTRACT", String.class, basicInfoPath, b.literal("$.contractNo"));
+                return b.like(extractedContractNo.as(String.class), "%" + contractNo + "%");
+            })
+            .and(StringUtils.isNotBlank(originatorUserId), (root, q, b) -> b.equal(root.get(DingApproval.Fields.originatorUserId), originatorUserId))
+            .and(StringUtils.isNotBlank(allExecutedUserIds), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.allExecutedUserIds).as(String.class), b.literal("\"" + allExecutedUserIds + "\""))))
+            .and(StringUtils.isNotBlank(waitExecutorUserIds), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.waitExecutorUserIds).as(String.class), b.literal("\"" + waitExecutorUserIds + "\""))))
+            .and(StringUtils.isNotBlank(executedUserIds), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.executedUserIds).as(String.class), b.literal("\"" + executedUserIds + "\""))))
+            .and(StringUtils.isNotBlank(ccUserId), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.ccUserIds).as(String.class), b.literal("\"" + ccUserId + "\""))))
+            .getSpec();
     }
 }
 

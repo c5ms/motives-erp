@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.application.service.MaterialPurchaseReceiptService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +34,7 @@ public class MaterialPurchaseReceiptController {
     private final MaterialPurchaseReceiptService materialPurchaseReceiptService;
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
     private final MaterialPurchaseConverter materialPurchaseConverter;
+    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
 
     @Operation(summary = "保存")
     @PostMapping("materialPurchaseReceipt.save")
@@ -44,7 +46,7 @@ public class MaterialPurchaseReceiptController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialPurchaseReceipt.getById")
     public Optional<MaterialPurchaseReceiptDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialPurchaseReceiptConverter.toDto(id);
+        return materialPurchaseReceiptRepository.findById(id).map(materialPurchaseReceiptConverter::toDto);
     }
 
     @Operation(summary = "删除")

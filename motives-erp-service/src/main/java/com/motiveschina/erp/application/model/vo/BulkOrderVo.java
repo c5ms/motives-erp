@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -22,7 +22,7 @@ public class BulkOrderVo {
     private Long id;
 
     @Schema(description = "订单编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;

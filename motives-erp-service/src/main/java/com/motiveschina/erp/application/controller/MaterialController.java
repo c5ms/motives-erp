@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.application.service.MaterialService;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -26,6 +27,7 @@ public class MaterialController {
 
     private final MaterialService materialService;
     private final MaterialConverter materialConverter;
+    private final MaterialRepository materialRepository;
 
     @Operation(summary = "保存")
     @PostMapping("material.save")
@@ -37,7 +39,7 @@ public class MaterialController {
     @Operation(summary = "根据ID获取")
     @GetMapping("material.getById")
     public Optional<MaterialDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialConverter.toDto(id);
+        return materialRepository.findById(id).map(materialConverter::toDto);
     }
 
     @Operation(summary = "删除")

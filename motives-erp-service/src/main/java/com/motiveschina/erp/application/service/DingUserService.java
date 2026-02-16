@@ -10,10 +10,14 @@ import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.dto.DingUserQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.domain.common.user.*;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
 import lombok.RequiredArgsConstructor;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -128,17 +132,15 @@ public class DingUserService {
 
     @Transactional(readOnly = true)
     public Page<DingUser> query(DingUserQuery query, Pageable pageable) {
-        List<Long> deptIds = null;
-        if (Objects.nonNull(query.getDeptId())) {
-            var allDeptList = dingDeptRepository.findAll();
-            deptIds = getAllSubDeptIds(query.getDeptId(), allDeptList);
-        }
-        var filter = DingUserFilter.builder()
-            .deptIds(deptIds)
-            .name(query.getName())
-            .active(query.getActive())
-            .build();
-        return dingUserRepository.query(filter, pageable);
+        final List<Long> deptIds = Objects.nonNull(query.getDeptId())
+            ? getAllSubDeptIds(query.getDeptId(), dingDeptRepository.findAll())
+            : null;
+        var spec = Specifications.query(DingUser.class)
+            .and(Objects.nonNull(deptIds) && !deptIds.isEmpty(), (root, q, b) -> root.get("deptId").in(deptIds))
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
+            .getSpec();
+        return dingUserRepository.findAll(spec, pageable);
     }
 
     private DingUser syncUser(DingUserImportDto rc) {

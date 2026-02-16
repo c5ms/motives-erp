@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -51,6 +51,9 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
+
     @Column(name = "remark", length = 500)
     private String remark;
 
@@ -66,6 +69,7 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
         item.receiveFactory = purchase.getReceiveFactory();
         item.bulkOrderId = purchase.getBulkOrderId();
         item.bulkMaterialId = purchase.getBulkMaterialId();
+        item.purchaseOrderId=purchase.getPurchaseOrderId();
         item.setReceiveQty(purchase.getScheduleQty().subtract(purchase.getReceivedQty()));
         return item;
     }

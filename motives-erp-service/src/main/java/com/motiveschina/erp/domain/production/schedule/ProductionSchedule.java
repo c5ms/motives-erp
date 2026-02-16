@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -142,14 +142,14 @@ public class ProductionSchedule {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "contract_status")
-    private IsCompleted contractStatus = IsCompleted.PENDING;
+    private CompleteStatus contractStatus = CompleteStatus.PENDING;
 
     /**
      * 核料状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "stock_status")
-    private IsCompleted stockStatus = IsCompleted.PENDING;
+    private CompleteStatus stockStatus = CompleteStatus.PENDING;
 
     /**
      * 是否 生产完成
@@ -235,12 +235,12 @@ public class ProductionSchedule {
         return this;
     }
 
-    public ProductionSchedule withStockStatus(IsCompleted stockStatus){
+    public ProductionSchedule withStockStatus(CompleteStatus stockStatus){
         this.stockStatus = stockStatus;
         return this;
     }
 
-    public void signupContract(Long contractId, String contractNo, IsCompleted status) {
+    public void signupContract(Long contractId, String contractNo, CompleteStatus status) {
         this.contractId = contractId;
         this.contractNo = contractNo;
         this.contractStatus = status;
@@ -249,7 +249,7 @@ public class ProductionSchedule {
     public void releaseContract() {
         this.contractId = null;
         this.contractNo = null;
-        this.contractStatus = IsCompleted.PENDING;
+        this.contractStatus = CompleteStatus.PENDING;
     }
 
     public void completeProduction() {

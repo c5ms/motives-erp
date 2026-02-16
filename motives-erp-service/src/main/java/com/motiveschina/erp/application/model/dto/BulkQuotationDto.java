@@ -1,22 +1,17 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "报价单")
 public class BulkQuotationDto {
 
@@ -27,7 +22,7 @@ public class BulkQuotationDto {
     private Long version;
 
     @Schema(description = "编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String no;
+    private OrderNo no;
 
     @NotNull(message = "客户不能为空")
     @Schema(description = "客户ID")

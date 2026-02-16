@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.DeliveryRequestService;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,11 +34,12 @@ public class DeliveryRequestController {
     private final DeliveryRequestService deliveryRequestService;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final DeliveryRequestRepository deliveryRequestRepository;
 
     @Operation(summary = "根据ID获取出运委托")
     @GetMapping("deliveryRequest.getById")
     public Optional<DeliveryRequestDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return deliveryRequestConverter.toDto(id);
+        return deliveryRequestRepository.findById(id).map(deliveryRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询出运委托")

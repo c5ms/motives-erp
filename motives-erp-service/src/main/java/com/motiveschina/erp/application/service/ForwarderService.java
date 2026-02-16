@@ -2,17 +2,19 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ForwarderDto;
 import com.motiveschina.erp.application.model.query.ForwarderQuery;
-import com.motiveschina.erp.domain.common.partner.Forwarder;
-import com.motiveschina.erp.domain.common.partner.ForwarderFilter;
-import com.motiveschina.erp.domain.common.partner.ForwarderRepository;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -27,8 +29,8 @@ public class ForwarderService {
             .map(forwarderRepository::require)
             .orElseGet(Forwarder::new);
 
-        AssertionUtils.must(forwarderRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Forwarder.DUPLICATE_NAME);
-        AssertionUtils.must(forwarderRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Forwarder.DUPLICATE_SHORT_NAME);
+        AssertionUtils.must(forwarderRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "货代公司名称已存在");
+        AssertionUtils.must(forwarderRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "货代公司简称已存在");
 
         forwarder.setName(dto.getName());
         forwarder.setNameEn(dto.getNameEn());
@@ -66,7 +68,7 @@ public class ForwarderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var forwarder = forwarderRepository.require(id);
-        AssertionUtils.must(forwarder.getStatus() == PartnerStatus.DRAFT, Forwarder.INVALID_STATUS);
+        AssertionUtils.must(forwarder.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         forwarderRepository.delete(forwarder);
     }
 
@@ -96,11 +98,11 @@ public class ForwarderService {
 
     @Transactional(readOnly = true)
     public Page<Forwarder> query(ForwarderQuery query, Pageable pageable) {
-        var filter = ForwarderFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return forwarderRepository.query(filter, pageable);
+        var spec = Specifications.query(Forwarder.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.name), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.shortName), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Forwarder.Fields.status), query.getStatus()))
+            .getSpec();
+        return forwarderRepository.findAll(spec, pageable);
     }
 }

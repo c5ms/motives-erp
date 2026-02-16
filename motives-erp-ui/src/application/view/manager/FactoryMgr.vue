@@ -112,7 +112,7 @@
                     </el-input>
                   </el-form-item>
                   <el-form-item label="员工人数" prop="employeeNumber">
-                    <el-input  type="number" v-model="factoryEditor.data.employeeNumber" :controls="false" :min="0" align="left">
+                    <el-input type="number" v-model="factoryEditor.data.employeeNumber" :controls="false" :min="0" align="left">
                       <template #suffix>人</template>
                     </el-input>
                   </el-form-item>
@@ -120,7 +120,7 @@
                     <el-input v-model.trim="factoryEditor.data.factoryType" clearable maxlength="50"/>
                   </el-form-item>
                   <el-form-item label="面积" prop="factoryArea">
-                    <el-input  type="number" v-model="factoryEditor.data.factoryArea" :controls="false" :min="0" :precision="2" align="left">
+                    <el-input type="number" v-model="factoryEditor.data.factoryArea" :controls="false" :min="0" :precision="2" align="left">
                       <template #suffix>平方米</template>
                     </el-input>
                   </el-form-item>

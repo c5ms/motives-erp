@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +14,7 @@ import java.util.List;
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
     @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus AND s.customer.id = :customerId")
-    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") IsCompleted contractStatus, @Param("customerId") Long customerId);
+    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") CompleteStatus contractStatus, @Param("customerId") Long customerId);
 
     List<ProductionSchedule> findByRequestId(@Param("planId") Long planId);
 

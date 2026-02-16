@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.MaterialRegisterOrderConverter
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialRegisterOrderQuery;
 import com.motiveschina.erp.application.service.MaterialRegisterOrderService;
+import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +26,7 @@ public class MaterialRegisterOrderController {
 
     private final MaterialRegisterOrderService materialRegisterOrderService;
     private final MaterialRegisterOrderConverter materialRegisterOrderConverter;
+    private final MaterialRegisterOrderRepository materialRegisterOrderRepository;
 
     @Operation(summary = "保存")
     @PostMapping("materialRegisterOrder.save")
@@ -36,14 +38,14 @@ public class MaterialRegisterOrderController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialRegisterOrder.getById")
     public Optional<MaterialRegisterOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialRegisterOrderConverter.toDto(id);
+        return materialRegisterOrderRepository.findByIdWithItems(id).map(materialRegisterOrderConverter::toDto);
     }
 
     @Operation(summary = "提交")
     @PostMapping("materialRegisterOrder.submit")
     public MaterialRegisterOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        var order = materialRegisterOrderService.submit(id);
-        return Optional.ofNullable(materialRegisterOrderConverter.toDto(order)).orElseThrow();
+        materialRegisterOrderService.submit(id);
+        return materialRegisterOrderRepository.findByIdWithItems(id).map(materialRegisterOrderConverter::toDto).orElseThrow();
     }
 
     @Operation(summary = "删除")

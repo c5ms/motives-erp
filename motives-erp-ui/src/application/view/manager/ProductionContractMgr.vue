@@ -31,7 +31,7 @@
           <el-table-column :formatter="appGridFormatter.link(handleOpenContract)" label="合同编号" prop="no" width="140"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="150"/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
-          <el-table-column label="公司抬头" prop="companyProfile.name" width="150"/>
+          <el-table-column label="公司抬头" prop="company.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
           <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="130">
@@ -58,8 +58,8 @@
     <app-editor-view :editor="contractCreator" show-logs @save="saveContract">
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyProfileId">
-            <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
+          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyId">
+            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
             <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
@@ -71,10 +71,10 @@
             <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点"/>
           </el-form-item>
           <el-form-item label="签订日期" prop="signingDate">
-            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期"  type="date" value-format="YYYY-MM-DD"/>
+            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input  type="number" v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
+            <el-input type="number" v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
@@ -120,9 +120,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import ProductionContractEdit from "@/application/view/domain/production/ProductionContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
@@ -183,7 +181,7 @@ const handleCopyContract = async (contract: ProductionContractDto) => {
     contractCreator.edit({
       factoryId: fullContract.factoryId,
       customerId: fullContract.customerId,
-      companyProfileId: fullContract.companyProfileId,
+      companyId: fullContract.companyId,
       clauseId: fullContract.clauseId,
       clauseContent: fullContract.clauseContent,
       signingPlace: fullContract.signingPlace,

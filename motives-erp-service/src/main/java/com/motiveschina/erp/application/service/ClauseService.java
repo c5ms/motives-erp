@@ -2,17 +2,19 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ClauseDto;
 import com.motiveschina.erp.application.model.query.ClauseQuery;
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.clause.ClauseFilter;
-import com.motiveschina.erp.domain.common.clause.ClauseRepository;
-import com.motiveschina.erp.domain.common.clause.ClauseStatus;
+import com.motiveschina.erp.domain.sys.clause.Clause;
+import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
+import com.motiveschina.erp.domain.sys.clause.ClauseStatus;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -62,18 +64,18 @@ public class ClauseService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var clause = clauseRepository.require(id);
-        AssertionUtils.must(clause.getStatus() == ClauseStatus.DRAFT, Clause.INVALID_STATUS);
+        AssertionUtils.must(clause.getStatus() == ClauseStatus.DRAFT, "只有草稿状态可以删除");
         clauseRepository.delete(clause);
     }
 
     @Transactional(readOnly = true)
     public Page<Clause> query(ClauseQuery query, Pageable pageable) {
-        var filter = ClauseFilter.builder()
-            .name(query.getName())
-            .type(query.getType())
-            .status(query.getStatus())
-            .build();
-        return clauseRepository.query(filter, pageable);
+        var spec = Specifications.query(Clause.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("type"), query.getType()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return clauseRepository.findAll(spec, pageable);
     }
 }
 

@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -34,9 +34,9 @@ public class MaterialPurchaseReceipt extends AbstractDomainRoot {
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     @Column(name = "receive_date")
     private LocalDate receiveDate;

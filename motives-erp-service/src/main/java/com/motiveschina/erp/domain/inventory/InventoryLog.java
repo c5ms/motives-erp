@@ -84,6 +84,10 @@ public class InventoryLog {
 
 
     public static InventoryLog create(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog ctxLog) {
+        return create(inventory, way, operation, changeQty, ctxLog, null);
+    }
+
+    public static InventoryLog create(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog ctxLog, LocalDateTime logTime) {
         var log = new InventoryLog();
         log.inventory = inventory;
         log.way = way;
@@ -93,7 +97,7 @@ public class InventoryLog {
         }else {
             log.changeQty = changeQty.abs();
         }
-        log.logTime = LocalDateTime.now();
+        log.logTime = logTime != null ? logTime : LocalDateTime.now();
         if (ctxLog != null) {
             log.materialPurchaseId = ctxLog.materialPurchaseId;
             log.materialPurchaseReceiptId = ctxLog.materialPurchaseReceiptId;

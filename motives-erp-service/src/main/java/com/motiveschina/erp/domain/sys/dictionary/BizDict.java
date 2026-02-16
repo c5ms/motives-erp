@@ -1,0 +1,68 @@
+package com.motiveschina.erp.domain.sys.dictionary;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.jpa.StringMapConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.HashMap;
+import java.util.Map;
+
+
+/**
+ * 业务字典
+ * <li>用来动态管理一组业务字典，于业务代码无关，用来动态扩展业务数据分类属性</li>
+ *
+ * @see com.motiveschina.erp.framework.dict.Dictionary
+ * @see com.motiveschina.erp.framework.dict.DictionaryReader
+ */
+@Entity
+@Table(name = "sys_biz_dict", uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary", "code"}))
+@Getter
+@Setter
+public class BizDict extends AbstractDomainRoot {
+
+    // 对应字典编码
+    @Column(name = "dictionary", length = 100)
+    private String dictionary;
+
+    // 业务字典项编码
+    @Column(name = "code", length = 100)
+    private String code;
+
+    // 业务字典
+    @Column(name = "label", length = 200)
+    private String label;
+
+    // 业务字典项描述
+    @Column(name = "description", length = 500)
+    private String description;
+
+    // 业务字典项扩展字段
+    @Column(name = "extension", columnDefinition = "json")
+    @Convert(converter = StringMapConverter.class)
+    private Map<String, String> extension = new HashMap<>();
+
+    // 状态：只有生效的数据可以被引用
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private BizDictStatus status = BizDictStatus.DRAFT;
+
+    public void enable() {
+        AssertionUtils.must(this.status == BizDictStatus.DISABLED, "只有禁用状态可启用");
+        this.status = BizDictStatus.ENABLED;
+    }
+
+    public void disable() {
+        AssertionUtils.must(this.status == BizDictStatus.ENABLED, "只有生效状态可禁用");
+        this.status = BizDictStatus.DISABLED;
+    }
+
+    public void submit() {
+        AssertionUtils.must(this.status == BizDictStatus.DRAFT, "只有草稿状态可提交");
+        this.status = BizDictStatus.ENABLED;
+    }
+
+}

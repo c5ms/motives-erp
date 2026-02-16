@@ -29,16 +29,16 @@
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
             <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">{{ row.contractNo || '-' }}</production-contract-link>
           </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="加工数量" prop="quantity" align="right" width="100" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="走货数量" prop="deliveredQty" align="right" width="100" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="核料状态" prop="stockStatus" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)" v-slot="{row}">
+          <el-table-column label="核料状态" prop="stockStatus" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" v-slot="{row}">
             <div class="flex justify-center items-center space-x-2">
-              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="row.stockStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.stockStatus"/>
               <el-button :disabled="row.stockStatus !== 'PENDING'" :icon="Play" type="primary" @click="handleCreateMaterialReturn(row)">发起核料</el-button>
             </div>
           </el-table-column>

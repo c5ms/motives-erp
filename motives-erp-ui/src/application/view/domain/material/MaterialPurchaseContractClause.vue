@@ -37,7 +37,6 @@ import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";

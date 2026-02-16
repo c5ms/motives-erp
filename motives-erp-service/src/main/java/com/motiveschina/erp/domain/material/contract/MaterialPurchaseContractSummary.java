@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -12,6 +12,7 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/** 按物料维度聚合的汇总，Manager 计算后 set 入 Contract。 */
 @Entity
 @Table(name = "material_purchase_contract_summary")
 @Getter
@@ -31,14 +32,17 @@ public class MaterialPurchaseContractSummary extends AbstractDomainRoot {
     private BigDecimal quantity = BigDecimal.ZERO;
 
     @Embedded
-    private MaterialPurchaseContractAmount amount = MaterialPurchaseContractAmount.empty();
+    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
 
     public static MaterialPurchaseContractSummary from(MaterialPurchaseContract contract, MaterialPurchase purchase) {
         var summary = new MaterialPurchaseContractSummary();
         summary.setContract(contract);
         summary.setMaterial(purchase.getMaterial());
         summary.setQuantity(purchase.getScheduleQty());
-        summary.setAmount(MaterialPurchaseContractAmount.create(purchase.getUnitPrice().multiply(purchase.getScheduleQty()), contract.getTaxRate()));
+        var totalAmountWithTax = purchase.getUnitPrice() != null && purchase.getScheduleQty() != null
+            ? purchase.getUnitPrice().multiply(purchase.getScheduleQty())
+            : BigDecimal.ZERO;
+        summary.setAmount(MaterialPurchaseAmount.create(totalAmountWithTax, contract.getTaxRate()));
         return summary;
     }
 
@@ -57,7 +61,7 @@ public class MaterialPurchaseContractSummary extends AbstractDomainRoot {
                 : BigDecimal.ZERO)
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         var taxRate = this.contract != null ? this.contract.getTaxRate() : BigDecimal.ZERO;
-        this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, taxRate);
+        this.amount = MaterialPurchaseAmount.create(totalAmountWithTax, taxRate);
         return this;
     }
 

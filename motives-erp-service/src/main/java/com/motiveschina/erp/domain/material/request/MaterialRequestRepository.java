@@ -11,7 +11,7 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
 
     List<MaterialRequest> findByBulkOrderIdAndBulkMaterialId(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
 
-    List<MaterialRequest> findByPreparationId(@Param("preparationId") Long preparationId);
+    List<MaterialRequest> findByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
 
     List<MaterialRequest> findByBulkOrderId(Long id);
 

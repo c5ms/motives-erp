@@ -1,24 +1,22 @@
 <template>
-  <el-select
-    v-model="input"
-    :disabled="disabled"
-    :empty-values="[null, undefined]"
-    :loading="loading"
-    :value-on-clear="null"
-    clearable
-    default-first-option
-    filterable
-    placeholder="请选择部门"
-    @change="onSelect"
-    @focus="load()">
+  <el-select v-model="input"
+             :disabled="disabled"
+             :empty-values="[null, undefined]"
+             :loading="loading"
+             :value-on-clear="null"
+             clearable
+             default-first-option
+             filterable
+             placeholder="请选择部门"
+             @change="onSelect"
+             @focus="load()">
     <template #header>
       <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
-    <el-option
-      v-for="item in items"
-      :key="item.deptId"
-      :label="item.name"
-      :value="item.deptId">
+    <el-option v-for="item in items"
+               :key="item.deptId"
+               :label="item.name"
+               :value="item.deptId">
       <div class="flex justify-between">
         <span>{{ item.name }}</span>
       </div>
@@ -27,9 +25,10 @@
 </template>
 
 <script lang="ts" setup>
-import useDeptList from "./store/DeptList.ts"
-import {onMounted} from "vue";
+import {onMounted, ref} from "vue";
 import {Refresh} from "@icon-park/vue-next";
+import dingDeptApi from "@/application/api/dingDeptApi.ts";
+import type {DingDeptDto} from "@/application/model/dto/DingDeptDto.ts";
 
 defineProps<{
   disabled?: boolean
@@ -37,15 +36,24 @@ defineProps<{
 
 const emits = defineEmits(['change'])
 const input = defineModel<number | null>()
-const {load, items, loading} = useDeptList()
+const items = ref<DingDeptDto[]>([])
+const loading = ref(false)
+
+const load = async (force = false) => {
+  if (!force && (loading.value || items.value.length > 0)) return
+  try {
+    loading.value = true
+    items.value = await dingDeptApi.searchDept({}) || []
+  } finally {
+    loading.value = false
+  }
+}
 
 const onSelect = (value: number | null) => {
   input.value = value
-  // 找到对应的部门对象并传递
   const selectedDept = items.value.find((item: any) => item.deptId === value) || null
   emits('change', value, selectedDept)
 }
-
 
 onMounted(() => load())
 </script>

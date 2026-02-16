@@ -4,12 +4,14 @@ import com.motiveschina.erp.application.model.command.UpdateScheduleProductionIn
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
-import com.motiveschina.erp.domain.production.schedule.*;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -32,13 +35,13 @@ public class ProductionScheduleService {
 
     @Transactional(readOnly = true)
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
-        var filter = ProductionScheduleFilter.builder()
-            .factoryId(query.getFactoryId())
-            .bulkOrderId(query.getBulkOrderId())
-            .contractStatus(query.getContractStatus())
-            .contractId(query.getContractId())
-            .build();
-        return productionScheduleRepository.query(filter, pageable);
+        var spec = Specifications.query(ProductionSchedule.class)
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getContractStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contractStatus), query.getContractStatus()))
+            .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contractId), query.getContractId()))
+            .getSpec();
+        return productionScheduleRepository.findAll(spec, pageable);
     }
 
 
@@ -50,7 +53,7 @@ public class ProductionScheduleService {
         var isNew = dto.getId() == null;
         if (!isNew) {
             var existing = productionScheduleRepository.require(dto.getId());
-            AssertionUtils.must(existing.getStockStatus() == IsCompleted.PENDING, "该排产已进入核料流程，不允许修改");
+            AssertionUtils.must(existing.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
         }
         if (isNew) {
             var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
@@ -79,9 +82,9 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "该排产已进入核料流程，不允许删除");
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
-        AssertionUtils.must(schedule.getContractStatus() == IsCompleted.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
+        AssertionUtils.must(schedule.getContractStatus() == CompleteStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionManager.deleteSchedule(schedule);
     }
 
@@ -114,7 +117,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "排产已进入核料流程，不允许操作生产进度");
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.completeProduction();
         return productionScheduleRepository.save(schedule);
     }
@@ -122,7 +125,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule pendingProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "排产已进入核料流程，不允许操作生产进度");
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.pendingProduction();
         return productionScheduleRepository.save(schedule);
     }

@@ -6,9 +6,10 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
-import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseContractService;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,6 +35,7 @@ public class MaterialPurchaseContractController {
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
     private final MaterialPurchaseConverter materialPurchaseConverter;
     private final MaterialPurchaseContractItemConverter materialPurchaseContractItemConverter;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
 
     @Operation(summary = "保存")
     @PostMapping("MaterialPurchaseContract.save")
@@ -45,7 +47,7 @@ public class MaterialPurchaseContractController {
     @Operation(summary = "根据ID获取")
     @GetMapping("MaterialPurchaseContract.getById")
     public Optional<MaterialPurchaseContractDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialPurchaseContractConverter.toDto(id);
+        return materialPurchaseContractRepository.findById(id).map(materialPurchaseContractConverter::toDto);
     }
 
     @Operation(summary = "删除")
@@ -139,11 +141,11 @@ public class MaterialPurchaseContractController {
         return fees.stream().map(materialPurchaseContractItemConverter::toDto).collect(Collectors.toList());
     }
 
-    @Operation(summary = "保存收料工厂信息")
-    @PostMapping("MaterialPurchaseContract.saveReceiveFactories")
-    public MaterialPurchaseContractDto saveReceiveFactories(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                                            @Valid @RequestBody List<PurchaseContractReceiveFactoryDto> dtos) {
-        var contract = materialPurchaseContractService.saveReceiveFactories(contractId, dtos);
+    @Operation(summary = "保存物料采购收料方")
+    @PostMapping("MaterialPurchaseContract.saveReceivers")
+    public MaterialPurchaseContractDto saveReceivers(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                     @Valid @RequestBody List<MaterialPurchaseReceiverDto> dtos) {
+        var contract = materialPurchaseContractService.saveReceivers(contractId, dtos);
         return materialPurchaseContractConverter.toDto(contract);
     }
 

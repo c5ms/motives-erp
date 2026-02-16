@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,5 +19,8 @@ public class CusExpRequestVo {
     private Long id;
 
     @Schema(description = "申请编号")
-    private String no;
+    private OrderNo no;
+
+    @Schema(description = "状态")
+    private CusExpRequestStatus status;
 }

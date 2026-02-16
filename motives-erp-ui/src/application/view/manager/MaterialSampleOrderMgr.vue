@@ -83,9 +83,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, useTemplateRef } from "vue";
-import { Add, Check, CheckOne, Delete, Play, Save, Search, Undo } from "@icon-park/vue-next";
-import type { FormInstance } from "element-plus";
+import {onMounted, useTemplateRef} from "vue";
+import {Add, Check, CheckOne, Delete, Play, Save, Search, Undo} from "@icon-park/vue-next";
+import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -98,13 +98,13 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
 import type MaterialSampleOrderQuery from "@/application/model/query/MaterialSampleOrderQuery.ts";
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import MaterialSampleOrderService from "@/application/service/MaterialSampleOrderService.ts";
 import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
-import { useOpenById } from "@/framework/util/useOpenById.ts";
+import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialSampleOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
@@ -112,7 +112,7 @@ const orderCreateFormRef = useTemplateRef<FormInstance>("orderCreateFormRef");
 const orderCreator = useDataEditor<MaterialSampleOrderDto>();
 const orderGrid = useDataGrid<MaterialSampleOrderDto>();
 const orderGridParams = useDataGridParams<MaterialSampleOrderQuery>({});
-const { id, backToList, openById, onBackToList } = useOpenById();
+const {id, backToList, openById, onBackToList} = useOpenById();
 
 const queryOrder = async (reset = false) => {
   try {

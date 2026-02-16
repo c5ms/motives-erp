@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.bulk.quotation;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -23,9 +23,9 @@ public class BulkQuotationItem extends AbstractDomainRoot {
     private BulkQuotation bulkQuotation;
 
     // 报价编号
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", length = 50)
-    private No no;
+    private OrderNo no;
 
     @Column(name = "color", length = 100)
     private String color;// 颜色

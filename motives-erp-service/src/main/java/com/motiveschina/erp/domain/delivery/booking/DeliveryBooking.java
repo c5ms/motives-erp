@@ -1,13 +1,13 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Forwarder;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -29,9 +29,9 @@ import java.util.Objects;
 @FieldNameConstants
 public class DeliveryBooking extends AbstractDomainRoot {
 
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     // 货物类型
     @Enumerated(EnumType.STRING)

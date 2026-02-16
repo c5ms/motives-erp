@@ -1,22 +1,16 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货物料清单")
 public class BulkBomDto {
 
@@ -27,7 +21,7 @@ public class BulkBomDto {
     private Long version;
 
     @Schema(description = "物料清单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -51,13 +45,13 @@ public class BulkBomDto {
     private BigDecimal completedQty;
 
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomSizeDto> sizes;
+    private List<BulkBomSize> sizes;
 
     @Schema(description = "颜色组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomColorDto> colors;
+    private List<BulkBomColor> colors;
 
     @Schema(description = "客户订单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomCustomerOrderNoDto> customerOrderNos;
+    private List<BulkBomCustomerOrderNo> customerOrderNos;
 
     @Schema(description = "分组列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomGroupDto> groups;

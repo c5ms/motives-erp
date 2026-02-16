@@ -98,7 +98,10 @@
             </div>
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="200">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+            <div class="space-y-1">
+              <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+              <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
+            </div>
           </el-table-column>
           <el-table-column label="数量信息" v-slot="{row}" width="200">
             <div class="rich-cell-box">
@@ -194,6 +197,7 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";

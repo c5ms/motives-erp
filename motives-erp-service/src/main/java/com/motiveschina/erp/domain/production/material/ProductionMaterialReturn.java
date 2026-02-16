@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.production.material;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -22,9 +22,9 @@ import java.util.List;
 public class ProductionMaterialReturn extends AbstractDomainRoot {
 
     // 和料单号
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     // 工厂
     @ManyToOne(fetch = FetchType.LAZY)

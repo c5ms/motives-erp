@@ -2,13 +2,20 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractItemFee;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,81 +30,51 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class PurchaseSettlementRequestConverter {
 
-    private final SettlementRequestRepository settlementRequestRepository;
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderItemRepository settlementRequestOrderItemRepository;
-    private final SupplierConverter supplierConverter;
-    private final CustomerConverter customerConverter;
-    private final MaterialConverter materialConverter;
-    private final BulkOrderConverter bulkOrderConverter;
     private final BulkOrderRepository bulkOrderRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-
-    public Optional<PurchaseSettlementDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return settlementRequestRepository.findById(id).map(this::toDto);
-    }
+    private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
+    private final MaterialRepository materialRepository;
+    private final ModelMapper modelMapper;
 
     public PurchaseSettlementDto toDto(SettlementRequest settlement) {
         if (settlement == null) {
             return null;
         }
         var settlementFee = settlement.getFee();
-        var builder = PurchaseSettlementDto.builder()
-            .id(settlement.getId())
-            .version(settlement.getVersion())
-            .purchaseId(settlement.getPurchaseId())
-            .purchaseCustomContractNo(settlement.getPurchaseCustomContractNo())
-            .purchaseContractNo(settlement.getPurchaseContractNo())
-            .type(settlement.getType())
-            .contractAmount(settlementFee.getContractAmount())
-            .totalAmount(settlementFee.getTotalAmount())
-            .settlementAmount(settlementFee.getSettlementAmount())
-            .otherAmount(settlementFee.getOtherAmount())
-            .deductionAmount(settlementFee.getDeductionAmount())
-            .additionAmount(settlementFee.getAdditionAmount())
-            .paidAmount(settlementFee.getPaidAmount())
-            .status(settlement.getStatus())
-            .currency(settlement.getCurrency())
-            .paymentMethod(settlement.getPaymentMethod())
-            .otherFeeSettled(settlement.getOtherFeeSettled())
-            .createAt(settlement.getCreateAt())
-            .updateAt(settlement.getUpdateAt());
+        var orders = settlementRequestOrderRepository.findBySettlementId(settlement.getId());
+        var dto = modelMapper.map(settlement, PurchaseSettlementDto.class)
+            .setContractAmount(settlementFee != null ? settlementFee.getContractAmount() : null)
+            .setTotalAmount(settlementFee != null ? settlementFee.getTotalAmount() : null)
+            .setSettlementAmount(settlementFee != null ? settlementFee.getSettlementAmount() : null)
+            .setOtherAmount(settlementFee != null ? settlementFee.getOtherAmount() : null)
+            .setDeductionAmount(settlementFee != null ? settlementFee.getDeductionAmount() : null)
+            .setAdditionAmount(settlementFee != null ? settlementFee.getAdditionAmount() : null)
+            .setPaidAmount(settlementFee != null ? settlementFee.getPaidAmount() : null)
+            .setOrders(CollectionUtils.isNotEmpty(orders) ? orders.stream().map(this::toOrderDto).collect(Collectors.toList()) : Collections.emptyList());
 
         if (settlement.getPurchaseId() != null) {
-            materialPurchaseContractRepository.findById(settlement.getPurchaseId())
-                .ifPresent(order -> builder
-                    .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null)));
+            materialPurchaseContractRepository.findById(settlement.getPurchaseId()).ifPresent(contract -> {
+                var supplierId = contract.getSupplier() != null ? contract.getSupplier().getId() : null;
+                dto.setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
+            });
         }
-
         if (settlement.getCustomer() != null) {
-            builder.customer(customerConverter.toVo(settlement.getCustomer()));
+            dto.setCustomer(modelMapper.map(settlement.getCustomer(), CustomerVo.class));
         }
-
-        List<SettlementRequestOrder> orders = settlementRequestOrderRepository.findBySettlementId(settlement.getId());
-        if (CollectionUtils.isNotEmpty(orders)) {
-            builder.orders(orders.stream()
-                .map(this::toOrderDto)
-                .collect(Collectors.toList()));
-        } else {
-            builder.orders(Collections.emptyList());
-        }
-
-        return builder.build();
+        return dto;
     }
 
     public List<PurchaseSettlementItemDto> toItemDtos(SettlementRequest settlement, Long settlementOrderId) {
         if (settlement == null || CollectionUtils.isEmpty(settlement.getItems())) {
             return Collections.emptyList();
         }
-
         java.util.Map<Long, SettlementRequestOrderItem> orderItemMap = new HashMap<>();
         if (settlementOrderId != null) {
-            var orderItems = settlementRequestOrderItemRepository.findByOrderId(settlementOrderId);
-            orderItems.forEach(orderItem -> {
+            settlementRequestOrderItemRepository.findByOrderId(settlementOrderId).forEach(orderItem -> {
                 if (orderItem.getPurchaseItemId() != null) {
                     orderItemMap.put(orderItem.getPurchaseItemId(), orderItem);
                 }
@@ -109,29 +86,22 @@ public class PurchaseSettlementRequestConverter {
                 var entry = Optional.ofNullable(item.getPurchaseItemId())
                     .flatMap(materialPurchaseContractEntryRepository::findById)
                     .orElse(null);
-
-                var builder = PurchaseSettlementItemDto.builder()
-                    .id(item.getId())
-                    .settlementId(settlement.getId())
-                    .bulkOrderId(item.getBulkOrderId())
-                    .purchaseItemId(item.getPurchaseItemId())
-                    .settledQuantity(item.getSettledQuantity())
-                    .quantity(entry != null ? entry.getQuantity() : null)
-                    .price(entry != null ? entry.getUnitPrice() : null)
-                    .material(entry != null && entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null)
-                    .bulkOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
-
+                var dto = modelMapper.map(item, PurchaseSettlementItemDto.class)
+                    .setSettlementId(settlement.getId())
+                    .setQuantity(entry != null ? entry.getQuantity() : null)
+                    .setPrice(entry != null ? entry.getUnitPrice() : null)
+                    .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
+                    .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
                     var orderItem = orderItemMap.get(item.getPurchaseItemId());
                     if (orderItem != null) {
-                        builder.settlementOrderItemId(orderItem.getId())
-                            .adjustedPrice(orderItem.getPrice())
-                            .adjustedQuantity(orderItem.getQuantity())
-                            .adjustedRemark(orderItem.getRemark());
+                        dto.setSettlementOrderItemId(orderItem.getId())
+                            .setAdjustedPrice(orderItem.getPrice())
+                            .setAdjustedQuantity(orderItem.getQuantity())
+                            .setAdjustedRemark(orderItem.getRemark());
                     }
                 }
-
-                return builder.build();
+                return dto;
             })
             .collect(Collectors.toList());
     }
@@ -141,43 +111,22 @@ public class PurchaseSettlementRequestConverter {
             return null;
         }
         var fee = order.getFee();
-        return SettlementRequestOrderDto.builder()
-            .id(order.getId())
-            .version(order.getVersion())
-            .no(order.getNo() != null ? order.getNo().toString() : null)
-            .settlementId(order.getSettlementRequest() != null ? order.getSettlementRequest().getId() : null)
-            .paymentOrderId(order.getPaymentOrderId())
-            .type(order.getType())
-            .totalAmount(fee != null ? fee.getTotalAmount() : null)
-            .amount(fee != null ? fee.getAmount() : null)
-            .otherAmount(fee != null ? fee.getOtherAmount() : null)
-            .deductionAmount(fee != null ? fee.getDeductionAmount() : null)
-            .additionAmount(fee != null ? fee.getAdditionAmount() : null)
-            .currency(order.getCurrency())
-            .paymentMethod(order.getPaymentMethod())
-            .status(order.getStatus())
-            .hasOtherFee(order.getHasOtherFee())
-            .remark(order.getRemark())
-            .createAt(order.getCreateAt())
-            .updateAt(order.getUpdateAt())
-            .build();
+        return modelMapper.map(order, SettlementRequestOrderDto.class)
+            .setNo(order.getNo() != null ? order.getNo().toString() : null)
+            .setSettlementId(order.getSettlementRequest() != null ? order.getSettlementRequest().getId() : null)
+            .setTotalAmount(fee != null ? fee.getTotalAmount() : null)
+            .setAmount(fee != null ? fee.getAmount() : null)
+            .setOtherAmount(fee != null ? fee.getOtherAmount() : null)
+            .setDeductionAmount(fee != null ? fee.getDeductionAmount() : null)
+            .setAdditionAmount(fee != null ? fee.getAdditionAmount() : null);
     }
 
     public SettlementRequestOrderFeeDetailDto toFeeDetailDto(SettlementRequestOrderFeeDetail detail) {
         if (detail == null) {
             return null;
         }
-        return SettlementRequestOrderFeeDetailDto.builder()
-            .id(detail.getId())
-            .version(detail.getVersion())
-            .settlementOrderId(detail.getSettlementOrderId())
-            .settlementOrderItemId(detail.getSettlementRequestOrderItem() != null ? detail.getSettlementRequestOrderItem().getId() : null)
-            .bulkOrderId(detail.getBulkOrderId())
-            .name(detail.getName())
-            .type(detail.getType())
-            .fee(detail.getFee())
-            .remark(detail.getRemark())
-            .build();
+        return modelMapper.map(detail, SettlementRequestOrderFeeDetailDto.class)
+            .setSettlementOrderItemId(detail.getSettlementRequestOrderItem() != null ? detail.getSettlementRequestOrderItem().getId() : null);
     }
 
     public List<BulkOrderVo> toBulkOrderVo(List<Long> bulkOrderIds) {
@@ -185,28 +134,33 @@ public class PurchaseSettlementRequestConverter {
             return Collections.emptyList();
         }
         var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
-        return bulkOrders.stream()
-            .map(bulkOrderConverter::toVo)
-            .collect(Collectors.toList());
+        return bulkOrders.stream().map(o -> modelMapper.map(o, BulkOrderVo.class)).toList();
     }
 
-    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseContractItemFee> otherFees, Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseContractFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }
         return otherFees.stream()
             .map(fee -> {
-                var bulkOrderVo = fee.getBulkOrderId() != null ? bulkOrderConverter.toVo(fee.getBulkOrderId()).orElse(null) : null;
-                return PurchaseSettlementOtherFeeDto.builder()
-                    .id(fee.getId())
-                    .settlementId(settlementId)
-                    .feeType(fee.getFeeType())
-                    .amount(fee.getAmount())
-                    .otherFeeDesc(fee.getRemark())
-                    .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
-                    .build();
+                var bulkOrderVo = Optional.ofNullable(fee.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null);
+                return modelMapper.map(fee, PurchaseSettlementOtherFeeDto.class)
+                    .setSettlementId(settlementId)
+                    .setOtherFeeDesc(fee.getRemark())
+                    .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null);
             })
             .collect(Collectors.toList());
+    }
+
+    private MaterialVo toMaterialVo(com.motiveschina.erp.domain.sys.material.Material material) {
+        if (material == null) return null;
+        var supplierId = material.getSupplier() != null ? material.getSupplier().getId() : null;
+        var customerId = material.getCustomer() != null ? material.getCustomer().getId() : null;
+        return modelMapper.map(material, MaterialVo.class)
+            .setSupplierId(supplierId)
+            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setCustomerId(customerId)
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
 }
 

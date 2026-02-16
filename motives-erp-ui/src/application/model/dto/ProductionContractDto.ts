@@ -1,4 +1,4 @@
-import type CompanyProfileVo from "../vo/CompanyProfileVo";
+import type CompanyVo from "../vo/CompanyVo";
 import type CustomerVo from "../vo/CustomerVo";
 import type SysFileDto from "./SysFileDto";
 import type ClauseVo from "../vo/ClauseVo";
@@ -21,8 +21,8 @@ export default interface ProductionContractDto {
   taxAmount?: number;
   extraAmount?: number;
   productAmount?: number;
-  companyProfileId?: number;
-  companyProfile?: CompanyProfileVo;
+  companyId?: number;
+  company?: CompanyVo;
   clauseId?: number;
   clause?: ClauseVo;
   clauseContent?: string;

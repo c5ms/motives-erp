@@ -4,18 +4,12 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shared.model.InvoiceType;
 import com.motiveschina.erp.domain.shared.model.SettlementMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料开发单明细")
 public class MaterialSampleOrderItemDto {
 

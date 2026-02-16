@@ -1,106 +1,92 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderItemDto;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
-import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MaterialRegisterOrderConverter {
 
-    private final MaterialRegisterOrderRepository materialRegisterOrderRepository;
-
-    public Optional<MaterialRegisterOrderDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return materialRegisterOrderRepository.findByIdWithItems(id).map(this::toDto);
-    }
+    private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
+    private final ModelMapper modelMapper;
 
     public MaterialRegisterOrderDto toDto(MaterialRegisterOrder order) {
-        if (order == null) {
-            return null;
-        }
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var items = order.getItems() == null ? Collections.<MaterialRegisterOrderItemDto>emptyList()
-            : order.getItems().stream().map(this::toItemDto).collect(Collectors.toList());
-        return buildDto(order, supplierConverter, customerConverter, items);
+        if (order == null) return null;
+        var items = order.getItems() == null ? Collections.<MaterialRegisterOrderItemDto>emptyList() : order.getItems().stream().map(this::toItemDto).toList();
+        return buildDto(order, items);
     }
 
     public MaterialRegisterOrderDto toSimpleDto(MaterialRegisterOrder order) {
-        if (order == null) {
-            return null;
-        }
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        return buildDto(order, supplierConverter, customerConverter, Collections.emptyList());
+        if (order == null) return null;
+        return buildDto(order, Collections.emptyList());
     }
 
-    private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order,
-                                              SupplierConverter supplierConverter, CustomerConverter customerConverter,
-                                              List<MaterialRegisterOrderItemDto> items) {
-        return MaterialRegisterOrderDto.builder()
-            .id(order.getId())
-            .version(order.getVersion())
-            .no(order.getNo())
-            .status(order.getStatus())
-            .category(order.getCategory())
-            .type(order.getType())
-            .path(order.getPath())
-            .nature(order.getNature())
-            .supplierArticle(order.getSupplierArticle())
-            .customerArticle(order.getCustomerArticle())
-            .source(order.getSource())
-            .purchaseUnit(order.getPurchaseUnit())
-            .purchaseCurrency(order.getPurchaseCurrency())
-            .baseUnit(order.getBaseUnit())
-            .invoiceName(order.getInvoiceName())
-            .technique(order.getTechnique())
-            .construction(order.getConstruction())
-            .density(order.getDensity())
-            .composition(order.getComposition())
-            .compositionEn(order.getCompositionEn())
-            .invoiceNameEn(order.getInvoiceNameEn())
-            .weight(order.getWeight())
-            .conversionRate(order.getConversionRate())
-            .minimumOrderQuantity(order.getMinimumOrderQuantity())
-            .productionCycleDays(order.getProductionCycleDays())
-            .remark(order.getRemark())
-            .items(items)
-            .supplier(order.getSupplier() != null ? supplierConverter.toVo(order.getSupplier()) : null)
-            .supplierId(order.getSupplier() != null ? order.getSupplier().getId() : null)
-            .customer(order.getCustomer() != null ? customerConverter.toVo(order.getCustomer()) : null)
-            .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
-            .build();
+    private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order, List<MaterialRegisterOrderItemDto> items) {
+        var supplierId = order.getSupplier() != null ? order.getSupplier().getId() : null;
+        var customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
+        return new MaterialRegisterOrderDto()
+            .setId(order.getId())
+            .setVersion(order.getVersion())
+            .setNo(order.getNo())
+            .setStatus(order.getStatus())
+            .setCategory(order.getCategory())
+            .setType(order.getType())
+            .setPath(order.getPath())
+            .setNature(order.getNature())
+            .setSupplierArticle(order.getSupplierArticle())
+            .setCustomerArticle(order.getCustomerArticle())
+            .setSource(order.getSource())
+            .setPurchaseUnit(order.getPurchaseUnit())
+            .setPurchaseCurrency(order.getPurchaseCurrency())
+            .setBaseUnit(order.getBaseUnit())
+            .setInvoiceName(order.getInvoiceName())
+            .setTechnique(order.getTechnique())
+            .setConstruction(order.getConstruction())
+            .setDensity(order.getDensity())
+            .setComposition(order.getComposition())
+            .setCompositionEn(order.getCompositionEn())
+            .setInvoiceNameEn(order.getInvoiceNameEn())
+            .setWeight(order.getWeight())
+            .setConversionRate(order.getConversionRate())
+            .setMinimumOrderQuantity(order.getMinimumOrderQuantity())
+            .setProductionCycleDays(order.getProductionCycleDays())
+            .setRemark(order.getRemark())
+            .setItems(items)
+            .setSupplierId(supplierId)
+            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setCustomerId(customerId)
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
 
     public MaterialRegisterOrderItemDto toItemDto(MaterialRegisterOrderItem item) {
         if (item == null) {
             return null;
         }
-        return MaterialRegisterOrderItemDto.builder()
-            .id(item.getId())
-            .specification(item.getSpecification())
-            .color(item.getColor())
-            .colorEn(item.getColorEn())
-            .price(item.getPrice())
-            .specialPrice(item.getSpecialPrice())
-            .exclusivePrice(item.getExclusivePrice())
-            .internalArticle(item.getInternalArticle())
-            .materialId(item.getMaterialId())
-            .build();
+        return new MaterialRegisterOrderItemDto()
+            .setId(item.getId())
+            .setSpecification(item.getSpecification())
+            .setColor(item.getColor())
+            .setColorEn(item.getColorEn())
+            .setPrice(item.getPrice())
+            .setSpecialPrice(item.getSpecialPrice())
+            .setExclusivePrice(item.getExclusivePrice())
+            .setInternalArticle(item.getInternalArticle())
+            .setMaterialId(item.getMaterialId());
     }
 }

@@ -7,14 +7,16 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestFilter;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.criteria.Subquery;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -35,17 +38,24 @@ public class DeliveryRequestService {
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequest> query(DeliveryRequestQuery query, Pageable pageable) {
-        var filter = DeliveryRequestFilter.builder()
-            .no(query.getNo())
-            .invoiceNo(query.getInvoiceNo())
-            .customerId(query.getCustomerId())
-            .portOfLoading(query.getPortOfLoading())
-            .portOfDestination(query.getPortOfDestination())
-            .shipDateFrom(query.getShipDateFrom())
-            .shipDateTo(query.getShipDateTo())
-            .status(query.getStatus())
-            .build();
-        return deliveryRequestRepository.findAll(filter.toSpec(), pageable);
+        var spec = Specifications.query(DeliveryRequest.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(DeliveryRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> {
+                Subquery<Long> sq = q.subquery(Long.class);
+                var bsRoot = sq.from(BulkShipment.class);
+                sq.select(bsRoot.get("id"));
+                sq.where(b.equal(bsRoot.get(BulkShipment.Fields.deliveryRequestId), root.get("id")),
+                    b.like(bsRoot.get(BulkShipment.Fields.invoiceNo), "%" + query.getInvoiceNo() + "%"));
+                return b.exists(sq);
+            })
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getPortOfLoading()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.portOfLoading), query.getPortOfLoading()))
+            .and(StringUtils.isNotBlank(query.getPortOfDestination()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.portOfDestination), query.getPortOfDestination()))
+            .and(Objects.nonNull(query.getShipDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateFrom()))
+            .and(Objects.nonNull(query.getShipDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateTo()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.status), query.getStatus()))
+            .getSpec();
+        return deliveryRequestRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -57,7 +67,7 @@ public class DeliveryRequestService {
         if (request.isNew()) {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             request.setCustomer(customerRepository.require(dto.getCustomerId()));
-            request.setNo(ServiceUtils.nextNo(NoType.DELIVERY_REQUEST));
+            request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_REQUEST));
             request.setGoodType(dto.getDeliveryType() != null ? dto.getDeliveryType() : DeliveryGoodType.BULK);
             request.setStatus(DeliveryRequestStatus.DRAFT);
         } else {

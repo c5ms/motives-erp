@@ -2,23 +2,17 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货工艺书")
 public class BulkTechnicDto {
 
@@ -29,7 +23,7 @@ public class BulkTechnicDto {
     private Long version;
 
     @Schema(description = "编号")
-    private No no;
+    private OrderNo no;
 
     @NotNull(message = "客户ID不能为空")
     @Schema(description = "客户ID")
@@ -54,7 +48,6 @@ public class BulkTechnicDto {
     private List<Long> fileIds;
 
     @Schema(description = "状态")
-    @Builder.Default
     private BulkTechnicStatus status = BulkTechnicStatus.DRAFT;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)

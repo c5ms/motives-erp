@@ -31,13 +31,13 @@
       </div>
       <div class="flex items-center gap-1">
         <span class="text-gray-500 w-18 flex-shrink-0">往来账户：</span>
-        <span class="text-gray-800 truncate">{{ contract.companyProfile?.name || '-' }}</span>
+        <span class="text-gray-800 truncate">{{ contract.company?.name || '-' }}</span>
       </div>
     </div>
     <div class="border-t border-t-gray-200 p-2 space-y-1">
       <div class="flex items-center gap-1 mb-1">
         <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contract.status"/>
-        <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractSettlementStatus" :value="contract.settlementStatus"/>
+        <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contract.settlementStatus"/>
         <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"/>
         <app-dict-render :dictionary="SysDictionary.MaterialRequestPurpose" :value="contract.purpose"/>
         <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="contract.materialSource"/>

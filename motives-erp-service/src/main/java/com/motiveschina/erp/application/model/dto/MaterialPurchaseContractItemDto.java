@@ -2,18 +2,12 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "采购合同项")
 public class MaterialPurchaseContractItemDto {
 
@@ -30,7 +24,10 @@ public class MaterialPurchaseContractItemDto {
     private Long scheduleId;
 
     @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseVo materialSchedule;
+    private MaterialPurchaseVo materialPurchase;
+
+    @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receiver;
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
@@ -41,11 +38,11 @@ public class MaterialPurchaseContractItemDto {
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "备料单ID")
-    private Long preparationId;
+    @Schema(description = "物料采购单ID")
+    private Long purchaseOrderId;
 
-    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPrepOrderVo preparation;
+    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo preparation;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -61,6 +58,9 @@ public class MaterialPurchaseContractItemDto {
 
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
+
+    @Schema(description = "采购金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchaseAmount;
 
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;

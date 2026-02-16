@@ -28,7 +28,7 @@
       </el-table-column>
       <el-table-column label="业务" v-slot="{row}" min-width="260">
         <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
-        <material-preparation-cell v-if="row.item.preparation" :preparation="row.item.preparation" border/>
+        <material-purchase-order-cell v-if="row.item.preparation" :order="row.item.preparation" border/>
       </el-table-column>
       <el-table-column label="物料" v-slot="{row}" min-width="180">
         <material-cell v-if="row.item.material" :columns="2" :material="row.item.material" show-main border/>
@@ -66,7 +66,7 @@
       </div>
       <el-table row-key="id" ref="materialTransferTable" border :data="materialTransferGrid.rows" show-overflow-tooltip empty-text="暂无可选择的调拨计划" @selection-change="(selection: MaterialTransferDto[])=>materialTransferGrid.select(selection)" @row-click="handleMaterialTransferRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="计划ID" prop="id" width="80" />
+        <el-table-column label="计划ID" prop="id" width="80"/>
         <el-table-column label="库存ID" prop="inventoryId" width="100" align="left">
           <template #default="{row}">
             <span v-if="row.inventoryId">{{ row.inventoryId }}</span>
@@ -78,7 +78,7 @@
         </el-table-column>
         <el-table-column label="业务" v-slot="{row}" min-width="260">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-          <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
+          <material-purchase-order-cell v-if="row.preparation" :order="row.preparation" border/>
         </el-table-column>
         <el-table-column label="物料" min-width="180">
           <template #default="{row}">
@@ -134,7 +134,7 @@
 </template>
 
 <script lang="ts" setup>
-import {watch, ref, useTemplateRef, nextTick} from "vue";
+import {nextTick, ref, useTemplateRef, watch} from "vue";
 import {Back, Delete, List, Plus, Refresh, Save, Search} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type InventoryTransferOrderDto from "@/application/model/dto/InventoryTransferOrderDto";
@@ -145,25 +145,19 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import InventoryTransferOrderService from "@/application/service/InventoryTransferOrderService.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import InventoryCell from "@/application/view/support/cell/InventoryCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type InventoryDto from "@/application/model/dto/InventoryDto";
-import inventoryApi from "@/application/api/inventoryApi.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto";
 import type MaterialTransferQuery from "@/application/model/query/MaterialTransferQuery.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
@@ -309,7 +303,7 @@ const loadMaterialTransfersForSelector = async () => {
     // 使用专用接口查询未关联调拨单的计划
     const result = await materialTransferApi.queryAvailableForTransferOrder(query, materialTransferGrid.pagination)
     materialTransferGrid.updatePage(result)
-    
+
     // 恢复之前选中的行的复选框状态
     await nextTick()
     const table = materialTransferTable.value
@@ -361,7 +355,7 @@ const handleConfirmMaterialTransferSelect = async () => {
         Notifier.messageWarning(`调拨计划 ID 不存在`)
         continue
       }
-      
+
       const exists = editableItems.some((item: EditableItem<InventoryTransferOrderItemDto>) => item.item.materialTransferId === materialTransfer.id)
       if (exists) {
         continue
@@ -382,7 +376,7 @@ const handleConfirmMaterialTransferSelect = async () => {
 
     // 触发 saved 事件，让父组件刷新数据
     emits('saved')
-    
+
     Notifier.messageSuccess(`成功添加 ${materialTransferIds.length} 条调拨明细`)
     showInventorySelector.value = false
     materialTransferGrid.select([])
@@ -409,10 +403,10 @@ const handleDeleteItem = async (row: EditableItem<InventoryTransferOrderItemDto>
   try {
     await Notifier.messageConfirm('您确定要删除该明细吗？')
     loading.startLoading()
-    
+
     // 调用 deleteItems 接口，传递明细项记录ID
     await inventoryTransferOrderApi.deleteItems(props.transfer.id, [row.item.id])
-    
+
     deleteItem(row)
     merge()
     emits('saved')

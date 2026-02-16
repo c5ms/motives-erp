@@ -6,7 +6,8 @@ import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.service.MaterialDevOrderService;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.material.develop.MaterialDevOrderRepository;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,24 +30,25 @@ public class MaterialDevOrderController {
 
     private final MaterialDevOrderService materialDevOrderService;
     private final MaterialDevOrderConverter materialDevOrderConverter;
+    private final MaterialDevOrderRepository materialDevOrderRepository;
 
     @Operation(summary = "保存")
     @PostMapping("materialDevOrder.save")
     public MaterialDevOrderDto save(@Validated @RequestBody MaterialDevOrderDto dto) {
         var order = materialDevOrderService.save(dto);
-        return materialDevOrderConverter.toDto(order.getId()).orElseThrow();
+        return materialDevOrderRepository.findByIdWithRequirements(order.getId()).map(materialDevOrderConverter::toDto).orElseThrow();
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("materialDevOrder.getById")
     public Optional<MaterialDevOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialDevOrderConverter.toDto(id);
+        return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto);
     }
 
     @Operation(summary = "根据单号获取")
     @GetMapping("materialDevOrder.getByNo")
-    public Optional<MaterialDevOrderDto> getByNo(@Parameter(description = "开发单号") @RequestParam No no) {
-        return materialDevOrderConverter.toDtoByNo(no);
+    public Optional<MaterialDevOrderDto> getByNo(@Parameter(description = "开发单号") @RequestParam OrderNo no) {
+        return materialDevOrderRepository.findByNo(no).flatMap(o -> materialDevOrderRepository.findByIdWithRequirements(o.getId())).map(materialDevOrderConverter::toDto);
     }
 
     @Operation(summary = "分页查询")
@@ -67,21 +69,21 @@ public class MaterialDevOrderController {
     @PostMapping("materialDevOrder.submit")
     public MaterialDevOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         materialDevOrderService.submit(id);
-        return materialDevOrderConverter.toDto(id).orElseThrow();
+        return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto).orElseThrow();
     }
 
     @Operation(summary = "开始办理")
     @PostMapping("materialDevOrder.start")
     public MaterialDevOrderDto start(@Parameter(description = "ID") @RequestParam Long id) {
         materialDevOrderService.start(id);
-        return materialDevOrderConverter.toDto(id).orElseThrow();
+        return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto).orElseThrow();
     }
 
     @Operation(summary = "完成办理")
     @PostMapping("materialDevOrder.complete")
     public MaterialDevOrderDto complete(@Parameter(description = "ID") @RequestParam Long id) {
         materialDevOrderService.complete(id);
-        return materialDevOrderConverter.toDto(id).orElseThrow();
+        return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto).orElseThrow();
     }
 
     @Operation(summary = "保存开发需求")

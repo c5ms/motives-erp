@@ -4,7 +4,7 @@ export interface MaterialPurchaseContractQuery {
   materialCategory?: string;
   materialSource?: string;
   purpose?: string;
-  companyProfileId?: number;
+  companyId?: number;
   status?: string;
   settlementStatus?: string;
   no?: string;

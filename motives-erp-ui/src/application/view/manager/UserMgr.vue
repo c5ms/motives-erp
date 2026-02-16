@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="userGrid" pagination  show-query-form use-auto-height @query="queryUser()">
+    <app-grid-view :grid="userGrid" pagination show-query-form use-auto-height @query="queryUser()">
       <template #form>
         <app-grid-param label="部门">
           <dept-select v-model="userGridQuery.query.deptId"/>
@@ -12,9 +12,9 @@
         </app-grid-param>
       </template>
 
-<!--      <template #title>-->
-<!--        <el-button :icon="Upload" type="warning" @click="handleImport()">导入用户</el-button>-->
-<!--      </template>-->
+      <!--      <template #title>-->
+      <!--        <el-button :icon="Upload" type="warning" @click="handleImport()">导入用户</el-button>-->
+      <!--      </template>-->
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryUser()">查询</el-button>
@@ -23,8 +23,8 @@
 
       <template #data>
         <el-table :data="userGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-              <el-table-column label="ID" prop="id" align="right" width="60"/>
-              <el-table-column label="头像" v-slot="{row}" align="center" width="80">
+          <el-table-column label="ID" prop="id" align="right" width="60"/>
+          <el-table-column label="头像" v-slot="{row}" align="center" width="80">
             <el-avatar v-if="row.avatar" :size="40" :src="row.avatar">
               <template #error>
                 <div class="flex items-center justify-center w-full h-full bg-gray-200">
@@ -179,7 +179,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Refresh, Search, Undo, Upload} from "@icon-park/vue-next";
+import {Refresh, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

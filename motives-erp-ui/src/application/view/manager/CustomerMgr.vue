@@ -170,12 +170,12 @@
                     <el-input v-model.trim="customerEditor.data.insuranceBuyerCode" clearable maxlength="100"/>
                   </el-form-item>
                   <el-form-item label="投保比例" prop="insuranceRatio">
-                    <el-input  type="number" v-model="customerEditor.data.insuranceRatio" :controls="false" :min="0" :max="100" :precision="2" align="left">
+                    <el-input type="number" v-model="customerEditor.data.insuranceRatio" :controls="false" :min="0" :max="100" :precision="2" align="left">
                       <template #suffix>%</template>
                     </el-input>
                   </el-form-item>
                   <el-form-item label="生效额度" prop="insuranceLimit">
-                    <el-input  type="number" v-model="customerEditor.data.insuranceLimit" :controls="false" :min="0" :precision="2" align="left">
+                    <el-input type="number" v-model="customerEditor.data.insuranceLimit" :controls="false" :min="0" :precision="2" align="left">
                       <template #suffix>元</template>
                     </el-input>
                   </el-form-item>

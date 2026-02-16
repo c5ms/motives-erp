@@ -12,17 +12,17 @@
               <span class="kpi-value">{{ productionList.length }}</span>
               <span class="kpi-label">排产单</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value">{{ totalQty.toLocaleString() }}</span>
               <span class="kpi-label">总数量（件）</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value success">{{ overallPercent }}%</span>
               <span class="kpi-label">整体进度</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: delayCount > 0 }">{{ delayCount }}</span>
               <span class="kpi-label">进度滞后</span>
@@ -38,9 +38,9 @@
             <el-button type="primary" link @click="go('/ProductionScheduleMgr')">生产跟踪</el-button>
           </div>
           <el-table :data="productionList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="130" />
-            <el-table-column label="款号" prop="styleNo" width="100" />
-            <el-table-column label="工厂" prop="factory" min-width="110" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130"/>
+            <el-table-column label="款号" prop="styleNo" width="100"/>
+            <el-table-column label="工厂" prop="factory" min-width="110"/>
             <el-table-column label="排产数量" prop="qty" width="100" align="right">
               <template #default="{ row }">{{ row.qty?.toLocaleString() }}</template>
             </el-table-column>
@@ -49,10 +49,10 @@
             </el-table-column>
             <el-table-column label="进度" width="140">
               <template #default="{ row }">
-                <el-progress :percentage="row.percent" :stroke-width="6" :color="row.percent >= 80 ? '#67C23A' : row.percent >= 50 ? '#E6A23C' : '#409EFF'" />
+                <el-progress :percentage="row.percent" :stroke-width="6" :color="row.percent >= 80 ? '#67C23A' : row.percent >= 50 ? '#E6A23C' : '#409EFF'"/>
               </template>
             </el-table-column>
-            <el-table-column label="交期" prop="deliveryDate" width="110" />
+            <el-table-column label="交期" prop="deliveryDate" width="110"/>
             <el-table-column label="状态" width="90">
               <template #default="{ row }">
                 <el-tag v-if="row.delay" type="warning" size="small" effect="plain">滞后</el-tag>
@@ -68,17 +68,17 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import {computed} from 'vue';
+import {useRouter} from 'vue-router';
 import AppPage from '@/framework/component/AppPage.vue';
 
 const router = useRouter();
 
 const productionList = [
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80, deliveryDate: '2025-03-15', delay: false },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75, deliveryDate: '2025-03-15', delay: false },
-  { orderNo: 'BO-2025-0128', styleNo: 'ST-8802', factory: '某某服装厂', qty: 8000, doneQty: 7200, percent: 90, deliveryDate: '2025-03-20', delay: false },
-  { orderNo: 'BO-2025-0125', styleNo: 'ST-8803', factory: '某某成衣厂', qty: 15000, doneQty: 3000, percent: 20, deliveryDate: '2025-03-25', delay: true },
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80, deliveryDate: '2025-03-15', delay: false},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75, deliveryDate: '2025-03-15', delay: false},
+  {orderNo: 'BO-2025-0128', styleNo: 'ST-8802', factory: '某某服装厂', qty: 8000, doneQty: 7200, percent: 90, deliveryDate: '2025-03-20', delay: false},
+  {orderNo: 'BO-2025-0125', styleNo: 'ST-8803', factory: '某某成衣厂', qty: 15000, doneQty: 3000, percent: 20, deliveryDate: '2025-03-25', delay: true},
 ];
 
 const totalQty = computed(() => productionList.reduce((s, r) => s + (r.qty ?? 0), 0));

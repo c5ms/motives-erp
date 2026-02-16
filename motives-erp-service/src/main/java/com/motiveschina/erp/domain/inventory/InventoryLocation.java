@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

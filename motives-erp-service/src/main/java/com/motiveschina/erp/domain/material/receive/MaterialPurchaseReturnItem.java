@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

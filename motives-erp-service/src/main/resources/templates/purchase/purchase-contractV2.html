@@ -127,7 +127,7 @@
 
     <table class="meta-table">
         <tr>
-            <td>需方：<span th:text="${model.contract.companyProfile != null ? model.contract.companyProfile.name : ''}">-</span></td>
+            <td>需方：<span th:text="${model.contract.company != null ? model.contract.company.name : ''}">-</span></td>
             <td>合同编号：<span th:text="${model.contract != null and model.contract.no != null ? model.contract.no : ''}">-</span></td>
             <td>合同币种：<span th:text="${model.currencyLabel != null ? model.currencyLabel : '-'}">-</span></td>
             <td>签约地点：<span th:text="${model.contract.signingPlace != null ? model.contract.signingPlace : ''}">-</span></td>
@@ -168,12 +168,11 @@
                     <td th:text="${detail.material != null and detail.material.color != null ? detail.material.color : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.specification != null ? detail.material.specification : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.composition != null ? detail.material.composition : '-'}">-</td>
-                    <td th:text="${detail.material != null and detail.material.specification != null ? detail.material.specification : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.weight != null ? #numbers.formatDecimal(detail.material.weight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.purchaseUnit != null ? model.translateDict(model.dictMaterialUnit, detail.material.purchaseUnit) : '-'}">-</td>
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.unitPrice != null ? #numbers.formatDecimal(detail.unitPrice, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.totalAmountWithTax != null ? #numbers.formatDecimal(detail.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.amount != null and detail.amount.totalAmountWithTax != null ? #numbers.formatDecimal(detail.amount.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td th:text="${detail.receiveFactory != null and detail.receiveFactory.shortName != null ? detail.receiveFactory.shortName : '-'}">-</td>
                     <td th:text="${detail.deliveryDate != null ? #temporals.format(detail.deliveryDate, 'yyyy-MM-dd') : '-'}">-</td>
                 </tr>
@@ -192,8 +191,8 @@
         </table>
     </div>
 
-    <div class="section" th:if="${!#lists.isEmpty(model.receiveFactories)}">
-        <div class="section-title"><span>收料工厂信息</span></div>
+    <div class="section" th:if="${!#lists.isEmpty(model.receivers)}">
+        <div class="section-title"><span>物料采购收料方</span></div>
         <table class="detail-table">
             <thead>
             <tr>
@@ -205,13 +204,13 @@
             </tr>
             </thead>
             <tbody>
-            <th:block th:with="receiveFactories=${model.receiveFactories}">
-                <tr th:each="factory : ${receiveFactories}">
-                    <td th:text="${factory.factory != null and factory.factory.shortName != null ? factory.factory.shortName : '-'}">-</td>
-                    <td th:text="${factory.contactName != null and !#strings.isEmpty(factory.contactName) ? factory.contactName : '-'}">-</td>
-                    <td th:text="${factory.contactPhone != null and !#strings.isEmpty(factory.contactPhone) ? factory.contactPhone : '-'}">-</td>
-                    <td th:text="${factory.address != null and !#strings.isEmpty(factory.address) ? factory.address : '-'}">-</td>
-                    <td th:text="${factory.remark != null and !#strings.isEmpty(factory.remark) ? factory.remark : '-'}">-</td>
+            <th:block th:with="receivers=${model.receivers}">
+                <tr th:each="receiver : ${receivers}">
+                    <td th:text="${receiver.factory != null and receiver.factory.shortName != null ? receiver.factory.shortName : '-'}">-</td>
+                    <td th:text="${receiver.contactName != null and !#strings.isEmpty(receiver.contactName) ? receiver.contactName : '-'}">-</td>
+                    <td th:text="${receiver.contactPhone != null and !#strings.isEmpty(receiver.contactPhone) ? receiver.contactPhone : '-'}">-</td>
+                    <td th:text="${receiver.address != null and !#strings.isEmpty(receiver.address) ? receiver.address : '-'}">-</td>
+                    <td th:text="${receiver.remark != null and !#strings.isEmpty(receiver.remark) ? receiver.remark : '-'}">-</td>
                 </tr>
             </th:block>
             </tbody>

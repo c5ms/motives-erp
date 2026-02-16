@@ -1,15 +1,14 @@
 package com.motiveschina.erp.domain.bulk.quotation;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +19,12 @@ import java.util.Optional;
 @Table(name = "bulk_quotation")
 @Getter
 @Setter
+@FieldNameConstants
 public class BulkQuotation extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-    public static final ErrorCode NO_QUOTATION_ITEM = SimpleErrorCode.of("NO_QUOTATION_ITEM", "报价单没有报价明细，无法提交");
 
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;// 编号
+    private OrderNo no;// 编号
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -60,7 +58,7 @@ public class BulkQuotation extends AbstractDomainRoot {
     private BulkQuotationStatus status = BulkQuotationStatus.DRAFT; // 报价单状态
 
     public void submit() {
-        AssertionUtils.must(this.status == BulkQuotationStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == BulkQuotationStatus.DRAFT, "报价单状态无效");
         this.status = BulkQuotationStatus.EFFECTIVE;
     }
 
@@ -78,7 +76,7 @@ public class BulkQuotation extends AbstractDomainRoot {
     }
 
     public void removeItems(List<Long> itemIds) {
-        AssertionUtils.must(this.getStatus() == BulkQuotationStatus.DRAFT, BulkQuotation.INVALID_STATUS);
+        AssertionUtils.must(this.getStatus() == BulkQuotationStatus.DRAFT, "报价单状态无效");
         this.items.removeIf(item -> itemIds.contains(item.getId()));
     }
 

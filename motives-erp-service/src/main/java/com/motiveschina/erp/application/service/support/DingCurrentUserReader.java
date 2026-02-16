@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.common.user.CurrentUser;
-import com.motiveschina.erp.domain.common.user.CurrentUserReader;
-import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.CurrentUserReader;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

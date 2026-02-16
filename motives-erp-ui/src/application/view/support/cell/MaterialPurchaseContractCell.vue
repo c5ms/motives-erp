@@ -12,7 +12,6 @@
 import type MaterialPurchaseContractVo from "@/application/model/vo/MaterialPurchaseContractVo.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import utils from "@/framework/util/Utils.ts";
 import PurchaseContractLink from "@/application/view/support/link/MaterialPurchaseContractLink.vue";
 import {Edit} from "@icon-park/vue-next";
 import {useRouter} from "vue-router";

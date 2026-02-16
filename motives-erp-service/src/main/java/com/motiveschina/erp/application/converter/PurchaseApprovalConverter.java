@@ -4,11 +4,13 @@ import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.approval.DingApprovalRepository;
-import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,18 +22,11 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class PurchaseApprovalConverter {
 
-    private final DingApprovalRepository dingApprovalRepository;
     private final DingUserRepository dingUserRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final CustomerConverter customerConverter;
-    private final SupplierConverter supplierConverter;
-
-    public Optional<DingApprovalDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return dingApprovalRepository.findById(id).map(this::toDto);
-    }
+    private final CustomerRepository customerRepository;
+    private final SupplierRepository supplierRepository;
+    private final ModelMapper modelMapper;
 
     public DingApprovalDto toDto(DingApproval dingApproval) {
         if (dingApproval == null) {
@@ -52,53 +47,45 @@ public class PurchaseApprovalConverter {
                 .orElse(null);
         }
 
-        DingApprovalDto.DingApprovalDtoBuilder builder = DingApprovalDto.builder()
-            .id(dingApproval.getId())
-            .version(dingApproval.getVersion())
-            .processInstanceId(dingApproval.getProcessInstanceId())
-            .businessId(dingApproval.getBusinessId())
-            .title(dingApproval.getTitle())
-            .status(dingApproval.getStatus() != null ? dingApproval.getStatus().name() : null)
-            .originatorUserId(dingApproval.getOriginatorUserId())
-            .originatorUserName(originatorUserName)
-            .originatorDeptName(dingApproval.getOriginatorDeptName())
-            .result(dingApproval.getResult() != null ? dingApproval.getResult().name() : null)
-            .bizAction(dingApproval.getBizAction() != null ? dingApproval.getBizAction().name() : null)
-            .fieldMap(fieldMap)
-            .createAt(dingApproval.getCreateAt())
-            .finishTime(dingApproval.getFinishTime())
-            .updateAt(dingApproval.getUpdateAt())
-            .waitExecutorUserIds(dingApproval.getWaitExecutorUserIds() != null ? new ArrayList<>(dingApproval.getWaitExecutorUserIds()) : null);
+        var dto = new DingApprovalDto()
+            .setId(dingApproval.getId())
+            .setVersion(dingApproval.getVersion())
+            .setProcessInstanceId(dingApproval.getProcessInstanceId())
+            .setBusinessId(dingApproval.getBusinessId())
+            .setTitle(dingApproval.getTitle())
+            .setStatus(dingApproval.getStatus() != null ? dingApproval.getStatus().name() : null)
+            .setOriginatorUserId(dingApproval.getOriginatorUserId())
+            .setOriginatorUserName(originatorUserName)
+            .setOriginatorDeptName(dingApproval.getOriginatorDeptName())
+            .setResult(dingApproval.getResult() != null ? dingApproval.getResult().name() : null)
+            .setBizAction(dingApproval.getBizAction() != null ? dingApproval.getBizAction().name() : null)
+            .setFieldMap(fieldMap)
+            .setCreateAt(dingApproval.getCreateAt())
+            .setFinishTime(dingApproval.getFinishTime())
+            .setUpdateAt(dingApproval.getUpdateAt())
+            .setWaitExecutorUserIds(dingApproval.getWaitExecutorUserIds() != null ? new ArrayList<>(dingApproval.getWaitExecutorUserIds()) : null);
 
         if (dingApproval.getWaitExecutorUserIds() != null && !dingApproval.getWaitExecutorUserIds().isEmpty()) {
-            List<String> waitExecutorUserNames = dingUserRepository.findByUserIdIn(dingApproval.getWaitExecutorUserIds())
-                .stream()
-                .map(DingUser::getName)
-                .collect(Collectors.toList());
-            builder.waitExecutorUserNames(waitExecutorUserNames);
+            dto.setWaitExecutorUserNames(dingUserRepository.findByUserIdIn(dingApproval.getWaitExecutorUserIds())
+                .stream().map(DingUser::getName).collect(Collectors.toList()));
         }
 
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
-            materialPurchaseContractRepository.findById(dingApproval.getBasicInfo().getId())
-                .ifPresent(contract -> {
-                    builder.contractNo(contract.getNo() != null ? contract.getNo().toString() : null);
-                    if (contract.getSupplier() != null) {
-                        SupplierVo supplierVo = supplierConverter.toVo(contract.getSupplier());
-                        builder.supplier(supplierVo);
-                    }
-                    if (contract.getCustomer() != null) {
-                        CustomerVo customerVo = customerConverter.toVo(contract.getCustomer());
-                        builder.customer(customerVo);
-                    }
-                    if (contract.getAmount() != null) {
-                        builder.taxAmount(contract.getAmount().getTaxAmount());
-                        builder.totalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
-                    }
-                    builder.currency(contract.getCurrency());
-                });
+            materialPurchaseContractRepository.findById(dingApproval.getBasicInfo().getId()).ifPresent(contract -> {
+                dto.setContractNo(contract.getNo() != null ? contract.getNo().toString() : null);
+                var supplierId = contract.getSupplier() != null ? contract.getSupplier().getId() : null;
+                var customerId = contract.getCustomer() != null ? contract.getCustomer().getId() : null;
+                dto.setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
+                dto.setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+                if (contract.getAmount() != null) {
+                    dto.setTaxAmount(contract.getAmount().getTaxAmount());
+                    dto.setTotalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
+                }
+                dto.setCurrency(contract.getCurrency());
+            });
         }
 
-        return builder.build();
+        return dto;
     }
 }
 

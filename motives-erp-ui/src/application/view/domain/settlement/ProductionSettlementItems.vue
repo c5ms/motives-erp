@@ -53,20 +53,20 @@
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算数量" prop="item.adjustedQuantity" width="100">
           <rich-cell-editor v-if="row.isEditing"
-                         v-model="row.item.adjustedQuantity"
-                         :is-editing="row.isEditing"
-                         :precision="2"
-                         type="number"
-                         @change="() => onItemChanged(row)"/>
+                            v-model="row.item.adjustedQuantity"
+                            :is-editing="row.isEditing"
+                            :precision="2"
+                            type="number"
+                            @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{ row.item.adjustedQuantity ?? '输入数量' }} </span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算单价" prop="item.adjustedPrice" width="100">
           <rich-cell-editor v-if="row.isEditing"
-                         v-model="row.item.adjustedPrice"
-                         :is-editing="row.isEditing"
-                         :precision="2"
-                         type="number"
-                         @change="() => onItemChanged(row)"/>
+                            v-model="row.item.adjustedPrice"
+                            :is-editing="row.isEditing"
+                            :precision="2"
+                            type="number"
+                            @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{ row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价' }} </span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算总金额" prop="item.adjustedQuantity" width="100">

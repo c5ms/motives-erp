@@ -4,12 +4,17 @@ import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.sample.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrder;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderItem;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderRepository;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -46,7 +52,7 @@ public class MaterialSampleOrderService {
         order.setDevRemark(dto.getDevRemark());
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_SAMPLE_ORDER));
+            order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SAMPLE_ORDER));
             order.setStatus(MaterialSampleOrderStatus.DRAFT);
         }
 
@@ -64,13 +70,13 @@ public class MaterialSampleOrderService {
 
     @Transactional(readOnly = true)
     public Page<MaterialSampleOrder> query(MaterialSampleOrderQuery query, Pageable pageable) {
-        var filter = MaterialSampleOrderFilter.builder()
-            .customerId(query.getCustomerId())
-            .category(query.getCategory())
-            .status(query.getStatus())
-            .statusIn(query.getStatusIn())
-            .build();
-        return materialSampleOrderRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialSampleOrder.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.category), query.getCategory()))
+            .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialSampleOrder.Fields.status).in(query.getStatusIn()))
+            .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.status), query.getStatus()))
+            .getSpec();
+        return materialSampleOrderRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

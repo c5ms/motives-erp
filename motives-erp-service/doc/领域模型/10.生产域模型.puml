@@ -1,0 +1,61 @@
+@startuml
+
+title 生产域业务模型
+left to right direction
+
+package 基础域 #lightcyan {
+    class 客户 {
+        编码
+        名称
+    }
+    class 工厂 {
+        名称
+    }
+}
+
+package 生产域.schedule #lightpink {
+    class 生产排产 {
+        生产需求
+        大货订单ID
+        工厂
+        客户
+        排产数量
+        已出运数量
+        交期
+        首周日产能
+    }
+}
+
+package 生产域.request #lightpink {
+    class 生产需求 {
+        需求来源
+    }
+}
+
+package 生产域.material #lightpink {
+    class 生产退料单 {
+        退料单
+    }
+    class 退料明细 {
+        物料
+        数量
+    }
+}
+
+package 大货域 #lightblue {
+    class 大货订单 {
+        订单编号
+    }
+}
+
+' 关系定义
+工厂 "1" --> "n" 生产排产
+生产排产 ..> 生产需求 : 关联
+生产排产 ..> 大货订单 : 关联
+
+note right of 生产排产
+  排产来自生产需求，关联大货订单。
+  加工合同见「加工合同模型」。
+end note
+
+@enduml

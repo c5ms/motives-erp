@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="budgetGrid" pagination  show-query-form @query="queryBudget">
+    <app-grid-view :grid="budgetGrid" pagination show-query-form @query="queryBudget">
 
       <template #form>
         <app-grid-param label="客户">
@@ -70,18 +70,18 @@
             <el-input v-model.trim="budgetCreator.data.styleNo" :disabled="budgetCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
-            <el-input  type="number" v-model="budgetCreator.data.exchangeRate"
-                             :precision="8"
-                             :step="0.0001"
-                             class="w-full"
-                             placeholder="请输入汇率"/>
+            <el-input type="number" v-model="budgetCreator.data.exchangeRate"
+                      :precision="8"
+                      :step="0.0001"
+                      class="w-full"
+                      placeholder="请输入汇率"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input  type="number" v-model="budgetCreator.data.taxRate"
-                             :precision="8"
-                             :step="0.0001"
-                             class="w-full"
-                             placeholder="请输入税率"/>
+            <el-input type="number" v-model="budgetCreator.data.taxRate"
+                      :precision="8"
+                      :step="0.0001"
+                      class="w-full"
+                      placeholder="请输入税率"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">
             <el-input v-model.trim="budgetCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
@@ -115,13 +115,11 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkBudgetEdit from "@/application/view/domain/bulk/BulkBudgetEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();

@@ -10,9 +10,9 @@ public enum MaterialRequestPurpose implements DomainEnum {
     //  客户备料
     PREPARE_FOR_CUSTOMER,
 
-    //  内部备料
+    //  自主备料
     PREPARE_FOR_INTERNAL,
 
-    //  物料销售
+    //  物料销售，未开发
     PURCHASE_FOR_SALE;
 }

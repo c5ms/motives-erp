@@ -1,11 +1,11 @@
 package com.motiveschina.erp.domain.material.transfer;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -51,8 +51,8 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "preparation_id")
-    private Long preparationId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -115,7 +115,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
         transfer.unitPrice = unitPrice;
         transfer.bulkOrderId = plan.getBulkOrderId();
         transfer.bulkMaterialId = plan.getBulkMaterialId();
-        transfer.preparationId = plan.getPreparationId();
+        transfer.purchaseOrderId = plan.getPurchaseOrderId();
         transfer.customer = plan.getCustomer();
         transfer.styleNo = plan.getStyleNo();
         transfer.deliveryDate = deliveryDate;

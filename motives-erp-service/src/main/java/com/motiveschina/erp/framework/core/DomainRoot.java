@@ -4,6 +4,4 @@ public interface DomainRoot {
 
     Long getId();
 
-    String bizType();
-
 }

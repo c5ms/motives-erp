@@ -85,7 +85,6 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

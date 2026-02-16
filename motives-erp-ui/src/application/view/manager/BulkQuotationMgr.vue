@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="quotationGrid" pagination  show-query-form @query="queryQuotation">
+    <app-grid-view :grid="quotationGrid" pagination show-query-form @query="queryQuotation">
       <template #form>
         <app-grid-param label="编号">
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
@@ -105,7 +105,6 @@ import quotationUtils from "@/application/service/BulkQuotationService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkQuotationEdit from "@/application/view/domain/bulk/BulkQuotationEdit.vue";
 import XEUtils from "xe-utils/ctor";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 

@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,11 +30,12 @@ public class ProductionMaterialReturnController {
 
     private final ProductionMaterialReturnService productionMaterialReturnService;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
+    private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("productionMaterialReturn.getById")
     public Optional<ProductionMaterialReturnDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionMaterialReturnConverter.toDto(id);
+        return productionMaterialReturnRepository.findById(id).map(productionMaterialReturnConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

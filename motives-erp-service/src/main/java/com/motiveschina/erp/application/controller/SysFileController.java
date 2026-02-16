@@ -4,7 +4,8 @@ import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
 import com.motiveschina.erp.application.service.SysFileService;
-import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +33,7 @@ public class SysFileController {
 
     private final SysFileService sysFileService;
     private final SysFileConverter sysFileConverter;
+    private final SysFileRepository sysFileRepository;
 
     @Operation(summary = "上传文件")
     @PostMapping("sysFile.upload")
@@ -52,7 +54,7 @@ public class SysFileController {
     @Operation(summary = "根据ID获取")
     @GetMapping("sysFile.getById")
     public Optional<SysFileDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return sysFileConverter.toDto(id);
+        return sysFileRepository.findById(id).map(sysFileConverter::toDto);
     }
 
     @Operation(summary = "下载文件")

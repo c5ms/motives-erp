@@ -12,7 +12,7 @@ public class CusExpRequestQuery {
     private String no;
 
     @Schema(description = "公司抬头ID")
-    private Long companyProfileId;
+    private Long companyId;
 
     @Schema(description = "状态")
     private CusExpRequestStatus status;

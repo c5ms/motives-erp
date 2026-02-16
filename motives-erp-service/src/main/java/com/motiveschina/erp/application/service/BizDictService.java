@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.BizDictBatchImportCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
-import com.motiveschina.erp.domain.common.dictionary.BizDict;
-import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
-import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
+import com.motiveschina.erp.domain.sys.dictionary.BizDict;
+import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
+import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ public class BizDictService {
             .map(bizDictRepository::require)
             .orElseGet(BizDict::new);
 
-        AssertionUtils.must(bizDictRepository.findByIdNotEqualAndDictionaryAndCode(dto.getId(), dto.getDictionary(), dto.getCode()).isEmpty(), BizDict.DUPLICATE_CODE);
+        AssertionUtils.must(bizDictRepository.findByIdNotEqualAndDictionaryAndCode(dto.getId(), dto.getDictionary(), dto.getCode()).isEmpty(), "同一字典下的编码不能重复");
 
         bizDict.setDictionary(dto.getDictionary());
         bizDict.setCode(dto.getCode());
@@ -67,7 +67,7 @@ public class BizDictService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var bizDict = bizDictRepository.require(id);
-        AssertionUtils.must(bizDict.getStatus() == BizDictStatus.DRAFT, BizDict.INVALID_STATUS);
+        AssertionUtils.must(bizDict.getStatus() == BizDictStatus.DRAFT, "只有草稿状态可删除");
         bizDictRepository.delete(bizDict);
     }
 

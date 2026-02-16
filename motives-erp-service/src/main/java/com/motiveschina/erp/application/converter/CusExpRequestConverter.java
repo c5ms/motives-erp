@@ -2,18 +2,24 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CusExpRequestVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.customs.export.CusExpRequest;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -22,14 +28,10 @@ public class CusExpRequestConverter {
 
     private final CusExpRequestRepository cusExpRequestRepository;
     private final CusExpRequestGoodRepository cusExpRequestGoodRepository;
-    private final CompanyProfileConverter companyProfileConverter;
-    private final CustomerConverter customerConverter;
-    private final FactoryConverter factoryConverter;
-
-    public Optional<CusExpRequestDto> toDto(Long id) {
-        if (id == null) return Optional.empty();
-        return cusExpRequestRepository.findById(id).map(this::toDto);
-    }
+    private final CompanyRepository companyRepository;
+    private final CustomerRepository customerRepository;
+    private final FactoryRepository factoryRepository;
+    private final ModelMapper modelMapper;
 
     public Optional<CusExpRequestVo> toVo(Long id) {
         if (id == null) return Optional.empty();
@@ -40,69 +42,65 @@ public class CusExpRequestConverter {
         if (request == null) return null;
         return CusExpRequestVo.builder()
             .id(request.getId())
-            .no(request.getNo() != null ? request.getNo().toString() : null)
+            .no(request.getNo())
+            .status(request.getStatus())
             .build();
     }
 
     public CusExpRequestDto toDto(CusExpRequest request) {
         if (request == null) return null;
         var goods = cusExpRequestGoodRepository.findByCusExpRequestId(request.getId());
-        var companyProfileVo = request.getCompanyProfile() != null
-            ? companyProfileConverter.toVo(request.getCompanyProfile().getId()).orElse(null)
-            : null;
-        var invoiceNos = request.getInvoiceNos() != null && !request.getInvoiceNos().isEmpty()
-            ? new ArrayList<>(request.getInvoiceNos()) : null;
-        return CusExpRequestDto.builder()
-            .id(request.getId())
-            .version(request.getVersion())
-            .no(request.getNo() != null ? request.getNo().toString() : null)
-            .invoiceNos(invoiceNos)
-            .companyProfileId(request.getCompanyProfile() != null ? request.getCompanyProfile().getId() : null)
-            .companyProfileVo(companyProfileVo)
-            .exchangeRate(request.getExchangeRate())
-            .cusExpDecId(request.getCusExpDecId())
-            .status(request.getStatus() != null ? request.getStatus().name() : null)
-            .goods(goods.stream().map(this::toGoodDto).collect(Collectors.toList()))
-            .createAt(request.getCreateAt())
-            .updateAt(request.getUpdateAt())
-            .build();
+        var companyId = request.getCompany() != null ? request.getCompany().getId() : null;
+        var invoiceNos = request.getInvoiceNos() != null && !request.getInvoiceNos().isEmpty() ? new ArrayList<>(request.getInvoiceNos()) : null;
+        return new CusExpRequestDto()
+            .setId(request.getId())
+            .setVersion(request.getVersion())
+            .setNo(request.getNo() != null ? request.getNo().toString() : null)
+            .setInvoiceNos(invoiceNos)
+            .setCompanyId(companyId)
+            .setCompanyVo(Optional.ofNullable(companyId).flatMap(companyRepository::findById).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setExchangeRate(request.getExchangeRate())
+            .setCusExpDecId(request.getCusExpDecId())
+            .setStatus(request.getStatus() != null ? request.getStatus().name() : null)
+            .setGoods(goods.stream().map(this::toGoodDto).toList())
+            .setCreateAt(request.getCreateAt())
+            .setUpdateAt(request.getUpdateAt());
     }
 
     public CusExpRequestGoodDto toGoodDto(CusExpRequestGood good) {
         if (good == null) return null;
-        var customerVo = good.getCustomer() != null ? customerConverter.toVo(good.getCustomer().getId()).orElse(null) : null;
-        var factoryVo = good.getFactory() != null ? factoryConverter.toVo(good.getFactory().getId()).orElse(null) : null;
-        return CusExpRequestGoodDto.builder()
-            .id(good.getId())
-            .bulkShipmentId(good.getBulkShipmentId())
-            .elementSeq(good.getElementSeq())
-            .customerId(good.getCustomer() != null ? good.getCustomer().getId() : null)
-            .customerVo(customerVo)
-            .customsCompany(good.getCustomsCompany())
-            .domesticSource(good.getDomesticSource())
-            .warehouseNo(good.getWarehouseNo())
-            .factoryId(good.getFactory() != null ? good.getFactory().getId() : null)
-            .factoryVo(factoryVo)
-            .rollOrBoxNo(good.getRollOrBoxNo())
-            .customsQuantity(good.getCustomsQuantity())
-            .packingMethod(good.getPackingMethod())
-            .boxCount(good.getBoxCount())
-            .netWeight(good.getNetWeight())
-            .grossWeight(good.getGrossWeight())
-            .totalVolume(good.getTotalVolume())
-            .unit(good.getUnit())
-            .hsCode(good.getHsCode())
-            .customsProductName(good.getCustomsProductName())
-            .englishProductName(good.getEnglishProductName())
-            .purchaseMethod(good.getPurchaseMethod())
-            .paymentMethod(good.getPaymentMethod())
-            .exportUnitPrice(good.getExportUnitPrice())
-            .exportTotalAmount(good.getExportTotalAmount())
-            .exportRebateRate(good.getExportRebateRate())
-            .englishUnit(good.getEnglishUnit())
-            .exportUsdUnitPrice(good.getExportUsdUnitPrice())
-            .exportUsdAmount(good.getExportUsdAmount())
-            .remark(good.getRemark())
-            .build();
+        var customerId = good.getCustomer() != null ? good.getCustomer().getId() : null;
+        var factoryId = good.getFactory() != null ? good.getFactory().getId() : null;
+        return new CusExpRequestGoodDto()
+            .setId(good.getId())
+            .setBulkShipmentId(good.getBulkShipmentId())
+            .setElementSeq(good.getElementSeq())
+            .setCustomerId(customerId)
+            .setCustomerVo(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setCustomsCompany(good.getCustomsCompany())
+            .setDomesticSource(good.getDomesticSource())
+            .setWarehouseNo(good.getWarehouseNo())
+            .setFactoryId(factoryId)
+            .setFactoryVo(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setRollOrBoxNo(good.getRollOrBoxNo())
+            .setCustomsQuantity(good.getCustomsQuantity())
+            .setPackingMethod(good.getPackingMethod())
+            .setBoxCount(good.getBoxCount())
+            .setNetWeight(good.getNetWeight())
+            .setGrossWeight(good.getGrossWeight())
+            .setTotalVolume(good.getTotalVolume())
+            .setUnit(good.getUnit())
+            .setHsCode(good.getHsCode())
+            .setCustomsProductName(good.getCustomsProductName())
+            .setEnglishProductName(good.getEnglishProductName())
+            .setPurchaseMethod(good.getPurchaseMethod())
+            .setPaymentMethod(good.getPaymentMethod())
+            .setExportUnitPrice(good.getExportUnitPrice())
+            .setExportTotalAmount(good.getExportTotalAmount())
+            .setExportRebateRate(good.getExportRebateRate())
+            .setEnglishUnit(good.getEnglishUnit())
+            .setExportUsdUnitPrice(good.getExportUsdUnitPrice())
+            .setExportUsdAmount(good.getExportUsdAmount())
+            .setRemark(good.getRemark());
     }
 }

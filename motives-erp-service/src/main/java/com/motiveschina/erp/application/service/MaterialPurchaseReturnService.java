@@ -11,15 +11,15 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptFilter;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnFilter;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnStatus;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
@@ -47,13 +47,13 @@ public class MaterialPurchaseReturnService {
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseReturn> query(MaterialPurchaseReturnQuery query, Pageable pageable) {
-        var filter = MaterialPurchaseReturnFilter.builder()
-            .no(query.getNo())
-            .returnDateStart(query.getReturnDateStart())
-            .returnDateEnd(query.getReturnDateEnd())
-            .status(query.getStatus())
-            .build();
-        return materialPurchaseReturnRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialPurchaseReturn.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(MaterialPurchaseReturn.Fields.no), "%" + query.getNo() + "%"))
+            .and(Objects.nonNull(query.getReturnDateStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseReturn.Fields.returnDate), query.getReturnDateStart()))
+            .and(Objects.nonNull(query.getReturnDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReturn.Fields.returnDate), query.getReturnDateEnd()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReturn.Fields.status), query.getStatus()))
+            .getSpec();
+        return materialPurchaseReturnRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -66,7 +66,7 @@ public class MaterialPurchaseReturnService {
             AssertionUtils.must(dto.getReceiptId() != null, "创建退料单时必须指定收料单");
             var receipt = materialPurchaseReceiptRepository.require(dto.getReceiptId());
             AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "只能选择已生效的收料单");
-            materialPurchaseReturn.setNo(ServiceUtils.nextNo(NoType.MATERIAL_PURCHASE_RETURN));
+            materialPurchaseReturn.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RETURN));
             materialPurchaseReturn.setReceiptId(receipt.getId());
             materialPurchaseReturn.setSupplier(receipt.getSupplier());
             materialPurchaseReturn.setMaterialCategory(receipt.getMaterialCategory());
@@ -128,8 +128,10 @@ public class MaterialPurchaseReturnService {
 
     @Transactional(readOnly = true)
     public List<MaterialPurchaseReceipt> listEffectiveReceipts() {
-        var filter = MaterialPurchaseReceiptFilter.builder().status(MaterialPurchaseReceiptStatus.EFFECTIVE).build();
-        return materialPurchaseReceiptRepository.query(filter, Sort.by(Sort.Direction.DESC, "receiveDate"));
+        var spec = Specifications.query(MaterialPurchaseReceipt.class)
+            .and((root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), MaterialPurchaseReceiptStatus.EFFECTIVE))
+            .getSpec();
+        return materialPurchaseReceiptRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "receiveDate"));
     }
 
     @Transactional(readOnly = true)

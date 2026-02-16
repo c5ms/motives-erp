@@ -1,5 +1,5 @@
 export default interface CusExpRequestQuery {
   no?: string;
-  companyProfileId?: number;
+  companyId?: number;
   status?: string;
 }

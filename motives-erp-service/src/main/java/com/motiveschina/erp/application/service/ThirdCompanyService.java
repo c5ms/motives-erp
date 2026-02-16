@@ -2,17 +2,19 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ThirdCompanyDto;
 import com.motiveschina.erp.application.model.query.ThirdCompanyQuery;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
-import com.motiveschina.erp.domain.common.partner.ThirdCompany;
-import com.motiveschina.erp.domain.common.partner.ThirdCompanyFilter;
-import com.motiveschina.erp.domain.common.partner.ThirdCompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -27,8 +29,8 @@ public class ThirdCompanyService {
             .map(thirdCompanyRepository::require)
             .orElseGet(ThirdCompany::new);
 
-        AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), ThirdCompany.DUPLICATE_NAME);
-        AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), ThirdCompany.DUPLICATE_SHORT_NAME);
+        AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "三方公司名称已存在");
+        AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "三方公司简称已存在");
 
         thirdCompany.setName(dto.getName());
         thirdCompany.setNameEn(dto.getNameEn());
@@ -65,7 +67,7 @@ public class ThirdCompanyService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var thirdCompany = thirdCompanyRepository.require(id);
-        AssertionUtils.must(thirdCompany.getStatus() == PartnerStatus.DRAFT, ThirdCompany.INVALID_STATUS);
+        AssertionUtils.must(thirdCompany.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         thirdCompanyRepository.delete(thirdCompany);
     }
 
@@ -95,11 +97,11 @@ public class ThirdCompanyService {
 
     @Transactional(readOnly = true)
     public Page<ThirdCompany> query(ThirdCompanyQuery query, Pageable pageable) {
-        var filter = ThirdCompanyFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return thirdCompanyRepository.query(filter, pageable);
+        var spec = Specifications.query(ThirdCompany.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(ThirdCompany.Fields.name), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(ThirdCompany.Fields.shortName), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ThirdCompany.Fields.status), query.getStatus()))
+            .getSpec();
+        return thirdCompanyRepository.findAll(spec, pageable);
     }
 }

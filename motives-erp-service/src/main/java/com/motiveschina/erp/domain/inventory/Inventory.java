@@ -1,7 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -19,15 +17,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "inventory")
 public class Inventory {
-
-    public static final ErrorCode CANNOT_CANCEL_NOT_EMPTY = SimpleErrorCode.of("CANNOT_CANCEL_NOT_EMPTY", "当前库存已被使用,无法退回");
-    public static final ErrorCode CANNOT_CANCEL_LOCKED = SimpleErrorCode.of("CANNOT_CANCEL_LOCKED", "存在锁定数量的库存不能退回");
-    public static final ErrorCode INSUFFICIENT_AVAILABLE_QTY = SimpleErrorCode.of("INSUFFICIENT_AVAILABLE_QTY", "可用数量不足");
-    public static final ErrorCode INVALID_CONSUME_QTY = SimpleErrorCode.of("INVALID_CONSUME_QTY", "操作数量必须大于0");
-    public static final ErrorCode INVENTORY_LOCKED = SimpleErrorCode.of("INVENTORY_LOCKED", "库存已被锁定，无法操作");
-    public static final ErrorCode CANNOT_FORWARD_HAS_LOCKED_QTY = SimpleErrorCode.of("CANNOT_FORWARD_HAS_LOCKED_QTY", "存在锁定数量的库存不能结转");
-    public static final ErrorCode CANNOT_FORWARD_INVALID_STATUS = SimpleErrorCode.of("CANNOT_FORWARD_INVALID_STATUS", "只有正常状态的库存才能结转");
-    public static final ErrorCode CANNOT_FORWARD_NO_AVAILABLE_QTY = SimpleErrorCode.of("CANNOT_FORWARD_NO_AVAILABLE_QTY", "可用数量必须大于0才能结转");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -81,31 +70,34 @@ public class Inventory {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    public static Inventory create(InventoryCtx ctx, InventoryUnit unit,
-                                   InventoryLocation location) {
+    public static Inventory create(InventoryCtx ctx, InventoryUnit unit, InventoryLocation location) {
+        return create(ctx, unit, location, null);
+    }
+
+    public static Inventory create(InventoryCtx ctx, InventoryUnit unit, InventoryLocation location, java.time.LocalDateTime stockInTime) {
         var inventory = new Inventory();
         inventory.ctx = ctx;
         inventory.unit = unit;
         inventory.location = location;
         inventory.shared = false;
         inventory.locked = false;
-        inventory.stockInTime = LocalDateTime.now();
+        inventory.stockInTime = stockInTime != null ? stockInTime : LocalDateTime.now();
         inventory.stockOutTime = null;
         inventory.status = InventoryStatus.NORMAL;
         return inventory;
     }
 
     public void validateCanCancel() {
-        AssertionUtils.must(!this.empty, CANNOT_CANCEL_NOT_EMPTY);
-        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
-        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
+        AssertionUtils.must(!this.empty, "当前库存已被使用，无法退回");
+        AssertionUtils.must(!this.locked, "库存已被锁定，无法操作");
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
     }
 
 
     public void completeInventory() {
-        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_FORWARD_HAS_LOCKED_QTY);
-        AssertionUtils.must(this.status == InventoryStatus.NORMAL, CANNOT_FORWARD_INVALID_STATUS);
-        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(BigDecimal.ZERO) > 0, CANNOT_FORWARD_NO_AVAILABLE_QTY);
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能结转");
+        AssertionUtils.must(this.status == InventoryStatus.NORMAL, "只有正常状态的库存才能结转");
+        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(BigDecimal.ZERO) > 0, "可用数量必须大于0才能结转");
         this.quantity = InventoryQty.resetQty();
         this.status = InventoryStatus.EMPTY;
         this.totalValue = this.unit.totalPriceOf(this.quantity);

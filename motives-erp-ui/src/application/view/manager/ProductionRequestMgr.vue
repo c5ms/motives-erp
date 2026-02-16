@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="productionPlanGrid" pagination  show-query-form @query="queryProductionPlan">
+    <app-grid-view :grid="productionPlanGrid" pagination show-query-form @query="queryProductionPlan">
 
       <template #form>
         <app-grid-param label="客户">
@@ -38,7 +38,7 @@
       <template #data>
         <el-table :data="productionPlanGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 bg-blue-100" >
+            <div class="p-4 bg-blue-100">
               <production-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
@@ -84,7 +84,6 @@ import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

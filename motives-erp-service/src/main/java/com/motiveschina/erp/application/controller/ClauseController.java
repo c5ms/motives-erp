@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.ClauseConverter;
 import com.motiveschina.erp.application.model.dto.ClauseDto;
 import com.motiveschina.erp.application.model.query.ClauseQuery;
 import com.motiveschina.erp.application.service.ClauseService;
+import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +26,7 @@ public class ClauseController {
 
     private final ClauseService clauseService;
     private final ClauseConverter clauseConverter;
+    private final ClauseRepository clauseRepository;
 
     @Operation(summary = "保存")
     @PostMapping("clause.save")
@@ -36,7 +38,7 @@ public class ClauseController {
     @Operation(summary = "根据ID获取")
     @GetMapping("clause.getById")
     public Optional<ClauseDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return clauseConverter.toDto(id);
+        return clauseRepository.findById(id).map(clauseConverter::toDto);
     }
 
     @Operation(summary = "删除")

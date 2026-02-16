@@ -12,22 +12,22 @@
               <span class="kpi-value">{{ orderCount }}</span>
               <span class="kpi-label">订单数</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value">¥ {{ totalBudget }}万</span>
               <span class="kpi-label">预算总额</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value">¥ {{ totalActual }}万</span>
               <span class="kpi-label">已发生</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="execRateClass">{{ execRate }}%</span>
               <span class="kpi-label">执行率</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: overCount > 0 }">{{ overCount }}</span>
               <span class="kpi-label">超支订单</span>
@@ -43,11 +43,11 @@
             <el-button type="primary" link @click="go('/BulkBudgetMgr')">大货预算</el-button>
           </div>
           <el-table :data="costList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="130" />
-            <el-table-column label="款号" prop="styleNo" width="100" />
-            <el-table-column label="费用项" prop="name" width="100" />
-            <el-table-column label="预算" prop="budget" width="110" align="right" />
-            <el-table-column label="已发生" prop="actual" width="110" align="right" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130"/>
+            <el-table-column label="款号" prop="styleNo" width="100"/>
+            <el-table-column label="费用项" prop="name" width="100"/>
+            <el-table-column label="预算" prop="budget" width="110" align="right"/>
+            <el-table-column label="已发生" prop="actual" width="110" align="right"/>
             <el-table-column label="执行率" width="90" align="right">
               <template #default="{ row }">
                 <span :class="row.over ? 'text-red-600' : ''">{{ row.rate }}%</span>
@@ -59,7 +59,7 @@
                 <el-tag v-else type="success" size="small" effect="plain">正常</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip />
+            <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip/>
           </el-table>
         </div>
       </div>
@@ -68,21 +68,21 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import {computed} from 'vue';
+import {useRouter} from 'vue-router';
 import AppPage from '@/framework/component/AppPage.vue';
 
 const router = useRouter();
 
 const costList = [
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '面料', budget: '¥ 42万', actual: '¥ 38万', rate: 91, over: false, remark: '' },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '加工费', budget: '¥ 28万', actual: '¥ 18万', rate: 64, over: false, remark: '按进度结算' },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '辅料', budget: '¥ 6万', actual: '¥ 2万', rate: 33, over: false, remark: '' },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '物流', budget: '¥ 6万', actual: '¥ 0', rate: 0, over: false, remark: '出运后结算' },
-  { orderNo: 'BO-2025-0128', styleNo: 'ST-8802', name: '面料', budget: '¥ 28万', actual: '¥ 28万', rate: 100, over: false, remark: '' },
-  { orderNo: 'BO-2025-0128', styleNo: 'ST-8802', name: '加工费', budget: '¥ 22万', actual: '¥ 25万', rate: 114, over: true, remark: '' },
-  { orderNo: 'BO-2025-0125', styleNo: 'ST-8803', name: '面料', budget: '¥ 52万', actual: '¥ 12万', rate: 23, over: false, remark: '' },
-  { orderNo: 'BO-2025-0125', styleNo: 'ST-8803', name: '加工费', budget: '¥ 35万', actual: '¥ 0', rate: 0, over: false, remark: '' },
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '面料', budget: '¥ 42万', actual: '¥ 38万', rate: 91, over: false, remark: ''},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '加工费', budget: '¥ 28万', actual: '¥ 18万', rate: 64, over: false, remark: '按进度结算'},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '辅料', budget: '¥ 6万', actual: '¥ 2万', rate: 33, over: false, remark: ''},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', name: '物流', budget: '¥ 6万', actual: '¥ 0', rate: 0, over: false, remark: '出运后结算'},
+  {orderNo: 'BO-2025-0128', styleNo: 'ST-8802', name: '面料', budget: '¥ 28万', actual: '¥ 28万', rate: 100, over: false, remark: ''},
+  {orderNo: 'BO-2025-0128', styleNo: 'ST-8802', name: '加工费', budget: '¥ 22万', actual: '¥ 25万', rate: 114, over: true, remark: ''},
+  {orderNo: 'BO-2025-0125', styleNo: 'ST-8803', name: '面料', budget: '¥ 52万', actual: '¥ 12万', rate: 23, over: false, remark: ''},
+  {orderNo: 'BO-2025-0125', styleNo: 'ST-8803', name: '加工费', budget: '¥ 35万', actual: '¥ 0', rate: 0, over: false, remark: ''},
 ];
 
 const orderCount = computed(() => new Set(costList.map((r) => r.orderNo)).size);

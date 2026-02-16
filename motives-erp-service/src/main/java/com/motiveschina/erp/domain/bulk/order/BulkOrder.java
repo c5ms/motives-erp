@@ -1,15 +1,13 @@
 package com.motiveschina.erp.domain.bulk.order;
 
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -37,251 +35,170 @@ import java.util.Optional;
 public class BulkOrder extends AbstractDomainRoot {
     public static final String GRAPH_WITH_DETAILS = "BulkOrder.withDetails";
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "订单状态无效");
-    public static final ErrorCode ORDER_SUBMIT_ERROR_QUOTE_UNBOUND = SimpleErrorCode.of("ORDER_SUBMIT_ERROR_QUOTE_UNBOUND", "订单需要绑定报价才能提交");
+    // 订单编号(系统生成)
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private OrderNo no;
 
-    /**
-     * 订单编号(系统生成)
-     */
-    @Convert(converter = NoJpaConverter.class)
-    @Column(name = "order_no", unique = true, length = 50)
-    private No no;
-
-    /**
-     * 订单日期
-     */
+    // 订单日期
     @Column(name = "order_date")
     private LocalDate orderDate;
 
-    /**
-     * 款号
-     */
+    // 款号
     @Column(name = "style_no", length = 50)
     private String styleNo;
 
-    /**
-     * 款描述
-     */
+    // 款描述
     @Column(name = "style_description", length = 500)
     private String styleDescription;
 
-    /**
-     * 客户单号
-     */
+    // 客户单号
     @Column(name = "customer_order_no", length = 50)
     private String customerOrderNo;
 
-    /**
-     * 客户子单号
-     */
+    // 客户子单号
     @Column(name = "customer_order_item_no", length = 50)
     private String customerOrderItemNo;
 
-    /**
-     * 成衣单价
-     */
+    // 成衣单价
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    /**
-     * 大货交期日期
-     */
+    // 大货交期日期
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
-    /**
-     * 交货地址
-     */
+    // 交货地址
     @Column(name = "delivery_address")
     private String deliveryAddress;
 
-    /**
-     * 订单样图 (可选)
-     */
+    // 订单样图 (可选)
     @Column(name = "image", length = 500)
     private String image;
 
-    /**
-     * 客户信息
-     */
+    // 客户信息
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    /**
-     * 报价单ID
-     */
+    // 报价单ID
     @Column(name = "quotation_id")
     private Long quotationId;
 
-    /**
-     * 报价单明细ID
-     */
+    // 报价单明细ID
     @Column(name = "quotation_item_id")
     private Long quotationItemId;
 
-    /**
-     * 报价成本
-     */
+    // 报价成本
     @Column(name = "quotation_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quotationCost;
 
-    /**
-     * 报价单价
-     */
+    // 报价单价
     @Column(name = "quotation_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quotationPrice;
 
-    /**
-     * 报价GP
-     */
+    // 报价GP
     @Column(name = "quotation_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quotationGp;
 
-    /**
-     * 报价状态
-     */
+    // 报价状态
     @Enumerated(EnumType.STRING)
     @Column(name = "quotation_status", length = 20)
-    private IsCompleted quotationStatus = IsCompleted.PENDING;
+    private CompleteStatus quotationStatus = CompleteStatus.PENDING;
 
 
-    /**
-     * 预算ID
-     */
+    // 预算ID
     @Column(name = "budget_id")
     private Long budgetId;
 
-    /**
-     * 预算成本
-     */
+    // 预算成本
     @Column(name = "budget_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal budgetCost;
 
-    /**
-     * 预算毛利率
-     */
+    // 预算毛利率
     @Column(name = "budget_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal budgetGp;
 
 
-    /**
-     * 预算状态
-     */
+    // 预算状态
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", length = 20)
-    private IsCompleted budgetStatus = IsCompleted.PENDING;
+    private CompleteStatus budgetStatus = CompleteStatus.PENDING;
 
-    /**
-     * 大货物料清单ID
-     */
+    // 大货物料清单ID
     @Column(name = "bom_id")
     private Long bomId;
 
-    /**
-     * 工艺书ID
-     */
+    // 工艺书ID
     @Column(name = "technic_id")
     private Long technicId;
 
-    /**
-     * 品名
-     */
+    // 品名
     @Column(name = "product_name", length = 50)
     private String productName;
 
-    /**
-     * 币种 (人民币、美元等)
-     */
+    // 币种 (人民币、美元等)
     @Column(name = "currency", length = 20)
     private String currency;
 
-    /**
-     * 单位（如 件、套）
-     */
+    // 单位（如 件、套）
     @Column(name = "unit")
     private String unit;
 
-    /**
-     * 尺码
-     */
+    // 尺码
     @Convert(converter = StringListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<String> sizes = new ArrayList<>();
 
-    /**
-     * 颜色
-     */
+    // 颜色
     @Column(name = "color", length = 100)
     private String color;
 
-    /**
-     * 大货件数总数（自动合计分色用量）
-     */
+    // 大货件数总数（自动合计分色用量）
     @Column(name = "total_quantity")
     private Integer totalQuantity;
 
-    /**
-     * 季节（如“春”“秋”）
-     */
+    // 季节（如“春”“秋”）
     @Column(name = "season", length = 50)
     private String season;
 
-    /**
-     * 价格条款（如FOB、CIF）
-     */
+    // 价格条款（如FOB、CIF）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
-    /**
-     * 结汇方式（如 电汇TT、信用证LC"）
-     */
+    // 结汇方式（如 电汇TT、信用证LC）
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
-    /**
-     * 主面料
-     */
+    // 主面料
     @Column(name = "main_fabric", length = 200)
     private String mainFabric;
 
-    /**
-     * 主面料成分（用户随意录入）
-     */
+    // 主面料成分（用户随意录入）
     @Column(name = "main_composition", length = 200)
     private String mainComposition;
 
-    /**
-     * 对外工厂
-     */
+    // 对外工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
-    /**
-     * 订单状态
-     */
+    // 订单状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
 
 
-    /**
-     * 排产状态
-     */
+    // 排产状态
     @Enumerated(EnumType.STRING)
     @Column(name = "schedule_status", length = 20)
-    private IsCompleted scheduleStatus = IsCompleted.PENDING;
+    private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
 
-    /**
-     * 备注
-     */
+    // 备注
     @Column(name = "remark")
     private String remark;
 
-    /**
-     * 订单色码数量明细
-     */
+    // 订单色码数量明细
     @OneToMany(mappedBy = "bulkOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkOrderItem> items = new ArrayList<>();
 
@@ -345,21 +262,21 @@ public class BulkOrder extends AbstractDomainRoot {
         this.quotationCost = item.getUnitCost();
         this.quotationPrice = item.getUnitPrice();
         this.quotationGp = item.getGp();
-        this.quotationStatus = IsCompleted.COMPLETED;
+        this.quotationStatus = CompleteStatus.COMPLETED;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == BulkOrderStatus.DRAFT, BulkOrder.INVALID_STATUS);
-        AssertionUtils.must(this.quotationStatus == IsCompleted.COMPLETED, BulkOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
+        AssertionUtils.must(this.status == BulkOrderStatus.DRAFT, "只有草稿状态可删除");
+        AssertionUtils.must(this.quotationStatus == CompleteStatus.COMPLETED, "订单需要绑定报价才能提交");
         setStatus(BulkOrderStatus.EFFECTIVE);
     }
 
     public void completeSchedule() {
-        this.scheduleStatus = IsCompleted.COMPLETED;
+        this.scheduleStatus = CompleteStatus.COMPLETED;
     }
 
     public void pendingSchedule() {
-        this.scheduleStatus = IsCompleted.ONGOING;
+        this.scheduleStatus = CompleteStatus.ONGOING;
     }
 
 }

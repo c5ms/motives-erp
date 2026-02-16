@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="scheduleGrid" pagination  show-query-form @query="querySchedule">
+    <app-grid-view :grid="scheduleGrid" pagination show-query-form @query="querySchedule">
 
       <template #form>
         <app-grid-param label="供应商">
@@ -38,12 +38,12 @@
                   row-key="id"
                   @current-change="(selection:MaterialPurchaseDto)=>current=selection">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="合同" v-slot="{row}" min-width="130">
+          <el-table-column label="合同" v-slot="{row}" min-width="200">
             <div class="rich-cell-box h-17">
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
               <div v-else class="flex items-center space-x-2">
                 <span class="text-gray-500">未做合同</span>
-                <el-button :icon="FileText" link  type="primary" @click="handleCreateContract(row)">做合同</el-button>
+                <el-button :icon="FileText" link type="primary" @click="handleCreateContract(row)">做合同</el-button>
               </div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -64,12 +64,12 @@
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
+            <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
           </el-table-column>
           <el-table-column label="采购物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="收料情况" v-slot="{row}" width="280">
+          <el-table-column label="到料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
@@ -114,7 +114,7 @@
             </div>
           </el-table-column>
           <el-table-column label="供应商" v-slot="{row}" min-width="150">
-            <supplier-cell :supplier="row.supplier" border />
+            <supplier-cell :supplier="row.supplier" border/>
           </el-table-column>
           <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
             <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
@@ -162,7 +162,7 @@ import {ref} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialPurchaseEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
 import MaterialPurchaseService from "@/application/service/MaterialPurchaseService.ts";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";

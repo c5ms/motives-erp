@@ -6,7 +6,8 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkTechnicDto;
 import com.motiveschina.erp.application.model.query.BulkTechnicQuery;
 import com.motiveschina.erp.application.service.BulkTechnicService;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.bulk.technic.BulkTechnicRepository;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,6 +30,7 @@ public class BulkTechnicController {
 
     private final BulkTechnicService bulkTechnicService;
     private final BulkTechnicConverter bulkTechnicConverter;
+    private final BulkTechnicRepository bulkTechnicRepository;
     private final BulkOrderConverter bulkOrderConverter;
 
     @Operation(summary = "保存")
@@ -41,13 +43,13 @@ public class BulkTechnicController {
     @Operation(summary = "根据ID获取")
     @GetMapping("technicManual.getById")
     public Optional<BulkTechnicDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkTechnicConverter.toDto(id);
+        return bulkTechnicRepository.findById(id).map(bulkTechnicConverter::toDto);
     }
 
     @Operation(summary = "根据编号获取")
     @GetMapping("technicManual.getByNo")
-    public Optional<BulkTechnicDto> getByNo(@Parameter(description = "编号") @RequestParam No no) {
-        return bulkTechnicConverter.toDtoByNo(no);
+    public Optional<BulkTechnicDto> getByNo(@Parameter(description = "编号") @RequestParam OrderNo no) {
+        return bulkTechnicRepository.findByNo(no).map(bulkTechnicConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

@@ -65,19 +65,19 @@
                   <span v-else>-</span>
                 </el-form-item>
                 <el-form-item label="走货数量" prop="quantity">
-                  <el-input  type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.quantity" :min="0" :precision="0"/>
+                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.quantity" :min="0" :precision="0"/>
                   <span v-else>{{ shipmentDetail.data.quantity != null ? shipmentDetail.data.quantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="毛重" prop="grossWeight">
-                  <el-input  type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.grossWeight" :min="0" :precision="3"/>
+                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.grossWeight" :min="0" :precision="3"/>
                   <span v-else>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="净重" prop="netWeight">
-                  <el-input  type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.netWeight" :min="0" :precision="3"/>
+                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.netWeight" :min="0" :precision="3"/>
                   <span v-else>{{ shipmentDetail.data.netWeight != null ? utils.formatter.number(shipmentDetail.data.netWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="纸箱数量" prop="cartonQuantity">
-                  <el-input  type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.cartonQuantity" :min="0" :precision="0"/>
+                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.cartonQuantity" :min="0" :precision="0"/>
                   <span v-else>{{ shipmentDetail.data.cartonQuantity != null ? shipmentDetail.data.cartonQuantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="包装方式" prop="packing">
@@ -102,7 +102,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {get} from "@vueuse/core";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";

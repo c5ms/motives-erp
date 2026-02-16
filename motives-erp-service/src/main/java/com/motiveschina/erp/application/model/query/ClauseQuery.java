@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.common.clause.ClauseStatus;
-import com.motiveschina.erp.domain.common.clause.ClauseType;
+import com.motiveschina.erp.domain.sys.clause.ClauseStatus;
+import com.motiveschina.erp.domain.sys.clause.ClauseType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -3,20 +3,14 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "生产需求")
 public class ProductionScheduleDto {
 
@@ -90,10 +84,10 @@ public class ProductionScheduleDto {
     private String contractNo;
 
     @Schema(description = "合同状态")
-    private IsCompleted contractStatus;
+    private CompleteStatus contractStatus;
 
     @Schema(description = "核料状态")
-    private IsCompleted stockStatus;
+    private CompleteStatus stockStatus;
 
     @Schema(description = "是否完成")
     private Boolean isCompleted;

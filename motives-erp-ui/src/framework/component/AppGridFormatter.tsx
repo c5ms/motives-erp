@@ -11,7 +11,7 @@ export default {
   highlight(filter: IAppGridFilter<any>) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       const terms = filter.getHighlightTerms(index, column.property!);
       return (
@@ -34,7 +34,7 @@ export default {
   dict(dict: Dictionary, plain: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
     }
@@ -53,7 +53,7 @@ export default {
   date(format: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (
         <span>{utils.formatter.date(cellValue, format)}</span>
@@ -88,7 +88,7 @@ export default {
   suffix(suffix: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (
         <span>{cellValue}{suffix}</span>
@@ -99,7 +99,7 @@ export default {
   prefix(prefix: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (
         <span>{prefix}{cellValue}</span>
@@ -110,7 +110,7 @@ export default {
   number(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (
         <span>{utils.formatter.number(cellValue, {digits})}</span>
@@ -121,7 +121,7 @@ export default {
   money(currency = 'CNY', digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <span class="text-gray-300">-</span>
       }
       return (
         <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
@@ -133,7 +133,7 @@ export default {
     if(splitter){
       return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
         if (!cellValue) {
-          return <span>-</span>
+          return <span class="text-gray-300">-</span>
         }
         return (
           <span> {(cellValue as Array<any>).join(splitter)}</span>

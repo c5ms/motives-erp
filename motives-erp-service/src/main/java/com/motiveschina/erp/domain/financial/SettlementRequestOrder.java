@@ -3,11 +3,9 @@ package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.model.command.SettlementRequestOrderItemsCommand;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -29,16 +27,13 @@ import java.util.stream.Stream;
 @Setter
 @FieldNameConstants
 public class SettlementRequestOrder extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "当前状态不可操作");
-    public static final ErrorCode INVALID_DATA = SimpleErrorCode.of("INVALID_DATA", "当前数据错误,不可操作");
-    public static final ErrorCode SETTLEMENT_COMPLETED = SimpleErrorCode.of("SETTLEMENT_COMPLETED", "结算已完结，不允许操作");
 
     /**
      * 结算单编号
      */
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     /**
      * 待结算需求
@@ -105,8 +100,8 @@ public class SettlementRequestOrder extends AbstractDomainRoot {
 
 
     public void submit() {
-        AssertionUtils.must(this.status == SettlementRequestOrderStatus.UNSETTLED, INVALID_STATUS);
-        AssertionUtils.must(this.settlementRequest != null && this.settlementRequest.getStatus() != SettlementRequestStatus.COMPLETED, SETTLEMENT_COMPLETED);
+        AssertionUtils.must(this.status == SettlementRequestOrderStatus.UNSETTLED, "当前状态不可操作");
+        AssertionUtils.must(this.settlementRequest != null && this.settlementRequest.getStatus() != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
         this.status = SettlementRequestOrderStatus.SETTLED;
     }
 
@@ -199,8 +194,8 @@ public class SettlementRequestOrder extends AbstractDomainRoot {
     }
 
     public void updateItems(List<SettlementRequestOrderItemsCommand.SettlementRequestOrderItemCommand> itemCommands) {
-        AssertionUtils.must(this.status == SettlementRequestOrderStatus.UNSETTLED, INVALID_STATUS);
-        AssertionUtils.must(this.settlementRequest != null && this.settlementRequest.getStatus() != SettlementRequestStatus.COMPLETED, SETTLEMENT_COMPLETED);
+        AssertionUtils.must(this.status == SettlementRequestOrderStatus.UNSETTLED, "当前状态不可操作");
+        AssertionUtils.must(this.settlementRequest != null && this.settlementRequest.getStatus() != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
         //查询当前结算订单现有的item集合
         var existingItemMapById = this.items.stream()
             .collect(Collectors.toMap(
@@ -210,7 +205,7 @@ public class SettlementRequestOrder extends AbstractDomainRoot {
             ));
         for (var itemCommand : itemCommands) {
             var item = existingItemMapById.get(itemCommand.getId());
-            AssertionUtils.must(item != null, INVALID_DATA);
+            AssertionUtils.must(item != null, "当前数据错误，不可操作");
             item.setPurchaseItemId(itemCommand.getPurchaseItemId());
             item.setProductionItemId(itemCommand.getProductionItemId());
             item.setDeliveryItemId(itemCommand.getDeliveryItemId());

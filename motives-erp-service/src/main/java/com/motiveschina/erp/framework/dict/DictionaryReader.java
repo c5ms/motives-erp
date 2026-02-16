@@ -1,12 +1,9 @@
 package com.motiveschina.erp.framework.dict;
 
-import com.motiveschina.erp.domain.common.dictionary.BizDict;
+import com.motiveschina.erp.domain.sys.dictionary.BizDict;
 
 import java.util.List;
 import java.util.Optional;
-
-import static com.motiveschina.erp.framework.dict.Dictionary.DICTIONARY_ENTRY_NOT_FOUND;
-import static com.motiveschina.erp.framework.dict.Dictionary.DICTIONARY_NOT_FOUND;
 
 public interface DictionaryReader {
 
@@ -23,11 +20,11 @@ public interface DictionaryReader {
     }
 
     default Dictionary requireDictionary(String code) {
-        return getDictionary(code).orElseThrow(DICTIONARY_NOT_FOUND::toException);
+        return getDictionary(code).orElseThrow(() -> com.motiveschina.erp.framework.core.BusinessException.of("字典不存在"));
     }
 
     default DictionaryEntry requireEntry(String code, String entryCode) {
-        return getEntry(code, entryCode).orElseThrow(DICTIONARY_ENTRY_NOT_FOUND::toException);
+        return getEntry(code, entryCode).orElseThrow(() -> com.motiveschina.erp.framework.core.BusinessException.of("字典项不存在"));
     }
 
 }

@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.service.MaterialRequestService;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,11 +33,12 @@ public class MaterialRequestController {
     private final FactoryConverter factoryConverter;
     private final MaterialRequestConverter materialRequestConverter;
     private final MaterialRequestService materialRequestService;
+    private final MaterialRequestRepository materialRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("materialRequest.getById")
     public Optional<MaterialRequestDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialRequestConverter.toDto(id);
+        return materialRequestRepository.findById(id).map(materialRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

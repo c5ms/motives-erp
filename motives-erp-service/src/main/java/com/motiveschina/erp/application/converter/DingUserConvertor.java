@@ -2,19 +2,17 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
-import com.motiveschina.erp.domain.common.user.DingDept;
-import com.motiveschina.erp.domain.common.user.DingDeptRepository;
-import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -24,18 +22,12 @@ public class DingUserConvertor {
     private final DingUserRepository dingUserRepository;
 
     public Optional<DingUserDto> toDto(String userid) {
-        if (StringUtils.isBlank(userid)) {
-            return Optional.empty();
-        }
+        if (StringUtils.isBlank(userid)) return Optional.empty();
         return dingUserRepository.findByUserId(userid).map(this::toDto);
     }
 
-
     public DingUserDto toDto(DingUser dingUser) {
-        if (dingUser == null) {
-            return null;
-        }
-
+        if (dingUser == null) return null;
         var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
 
         return new DingUserDto()
@@ -62,14 +54,13 @@ public class DingUserConvertor {
         }
         var dept = dingDeptRepository.findByDeptId(user.getDeptId());
 
-        return AuthedUserDto.builder()
-            .id(user.getId())
-            .avatar(user.getAvatar())
-            .nick(user.getName())
-            .email(user.getEmail())
-            .mobile(user.getMobile())
-            .departmentName(dept.map(DingDept::getName).orElse(null))
-            .departmentId(dept.map(DingDept::getDeptId).orElse(null))
-            .build();
+        return new AuthedUserDto()
+            .setId(user.getId())
+            .setAvatar(user.getAvatar())
+            .setNick(user.getName())
+            .setEmail(user.getEmail())
+            .setMobile(user.getMobile())
+            .setDepartmentName(dept.map(DingDept::getName).orElse(null))
+            .setDepartmentId(dept.map(DingDept::getDeptId).orElse(null));
     }
 }

@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
 import com.motiveschina.erp.application.service.CusExpRequestService;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,11 +30,12 @@ public class CusExpRequestController {
     private final CusExpRequestService cusExpRequestService;
     private final CusExpRequestConverter cusExpRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final CusExpRequestRepository cusExpRequestRepository;
 
     @Operation(summary = "根据ID获取出口报关申请")
     @GetMapping("cusExpRequest.getById")
     public Optional<CusExpRequestDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return cusExpRequestConverter.toDto(id);
+        return cusExpRequestRepository.findById(id).map(cusExpRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询出口报关申请")

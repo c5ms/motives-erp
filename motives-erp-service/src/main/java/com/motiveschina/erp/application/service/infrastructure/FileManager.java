@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.service.infrastructure;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.file.SysFileRepository;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.file.FileStore;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;

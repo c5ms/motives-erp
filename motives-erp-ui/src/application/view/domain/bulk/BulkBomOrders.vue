@@ -93,9 +93,6 @@ import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
-import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
-import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 
 const props = defineProps<{
   plan: BulkBomDto

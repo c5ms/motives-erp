@@ -40,7 +40,10 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="相关业务" :span="2">
-            <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type border/>
+            <div v-if="detail.data.bulkOrder || detail.data.purchaseOrder" class="space-y-1">
+              <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type border/>
+              <material-purchase-order-cell v-if="detail.data.purchaseOrder" :order="detail.data.purchaseOrder" border/>
+            </div>
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="总数量">
@@ -107,6 +110,7 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";

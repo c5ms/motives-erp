@@ -88,9 +88,9 @@
           <el-table-column label="状态" width="130" v-slot="{row}">
             <div class="space-y-1">
               <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
-              <app-tag v-else type="warning" >未锁定</app-tag>
+              <app-tag v-else type="warning">未锁定</app-tag>
               <app-tag v-if="row.shared" type="success">共享</app-tag>
-              <app-tag v-else type="success" >不共享</app-tag>
+              <app-tag v-else type="success">不共享</app-tag>
               <app-tag v-if="row.empty" type="info">空</app-tag>
             </div>
           </el-table-column>
@@ -126,7 +126,6 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

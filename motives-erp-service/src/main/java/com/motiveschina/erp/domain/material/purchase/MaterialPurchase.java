@@ -1,20 +1,16 @@
 package com.motiveschina.erp.domain.material.purchase;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialPrice;
-import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -30,50 +26,48 @@ import java.time.LocalDate;
 @FieldNameConstants
 public class MaterialPurchase extends AbstractDomainRoot {
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "request_id")
     private MaterialRequest request;
 
-    /**
-     * 实采物料供应商，可能跟plan不一致。
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id")
-    private Supplier supplier;
-
-    /**
-     * 实采物料，可能跟plan不一致。
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id")
-    private Material material;
-
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
-
-    @Column(name = "bulk_material_id")
-    private Long bulkMaterialId;
-
-    @Column(name = "preparation_id")
-    private Long preparationId;
-
+    // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 客户款号
     @Column(name = "style_no")
     private String styleNo;
 
-    @Column(name = "currency", length = 20)
-    private String currency;
-
+    // 物料供方
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_price_id")
-    private MaterialPrice materialPrice;
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
 
-    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice = BigDecimal.ZERO;
+    // 关联大货订单
+    @Column(name = "bulk_order_id")
+    private Long bulkOrderId;
+
+    // 关联大货物料
+    @Column(name = "bulk_material_id")
+    private Long bulkMaterialId;
+
+    // 关联采购单
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
+
+    // 采购物料
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_id")
+    private Material material;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category")
+    private MaterialCategory materialCategory;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_source")
+    private MaterialSource materialSource;
 
     @Column(name = "schedule_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal scheduleQty = BigDecimal.ZERO;
@@ -89,14 +83,6 @@ public class MaterialPurchase extends AbstractDomainRoot {
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_category")
-    private MaterialCategory materialCategory;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_source")
-    private MaterialSource materialSource;
 
     @Column(name = "contract_id")
     private Long contractId;
@@ -127,7 +113,7 @@ public class MaterialPurchase extends AbstractDomainRoot {
         purchase.request = plan;
         purchase.bulkOrderId = plan.getBulkOrderId();
         purchase.bulkMaterialId = plan.getBulkMaterialId();
-        purchase.preparationId = plan.getPreparationId();
+        purchase.purchaseOrderId = plan.getPurchaseOrderId();
         purchase.customer = plan.getCustomer();
         purchase.styleNo = plan.getStyleNo();
         purchase.deliveryDate = deliveryDate;
@@ -135,32 +121,25 @@ public class MaterialPurchase extends AbstractDomainRoot {
         return purchase;
     }
 
-    public MaterialPurchase setMaterial(Material material, MaterialPrice price) {
+    public String getCurrency() {
+        return material != null ? material.getPurchaseCurrency() : null;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return material != null && material.getPrice() != null ? material.getPrice() : BigDecimal.ZERO;
+    }
+
+    public MaterialPurchase setMaterial(Material material) {
         this.material = material;
-        this.materialPrice = price;
-        this.unitPrice = price != null ? price.getPrice() : BigDecimal.ZERO;
         this.supplier = material.getSupplier();
         this.materialCategory = material.getCategory();
         this.materialSource = material.getSource();
-        this.currency = material.getPurchaseCurrency();
         this.tidy();
         return this;
     }
 
     public MaterialPurchase setScheduleQty(BigDecimal quantity) {
         this.scheduleQty = quantity != null ? quantity : BigDecimal.ZERO;
-        this.tidy();
-        return this;
-    }
-
-    public MaterialPurchase setCurrency(String currency) {
-        this.currency = currency;
-        this.tidy();
-        return this;
-    }
-
-    public MaterialPurchase setUnitPrice(BigDecimal unitPrice) {
-        this.unitPrice = unitPrice;
         this.tidy();
         return this;
     }
@@ -194,16 +173,12 @@ public class MaterialPurchase extends AbstractDomainRoot {
         if (null != this.scheduleQty && null != this.material) {
             this.effectiveQty = this.scheduleQty.multiply(this.material.getConversionRate());
         }
-
-        if (this.unitPrice != null && this.scheduleQty != null) {
-            this.totalAmount = this.unitPrice.multiply(this.scheduleQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        var unitPrice = getUnitPrice();
+        if (unitPrice != null && this.scheduleQty != null) {
+            this.totalAmount = unitPrice.multiply(this.scheduleQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {
             this.totalAmount = BigDecimal.ZERO;
         }
-
     }
 
-    public void markPending() {
-        this.isReceived = false;
-    }
 }

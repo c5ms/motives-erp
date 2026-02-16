@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.SupplierConverter;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
 import com.motiveschina.erp.application.service.SupplierService;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +26,7 @@ public class SupplierController {
 
     private final SupplierService supplierService;
     private final SupplierConverter supplierConverter;
+    private final SupplierRepository supplierRepository;
 
     @Operation(summary = "保存")
     @PostMapping("supplier.save")
@@ -36,7 +38,7 @@ public class SupplierController {
     @Operation(summary = "根据ID获取")
     @GetMapping("supplier.getById")
     public Optional<SupplierDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return supplierConverter.toDto(id);
+        return supplierRepository.findById(id).map(supplierConverter::toDto);
     }
 
     @Operation(summary = "删除")

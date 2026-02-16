@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.query.FactoryQuery;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.FactoryFilter;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -30,8 +31,8 @@ public class FactoryService {
             .map(factoryRepository::require)
             .orElseGet(Factory::new);
 
-        AssertionUtils.must(factoryRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Factory.DUPLICATED_FACTORY_NAME);
-        AssertionUtils.must(factoryRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Factory.DUPLICATED_FACTORY_SHORT_NAME);
+        AssertionUtils.must(factoryRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "加工厂名称已存在");
+        AssertionUtils.must(factoryRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "加工厂简称已存在");
 
         factory.setName(dto.getName());
         factory.setNameEn(dto.getNameEn());
@@ -84,7 +85,7 @@ public class FactoryService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var factory = factoryRepository.require(id);
-        AssertionUtils.must(factory.getStatus() == PartnerStatus.DRAFT, Factory.INVALID_STATUS);
+        AssertionUtils.must(factory.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         factoryRepository.delete(factory);
     }
 
@@ -114,22 +115,20 @@ public class FactoryService {
 
     @Transactional(readOnly = true)
     public Page<Factory> query(FactoryQuery query, Pageable pageable) {
-        var filter = FactoryFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return factoryRepository.query(filter, pageable);
+        return factoryRepository.findAll(buildFactorySpec(query), pageable);
     }
 
     @Transactional(readOnly = true)
     public List<Factory> listFactories(FactoryQuery query, Sort sort) {
-        var filter = FactoryFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return factoryRepository.query(filter, sort);
+        return factoryRepository.findAll(buildFactorySpec(query), sort);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<Factory> buildFactorySpec(FactoryQuery query) {
+        return Specifications.query(Factory.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
     }
 
     @Transactional(readOnly = true)

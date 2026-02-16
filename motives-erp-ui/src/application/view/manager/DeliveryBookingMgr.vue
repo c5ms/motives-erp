@@ -1,5 +1,5 @@
 <template>
-  <app-grid-view v-show="!id" :grid="bookingGrid" pagination  show-query-form @query="queryBooking">
+  <app-grid-view v-show="!id" :grid="bookingGrid" pagination show-query-form @query="queryBooking">
     <template #form>
       <app-grid-param label="客户">
         <customer-select-v2 v-model="bookingGridQuery.query.customerId" clearable placeholder="全部"/>
@@ -65,9 +65,9 @@
 </template>
 
 <script lang="ts" setup>
-import { useTemplateRef } from "vue";
-import type { FormInstance } from "element-plus";
-import { Add, Delete, Save, Search, Undo } from "@icon-park/vue-next";
+import {useTemplateRef} from "vue";
+import type {FormInstance} from "element-plus";
+import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
@@ -82,9 +82,9 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import { useOpenById } from "@/framework/util/useOpenById.ts";
+import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import DeliveryBookingEdit from "@/application/view/domain/delivery/DeliveryBookingEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
@@ -94,7 +94,7 @@ const bookingGridQuery = useDataGridParams<DeliveryBookingQuery>({});
 const bookingCreator = useDataEditor<DeliveryBookingCreateCommand>();
 
 const CreateFormRef = useTemplateRef<FormInstance>("CreateFormRef");
-const { id, backToList, openById, onBackToList } = useOpenById();
+const {id, backToList, openById, onBackToList} = useOpenById();
 
 const queryBooking = async (reset = false) => {
   if (reset) bookingGridQuery.reset();
@@ -108,14 +108,14 @@ const queryBooking = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  bookingCreator.edit({ customerId: undefined as unknown as number, goodType: "BULK" });
+  bookingCreator.edit({customerId: undefined as unknown as number, goodType: "BULK"});
 };
 
 const saveCreate = async () => {
   await CreateFormRef.value?.validate();
   try {
     bookingCreator.startWriting();
-    const cmd = { ...bookingCreator.data } as DeliveryBookingCreateCommand;
+    const cmd = {...bookingCreator.data} as DeliveryBookingCreateCommand;
     if (!cmd.customerId) {
       Notifier.messageWarning("请选择客户");
       return;

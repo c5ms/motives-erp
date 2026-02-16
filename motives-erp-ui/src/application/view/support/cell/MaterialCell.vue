@@ -8,15 +8,21 @@
             <div class="truncate text-ellipsis ">
               <span>{{ material?.supplierArticle }}</span>
             </div>
+            <div class="text-orange-500 space-x-0.5 text-xs">
+              <span>{{ material.price }}</span>
+              <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
+              <span>/</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+            </div>
           </div>
         </div>
 
         <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
-          <div v-if="showMain" class="text-nowrap">
+          <div title="品名" v-if="showMain" class="text-nowrap">
             <span class="text-gray-400">品名：</span>
             <span>{{ material?.invoiceName || '-' }}</span>
           </div>
-          <div v-if="showMain" class="text-nowrap">
+          <div title="颜色" v-if="showMain" class="text-nowrap">
             <span class="text-gray-400">颜色：</span>
             <span :title="material?.color">{{ material?.color || '-' }}</span>
           </div>
@@ -36,6 +42,11 @@
             <span>{{ material?.density || '-' }}</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
+            <span class="text-gray-400">克重：</span>
+            <span>{{ material?.weight }}</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+          </div>
+          <div v-if="showOthers" class="text-nowrap">
             <div class=" space-x-0.5">
               <span class="text-gray-400">转换：</span>
               <span>1</span>
@@ -44,11 +55,6 @@
               <span>{{ material?.conversionRate }}</span>
               <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
             </div>
-          </div>
-          <div v-if="showOthers" class="text-nowrap">
-            <span class="text-gray-400">克重：</span>
-            <span>{{ material?.weight }}</span>
-            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
           </div>
           <div v-if="showMain" class="text-nowrap">
             <span class="text-gray-400">成分：</span>
@@ -102,7 +108,7 @@ import notifier from "@/framework/util/Notifier.ts";
 
 const props = defineProps<{
   material?: MaterialVo | null;
-  materialId?: number|null;
+  materialId?: number | null;
   border?: boolean;
   showId?: boolean
   showMain?: boolean

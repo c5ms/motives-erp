@@ -21,10 +21,12 @@
 </template>
 
 <script lang="ts" setup>
-import useClauseList from "@/application/view/support/select/store/ClauseList.ts";
-import {onMounted} from "vue";
+import {onMounted, ref} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
+import clauseApi from "@/application/api/clauseApi.ts";
+import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 
 const props = defineProps<{
   disabled?: boolean
@@ -33,7 +35,19 @@ const props = defineProps<{
 
 const emits = defineEmits(['change'])
 const input = defineModel<number | null>()
-const {load, items, loading} = useClauseList(props.type)
+const items = ref<ClauseDto[]>([])
+const loading = ref(false)
+
+const load = async (force = false) => {
+  if (!force && (loading.value || items.value.length > 0)) return
+  try {
+    loading.value = true
+    const result = await clauseApi.query({type: props.type, status: ClauseStatus.ENABLED.name} as any, {page: 0, size: 100}) as any
+    items.value = result.items || []
+  } finally {
+    loading.value = false
+  }
+}
 
 const onSelect = (value: any) => {
   input.value = value

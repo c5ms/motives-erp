@@ -1,12 +1,11 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,14 +15,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 可编辑的合同明细项，与 MaterialPurchase 一一对应，支持费用。 */
 @Entity
 @Table(name = "material_purchase_contract_item")
 @Getter
 @Setter
 @FieldNameConstants
 public class MaterialPurchaseContractItem extends AbstractDomainRoot {
-
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同项状态无效");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_id")
@@ -38,8 +36,8 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "preparation_id")
-    private Long preparationId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
@@ -59,8 +57,12 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    @OneToMany(mappedBy = "materialPurchaseContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialPurchaseContractItemFee> fees = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receive_factory_id")
+    private Factory receiver;
+
+    @OneToMany(mappedBy = "contractItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPurchaseContractFee> fees = new ArrayList<>();
 
     @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal extraAmount = BigDecimal.ZERO;
@@ -69,16 +71,16 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
     private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
     @Embedded
-    private MaterialPurchaseContractAmount amount = MaterialPurchaseContractAmount.empty();
+    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
 
     public void tidy() {
         this.extraAmount = this.fees
             .stream()
-            .map(MaterialPurchaseContractItemFee::getAmount)
+            .map(MaterialPurchaseContractFee::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
-        this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, this.getContract().getTaxRate());
+        this.amount = MaterialPurchaseAmount.create(totalAmountWithTax, this.getContract().getTaxRate());
     }
 
 }

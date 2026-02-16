@@ -9,7 +9,7 @@
           <el-input v-model="requestGridParams.query.no" clearable placeholder="申请编号"/>
         </app-grid-param>
         <app-grid-param label="公司抬头">
-          <company-profile-select v-model="requestGridParams.query.companyProfileId" clearable placeholder="全部"/>
+          <company-select v-model="requestGridParams.query.companyId" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.CusExpRequestStatus" clearable placeholder="全部"/>
@@ -25,7 +25,7 @@
         <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="申请编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)"/>
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
-          <el-table-column label="公司抬头" prop="companyProfileVo.name" width="140"/>
+          <el-table-column label="公司抬头" prop="companyVo.name" width="140"/>
           <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="发票号" prop="invoiceNos" min-width="120" :formatter="appGridFormatter.array('/')"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -39,8 +39,8 @@
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'请选择公司抬头'}]" label="公司抬头" prop="companyProfileId">
-            <company-profile-select v-model="requestCreator.data.companyProfileId" placeholder="请选择公司抬头" class="w-full"/>
+          <el-form-item :rules="[{required:true,message:'请选择公司抬头'}]" label="公司抬头" prop="companyId">
+            <company-select v-model="requestCreator.data.companyId" placeholder="请选择公司抬头" class="w-full"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
             <el-input-number v-model="requestCreator.data.exchangeRate" :controls="false" :min="0" :precision="6" placeholder="汇率" class="w-full"/>
@@ -74,7 +74,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import CusExpRequestEdit from "@/application/view/domain/customs/CusExpRequestEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import notifier from "@/framework/util/Notifier.ts";
@@ -104,7 +104,7 @@ function handleOpenDetail(row: CusExpRequestDto) {
 
 function handleCreate() {
   requestCreator.edit({
-    companyProfileId: undefined as unknown as number,
+    companyId: undefined as unknown as number,
     exchangeRate: undefined,
     goods: [],
   });
@@ -115,7 +115,7 @@ async function saveNewRequest() {
   try {
     requestCreator.startWriting();
     const saved = await cusExpRequestApi.save({
-      companyProfileId: requestCreator.data.companyProfileId!,
+      companyId: requestCreator.data.companyId!,
       exchangeRate: requestCreator.data.exchangeRate,
       goods: requestCreator.data.goods ?? [],
     });

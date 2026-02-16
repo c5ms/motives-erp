@@ -6,13 +6,14 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnic;
-import com.motiveschina.erp.domain.bulk.technic.BulkTechnicFilter;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicRepository;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -46,7 +47,7 @@ public class BulkTechnicService {
         bulkTechnic.setFiles(dto.getFileIds() != null ? dto.getFileIds() : new ArrayList<>());
 
         if (bulkTechnic.isNew()) {
-            bulkTechnic.setNo(ServiceUtils.nextNo(NoType.TECHNIC_MANUAL));
+            bulkTechnic.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_TECHNIC));
             bulkTechnic.setStatus(BulkTechnicStatus.DRAFT);
         }
 
@@ -70,13 +71,13 @@ public class BulkTechnicService {
 
     @Transactional(readOnly = true)
     public Page<BulkTechnic> query(BulkTechnicQuery query, Pageable pageable) {
-        var filter = BulkTechnicFilter.builder()
-            .no(query.getNo())
-            .styleNo(query.getStyleNo())
-            .customerId(query.getCustomerId())
-            .status(query.getStatus())
-            .build();
-        return bulkTechnicRepository.findAll(filter.toSpec(), pageable);
+        var spec = Specifications.query(BulkTechnic.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get("styleNo"), "%" + query.getStyleNo() + "%"))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return bulkTechnicRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

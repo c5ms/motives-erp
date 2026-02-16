@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.DomainRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 

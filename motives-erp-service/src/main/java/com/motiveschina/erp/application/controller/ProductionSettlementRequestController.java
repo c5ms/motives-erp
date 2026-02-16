@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.service.ProductionSettlementRequestService;
+import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
 import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,11 +35,12 @@ public class ProductionSettlementRequestController {
 
     private final ProductionSettlementRequestService productionSettlementRequestService;
     private final ProductionSettlementRequestConverter productionSettlementRequestConverter;
+    private final SettlementRequestRepository settlementRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("productionSettlement.getById")
     public Optional<ProductionSettlementDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionSettlementRequestConverter.toDto(id);
+        return settlementRequestRepository.findById(id).map(productionSettlementRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

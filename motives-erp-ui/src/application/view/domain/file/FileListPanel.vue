@@ -1,7 +1,7 @@
 <template>
   <app-panel class="w-full" :icon="List">
     <template #title>
-      <span>{{title}}</span>
+      <span>{{ title }}</span>
     </template>
     <template #buttons>
          <span v-if="pendingFiles.length > 0" class="text-sm text-gray-500">
@@ -11,100 +11,102 @@
       <el-button v-if="editable" :icon="Upload" :loading="uploading" size="small" type="success" @click="handleUploadAll">上传</el-button>
     </template>
 
-      <div
-        :class="{
+    <div
+      :class="{
         'border-blue-400 bg-blue-50': isDragOver && editable,
         'border-gray-200': !isDragOver || !editable
       }"
-        class="min-h-32 transition-colors"
-        @dragleave="handleDragLeave"
-        @dragover="handleDragOver"
-        @drop="handleDrop">
-        <el-table
-          :data="tableData"
-          border
-          class="w-full"
-          empty-text="暂无文件，可以拖拽文件到此处或点击选择文件"
-          row-key="key"
-          show-overflow-tooltip>
-          <el-table-column label="文件名" min-width="200" prop="name" show-overflow-tooltip>
-            <template #default="{row}">
-              <div class="flex items-center gap-2">
-                <el-icon v-if="row.status === 'pending'" class="text-gray-400">
-                  <FileDoc/>
-                </el-icon>
-                <el-icon v-else-if="row.status === 'uploading'" class="text-blue-500">
-                  <Loading/>
-                </el-icon>
-                <el-icon v-else-if="row.status === 'success'" class="text-green-500">
-                  <Check/>
-                </el-icon>
-                <el-icon v-else-if="row.status === 'error'" class="text-red-500">
-                  <Close/>
-                </el-icon>
-                <span>{{ row.name }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="大小" prop="size" width="130">
-            <template #default="{row}">
-              <span v-if="row.size">{{ formatFileSize(row.size) }}</span>
-              <span v-else class="text-gray-400">-</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="上传进度" prop="progress" width="200">
-            <template #default="{row}">
-              <el-progress
-                v-if="row.status === 'uploading'"
-                :percentage="row.progress || 0"
-                :status="row.status === 'error' ? 'exception' : undefined"
-                :stroke-width="8"/>
-              <span v-else-if="row.status === 'success'" class="text-green-500 text-sm">上传成功</span>
-              <span v-else-if="row.status === 'error'" class="text-red-500 text-sm">{{ row.errorMessage || '上传失败' }}</span>
-              <span v-else class="text-gray-400 text-sm">等待上传</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" align="center" fixed="right" width="180">
-            <template #default="{row}">
-              <el-button-group>
-                <el-button
-                  :disabled="row.status !== 'success' || !row.fileId"
-                  :icon="Viewfinder"
-                  size="small"
-                  @click="handlePreview(row)">预览</el-button>
-                <el-button
-                  v-if="editable"
-                  :icon="Delete"
-                  size="small"
-                  type="danger"
-                  @click="handleRemove(row)">删除</el-button>
-              </el-button-group>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
+      class="min-h-32 transition-colors"
+      @dragleave="handleDragLeave"
+      @dragover="handleDragOver"
+      @drop="handleDrop">
+      <el-table
+        :data="tableData"
+        border
+        class="w-full"
+        empty-text="暂无文件，可以拖拽文件到此处或点击选择文件"
+        row-key="key"
+        show-overflow-tooltip>
+        <el-table-column label="文件名" min-width="200" prop="name" show-overflow-tooltip>
+          <template #default="{row}">
+            <div class="flex items-center gap-2">
+              <el-icon v-if="row.status === 'pending'" class="text-gray-400">
+                <FileDoc/>
+              </el-icon>
+              <el-icon v-else-if="row.status === 'uploading'" class="text-blue-500">
+                <Loading/>
+              </el-icon>
+              <el-icon v-else-if="row.status === 'success'" class="text-green-500">
+                <Check/>
+              </el-icon>
+              <el-icon v-else-if="row.status === 'error'" class="text-red-500">
+                <Close/>
+              </el-icon>
+              <span>{{ row.name }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="大小" prop="size" width="130">
+          <template #default="{row}">
+            <span v-if="row.size">{{ formatFileSize(row.size) }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="上传进度" prop="progress" width="200">
+          <template #default="{row}">
+            <el-progress
+              v-if="row.status === 'uploading'"
+              :percentage="row.progress || 0"
+              :status="row.status === 'error' ? 'exception' : undefined"
+              :stroke-width="8"/>
+            <span v-else-if="row.status === 'success'" class="text-green-500 text-sm">上传成功</span>
+            <span v-else-if="row.status === 'error'" class="text-red-500 text-sm">{{ row.errorMessage || '上传失败' }}</span>
+            <span v-else class="text-gray-400 text-sm">等待上传</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" fixed="right" width="180">
+          <template #default="{row}">
+            <el-button-group>
+              <el-button
+                :disabled="row.status !== 'success' || !row.fileId"
+                :icon="Viewfinder"
+                size="small"
+                @click="handlePreview(row)">预览
+              </el-button>
+              <el-button
+                v-if="editable"
+                :icon="Delete"
+                size="small"
+                type="danger"
+                @click="handleRemove(row)">删除
+              </el-button>
+            </el-button-group>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
 
-      <el-dialog v-model="previewDialogVisible" :title="previewFile?.name || '文件预览'" width="80%" @close="handlePreviewDialogClose">
-        <div v-if="previewFile" style="height: 70vh; display: flex; align-items: center; justify-content: center; overflow: auto;">
-          <img v-if="isImageFile(previewFile)" :alt="previewFile.name" :src="previewUrl" style="max-width: 100%; max-height: 100%; object-fit: contain;"/>
-          <iframe v-else-if="isPdfFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
-          <iframe v-else-if="isTextFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
-          <div v-else style="text-align: center; color: #909399;">
-            <p>该文件类型不支持在线预览</p>
-            <el-button :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载文件</el-button>
-          </div>
+    <el-dialog v-model="previewDialogVisible" :title="previewFile?.name || '文件预览'" width="80%" @close="handlePreviewDialogClose">
+      <div v-if="previewFile" style="height: 70vh; display: flex; align-items: center; justify-content: center; overflow: auto;">
+        <img v-if="isImageFile(previewFile)" :alt="previewFile.name" :src="previewUrl" style="max-width: 100%; max-height: 100%; object-fit: contain;"/>
+        <iframe v-else-if="isPdfFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe v-else-if="isTextFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
+        <div v-else style="text-align: center; color: #909399;">
+          <p>该文件类型不支持在线预览</p>
+          <el-button :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载文件</el-button>
         </div>
-        <template #footer>
-          <el-button @click="previewDialogVisible = false">关闭</el-button>
-          <el-button v-if="previewFile" :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载</el-button>
-        </template>
-      </el-dialog>
+      </div>
+      <template #footer>
+        <el-button @click="previewDialogVisible = false">关闭</el-button>
+        <el-button v-if="previewFile" :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载</el-button>
+      </template>
+    </el-dialog>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
 import {computed, ref, watch} from 'vue'
-import {Check, Close, Delete, FileDoc, Download, Loading, Plus, Upload, Viewfinder, List} from '@icon-park/vue-next'
+import {Check, Close, Delete, Download, FileDoc, List, Loading, Plus, Upload, Viewfinder} from '@icon-park/vue-next'
 import Utils from '@/framework/util/Utils.ts'
 import sysFileApi from '@/application/api/sysFileApi.ts'
 import type SysFileDto from '@/application/model/dto/SysFileDto.ts'

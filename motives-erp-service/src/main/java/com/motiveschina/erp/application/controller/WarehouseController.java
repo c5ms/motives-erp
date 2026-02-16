@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.WarehouseConverter;
 import com.motiveschina.erp.application.model.dto.WarehouseDto;
 import com.motiveschina.erp.application.model.query.WarehouseQuery;
 import com.motiveschina.erp.application.service.WarehouseService;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +29,7 @@ public class WarehouseController {
 
     private final WarehouseService warehouseService;
     private final WarehouseConverter warehouseConverter;
+    private final WarehouseRepository warehouseRepository;
 
     @Operation(summary = "保存")
     @PostMapping("warehouse.save")
@@ -39,7 +41,7 @@ public class WarehouseController {
     @Operation(summary = "根据ID获取")
     @GetMapping("warehouse.getById")
     public Optional<WarehouseDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return warehouseConverter.toDto(id);
+        return warehouseRepository.findById(id).map(warehouseConverter::toDto);
     }
 
     @Operation(summary = "删除")

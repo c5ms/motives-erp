@@ -1,19 +1,13 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "报价单项")
 public class BulkQuotationItemDto {
 
@@ -27,7 +21,7 @@ public class BulkQuotationItemDto {
 
     @Size(max = 50, message = "报价编号长度不能超过50个字符")
     @Schema(description = "报价编号")
-    private No no;
+    private OrderNo no;
 
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")

@@ -1,19 +1,23 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractSummaryDto;
-import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
+import com.motiveschina.erp.application.model.dto.SysFileDto;
+import com.motiveschina.erp.application.model.vo.ClauseVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -21,18 +25,16 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class MaterialPurchaseContractConverter {
 
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractItemConverter materialPurchaseContractItemConverter;
     private final MaterialPurchaseContractEntryConverter materialPurchaseContractEntryConverter;
     private final MaterialPurchaseContractSummaryConverter materialPurchaseContractSummaryConverter;
-    private final MaterialPurchaseContractReceiveFactoryConverter materialPurchaseContractReceiveFactoryConverter;
-
-    public Optional<MaterialPurchaseContractDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return materialPurchaseContractRepository.findById(id).map(this::toDto);
-    }
+    private final MaterialPurchaseReceiverConverter materialPurchaseReceiverConverter;
+    private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
+    private final CompanyRepository companyRepository;
+    private final SysFileRepository sysFileRepository;
+    private final ClauseRepository clauseRepository;
+    private final ModelMapper modelMapper;
 
     public MaterialPurchaseContractDto toSimpleDto(MaterialPurchaseContract contract) {
         return toDto(contract, false);
@@ -43,74 +45,34 @@ public class MaterialPurchaseContractConverter {
     }
 
     public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract, boolean withDetail) {
-        if (contract == null) {
-            return null;
-        }
-
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
-        var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
-        var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
-
-        var builder = MaterialPurchaseContractDto.builder()
-            .id(contract.getId())
-            .version(contract.getVersion())
-            .no(contract.getNo())
-            .supplierId(contract.getSupplier() != null ? contract.getSupplier().getId() : null)
-            .customerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
-            .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
-            .supplier(supplierConverter.toVo(contract.getSupplier() != null ? contract.getSupplier().getId() : null).orElse(null))
-            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
-            .contractFile(sysFileConverter.toDto(contract.getContractFile()))
-            .companyProfile(companyProfileConverter.toVo(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null).orElse(null))
-            .clause(clauseConverter.toVo(contract.getClause()))
-            .status(contract.getStatus())
-            .settlementStatus(contract.getSettlementStatus())
-            .companyProfileId(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null)
-            .clauseId(contract.getClause() != null ? contract.getClause().getId() : null)
-            .clauseContent(contract.getClauseContent())
-            .signingPlace(contract.getSigningPlace())
-            .paymentMethod(contract.getPaymentMethod())
-            .taxRate(contract.getTaxRate())
-            .currency(contract.getCurrency())
-            .materialCategory(contract.getMaterialCategory())
-            .materialSource(contract.getMaterialSource())
-            .purpose(contract.getPurpose())
-            .contractTerm(contract.getContractTerm())
-            .incoterms(contract.getIncoterms())
-            .lightSource(contract.getLightSource())
-            .totalAmountWithTax(contract.getAmount().getTotalAmountWithTax())
-            .totalAmount(contract.getAmount().getTotalAmount())
-            .taxAmount(contract.getAmount().getTaxAmount())
-            .extraAmount(contract.getExtraAmount())
-            .createAt(contract.getCreateAt())
-            .updateAt(contract.getUpdateAt());
-
+        if (contract == null) return null;
+        var supplierId = contract.getSupplier() != null ? contract.getSupplier().getId() : null;
+        var customerId = contract.getCustomer() != null ? contract.getCustomer().getId() : null;
+        var companyId = contract.getCompany() != null ? contract.getCompany().getId() : null;
+        var clauseId = contract.getClause() != null ? contract.getClause().getId() : null;
+        var contractFileId = contract.getContractFile() != null ? contract.getContractFile().getId() : null;
+        var amt = contract.getAmount();
+        var dto = modelMapper.map(contract, MaterialPurchaseContractDto.class)
+            .setSupplierId(supplierId)
+            .setCustomerId(customerId)
+            .setContractFileId(contractFileId)
+            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setContractFile(Optional.ofNullable(contract.getContractFile()).map(f -> modelMapper.map(f, SysFileDto.class)).orElse(null))
+            .setCompany(Optional.ofNullable(companyId).flatMap(companyRepository::findById).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setClause(Optional.ofNullable(contract.getClause()).map(c -> modelMapper.map(c, ClauseVo.class)).orElse(null))
+            .setCompanyId(companyId)
+            .setClauseId(clauseId)
+            .setTotalAmountWithTax(amt != null ? amt.getTotalAmountWithTax() : null)
+            .setTotalAmount(amt != null ? amt.getTotalAmount() : null)
+            .setTaxAmount(amt != null ? amt.getTaxAmount() : null);
         if (withDetail) {
-            List<MaterialPurchaseContractItemDto> items = contract.getItems() != null
-                ? contract.getItems().stream().map(materialPurchaseContractItemConverter::toDto).toList()
-                : Collections.emptyList();
-
-            List<MaterialPurchaseContractEntryDto> entries = contract.getEntries() != null
-                ? contract.getEntries().stream().map(materialPurchaseContractEntryConverter::toDto).toList()
-                : Collections.emptyList();
-
-            List<MaterialPurchaseContractSummaryDto> summaries = contract.getSummaries() != null
-                ? contract.getSummaries().stream().map(materialPurchaseContractSummaryConverter::toDto).toList()
-                : Collections.emptyList();
-
-            List<PurchaseContractReceiveFactoryDto> receiveFactories = contract.getReceiveFactories() != null
-                ? contract.getReceiveFactories().stream().map(materialPurchaseContractReceiveFactoryConverter::toDto).toList()
-                : Collections.emptyList();
-
-            builder.items(items)
-                .entries(entries)
-                .summaries(summaries)
-                .receiveFactories(receiveFactories);
+            dto.setItems(contract.getItems() != null ? contract.getItems().stream().map(materialPurchaseContractItemConverter::toDto).toList() : Collections.emptyList())
+                .setEntries(contract.getEntries() != null ? contract.getEntries().stream().map(materialPurchaseContractEntryConverter::toDto).toList() : Collections.emptyList())
+                .setSummaries(contract.getSummaries() != null ? contract.getSummaries().stream().map(materialPurchaseContractSummaryConverter::toDto).toList() : Collections.emptyList())
+                .setReceivers(contract.getReceivers() != null ? contract.getReceivers().stream().map(materialPurchaseReceiverConverter::toDto).toList() : Collections.emptyList());
         }
-
-        return builder.build();
+        return dto;
     }
 }
 

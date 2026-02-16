@@ -5,9 +5,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -16,7 +14,7 @@ import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -208,7 +206,7 @@ public class ProductionManager {
         var scheduleId = returnDoc.getProductionScheduleId();
         productionMaterialReturnRepository.delete(returnDoc);
         var schedule = productionScheduleRepository.require(scheduleId);
-        schedule.withStockStatus(IsCompleted.ONGOING);
+        schedule.withStockStatus(CompleteStatus.ONGOING);
         productionScheduleRepository.save(schedule);
     }
 

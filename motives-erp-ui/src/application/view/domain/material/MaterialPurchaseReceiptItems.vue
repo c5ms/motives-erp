@@ -25,25 +25,14 @@
       </el-table-column>
       <el-table-column label="收料情况" v-slot="{row}" width="450">
         <div class="rich-cell-box">
-          <div class="flex items-center  justify-between">
-            <progress-line :total="row.item.purchase.scheduleQty || 0" :value="getProgressValue(row.item)" warning-if-overflow/>
-          </div>
-          <div class="pt-1 flex justify-between space-x-4 ">
-            <div class="flex items-center  space-x-1">
+          <progress-line :total="row.item.purchase.scheduleQty || 0" :value="getProgressValue(row.item)" warning-if-overflow/>
+          <div class="mt-0.5 p-0.5 px-1  flex justify-between  rounded bg-blue-100">
+            <div class="flex items-center space-x-1">
               <span class="text-gray-500">采购</span>
               <span class=" text-gray-800 "> {{ utils.formatter.number(row.item.purchase.scheduleQty, {digits: 2}) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }} </span>
             </div>
-            <div class="flex items-center  space-x-1">
-              <span class="text-gray-500">共收</span>
-              <span class=" text-orange-600"> {{ utils.formatter.number(row.item.purchase?.receivedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
-            </div>
-
-            <div class="flex items-center  space-x-1">
-              <span class="text-gray-500">共退</span>
-              <span class=" text-orange-600"> {{ utils.formatter.number(row.item.purchase?.returnedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
-            </div>
             <div class="flex items-center space-x-1">
-              <span class="text-gray-500">本次</span>
+              <span class="text-gray-500">收料</span>
               <template v-if="row.isEditing && permissions.edit()">
                 <div class="flex items-center justify-end gap-1">
                   <span class="w-20">
@@ -52,14 +41,15 @@
                   <span v-if="row.item.material?.baseUnit">{{ unitLabel(row.item.material.purchaseUnit) }}</span>
                 </div>
               </template>
-              <span v-else class="text-orange-600 font-semibold">
-                <template v-if="row.item.receiveQty != null">
-                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}
-                </template>
-                <template v-else>-</template>
-              </span>
+              <template v-else>
+                <span class="text-orange-600 font-semibold">{{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}</span>
+              </template>
             </div>
-            <div class="flex items-center ">
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">退料</span>
+              <span class=" "> {{ utils.formatter.number(row.item?.returnedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
+            </div>
+            <div class="flex items-center">
               <el-checkbox :disabled="!row.isEditing || !permissions.edit()" v-model="row.item.isFinal" @change="markChanged(row)">完成</el-checkbox>
             </div>
           </div>
@@ -72,9 +62,9 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
-        <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()"/>
+      <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
+        <el-button-group direction="vertical">
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()">编辑</el-button>
           <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row.item)" :loading="loading.isLoading" :disabled="!permissions.delete(row.item)">删除</el-button>
         </el-button-group>
       </el-table-column>

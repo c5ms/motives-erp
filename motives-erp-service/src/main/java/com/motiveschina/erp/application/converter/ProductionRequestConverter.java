@@ -1,53 +1,37 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionRequestDto;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ProductionRequestConverter {
 
-    private final ProductionRequestRepository productionRequestRepository;
-
-    public Optional<ProductionRequestDto> toDto(Long id) {
-        if (null == id) {
-            return Optional.empty();
-        }
-        return productionRequestRepository.findById(id).map(this::toDto);
-    }
+    private final CustomerRepository customerRepository;
+    private final BulkOrderRepository bulkOrderRepository;
+    private final ModelMapper modelMapper;
 
     public ProductionRequestDto toDto(ProductionRequest plan) {
-        if (plan == null) {
-            return null;
-        }
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        return ProductionRequestDto.builder()
-            .id(plan.getId())
-            .version(plan.getVersion())
-            .createAt(plan.getCreateAt())
-            .updateAt(plan.getUpdateAt())
-            .bulkOrderId(plan.getBulkOrderId())
-            .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
-            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
-            .styleNo(plan.getStyleNo())
-            .scheduleCompleted(plan.getScheduleCompleted())
-            .productionCompleted(plan.getProductionCompleted())
-            .demand(plan.getQuantity() != null ? plan.getQuantity().getDemand() : null)
-            .scheduled(plan.getQuantity() != null ? plan.getQuantity().getScheduled() : null)
-            .produced(plan.getQuantity() != null ? plan.getQuantity().getProduced() : null)
-            .totalAmount(plan.getTotalAmount())
-            .build();
+        if (plan == null) return null;
+        var qty = plan.getQuantity();
+        var customerId = plan.getCustomer() != null ? plan.getCustomer().getId() : null;
+        return modelMapper.map(plan, ProductionRequestDto.class)
+            .setBulkOrder(Optional.ofNullable(plan.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setCustomerId(customerId)
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setDemand(qty != null ? qty.getDemand() : null)
+            .setScheduled(qty != null ? qty.getScheduled() : null)
+            .setProduced(qty != null ? qty.getProduced() : null);
     }
 }

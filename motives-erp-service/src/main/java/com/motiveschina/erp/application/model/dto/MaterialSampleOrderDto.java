@@ -1,15 +1,12 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -17,9 +14,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料开发单")
 public class MaterialSampleOrderDto {
 
@@ -30,7 +24,7 @@ public class MaterialSampleOrderDto {
     private Long version;
 
     @Schema(description = "申请单号", accessMode = Schema.AccessMode.READ_ONLY)
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "物料类别")
     private MaterialCategory category;

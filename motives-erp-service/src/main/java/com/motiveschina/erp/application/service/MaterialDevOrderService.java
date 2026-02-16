@@ -5,12 +5,18 @@ import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.develop.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
+import com.motiveschina.erp.domain.material.develop.MaterialDevOrderRepository;
+import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
+import com.motiveschina.erp.domain.material.develop.MaterialDevRecord;
+import com.motiveschina.erp.domain.material.develop.MaterialDevRequirement;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -44,7 +51,7 @@ public class MaterialDevOrderService {
         order.setRemark(dto.getRemark());
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_DEV_ORDER));
+            order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_DEV_ORDER));
             order.setStatus(MaterialDevOrderStatus.DRAFT);
         }
 
@@ -60,14 +67,14 @@ public class MaterialDevOrderService {
 
     @Transactional(readOnly = true)
     public Page<MaterialDevOrder> query(MaterialDevOrderQuery query, Pageable pageable) {
-        var filter = MaterialDevOrderFilter.builder()
-            .customerId(query.getCustomerId())
-            .category(query.getCategory())
-            .status(query.getStatus())
-            .statusIn(query.getStatusIn())
-            .styleNo(query.getStyleNo())
-            .build();
-        return materialDevOrderRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialDevOrder.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.category), query.getCategory()))
+            .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialDevOrder.Fields.status).in(query.getStatusIn()))
+            .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getStyleNo()) && !query.getStyleNo().isBlank(), (root, q, b) -> b.like(root.get(MaterialDevOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+            .getSpec();
+        return materialDevOrderRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

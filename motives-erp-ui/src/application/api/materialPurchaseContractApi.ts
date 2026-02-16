@@ -3,8 +3,8 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
-import type {MaterialPurchaseContractItemFeeDto} from "@/application/model/dto/MaterialPurchaseContractItemFeeDto.ts";
-import type {MaterialPurchaseContractReceiveFactoryDto} from "@/application/model/dto/MaterialPurchaseContractReceiveFactoryDto.ts";
+import type {MaterialPurchaseContractFeeDto} from "@/application/model/dto/MaterialPurchaseContractFeeDto.ts";
+import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 
 const materialPurchaseContractApi = {
   query(params: MaterialPurchaseContractQuery, page: PageQuery) {
@@ -55,16 +55,16 @@ const materialPurchaseContractApi = {
     return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.regenerateContract?contractId=${contractId}`)
   },
 
-  saveItemFee(contractId: number, fee: MaterialPurchaseContractItemFeeDto) {
-    return http.post<MaterialPurchaseContractItemFeeDto>(`MaterialPurchaseContract.saveItemFee?contractId=${contractId}`, fee)
+  saveItemFee(contractId: number, fee: MaterialPurchaseContractFeeDto) {
+    return http.post<MaterialPurchaseContractFeeDto>(`MaterialPurchaseContract.saveItemFee?contractId=${contractId}`, fee)
   },
 
   deleteItemFee(contractId: number, itemId: number, feeId: number) {
     return http.post(`MaterialPurchaseContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
   },
 
-  saveReceiveFactories(contractId: number, dtos: MaterialPurchaseContractReceiveFactoryDto[]) {
-    return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.saveReceiveFactories?contractId=${contractId}`, dtos)
+  saveReceivers(contractId: number, dtos: MaterialPurchaseReceiverDto[]) {
+    return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.saveReceivers?contractId=${contractId}`, dtos)
   },
 };
 

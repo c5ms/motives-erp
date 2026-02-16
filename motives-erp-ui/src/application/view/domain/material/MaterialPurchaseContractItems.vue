@@ -10,55 +10,33 @@
       <el-table-column align="right" label="计划编号" prop="scheduleId" width="80"/>
       <el-table-column v-slot="{row}" label="业务" min-width="260">
         <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-        <material-preparation-cell v-if="row.preparation" :preparation="row.preparation as any" border/>
+        <material-purchase-order-cell v-if="row.preparation" :order="row.preparation as any" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
         <material-cell :columns="2" :material="row.material" show-main border/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="数量/单价/交期" min-width="220">
-        <div class="rich-cell-box">
-          <div class="text-xs flex flex-col space-y-1">
-            <div class="flex items-center space-x-1">
-              <span class="text-gray-500">数量：</span>
-              <span class="text-gray-800 font-semibold">
-                {{ utils.formatter.number(row.materialSchedule?.scheduleQty, {digits: 2}) || '-' }}
-                {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
-              </span>
-            </div>
-            <div class="flex items-center space-x-1">
-              <span class="text-gray-500">单价：</span>
-              <span class="text-gray-800 font-semibold">
-                {{ row.materialSchedule?.unitPrice != null ? utils.formatter.money(row.materialSchedule.unitPrice, {currency: row.materialSchedule?.currency || props.currency}) : '-' }}
-              </span>
-            </div>
-            <div class="flex items-center space-x-1">
-              <span class="text-gray-500">交期：</span>
-              <span class="text-gray-800">
-                {{ row.materialSchedule?.deliveryDate ? utils.formatter.date(row.materialSchedule.deliveryDate, SystemFormats.date) : '-' }}
-              </span>
-            </div>
+      <el-table-column v-slot="{row}" label="数量·交期·金额" min-width="150">
+        <div class="rich-cell-box text-xs flex flex-col space-y-0.5">
+          <div class="flex items-center space-x-1">
+            <span class="text-gray-500">数量</span>
+            <span class="text-gray-800">{{ utils.formatter.number(row.materialPurchase?.scheduleQty, {digits: 2}) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="text-gray-500">交期</span>
+            <span class="text-gray-800">{{ row.materialPurchase?.deliveryDate ? utils.formatter.date(row.materialPurchase.deliveryDate, SystemFormats.date) : '-' }}</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="text-gray-500">金额</span>
+            <span class="font-bold text-orange-600">
+              {{ utils.formatter.money(row.purchaseAmount ?? 0, {currency: props.currency}) }} + {{ utils.formatter.money(row.extraAmount ?? 0, {currency: props.currency}) }}
+            </span>
+            <el-button link :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="金额/费用" min-width="200">
+      <el-table-column v-slot="{row}" label="收料工厂" min-width="130">
         <div class="rich-cell-box">
-          <div class="flex items-center justify-between">
-            <div class="flex flex-col space-y-1">
-              <div class="flex items-center space-x-1">
-                <span class="text-xs text-gray-500">附加费用：</span>
-                <span class="text-gray-800">
-                  {{ row.extraAmount != null ? utils.formatter.money(row.extraAmount, {currency: props.currency}) : '-' }}
-                </span>
-                <el-button link :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
-              </div>
-              <div class="flex items-center space-x-1">
-                <span class="text-xs text-gray-500">含税总额：</span>
-                <span class="font-bold text-orange-600">
-                  {{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}
-                </span>
-              </div>
-            </div>
-          </div>
+          <factory-cell v-if="row.receiver" :factory="row.receiver"/>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
@@ -114,11 +92,11 @@
     </el-dialog>
 
     <el-dialog v-model="showFeesWindow.visible" :title="`附加费用管理 - ${showFeesWindow.item?.material?.supplierArticle || ''}`">
-      <purchase-contract-item-fees v-if="showFeesWindow.item?.id && contract"
-                                   class="h-64"
-                                   :contract="contract"
-                                   :contract-item-id="showFeesWindow.item.id"
-                                   @saved="handleFeesWindowSaved"/>
+      <material-purchase-contract-fees v-if="showFeesWindow.item?.id && contract"
+                                       class="h-64"
+                                       :contract="contract"
+                                       :contract-item-id="showFeesWindow.item.id"
+                                       @saved="handleFeesWindowSaved"/>
     </el-dialog>
   </app-panel>
 </template>
@@ -141,12 +119,13 @@ import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import PurchaseContractItemStatLine from "./MaterialPurchaseContractItemStatLine.vue";
-import PurchaseContractItemFees from "./MaterialPurchaseContractItemFees.vue";
+import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
+import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 
 const props = defineProps<{
   items: MaterialPurchaseContractItemDto[];

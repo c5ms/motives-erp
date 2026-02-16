@@ -31,7 +31,7 @@
       <template #data>
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleEdit)" label="走货编号" prop="no" width="140"/>
-          <el-table-column label="客户" prop="customer.shortName" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+          <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="订单" width="130">
             <template #default="{row}">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
@@ -44,9 +44,9 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="工厂" prop="factory.shortName" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="排产合同编号" prop="productionSchedule.contractNo" width="130" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="发票号" prop="invoiceNo" width="110" :formatter="appGridFormatter.onEmpty('-')"/>
+          <el-table-column label="工厂" prop="factory.shortName" width="100"/>
+          <el-table-column label="排产合同编号" prop="productionSchedule.contractNo" width="130"/>
+          <el-table-column label="发票号" prop="invoiceNo" width="110"/>
           <el-table-column label="走货船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
           <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
@@ -57,12 +57,12 @@
           <el-table-column label="总毛重" prop="totalGrossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
           <el-table-column label="总净重" prop="totalNetWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
           <el-table-column label="总体积" prop="totalVolume" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-          <el-table-column label="挂法" prop="hangingMethod" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="纸箱箱型" prop="cartonType" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
+          <el-table-column label="挂法" prop="hangingMethod" width="90"/>
+          <el-table-column label="纸箱箱型" prop="cartonType" width="90"/>
           <el-table-column label="纸箱数量" prop="cartonQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="包装方式" prop="packing" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip :formatter="appGridFormatter.onEmpty('-')"/>
+          <el-table-column label="包装方式" prop="packing" width="90"/>
+          <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
           <el-table-column label="走货完成" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('是', 'success')"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
@@ -84,7 +84,7 @@
           <div class="p-2">
             <app-panel v-if="!shipmentEditor.data?.id">
               <template #title>
-                <customer-select-v2 v-model="scheduleFilterCustomerId" @select="loadScheduleList"  clearable placeholder="客户"/>
+                <customer-select-v2 v-model="scheduleFilterCustomerId" @select="loadScheduleList" clearable placeholder="客户"/>
               </template>
               <template #buttons>
                 <el-button :icon="Refresh" :loading="scheduleListLoading" @click="loadScheduleList">刷新</el-button>
@@ -155,7 +155,7 @@
                   <el-input v-model.trim="shipmentEditor.data.invoiceNo" clearable maxlength="50" placeholder="走货发票号"/>
                 </el-form-item>
                 <el-form-item label="走货船期" prop="shipDate">
-                  <el-date-picker v-model="shipmentEditor.data.shipDate" style="width:100%" type="date" value-format="YYYY-MM-DD" clearable/>
+                  <el-date-picker v-model="shipmentEditor.data.shipDate" type="date" value-format="YYYY-MM-DD" clearable/>
                 </el-form-item>
                 <el-form-item label="付款方式" prop="paymentMethod">
                   <app-dict-select v-model="shipmentEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable placeholder="请选择"/>
@@ -167,16 +167,16 @@
                   <app-dict-select v-model="shipmentEditor.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
                 </el-form-item>
                 <el-form-item label="走货数量" prop="quantity">
-                  <el-input type="number" v-model="shipmentEditor.data.quantity" :min="0" :precision="0" controls-position="right" style="width:100%"/>
+                  <el-input type="number" v-model="shipmentEditor.data.quantity" :min="0" :precision="0" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="走货完成" prop="isFinal">
                   <el-checkbox v-model="shipmentEditor.data.isFinal">是（该产线最后一次走货）</el-checkbox>
                 </el-form-item>
                 <el-form-item label="单件毛重" prop="grossWeight">
-                  <el-input type="number" v-model="shipmentEditor.data.grossWeight" :min="0" :precision="3" controls-position="right" style="width:100%"/>
+                  <el-input type="number" v-model="shipmentEditor.data.grossWeight" :min="0" :precision="3" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="单件净重" prop="netWeight">
-                  <el-input type="number" v-model="shipmentEditor.data.netWeight" :min="0" :precision="3" controls-position="right" style="width:100%"/>
+                  <el-input type="number" v-model="shipmentEditor.data.netWeight" :min="0" :precision="3" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="挂法" prop="hangingMethod">
                   <el-input v-model.trim="shipmentEditor.data.hangingMethod" clearable maxlength="50"/>
@@ -185,10 +185,10 @@
                   <el-input v-model.trim="shipmentEditor.data.cartonType" clearable maxlength="50"/>
                 </el-form-item>
                 <el-form-item label="纸箱数量" prop="cartonQuantity">
-                  <el-input type="number" v-model="shipmentEditor.data.cartonQuantity" :min="0" :precision="0" controls-position="right" style="width:100%"/>
+                  <el-input type="number" v-model="shipmentEditor.data.cartonQuantity" :min="0" :precision="0" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="总体积" prop="totalVolume">
-                  <el-input type="number" v-model="shipmentEditor.data.totalVolume" :min="0" :precision="3" controls-position="right" style="width:100%"/>
+                  <el-input type="number" v-model="shipmentEditor.data.totalVolume" :min="0" :precision="3" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="包装方式" prop="packing" class="col-span-2">
                   <el-input v-model.trim="shipmentEditor.data.packing" clearable maxlength="100"/>
@@ -206,9 +206,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, useTemplateRef, watch} from "vue";
+import {ref, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Edit, Refresh, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Delete, Refresh, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
 import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
@@ -250,7 +250,7 @@ const scheduleFilterCustomerId = ref<number | null>(null);
 
 async function loadScheduleList() {
   if (scheduleFilterCustomerId.value == null) {
-    scheduleList.value=[];
+    scheduleList.value = [];
     return;
   }
   scheduleListLoading.value = true;
@@ -363,7 +363,6 @@ const handleDelete = async (row: BulkShipmentDto) => {
     shipmentGrid.finishLoading();
   }
 };
-
 
 
 queryShipment();

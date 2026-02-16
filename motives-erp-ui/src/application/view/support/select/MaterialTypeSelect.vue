@@ -17,7 +17,6 @@ const props = withDefaults(
     modelValue: null,
     clearable: true,
     placeholder: "请选择物料分类",
-    disabled: false,
   }
 );
 

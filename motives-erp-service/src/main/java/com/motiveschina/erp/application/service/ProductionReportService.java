@@ -3,14 +3,15 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
-import com.motiveschina.erp.domain.production.report.ProductionReportFilter;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -33,30 +35,24 @@ public class ProductionReportService {
 
     @Transactional(readOnly = true)
     public Page<ProductionReport> query(ProductionReportQuery query, Pageable pageable) {
-        var filter = ProductionReportFilter.builder()
-            .planId(query.getPlanId())
-            .bulkOrderId(query.getBulkOrderId())
-            .contractId(query.getContractId())
-            .customerId(query.getCustomerId())
-            .styleNo(query.getStyleNo())
-            .reportDateFrom(query.getReportDateFrom())
-            .reportDateTo(query.getReportDateTo())
-            .build();
-        return productionReportRepository.query(filter, pageable);
+        return productionReportRepository.findAll(buildReportSpec(query), pageable);
     }
 
     @Transactional(readOnly = true)
     public List<ProductionReport> list(ProductionReportQuery query, Sort sort) {
-        var filter = ProductionReportFilter.builder()
-            .planId(query.getPlanId())
-            .bulkOrderId(query.getBulkOrderId())
-            .contractId(query.getContractId())
-            .customerId(query.getCustomerId())
-            .styleNo(query.getStyleNo())
-            .reportDateFrom(query.getReportDateFrom())
-            .reportDateTo(query.getReportDateTo())
-            .build();
-        return productionReportRepository.query(filter, sort);
+        return productionReportRepository.findAll(buildReportSpec(query), sort);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<ProductionReport> buildReportSpec(ProductionReportQuery query) {
+        return Specifications.query(ProductionReport.class)
+            .and(Objects.nonNull(query.getPlanId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.plan).get("id"), query.getPlanId()))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.contractId), query.getContractId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.styleNo), query.getStyleNo()))
+            .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
+            .and(Objects.nonNull(query.getReportDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateTo()))
+            .getSpec();
     }
 
     @Transactional(readOnly = true)

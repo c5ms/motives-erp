@@ -4,10 +4,10 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.file.SysFileFilter;
-import com.motiveschina.erp.domain.common.file.SysFileRepository;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.file.FileStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.List;
 import java.util.Set;
 
@@ -113,26 +114,22 @@ public class SysFileService {
 
     @Transactional(readOnly = true)
     public Page<SysFile> query(SysFileQuery query, Pageable pageable) {
-        var filter = SysFileFilter.builder()
-            .directory(query.getDirectory())
-            .name(query.getName())
-            .extension(query.getExtension())
-            .bizType(query.getBizType())
-            .bizId(query.getBizId())
-            .build();
-        return sysFileRepository.query(filter, pageable);
+        return sysFileRepository.findAll(buildSysFileSpec(query), pageable);
     }
 
     @Transactional(readOnly = true)
     public List<SysFile> list(SysFileQuery query, Sort sort) {
-        var filter = SysFileFilter.builder()
-            .directory(query.getDirectory())
-            .name(query.getName())
-            .extension(query.getExtension())
-            .bizType(query.getBizType())
-            .bizId(query.getBizId())
-            .build();
-        return sysFileRepository.query(filter, sort);
+        return sysFileRepository.findAll(buildSysFileSpec(query), sort);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<SysFile> buildSysFileSpec(SysFileQuery query) {
+        return Specifications.query(SysFile.class)
+            .and(StringUtils.isNotBlank(query.getDirectory()), (root, q, b) -> b.equal(root.get("directory"), query.getDirectory()))
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getExtension()), (root, q, b) -> b.equal(root.get("extension"), query.getExtension()))
+            .and(StringUtils.isNotBlank(query.getBizType()), (root, q, b) -> b.equal(root.get("bizType"), query.getBizType()))
+            .and(Objects.nonNull(query.getBizId()), (root, q, b) -> b.equal(root.get("bizId"), query.getBizId()))
+            .getSpec();
     }
 
     @Transactional(readOnly = true)

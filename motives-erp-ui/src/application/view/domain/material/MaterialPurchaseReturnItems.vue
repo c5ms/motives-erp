@@ -59,11 +59,11 @@
     <el-dialog v-model="showReceiptItemSelector" title="选择退料条目" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <el-table row-key="receiptItemId" border :data="returnableItems" show-overflow-tooltip empty-text="暂无可退料的收料条目">
         <el-table-column label="ID" prop="receiptItemId" width="80"/>
-        <el-table-column label="订单" min-width="200"  v-slot="{row}">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+        <el-table-column label="订单" min-width="200" v-slot="{row}">
+          <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
         </el-table-column>
         <el-table-column label="物料" min-width="260" v-slot="{row}">
-            <material-cell v-if="row.material" :material="row.material" show-main border :columns="2"/>
+          <material-cell v-if="row.material" :material="row.material" show-main border :columns="2"/>
         </el-table-column>
         <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
         <el-table-column label="收料工厂" min-width="120" v-slot="{row}">

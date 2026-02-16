@@ -36,20 +36,20 @@
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
               </el-form-item>
-              <el-form-item label="公司抬头" prop="companyProfileId">
-                <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" @change="handleCompanyProfileChange"/>
-                <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
+              <el-form-item label="公司抬头" prop="companyId">
+                <company-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyId" clearable placeholder="请选择公司抬头" @change="handleCompanyChange"/>
+                <span v-else>{{ contractDetail.data.company?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="签约地点" prop="signingPlace">
                 <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
                 <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
               </el-form-item>
               <el-form-item label="签订日期" prop="signingDate">
-                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate"  type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate" type="date" value-format="YYYY-MM-DD"/>
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input  type="number" v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" align="left"/>
+                <el-input type="number" v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? contractDetail.data.taxRate + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
@@ -104,11 +104,9 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
-import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
+import type CompanyDto from "@/application/model/dto/CompanyDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import ProductionContractItems from "@/application/view/domain/production/ProductionContractItems.vue";
 import ProductionContractFile from "@/application/view/domain/production/ProductionContractFile.vue";
@@ -152,9 +150,9 @@ const loadContract = async () => {
   }
 };
 
-const handleCompanyProfileChange = (profile: CompanyProfileDto) => {
-  contractDetail.data.companyProfileId = profile.id;
-  contractDetail.data.companyProfile = profile;
+const handleCompanyChange = (profile: CompanyDto) => {
+  contractDetail.data.companyId = profile.id;
+  contractDetail.data.company = profile;
 };
 
 const handleReceivingFactoryChange = (factory: FactoryDto) => {

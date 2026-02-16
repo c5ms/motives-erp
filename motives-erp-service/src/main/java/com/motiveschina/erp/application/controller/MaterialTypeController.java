@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.MaterialTypeConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTypeDto;
 import com.motiveschina.erp.application.service.MaterialTypeService;
+import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +22,7 @@ public class MaterialTypeController {
 
     private final MaterialTypeService materialTypeService;
     private final MaterialTypeConverter materialTypeConverter;
+    private final MaterialTypeRepository materialTypeRepository;
 
     @Operation(summary = "保存")
     @PostMapping("materialType.save")
@@ -32,7 +34,7 @@ public class MaterialTypeController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialType.getById")
     public Optional<MaterialTypeDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialTypeConverter.toDto(id);
+        return materialTypeRepository.findById(id).map(materialTypeConverter::toDto);
     }
 
     @Operation(summary = "删除")

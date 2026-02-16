@@ -184,18 +184,18 @@
           <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
             <div class="flex space-x-1">
               <div class="w-16  text-gray-500">报价单耗</div>
-              <div class="grow"> {{ row.item.quotationConsumption}}</div>
+              <div class="grow"> {{ row.item.quotationConsumption }}</div>
             </div>
             <div class="flex space-x-1">
               <div class="w-16  text-gray-500">订料单耗</div>
               <div class="grow">
                 <rich-cell-editor :display="readConfigConsumption(row, size.size)"
-                               :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.group.isConsumptionSeparated"
-                               :precision="2"
-                               border
-                               class="bg-sky-100 p-1 border border-gray-200"
-                               type="number"
-                               @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
+                                  :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.group.isConsumptionSeparated"
+                                  :precision="2"
+                                  border
+                                  class="bg-sky-100 p-1 border border-gray-200"
+                                  type="number"
+                                  @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
               </div>
             </div>
           </div>
@@ -208,7 +208,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, CheckOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
+import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
 import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import type BulkBomGroupDto from "@/application/model/dto/BulkBomGroupDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";

@@ -5,13 +5,10 @@ import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,9 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "订舱")
 public class DeliveryBookingDto {
 
@@ -32,7 +26,7 @@ public class DeliveryBookingDto {
     private Long version;
 
     @Schema(description = "订舱编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "客户ID")
     private Long customerId;

@@ -5,15 +5,16 @@ import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -47,7 +49,7 @@ public class BulkShipmentService {
             AssertionUtils.must(schedule.getBulkOrderId() != null, "排产未关联大货订单");
             AssertionUtils.must(schedule.getCustomer() != null, "排产未关联客户");
 
-            shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
+            shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setCustomer(schedule.getCustomer());
             shipment.setBulkOrder(bulkOrderRepository.require(schedule.getBulkOrderId()));
             shipment.setFactory(schedule.getFactory());
@@ -77,15 +79,15 @@ public class BulkShipmentService {
 
     @Transactional(readOnly = true)
     public Page<BulkShipment> query(BulkShipmentQuery query, Pageable pageable) {
-        BulkShipmentFilter filter = BulkShipmentFilter.builder()
-            .no(query.getNo())
-            .customerId(query.getCustomerId())
-            .invoiceNo(query.getInvoiceNo())
-            .status(query.getStatus())
-            .createAtStart(query.getCreateAtStart())
-            .createAtEnd(query.getCreateAtEnd())
-            .build();
-        return bulkShipmentRepository.query(filter, pageable);
+        var spec = Specifications.query(BulkShipment.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> b.like(root.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
+            .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
+            .getSpec();
+        return bulkShipmentRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)

@@ -1,17 +1,15 @@
 package com.motiveschina.erp.domain.production.contract;
 
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.company.CompanyProfile;
-import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.sys.clause.Clause;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -32,18 +30,14 @@ import java.util.stream.Collectors;
 @Setter
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
-    public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");
-    public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿或撤销状态的合同可以删除");
-    public static final ErrorCode CURRENCY_MISMATCH = SimpleErrorCode.of("CURRENCY_MISMATCH", "无法添加与当前合同付款币种不一致的排产");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_file_id")
@@ -66,8 +60,8 @@ public class ProductionContract extends AbstractDomainRoot {
     private List<ProductionContractItem> items = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_profile_id")
-    private CompanyProfile companyProfile;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clause_id")
@@ -107,20 +101,20 @@ public class ProductionContract extends AbstractDomainRoot {
     private Integer totalQuantity = 0;
 
     public void submit() {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
-        AssertionUtils.must(isCompleted(), INVALID_INFO);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
+        AssertionUtils.must(isCompleted(), "合同信息不完整");
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
     public boolean isCompleted() {
         return this.factory != null
                && this.items != null && !this.items.isEmpty()
-               && this.companyProfile != null
+               && this.company != null
                && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, "加工合同状态无效");
         this.status = ProductionContractStatus.REVOKED;
     }
 
@@ -162,7 +156,7 @@ public class ProductionContract extends AbstractDomainRoot {
     }
 
     public void addItemsFromSchedules(List<ProductionSchedule> schedules) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
         var existingScheduleIds = this.items.stream()
             .map(ProductionContractItem::getScheduleId)
             .collect(Collectors.toSet());
@@ -172,8 +166,8 @@ public class ProductionContract extends AbstractDomainRoot {
             if (existingScheduleIds.contains(schedule.getId())) {
                 continue;
             }
-            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), INVALID_STATUS);
-            AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), this.paymentCurrency), CURRENCY_MISMATCH);
+            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), "合同项必须属于指定的合同");
+            AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), this.paymentCurrency), "无法添加与当前合同付款币种不一致的排产");
 
             var item = new ProductionContractItem();
             item.setContract(this);
@@ -190,7 +184,7 @@ public class ProductionContract extends AbstractDomainRoot {
     }
 
     public void removeItem(Long itemId) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
         this.items.stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.application.config.SystemConstants;
-import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.Authenticator;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.Subject;
@@ -27,7 +27,7 @@ public class DingUserAuthenticator implements Authenticator {
     @Override
     public Subject authenticate(Principal principal) {
         var dingUserId = principal.getName();
-        var user = dingUserRepository.findByUserId(dingUserId).orElseThrow(SystemConstants.ERROR_USER_NOT_EXIST::toException);
+        var user = dingUserRepository.findByUserId(dingUserId).orElseThrow(() -> com.motiveschina.erp.framework.core.BusinessException.of("用户不存在"));
         return new Subject(user.getId(), user.getName(), user.getAvatar(), principal, new HashSet<>());
     }
 

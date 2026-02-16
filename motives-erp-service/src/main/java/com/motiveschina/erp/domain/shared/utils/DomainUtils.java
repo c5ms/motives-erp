@@ -25,25 +25,4 @@ public class DomainUtils {
         }
         return size.replaceAll("\\s+", " ").trim();
     }
-
-    @Deprecated
-    public static BigDecimal calculateDemandQuantity(Integer productQty, BigDecimal consumption, BigDecimal lossRate) {
-        if (productQty == null || productQty <= 0) {
-            return BigDecimal.ZERO;
-        }
-        if (consumption == null || consumption.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO;
-        }
-
-        var productQuantity = BigDecimal.valueOf(productQty);
-        var baseDemand = productQuantity.multiply(consumption);
-
-        if (lossRate == null || lossRate.compareTo(BigDecimal.ZERO) <= 0) {
-            return baseDemand;
-        }
-
-        var lossRateDecimal = lossRate.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        var lossMultiplier = BigDecimal.ONE.add(lossRateDecimal);
-        return baseDemand.multiply(lossMultiplier);
-    }
 }

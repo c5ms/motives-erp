@@ -148,12 +148,12 @@
         <div v-else class="text-gray-500">暂无数据</div>
       </div>
       <template #footer>
-          <div class="flex gap-2">
-            <el-button type="primary" @click="handleComment">审批评论</el-button>
-            <el-button v-if="canOperateApproval" type="primary" @click="handleForward">审批转交</el-button>
-            <el-button v-if="canOperateApproval" type="success" @click="handleExecute('agree')">审批同意</el-button>
-            <el-button v-if="canOperateApproval" type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
-          </div>
+        <div class="flex gap-2">
+          <el-button type="primary" @click="handleComment">审批评论</el-button>
+          <el-button v-if="canOperateApproval" type="primary" @click="handleForward">审批转交</el-button>
+          <el-button v-if="canOperateApproval" type="success" @click="handleExecute('agree')">审批同意</el-button>
+          <el-button v-if="canOperateApproval" type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
+        </div>
       </template>
     </el-dialog>
 
@@ -211,7 +211,7 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from "vue";
-import {Search, Undo, List, Checklist, Check, Send, Share} from "@icon-park/vue-next";
+import {Check, Checklist, List, Search, Send, Share, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -335,10 +335,10 @@ const formatMoney = (amount?: number, currency?: string) => {
 const queryApproval = async (reset: boolean = false) => {
   try {
     reset && approvalGridParams.reset();
-    
+
     const query = {...approvalGridParams.query};
     query.tabType = activeTab.value;
-    
+
     approvalGrid.startLoading();
     const result = await dingApprovalApi.query(query, approvalGrid.pagination);
     approvalGrid.updatePage(result);

@@ -2,14 +2,15 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.WarehouseDto;
 import com.motiveschina.erp.application.model.query.WarehouseQuery;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.common.partner.ForwarderRepository;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
-import com.motiveschina.erp.domain.common.warehouse.Warehouse;
-import com.motiveschina.erp.domain.common.warehouse.WarehouseFilter;
-import com.motiveschina.erp.domain.common.warehouse.WarehouseRepository;
-import com.motiveschina.erp.domain.common.warehouse.WarehouseType;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseType;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -34,8 +36,8 @@ public class WarehouseService {
             .map(warehouseRepository::require)
             .orElseGet(Warehouse::new);
 
-        AssertionUtils.must(warehouseRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Warehouse.DUPLICATED_WAREHOUSE_NAME);
-        AssertionUtils.must(warehouseRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Warehouse.DUPLICATED_WAREHOUSE_SHORT_NAME);
+        AssertionUtils.must(warehouseRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "仓库名称已存在");
+        AssertionUtils.must(warehouseRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "仓库简称已存在");
 
         warehouse.setName(dto.getName());
         warehouse.setNameEn(dto.getNameEn());
@@ -71,7 +73,7 @@ public class WarehouseService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var warehouse = warehouseRepository.require(id);
-        AssertionUtils.must(warehouse.getStatus() == PartnerStatus.DRAFT, Warehouse.INVALID_STATUS);
+        AssertionUtils.must(warehouse.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         warehouseRepository.delete(warehouse);
     }
 
@@ -101,23 +103,20 @@ public class WarehouseService {
 
     @Transactional(readOnly = true)
     public Page<Warehouse> query(WarehouseQuery query, Pageable pageable) {
-        var filter = WarehouseFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .type(query.getType())
-            .status(query.getStatus())
-            .build();
-        return warehouseRepository.query(filter, pageable);
+        return warehouseRepository.findAll(buildWarehouseSpec(query), pageable);
     }
 
     @Transactional(readOnly = true)
     public List<Warehouse> list(WarehouseQuery query, Sort sort) {
-        var filter = WarehouseFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .type(query.getType())
-            .status(query.getStatus())
-            .build();
-        return warehouseRepository.query(filter, sort);
+        return warehouseRepository.findAll(buildWarehouseSpec(query), sort);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<Warehouse> buildWarehouseSpec(WarehouseQuery query) {
+        return Specifications.query(Warehouse.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Warehouse.Fields.name), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Warehouse.Fields.shortName), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(Warehouse.Fields.type), query.getType()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Warehouse.Fields.status), query.getStatus()))
+            .getSpec();
     }
 }

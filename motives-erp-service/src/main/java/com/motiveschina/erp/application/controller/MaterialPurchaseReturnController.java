@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReturnQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseReturnService;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +32,7 @@ public class MaterialPurchaseReturnController {
     private final MaterialPurchaseReturnService materialPurchaseReturnService;
     private final MaterialPurchaseReturnConverter materialPurchaseReturnConverter;
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
+    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
     @Operation(summary = "保存")
     @PostMapping("materialPurchaseReturn.save")
@@ -42,7 +44,7 @@ public class MaterialPurchaseReturnController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialPurchaseReturn.getById")
     public Optional<MaterialPurchaseReturnDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialPurchaseReturnConverter.toDto(id);
+        return materialPurchaseReturnRepository.findByIdWithItems(id).map(materialPurchaseReturnConverter::toDto);
     }
 
     @Operation(summary = "删除")

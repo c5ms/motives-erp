@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryBookingConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.model.command.DeliveryBookingCreateCommand;
@@ -13,6 +14,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,7 +38,8 @@ public class DeliveryBookingController {
     private final DeliveryBookingService deliveryBookingService;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
-    private final com.motiveschina.erp.application.converter.BulkShipmentConverter bulkShipmentConverter;
+    private final BulkShipmentConverter bulkShipmentConverter;
+    private final DeliveryBookingRepository deliveryBookingRepository;
 
     @Operation(summary = "创建订舱")
     @PostMapping("deliveryBooking.create")
@@ -55,7 +58,7 @@ public class DeliveryBookingController {
     @Operation(summary = "根据ID获取订舱")
     @GetMapping("deliveryBooking.getById")
     public java.util.Optional<DeliveryBookingDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return deliveryBookingConverter.toDto(id);
+        return deliveryBookingRepository.findById(id).map(deliveryBookingConverter::toDto);
     }
 
     @Operation(summary = "分页查询订舱")

@@ -1,15 +1,28 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +30,6 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -27,113 +39,84 @@ public class MaterialPurchaseReturnConverter {
     private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
-
-    public Optional<MaterialPurchaseReturnDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return materialPurchaseReturnRepository.findByIdWithItems(id).map(this::toDto);
-    }
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final SupplierRepository supplierRepository;
+    private final MaterialRepository materialRepository;
+    private final FactoryRepository factoryRepository;
+    private final BulkOrderRepository bulkOrderRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final ModelMapper modelMapper;
 
     public MaterialPurchaseReturnDto toDto(MaterialPurchaseReturn materialPurchaseReturn) {
-        if (materialPurchaseReturn == null) {
-            return null;
-        }
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var receiptConverter = SpringUtil.getBean(MaterialPurchaseReceiptConverter.class);
-        var receipt = materialPurchaseReturn.getReceiptId() != null
-            ? materialPurchaseReceiptRepository.findById(materialPurchaseReturn.getReceiptId()).map(receiptConverter::toVo).orElse(null)
-            : null;
-        return MaterialPurchaseReturnDto.builder()
-            .id(materialPurchaseReturn.getId())
-            .version(materialPurchaseReturn.getVersion())
-            .supplierId(materialPurchaseReturn.getSupplier() != null ? materialPurchaseReturn.getSupplier().getId() : null)
-            .supplier(supplierConverter.toVo(materialPurchaseReturn.getSupplier() != null ? materialPurchaseReturn.getSupplier().getId() : null).orElse(null))
-            .materialCategory(materialPurchaseReturn.getMaterialCategory())
-            .no(materialPurchaseReturn.getNo())
-            .returnDate(materialPurchaseReturn.getReturnDate())
-            .reason(materialPurchaseReturn.getReason())
-            .remark(materialPurchaseReturn.getRemark())
-            .receiptId(materialPurchaseReturn.getReceiptId())
-            .receipt(receipt)
-            .status(materialPurchaseReturn.getStatus())
-            .items(toItemDtos(materialPurchaseReturn.getItems()))
-            .createAt(materialPurchaseReturn.getCreateAt())
-            .updateAt(materialPurchaseReturn.getUpdateAt())
-            .build();
+        if (materialPurchaseReturn == null) return null;
+        var supplierId = materialPurchaseReturn.getSupplier() != null ? materialPurchaseReturn.getSupplier().getId() : null;
+        var receipt = materialPurchaseReturn.getReceiptId() != null ? materialPurchaseReceiptRepository.findById(materialPurchaseReturn.getReceiptId()).map(this::toReceiptVo).orElse(null) : null;
+        return new MaterialPurchaseReturnDto()
+            .setId(materialPurchaseReturn.getId())
+            .setVersion(materialPurchaseReturn.getVersion())
+            .setSupplierId(supplierId)
+            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setMaterialCategory(materialPurchaseReturn.getMaterialCategory())
+            .setNo(materialPurchaseReturn.getNo())
+            .setReturnDate(materialPurchaseReturn.getReturnDate())
+            .setReason(materialPurchaseReturn.getReason())
+            .setRemark(materialPurchaseReturn.getRemark())
+            .setReceiptId(materialPurchaseReturn.getReceiptId())
+            .setReceipt(receipt)
+            .setStatus(materialPurchaseReturn.getStatus())
+            .setItems(toItemDtos(materialPurchaseReturn.getItems()))
+            .setCreateAt(materialPurchaseReturn.getCreateAt())
+            .setUpdateAt(materialPurchaseReturn.getUpdateAt());
     }
 
     private List<MaterialPurchaseReturnItemDto> toItemDtos(List<MaterialPurchaseReturnItem> items) {
-        if (items == null || items.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return items.stream()
-            .map(this::toItemDto)
-            .collect(Collectors.toList());
+        if (items == null || items.isEmpty()) return Collections.emptyList();
+        return items.stream().map(this::toItemDto).toList();
+    }
+
+    private MaterialPurchaseReceiptVo toReceiptVo(MaterialPurchaseReceipt receipt) {
+        if (receipt == null) return null;
+        var contractNo = receipt.getContractId() != null ? materialPurchaseContractRepository.findById(receipt.getContractId()).map(c -> c.getNo() != null ? c.getNo().toString() : null).orElse(null) : null;
+        return MaterialPurchaseReceiptVo.builder().id(receipt.getId()).no(receipt.getNo()).receiveDate(receipt.getReceiveDate()).status(receipt.getStatus()).contractNo(contractNo).build();
     }
 
     public MaterialPurchaseReturnItemDto toReturnableItemDto(MaterialPurchaseReceiptItem receiptItem) {
-        if (receiptItem == null) {
-            return null;
-        }
-        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var materialPurchaseConverter = SpringUtil.getBean(MaterialPurchaseConverter.class);
+        if (receiptItem == null) return null;
         var receiveQty = receiptItem.getReceiveQty() != null ? receiptItem.getReceiveQty() : BigDecimal.ZERO;
         var returnedQty = receiptItem.getReturnedQty() != null ? receiptItem.getReturnedQty() : BigDecimal.ZERO;
-        return MaterialPurchaseReturnItemDto.builder()
-            .receiptItemId(receiptItem.getId())
-            .purchaseId(receiptItem.getPurchaseId())
-            .materialId(receiptItem.getMaterial() != null ? receiptItem.getMaterial().getId() : null)
-            .material(materialConverter.toVo(receiptItem.getMaterial() != null ? receiptItem.getMaterial().getId() : null).orElse(null))
-            .supplierId(receiptItem.getSupplier() != null ? receiptItem.getSupplier().getId() : null)
-            .supplier(supplierConverter.toVo(receiptItem.getSupplier() != null ? receiptItem.getSupplier().getId() : null).orElse(null))
-            .receiveFactoryId(receiptItem.getReceiveFactory() != null ? receiptItem.getReceiveFactory().getId() : null)
-            .receiveFactory(receiptItem.getReceiveFactory() != null ? factoryConverter.toVo(receiptItem.getReceiveFactory().getId()).orElse(null) : null)
-            .receiveQty(receiveQty)
-            .returnedQty(returnedQty)
-            .returnableQty(receiveQty.subtract(returnedQty))
-            .bulkOrderId(receiptItem.getBulkOrderId())
-            .bulkOrder(bulkOrderConverter.toVo(receiptItem.getBulkOrderId()).orElse(null))
-            .bulkMaterialId(receiptItem.getBulkMaterialId())
-            .purchase(materialPurchaseConverter.toVo(receiptItem.getPurchaseId()).orElse(null))
-            .build();
+        return buildReturnItemDto(receiptItem.getMaterial() != null ? receiptItem.getMaterial().getId() : null,
+            receiptItem.getSupplier() != null ? receiptItem.getSupplier().getId() : null,
+            receiptItem.getReceiveFactory() != null ? receiptItem.getReceiveFactory().getId() : null,
+            receiptItem.getBulkOrderId(), receiptItem.getPurchaseId(), receiveQty, returnedQty, null)
+            .setReceiptItemId(receiptItem.getId()).setPurchaseId(receiptItem.getPurchaseId()).setBulkMaterialId(receiptItem.getBulkMaterialId());
     }
 
     public MaterialPurchaseReturnItemDto toItemDto(MaterialPurchaseReturnItem item) {
-        if (item == null) {
-            return null;
-        }
-        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var materialPurchaseConverter = SpringUtil.getBean(MaterialPurchaseConverter.class);
+        if (item == null) return null;
         var receiptItem = materialPurchaseReceiptItemRepository.findById(item.getReceiptItemId()).orElse(null);
         var receiveQty = receiptItem != null && receiptItem.getReceiveQty() != null ? receiptItem.getReceiveQty() : BigDecimal.ZERO;
         var returnedQty = receiptItem != null && receiptItem.getReturnedQty() != null ? receiptItem.getReturnedQty() : BigDecimal.ZERO;
-        var returnableQty = receiveQty.subtract(returnedQty);
-        return MaterialPurchaseReturnItemDto.builder()
-            .id(item.getId())
-            .version(item.getVersion())
-            .receiptItemId(item.getReceiptItemId())
-            .purchaseId(item.getPurchaseId())
-            .materialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
-            .material(materialConverter.toVo(item.getMaterial() != null ? item.getMaterial().getId() : null).orElse(null))
-            .supplierId(item.getSupplier() != null ? item.getSupplier().getId() : null)
-            .supplier(supplierConverter.toVo(item.getSupplier() != null ? item.getSupplier().getId() : null).orElse(null))
-            .receiveFactoryId(item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null)
-            .receiveFactory(item.getReceiveFactory() != null ? factoryConverter.toVo(item.getReceiveFactory().getId()).orElse(null) : null)
-            .returnQty(item.getReturnQty())
-            .receiveQty(receiveQty)
-            .returnedQty(returnedQty)
-            .returnableQty(returnableQty)
-            .bulkOrderId(item.getBulkOrderId())
-            .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
-            .bulkMaterialId(item.getBulkMaterialId())
-            .purchase(materialPurchaseConverter.toVo(item.getPurchaseId()).orElse(null))
-            .build();
+        return buildReturnItemDto(item.getMaterial() != null ? item.getMaterial().getId() : null,
+            item.getSupplier() != null ? item.getSupplier().getId() : null,
+            item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null,
+            item.getBulkOrderId(), item.getPurchaseId(), receiveQty, returnedQty, item.getReturnQty())
+            .setId(item.getId()).setVersion(item.getVersion()).setReceiptItemId(item.getReceiptItemId()).setPurchaseId(item.getPurchaseId()).setBulkMaterialId(item.getBulkMaterialId());
+    }
+
+    private MaterialPurchaseReturnItemDto buildReturnItemDto(Long materialId, Long supplierId, Long receiveFactoryId, Long bulkOrderId, Long purchaseId, BigDecimal receiveQty, BigDecimal returnedQty, BigDecimal returnQty) {
+        return new MaterialPurchaseReturnItemDto()
+            .setMaterialId(materialId)
+            .setMaterial(Optional.ofNullable(materialId).flatMap(materialRepository::findById).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
+            .setSupplierId(supplierId)
+            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setReceiveFactoryId(receiveFactoryId)
+            .setReceiveFactory(Optional.ofNullable(receiveFactoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setReceiveQty(receiveQty)
+            .setReturnedQty(returnedQty)
+            .setReturnableQty(receiveQty.subtract(returnedQty))
+            .setReturnQty(returnQty)
+            .setBulkOrderId(bulkOrderId)
+            .setBulkOrder(Optional.ofNullable(bulkOrderId).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setPurchase(Optional.ofNullable(purchaseId).flatMap(materialPurchaseRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseVo.class)).orElse(null));
     }
 }

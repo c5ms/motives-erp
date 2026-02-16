@@ -1,10 +1,19 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,61 +24,31 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class BulkShipmentConverter {
 
-    private final BulkShipmentRepository bulkShipmentRepository;
-    private final ProductionScheduleConverter productionScheduleConverter;
-    private final DeliveryRequestConverter deliveryRequestConverter;
-
-    public Optional<BulkShipmentDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return bulkShipmentRepository.findById(id).map(this::toDto);
-    }
+    private final CustomerRepository customerRepository;
+    private final BulkOrderRepository bulkOrderRepository;
+    private final FactoryRepository factoryRepository;
+    private final DeliveryRequestRepository deliveryRequestRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final ModelMapper modelMapper;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
-        if (shipment == null) {
-            return null;
-        }
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
-
-        return BulkShipmentDto.builder()
-            .id(shipment.getId())
-            .version(shipment.getVersion())
-            .no(shipment.getNo())
-            .customerId(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null).orElse(null))
-            .bulkOrderId(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)
-            .bulkOrder(bulkOrderConverter.toVo(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null).orElse(null))
-            .factoryId(shipment.getFactory() != null ? shipment.getFactory().getId() : null)
-            .factory(factoryConverter.toVo(shipment.getFactory() != null ? shipment.getFactory().getId() : null).orElse(null))
-            .invoiceNo(shipment.getInvoiceNo())
-            .shipDate(shipment.getShipDate())
-            .paymentMethod(shipment.getPaymentMethod())
-            .transportType(shipment.getTransportType())
-            .incoterms(shipment.getIncoterms())
-            .productionScheduleId(shipment.getProductionScheduleId())
-            .deliveryRequestId(shipment.getDeliveryRequestId())
-            .deliveryRequest(deliveryRequestConverter.toVo(shipment.getDeliveryRequestId()).orElse(null))
-            .deliveryOrderId(shipment.getDeliveryBookingId())
-            .productionSchedule(productionScheduleConverter.toVo(shipment.getProductionScheduleId()).orElse(null))
-            .quantity(shipment.getQuantity())
-            .grossWeight(shipment.getGrossWeight())
-            .netWeight(shipment.getNetWeight())
-            .totalGrossWeight(shipment.getTotalGrossWeight())
-            .totalNetWeight(shipment.getTotalNetWeight())
-            .totalVolume(shipment.getTotalVolume())
-            .hangingMethod(shipment.getHangingMethod())
-            .cartonType(shipment.getCartonType())
-            .cartonQuantity(shipment.getCartonQuantity())
-            .totalAmount(shipment.getTotalAmount())
-            .packing(shipment.getPacking())
-            .remark(shipment.getRemark())
-            .status(shipment.getStatus())
-            .isFinal(shipment.isFinal())
-            .createAt(shipment.getCreateAt())
-            .updateAt(shipment.getUpdateAt())
-            .build();
+        if (shipment == null) return null;
+        var customerId = shipment.getCustomer() != null ? shipment.getCustomer().getId() : null;
+        var bulkOrderId = shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null;
+        var factoryId = shipment.getFactory() != null ? shipment.getFactory().getId() : null;
+        return modelMapper.map(shipment, BulkShipmentDto.class)
+            .setCustomerId(customerId)
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setBulkOrderId(bulkOrderId)
+            .setBulkOrder(Optional.ofNullable(bulkOrderId).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setFactoryId(factoryId)
+            .setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
+            .setProductionSchedule(Optional.ofNullable(shipment.getProductionScheduleId()).flatMap(productionScheduleRepository::findById).map(p -> {
+            var vo = modelMapper.map(p, ProductionScheduleVo.class);
+            vo.setFactory(Optional.ofNullable(p.getFactory()).map(f -> f.getId()).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+            vo.setBulkOrder(Optional.ofNullable(p.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+            return vo;
+        }).orElse(null));
     }
 }

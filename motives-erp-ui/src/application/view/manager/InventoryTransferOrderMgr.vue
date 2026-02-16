@@ -104,12 +104,12 @@
     </app-editor-view>
   </app-editor-window>
 
-    <inventory-transfer-order-edit v-if="id" :id="id" @deleted="backToList"/>
+  <inventory-transfer-order-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
 import {Add, CheckOne, Delete, Save, Search, Undo} from "@icon-park/vue-next";
-import {ref, useTemplateRef} from "vue";
+import {ref, useTemplateRef, watch} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -132,7 +132,6 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import {watch} from "vue";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
@@ -158,7 +157,6 @@ const handleOpen = (row: InventoryTransferOrderDto) => {
     openById(row.id);
   }
 };
-
 
 
 const queryTransfer = async (reset: boolean = false) => {

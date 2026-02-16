@@ -1,10 +1,8 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,16 +22,12 @@ import java.util.Optional;
 @FieldNameConstants
 public class InventoryTransferOrder extends AbstractDomainRoot {
 
-    public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿状态的调拨单才能删除");
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "调拨单状态无效");
-    public static final ErrorCode CANNOT_EDIT_ITEMS = SimpleErrorCode.of("CANNOT_EDIT_ITEMS", "只有草稿或审核拒绝状态的调拨单才能编辑明细");
-
     /**
      * 调拨单编号
      */
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     /**
      * 业务类型
@@ -77,7 +71,7 @@ public class InventoryTransferOrder extends AbstractDomainRoot {
     /**
      * 创建库存调拨单
      */
-    public static InventoryTransferOrder create(No no) {
+    public static InventoryTransferOrder create(OrderNo no) {
         var transfer = new InventoryTransferOrder();
         transfer.no = no;
         transfer.status = InventoryTransferOrderStatus.DRAFT;
@@ -88,13 +82,13 @@ public class InventoryTransferOrder extends AbstractDomainRoot {
      * 提交调拨单
      */
     public void submit() {
-        AssertionUtils.must(this.status == InventoryTransferOrderStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == InventoryTransferOrderStatus.DRAFT, "调拨单状态无效");
         this.status = InventoryTransferOrderStatus.ONGOING;
     }
 
 
     public void checkEditable() {
-        AssertionUtils.must(this.status == InventoryTransferOrderStatus.DRAFT || this.status == InventoryTransferOrderStatus.REFUSE, CANNOT_EDIT_ITEMS);
+        AssertionUtils.must(this.status == InventoryTransferOrderStatus.DRAFT || this.status == InventoryTransferOrderStatus.REFUSE, "只有草稿或审核拒绝状态的调拨单才能编辑明细");
     }
 
     /**

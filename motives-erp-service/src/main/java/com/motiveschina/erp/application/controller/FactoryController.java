@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.FactoryConverter;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.query.FactoryQuery;
 import com.motiveschina.erp.application.service.FactoryService;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +29,7 @@ public class FactoryController {
 
     private final FactoryService factoryService;
     private final FactoryConverter factoryConverter;
+    private final FactoryRepository factoryRepository;
 
     @Operation(summary = "保存")
     @PostMapping("factory.save")
@@ -39,7 +41,7 @@ public class FactoryController {
     @Operation(summary = "根据ID获取")
     @GetMapping("factory.getById")
     public Optional<FactoryDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return factoryConverter.toDto(id);
+        return factoryRepository.findById(id).map(factoryConverter::toDto);
     }
 
     @Operation(summary = "删除")

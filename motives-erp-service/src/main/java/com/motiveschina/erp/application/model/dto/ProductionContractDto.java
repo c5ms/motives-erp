@@ -1,17 +1,14 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.ClauseVo;
-import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,9 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "加工合同")
 public class ProductionContractDto {
 
@@ -32,7 +26,7 @@ public class ProductionContractDto {
     private Long version;
 
     @Schema(description = "合同编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "工厂ID")
     private Long factoryId;
@@ -71,10 +65,10 @@ public class ProductionContractDto {
     private BigDecimal productAmount;
 
     @Schema(description = "公司抬头ID")
-    private Long companyProfileId;
+    private Long companyId;
 
     @Schema(description = "公司抬头信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyProfileVo companyProfile;
+    private CompanyVo company;
 
     @Schema(description = "合同条款ID")
     private Long clauseId;

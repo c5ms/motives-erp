@@ -1,19 +1,22 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.company.CompanyProfile;
-import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.clause.Clause;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.model.SettlementStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Type;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -36,7 +39,7 @@ import java.util.stream.Collectors;
     @NamedAttributeNode("customer"),
     @NamedAttributeNode("supplier"),
     @NamedAttributeNode("contractFile"),
-    @NamedAttributeNode("companyProfile"),
+    @NamedAttributeNode("company"),
     @NamedAttributeNode("clause")
 })
 @FieldNameConstants
@@ -44,121 +47,70 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     public static final String GRAPH_WITH_ITEMS = "MaterialPurchaseContract.withItems";
 
 
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
-    /**
-     * 供应商
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    /**
-     * 客户
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    /**
-     * 税率
-     */
     @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal taxRate = BigDecimal.ZERO;
 
-    /**
-     * 币种
-     */
     @Column(name = "currency", length = 50)
     private String currency;
 
-    /**
-     * 合同文件
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_file_id")
     private SysFile contractFile;
 
-    /**
-     * 公司抬头
-     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_profile_id")
-    private CompanyProfile companyProfile;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
-    /**
-     * 合同条款
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clause_id")
     private Clause clause;
 
-    /**
-     * 合同条款内容
-     */
     @Lob
     @Column(name = "clause_content", columnDefinition = "text")
     private String clauseContent;
 
-    /**
-     * 签单地点
-     */
     @Column(name = "signing_place", length = 50)
     private String signingPlace;
 
-    /**
-     * 付款方式
-     */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
-    /**
-     * 采购类别
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
-    /**
-     * 物料类型
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "material_source", length = 20)
     private MaterialSource materialSource;
 
-    /**
-     * 采购目的
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
     private MaterialRequestPurpose purpose;
 
-    /**
-     * 合同账期
-     */
     @Column(name = "contract_term", length = 50)
     private String contractTerm;
 
-    /**
-     * 价格条款
-     */
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
-    /**
-     * 对色光源
-     */
     @Column(name = "light_source", length = 50)
     private String lightSource;
 
-    /**
-     * 合同费用
-     */
     @Embedded
     @NonNull
-    private MaterialPurchaseContractAmount amount = MaterialPurchaseContractAmount.empty();
+    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
 
     @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal extraAmount = BigDecimal.ZERO;
@@ -175,12 +127,13 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseContractSummary> summaries = new ArrayList<>();
 
-    @OneToMany(mappedBy = "materialPurchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialPurchaseContractReceiveFactory> receiveFactories = new ArrayList<>();
+    @Type(JsonType.class)
+    @Column(name = "receivers", columnDefinition = "json")
+    private List<MaterialPurchaseReceiver> receivers = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status", length = 20)
-    private MaterialPurchaseContractSettlementStatus settlementStatus = MaterialPurchaseContractSettlementStatus.PENDING;
+    private SettlementStatus settlementStatus = SettlementStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -199,7 +152,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     }
 
     public boolean isCompleted() {
-        return this.companyProfile != null && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
+        return this.company != null && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {
@@ -227,7 +180,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             .reduce(BigDecimal::add)
             .orElse(BigDecimal.ZERO);
 
-        this.amount = MaterialPurchaseContractAmount.create(this.purchaseAmount.add(this.extraAmount), this.taxRate);
+        this.amount = MaterialPurchaseAmount.create(this.purchaseAmount.add(this.extraAmount), this.taxRate);
 
     }
 
@@ -263,14 +216,14 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         var contractItem = new MaterialPurchaseContractItem();
         contractItem.setContract(this);
         contractItem.setPurchaseId(purchase.getId());
-        contractItem.setBulkOrderId(purchase.getBulkOrderId());
         contractItem.setSupplier(purchase.getSupplier());
         contractItem.setMaterial(purchase.getMaterial());
         contractItem.setBulkOrderId(purchase.getBulkOrderId());
         contractItem.setBulkMaterialId(purchase.getBulkMaterialId());
         contractItem.setPurchaseAmount(purchase.getTotalAmount());
-        contractItem.setPreparationId(purchase.getPreparationId());
+        contractItem.setPurchaseOrderId(purchase.getPurchaseOrderId());
         contractItem.setCustomer(purchase.getCustomer());
+        contractItem.setReceiver(purchase.getReceiveFactory());
         contractItem.setUnitPrice(purchase.getUnitPrice());
         contractItem.setQuantity(purchase.getScheduleQty());
         contractItem.tidy();
@@ -306,13 +259,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         this.summaries.addAll(summaries);
         return this;
     }
-
-    public MaterialPurchaseContract setReceiveFactories(List<MaterialPurchaseContractReceiveFactory> receiveFactories) {
-        this.receiveFactories.clear();
-        this.receiveFactories.addAll(receiveFactories);
-        return this;
-    }
-
 
 }
 

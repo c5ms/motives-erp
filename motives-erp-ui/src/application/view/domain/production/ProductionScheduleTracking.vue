@@ -29,7 +29,7 @@
               {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
             </el-descriptions-item>
             <el-descriptions-item label="合同状态">
-              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="schedule.contractStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="schedule.contractStatus"/>
             </el-descriptions-item>
             <el-descriptions-item v-if="schedule.contractNo" label="合同编号">
               <production-contract-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">

@@ -1,16 +1,24 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.InventoryTransferOrderDto;
-import com.motiveschina.erp.application.model.dto.InventoryTransferOrderItemDto;
 import com.motiveschina.erp.application.model.query.InventoryTransferOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.inventory.InventoryRepository;
+import com.motiveschina.erp.domain.inventory.InventoryLocationType;
+import com.motiveschina.erp.domain.inventory.InventorySourceLocation;
+import com.motiveschina.erp.domain.inventory.InventoryTargetLocation;
+import com.motiveschina.erp.domain.inventory.InventoryTransferOrder;
+import com.motiveschina.erp.domain.inventory.InventoryTransferOrderItem;
+import com.motiveschina.erp.domain.inventory.InventoryTransferOrderRepository;
+import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -33,8 +42,15 @@ public class InventoryTransferOrderService {
 
     @Transactional(readOnly = true)
     public Page<InventoryTransferOrder> query(InventoryTransferOrderQuery query, Pageable pageable) {
-        var filter = InventoryTransferOrderFilter.builder().no(query.getNo()).styleNo(query.getStyleNo()).type(query.getType()).sourceFactoryId(query.getSourceFactoryId()).targetFactoryId(query.getTargetFactoryId()).status(query.getStatus()).build();
-        return inventoryTransferOrderRepository.query(filter, pageable);
+        var spec = Specifications.query(InventoryTransferOrder.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(InventoryTransferOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(InventoryTransferOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.type), query.getType()))
+            .and(Objects.nonNull(query.getSourceFactoryId()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.sourceLocation).get("factory").get("id"), query.getSourceFactoryId()))
+            .and(Objects.nonNull(query.getTargetFactoryId()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.targetLocation).get("factory").get("id"), query.getTargetFactoryId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.status), query.getStatus()))
+            .getSpec();
+        return inventoryTransferOrderRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -44,7 +60,7 @@ public class InventoryTransferOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public InventoryTransferOrder save(InventoryTransferOrderDto dto) {
-        var transfer = Optional.ofNullable(dto.getId()).map(inventoryTransferOrderRepository::require).orElseGet(() -> InventoryTransferOrder.create(ServiceUtils.nextNo(NoType.TRANSFER_ORDER)));
+        var transfer = Optional.ofNullable(dto.getId()).map(inventoryTransferOrderRepository::require).orElseGet(() -> InventoryTransferOrder.create(ServiceUtils.nextNo(DomainConstants.BIZ_INVENTORY_TRANSFER_ORDER)));
 
         transfer.setType(dto.getType());
         transfer.setStyleNo(dto.getStyleNo());
@@ -64,7 +80,7 @@ public class InventoryTransferOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var transfer = inventoryTransferOrderRepository.require(id);
-        AssertionUtils.must(transfer.getStatus() == InventoryTransferOrderStatus.DRAFT, InventoryTransferOrder.CANNOT_DELETE);
+        AssertionUtils.must(transfer.getStatus() == InventoryTransferOrderStatus.DRAFT, "只有草稿状态的调拨单才能删除");
 
         var materialTransfers = materialTransferRepository.findAllByInventoryTransferOrderId(id);
         //解除绑定物料调拨计划
@@ -116,7 +132,7 @@ public class InventoryTransferOrderService {
             item.setUnitPrice(materialTransfer.getUnitPrice());
             item.setBulkOrderId(materialTransfer.getBulkOrderId());
             item.setBulkMaterialId(materialTransfer.getBulkMaterialId());
-            item.setPreparationId(materialTransfer.getPreparationId());
+            item.setPurchaseOrderId(materialTransfer.getPurchaseOrderId());
             item.setCustomer(materialTransfer.getCustomer());
             item.setStyleNo(materialTransfer.getStyleNo());
             item.setSourceInventoryId(materialTransfer.getInventoryId());

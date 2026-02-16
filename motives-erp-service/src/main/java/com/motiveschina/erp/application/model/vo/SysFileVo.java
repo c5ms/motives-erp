@@ -24,5 +24,17 @@ public class SysFileVo {
 
     @Schema(description = "原始文件名")
     private String originalName;
+
+    @Schema(description = "文件大小")
+    private Long size;
+
+    @Schema(description = "扩展名")
+    private String extension;
+
+    @Schema(description = "内容类型")
+    private String contentType;
+
+    @Schema(description = "存储路径")
+    private String storePath;
 }
 

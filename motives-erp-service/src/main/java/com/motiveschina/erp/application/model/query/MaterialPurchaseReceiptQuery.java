@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class MaterialPurchaseReceiptQuery {
 
     @Schema(description = "收料单编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "关键词，匹配收料单编号或供应商简称")
     private String keyword;

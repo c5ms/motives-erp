@@ -4,17 +4,11 @@ import com.motiveschina.erp.application.model.vo.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "库存调拨单明细")
 public class InventoryTransferOrderItemDto {
 
@@ -46,11 +40,11 @@ public class InventoryTransferOrderItemDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "备料单ID")
-    private Long preparationId;
+    @Schema(description = "物料采购单ID")
+    private Long purchaseOrderId;
 
-    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPrepOrderVo preparation;
+    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo preparation;
 
     @Schema(description = "物料ID")
     private Long materialId;

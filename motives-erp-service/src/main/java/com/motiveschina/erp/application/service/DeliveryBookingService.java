@@ -9,15 +9,20 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.ForwarderRepository;
-import com.motiveschina.erp.domain.delivery.booking.*;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
@@ -45,7 +50,7 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBooking create(DeliveryBookingCreateCommand command) {
         var booking = new DeliveryBooking();
-        booking.setNo(ServiceUtils.nextNo(NoType.DELIVERY_BOOKING));
+        booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING));
         booking.setCustomer(customerRepository.require(command.getCustomerId()));
         booking.setGoodType(command.getGoodType() != null ? command.getGoodType() : DeliveryGoodType.BULK);
         booking.setRemark(null);
@@ -56,7 +61,7 @@ public class DeliveryBookingService {
     public DeliveryBooking save(DeliveryBookingDto dto) {
         var booking = Optional.ofNullable(dto.getId()).map(deliveryBookingRepository::require).orElseGet(DeliveryBooking::new);
         if (booking.isNew()) {
-            booking.setNo(ServiceUtils.nextNo(NoType.DELIVERY_BOOKING));
+            booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING));
         } else {
             AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "已生效的订舱不允许修改");
         }
@@ -70,15 +75,14 @@ public class DeliveryBookingService {
 
     @Transactional(readOnly = true)
     public Page<DeliveryBooking> query(DeliveryBookingQuery query, Pageable pageable) {
-        var filter = DeliveryBookingFilter.builder()
-            .no(query.getNo())
-            .customerId(query.getCustomerId())
-            .createAtStart(query.getCreateAtStart())
-            .createAtEnd(query.getCreateAtEnd())
-            .build();
-        return deliveryBookingRepository.query(filter, pageable);
+        var spec = Specifications.query(DeliveryBooking.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
+            .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
+            .getSpec();
+        return deliveryBookingRepository.findAll(spec, pageable);
     }
-
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBooking submit(Long id) {

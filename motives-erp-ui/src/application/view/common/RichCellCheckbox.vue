@@ -50,8 +50,8 @@ const iconSize = computed(() => {
 <template>
   <div class="size-full flex items-center justify-center gap-2">
     <div
-        :class="[
-          'relative flex items-center justify-center flex-shrink-0 rounded-md border-2 transition-all duration-200 shadow-sm',
+      :class="[
+          'relative flex items-center justify-center rounded-md border-2 transition-all duration-200 ',
           {
             'bg-blue-500 border-blue-500 shadow-blue-500/30': modelValue && !(disabled || !isEditing),
             'bg-white border-gray-300': !modelValue && !(disabled || !isEditing),
@@ -61,13 +61,13 @@ const iconSize = computed(() => {
             'cursor-pointer hover:shadow-lg hover:scale-105': isClickable && modelValue
           }
         ]"
-        :style="{ width: boxSize, height: boxSize }"
-        @click="handleClick">
+      :style="{ width: boxSize, height: boxSize }"
+      @click="handleClick">
       <div v-if="modelValue" class="checkbox-icon animate-checkmark">
         <Check :size="iconSize" :theme="'filled'" :fill="'#fff'"/>
       </div>
     </div>
-    <span v-if="label" 
+    <span v-if="label"
           :class="[
             'text-sm font-medium select-none',
             {

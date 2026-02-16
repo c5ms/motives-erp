@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.ProductionContractService;
+import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,6 +35,7 @@ public class ProductionContractController {
     private final ProductionContractConverter productionContractConverter;
     private final ProductionContractItemConverter productionContractItemConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
+    private final ProductionContractRepository productionContractRepository;
 
     @Operation(summary = "保存")
     @PostMapping("productionContract.save")
@@ -45,7 +47,7 @@ public class ProductionContractController {
     @Operation(summary = "根据ID获取")
     @GetMapping("productionContract.getById")
     public Optional<ProductionContractDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionContractConverter.toDto(id);
+        return productionContractRepository.findById(id).map(productionContractConverter::toDto);
     }
 
     @Operation(summary = "删除")

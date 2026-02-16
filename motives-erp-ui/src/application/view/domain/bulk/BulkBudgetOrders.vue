@@ -32,7 +32,7 @@
       <el-table-column label="颜色" prop="item.bulkOrder.color"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="来单日期" prop="item.bulkOrder.orderDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="大货交期" prop="item.bulkOrder.deliveryDate" width="100"/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)" align="center" label="预算状态" prop="item.bulkOrder.budgetStatus" width="80"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" align="center" label="预算状态" prop="item.bulkOrder.budgetStatus" width="80"/>
       <el-table-column label="预算" align="center">
         <template #header>
           <span>预算明细</span>
@@ -44,32 +44,32 @@
           <span v-if="row.item.accessoryFee != null">{{ Utils.formatter.money(row.item.accessoryFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
         </el-table-column>
         <el-table-column label="加工成本" prop="item.processingFee" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.processingFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)"  v-slot:display>
+          <rich-cell-editor v-model="row.item.processingFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
             <span v-if="row.item.processingFee">{{ Utils.formatter.money(row.item.processingFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
           </rich-cell-editor>
         </el-table-column>
         <el-table-column label="运输成本" prop="item.shippingFee" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.shippingFee" type="number" :precision="2"   :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
+          <rich-cell-editor v-model="row.item.shippingFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
             <div v-if="row.item.shippingFee">{{ Utils.formatter.money(row.item.shippingFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</div>
           </rich-cell-editor>
         </el-table-column>
         <el-table-column label="管理费" prop="item.managementFee" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.managementFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)"   v-slot:display>
-            <span  v-if="row.item.managementFee">{{ Utils.formatter.money(row.item.managementFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
+          <rich-cell-editor v-model="row.item.managementFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
+            <span v-if="row.item.managementFee">{{ Utils.formatter.money(row.item.managementFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
           </rich-cell-editor>
         </el-table-column>
         <el-table-column label="其他费" prop="item.otherFee" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.otherFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)"   v-slot:display>
+          <rich-cell-editor v-model="row.item.otherFee" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
             <span v-if="row.item.otherFee">{{ Utils.formatter.money(row.item.otherFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
           </rich-cell-editor>
         </el-table-column>
         <el-table-column label="佣金" prop="item.commission" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.commission" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)"   v-slot:display>
+          <rich-cell-editor v-model="row.item.commission" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
             <span v-if="row.item.commission">{{ Utils.formatter.money(row.item.commission, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
           </rich-cell-editor>
         </el-table-column>
         <el-table-column label="税金" prop="item.tax" width="80" v-slot="{row}" align="right">
-          <rich-cell-editor v-model="row.item.tax" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)"   v-slot:display>
+          <rich-cell-editor v-model="row.item.tax" type="number" :precision="2" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" @change="() => markChanged(row)" v-slot:display>
             <span v-if="row.item.tax">{{ Utils.formatter.money(row.item.tax, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
           </rich-cell-editor>
         </el-table-column>
@@ -135,7 +135,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from 'vue'
-import {Back, Delete, Edit, List, Plus, Refresh, Save} from "@icon-park/vue-next";
+import {Back, Delete, List, Plus, Refresh, Save} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";

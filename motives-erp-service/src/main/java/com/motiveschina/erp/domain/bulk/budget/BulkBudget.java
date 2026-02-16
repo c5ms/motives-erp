@@ -1,14 +1,12 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -30,12 +28,10 @@ import java.util.Optional;
 @FieldNameConstants
 public class BulkBudget extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-
     // 计划编号
-    @Convert(converter = NoJpaConverter.class)
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private No no;
+    private OrderNo no;
 
     // 对应客户
     @ManyToOne(fetch = FetchType.LAZY)
@@ -85,16 +81,16 @@ public class BulkBudget extends AbstractDomainRoot {
             var order = item.getBulkOrder();
             order.setBudgetCost(item.getTotalFee());
             order.setBudgetGp(item.getGp());
-            order.setBudgetStatus(IsCompleted.COMPLETED);
+            order.setBudgetStatus(CompleteStatus.COMPLETED);
         }
         this.setStatus(BulkBudgetStatus.EFFECTIVE);
     }
 
     public void revoke(List<BulkBudgetItem> items) {
-        AssertionUtils.must(this.status == BulkBudgetStatus.EFFECTIVE, INVALID_STATUS);
+        AssertionUtils.must(this.status == BulkBudgetStatus.EFFECTIVE, "只有生效状态可撤销");
         for (BulkBudgetItem item : items) {
             var order = item.getBulkOrder();
-            order.setBudgetStatus(IsCompleted.ONGOING);
+            order.setBudgetStatus(CompleteStatus.ONGOING);
         }
         this.setStatus(BulkBudgetStatus.REVOKED);
     }

@@ -6,19 +6,13 @@ import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "采购结算")
 public class PurchaseSettlementDto {
 

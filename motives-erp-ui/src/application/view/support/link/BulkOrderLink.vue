@@ -16,17 +16,17 @@
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">报价</span>
-              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.quotationStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.quotationItemStatus"/>
             </div>
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">预算</span>
-              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.budgetStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.budgetStatus"/>
             </div>
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">排产</span>
-              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.scheduleStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.scheduleStatus"/>
             </div>
           </div>
         </el-descriptions-item>
@@ -53,8 +53,8 @@
         <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate }}</el-descriptions-item>
         <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate }}</el-descriptions-item>
         <el-descriptions-item label="报价单价">
-          <span v-if="bulkOrderDetail.data.quotation">
-            {{ utils.formatter.money(bulkOrderDetail.data.quotation?.unitPrice || 0, {currency: bulkOrderDetail.data.quotation?.currency}) }}
+          <span v-if="bulkOrderDetail.data.quotationItem">
+            {{ utils.formatter.money(bulkOrderDetail.data.quotationItem?.unitPrice || 0, {currency: bulkOrderDetail.data.quotationItem?.currency}) }}
           </span>
           <span v-else class="text-gray-400">-</span>
         </el-descriptions-item>
@@ -101,26 +101,18 @@
         </el-descriptions>
       </div>
       <div v-if="bulkOrderDetail.data.items && bulkOrderDetail.data.items.length > 0">
-        <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">订单明细</div>
+        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">订单明细</div>
         <el-table :data="bulkOrderDetail.data.items" border>
-          <el-table-column label="尺码" prop="size" width="130"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="originalQuantity" width="130"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="130"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="130"/>
-          <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="130"/>
-          <el-table-column label="备注" min-width="200" prop="remark"/>
-        </el-table>
-      </div>
-      <div v-if="bulkOrderDetail.data.samples && bulkOrderDetail.data.samples.length > 0">
-        <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">样品明细</div>
-        <el-table :data="bulkOrderDetail.data.samples" border>
-          <el-table-column label="样品类型" prop="name" width="150"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交付时间" prop="deliveryTime" width="150"/>
-          <el-table-column label="颜色" prop="color" width="150"/>
-          <el-table-column label="尺码" prop="size" width="150"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="数量" prop="originalQuantity" width="150"/>
-          <el-table-column :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="150"/>
-          <el-table-column label="备注" min-width="200" prop="remark"/>
+          <el-table-column :formatter="appGridFormatter.yesOrNo('是', '')" align="center" label="样品" prop="isSample" width="70"/>
+          <el-table-column label="尺码" prop="size" width="100"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="数量" prop="originalQuantity" width="100"/>
+          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="100"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="100"/>
+          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="90"/>
+          <el-table-column v-if="hasSampleItems" label="样品类型" prop="name" width="120"/>
+          <el-table-column v-if="hasSampleItems" :formatter="appGridFormatter.date(SystemFormats.date)" label="交付时间" prop="deliveryTime" width="120"/>
+          <el-table-column v-if="hasSampleItems" :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="90"/>
+          <el-table-column label="备注" min-width="150" prop="remark"/>
         </el-table>
       </div>
     </div>
@@ -129,7 +121,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -147,8 +139,10 @@ const props = defineProps<{
   no?: string;
 }>()
 
-const showDialog = ref(false);
-const bulkOrderDetail = useDataDetail<BulkOrderDto>();
+const showDialog = ref(false)
+const bulkOrderDetail = useDataDetail<BulkOrderDto>()
+const hasProductItems = computed(() => (bulkOrderDetail.data?.items ?? []).some((i: { isSample?: boolean }) => !i.isSample))
+const hasSampleItems = computed(() => (bulkOrderDetail.data?.items ?? []).some((i: { isSample?: boolean }) => i.isSample))
 
 const loadBulkOrder = async () => {
   if (!props.no) {

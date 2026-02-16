@@ -1,20 +1,14 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "出口报关申请")
 public class CusExpRequestDto {
 
@@ -31,10 +25,10 @@ public class CusExpRequestDto {
     private List<String> invoiceNos;
 
     @Schema(description = "公司抬头ID")
-    private Long companyProfileId;
+    private Long companyId;
 
     @Schema(description = "公司抬头", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyProfileVo companyProfileVo;
+    private CompanyVo companyVo;
 
     @Schema(description = "汇率")
     private BigDecimal exchangeRate;

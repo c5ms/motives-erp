@@ -4,18 +4,12 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料调拨")
 public class MaterialTransferDto {
 
@@ -49,11 +43,11 @@ public class MaterialTransferDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "备料单ID")
-    private Long preparationId;
+    @Schema(description = "物料采购单ID")
+    private Long purchaseOrderId;
 
-    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPrepOrderVo preparation;
+    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo preparation;
 
     @Schema(description = "库存ID")
     private Long inventoryId;

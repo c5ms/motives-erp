@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.bulk.bom;
 
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;

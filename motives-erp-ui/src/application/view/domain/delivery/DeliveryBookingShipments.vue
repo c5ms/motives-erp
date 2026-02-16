@@ -13,7 +13,7 @@
       <el-table-column label="走货编号" prop="no" width="140"/>
       <el-table-column label="客户" prop="customer.shortName" width="100"/>
       <el-table-column label="订单" width="130" v-slot="{row}">
-          <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+        <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
       <el-table-column label="工厂" prop="factory.shortName" width="100"/>
       <el-table-column label="发票号" prop="invoiceNo" width="110"/>
@@ -32,8 +32,8 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Box, Refresh } from "@icon-park/vue-next";
+import {ref, watch} from "vue";
+import {Box, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
@@ -41,7 +41,7 @@ import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 
 const props = defineProps<{
@@ -55,5 +55,7 @@ const loadShipments = async () => {
   shipments.value = await deliveryBookingApi.listBulkShipments(props.booking.id);
 };
 
-watch(() => props.booking?.version, () => {loadShipments();}, { immediate: true });
+watch(() => props.booking?.version, () => {
+  loadShipments();
+}, {immediate: true});
 </script>

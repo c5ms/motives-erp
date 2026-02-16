@@ -19,13 +19,13 @@
           <app-dict-select v-model="contractGridParams.query.purpose" :dictionary="SysDictionary.MaterialRequestPurpose" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="往来账户">
-          <company-profile-select v-model="contractGridParams.query.companyProfileId" clearable placeholder="全部"/>
+          <company-select v-model="contractGridParams.query.companyId" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="合同状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseContractStatus" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="结算状态">
-          <app-dict-select v-model="contractGridParams.query.settlementStatus" :dictionary="SysDictionary.MaterialPurchaseContractSettlementStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="contractGridParams.query.settlementStatus" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
@@ -68,8 +68,8 @@
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyProfileId">
-            <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
+          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyId">
+            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'合同币种必填'}]" label="合同币种" prop="currency">
             <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种"/>
@@ -107,7 +107,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, useTemplateRef} from "vue";
+import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -123,8 +123,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import PurchaseContractEdit from "@/application/view/domain/material/MaterialPurchaseContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
@@ -230,7 +229,7 @@ const handleCopyContract = (contract: MaterialPurchaseContractDto) => {
   const copyData: MaterialPurchaseContractDto = {
     supplierId: contract.supplierId,
     customerId: contract.customerId,
-    companyProfileId: contract.companyProfileId,
+    companyId: contract.companyId,
     currency: contract.currency,
     materialCategory: contract.materialCategory,
     materialSource: contract.materialSource,
@@ -263,7 +262,7 @@ const handleReviewContract = async (contract: MaterialPurchaseContractDto) => {
   }
 };
 
-onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contractData:any) => {
+onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contractData: any) => {
   contractCreator.edit({
     supplierId: contractData.supplierId,
     customerId: contractData.customerId,
@@ -273,7 +272,6 @@ onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contr
     materialSource: contractData.materialSource
   });
 })
-
 
 
 onBackToList(() => queryContract())

@@ -138,8 +138,8 @@ const emits = defineEmits(["saved"]);
 const itemList = computed(() => props.order?.items ?? []);
 
 
-const canEdit=computed(() => MaterialDevOrderService.canEdit(props.order));
-const canHandle=computed(() => MaterialDevOrderService.canHandle(props.order));
+const canEdit = computed(() => MaterialDevOrderService.canEdit(props.order));
+const canHandle = computed(() => MaterialDevOrderService.canHandle(props.order));
 
 
 const {
@@ -221,7 +221,7 @@ const copyOne = (row: EditableItem<MaterialDevOrderItemDto>) => {
 };
 
 const handleRowDblClick = (row: EditableItem<MaterialDevOrderItemDto>) => {
-  if (MaterialDevOrderService.canHandle(props.order)||MaterialDevOrderService.canEdit(props.order) && !row.isEditing) {
+  if (MaterialDevOrderService.canHandle(props.order) || MaterialDevOrderService.canEdit(props.order) && !row.isEditing) {
     startEdit(row);
   }
 };

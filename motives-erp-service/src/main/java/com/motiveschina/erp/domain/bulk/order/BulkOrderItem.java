@@ -19,71 +19,48 @@ import java.time.LocalDate;
 @FieldNameConstants
 public class BulkOrderItem extends AbstractDomainRoot {
 
-    /**
-     * 订单主信息
-     */
+    // 订单主信息
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    /**
-     * 产品类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", length = 20)
-    private BulkOrderItemType type;
+    // 是否样品
+    @Column(name = "is_sample")
+    private Boolean isSample = false;
 
-    /**
-     * 尺码
-     */
+    // 尺码
     @Column(name = "size", length = 50)
     private String size;
 
-    /**
-     * 总数量
-     */
+    // 总数量
     @Column(name = "total_quantity")
     private Integer totalQuantity;
 
-    /**
-     * 订单数量
-     */
+    // 订单数量
     @Column(name = "original_quantity")
     private Integer originalQuantity;
 
-    /**
-     * 加裁数量（存在负值）
-     */
+    // 加裁数量（存在负值）
     @Column(name = "cuttingQuantity")
     private Integer cuttingQuantity;
 
-    /**
-     * 加裁率
-     */
+    // 加裁率
     @Column(name = "cutting_rate")
     private BigDecimal cuttingRate = BigDecimal.ZERO;
 
-    /**
-     * 样品类型名称
-     */
+    // 样品类型名称
     @Column(name = "name", length = 50)
     private String name;
 
-    /**
-     * 是否收费
-     */
+    // 是否收费
     @Column(name = "is_charge")
     private Boolean isCharge = true;
 
-    /**
-     * 交付时间
-     */
+    // 交付时间
     @Column(name = "delivery_time", length = 50)
     private LocalDate deliveryTime;
 
-    /**
-     * 备注
-     */
+    // 备注
     @Column(name = "remark", length = 100)
     private String remark;
 

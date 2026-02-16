@@ -1,10 +1,9 @@
 package com.motiveschina.erp.application.service.infrastructure;
 
-import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.SystemConstants;
-import com.motiveschina.erp.domain.common.dictionary.BizDict;
-import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
-import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
+import com.motiveschina.erp.domain.sys.dictionary.BizDict;
+import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
+import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.dict.Dictionary;
 import com.motiveschina.erp.framework.dict.DictionaryEntry;
 import com.motiveschina.erp.framework.dict.DictionaryReader;

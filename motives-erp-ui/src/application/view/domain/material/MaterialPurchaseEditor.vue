@@ -10,27 +10,7 @@
                        class="w-full rounded bg-blue-50 p-2"
                        editable
                        showMain
-                       showOthers
-                       @update:materialId="handleMaterialChange"/>
-      </el-form-item>
-      <el-form-item label="物料价格">
-        <el-select v-model="editor.data.materialPriceId"
-                   :disabled="!editor.data.materialId"
-                   :loading="loadingPrices"
-                   clearable
-                   filterable
-                   placeholder="请选择物料价格">
-          <el-option v-for="price in availablePrices"
-                     :key="price.id"
-                     :label="formatPriceLabel(price)"
-                     :value="price.id">
-            <div class="flex justify-between items-center">
-              <span>{{ formatPriceLabel(price) }}</span>
-              <span v-if="price.specialPrice" class="text-orange-500 text-xs ml-2">特价</span>
-              <span v-if="price.exclusive" class="text-blue-500 text-xs ml-2">专享</span>
-            </div>
-          </el-option>
-        </el-select>
+                       showOthers/>
       </el-form-item>
       <el-form-item label="采购交期" required>
         <el-date-picker v-model="editor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
@@ -41,13 +21,13 @@
             {{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.purchaseUnit!) }}
           </template>
           <template #append>
-           <div class="space-x-1">
-             <span>x</span>
-             <span>{{ editor.data.material?.conversionRate }}</span>
-             <span>=</span>
-             <span>{{ XEUtils.round((editor.data.scheduleQty || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
-             <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.baseUnit!) }}</span>
-           </div>
+            <div class="space-x-1">
+              <span>x</span>
+              <span>{{ editor.data.material?.conversionRate }}</span>
+              <span>=</span>
+              <span>{{ XEUtils.round((editor.data.scheduleQty || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.baseUnit!) }}</span>
+            </div>
           </template>
         </el-input>
       </el-form-item>
@@ -90,12 +70,9 @@ import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
 import {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import materialPurchaseApi from "@/application/api/materialPurchaseApi.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
-import materialPriceApi from "@/application/api/materialPriceApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import type MaterialPriceDto from "@/application/model/dto/MaterialPriceDto.ts";
-import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   plan: MaterialRequestDto;
@@ -108,8 +85,6 @@ const emits = defineEmits<{
 
 const availableFactories = ref<FactoryVo[]>([]);
 const loadingFactories = ref(false);
-const availablePrices = ref<MaterialPriceDto[]>([]);
-const loadingPrices = ref(false);
 
 const loadAvailableFactories = async () => {
   if (!props.plan?.id) {
@@ -134,46 +109,8 @@ watch(() => props.plan?.id, () => {
 watch(() => props.editor.isVisible, (visible) => {
   if (visible) {
     loadAvailableFactories();
-    if (props.editor.data.materialId) {
-      loadAvailablePrices(props.editor.data.materialId);
-    }
   }
 });
-
-const handleMaterialChange = (materialId: number | null) => {
-  if (materialId) {
-    loadAvailablePrices(materialId);
-  } else {
-    availablePrices.value = [];
-    props.editor.data.materialPriceId = undefined;
-  }
-};
-
-const loadAvailablePrices = async (materialId: number) => {
-  try {
-    loadingPrices.value = true;
-    availablePrices.value = await materialPriceApi.listByMaterialId(materialId);
-  } catch (error) {
-    Notifier.messageError((error as Error).message || '加载物料价格失败');
-    availablePrices.value = [];
-  } finally {
-    loadingPrices.value = false;
-  }
-};
-
-const formatPriceLabel = (price: MaterialPriceDto) => {
-  const parts: string[] = [];
-  if (price.price != null) {
-    parts.push(`${price.price}`);
-  }
-  if (price.customer) {
-    parts.push(`客户: ${price.customer.name}`);
-  }
-  if (price.enabledDate) {
-    parts.push(`生效: ${price.enabledDate}`);
-  }
-  return parts.join(' | ') || '价格';
-};
 
 const handleSave = async () => {
   if (props.plan.isCompleted) {
@@ -203,7 +140,6 @@ const handleSave = async () => {
       id: props.editor.data.id,
       requestId: props.plan.id,
       materialId: props.editor.data.materialId,
-      materialPriceId: props.editor.data.materialPriceId,
       deliveryDate: props.editor.data.deliveryDate,
       scheduleQty: props.editor.data.scheduleQty,
       remark: props.editor.data.remark,

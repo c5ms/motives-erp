@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" append-to-body width="80%"  @close="handleClose" title="选择客户" >
+  <el-dialog v-model="visible" append-to-body width="80%" @close="handleClose" title="选择客户">
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="customerGrid" pagination query-form-label-width="5em" show-query-form @query="queryCustomer">
         <template #form>

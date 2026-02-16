@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.command.UpdateScheduleProductionIn
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +29,7 @@ public class ProductionScheduleController {
 
     private final ProductionScheduleService productionScheduleService;
     private final ProductionScheduleConverter productionScheduleConverter;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     @Operation(summary = "分页查询")
     @GetMapping("productionSchedule.query")
@@ -65,7 +67,7 @@ public class ProductionScheduleController {
     @Operation(summary = "根据ID获取排产记录")
     @GetMapping("productionSchedule.getById")
     public Optional<ProductionScheduleDto> getById(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        return productionScheduleConverter.toDto(id);
+        return productionScheduleRepository.findById(id).map(productionScheduleConverter::toDto);
     }
 
     @Operation(summary = "更新排产生产信息")

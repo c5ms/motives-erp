@@ -32,15 +32,15 @@
               <span class="text-gray-400 text-xs">#</span>
             </template>
             <template #suffix>
-              <el-button :icon="Search" link @click="handleOpenInventoryWindow" />
-              <el-button :icon="Clear" link @click="handleClearInventory" />
+              <el-button :icon="Search" link @click="handleOpenInventoryWindow"/>
+              <el-button :icon="Clear" link @click="handleClearInventory"/>
             </template>
           </el-input>
           <div v-if="currentInventory" class="mt-1 text-xs text-red-500">
-          可用库存：{{ utils.formatter.number(currentInventory.availableQty || 0, {digits: 2}) }}
-          {{ plan.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(plan.material.baseUnit) : '' }}
-          （物料单价：{{ formatMoney(currentInventory.unitPrice) }})
-        </div>
+            可用库存：{{ utils.formatter.number(currentInventory.availableQty || 0, {digits: 2}) }}
+            {{ plan.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(plan.material.baseUnit) : '' }}
+            （物料单价：{{ formatMoney(currentInventory.unitPrice) }})
+          </div>
         </div>
       </el-form-item>
 
@@ -93,7 +93,7 @@
       </el-form-item>
 
       <el-form-item label="备注">
-        <el-input v-model.trim="editor.data.remark" :rows="3" maxlength="500" placeholder="请输入备注" show-word-limit type="textarea" />
+        <el-input v-model.trim="editor.data.remark" :rows="3" maxlength="500" placeholder="请输入备注" show-word-limit type="textarea"/>
       </el-form-item>
 
       <el-form-item>

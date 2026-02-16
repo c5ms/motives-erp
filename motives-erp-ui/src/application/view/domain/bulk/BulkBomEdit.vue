@@ -127,8 +127,8 @@
 </template>
 
 <script lang="ts" setup>
-import {reactive, ref, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, Plus, VideoPlay} from "@element-plus/icons-vue"
+import {reactive, useTemplateRef} from "vue";
+import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import bulkBomApi from "@/application/api/bulkBomApi.ts";

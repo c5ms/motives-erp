@@ -1,18 +1,12 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "货代公司")
 public class ForwarderDto {
     @Schema(description = "ID")

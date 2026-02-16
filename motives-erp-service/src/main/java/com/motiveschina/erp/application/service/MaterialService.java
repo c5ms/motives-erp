@@ -2,9 +2,14 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
-import com.motiveschina.erp.domain.common.material.*;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialStatus;
+import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.framework.core.Specifications;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -12,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -107,32 +114,31 @@ public class MaterialService {
 
     @Transactional(readOnly = true)
     public Page<Material> query(MaterialQuery query, Pageable pageable) {
-        var filter = MaterialFilter.builder()
-            .type(query.getType())
-            .supplierId(query.getSupplierId())
-            .customerId(query.getCustomerId())
-            .supplierArticle(query.getSupplierArticle())
-            .customerArticle(query.getCustomerArticle())
-            .internalArticle(query.getInternalArticle())
-            .keyword(query.getKeyword())
-            .status(query.getStatus())
-            .build();
-        return materialRepository.query(filter, pageable);
+        var spec = Specifications.query(Material.class)
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("type"), query.getType()))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getSupplierArticle()), (root, q, b) -> b.like(root.get("supplierArticle"), "%" + query.getSupplierArticle() + "%"))
+            .and(StringUtils.isNotBlank(query.getCustomerArticle()), (root, q, b) -> b.like(root.get("customerArticle"), "%" + query.getCustomerArticle() + "%"))
+            .and(StringUtils.isNotBlank(query.getInternalArticle()), (root, q, b) -> b.like(root.get("internalArticle"), "%" + query.getInternalArticle() + "%"))
+            .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> b.or(b.like(root.get("supplierArticle"), "%" + query.getKeyword() + "%"), b.like(root.get("internalArticle"), "%" + query.getKeyword() + "%")))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return materialRepository.findAll(spec, pageable);
     }
 
-    /**
-     * 相似物料列表（不分页）：按供应商、供应商品号、客户品号、我司品号查询，用于登记单防重复
-     */
     @Transactional(readOnly = true)
-    public java.util.List<Material> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
-        var filter = MaterialFilter.builder()
-            .supplierId(supplierId)
-            .supplierArticle(supplierArticle != null && !supplierArticle.isBlank() ? supplierArticle.trim() : null)
-            .customerArticle(customerArticle != null && !customerArticle.isBlank() ? customerArticle.trim() : null)
-            .internalArticle(internalArticle != null && !internalArticle.isBlank() ? internalArticle.trim() : null)
-            .build();
-        var page = materialRepository.query(filter, PageRequest.of(0, Integer.MAX_VALUE));
-        return page.getContent();
+    public List<Material> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
+        var sa = supplierArticle != null && !supplierArticle.isBlank() ? supplierArticle.trim() : null;
+        var ca = customerArticle != null && !customerArticle.isBlank() ? customerArticle.trim() : null;
+        var ia = internalArticle != null && !internalArticle.isBlank() ? internalArticle.trim() : null;
+        var spec = Specifications.query(Material.class)
+            .and((root, q, b) -> b.equal(root.get("supplier").get("id"), supplierId))
+            .and(StringUtils.isNotBlank(sa), (root, q, b) -> b.like(root.get("supplierArticle"), "%" + sa + "%"))
+            .and(StringUtils.isNotBlank(ca), (root, q, b) -> b.like(root.get("customerArticle"), "%" + ca + "%"))
+            .and(StringUtils.isNotBlank(ia), (root, q, b) -> b.like(root.get("internalArticle"), "%" + ia + "%"))
+            .getSpec();
+        return materialRepository.findAll(spec, PageRequest.of(0, Integer.MAX_VALUE)).getContent();
     }
 
 }

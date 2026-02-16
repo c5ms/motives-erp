@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.request;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
@@ -53,8 +53,8 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "preparation_id")
-    private Long preparationId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -96,8 +96,8 @@ public class MaterialRequest extends AbstractDomainRoot {
         return this;
     }
 
-    public MaterialRequest forMaterialPreparation(Long preparationId, MaterialRequestPurpose purpose) {
-        this.preparationId = preparationId;
+    public MaterialRequest forPurchaseOrder(Long purchaseOrderId, MaterialRequestPurpose purpose) {
+        this.purchaseOrderId = purchaseOrderId;
         this.purpose = purpose;
         return this;
     }

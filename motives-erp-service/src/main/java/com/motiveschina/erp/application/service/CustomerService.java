@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.CustomerFilter;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -30,9 +31,9 @@ public class CustomerService {
             .map(customerRepository::require)
             .orElseGet(Customer::new);
 
-        AssertionUtils.must(customerRepository.findByIdNotEqualAndCode(dto.getId(), dto.getCode()).isEmpty(), Customer.DUPLICATED_CUSTOMER_CODE);
-        AssertionUtils.must(customerRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_NAME);
-        AssertionUtils.must(customerRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_SHORT_NAME);
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndCode(dto.getId(), dto.getCode()).isEmpty(), "客户编码已存在");
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "客户名称已存在");
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "客户简称已存在");
 
         customer.setCode(dto.getCode());
         customer.setName(dto.getName());
@@ -76,18 +77,13 @@ public class CustomerService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var customer = customerRepository.require(id);
-        AssertionUtils.must(customer.getStatus() == PartnerStatus.DRAFT, Customer.INVALID_STATUS);
+        AssertionUtils.must(customer.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         customerRepository.delete(customer);
     }
 
     @Transactional(readOnly = true)
     public Page<Customer> query(CustomerQuery query, Pageable pageable) {
-        var filter = CustomerFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return customerRepository.query(filter, pageable);
+        return customerRepository.findAll(buildCustomerSpec(query), pageable);
     }
 
     @Transactional(readOnly = true)
@@ -97,12 +93,15 @@ public class CustomerService {
 
     @Transactional(readOnly = true)
     public List<Customer> listCustomers(CustomerQuery query, Sort sort) {
-        var filter = CustomerFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return customerRepository.query(filter, sort);
+        return customerRepository.findAll(buildCustomerSpec(query), sort);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<Customer> buildCustomerSpec(CustomerQuery query) {
+        return Specifications.query(Customer.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
     }
 
     @Transactional(readOnly = true)

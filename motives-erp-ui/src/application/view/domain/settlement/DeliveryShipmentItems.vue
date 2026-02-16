@@ -108,8 +108,8 @@
 </template>
 
 <script lang="ts" setup>
-import { TableFile } from "@icon-park/vue-next";
-import { computed, ref, toRefs } from "vue";
+import {TableFile} from "@icon-park/vue-next";
+import {computed, ref, toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
 import type DeliverySettlementDto from "@/application/model/dto/DeliverySettlementDto";
@@ -120,7 +120,7 @@ const props = defineProps<{
   settlement: DeliverySettlementDto;
 }>();
 
-const { settlement } = toRefs(props);
+const {settlement} = toRefs(props);
 
 const shipments = ref<BulkShipmentDto[]>([]);
 
@@ -128,7 +128,7 @@ const rows = computed(() => shipments.value);
 
 const formatMoney = (amount?: number | null) => {
   const currency = settlement.value?.currency || "CNY";
-  return utils.formatter.money(amount || 0, { currency });
+  return utils.formatter.money(amount || 0, {currency});
 };
 
 const loadItems = async () => {

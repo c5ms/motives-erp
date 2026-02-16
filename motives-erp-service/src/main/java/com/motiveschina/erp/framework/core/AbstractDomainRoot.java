@@ -62,16 +62,6 @@ public abstract class AbstractDomainRoot implements Persistable<Long>, DomainRoo
         return null == getId();
     }
 
-    @Override
-    public String bizType() {
-        var clazz = this.getClass();
-        var table = clazz.getAnnotation(Table.class);
-        if (null == table) {
-            return clazz.getSimpleName();
-        }
-        return StringUtils.firstNonBlank(table.name(), clazz.getSimpleName());
-    }
-
     public boolean hasTheSameId(AbstractDomainRoot root) {
         return Objects.equals(root.getId(), this.getId());
     }

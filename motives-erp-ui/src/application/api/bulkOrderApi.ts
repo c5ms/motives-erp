@@ -3,7 +3,6 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type BulkOrderQuery from "@/application/model/query/BulkOrderQuery.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import type BulkOrderItemDto from "@/application/model/dto/BulkOrderItemDto.ts";
-import type BulkOrderSampleDto from "@/application/model/dto/BulkOrderSampleDto.ts";
 
 const bulkOrderApi = {
   query(params: BulkOrderQuery, page: PageQuery) {
@@ -36,14 +35,6 @@ const bulkOrderApi = {
 
   deleteItems(orderId: number, itemIds: number[]) {
     return http.post(`bulkOrder.deleteItems?orderId=${orderId}`, itemIds);
-  },
-
-  saveSamples(orderId: number, samples: BulkOrderSampleDto[]) {
-    return http.post<BulkOrderSampleDto[]>(`bulkOrder.saveSamples?orderId=${orderId}`, samples);
-  },
-
-  deleteSamples(orderId: number, sampleIds: number[]) {
-    return http.post(`bulkOrder.deleteSamples?orderId=${orderId}`, sampleIds);
   }
 };
 

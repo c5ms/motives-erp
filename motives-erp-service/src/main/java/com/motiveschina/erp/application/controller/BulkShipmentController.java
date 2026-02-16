@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.BulkShipmentService;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,6 +32,7 @@ public class BulkShipmentController {
     private final BulkShipmentService bulkShipmentService;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
+    private final BulkShipmentRepository bulkShipmentRepository;
 
     @Operation(summary = "保存走货计划")
     @PostMapping("bulkShipment.save")
@@ -42,7 +44,7 @@ public class BulkShipmentController {
     @Operation(summary = "根据ID获取走货计划")
     @GetMapping("bulkShipment.getById")
     public Optional<BulkShipmentDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkShipmentConverter.toDto(id);
+        return bulkShipmentRepository.findById(id).map(bulkShipmentConverter::toDto);
     }
 
     @Operation(summary = "分页查询走货计划")

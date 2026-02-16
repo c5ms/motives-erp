@@ -41,7 +41,7 @@
             <el-table-column label="单位" prop="purchaseUnit" v-slot="{row}">
               <div class="justify-center items-center space-x-1">
                 <span>1</span>
-                <span>{{bizDictionary.MaterialUnit.findLabel(row.purchaseUnit)}}</span>
+                <span>{{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
                 <span v-if="row.conversionRate!==1">=</span>
                 <span v-if="row.conversionRate!==1">{{ row.conversionRate }}</span>
                 <span v-if="row.conversionRate!==1">{{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
@@ -67,7 +67,6 @@ import {Search, Undo} from "@icon-park/vue-next";
 import {useDebounceFn} from "@vueuse/core";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

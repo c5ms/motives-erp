@@ -1,5 +1,5 @@
 <template>
-  <app-grid-view v-show="!id" :grid="planGrid" pagination  show-query-form @query="queryPlan">
+  <app-grid-view v-show="!id" :grid="planGrid" pagination show-query-form @query="queryPlan">
 
     <template #form>
       <app-grid-param label="客户">
@@ -94,7 +94,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";

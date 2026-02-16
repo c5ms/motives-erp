@@ -3,9 +3,12 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.WarehouseDto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.common.warehouse.Warehouse;
-import com.motiveschina.erp.domain.common.warehouse.WarehouseRepository;
+import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,42 +20,18 @@ import java.util.Optional;
 public class WarehouseConverter {
 
     private final WarehouseRepository warehouseRepository;
-    private final FactoryConverter factoryConverter;
-    private final ForwarderConverter forwarderConverter;
-
-    public Optional<WarehouseDto> toDto(Long id) {
-        if (null == id) {
-            return Optional.empty();
-        }
-        return warehouseRepository.findById(id).map(this::toDto);
-    }
+    private final FactoryRepository factoryRepository;
+    private final ForwarderRepository forwarderRepository;
+    private final ModelMapper modelMapper;
 
     public WarehouseDto toDto(Warehouse warehouse) {
-        if (warehouse == null) {
-            return null;
-        }
-        var dto = WarehouseDto.builder()
-            .id(warehouse.getId())
-            .version(warehouse.getVersion())
-            .name(warehouse.getName())
-            .nameEn(warehouse.getNameEn())
-            .shortName(warehouse.getShortName())
-            .address(warehouse.getAddress())
-            .addressEn(warehouse.getAddressEn())
-            .contactName(warehouse.getContactName())
-            .contactPhone(warehouse.getContactPhone())
-            .remark(warehouse.getRemark())
-            .type(warehouse.getType())
-            .status(warehouse.getStatus())
-            .build();
-        if (warehouse.getFactory() != null) {
-            dto.setFactoryId(warehouse.getFactory().getId());
-            dto.setFactory(factoryConverter.toVo(warehouse.getFactory()));
-        }
-        if (warehouse.getForwarder() != null) {
-            dto.setForwarderId(warehouse.getForwarder().getId());
-            dto.setForwarder(forwarderConverter.toVo(warehouse.getForwarder()));
-        }
-        return dto;
+        if (warehouse == null) return null;
+        var factoryId = warehouse.getFactory() != null ? warehouse.getFactory().getId() : null;
+        var forwarderId = warehouse.getForwarder() != null ? warehouse.getForwarder().getId() : null;
+        return modelMapper.map(warehouse, WarehouseDto.class)
+            .setFactoryId(factoryId)
+            .setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setForwarderId(forwarderId)
+            .setForwarder(Optional.ofNullable(forwarderId).flatMap(forwarderRepository::findById).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null));
     }
 }

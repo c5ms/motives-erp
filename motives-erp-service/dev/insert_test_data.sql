@@ -1,5 +1,5 @@
--- 插入测试数据到客户表 com_customer
-INSERT INTO com_customer (
+-- 插入测试数据到客户表 sys_customer
+INSERT INTO sys_customer (
     create_at, create_by, update_at, update_by, version,
     account_number, account_period, address, address_en,
     bank_address, bank_name, code, country, development_date,
@@ -100,8 +100,8 @@ INSERT INTO com_customer (
 );
 
 
--- 插入测试数据到企业档案表 com_company_profile
-INSERT INTO com_company_profile (
+-- 插入测试数据到企业档案表 sys_company
+INSERT INTO sys_company (
     create_at, create_by, update_at, update_by, version,
     address, address_en, bank_account, bank_address, bank_name,
     contact_person, email, fax, name, name_en,
@@ -143,9 +143,9 @@ INSERT INTO com_company_profile (
 
 
 
--- 插入测试数据到客户联系人表 com_customer_contact
--- 插入测试数据到工厂表 com_factory
-INSERT INTO com_factory (
+-- 插入测试数据到客户联系人表 sys_customer_contact
+-- 插入测试数据到工厂表 sys_factory
+INSERT INTO sys_factory (
     create_at, create_by, update_at, update_by, version,
     address, address_en, bank, bank_account, bank_address,
     cooperation_date, country, email, fax, import_export_right,
@@ -254,8 +254,8 @@ INSERT INTO com_logistics_company (
 );
 
 
--- 插入测试数据到供应商表 com_supplier
-INSERT INTO com_supplier (
+-- 插入测试数据到供应商表 sys_supplier
+INSERT INTO sys_supplier (
     create_at, create_by, update_at, update_by, version,
     address, address_en, annual_sales, category, company_area,
     country, email, employee_number, fax, is_accessory,
@@ -313,8 +313,8 @@ INSERT INTO com_supplier (
     '新锐纺织', '拓客', 'ENABLED', NULL, '91440605MA87654321'
 );
 
--- 插入测试数据到第三方公司表 com_third_company
-INSERT INTO com_third_company (
+-- 插入测试数据到第三方公司表 sys_third_company
+INSERT INTO sys_third_company (
     create_at, create_by, update_at, update_by, version,
     address, address_en, bank_account, bank_address, bank_name,
     country, email, fax, legal_representative, name, name_en,
@@ -365,8 +365,8 @@ INSERT INTO com_third_company (
     '新锐物流代理', 'ENABLED', NULL, '91510104MA6B987654'
 );
 
--- 插入测试数据到物料表 com_material
-INSERT INTO com_material (
+-- 插入测试数据到物料表 sys_material
+INSERT INTO sys_material (
     create_at, create_by, update_at, update_by, version,
     category, name, remark, status, subcategory, unit
 ) VALUES
@@ -392,7 +392,7 @@ INSERT INTO com_material (
 );
 
 -- 批量插入物料表测试数据（30条）
-INSERT INTO com_material (
+INSERT INTO sys_material (
     create_at, create_by, update_at, update_by, version,
     category, name, remark, status, subcategory, unit
 ) VALUES
@@ -493,11 +493,11 @@ INSERT INTO com_material (
 
 
 
--- 供应商物料表(com_supplier_material)完整开发测试数据
+-- 供应商物料表(sys_supplier_material)完整开发测试数据
 -- 生成时间: 2025-12-23
--- 说明: 为com_material表中所有物料生成多个供应商实例，version字段固定为1
+-- 说明: 为sys_material表中所有物料生成多个供应商实例，version字段固定为1
 
-INSERT INTO com_supplier_material (
+INSERT INTO sys_supplier_material (
     name, category, material_id, subcategory, supplier_id, supplier_product_no,
     internal_product_no, unit, invoice_name, customs_name, specification,
     composition, color, width, gram_weight, conversion_rate, status, latest_price,

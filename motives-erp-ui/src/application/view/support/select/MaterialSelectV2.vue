@@ -1,23 +1,20 @@
 <template>
-  <div class="flex items-center gap-2 w-full">
-    <el-input :model-value="displayText"
-              :disabled="disabled===true?true:undefined"
-              class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
-      <template #suffix>
-        <el-icon v-if="loading" class="is-loading">
-          <Loading/>
-        </el-icon>
-        <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
-        <el-button v-if="modelValue" :disabled="disabled" :icon="Clear" link @click="handleClear"/>
-      </template>
-    </el-input>
-
-    <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" @change="handleSelectMaterial"/>
-  </div>
+  <el-input :model-value="displayText"
+            :disabled="disabled===true?true:undefined"
+            class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
+    <template #suffix>
+      <el-icon v-if="loading" class="is-loading">
+        <Loading/>
+      </el-icon>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+      <el-button v-if="modelValue" :disabled="disabled" :icon="Clear" link @click="handleClear"/>
+    </template>
+  </el-input>
+  <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" @change="handleSelectMaterial"/>
 </template>
 
 <script lang="ts" setup>
-import {ref, watch, computed} from "vue";
+import {computed, ref, watch} from "vue";
 import {Clear, Loading, Search} from "@icon-park/vue-next";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
@@ -92,7 +89,7 @@ const handleSelectMaterial = (material: MaterialDto | null) => {
     modelValue.value = material.id
     currentMaterial.value = material
     displayText.value = material.supplierArticle || material.internalArticle || ''
-      emits('select', material)
+    emits('select', material)
   } else {
     handleClear()
   }

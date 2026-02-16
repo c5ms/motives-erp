@@ -1,12 +1,7 @@
 package com.motiveschina.erp.domain.financial;
 
 
-import com.dingtalk.api.request.OapiCalendarListRequest;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.FieldNameConstants;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 
 import java.time.LocalDateTime;
 

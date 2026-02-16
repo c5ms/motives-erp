@@ -82,7 +82,6 @@ import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

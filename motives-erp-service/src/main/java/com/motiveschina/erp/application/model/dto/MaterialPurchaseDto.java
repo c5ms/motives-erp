@@ -4,18 +4,12 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料采购计划")
 public class MaterialPurchaseDto {
 
@@ -34,9 +28,6 @@ public class MaterialPurchaseDto {
     @Schema(description = "物料ID")
     private Long materialId;
 
-    @Schema(description = "物料价格ID")
-    private Long materialPriceId;
-
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
@@ -46,8 +37,8 @@ public class MaterialPurchaseDto {
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPrepOrderVo preparation;
+    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;

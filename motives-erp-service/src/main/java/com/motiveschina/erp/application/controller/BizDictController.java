@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.BizDictConverter;
 import com.motiveschina.erp.application.model.command.BizDictBatchImportCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
 import com.motiveschina.erp.application.service.BizDictService;
+import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,6 +23,7 @@ public class BizDictController {
 
     private final BizDictService bizDictService;
     private final BizDictConverter bizDictConverter;
+    private final BizDictRepository bizDictRepository;
 
     @Operation(summary = "保存")
     @PostMapping("bizDict.save")
@@ -33,7 +35,7 @@ public class BizDictController {
     @Operation(summary = "根据ID获取")
     @GetMapping("bizDict.getById")
     public Optional<BizDictDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bizDictConverter.toDto(id);
+        return bizDictRepository.findById(id).map(bizDictConverter::toDto);
     }
 
     @Operation(summary = "删除")

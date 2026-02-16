@@ -42,8 +42,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, watch } from "vue";
-import { Back, Check, Delete, Dollar, Plus } from "@icon-park/vue-next";
+import {computed, watch} from "vue";
+import {Back, Check, Delete, Dollar, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -53,8 +53,8 @@ import type DeliveryBookingFeeDto from "@/application/model/dto/DeliveryBookingF
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { useLoading } from "@/framework/util/UseLoading.ts";
-import { EditableItem, useArrayEditor } from "@/framework/util/useArrayEditor.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
@@ -86,7 +86,7 @@ watch(
     const fees = props.booking?.fees;
     initial(fees && fees.length ? [...fees] : []);
   },
-  { immediate: true, deep: true }
+  {immediate: true, deep: true}
 );
 
 async function cancelEdit() {
@@ -110,7 +110,7 @@ function handleRowDblClick(row: EditableItem<DeliveryBookingFeeDto>) {
   if (!row.isEditing && canEdit.value) startEdit(row);
 }
 
-function getRowClass({ row }: { row: EditableItem<DeliveryBookingFeeDto> }) {
+function getRowClass({row}: { row: EditableItem<DeliveryBookingFeeDto> }) {
   return row.isDeleted ? "text-gray-300 line-through" : "";
 }
 

@@ -23,7 +23,7 @@
             <el-form-item label="订舱编号" prop="no">
               {{ detail.data?.no ?? "-" }}
             </el-form-item>
-            <el-form-item  label="发票号汇总" prop="invoiceNos">
+            <el-form-item label="发票号汇总" prop="invoiceNos">
               {{ detail.data?.invoiceNos?.join('/') }}
             </el-form-item>
             <el-form-item label="客户" prop="customerId">
@@ -33,25 +33,25 @@
               <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.goodType"/>
             </el-form-item>
             <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
-              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择" />
+              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
             </el-form-item>
             <el-form-item label="货代公司" prop="forwarderId">
-              <forwarder-select-v2 v-model="detail.data!.forwarderId" />
+              <forwarder-select-v2 v-model="detail.data!.forwarderId"/>
             </el-form-item>
 
             <el-form-item class="col-span-4" label="备注" prop="remark">
               <el-input v-model="detail.data!.remark" :rows="1" clearable maxlength="1000"/>
             </el-form-item>
 
-            <el-form-item class="col-span-4" >
+            <el-form-item class="col-span-4">
               <div class="grid grid-cols-7 text-center bg-blue-50 p-1 w-full">
-                <el-statistic title="总数量" :value="detail.data?.totalQuantity" />
-                <el-statistic title="总毛重" :value="detail.data?.totalGrossWeight" />
-                <el-statistic title="总净重" :value="detail.data?.totalNetWeight" />
-                <el-statistic title="总纸箱" :value="detail.data?.totalCarton" />
-                <el-statistic title="总体积" :value="detail.data?.totalVolume" />
-                <el-statistic title="总价值" :value="detail.data?.totalValue" :precision="2" />
-                <el-statistic title="总集装箱数" :value="detail.data?.totalContainerQuantity" />
+                <el-statistic title="总数量" :value="detail.data?.totalQuantity"/>
+                <el-statistic title="总毛重" :value="detail.data?.totalGrossWeight"/>
+                <el-statistic title="总净重" :value="detail.data?.totalNetWeight"/>
+                <el-statistic title="总纸箱" :value="detail.data?.totalCarton"/>
+                <el-statistic title="总体积" :value="detail.data?.totalVolume"/>
+                <el-statistic title="总价值" :value="detail.data?.totalValue" :precision="2"/>
+                <el-statistic title="总集装箱数" :value="detail.data?.totalContainerQuantity"/>
               </div>
             </el-form-item>
           </el-form>
@@ -67,10 +67,10 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, useTemplateRef } from "vue";
-import { FileText, Edit, Check, Close, Delete, Back } from "@icon-park/vue-next";
-import type { FormInstance } from "element-plus";
-import { get } from "@vueuse/core";
+import {computed, useTemplateRef} from "vue";
+import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import type {FormInstance} from "element-plus";
+import {get} from "@vueuse/core";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

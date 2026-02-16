@@ -20,7 +20,7 @@
         <div class="px-2 py-2">
           <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
             <el-form-item label="申请编号"><span>{{ detail.data?.no }}</span></el-form-item>
-            <el-form-item label="公司抬头"><span>{{ detail.data?.companyProfileVo?.name }}</span></el-form-item>
+            <el-form-item label="公司抬头"><span>{{ detail.data?.companyVo?.name }}</span></el-form-item>
             <el-form-item label="汇率" prop="exchangeRate">
               <el-input-number v-model="detail.data!.exchangeRate" :controls="false" :min="0" :precision="6" class="w-full"/>
             </el-form-item>
@@ -235,7 +235,7 @@ async function handleSaveGoods() {
   if (!detail.data) return;
   try {
     goodsSaving.value = true;
-    const dto = { ...detail.data };
+    const dto = {...detail.data};
     const saved = await cusExpRequestApi.save(dto as CusExpRequestDto);
     detail.merge(saved);
     goodsEditing.value = false;
@@ -271,7 +271,7 @@ function handleCancelEdit() {
 async function handleSave() {
   try {
     detail.startWriting();
-    const dto = { ...detail.data };
+    const dto = {...detail.data};
     const saved = await cusExpRequestApi.save(dto as CusExpRequestDto);
     detail.merge(saved);
     detail.endEdit();

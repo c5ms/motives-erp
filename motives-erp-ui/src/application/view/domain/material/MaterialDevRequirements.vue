@@ -55,15 +55,15 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from "vue";
-import { Back, Check, Copy, Delete, Edit, List, Plus } from "@icon-park/vue-next";
+import {computed} from "vue";
+import {Back, Check, Copy, Delete, Edit, List, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
 import type MaterialDevRequirementDto from "@/application/model/dto/MaterialDevRequirementDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { useLoading } from "@/framework/util/UseLoading.ts";
-import { EditableItem, useArrayEditor } from "@/framework/util/useArrayEditor.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
@@ -108,7 +108,7 @@ const cancelEdit = async () => {
 const saveAll = async () => {
   try {
     loading.startLoading();
-    const { deleted, changed } = getChangedItems();
+    const {deleted, changed} = getChangedItems();
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
@@ -147,7 +147,7 @@ const handleRowDblClick = (row: EditableItem<MaterialDevRequirementDto>) => {
   }
 };
 
-const getRowClass = ({ row }: { row: EditableItem<MaterialDevRequirementDto> }) => {
+const getRowClass = ({row}: { row: EditableItem<MaterialDevRequirementDto> }) => {
   return row.isDeleted ? "text-gray-300 line-through" : "";
 };
 </script>

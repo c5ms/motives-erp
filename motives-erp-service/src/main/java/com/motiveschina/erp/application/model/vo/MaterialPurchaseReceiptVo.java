@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +21,7 @@ public class MaterialPurchaseReceiptVo {
     private Long id;
 
     @Schema(description = "收料单编号")
-    private No no;
+    private OrderNo no;
 
     @Schema(description = "收料日期")
     private LocalDate receiveDate;

@@ -1,18 +1,14 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.inventory.InventoryLogOperation;
+import com.motiveschina.erp.domain.inventory.InventoryLogWay;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "库存日志")
 public class InventoryLogDto {
 
@@ -23,10 +19,10 @@ public class InventoryLogDto {
     private Long inventoryId;
 
     @Schema(description = "方向：IN-入库，OUT-出库")
-    private String way;
+    private InventoryLogWay way;
 
     @Schema(description = "操作类型")
-    private String operation;
+    private InventoryLogOperation operation;
 
     @Schema(description = "操作时间")
     private LocalDateTime logTime;

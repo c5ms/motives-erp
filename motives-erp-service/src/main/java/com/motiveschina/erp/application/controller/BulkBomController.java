@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.BulkBomService;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -35,6 +36,7 @@ public class BulkBomController {
     private final BulkBomConverter bulkBomConverter;
     private final MaterialRequestConverter materialRequestConverter;
     private final BulkBomGroupConverter bulkBomGroupConverter;
+    private final BulkBomRepository bulkBomRepository;
 
     @Operation(summary = "保存")
     @PostMapping("bulkBom.save")
@@ -46,7 +48,7 @@ public class BulkBomController {
     @Operation(summary = "根据ID获取")
     @GetMapping("bulkBom.getById")
     public Optional<BulkBomDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkBomConverter.toDto(id);
+        return bulkBomRepository.findById(id).map(bulkBomConverter::toDto);
     }
 
     @Operation(summary = "删除")
@@ -61,7 +63,7 @@ public class BulkBomController {
                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = bulkBomService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(bulkBomConverter::toSimpleDto);
+            .map(bulkBomConverter::toDto);
     }
 
     @Operation(summary = "添加订单")

@@ -1,13 +1,13 @@
 <template>
   <app-page>
-    <app-grid-view :grid="supplierGrid" pagination  show-query-form @query="querySupplier">
+    <app-grid-view :grid="supplierGrid" pagination show-query-form @query="querySupplier">
       <template #form>
-        <app-grid-param label="名称" >
+        <app-grid-param label="名称">
           <el-input v-model="supplierGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
-        <app-grid-param label="简称" >
+        <app-grid-param label="简称">
           <el-input v-model="supplierGridParams.query.shortName" clearable>
             <template #prepend>包含</template>
           </el-input>
@@ -131,17 +131,17 @@
                     <el-date-picker v-model="supplierEditor.data.registerDate" class="w-full" clearable type="date" value-format="YYYY-MM-DD"/>
                   </el-form-item>
                   <el-form-item label="注册资本" prop="registeredCapital">
-                    <el-input  type="number" v-model="supplierEditor.data.registeredCapital" :controls="false" :min="0" :precision="2" align="left">
+                    <el-input type="number" v-model="supplierEditor.data.registeredCapital" :controls="false" :min="0" :precision="2" align="left">
                       <template #suffix>万元</template>
                     </el-input>
                   </el-form-item>
                   <el-form-item label="年销售额" prop="annualSales">
-                    <el-input  type="number" v-model="supplierEditor.data.annualSales" :controls="false" :min="0" :precision="2" align="left">
+                    <el-input type="number" v-model="supplierEditor.data.annualSales" :controls="false" :min="0" :precision="2" align="left">
                       <template #suffix>万元</template>
                     </el-input>
                   </el-form-item>
                   <el-form-item label="公司人数" prop="employeeNumber">
-                    <el-input  type="number" v-model="supplierEditor.data.employeeNumber" :controls="false" :min="0" align="left">
+                    <el-input type="number" v-model="supplierEditor.data.employeeNumber" :controls="false" :min="0" align="left">
                       <template #suffix>人</template>
                     </el-input>
                   </el-form-item>

@@ -1,20 +1,17 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkTechnicDto;
-import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.application.model.vo.BulkTechnicVo;
-import com.motiveschina.erp.domain.common.file.SysFileRepository;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnic;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicRepository;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -22,70 +19,25 @@ import java.util.stream.Collectors;
 public class BulkTechnicConverter {
 
     private final BulkTechnicRepository bulkTechnicRepository;
-    private final CustomerConverter customerConverter;
-    private final SysFileConverter sysFileConverter;
-    private final SysFileRepository sysFileRepository;
-
-    public Optional<BulkTechnicDto> toDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return bulkTechnicRepository.findById(id).map(this::toDto);
-    }
-
-    public Optional<BulkTechnicDto> toDtoByNo(No no) {
-        return bulkTechnicRepository.findByNo(no).map(this::toDto);
-    }
+    private final CustomerRepository customerRepository;
+    private final ModelMapper modelMapper;
 
     public BulkTechnicDto toDto(BulkTechnic bulkTechnic) {
-        if (bulkTechnic == null) {
-            return null;
-        }
-        return BulkTechnicDto.builder()
-            .id(bulkTechnic.getId())
-            .version(bulkTechnic.getVersion())
-            .no(bulkTechnic.getNo())
-            .customerId(bulkTechnic.getCustomer() != null ? bulkTechnic.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(bulkTechnic.getCustomer() != null ? bulkTechnic.getCustomer().getId() : null).orElse(null))
-            .styleNo(bulkTechnic.getStyleNo())
-            .remark(bulkTechnic.getRemark())
-            .description(bulkTechnic.getDescription())
-            .fileIds(bulkTechnic.getFiles())
-            .status(bulkTechnic.getStatus())
-            .createAt(bulkTechnic.getCreateAt())
-            .updateAt(bulkTechnic.getUpdateAt())
-            .build();
-    }
-
-    private List<SysFileVo> toSysFileVos(List<Long> fileIds) {
-        if (fileIds == null || fileIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return fileIds.stream()
-            .map(sysFileRepository::findById)
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .map(sysFileConverter::toVo)
-            .filter(java.util.Objects::nonNull)
-            .collect(Collectors.toList());
+        if (bulkTechnic == null) return null;
+        var customerId = bulkTechnic.getCustomer() != null ? bulkTechnic.getCustomer().getId() : null;
+        return modelMapper.map(bulkTechnic, BulkTechnicDto.class)
+            .setCustomerId(customerId)
+            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setFileIds(bulkTechnic.getFiles());
     }
 
     public Optional<BulkTechnicVo> toVo(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
+        if (id == null) return Optional.empty();
         return bulkTechnicRepository.findById(id).map(this::toVo);
     }
 
     public BulkTechnicVo toVo(BulkTechnic bulkTechnic) {
-        if (bulkTechnic == null) {
-            return null;
-        }
-        return BulkTechnicVo.builder()
-            .id(bulkTechnic.getId())
-            .no(bulkTechnic.getNo())
-            .styleNo(bulkTechnic.getStyleNo())
-            .build();
+        if (bulkTechnic == null) return null;
+        return modelMapper.map(bulkTechnic, BulkTechnicVo.class);
     }
-
 }

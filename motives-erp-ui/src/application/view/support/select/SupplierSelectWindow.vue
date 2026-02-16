@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" append-to-body width="80%"  @close="handleClose" title="选择供应商" >
+  <el-dialog v-model="visible" append-to-body width="80%" @close="handleClose" title="选择供应商">
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="supplierGrid" pagination query-form-label-width="5em" show-query-form @query="querySupplier">
         <template #form>
@@ -59,7 +59,6 @@ import {Search, Undo} from "@icon-park/vue-next";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
@@ -68,8 +67,6 @@ import type SupplierDto from "@/application/model/dto/SupplierDto";
 import type SupplierQuery from "@/application/model/query/SupplierQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import AppWindow from "@/framework/component/AppWindow.vue";
 
 const emits = defineEmits<{
   change: [supplier: SupplierDto | null]

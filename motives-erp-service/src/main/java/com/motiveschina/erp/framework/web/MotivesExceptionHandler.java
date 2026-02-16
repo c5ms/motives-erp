@@ -2,8 +2,8 @@ package com.motiveschina.erp.framework.web;
 
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.NotFoundException;
-import com.motiveschina.erp.framework.core.Problem;
-import com.motiveschina.erp.framework.core.ValidationProblem;
+import com.motiveschina.erp.framework.core.ErrorResult;
+import com.motiveschina.erp.framework.core.ValidationErrorResult;
 import com.motiveschina.erp.framework.log.RequestLogContext;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -41,38 +41,38 @@ public class MotivesExceptionHandler {
     @ExceptionHandler({
         Exception.class,
     })
-    public ResponseEntity<Problem> on(Exception e) {
+    public ResponseEntity<ErrorResult> on(Exception e) {
         HttpStatus status;
 
         //400 - payload
         if (e instanceof HttpMessageConversionException) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Problem.badRequest(ExceptionUtils.getRootCauseMessage(e)));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorResult.badRequest(ExceptionUtils.getRootCauseMessage(e)));
         } else if (e instanceof TypeMismatchException) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Problem.badRequest(ExceptionUtils.getRootCauseMessage(e)));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorResult.badRequest(ExceptionUtils.getRootCauseMessage(e)));
         } else if (e instanceof ServletRequestBindingException) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Problem.badRequest(ExceptionUtils.getRootCauseMessage(e)));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorResult.badRequest(ExceptionUtils.getRootCauseMessage(e)));
         } else if (e instanceof HandlerMethodValidationException ex) {
-            var problem = ValidationProblem.empty();
+            var problem = ValidationErrorResult.empty();
             for (ParameterErrors beanResult : ex.getBeanResults()) {
                 for (ObjectError allError : beanResult.getAllErrors()) {
-                    problem.addField(new ValidationProblem.Field(allError.getObjectName(), allError.getCode(), allError.getDefaultMessage()));
+                    problem.addField(new ValidationErrorResult.Field(allError.getObjectName(), allError.getCode(), allError.getDefaultMessage()));
                 }
             }
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
         } else if (e instanceof BindException ex) {
-            var problem = ValidationProblem.empty();
+            var problem = ValidationErrorResult.empty();
             ex.getAllErrors()
                 .stream()
                 .filter(objectError -> objectError instanceof FieldError)
                 .map(objectError -> (FieldError) objectError)
-                .map(fieldError -> new ValidationProblem.Field(fieldError.getField(), fieldError.getCode(), fieldError.getDefaultMessage()))
+                .map(fieldError -> new ValidationErrorResult.Field(fieldError.getField(), fieldError.getCode(), fieldError.getDefaultMessage()))
                 .forEach(problem::addField);
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
         }
 
         // 403
         else if (e instanceof AccessDeniedException) {
-            var problem = Problem.forbidden(e.getMessage());
+            var problem = ErrorResult.forbidden(e.getMessage());
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
         }
 
@@ -97,17 +97,17 @@ public class MotivesExceptionHandler {
 
         // inner error system
         else if (e instanceof BusinessException ex) {
-            var problem = Problem.of(ex.getError(), ex.getMessage());
+            var problem = ErrorResult.of(ex.getError(), ex.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
         } else if (e instanceof NotFoundException ex) {
-            var problem = Problem.notFound(ex.getMessage());
+            var problem = ErrorResult.notFound(ex.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
         }
 
         // 500
         else {
             status = HttpStatus.INTERNAL_SERVER_ERROR;
-            var problem = Problem.serverError(ExceptionUtils.getRootCauseMessage(e));
+            var problem = ErrorResult.serverError(ExceptionUtils.getRootCauseMessage(e));
             if (log.isDebugEnabled()) {
                 return ResponseEntity.status(status).body(problem);
             }

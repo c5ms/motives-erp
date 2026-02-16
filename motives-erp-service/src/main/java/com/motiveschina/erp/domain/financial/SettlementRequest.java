@@ -2,11 +2,9 @@ package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -28,16 +26,6 @@ import java.util.stream.Collectors;
 @Setter
 @FieldNameConstants
 public class SettlementRequest extends AbstractDomainRoot {
-
-    public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算需求生成失败");
-    public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算需求类型有误");
-    public static final ErrorCode SETTLEMENT_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_NOT_EXIST", "结算需求不存在");
-    public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
-    public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
-    public static final ErrorCode SETTLEMENT_ORDER_UNSETTLED = SimpleErrorCode.of("SETTLEMENT_ORDER_UNSETTLED", "存在未结算的结算单，不允许完结");
-    public static final ErrorCode SETTLEMENT_HAS_ORDER = SimpleErrorCode.of("SETTLEMENT_HAS_ORDER", "已生成结算单，不允许作废");
-
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -146,18 +134,18 @@ public class SettlementRequest extends AbstractDomainRoot {
 
 
     public void complete() {
-        AssertionUtils.must(this.status == SettlementRequestStatus.PENDING, INVALID_STATUS);
+        AssertionUtils.must(this.status == SettlementRequestStatus.PENDING, "状态不正确");
         this.status = SettlementRequestStatus.COMPLETED;
     }
 
     public void rollback() {
-        AssertionUtils.must(this.status == SettlementRequestStatus.COMPLETED, INVALID_STATUS);
+        AssertionUtils.must(this.status == SettlementRequestStatus.COMPLETED, "状态不正确");
         this.status = SettlementRequestStatus.PENDING;
     }
 
     // todo  调查什么情况下结算需求会进入作废状态？
     public void invalidate() {
-        AssertionUtils.must(CollectionUtils.isEmpty(this.orders), SETTLEMENT_HAS_ORDER);
+        AssertionUtils.must(CollectionUtils.isEmpty(this.orders), "已生成结算单，不允许作废");
         this.status = SettlementRequestStatus.CANCEL;
     }
 
@@ -282,10 +270,10 @@ public class SettlementRequest extends AbstractDomainRoot {
     }
 
     public SettlementRequestOrder createOrder(List<SettlementRequestItem> items) {
-        AssertionUtils.must(this.status != SettlementRequestStatus.COMPLETED, SettlementRequestOrder.SETTLEMENT_COMPLETED);
+        AssertionUtils.must(this.status != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
 
         var order = this.createOrder();
-        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
+        order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SETTLEMENT_ORDER));
         Optional.ofNullable(items)
             .ifPresent(s -> s.forEach((var item) -> {
                 if (this.type == SettlementRequestBizType.FABRIC_SETTLEMENT || this.type == SettlementRequestBizType.ACCESSORY_SETTLEMENT) {

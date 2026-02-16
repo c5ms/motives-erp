@@ -3,7 +3,7 @@
 
     <template #form>
       <app-grid-param label="订单编号">
-        <el-input  v-model="bulkOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
+        <el-input v-model="bulkOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
       </app-grid-param>
       <app-grid-param label="客户">
         <customer-select-v2 v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
@@ -32,9 +32,9 @@
       <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
         <el-table-column label="订单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
         <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
-        <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-        <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-        <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+        <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+        <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+        <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="130"/>
         <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
@@ -107,7 +107,7 @@
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderItemNo" clearable maxlength="50" placeholder="请输入客户子单号"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-            <el-input  type="number" v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
+            <el-input type="number" v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
@@ -217,9 +217,10 @@ const handleCopyBulkOrder = (bulkOrder: BulkOrderDto) => {
     delete copy.id;
     delete copy.version;
     copy.no = undefined;
+    copy.items = copy.items?.filter((item: BulkOrderItemDto) => !item.isSample)
     copy.items?.forEach((item: BulkOrderItemDto) => {
-      delete item.id;
-    });
+      delete item.id
+    })
     bulkOrderCreator.edit(copy);
   } catch (e) {
     bulkOrderCreator.addError(e as Error);

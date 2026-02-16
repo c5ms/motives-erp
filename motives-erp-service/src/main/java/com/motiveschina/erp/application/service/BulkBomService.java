@@ -5,16 +5,23 @@ import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomGroupRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,7 +57,7 @@ public class BulkBomService {
         plan.setRemark(dto.getRemark());
 
         if (plan.isNew()) {
-            plan.setNo(ServiceUtils.nextNo(NoType.BULK_BOM));
+            plan.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_BOM));
             plan.setStyleNo(dto.getStyleNo());
             plan.setStatus(BulkBomStatus.DRAFT);
             plan.createBom(true);
@@ -90,12 +97,12 @@ public class BulkBomService {
 
     @Transactional(readOnly = true)
     public Page<BulkBom> query(BulkBomQuery query, Pageable pageable) {
-        var filter = BulkBomFilter.builder()
-            .customerId(query.getCustomerId())
-            .styleNo(query.getStyleNo())
-            .status(query.getStatus())
-            .build();
-        return bulkBomRepository.query(filter, pageable);
+        var spec = Specifications.query(BulkBom.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBom.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.status), query.getStatus()))
+            .getSpec();
+        return bulkBomRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

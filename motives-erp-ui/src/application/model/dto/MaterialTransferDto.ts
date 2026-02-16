@@ -3,7 +3,7 @@ import type MaterialVo from "../vo/MaterialVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type CustomerVo from "../vo/CustomerVo";
 import type BulkOrderVo from "../vo/BulkOrderVo";
-import type MaterialPrepOrderVo from "../vo/MaterialPrepOrderVo";
+import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo";
 
 export default interface MaterialTransferDto {
   id?: number;
@@ -16,8 +16,8 @@ export default interface MaterialTransferDto {
   customer?: CustomerVo;
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
-  preparationId?: number;
-  preparation?: MaterialPrepOrderVo;
+  purchaseOrderId?: number;
+  preparation?: MaterialPurchaseOrderVo;
   inventoryId?: number;
   transferQty?: number;
   effectiveQty?: number;

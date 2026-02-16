@@ -5,15 +5,23 @@ import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.budget.*;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterial;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterialRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItemRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,7 +58,7 @@ public class BulkBudgetService {
         budget.setTaxRate(dto.getTaxRate());
 
         if (budget.isNew()) {
-            budget.setNo(ServiceUtils.nextNo(NoType.BULK_BUDGET));
+            budget.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_BUDGET));
             budget.setStatus(BulkBudgetStatus.DRAFT);
         }
 
@@ -61,7 +69,7 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.DRAFT, BulkBudget.INVALID_STATUS);
+        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.DRAFT, "只有草稿状态可删除");
         bulkBudgetRepository.delete(budget);
     }
 
@@ -113,7 +121,7 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public BulkBudget addOrders(Long budgetId, List<Long> orderIds) {
         var budget = bulkBudgetRepository.require(budgetId);
-        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.DRAFT || budget.getStatus() == BulkBudgetStatus.REVOKED, BulkBudget.INVALID_STATUS);
+        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.DRAFT || budget.getStatus() == BulkBudgetStatus.REVOKED, "只有草稿或撤销状态可删除");
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
         var existingOrderIds = bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
             .map(item -> item.getBulkOrder().getId())
@@ -121,7 +129,7 @@ public class BulkBudgetService {
         for (BulkOrder order : addedOrders) {
             if (!existingOrderIds.contains(order.getId())) {
                 order.setBudgetId(budgetId);
-                order.setBudgetStatus(IsCompleted.ONGOING);
+                order.setBudgetStatus(CompleteStatus.ONGOING);
                 bulkOrderRepository.save(order);
 
                 var item = new BulkBudgetItem();
@@ -142,7 +150,7 @@ public class BulkBudgetService {
             if (orderIds.contains(item.getBulkOrder().getId())) {
                 var order = item.getBulkOrder();
                 order.setBudgetId(null);
-                order.setBudgetStatus(IsCompleted.PENDING);
+                order.setBudgetStatus(CompleteStatus.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
             }
@@ -173,12 +181,12 @@ public class BulkBudgetService {
 
     @Transactional(readOnly = true)
     public Page<BulkBudget> query(BulkBudgetQuery query, Pageable pageable) {
-        var filter = BulkBudgetFilter.builder()
-            .customerId(query.getCustomerId())
-            .styleNo(query.getStyleNo())
-            .status(query.getStatus())
-            .build();
-        return bulkBudgetRepository.query(filter, pageable);
+        var spec = Specifications.query(BulkBudget.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBudget.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
+            .getSpec();
+        return bulkBudgetRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

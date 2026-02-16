@@ -13,12 +13,12 @@
               <span class="kpi-value">{{ orders.length }}</span>
               <span class="kpi-label">在手订单</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value">{{ totalQty }}</span>
               <span class="kpi-label">总件数</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: nearDeliveryCount > 0 }">{{ nearDeliveryCount }}</span>
               <span class="kpi-label">临近交期</span>
@@ -53,10 +53,10 @@
                 </template>
                 <template v-else>
                   <span class="tree-node-cat-icon" :class="data.type">
-                    <el-icon v-if="data.type === 'procurement'"><ShoppingCart /></el-icon>
-                    <el-icon v-else-if="data.type === 'production'"><Setting /></el-icon>
-                    <el-icon v-else-if="data.type === 'shipment'"><Van /></el-icon>
-                    <el-icon v-else><Money /></el-icon>
+                    <el-icon v-if="data.type === 'procurement'"><ShoppingCart/></el-icon>
+                    <el-icon v-else-if="data.type === 'production'"><Setting/></el-icon>
+                    <el-icon v-else-if="data.type === 'shipment'"><Van/></el-icon>
+                    <el-icon v-else><Money/></el-icon>
                   </span>
                   <span class="tree-node-cat">{{ data.label }}</span>
                   <span class="tree-node-summary">{{ data.summary }}</span>
@@ -107,10 +107,10 @@
                 <template v-if="selectedNode.type === 'procurement'">
                   <div class="summary-bar">
                     <span>齐料项 <strong>{{ procurementSummary.ready }}</strong> / {{ procurementSummary.total }}</span>
-                    <el-progress :percentage="procurementSummary.percent" :stroke-width="8" class="summary-progress" />
+                    <el-progress :percentage="procurementSummary.percent" :stroke-width="8" class="summary-progress"/>
                   </div>
                   <el-table :data="selectedOrderProcurement" size="small" stripe class="detail-table">
-                    <el-table-column label="物料/品类" prop="material" min-width="130" />
+                    <el-table-column label="物料/品类" prop="material" min-width="130"/>
                     <el-table-column label="需求数量" prop="requiredQty" width="100" align="right">
                       <template #default="{ row }">{{ row.requiredQty?.toLocaleString() }}</template>
                     </el-table-column>
@@ -129,10 +129,10 @@
                 <template v-else-if="selectedNode.type === 'production'">
                   <div class="summary-bar">
                     <span>整体生产进度 <strong>{{ productionSummary.percent }}%</strong></span>
-                    <el-progress :percentage="productionSummary.percent" :stroke-width="8" class="summary-progress" :color="productionSummary.percent >= 80 ? '#67C23A' : productionSummary.percent >= 50 ? '#E6A23C' : '#F56C6C'" />
+                    <el-progress :percentage="productionSummary.percent" :stroke-width="8" class="summary-progress" :color="productionSummary.percent >= 80 ? '#67C23A' : productionSummary.percent >= 50 ? '#E6A23C' : '#F56C6C'"/>
                   </div>
                   <el-table :data="selectedOrderProduction" size="small" stripe class="detail-table">
-                    <el-table-column label="工厂" prop="factory" min-width="110" />
+                    <el-table-column label="工厂" prop="factory" min-width="110"/>
                     <el-table-column label="排产数量" prop="qty" width="100" align="right">
                       <template #default="{ row }">{{ row.qty?.toLocaleString() }}</template>
                     </el-table-column>
@@ -141,7 +141,7 @@
                     </el-table-column>
                     <el-table-column label="进度" width="140">
                       <template #default="{ row }">
-                        <el-progress :percentage="row.percent" :stroke-width="6" :color="row.percent >= 80 ? '#67C23A' : row.percent >= 50 ? '#E6A23C' : '#409EFF'" />
+                        <el-progress :percentage="row.percent" :stroke-width="6" :color="row.percent >= 80 ? '#67C23A' : row.percent >= 50 ? '#E6A23C' : '#409EFF'"/>
                       </template>
                     </el-table-column>
                   </el-table>
@@ -151,10 +151,10 @@
                 <template v-else-if="selectedNode.type === 'shipment'">
                   <div class="summary-bar">
                     <span>已出运 <strong>{{ shipmentSummary.done }}</strong> / {{ shipmentSummary.total }} 单</span>
-                    <el-progress :percentage="shipmentSummary.total ? (shipmentSummary.done / shipmentSummary.total) * 100 : 0" :stroke-width="8" class="summary-progress" />
+                    <el-progress :percentage="shipmentSummary.total ? (shipmentSummary.done / shipmentSummary.total) * 100 : 0" :stroke-width="8" class="summary-progress"/>
                   </div>
                   <el-table :data="selectedOrderShipment" size="small" stripe class="detail-table">
-                    <el-table-column label="出运单号" prop="no" min-width="130" />
+                    <el-table-column label="出运单号" prop="no" min-width="130"/>
                     <el-table-column label="数量（件）" prop="qty" width="100" align="right">
                       <template #default="{ row }">{{ row.qty?.toLocaleString() }}</template>
                     </el-table-column>
@@ -173,13 +173,13 @@
                 <template v-else-if="selectedNode.type === 'cost'">
                   <div class="summary-bar">
                     <span>已发生 <strong>{{ costSummary.actual }}</strong>，预算 {{ costSummary.budget }}</span>
-                    <el-progress :percentage="costSummary.percent" :stroke-width="8" class="summary-progress" :color="costSummary.percent <= 100 ? '#67C23A' : '#E6A23C'" />
+                    <el-progress :percentage="costSummary.percent" :stroke-width="8" class="summary-progress" :color="costSummary.percent <= 100 ? '#67C23A' : '#E6A23C'"/>
                   </div>
                   <el-table :data="selectedOrderCost" size="small" stripe class="detail-table">
-                    <el-table-column label="费用项" prop="name" min-width="100" />
-                    <el-table-column label="预算" prop="budget" width="110" align="right" />
-                    <el-table-column label="已发生" prop="actual" width="110" align="right" />
-                    <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip />
+                    <el-table-column label="费用项" prop="name" min-width="100"/>
+                    <el-table-column label="预算" prop="budget" width="110" align="right"/>
+                    <el-table-column label="已发生" prop="actual" width="110" align="right"/>
+                    <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip/>
                   </el-table>
                 </template>
               </div>
@@ -187,7 +187,9 @@
           </template>
 
           <div v-else class="detail-empty">
-            <el-icon class="detail-empty-icon"><FolderOpened /></el-icon>
+            <el-icon class="detail-empty-icon">
+              <FolderOpened/>
+            </el-icon>
             <p class="detail-empty-text">从左侧选择订单或分类</p>
             <p class="detail-empty-hint">查看采购、生产、出运及费用执行详情</p>
           </div>
@@ -198,9 +200,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { FolderOpened, Money, Setting, ShoppingCart, Van } from '@element-plus/icons-vue';
+import {computed, ref} from 'vue';
+import {useRouter} from 'vue-router';
+import {FolderOpened, Money, Setting, ShoppingCart, Van} from '@element-plus/icons-vue';
 import AppPage from '@/framework/component/AppPage.vue';
 
 const router = useRouter();
@@ -219,9 +221,9 @@ const selectedNode = ref<{
 } | null>(null);
 
 const orders = [
-  { id: 'o1', orderNo: 'BO-2025-0130', styleNo: 'ST-8801', customer: 'ABC Apparel', deliveryDate: '2025-03-15', qty: 12000 },
-  { id: 'o2', orderNo: 'BO-2025-0128', styleNo: 'ST-8802', customer: 'Global Textiles', deliveryDate: '2025-03-20', qty: 8000 },
-  { id: 'o3', orderNo: 'BO-2025-0125', styleNo: 'ST-8803', customer: 'Style Co.', deliveryDate: '2025-03-25', qty: 15000 },
+  {id: 'o1', orderNo: 'BO-2025-0130', styleNo: 'ST-8801', customer: 'ABC Apparel', deliveryDate: '2025-03-15', qty: 12000},
+  {id: 'o2', orderNo: 'BO-2025-0128', styleNo: 'ST-8802', customer: 'Global Textiles', deliveryDate: '2025-03-20', qty: 8000},
+  {id: 'o3', orderNo: 'BO-2025-0125', styleNo: 'ST-8803', customer: 'Style Co.', deliveryDate: '2025-03-25', qty: 15000},
 ];
 
 const orderAmountByOrder: Record<string, string> = {
@@ -241,10 +243,10 @@ const treeData = computed(() =>
     deliveryDate: o.deliveryDate,
     qty: o.qty,
     children: [
-      { id: `${o.id}-procurement`, type: 'procurement', label: '采购情况', orderId: o.id, summary: '齐料 2 项，待跟进 1 项' },
-      { id: `${o.id}-production`, type: 'production', label: '生产情况', orderId: o.id, summary: '2 家工厂，整体进度 78%' },
-      { id: `${o.id}-shipment`, type: 'shipment', label: '出运情况', orderId: o.id, summary: '1 单待出运' },
-      { id: `${o.id}-cost`, type: 'cost', label: '费用情况', orderId: o.id, summary: '预算 ¥ 82 万，已发生 ¥ 58 万' },
+      {id: `${o.id}-procurement`, type: 'procurement', label: '采购情况', orderId: o.id, summary: '齐料 2 项，待跟进 1 项'},
+      {id: `${o.id}-production`, type: 'production', label: '生产情况', orderId: o.id, summary: '2 家工厂，整体进度 78%'},
+      {id: `${o.id}-shipment`, type: 'shipment', label: '出运情况', orderId: o.id, summary: '1 单待出运'},
+      {id: `${o.id}-cost`, type: 'cost', label: '费用情况', orderId: o.id, summary: '预算 ¥ 82 万，已发生 ¥ 58 万'},
     ],
   }))
 );
@@ -263,47 +265,47 @@ const nearDeliveryCount = computed(() => {
 
 const procurementByOrder: Record<string, { material: string; requiredQty: number; purchasedQty: number; status: string }[]> = {
   o1: [
-    { material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-    { material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-    { material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中' },
+    {material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+    {material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+    {material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中'},
   ],
   o2: [
-    { material: '面料 D', requiredQty: 8000, purchasedQty: 8000, status: '齐料' },
-    { material: '辅料 E', requiredQty: 8000, purchasedQty: 5600, status: '采购中' },
+    {material: '面料 D', requiredQty: 8000, purchasedQty: 8000, status: '齐料'},
+    {material: '辅料 E', requiredQty: 8000, purchasedQty: 5600, status: '采购中'},
   ],
   o3: [
-    { material: '面料 F', requiredQty: 15000, purchasedQty: 12000, status: '采购中' },
-    { material: '里料 G', requiredQty: 15000, purchasedQty: 15000, status: '齐料' },
+    {material: '面料 F', requiredQty: 15000, purchasedQty: 12000, status: '采购中'},
+    {material: '里料 G', requiredQty: 15000, purchasedQty: 15000, status: '齐料'},
   ],
 };
 const productionByOrder: Record<string, { factory: string; qty: number; doneQty: number; percent: number }[]> = {
   o1: [
-    { factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80 },
-    { factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75 },
+    {factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80},
+    {factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75},
   ],
-  o2: [{ factory: '某某服装厂', qty: 8000, doneQty: 7200, percent: 90 }],
-  o3: [{ factory: '某某成衣厂', qty: 15000, doneQty: 3000, percent: 20 }],
+  o2: [{factory: '某某服装厂', qty: 8000, doneQty: 7200, percent: 90}],
+  o3: [{factory: '某某成衣厂', qty: 15000, doneQty: 3000, percent: 20}],
 };
 const shipmentByOrder: Record<string, { no: string; qty: number; status: string }[]> = {
-  o1: [{ no: 'SH-2025-0088', qty: 12000, status: '待出运' }],
-  o2: [{ no: 'SH-2025-0085', qty: 8000, status: '已出运' }],
+  o1: [{no: 'SH-2025-0088', qty: 12000, status: '待出运'}],
+  o2: [{no: 'SH-2025-0085', qty: 8000, status: '已出运'}],
   o3: [],
 };
 const costByOrder: Record<string, { name: string; budget: string; actual: string; remark: string }[]> = {
   o1: [
-    { name: '面料', budget: '¥ 42万', actual: '¥ 38万', remark: '' },
-    { name: '加工费', budget: '¥ 28万', actual: '¥ 18万', remark: '按进度结算' },
-    { name: '辅料', budget: '¥ 6万', actual: '¥ 2万', remark: '' },
-    { name: '物流', budget: '¥ 6万', actual: '¥ 0', remark: '出运后结算' },
+    {name: '面料', budget: '¥ 42万', actual: '¥ 38万', remark: ''},
+    {name: '加工费', budget: '¥ 28万', actual: '¥ 18万', remark: '按进度结算'},
+    {name: '辅料', budget: '¥ 6万', actual: '¥ 2万', remark: ''},
+    {name: '物流', budget: '¥ 6万', actual: '¥ 0', remark: '出运后结算'},
   ],
   o2: [
-    { name: '面料', budget: '¥ 28万', actual: '¥ 28万', remark: '' },
-    { name: '加工费', budget: '¥ 22万', actual: '¥ 20万', remark: '' },
-    { name: '物流', budget: '¥ 4万', actual: '¥ 4万', remark: '' },
+    {name: '面料', budget: '¥ 28万', actual: '¥ 28万', remark: ''},
+    {name: '加工费', budget: '¥ 22万', actual: '¥ 20万', remark: ''},
+    {name: '物流', budget: '¥ 4万', actual: '¥ 4万', remark: ''},
   ],
   o3: [
-    { name: '面料', budget: '¥ 52万', actual: '¥ 12万', remark: '' },
-    { name: '加工费', budget: '¥ 35万', actual: '¥ 0', remark: '' },
+    {name: '面料', budget: '¥ 52万', actual: '¥ 12万', remark: ''},
+    {name: '加工费', budget: '¥ 35万', actual: '¥ 0', remark: ''},
   ],
 };
 
@@ -328,20 +330,20 @@ const procurementSummary = computed(() => {
   const list = selectedOrderProcurement.value;
   const total = list.length;
   const ready = list.filter((r) => r.status === '齐料').length;
-  return { total, ready, percent: total ? Math.round((ready / total) * 100) : 0 };
+  return {total, ready, percent: total ? Math.round((ready / total) * 100) : 0};
 });
 const productionSummary = computed(() => {
   const list = selectedOrderProduction.value;
-  if (!list.length) return { percent: 0 };
+  if (!list.length) return {percent: 0};
   const totalQ = list.reduce((s, r) => s + r.qty, 0);
   const doneQ = list.reduce((s, r) => s + r.doneQty, 0);
-  return { percent: totalQ ? Math.round((doneQ / totalQ) * 100) : 0 };
+  return {percent: totalQ ? Math.round((doneQ / totalQ) * 100) : 0};
 });
 const shipmentSummary = computed(() => {
   const list = selectedOrderShipment.value;
   const total = list.length;
   const done = list.filter((r) => r.status === '已出运').length;
-  return { total, done };
+  return {total, done};
 });
 const costSummary = computed(() => {
   const list = selectedOrderCost.value;
@@ -350,7 +352,7 @@ const costSummary = computed(() => {
   const percent = budgetNum ? Math.min(150, Math.round((actualNum / budgetNum) * 100)) : 0;
   const budget = budgetNum ? `¥ ${budgetNum}万` : '—';
   const actual = actualNum ? `¥ ${actualNum}万` : '—';
-  return { budget, actual, percent };
+  return {budget, actual, percent};
 });
 
 function onNodeClick(data: {

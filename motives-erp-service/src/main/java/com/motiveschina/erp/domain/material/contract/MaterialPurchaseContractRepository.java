@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
@@ -16,7 +16,7 @@ import java.util.Optional;
 @Repository
 public interface MaterialPurchaseContractRepository extends DomainRepository<MaterialPurchaseContract, Long> {
 
-    Optional<MaterialPurchaseContract> findByNo(No no);
+    Optional<MaterialPurchaseContract> findByNo(OrderNo no);
 
     @NotNull
     @EntityGraph(value = MaterialPurchaseContract.GRAPH_WITH_ITEMS, type = EntityGraph.EntityGraphType.LOAD)

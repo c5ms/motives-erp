@@ -10,7 +10,6 @@ import java.time.LocalDate;
 @Setter
 public class DingUserImportDto {
 
-
     @Excel(name = "姓名")
     private String name;
 

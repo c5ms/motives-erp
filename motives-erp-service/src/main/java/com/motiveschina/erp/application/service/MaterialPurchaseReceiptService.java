@@ -6,19 +6,20 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptFilter;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
+import jakarta.persistence.criteria.JoinType;
+import org.apache.commons.lang3.StringUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -46,14 +47,20 @@ public class MaterialPurchaseReceiptService {
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseReceipt> query(MaterialPurchaseReceiptQuery query, Pageable pageable) {
-        var filter = MaterialPurchaseReceiptFilter.builder()
-            .no(query.getNo())
-            .keyword(query.getKeyword())
-            .receiveDateStart(query.getReceiveDateStart())
-            .receiveDateEnd(query.getReceiveDateEnd())
-            .status(query.getStatus())
-            .build();
-        return materialPurchaseReceiptRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialPurchaseReceipt.class)
+            .and(Objects.nonNull(query.getNo()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.no), query.getNo().toString()))
+            .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> {
+                var supplierJoin = root.join(MaterialPurchaseReceipt.Fields.supplier, JoinType.LEFT);
+                return b.or(
+                    b.like(root.get(MaterialPurchaseReceipt.Fields.no).as(String.class), "%" + query.getKeyword() + "%"),
+                    b.like(supplierJoin.get("shortName"), "%" + query.getKeyword() + "%")
+                );
+            })
+            .and(Objects.nonNull(query.getReceiveDateStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateStart()))
+            .and(Objects.nonNull(query.getReceiveDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateEnd()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), query.getStatus()))
+            .getSpec();
+        return materialPurchaseReceiptRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -73,9 +80,9 @@ public class MaterialPurchaseReceiptService {
 
         if (receipt.isNew()) {
             AssertionUtils.must(dto.getContractNo() != null && !dto.getContractNo().isBlank(), "创建收料单时必须指定合同编号");
-            receipt.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_MATERIAL_RECEIPT));
+            receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
 
-            var no = No.parse(dto.getContractNo().trim());
+            var no = OrderNo.parse(dto.getContractNo().trim());
             var contract = materialPurchaseContractRepository.findByNo(no).orElseThrow(() -> BusinessException.of("采购合同不存在: " + dto.getContractNo()));
             AssertionUtils.must(contract.getStatus().isAllowReceive(), "合同未生效，不可收料");
             receipt.setContractId(contract.getId());

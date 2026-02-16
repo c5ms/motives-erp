@@ -68,7 +68,7 @@
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
+            <material-purchase-order-cell v-if="row.preparation" :order="row.preparation" border/>
           </el-table-column>
           <el-table-column label="调拨物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
@@ -155,7 +155,7 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

@@ -79,7 +79,6 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import {get} from "@vueuse/core";
 import type {TableInstance} from "element-plus";
 
@@ -159,7 +158,7 @@ const handleRowClick = (row: BulkShipmentDto) => {
 
 watch(() => props.requestId, (id) => {
   if (id) loadBulks();
-}, { immediate: true });
+}, {immediate: true});
 
 watch(showBulkSelector, (visible) => {
   if (visible) loadAvailableBulks();

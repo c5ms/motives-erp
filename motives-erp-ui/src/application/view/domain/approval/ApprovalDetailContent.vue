@@ -8,7 +8,7 @@
             <el-table-column label="字段内容" prop="value" min-width="300">
               <template #default="{row}">
                 <div v-if="isMultiLineText(row.value) && parseTableData(row.value).length > 0">
-                  <el-table :data="parseTableData(row.value)" border size="small" >
+                  <el-table :data="parseTableData(row.value)" border size="small">
                     <el-table-column v-for="(col, index) in getTableColumns(parseTableData(row.value))" :key="index" :label="col" :prop="col" min-width="130">
                       <template #default="{row: tableRow}">
                         <span class="whitespace-pre-wrap break-words">{{ tableRow[col] || '' }}</span>
@@ -86,14 +86,14 @@ const parseTableData = (value: any): any[] => {
   if (!value || typeof value !== 'string') return [];
   const lines = value.split(/\r?\n/).filter(line => line.trim());
   if (lines.length < 2) return [];
-  
+
   const firstLine = lines[0];
   const separator = firstLine.includes('\t') ? '\t' : (firstLine.includes(',') ? ',' : null);
   if (!separator) return [];
-  
+
   const headers = firstLine.split(separator).map(h => h.trim()).filter(h => h);
   if (headers.length < 2) return [];
-  
+
   const data = [];
   for (let i = 1; i < lines.length; i++) {
     const cells = lines[i].split(separator).map(c => c.trim());

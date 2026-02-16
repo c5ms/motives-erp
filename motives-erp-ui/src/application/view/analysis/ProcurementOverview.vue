@@ -12,17 +12,17 @@
               <span class="kpi-value">{{ procurementList.length }}</span>
               <span class="kpi-label">采购项</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value success">{{ readyCount }}</span>
               <span class="kpi-label">已齐料</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: pendingCount > 0 }">{{ pendingCount }}</span>
               <span class="kpi-label">待跟进</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: alertCount > 0 }">{{ alertCount }}</span>
               <span class="kpi-label">超采/欠料</span>
@@ -38,10 +38,10 @@
             <el-button type="primary" link @click="go('/MaterialRequestMgr')">采购计划</el-button>
           </div>
           <el-table :data="procurementList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="130" />
-            <el-table-column label="款号" prop="styleNo" width="100" />
-            <el-table-column label="物料/品类" prop="material" min-width="130" />
-            <el-table-column label="供应商" prop="supplier" width="100" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130"/>
+            <el-table-column label="款号" prop="styleNo" width="100"/>
+            <el-table-column label="物料/品类" prop="material" min-width="130"/>
+            <el-table-column label="供应商" prop="supplier" width="100"/>
             <el-table-column label="需求数量" prop="requiredQty" width="100" align="right">
               <template #default="{ row }">{{ row.requiredQty?.toLocaleString() }}</template>
             </el-table-column>
@@ -66,20 +66,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import {computed} from 'vue';
+import {useRouter} from 'vue-router';
 import AppPage from '@/framework/component/AppPage.vue';
 
 const router = useRouter();
 
 const procurementList = [
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '面料 A', supplier: '供应商甲', requiredQty: 12000, purchasedQty: 12000, percent: 100, status: '齐料', alert: false, alertText: '' },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '里料 B', supplier: '供应商乙', requiredQty: 12000, purchasedQty: 12000, percent: 100, status: '齐料', alert: false, alertText: '' },
-  { orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '辅料 C', supplier: '供应商丙', requiredQty: 12000, purchasedQty: 8400, percent: 70, status: '采购中', alert: false, alertText: '' },
-  { orderNo: 'BO-2025-0128', styleNo: 'ST-8802', material: '面料 D', supplier: '供应商甲', requiredQty: 8000, purchasedQty: 8000, percent: 100, status: '齐料', alert: false, alertText: '' },
-  { orderNo: 'BO-2025-0128', styleNo: 'ST-8802', material: '辅料 E', supplier: '供应商丁', requiredQty: 8000, purchasedQty: 5600, percent: 70, status: '采购中', alert: false, alertText: '' },
-  { orderNo: 'BO-2025-0125', styleNo: 'ST-8803', material: '面料 F', supplier: '供应商甲', requiredQty: 15000, purchasedQty: 18000, percent: 120, status: '齐料', alert: true, alertText: '超采' },
-  { orderNo: 'BO-2025-0125', styleNo: 'ST-8803', material: '里料 G', supplier: '供应商乙', requiredQty: 15000, purchasedQty: 15000, percent: 100, status: '齐料', alert: false, alertText: '' },
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '面料 A', supplier: '供应商甲', requiredQty: 12000, purchasedQty: 12000, percent: 100, status: '齐料', alert: false, alertText: ''},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '里料 B', supplier: '供应商乙', requiredQty: 12000, purchasedQty: 12000, percent: 100, status: '齐料', alert: false, alertText: ''},
+  {orderNo: 'BO-2025-0130', styleNo: 'ST-8801', material: '辅料 C', supplier: '供应商丙', requiredQty: 12000, purchasedQty: 8400, percent: 70, status: '采购中', alert: false, alertText: ''},
+  {orderNo: 'BO-2025-0128', styleNo: 'ST-8802', material: '面料 D', supplier: '供应商甲', requiredQty: 8000, purchasedQty: 8000, percent: 100, status: '齐料', alert: false, alertText: ''},
+  {orderNo: 'BO-2025-0128', styleNo: 'ST-8802', material: '辅料 E', supplier: '供应商丁', requiredQty: 8000, purchasedQty: 5600, percent: 70, status: '采购中', alert: false, alertText: ''},
+  {orderNo: 'BO-2025-0125', styleNo: 'ST-8803', material: '面料 F', supplier: '供应商甲', requiredQty: 15000, purchasedQty: 18000, percent: 120, status: '齐料', alert: true, alertText: '超采'},
+  {orderNo: 'BO-2025-0125', styleNo: 'ST-8803', material: '里料 G', supplier: '供应商乙', requiredQty: 15000, purchasedQty: 15000, percent: 100, status: '齐料', alert: false, alertText: ''},
 ];
 
 const readyCount = computed(() => procurementList.filter((r) => r.status === '齐料').length);

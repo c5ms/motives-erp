@@ -1,28 +1,28 @@
 <template>
-    <el-autocomplete v-model="display"
-                     :debounce="300"
-                     :disabled="disabled===true?true:undefined"
-                     :fetch-suggestions="search"
-                     :trigger-on-focus="false"
-                     :append-to="body"
-                     highlight-first-item
-                     clearable
-                     @clear="clear"
-                     placeholder="请选择供应商"
-                     @dblclick.stop.prevent="showSelectWindow = true"
-                     @select="select">
-      <template #default="{ item }">
-        <div class="flex items-center justify-center">
-          <span class="grow">{{ item.shortName || item.name || '-' }}</span>
-          <span v-if="item.code" class="text-gray-400 text-sm ml-1">({{ item.code }})</span>
-        </div>
-      </template>
-      <template #suffix>
-        <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
-      </template>
-    </el-autocomplete>
+  <el-autocomplete v-model="display"
+                   :debounce="300"
+                   :disabled="disabled===true?true:undefined"
+                   :fetch-suggestions="search"
+                   :trigger-on-focus="false"
+                   :append-to="body"
+                   highlight-first-item
+                   clearable
+                   @clear="clear"
+                   placeholder="请选择供应商"
+                   @dblclick.stop.prevent="showSelectWindow = true"
+                   @select="select">
+    <template #default="{ item }">
+      <div class="flex items-center justify-center">
+        <span class="grow">{{ item.shortName || item.name || '-' }}</span>
+        <span v-if="item.code" class="text-gray-400 text-sm ml-1">({{ item.code }})</span>
+      </div>
+    </template>
+    <template #suffix>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+    </template>
+  </el-autocomplete>
 
-    <supplier-select-window v-model="showSelectWindow" @change="select"/>
+  <supplier-select-window v-model="showSelectWindow" @change="select"/>
 </template>
 
 <script lang="ts" setup>
@@ -95,7 +95,7 @@ const search = async (queryString: string, cb: (list: SupplierDto[]) => void) =>
   }
 }
 
-const select = (supplier: SupplierDto|null) => {
+const select = (supplier: SupplierDto | null) => {
   if (!supplier?.id) {
     clear()
     return;

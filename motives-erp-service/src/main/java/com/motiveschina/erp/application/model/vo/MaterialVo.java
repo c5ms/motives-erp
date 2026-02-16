@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.common.material.MaterialStatus;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
+import com.motiveschina.erp.domain.sys.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

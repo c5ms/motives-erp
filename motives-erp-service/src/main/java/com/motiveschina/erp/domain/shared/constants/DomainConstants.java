@@ -5,15 +5,51 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class DomainConstants {
 
-    /**
-     * 定义业务领域下，浮点数计算精度
-     * 用于：数量，金额，单价，总价 等 BigDecimal 场景
-     */
+    // 金额精度
     public static final int DECIMAL_PRECISION = 18;
-
-    /**
-     * 定义业务领域下，浮点数计算精度。
-     * 用于：数量，金额，单价，总价 等 BigDecimal 场景
-     */
+    // 金额小数位
     public static final int DECIMAL_SCALE = 8;
+
+    // 大货订单
+    public static final String BIZ_BULK_ORDER = "BLK";
+    // 报价单
+    public static final String BIZ_BULK_QUOTATION = "BJD";
+    // BOM
+    public static final String BIZ_BULK_BOM = "BOM";
+    // 预算
+    public static final String BIZ_BULK_BUDGET = "YS";
+    // 走后计划
+    public static final String BIZ_BULK_SHIPMENT = "ZH";
+    // 大货工艺
+    public static final String BIZ_BULK_TECHNIC = "GY";
+    // 打样单
+    public static final String BIZ_SAMPLE_ORDER = "DY";
+    // 出运委托
+    public static final String BIZ_DELIVERY_REQUEST = "CYWT";
+    // 订舱
+    public static final String BIZ_DELIVERY_BOOKING = "DC";
+    // 报关委托
+    public static final String BIZ_CUSTOMS_EXPORT_REQUEST = "BGWT";
+    // 采购合同
+    public static final String BIZ_MATERIAL_PURCHASE_CONTRACT = "CGHT";
+    // 采购订单
+    public static final String BIZ_MATERIAL_PURCHASE_ORDER = "CGDD";
+    // 物料开发单
+    public static final String BIZ_MATERIAL_DEV_ORDER = "WLKF";
+    // 掉放样申请
+    public static final String BIZ_MATERIAL_SAMPLE_ORDER = "DFY";
+    // 物料登记
+    public static final String BIZ_MATERIAL_REGISTER_ORDER = "WLDJ";
+    // 加工合同
+    public static final String BIZ_PRODUCTION_CONTRACT = "MQI";
+    // 生产退料
+    public static final String BIZ_FACTORY_MATERIAL_RETURN = "SCHL";
+    // 采购收货
+    public static final String BIZ_MATERIAL_PURCHASE_RECEIPT = "CGSL";
+    // 采购退货
+    public static final String BIZ_MATERIAL_PURCHASE_RETURN = "CGTH";
+    // 结算单
+    public static final String BIZ_SETTLEMENT_ORDER = "JSD";
+    // 调拨单
+    public static final String BIZ_INVENTORY_TRANSFER_ORDER = "TBD";
 }

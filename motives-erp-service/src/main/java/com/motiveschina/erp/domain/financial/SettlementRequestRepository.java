@@ -9,5 +9,7 @@ import java.util.Optional;
 public interface SettlementRequestRepository extends DomainRepository<SettlementRequest, Long> {
     Optional<SettlementRequest> findByPurchaseId(Long purchaseId);
 
+    Optional<SettlementRequest> findByProductionId(Long productionId);
+
     Optional<SettlementRequest> findByDeliveryId(Long deliveryId);
 }

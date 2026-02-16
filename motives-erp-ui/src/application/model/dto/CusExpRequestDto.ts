@@ -1,4 +1,4 @@
-import type CompanyProfileVo from "@/application/model/vo/CompanyProfileVo.ts";
+import type CompanyVo from "@/application/model/vo/CompanyVo.ts";
 import type CusExpRequestGoodDto from "@/application/model/dto/CusExpRequestGoodDto.ts";
 
 export default interface CusExpRequestDto {
@@ -6,8 +6,8 @@ export default interface CusExpRequestDto {
   version?: number;
   no?: string;
   invoiceNos?: string[];
-  companyProfileId?: number;
-  companyProfileVo?: CompanyProfileVo;
+  companyId?: number;
+  companyVo?: CompanyVo;
   exchangeRate?: number;
   cusExpDecId?: number;
   status?: string;

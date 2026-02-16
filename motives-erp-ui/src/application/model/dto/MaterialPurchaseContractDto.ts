@@ -1,12 +1,12 @@
-import type CompanyProfileVo from "../vo/CompanyProfileVo";
+import type CompanyVo from "../vo/CompanyVo";
 import type SysFileDto from "./SysFileDto";
 import type ClauseVo from "../vo/ClauseVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type CustomerVo from "../vo/CustomerVo";
 import type {MaterialPurchaseContractItemDto} from "./MaterialPurchaseContractItemDto.ts";
 import type {MaterialPurchaseContractEntryDto} from "./MaterialPurchaseContractEntryDto.ts";
-import type {MaterialPurchaseContractItemFeeDto} from "./MaterialPurchaseContractItemFeeDto.ts";
-import type {MaterialPurchaseContractReceiveFactoryDto} from "./MaterialPurchaseContractReceiveFactoryDto.ts";
+import type {MaterialPurchaseContractFeeDto} from "./MaterialPurchaseContractFeeDto.ts";
+import type {MaterialPurchaseReceiverDto} from "./MaterialPurchaseReceiverDto.ts";
 import type {MaterialPurchaseContractSummaryDto} from "./MaterialPurchaseContractSummaryDto.ts";
 
 export interface MaterialPurchaseContractDto {
@@ -21,8 +21,8 @@ export interface MaterialPurchaseContractDto {
   contractFile?: SysFileDto;
   status?: string;
   settlementStatus?: string;
-  companyProfileId?: number;
-  companyProfile?: CompanyProfileVo;
+  companyId?: number;
+  company?: CompanyVo;
   clauseId?: number;
   clause?: ClauseVo;
   clauseContent?: string;
@@ -43,7 +43,7 @@ export interface MaterialPurchaseContractDto {
   items?: MaterialPurchaseContractItemDto[];
   entries?: MaterialPurchaseContractEntryDto[];
   summaries?: MaterialPurchaseContractSummaryDto[];
-  receiveFactories?: MaterialPurchaseContractReceiveFactoryDto[];
+  receivers?: MaterialPurchaseReceiverDto[];
   createAt?: string;
   updateAt?: string;
 }

@@ -12,17 +12,17 @@
               <span class="kpi-value">{{ shipmentList.length }}</span>
               <span class="kpi-label">出运单</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value success">{{ doneCount }}</span>
               <span class="kpi-label">已出运</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ highlight: pendingCount > 0 }">{{ pendingCount }}</span>
               <span class="kpi-label">待出运</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value">{{ totalQty.toLocaleString() }}</span>
               <span class="kpi-label">总件数</span>
@@ -38,9 +38,9 @@
             <el-button type="primary" link @click="go('/BulkShipmentMgr')">大货出运</el-button>
           </div>
           <el-table :data="shipmentList" size="small" stripe class="overview-table">
-            <el-table-column label="出运单号" prop="no" min-width="130" />
-            <el-table-column label="客户" prop="customer" width="130" />
-            <el-table-column label="款号" prop="styleNos" width="130" />
+            <el-table-column label="出运单号" prop="no" min-width="130"/>
+            <el-table-column label="客户" prop="customer" width="130"/>
+            <el-table-column label="款号" prop="styleNos" width="130"/>
             <el-table-column label="数量（件）" prop="qty" width="100" align="right">
               <template #default="{ row }">{{ row.qty?.toLocaleString() }}</template>
             </el-table-column>
@@ -49,8 +49,8 @@
                 <el-tag :type="row.status === '已出运' ? 'success' : 'info'" size="small" effect="plain">{{ row.status }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="预计船期" prop="etd" width="110" />
-            <el-table-column label="发票号" prop="invoiceNo" min-width="100" show-overflow-tooltip />
+            <el-table-column label="预计船期" prop="etd" width="110"/>
+            <el-table-column label="发票号" prop="invoiceNo" min-width="100" show-overflow-tooltip/>
             <template #empty>
               <div class="table-empty">暂无出运记录</div>
             </template>
@@ -62,15 +62,15 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import {computed} from 'vue';
+import {useRouter} from 'vue-router';
 import AppPage from '@/framework/component/AppPage.vue';
 
 const router = useRouter();
 
 const shipmentList = [
-  { no: 'SH-2025-0088', customer: 'ABC Apparel', styleNos: 'ST-8801', qty: 12000, status: '待出运', etd: '2025-03-10', invoiceNo: 'INV-2025-0088' },
-  { no: 'SH-2025-0085', customer: 'Global Textiles', styleNos: 'ST-8802', qty: 8000, status: '已出运', etd: '2025-02-28', invoiceNo: 'INV-2025-0085' },
+  {no: 'SH-2025-0088', customer: 'ABC Apparel', styleNos: 'ST-8801', qty: 12000, status: '待出运', etd: '2025-03-10', invoiceNo: 'INV-2025-0088'},
+  {no: 'SH-2025-0085', customer: 'Global Textiles', styleNos: 'ST-8802', qty: 8000, status: '已出运', etd: '2025-02-28', invoiceNo: 'INV-2025-0085'},
 ];
 
 const doneCount = computed(() => shipmentList.filter((r) => r.status === '已出运').length);

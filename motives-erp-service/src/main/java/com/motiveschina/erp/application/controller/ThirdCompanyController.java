@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.ThirdCompanyConverter;
 import com.motiveschina.erp.application.model.dto.ThirdCompanyDto;
 import com.motiveschina.erp.application.model.query.ThirdCompanyQuery;
 import com.motiveschina.erp.application.service.ThirdCompanyService;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +26,7 @@ public class ThirdCompanyController {
 
     private final ThirdCompanyService thirdCompanyService;
     private final ThirdCompanyConverter thirdCompanyConverter;
+    private final ThirdCompanyRepository thirdCompanyRepository;
 
     @Operation(summary = "保存")
     @PostMapping("thirdCompany.save")
@@ -36,7 +38,7 @@ public class ThirdCompanyController {
     @Operation(summary = "根据ID获取")
     @GetMapping("thirdCompany.getById")
     public Optional<ThirdCompanyDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return thirdCompanyConverter.toDto(id);
+        return thirdCompanyRepository.findById(id).map(thirdCompanyConverter::toDto);
     }
 
     @Operation(summary = "删除")

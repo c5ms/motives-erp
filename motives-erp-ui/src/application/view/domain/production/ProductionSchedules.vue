@@ -26,7 +26,7 @@
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="放料日" prop="materialReleaseDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="开裁日" prop="actualCuttingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="投产日" prop="productionStartDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)" align="center" label="合同状态" prop="contractStatus" width="80"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" align="center" label="合同状态" prop="contractStatus" width="80"/>
           <el-table-column align="center" fixed="right" label="操作" width="180">
             <template #default="{row}">
               <el-button :disabled="!canSchedule || !permissions.edit(row)" :icon="Edit" size="small" type="primary" @click.stop="handleEdit(row)">编辑</el-button>

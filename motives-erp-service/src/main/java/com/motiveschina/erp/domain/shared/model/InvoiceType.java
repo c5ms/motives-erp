@@ -10,6 +10,5 @@ public enum InvoiceType implements DomainEnum {
     VAT("增值税发票"),
     NORMAL("普通发票"),
     NONE("无发票");
-
     private final String label;
 }

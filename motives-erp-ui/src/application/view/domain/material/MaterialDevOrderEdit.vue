@@ -59,13 +59,13 @@
 </template>
 
 <script lang="ts" setup>
-import { useTemplateRef } from "vue";
-import type { FormInstance } from "element-plus";
-import { get } from "@vueuse/core";
+import {useTemplateRef} from "vue";
+import type {FormInstance} from "element-plus";
+import {get} from "@vueuse/core";
 import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { Back, Check, CheckOne, Delete, Edit, FileText, Play } from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -74,7 +74,7 @@ import MaterialDevRequirements from "@/application/view/domain/material/Material
 import MaterialDevRecords from "@/application/view/domain/material/MaterialDevRecords.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import Utils from "@/framework/util/Utils.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 
 const props = defineProps<{
   id: number;

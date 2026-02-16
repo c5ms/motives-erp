@@ -7,7 +7,9 @@
         <div class="center-header-inner">
           <div class="center-brand">
             <div class="center-logo">
-              <el-icon class="logo-icon"><Box /></el-icon>
+              <el-icon class="logo-icon">
+                <Box/>
+              </el-icon>
               <span class="logo-text">采购物料指挥中心</span>
             </div>
             <p class="center-desc">全文检索 · 高亮显示 · 暂存对比 · 辅助采购决策</p>
@@ -17,7 +19,7 @@
               <span class="kpi-value">{{ total }}</span>
               <span class="kpi-label">检索结果</span>
             </div>
-            <div class="kpi-divider" />
+            <div class="kpi-divider"/>
             <div class="kpi-item">
               <span class="kpi-value" :class="{ glow: stagingList.length > 0 }">{{ stagingList.length }}</span>
               <span class="kpi-label">暂存物料</span>
@@ -39,7 +41,9 @@
               @keyup.enter="doSearch"
             >
               <template #prefix>
-                <el-icon><Search /></el-icon>
+                <el-icon>
+                  <Search/>
+                </el-icon>
               </template>
             </el-input>
           </div>
@@ -55,11 +59,15 @@
               <el-button v-if="keyword" type="primary" link @click="clearSearch">清空</el-button>
             </div>
             <div v-if="loading" class="result-loading">
-              <el-icon class="is-loading"><Loading /></el-icon>
+              <el-icon class="is-loading">
+                <Loading/>
+              </el-icon>
               <span>检索中…</span>
             </div>
             <div v-else-if="!list.length" class="result-empty">
-              <el-icon class="empty-icon"><Search /></el-icon>
+              <el-icon class="empty-icon">
+                <Search/>
+              </el-icon>
               <p>未找到与「{{ keyword }}」相关的结果</p>
               <p class="hint">尝试其他关键词或放宽条件</p>
             </div>
@@ -127,7 +135,9 @@
             </div>
           </div>
           <div v-else class="result-placeholder">
-            <el-icon class="ph-icon"><Search /></el-icon>
+            <el-icon class="ph-icon">
+              <Search/>
+            </el-icon>
             <p>输入关键词开始检索物料档案</p>
           </div>
         </main>
@@ -183,12 +193,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { Box, Loading, Search } from '@element-plus/icons-vue';
+import {ref} from 'vue';
+import {Box, Loading, Search} from '@element-plus/icons-vue';
 import AppPage from '@/framework/component/AppPage.vue';
 import materialApi from '@/application/api/materialApi';
 import type MaterialDto from '@/application/model/dto/MaterialDto';
-import type { PageResult } from '@/framework/util/useApiClient';
+import type {PageResult} from '@/framework/util/useApiClient';
 
 const keyword = ref('');
 const loading = ref(false);
@@ -223,7 +233,7 @@ function highlight(text: string | undefined, kw: string): string {
 
 function formatNum(n: number | undefined): string {
   if (n == null) return '—';
-  return Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return Number(n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 async function doSearch() {
@@ -232,8 +242,8 @@ async function doSearch() {
   const q = keyword.value?.trim();
   try {
     const res = await materialApi.query(
-      q ? { keyword: q } : {},
-      { page: pageCurr.value - 1, size: pageSize }
+      q ? {keyword: q} : {},
+      {page: pageCurr.value - 1, size: pageSize}
     ) as PageResult<MaterialDto>;
     list.value = res.items ?? [];
     total.value = res.total ?? 0;

@@ -5,18 +5,12 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestQuantity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料需求")
 public class MaterialRequestDto {
 
@@ -59,8 +53,8 @@ public class MaterialRequestDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPrepOrderVo preparation;
+    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "是否采购完成")
     private Boolean isCompleted;

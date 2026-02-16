@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, watch } from "vue";
+import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
@@ -97,10 +97,10 @@ const emits = defineEmits<{ (e: "saved"): void }>();
 
 const writing = ref(false);
 
-const bookedCmd = reactive({ bookedAt: "", bookingNo: "", remark: "" });
-const cargoReadyCmd = reactive({ cargoReadyAt: "", remark: "" });
-const shippedCmd = reactive({ shippedAt: "", remark: "" });
-const deliveredCmd = reactive({ deliveredAt: "", remark: "" });
+const bookedCmd = reactive({bookedAt: "", bookingNo: "", remark: ""});
+const cargoReadyCmd = reactive({cargoReadyAt: "", remark: ""});
+const shippedCmd = reactive({shippedAt: "", remark: ""});
+const deliveredCmd = reactive({deliveredAt: "", remark: ""});
 
 const canEditBooked = computed(() => props.booking && !props.booking.bookedAt && props.booking.status === "EFFECTIVE");
 const canEditCargoReady = computed(() => props.booking && !props.booking.cargoReadyAt && props.booking.status === "BOOKED");
@@ -148,7 +148,7 @@ function initCommands() {
   }
 }
 
-watch(() => props.booking, initCommands, { immediate: true });
+watch(() => props.booking, initCommands, {immediate: true});
 
 async function submitBooked() {
   if (!props.bookingId) return;
@@ -172,7 +172,7 @@ async function submitCargoReady() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markCargoReady(props.bookingId, { cargoReadyAt: cargoReadyCmd.cargoReadyAt || undefined, remark: cargoReadyCmd.remark || undefined });
+    await deliveryBookingApi.markCargoReady(props.bookingId, {cargoReadyAt: cargoReadyCmd.cargoReadyAt || undefined, remark: cargoReadyCmd.remark || undefined});
     Notifier.messageSuccess("已更新");
     emits("saved");
   } catch (e) {
@@ -186,7 +186,7 @@ async function submitShipped() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markShipped(props.bookingId, { shippedAt: shippedCmd.shippedAt || undefined, remark: shippedCmd.remark || undefined });
+    await deliveryBookingApi.markShipped(props.bookingId, {shippedAt: shippedCmd.shippedAt || undefined, remark: shippedCmd.remark || undefined});
     Notifier.messageSuccess("已更新");
     emits("saved");
   } catch (e) {
@@ -200,7 +200,7 @@ async function submitDelivered() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markDelivered(props.bookingId, { deliveredAt: deliveredCmd.deliveredAt || undefined, remark: deliveredCmd.remark || undefined });
+    await deliveryBookingApi.markDelivered(props.bookingId, {deliveredAt: deliveredCmd.deliveredAt || undefined, remark: deliveredCmd.remark || undefined});
     Notifier.messageSuccess("已更新");
     emits("saved");
   } catch (e) {

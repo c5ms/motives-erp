@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.query.DeliverySettlementQuery;
 import com.motiveschina.erp.application.service.DeliverySettlementRequestService;
+import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
 import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,11 +40,12 @@ public class DeliverySettlementRequestController {
     private final DeliverySettlementRequestService deliverySettlementRequestService;
     private final DeliverySettlementRequestConverter deliverySettlementRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final SettlementRequestRepository settlementRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("deliverySettlement.getById")
     public Optional<DeliverySettlementDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return deliverySettlementRequestConverter.toDto(id);
+        return settlementRequestRepository.findById(id).map(deliverySettlementRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

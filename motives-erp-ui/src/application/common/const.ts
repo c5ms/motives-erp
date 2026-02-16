@@ -27,13 +27,12 @@ export const SystemPages = {
   forwarder_mgr:               'forwarder.manager',
   warehouse_mgr:              'warehouse.manager',
   third_party_company_mgr:     'third.party.company.manager',
-  company_profile_mgr:         'company.profile.manager',
+  company_mgr:                 'company.manager',
   material_mgr:                'material.manager',
   material_type_mgr:           'material.type.manager',
   material_sample_order_mgr:   'material.sample.order.manager',
   material_dev_order_mgr:      'material.dev.order.manager',
   material_register_order_mgr: 'material.register.order.manager',
-  material_price_mgr:          'material.price.manager',
   clause_mgr:                  'clause.manager',
   biz_dict_mgr:                'biz.dict.manager',
   style_mgr:                   'style.manager',
@@ -43,7 +42,6 @@ export const SystemPages = {
   bulk_order_mgr:             'bulk.order.manager',
   bulk_plan_mgr:              'bulk.plan.manager',
   bulk_budget_mgr:            'bulk.budget.mgr',
-  material_preparation_mgr:   'material.preparation.manager',
   bulk_technic_mgr:           'bulk.technic.manager',
   bulk_shipment_mgr:           'bulk.shipment.manager',
 
@@ -55,6 +53,7 @@ export const SystemPages = {
   production_material_return_mgr: 'production.material.return.manager',
 
   // 采购管理
+  material_purchase_order_mgr: 'material.purchase.order.manager',
   material_plan_mgr:           'material.plan.manager',
   material_purchase_mgr:        'material.purchase.manager',
   material_transfer_mgr:        'material.transfer.manager',

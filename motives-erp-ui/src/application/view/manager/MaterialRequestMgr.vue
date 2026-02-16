@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="materialPlanGrid" pagination  show-query-form @query="queryMaterialPlan">
+    <app-grid-view :grid="materialPlanGrid" pagination show-query-form @query="queryMaterialPlan">
 
       <template #form>
         <app-grid-param label="客户">
@@ -38,20 +38,20 @@
       <template #data>
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 bg-blue-100" >
+            <div class="p-4 bg-blue-100">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
+            <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
           </el-table-column>
           <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
           </el-table-column>
           <el-table-column label="供应商" v-slot="{row}" min-width="200">
-            <supplier-cell :supplier="row.supplier" border />
+            <supplier-cell :supplier="row.supplier" border/>
           </el-table-column>
           <el-table-column label="需求物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
@@ -87,7 +87,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" align="center" width="90" >
+          <el-table-column label="操作" v-slot="{row}" align="center" width="90">
             <el-button-group direction="vertical">
               <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
               <el-button :disabled="row.isCompleted" :icon="Switch" type="warning" @click="handleTransfer(row)">调拨</el-button>
@@ -121,7 +121,7 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";

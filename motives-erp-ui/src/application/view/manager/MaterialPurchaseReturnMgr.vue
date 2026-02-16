@@ -74,8 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted} from "vue";
-import {useTemplateRef} from "vue";
+import {onMounted, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -139,7 +138,8 @@ const handleDeleteReturn = async (row: MaterialPurchaseReturnDto) => {
   }
 };
 
-const onReceiptChange = () => {};
+const onReceiptChange = () => {
+};
 
 const handleCreateReturn = async () => {
   returnCreator.edit({

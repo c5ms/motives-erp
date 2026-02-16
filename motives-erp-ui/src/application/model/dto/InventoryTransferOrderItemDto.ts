@@ -1,7 +1,7 @@
 import type InventoryDto from "./InventoryDto";
 import type CustomerVo from "../vo/CustomerVo";
 import type BulkOrderVo from "../vo/BulkOrderVo";
-import type MaterialPrepOrderVo from "../vo/MaterialPrepOrderVo";
+import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo";
 import type MaterialVo from "../vo/MaterialVo";
 
 export default interface InventoryTransferOrderItemDto {
@@ -15,8 +15,8 @@ export default interface InventoryTransferOrderItemDto {
   customer?: CustomerVo;
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
-  preparationId?: number;
-  preparation?: MaterialPrepOrderVo;
+  purchaseOrderId?: number;
+  preparation?: MaterialPurchaseOrderVo;
   materialId?: number;
   material?: MaterialVo;
   styleNo?: string;

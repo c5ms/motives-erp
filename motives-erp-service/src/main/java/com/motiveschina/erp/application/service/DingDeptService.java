@@ -6,10 +6,11 @@ import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.model.dto.DingDeptDto;
 import com.motiveschina.erp.application.model.dto.DingDeptQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.domain.common.user.DingDept;
-import com.motiveschina.erp.domain.common.user.DingDeptFilter;
-import com.motiveschina.erp.domain.common.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -30,10 +31,10 @@ public class DingDeptService {
 
     @Transactional(readOnly = true)
     public List<DingDept> search(DingDeptQuery query, Sort sort) {
-        var filter = DingDeptFilter.builder()
-            .name(query.getName())
-            .build();
-        return dingDeptRepository.query(filter, sort);
+        var spec = Specifications.query(DingDept.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .getSpec();
+        return dingDeptRepository.findAll(spec, sort);
     }
 
     @Transactional(readOnly = true)

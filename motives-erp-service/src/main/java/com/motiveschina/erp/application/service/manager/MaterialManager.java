@@ -3,15 +3,15 @@ package com.motiveschina.erp.application.service.manager;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractReceiveFactory;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseReceiver;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
-import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrder;
-import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrderItem;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -51,10 +51,10 @@ public class MaterialManager {
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
-    public void requestFor(MaterialPrepOrder preparation) {
-        var customer = preparation.getCustomer();
-        var styleNo = preparation.getStyleNo();
-        var items = preparation.getItems();
+    public void requestFor(MaterialPurchaseOrder order) {
+        var customer = order.getCustomer();
+        var styleNo = order.getStyleNo();
+        var items = order.getItems();
 
         if (items == null || items.isEmpty()) {
             return;
@@ -71,23 +71,20 @@ public class MaterialManager {
         }
 
         var itemGroup = allItems.stream().collect(Collectors.groupingBy(MaterialRequestItem::buildGroupKey));
-        var existingRequests = materialRequestRepository.findByPreparationId(preparation.getId());
+        var existingRequests = materialRequestRepository.findByPurchaseOrderId(order.getId());
         var invalidRequests = new HashSet<>(existingRequests);
 
         for (var entry : itemGroup.entrySet()) {
             var requestItems = entry.getValue();
             var material = requestItems.get(0).getMaterial();
 
-            var purpose = switch (preparation.getPurpose()) {
-                case CUSTOMER_REQUIRED -> MaterialRequestPurpose.PREPARE_FOR_CUSTOMER;
-                case INTERNAL_REQUIRED -> MaterialRequestPurpose.PREPARE_FOR_INTERNAL;
-            };
+            var purpose = MaterialRequestPurpose.valueOf(order.getPurpose().name());
 
             var request = existingRequests.stream()
                 .filter(ep -> ep.getMaterial().hasTheSameId(material))
                 .findFirst()
                 .orElseGet(() -> MaterialRequest.create(material))
-                .forMaterialPreparation(preparation.getId(), purpose)
+                .forPurchaseOrder(order.getId(), purpose)
                 .setStyle(styleNo)
                 .setCustomer(customer)
                 .setItems(requestItems);
@@ -150,8 +147,8 @@ public class MaterialManager {
         refreshBulkBomPurchaseProgress(bulkBom.getId());
     }
 
-    public void removeFor(MaterialPrepOrder preparation) {
-        var requests = materialRequestRepository.findByPreparationId(preparation.getId());
+    public void removeFor(MaterialPurchaseOrder order) {
+        var requests = materialRequestRepository.findByPurchaseOrderId(order.getId());
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
@@ -299,36 +296,33 @@ public class MaterialManager {
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
-        var existingReceiveFactories = contract.getReceiveFactories() != null
-            ? contract.getReceiveFactories().stream()
-            .collect(Collectors.toMap(
-                factory -> factory.getFactory().getId(),
-                factory -> factory,
-                (existing, replacement) -> existing
-            ))
-            : new java.util.HashMap<Long, MaterialPurchaseContractReceiveFactory>();
+        var existingReceivers = contract.getReceivers() != null
+            ? contract.getReceivers().stream()
+            .filter(r -> r.getFactoryId() != null)
+            .collect(Collectors.toMap(MaterialPurchaseReceiver::getFactoryId, r -> r, (existing, replacement) -> existing))
+            : new java.util.HashMap<Long, MaterialPurchaseReceiver>();
 
-        var finalReceiveFactories = new ArrayList<MaterialPurchaseContractReceiveFactory>();
+        var finalReceivers = new ArrayList<MaterialPurchaseReceiver>();
 
         for (var factoryId : factoryIds) {
-            var existingFactory = existingReceiveFactories.get(factoryId);
-            if (existingFactory != null) {
-                finalReceiveFactories.add(existingFactory);
+            var existingReceiver = existingReceivers.get(factoryId);
+            if (existingReceiver != null) {
+                finalReceivers.add(existingReceiver);
             } else {
                 var schedule = purchases.stream()
                     .filter(s -> s.getReceiveFactory() != null && Objects.equals(s.getReceiveFactory().getId(), factoryId))
                     .findFirst()
                     .orElse(null);
                 if (schedule != null) {
-                    var newFactory = MaterialPurchaseContractReceiveFactory.from(contract, schedule);
-                    if (newFactory != null) {
-                        finalReceiveFactories.add(newFactory);
+                    var newReceiver = MaterialPurchaseReceiver.from(schedule);
+                    if (newReceiver != null) {
+                        finalReceivers.add(newReceiver);
                     }
                 }
             }
         }
 
-        contract.setReceiveFactories(finalReceiveFactories);
+        contract.setReceivers(finalReceivers);
     }
 
     private Optional<MaterialRequestItem> createRequestItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
@@ -413,7 +407,7 @@ public class MaterialManager {
         materialPurchaseRepository.save(purchase);
     }
 
-    private MaterialRequestItem createRequestItem(MaterialPrepOrderItem item) {
+    private MaterialRequestItem createRequestItem(MaterialPurchaseOrderItem item) {
         if (item.getMaterial() == null) {
             return null;
         }

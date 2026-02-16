@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.ProductionRequestConverter;
 import com.motiveschina.erp.application.model.dto.ProductionRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionRequestQuery;
 import com.motiveschina.erp.application.service.ProductionRequestService;
+import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,11 +29,12 @@ public class ProductionRequestController {
 
     private final ProductionRequestService productionRequestService;
     private final ProductionRequestConverter productionRequestConverter;
+    private final ProductionRequestRepository productionRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("productionRequest.getById")
     public Optional<ProductionRequestDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionRequestConverter.toDto(id);
+        return productionRequestRepository.findById(id).map(productionRequestConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

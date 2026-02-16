@@ -1,11 +1,14 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
-import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.financial.SettlementRequest;
+import com.motiveschina.erp.domain.financial.SettlementRequestItem;
+import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
+import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
+import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
@@ -29,43 +32,25 @@ public class SettlementManager {
 
 
     public void generatePurchaseSettlement(MaterialPurchaseContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
-        //判断是否已经生成过结算需求
-        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
-            .purchaseId(contract.getId())
-            .build());
-        //如果已经生成,幂等跳出
-        if (existed.isPresent()) {
-            return;
-        }
+        AssertionUtils.must(contract != null && contract.getId() != null, "结算需求生成失败");
+        var existed = settlementRequestRepository.findByPurchaseId(contract.getId());
+        if (existed.isPresent()) return;
         var settlement = buildPurchaseSettlement(contract);
         settlementRequestRepository.save(settlement);
     }
 
     public void generateProductionSettlement(ProductionContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
-        //判断是否已经生成过结算需求
-        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
-            .purchaseId(contract.getId())
-            .build());
-        //如果已经生成,幂等跳出
-        if (existed.isPresent()) {
-            return;
-        }
+        AssertionUtils.must(contract != null && contract.getId() != null, "结算需求生成失败");
+        var existed = settlementRequestRepository.findByProductionId(contract.getId());
+        if (existed.isPresent()) return;
         var settlement = buildProductionSettlement(contract);
         settlementRequestRepository.save(settlement);
     }
 
     public void generateDeliverySettlement(DeliveryBooking booking) {
-        AssertionUtils.must(booking != null && booking.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
-        //判断是否已经生成过结算需求
-        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
-            .deliveryId(booking.getId())
-            .build());
-        //如果已经生成,幂等跳出
-        if (existed.isPresent()) {
-            return;
-        }
+        AssertionUtils.must(booking != null && booking.getId() != null, "结算需求生成失败");
+        var existed = settlementRequestRepository.findByDeliveryId(booking.getId());
+        if (existed.isPresent()) return;
         var settlement = buildDeliverySettlement(booking);
         settlementRequestRepository.save(settlement);
     }
@@ -75,7 +60,7 @@ public class SettlementManager {
         var settlement = settlementRequestRepository.findByPurchaseId(contract.getId());
         if (settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), "已生成结算单，不允许作废");
             settlementRequestRepository.delete(settle);
         }
     }
@@ -83,7 +68,7 @@ public class SettlementManager {
     private SettlementRequest buildPurchaseSettlement(MaterialPurchaseContract contract) {
         //结算需求类型匹配
         var type = resolveType(contract.getMaterialCategory());
-        AssertionUtils.must(type != null, SettlementRequest.SETTLEMENT_TYPE_ERROR);
+        AssertionUtils.must(type != null, "结算需求类型有误");
 
         var settlement = new SettlementRequest();
         settlement.setCustomer(contract.getCustomer());
@@ -119,10 +104,10 @@ public class SettlementManager {
         return settlement;
     }
     public void invalidateProductionSettlement(ProductionContract contract) {
-        var settlement = settlementRequestRepository.findByPurchaseId(contract.getId());
+        var settlement = settlementRequestRepository.findByProductionId(contract.getId());
         if(settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), "已生成结算单，不允许作废");
             settlementRequestRepository.delete(settle);
         }
     }
@@ -131,7 +116,7 @@ public class SettlementManager {
         var settlement = settlementRequestRepository.findByDeliveryId(booking.getId());
         if(settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), "已生成结算单，不允许作废");
             settlementRequestRepository.delete(settle);
         }
     }

@@ -2,18 +2,19 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
-import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.common.partner.SupplierFilter;
-import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -28,8 +29,8 @@ public class SupplierService {
             .map(supplierRepository::require)
             .orElseGet(Supplier::new);
 
-        AssertionUtils.must(supplierRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Supplier.DUPLICATED_SUPPLIER_NAME);
-        AssertionUtils.must(supplierRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Supplier.DUPLICATED_SUPPLIER_SHORT_NAME);
+        AssertionUtils.must(supplierRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "供应商名称已存在");
+        AssertionUtils.must(supplierRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "供应商简称已存在");
 
         supplier.setName(dto.getName());
         supplier.setCode(dto.getCode());
@@ -79,7 +80,7 @@ public class SupplierService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var supplier = supplierRepository.require(id);
-        AssertionUtils.must(supplier.getStatus() == PartnerStatus.DRAFT, Supplier.INVALID_STATUS);
+        AssertionUtils.must(supplier.getStatus() == PartnerStatus.DRAFT, "只有草稿状态可删除");
         supplierRepository.delete(supplier);
     }
 
@@ -109,12 +110,12 @@ public class SupplierService {
 
     @Transactional(readOnly = true)
     public Page<Supplier> query(SupplierQuery query, Pageable pageable) {
-        var filter = SupplierFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return supplierRepository.query(filter, pageable);
+        var spec = Specifications.query(Supplier.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return supplierRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)

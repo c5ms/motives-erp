@@ -2,21 +2,15 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
-import com.motiveschina.erp.domain.common.warehouse.WarehouseType;
+import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "仓库")
 public class WarehouseDto {
     @Schema(description = "ID")

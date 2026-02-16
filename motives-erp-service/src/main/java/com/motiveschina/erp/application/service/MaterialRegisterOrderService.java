@@ -4,14 +4,19 @@ import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialRegisterOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.common.material.MaterialTypeRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.manage.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
+import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
+import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderRepository;
+import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
@@ -42,7 +47,7 @@ public class MaterialRegisterOrderService {
         AssertionUtils.must(order.getStatus() == MaterialRegisterOrderStatus.DRAFT, "只有草稿状态可修改");
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_REGISTER_ORDER));
+            order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_REGISTER_ORDER));
             order.setStatus(MaterialRegisterOrderStatus.DRAFT);
         }
 
@@ -155,15 +160,21 @@ public class MaterialRegisterOrderService {
 
     @Transactional(readOnly = true)
     public Page<MaterialRegisterOrder> query(MaterialRegisterOrderQuery query, Pageable pageable) {
-        var filter = MaterialRegisterOrderFilter.builder()
-            .type(query.getType())
-            .supplierId(query.getSupplierId())
-            .customerId(query.getCustomerId())
-            .supplierArticle(query.getSupplierArticle())
-            .internalArticle(query.getInternalArticle())
-            .status(query.getStatus())
-            .category(query.getCategory())
-            .build();
-        return materialRegisterOrderRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialRegisterOrder.class)
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.type), query.getType()))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.supplier).get("id"), query.getSupplierId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getSupplierArticle()), (root, q, b) -> b.like(root.get(MaterialRegisterOrder.Fields.supplierArticle), "%" + query.getSupplierArticle() + "%"))
+            .and(StringUtils.isNotBlank(query.getInternalArticle()), (root, q, b) -> {
+                if (q != null) {
+                    q.distinct(true);
+                }
+                var itemRoot = root.join(MaterialRegisterOrder.Fields.items);
+                return b.like(itemRoot.get("internalArticle"), "%" + query.getInternalArticle() + "%");
+            })
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.category), query.getCategory()))
+            .getSpec();
+        return materialRegisterOrderRepository.findAll(spec, pageable);
     }
 }

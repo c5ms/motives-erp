@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.BulkBudgetService;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,6 +37,7 @@ public class BulkBudgetController {
     private final BulkBudgetMaterialConverter bulkBudgetMaterialConverter;
     private final BulkBudgetItemConverter bulkBudgetItemConverter;
     private final BulkOrderConverter bulkOrderConverter;
+    private final BulkBudgetRepository bulkBudgetRepository;
 
     @Operation(summary = "保存")
     @PostMapping("bulkBudget.save")
@@ -47,7 +49,7 @@ public class BulkBudgetController {
     @Operation(summary = "根据ID获取")
     @GetMapping("bulkBudget.getById")
     public Optional<BulkBudgetDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return bulkBudgetConverter.toDto(id);
+        return bulkBudgetRepository.findById(id).map(bulkBudgetConverter::toDto);
     }
 
     @Operation(summary = "删除")

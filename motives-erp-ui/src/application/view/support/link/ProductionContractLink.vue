@@ -12,7 +12,7 @@
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
         </el-descriptions-item>
-        <el-descriptions-item label="公司抬头">{{ contractDetail.data.companyProfile?.name || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="公司抬头">{{ contractDetail.data.company?.name || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约日期">{{ contractDetail.data.signingDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="总数量">{{ contractDetail.data.totalQuantity || 0 }}</el-descriptions-item>

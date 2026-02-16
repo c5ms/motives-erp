@@ -7,18 +7,22 @@ import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.clause.ClauseRepository;
-import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.contract.*;
+import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.production.contract.ProductionContract;
+import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -39,7 +43,7 @@ public class ProductionContractService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
-    private final CompanyProfileRepository companyProfileRepository;
+    private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final FileManager fileManager;
@@ -47,12 +51,12 @@ public class ProductionContractService {
 
     @Transactional(readOnly = true)
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
-        var filter = ProductionContractFilter.builder()
-            .factoryId(query.getFactoryId())
-            .customerId(query.getCustomerId())
-            .status(query.getStatus())
-            .build();
-        return productionContractRepository.query(filter, pageable);
+        var spec = Specifications.query(ProductionContract.class)
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.status), query.getStatus()))
+            .getSpec();
+        return productionContractRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -64,7 +68,7 @@ public class ProductionContractService {
         if (contract.isNew()) {
             var factory = factoryRepository.require(dto.getFactoryId());
             contract.setFactory(factory);
-            contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+            contract.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PRODUCTION_CONTRACT));
             contract.setTaxRate(BigDecimal.valueOf(13));
         }
 
@@ -73,9 +77,9 @@ public class ProductionContractService {
             contract.setCustomer(customer);
         }
 
-        if (dto.getCompanyProfileId() != null) {
-            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
-            contract.setCompanyProfile(companyProfile);
+        if (dto.getCompanyId() != null) {
+            var company = companyRepository.require(dto.getCompanyId());
+            contract.setCompany(company);
         }
 
         if (dto.getClauseId() != null) {
@@ -107,7 +111,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.canDelete(), ProductionContract.CANNOT_DELETE);
+        AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
         productionContractRepository.delete(contract);
 
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
@@ -143,7 +147,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(contractId);
         return productionScheduleRepository.findByFactoryIdAndContractStatusAndCustomerId(
             contract.getFactory().getId(),
-            IsCompleted.PENDING,
+            CompleteStatus.PENDING,
             contract.getCustomer().getId()
         );
     }
@@ -176,10 +180,6 @@ public class ProductionContractService {
     }
 
     public void updateItems(ProductionContract contract, List<ProductionContractItemDto> itemDtos) {
-        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS);
-        if (CollectionUtils.isEmpty(itemDtos)) {
-            return;
-        }
         for (var itemDto : itemDtos) {
             if (itemDto.getId() == null) {
                 continue;
@@ -215,13 +215,13 @@ public class ProductionContractService {
 
     private void applySchedule(ProductionSchedule schedule, ProductionContract contract) {
         if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.COMPLETED);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.COMPLETED);
         }
         if (contract.getStatus() == ProductionContractStatus.DRAFT) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.ONGOING);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.ONGOING);
         }
         if (contract.getStatus() == ProductionContractStatus.REVOKED) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.ONGOING);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.ONGOING);
         }
         productionScheduleRepository.save(schedule);
     }
@@ -248,7 +248,7 @@ public class ProductionContractService {
         var item = contract.getItems().stream()
             .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
             .findFirst()
-            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "合同项必须属于指定的合同"));
 
         var fee = Optional.ofNullable(dto.getId())
             .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
@@ -275,7 +275,7 @@ public class ProductionContractService {
         var item = contract.getItems().stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()
-            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "合同项必须属于指定的合同"));
 
         if (item.getFees() != null) {
             item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));

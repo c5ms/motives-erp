@@ -2,19 +2,21 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
-import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestFilter;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -26,15 +28,15 @@ public class MaterialRequestService {
 
     @Transactional(readOnly = true)
     public Page<MaterialRequest> query(MaterialRequestQuery query, Pageable pageable) {
-        var filter = MaterialRequestFilter.builder()
-            .customerId(query.getCustomerId())
-            .styleNo(query.getStyleNo())
-            .materialName(query.getMaterialName())
-            .bulkOrderId(query.getBulkOrderId())
-            .bulkMaterialId(query.getBulkMaterialId())
-            .purchaseCompleted(query.getPurchaseCompleted())
-            .build();
-        return materialRequestRepository.query(filter, pageable);
+        var spec = Specifications.query(MaterialRequest.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.material).get("code"), "%" + query.getMaterialName() + "%"))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getBulkMaterialId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkMaterialId), query.getBulkMaterialId()))
+            .and(Objects.nonNull(query.getPurchaseCompleted()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCompleted), query.getPurchaseCompleted()))
+            .getSpec();
+        return materialRequestRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -41,17 +41,17 @@
               <el-form-item label="美元汇率" prop="exchangeRate">
                 <el-input v-if="budgetDetail.isEditing"
                           type="number"
-                                 v-model="budgetDetail.data.exchangeRate"
-                                 :precision="8"
-                                 class="w-full"/>
+                          v-model="budgetDetail.data.exchangeRate"
+                          :precision="8"
+                          class="w-full"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.exchangeRate != null ? budgetDetail.data.exchangeRate.toFixed(2) : '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
                 <el-input v-if="budgetDetail.isEditing"
-                                 type="number"
-                                 v-model="budgetDetail.data.taxRate"
-                                 :precision="8"
-                                 class="w-full"/>
+                          type="number"
+                          v-model="budgetDetail.data.taxRate"
+                          :precision="8"
+                          class="w-full"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.taxRate != null ? budgetDetail.data.taxRate.toFixed(2) : '-' }}</span>
               </el-form-item>
             </div>
@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import {watch, useTemplateRef} from "vue";
+import {useTemplateRef, watch} from "vue";
 import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";

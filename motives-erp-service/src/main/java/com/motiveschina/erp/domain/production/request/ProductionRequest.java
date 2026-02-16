@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.production.request;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;

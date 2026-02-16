@@ -1,19 +1,23 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
-import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
-import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
-import com.motiveschina.erp.domain.bulk.order.*;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -23,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -67,22 +72,22 @@ public class BulkOrderService {
         bulkOrder.setRemark(dto.getRemark());
         //新创建的订单初始化的属性
         if (bulkOrder.isNew()) {
-            bulkOrder.setNo(ServiceUtils.nextNo(NoType.BULK_ORDER));
+            bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
-            bulkOrder.setQuotationStatus(IsCompleted.PENDING);
-            bulkOrder.setBudgetStatus(IsCompleted.PENDING);
-            bulkOrder.setScheduleStatus(IsCompleted.PENDING);
+            bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
+            bulkOrder.setBudgetStatus(CompleteStatus.PENDING);
+            bulkOrder.setScheduleStatus(CompleteStatus.PENDING);
             //复制订单时item同步(样品不同步)
-            if (!dto.getItems().isEmpty()) {
-                for (BulkOrderItemDto dt : dto.getItems()) {
+            if (dto.getItems() != null && !dto.getItems().isEmpty()) {
+                for (BulkOrderDto.BulkOrderItemDto dt : dto.getItems()) {
+                    if (Boolean.TRUE.equals(dt.getIsSample())) continue;
                     var item = bulkOrder.createNewItem();
-                    item.setType(BulkOrderItemType.PRODUCT);
+                    item.setIsSample(false);
                     item.setSize(dt.getSize());
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
                     item.setRemark(dt.getRemark());
                     item.setIsCharge(Boolean.TRUE);
-                    //计算数量和裁剪率
                     item.calculateQuantityAndRate();
                 }
             }
@@ -101,20 +106,20 @@ public class BulkOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var bulkOrder = bulkOrderRepository.require(id);
-        AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.DRAFT, BulkOrder.INVALID_STATUS);
+        AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.DRAFT, "只有草稿状态可删除");
         bulkOrderRepository.delete(bulkOrder);
     }
 
     @Transactional(readOnly = true)
     public Page<BulkOrder> query(BulkOrderQuery query, Pageable pageable) {
-        var filter = BulkOrderFilter.builder()
-            .no(query.getNo())
-            .styleNo(query.getStyleNo())
-            .customerOrderNo(query.getCustomerOrderNo())
-            .customerId(query.getCustomerId())
-            .status(query.getStatus())
-            .build();
-        return bulkOrderRepository.findAll(filter.toSpec(), pageable);
+        var spec = Specifications.query(BulkOrder.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get("styleNo"), "%" + query.getStyleNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getCustomerOrderNo()), (root, q, b) -> b.like(root.get("customerOrderNo"), "%" + query.getCustomerOrderNo() + "%"))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return bulkOrderRepository.findAll(spec, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -127,32 +132,36 @@ public class BulkOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkOrderItem> saveItems(Long orderId, List<BulkOrderItemDto> itemDtos) {
+    public List<BulkOrderItem> saveItems(Long orderId, List<BulkOrderDto.BulkOrderItemDto> itemDtos) {
         var bulkOrder = bulkOrderRepository.require(orderId);
         var saved = new ArrayList<BulkOrderItem>();
 
-        for (BulkOrderItemDto dto : itemDtos) {
+        for (BulkOrderDto.BulkOrderItemDto dto : itemDtos) {
             var item = Optional.ofNullable(dto.getId())
                 .flatMap(bulkOrder::findItem)
                 .orElseGet(bulkOrder::createNewItem);
 
-            item.setType(BulkOrderItemType.PRODUCT);
+            item.setIsSample(Boolean.TRUE.equals(dto.getIsSample()));
             item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
-            item.setCuttingQuantity(dto.getCuttingQuantity());
             item.setRemark(dto.getRemark());
-            item.setIsCharge(Boolean.TRUE);
-            //计算数量和裁剪率
-            item.calculateQuantityAndRate();
+            if (Boolean.TRUE.equals(dto.getIsSample())) {
+                item.setName(dto.getName());
+                item.setDeliveryTime(dto.getDeliveryTime());
+                item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());
+                item.setCuttingQuantity(0);
+                item.setTotalQuantity(dto.getOriginalQuantity());
+            } else {
+                item.setCuttingQuantity(dto.getCuttingQuantity());
+                item.setIsCharge(Boolean.TRUE);
+                item.calculateQuantityAndRate();
+            }
 
             saved.add(item);
             bulkOrderItemRepository.save(item);
         }
 
-        // 对执行计划做出调整
         adjustPlan(bulkOrder);
-
-        //更新色码用量汇总
         bulkOrder.tidyState();
         bulkOrderRepository.save(bulkOrder);
         return saved;
@@ -164,53 +173,6 @@ public class BulkOrderService {
         bulkOrder.removeItems(itemIds);
         bulkOrder.tidyState();
         bulkOrderRepository.save(bulkOrder);
-
-        // 对执行计划做出调整
-        adjustPlan(bulkOrder);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public List<BulkOrderItem> saveSamples(Long orderId, List<BulkOrderSampleDto> sampleDtos) {
-        var bulkOrder = bulkOrderRepository.require(orderId);
-        var saved = new ArrayList<BulkOrderItem>();
-
-        for (BulkOrderSampleDto dto : sampleDtos) {
-            var item = Optional.ofNullable(dto.getId())
-                .flatMap(bulkOrder::findItem)
-                .orElseGet(bulkOrder::createNewItem);
-
-            item.setType(BulkOrderItemType.SAMPLE);
-            item.setName(dto.getName());
-            item.setDeliveryTime(dto.getDeliveryTime());
-            item.setRemark(dto.getRemark());
-            item.setSize(dto.getSize());
-            item.setOriginalQuantity(dto.getOriginalQuantity());
-            item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());
-            //样品没有裁剪数量 总数 = 数量
-            item.setTotalQuantity(dto.getOriginalQuantity());
-
-            saved.add(item);
-            bulkOrderItemRepository.save(item);
-        }
-        //更新色码用量汇总
-        bulkOrder.tidyState();
-
-        // 对执行计划做出调整
-        adjustPlan(bulkOrder);
-
-        bulkOrderRepository.save(bulkOrder);
-        return saved;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSamples(Long orderId, List<Long> sampleIds) {
-        var bulkOrder = bulkOrderRepository.require(orderId);
-        bulkOrder.removeItems(sampleIds);
-        //更新色码用量汇总
-        bulkOrder.tidyState();
-        bulkOrderRepository.save(bulkOrder);
-
-        // 对执行计划做出调整
         adjustPlan(bulkOrder);
     }
 
@@ -220,7 +182,7 @@ public class BulkOrderService {
             return;
         }
 
-        if (bulkOrder.getScheduleStatus() != IsCompleted.PENDING) {
+        if (bulkOrder.getScheduleStatus() != CompleteStatus.PENDING) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
             productionManager.planFor(bulkOrder);
         }

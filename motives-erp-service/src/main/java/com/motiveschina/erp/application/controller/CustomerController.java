@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.CustomerConverter;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
 import com.motiveschina.erp.application.service.CustomerService;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +29,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
     private final CustomerConverter customerConverter;
+    private final CustomerRepository customerRepository;
 
     @Operation(summary = "保存")
     @PostMapping("customer.save")
@@ -39,7 +41,7 @@ public class CustomerController {
     @Operation(summary = "根据ID获取")
     @GetMapping("customer.getById")
     public Optional<CustomerDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return customerConverter.toDto(id);
+        return customerRepository.findById(id).map(customerConverter::toDto);
     }
 
     @Operation(summary = "分页查询")

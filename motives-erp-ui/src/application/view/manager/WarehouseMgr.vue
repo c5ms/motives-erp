@@ -31,8 +31,8 @@
           <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditWarehouse)"/>
           <el-table-column label="简称" prop="shortName" width="120"/>
           <el-table-column label="类型" prop="type" width="100" :formatter="appGridFormatter.dict(SysDictionary.WarehouseType)"/>
-          <el-table-column label="工厂" prop="factory.shortName" min-width="120" />
-          <el-table-column label="货代" prop="forwarder.shortName" min-width="120" />
+          <el-table-column label="工厂" prop="factory.shortName" min-width="120"/>
+          <el-table-column label="货代" prop="forwarder.shortName" min-width="120"/>
           <el-table-column label="地址" prop="address" min-width="180" show-overflow-tooltip/>
           <el-table-column label="联系人" prop="contactName" width="100"/>
           <el-table-column label="电话" prop="contactPhone" width="120"/>

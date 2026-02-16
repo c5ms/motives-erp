@@ -41,10 +41,10 @@
         <el-button :icon="Refresh" :loading="availableGrid.isLoading" @click="loadAvailable()">刷新</el-button>
       </div>
       <el-table :data="availableGrid.rows" border
-        empty-text="暂无可添加的委托"
-        row-key="id"
-        show-overflow-tooltip
-        @selection-change="(sel: DeliveryRequestDto[]) => availableGrid.select(sel)">
+                empty-text="暂无可添加的委托"
+                row-key="id"
+                show-overflow-tooltip
+                @selection-change="(sel: DeliveryRequestDto[]) => availableGrid.select(sel)">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="出运委托号" prop="no" width="130"/>
         <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
@@ -74,20 +74,20 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Delete, List, Plus, Refresh } from "@icon-park/vue-next";
+import {ref, watch} from "vue";
+import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
 import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
-import { useLoading } from "@/framework/util/UseLoading.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
 
 const props = defineProps<{
   booking: DeliveryBookingDto;
@@ -147,7 +147,9 @@ const handleRemove = async (row: DeliveryRequestDto) => {
   emits("requests-changed");
 };
 
-watch(() => props.booking?.version, () => {loadRequests();}, { immediate: true });
+watch(() => props.booking?.version, () => {
+  loadRequests();
+}, {immediate: true});
 
 watch(showSelector, (val) => {
   if (val) loadAvailable();

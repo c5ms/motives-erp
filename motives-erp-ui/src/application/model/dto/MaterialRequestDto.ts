@@ -3,7 +3,7 @@ import type CustomerVo from "../vo/CustomerVo";
 import type BulkMaterialVo from "../vo/BulkMaterialVo.ts";
 import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 import type SupplierVo from "../vo/SupplierVo";
-import type MaterialPrepOrderVo from "../vo/MaterialPrepOrderVo.ts";
+import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo.ts";
 import type MaterialPlanItemDto from "./MaterialPlanItemDto";
 
 export default interface MaterialRequestDto {
@@ -19,7 +19,7 @@ export default interface MaterialRequestDto {
   customer?: CustomerVo;
   styleNo?: string;
   bulkOrder?: BulkOrderVo;
-  preparation?: MaterialPrepOrderVo;
+  purchaseOrder?: MaterialPurchaseOrderVo;
   purpose?: string;
   isCompleted?: boolean;
   isCompletable?: boolean;

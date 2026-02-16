@@ -162,7 +162,7 @@ function handleRowClick(row: BulkShipmentDto) {
 
 watch(() => props.requestId, (id) => {
   if (id) loadBulks();
-}, { immediate: true });
+}, {immediate: true});
 
 watch(showBulkSelector, (visible) => {
   if (visible) loadAvailableBulks();

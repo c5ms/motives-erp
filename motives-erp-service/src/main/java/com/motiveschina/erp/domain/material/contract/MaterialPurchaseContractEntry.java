@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.contract;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -16,6 +16,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Arrays;
 
+/** 按物料+工厂+单价等维度聚合的打印明细，Manager 计算后 set 入 Contract。 */
 @Entity
 @Table(name = "material_purchase_contract_entry")
 @Getter
@@ -44,8 +45,8 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
-    @Column(name = "preparation_id")
-    private Long preparationId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
@@ -55,7 +56,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     private LocalDate deliveryDate;
 
     @Embedded
-    private MaterialPurchaseContractAmount amount = MaterialPurchaseContractAmount.empty();
+    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
 
     public static MaterialPurchaseContractEntry from(MaterialPurchaseContract contract, MaterialPurchase purchase) {
         var entry = new MaterialPurchaseContractEntry();
@@ -64,21 +65,21 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
         entry.setSupplier(purchase.getSupplier());
         entry.setUnitPrice(purchase.getUnitPrice());
         entry.setBulkOrderId(purchase.getBulkOrderId());
-        entry.setPreparationId(purchase.getPreparationId());
+        entry.setPurchaseOrderId(purchase.getPurchaseOrderId());
         entry.setQuantity(purchase.getScheduleQty() != null ? purchase.getScheduleQty() : BigDecimal.ZERO);
         entry.setReceiveFactory(purchase.getReceiveFactory());
         entry.setDeliveryDate(purchase.getDeliveryDate());
         var totalAmountWithTax = purchase.getUnitPrice() != null && purchase.getScheduleQty() != null
             ? purchase.getUnitPrice().multiply(purchase.getScheduleQty())
             : BigDecimal.ZERO;
-        entry.setAmount(MaterialPurchaseContractAmount.create(totalAmountWithTax, contract.getTaxRate()));
+        entry.setAmount(MaterialPurchaseAmount.create(totalAmountWithTax, contract.getTaxRate()));
         return entry;
     }
 
     public String key() {
         return String.join("-", Arrays.asList(
             String.valueOf(this.bulkOrderId),
-            String.valueOf(this.preparationId),
+            String.valueOf(this.purchaseOrderId),
             String.valueOf(this.material != null ? this.material.getId() : ""),
             String.valueOf(this.receiveFactory != null ? this.receiveFactory.getId() : ""),
             this.unitPrice != null ? this.unitPrice.toString() : ""
@@ -96,7 +97,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
                 : BigDecimal.ZERO)
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         var taxRate = this.contract != null ? this.contract.getTaxRate() : BigDecimal.ZERO;
-        this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, taxRate);
+        this.amount = MaterialPurchaseAmount.create(totalAmountWithTax, taxRate);
         if (this.receiveFactory == null && other.receiveFactory != null) {
             this.receiveFactory = other.receiveFactory;
         }
