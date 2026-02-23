@@ -31,7 +31,7 @@ public class InventoryTransferOrderController {
     @Operation(summary = "分页查询")
     @GetMapping("inventoryTransferOrder.query")
     public PageResult<InventoryTransferOrderDto> query(@ParameterObject InventoryTransferOrderQuery query,
-                                                   @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = inventoryTransferOrderService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(inventoryTransferOrderConverter::toDto);
@@ -80,7 +80,7 @@ public class InventoryTransferOrderController {
     @PostMapping("inventoryTransferOrder.saveItems")
     @Transactional(rollbackFor = Exception.class)
     public List<InventoryTransferOrderItemDto> saveItems(@Parameter(description = "调拨单ID") @RequestParam Long transferId,
-                                                     @RequestBody List<Long> materialTransferIds) {
+                                                         @RequestBody List<Long> materialTransferIds) {
         var items = inventoryTransferOrderService.saveItems(transferId, materialTransferIds);
         return items.stream().map(inventoryTransferOrderConverter::toItemDto).toList();
     }
@@ -89,7 +89,7 @@ public class InventoryTransferOrderController {
     @PostMapping("inventoryTransferOrder.deleteItems")
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(@Parameter(description = "调拨单ID") @RequestParam Long transferId,
-                           @RequestBody List<Long> itemIds) {
+                            @RequestBody List<Long> itemIds) {
         inventoryTransferOrderService.deleteItems(transferId, itemIds);
     }
 }

@@ -1,4 +1,4 @@
-import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
+import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStatus.ts";
 import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
 

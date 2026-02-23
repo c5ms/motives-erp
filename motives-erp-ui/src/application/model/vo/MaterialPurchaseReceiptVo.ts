@@ -1,4 +1,4 @@
-export default interface MaterialPurchaseReceiptVo {
+export interface MaterialPurchaseReceiptVo {
   id?: number;
   no?: string;
   receiveDate?: string;

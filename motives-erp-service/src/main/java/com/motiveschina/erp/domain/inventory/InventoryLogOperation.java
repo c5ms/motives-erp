@@ -30,6 +30,18 @@ public enum InventoryLogOperation implements DomainEnum {
     // 采购调拨转入
     IN_PURCHASE_TRANSFER,
     // 调整
-    ADJUSTMENT;
+    ADJUSTMENT,
 
+    // 样衣签收入库
+    SAMPLE_GARMENT_RECEIPT,
+    // 样衣签收入库撤销
+    SAMPLE_GARMENT_RECEIPT_CANCEL,
+    // 样衣领用出库
+    SAMPLE_GARMENT_USAGE,
+    // 样衣领用出库撤销
+    SAMPLE_GARMENT_USAGE_CANCEL,
+    // 样衣交付出库
+    SAMPLE_GARMENT_DELIVERY,
+    // 样衣交付出库撤销
+    SAMPLE_GARMENT_DELIVERY_CANCEL
 }

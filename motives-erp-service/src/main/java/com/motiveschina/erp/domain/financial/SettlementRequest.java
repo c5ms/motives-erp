@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;

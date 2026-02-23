@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type ProductionReportQuery from "@/application/model/query/ProductionReportQuery.ts";
-import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { ProductionReportQuery } from "@/application/model/query/ProductionReportQuery"
+import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 
 const productionReportApi = {
   getById(id: number) {

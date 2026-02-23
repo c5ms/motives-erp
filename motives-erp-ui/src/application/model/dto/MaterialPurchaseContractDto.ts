@@ -1,8 +1,8 @@
-import type CompanyVo from "../vo/CompanyVo";
-import type SysFileDto from "./SysFileDto";
-import type ClauseVo from "../vo/ClauseVo";
-import type SupplierVo from "../vo/SupplierVo";
-import type CustomerVo from "../vo/CustomerVo";
+import type { CompanyVo } from "../vo/CompanyVo";
+import type { SysFileDto } from "./SysFileDto";
+import type { ClauseVo } from "../vo/ClauseVo";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { CustomerVo } from "../vo/CustomerVo";
 import type {MaterialPurchaseContractItemDto} from "./MaterialPurchaseContractItemDto.ts";
 import type {MaterialPurchaseContractEntryDto} from "./MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseContractFeeDto} from "./MaterialPurchaseContractFeeDto.ts";

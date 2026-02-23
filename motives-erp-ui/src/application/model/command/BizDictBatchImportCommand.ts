@@ -1,6 +1,6 @@
-import type BizDictDto from "../dto/BizDictDto";
+import type { BizDictDto } from "../dto/BizDictDto";
 
-export default interface BizDictBatchImportCommand {
+export interface BizDictBatchImportCommand {
   items: BizDictDto[];
   autoSubmit?: boolean;
 }

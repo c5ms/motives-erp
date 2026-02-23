@@ -1,4 +1,4 @@
-export default interface FactoryVo {
+export interface FactoryVo {
   id?: number;
   name?: string;
   code?: string;

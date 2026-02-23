@@ -15,7 +15,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class DingUserConvertor {
 
     private final DingDeptRepository dingDeptRepository;

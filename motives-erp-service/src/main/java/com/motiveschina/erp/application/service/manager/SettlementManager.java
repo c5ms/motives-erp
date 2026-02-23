@@ -1,18 +1,14 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
-import com.motiveschina.erp.domain.financial.SettlementRequest;
-import com.motiveschina.erp.domain.financial.SettlementRequestItem;
-import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
-import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
-import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -103,9 +99,10 @@ public class SettlementManager {
         }
         return settlement;
     }
+
     public void invalidateProductionSettlement(ProductionContract contract) {
         var settlement = settlementRequestRepository.findByProductionId(contract.getId());
-        if(settlement.isPresent()) {
+        if (settlement.isPresent()) {
             var settle = settlement.get();
             AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), "已生成结算单，不允许作废");
             settlementRequestRepository.delete(settle);
@@ -114,7 +111,7 @@ public class SettlementManager {
 
     public void invalidateDeliverySettlement(DeliveryBooking booking) {
         var settlement = settlementRequestRepository.findByDeliveryId(booking.getId());
-        if(settlement.isPresent()) {
+        if (settlement.isPresent()) {
             var settle = settlement.get();
             AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), "已生成结算单，不允许作废");
             settlementRequestRepository.delete(settle);

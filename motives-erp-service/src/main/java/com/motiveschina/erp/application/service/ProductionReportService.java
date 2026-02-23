@@ -1,18 +1,20 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.FactoryConverter;
+import com.motiveschina.erp.application.converter.ProductionReportConverter;
+import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -32,15 +34,20 @@ public class ProductionReportService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
     private final ProductionManager productionManager;
+    private final ProductionReportConverter productionReportConverter;
+    private final FactoryConverter factoryConverter;
 
     @Transactional(readOnly = true)
-    public Page<ProductionReport> query(ProductionReportQuery query, Pageable pageable) {
-        return productionReportRepository.findAll(buildReportSpec(query), pageable);
+    public Page<ProductionReportDto> query(ProductionReportQuery query, Pageable pageable) {
+        var page = productionReportRepository.findAll(buildReportSpec(query), pageable);
+        return page.map(productionReportConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionReport> list(ProductionReportQuery query, Sort sort) {
-        return productionReportRepository.findAll(buildReportSpec(query), sort);
+    public List<ProductionReportDto> list(ProductionReportQuery query, Sort sort) {
+        return productionReportRepository.findAll(buildReportSpec(query), sort).stream()
+            .map(productionReportConverter::toDto)
+            .toList();
     }
 
     private org.springframework.data.jpa.domain.Specification<ProductionReport> buildReportSpec(ProductionReportQuery query) {
@@ -56,12 +63,14 @@ public class ProductionReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<Factory> getAvailableFactories(Long planId) {
-        return productionScheduleRepository.findFactoryIdsByRequestId(planId);
+    public List<FactoryDto> getAvailableFactories(Long planId) {
+        return productionScheduleRepository.findFactoryIdsByRequestId(planId).stream()
+            .map(factoryConverter::toDto)
+            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionReport save(ProductionReportDto dto) {
+    public ProductionReportDto save(ProductionReportDto dto) {
         var plan = productionRequestRepository.require(dto.getPlanId());
         var factory = factoryRepository.require(dto.getFactoryId());
         var schedule = productionScheduleRepository.require(dto.getScheduleId());
@@ -95,7 +104,7 @@ public class ProductionReportService {
 
         productionManager.report(report);
 
-        return report;
+        return productionReportConverter.toDto(report);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -105,12 +114,14 @@ public class ProductionReportService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<ProductionReport> getById(Long id) {
-        return productionReportRepository.findById(id);
+    public Optional<ProductionReportDto> getById(Long id) {
+        return productionReportRepository.findById(id).map(productionReportConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionReport> listByPlanId(Long planId) {
-        return productionReportRepository.findByPlanId(planId);
+    public List<ProductionReportDto> listByPlanId(Long planId) {
+        return productionReportRepository.findByPlanId(planId).stream()
+            .map(productionReportConverter::toDto)
+            .toList();
     }
 }

@@ -1,11 +1,11 @@
-import type FactoryVo from "../vo/FactoryVo";
-import type MaterialVo from "../vo/MaterialVo";
-import type SupplierVo from "../vo/SupplierVo";
-import type CustomerVo from "../vo/CustomerVo";
-import type BulkOrderVo from "../vo/BulkOrderVo";
-import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { MaterialVo } from "../vo/MaterialVo";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { BulkOrderVo } from "../vo/BulkOrderVo";
+import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo";
 
-export default interface MaterialTransferDto {
+export interface MaterialTransferDto {
   id?: number;
   requestId?: number;
   materialId?: number;
@@ -17,7 +17,7 @@ export default interface MaterialTransferDto {
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
   purchaseOrderId?: number;
-  preparation?: MaterialPurchaseOrderVo;
+  purchaseOrder?: MaterialPurchaseOrderVo;
   inventoryId?: number;
   transferQty?: number;
   effectiveQty?: number;

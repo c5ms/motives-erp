@@ -1,7 +1,7 @@
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import http from "@/application/common/http";
-import type ClauseQuery from "@/application/model/query/ClauseQuery";
-import type ClauseDto from "@/application/model/dto/ClauseDto";
+import type { ClauseQuery } from "@/application/model/query/ClauseQuery";
+import type { ClauseDto } from "@/application/model/dto/ClauseDto";
 
 const clauseApi = {
   query(params: ClauseQuery, page: PageQuery) {

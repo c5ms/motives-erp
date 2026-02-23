@@ -23,7 +23,6 @@ public class DingTalkListener implements CommandLineRunner {
     private final DingProperties dingProperties;
 
     private final ApprovalManager approvalManager;
-    ;
 
     // 心跳时间：记录核心逻辑最后一次活跃的时间
     private LocalDateTime lastActiveTime = LocalDateTime.now();

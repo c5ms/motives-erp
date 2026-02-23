@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="detail.isLoading" use-scroll>
-    <div v-if="detail.isReady" class="space-y-1">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="detail.isLoading" title="物料采购单信息">
         <template #title>
           <span v-if="detail.data!.no" class="ml-2">{{ detail.data!.no }}</span>
@@ -56,7 +56,7 @@
 import {useTemplateRef} from "vue";
 import {Check, CircleClose, Close, Delete, Document, Edit, Odometer} from "@element-plus/icons-vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type materialPurchaseOrderDto from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
+import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

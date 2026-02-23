@@ -22,5 +22,5 @@ public enum DataScopeType implements DomainEnum {
     /**
      * 仅本人数据权限
      */
-    SELF;
+    SELF
 }

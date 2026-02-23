@@ -1,12 +1,12 @@
 package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -162,7 +162,7 @@ public class DeliveryRequest extends AbstractDomainRoot {
             .map(BulkShipment::getTotalAmount)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.invoiceNos=bulkShipments.stream()
+        this.invoiceNos = bulkShipments.stream()
             .map(BulkShipment::getInvoiceNo)
             .filter(java.util.Objects::nonNull)
             .toList();

@@ -20,12 +20,6 @@ spring:
             maximum-pool-size: 20
             minimum-idle: 10
 
-    liquibase:
-        change-log: classpath:/db/changelog/db.changelog-master.xml
-        database-change-log-table: 001_DATABASECHANGELOG
-        database-change-log-lock-table: 001_DATABASECHANGELOGLOCK
-        enabled: false
-
     jpa:
         generate-ddl: true
         properties:
@@ -34,7 +28,7 @@ spring:
 
     cache:
         type: caffeine
-
+    
     web:
         resources:
             static-locations: file:./ui/
@@ -69,4 +63,16 @@ motives:
             url: https://www.motivesinternational.io/
 
 
-
+jdbc:
+    datasource-proxy:
+        multiline: false
+        include-parameter-values: true
+        query:
+            enable-logging: true
+            logger-name: jdbc
+            log-level: debug
+        slow-query:
+            logger-name: jdbc.slow
+            log-level: warn
+            enable-logging: true
+            threshold: 1

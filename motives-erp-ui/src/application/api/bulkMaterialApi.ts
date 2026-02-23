@@ -1,5 +1,5 @@
 import http from "@/application/common/http.ts";
-import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
+import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 
 const bulkMaterialApi = {
   saveMaterials(groupId: number, materials: BulkMaterialDto[]) {

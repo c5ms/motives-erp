@@ -1,17 +1,14 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -21,7 +18,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class BulkShipmentConverter {
 
     private final CustomerRepository customerRepository;
@@ -45,10 +42,10 @@ public class BulkShipmentConverter {
             .setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
             .setProductionSchedule(Optional.ofNullable(shipment.getProductionScheduleId()).flatMap(productionScheduleRepository::findById).map(p -> {
-            var vo = modelMapper.map(p, ProductionScheduleVo.class);
-            vo.setFactory(Optional.ofNullable(p.getFactory()).map(f -> f.getId()).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
-            vo.setBulkOrder(Optional.ofNullable(p.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
-            return vo;
-        }).orElse(null));
+                var vo = modelMapper.map(p, ProductionScheduleVo.class);
+                vo.setFactory(Optional.ofNullable(p.getFactory()).map(AbstractDomainRoot::getId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+                vo.setBulkOrder(Optional.ofNullable(p.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+                return vo;
+            }).orElse(null));
     }
 }

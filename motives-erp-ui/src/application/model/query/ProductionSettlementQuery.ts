@@ -1,4 +1,4 @@
-export default interface ProductionSettlementQuery {
+export interface ProductionSettlementQuery {
   productionId?: number;
   productionContractNo?: string;
   type?: string[];

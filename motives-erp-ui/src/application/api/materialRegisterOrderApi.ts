@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
-import type MaterialRegisterOrderQuery from "@/application/model/query/MaterialRegisterOrderQuery";
-import type MaterialRegisterOrderDto from "@/application/model/dto/MaterialRegisterOrderDto";
+import type { MaterialRegisterOrderQuery } from "@/application/model/query/MaterialRegisterOrderQuery";
+import type { MaterialRegisterOrderDto } from "@/application/model/dto/MaterialRegisterOrderDto";
 
 const materialRegisterOrderApi = {
   query(params: MaterialRegisterOrderQuery, page: PageQuery) {

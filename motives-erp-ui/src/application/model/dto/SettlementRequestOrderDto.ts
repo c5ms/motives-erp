@@ -1,4 +1,4 @@
-export default interface SettlementRequestOrderDto {
+export interface SettlementRequestOrderDto {
   id?: number;
   version?: number;
   no?: string;

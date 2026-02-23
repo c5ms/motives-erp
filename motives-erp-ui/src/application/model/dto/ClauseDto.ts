@@ -1,4 +1,4 @@
-export default interface ClauseDto {
+export interface ClauseDto {
   id?: number;
   name?: string;
   type?: string;

@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderPurpose;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -21,8 +21,14 @@ public class MaterialPurchaseOrderDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本号")
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "采购单号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo no;
@@ -59,9 +65,5 @@ public class MaterialPurchaseOrderDto {
     @Schema(description = "明细列表")
     private List<MaterialPurchaseOrderItemDto> items;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
 
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 }

@@ -1,4 +1,4 @@
-export default interface ThirdCompanyDto {
+export interface ThirdCompanyDto {
   id?: number;
   version?: number;
   name?: string;

@@ -40,7 +40,7 @@ public class InventoryTransferOrder extends AbstractDomainRoot {
     private String styleNo;
 
     /**
-     *  所在位置
+     * 所在位置
      */
     @Embedded
     //todo这个字段可能从仓库调拨出来

@@ -14,5 +14,5 @@ public enum DingApprovalOperationResult implements DomainEnum {
     /**
      * 未处理
      */
-    NONE;
+    NONE
 }

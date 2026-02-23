@@ -104,8 +104,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import type SysFileDto from "@/application/model/dto/SysFileDto";
-import type SysFileQuery from "@/application/model/query/SysFileQuery";
+import type { SysFileDto } from "@/application/model/dto/SysFileDto";
+import type { SysFileQuery } from "@/application/model/query/SysFileQuery";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 

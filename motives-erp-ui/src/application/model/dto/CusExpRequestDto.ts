@@ -1,7 +1,7 @@
-import type CompanyVo from "@/application/model/vo/CompanyVo.ts";
-import type CusExpRequestGoodDto from "@/application/model/dto/CusExpRequestGoodDto.ts";
+import type { CompanyVo } from "@/application/model/vo/CompanyVo"
+import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequestGoodDto.ts";
 
-export default interface CusExpRequestDto {
+export interface CusExpRequestDto {
   id?: number;
   version?: number;
   no?: string;

@@ -33,7 +33,7 @@
 <script lang="ts" setup>
 import {ref} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type DingApprovalDetailDto from "@/application/model/dto/DingApprovalDetailDto.ts";
+import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
 
 const props = defineProps<{
   detail: DingApprovalDetailDto;

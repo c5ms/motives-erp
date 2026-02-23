@@ -1,4 +1,4 @@
-export default interface SysFileQuery {
+export interface SysFileQuery {
   directory?: string;
   name?: string;
   extension?: string;

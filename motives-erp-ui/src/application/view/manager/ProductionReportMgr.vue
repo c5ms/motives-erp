@@ -31,8 +31,8 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="客户订单号" v-slot="{row}" width="150">
-            {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
+          <el-table-column label="PO号" v-slot="{row}" width="150">
+            {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
@@ -48,8 +48,8 @@
           <el-table-column label="出勤人数" prop="attendanceCount" v-slot="{row}" align="right" width="90">
             {{ utils.formatter.number(row.attendanceCount || 0) }}
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="裁剪数量" prop="cuttingQuantity" width="100">
-            {{ utils.formatter.number(row.cuttingQuantity || 0) }}
+          <el-table-column v-slot="{row}" align="right" label="裁剪数量" prop="additionalQuantity" width="100">
+            {{ utils.formatter.number(row.additionalQuantity || 0) }}
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="上线数量" prop="onlineQuantity" width="100">
             {{ utils.formatter.number(row.onlineQuantity || 0) }}
@@ -77,8 +77,8 @@
 <script lang="ts" setup>
 import {List, Search, Undo} from "@icon-park/vue-next";
 import productionReportApi from '@/application/api/productionReportApi.ts';
-import type ProductionReportDto from '@/application/model/dto/ProductionReportDto.ts';
-import type ProductionReportQuery from '@/application/model/query/ProductionReportQuery';
+import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
+import type { ProductionReportQuery } from '@/application/model/query/ProductionReportQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

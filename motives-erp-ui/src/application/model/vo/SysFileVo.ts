@@ -1,4 +1,4 @@
-export default interface SysFileVo {
+export interface SysFileVo {
   id?: number;
   name?: string;
   path?: string;

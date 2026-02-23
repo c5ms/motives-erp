@@ -1,4 +1,4 @@
-export default interface CustomerDto  {
+export interface CustomerDto  {
   id?: number;
   version?: number;
   code?: string;

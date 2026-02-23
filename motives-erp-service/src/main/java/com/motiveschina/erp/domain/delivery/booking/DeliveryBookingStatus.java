@@ -8,5 +8,5 @@ public enum DeliveryBookingStatus implements DomainEnum {
     BOOKED,      // 已订舱
     CARGO_READY, // 已齐货
     SHIPPED,     // 已出运
-    DELIVERED;   // 已送达
+    DELIVERED   // 已送达
 }

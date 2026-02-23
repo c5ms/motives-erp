@@ -2,22 +2,17 @@ package com.motiveschina.erp.application.service;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
 import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand;
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
+import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.approval.DingApprovalField;
-import com.motiveschina.erp.domain.approval.DingApprovalOperation;
-import com.motiveschina.erp.domain.approval.DingApprovalOperationType;
-import com.motiveschina.erp.domain.approval.DingApprovalRepository;
-import com.motiveschina.erp.domain.approval.DingApprovalStatus;
-import com.motiveschina.erp.domain.approval.DingApprovalTabType;
-import com.motiveschina.erp.domain.approval.DingApprovalTask;
+import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
@@ -32,7 +27,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Method;
-
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -47,9 +41,10 @@ public class ApprovalService {
     private final DingClient dingClient;
     private final ApprovalManager approvalManager;
     private final DingProperties dingProperties;
+    private final PurchaseApprovalConverter purchaseApprovalConverter;
 
     @Transactional(readOnly = true)
-    public Page<DingApproval> queryPurchase(DingApprovalQuery query, Pageable pageable) {
+    public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!SecurityUtils.isAnonymous()) {
             String currentUserId = ((DingUser) ServiceUtils.getCurrentUser()).getUserId();
@@ -63,7 +58,8 @@ public class ApprovalService {
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getContractNo(),
             originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
-        return dingApprovalRepository.findAll(spec, pageable);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(purchaseApprovalConverter::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -271,9 +267,35 @@ public class ApprovalService {
         approvalManager.refreshReview(approval);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void refreshAllRunningApprovals() {
+        try {
+            List<DingApproval> runningApprovals = dingApprovalRepository.findByStatus(DingApprovalStatus.RUNNING);
+            for (DingApproval approval : runningApprovals) {
+                if (StringUtils.isNotBlank(approval.getProcessInstanceId())) {
+                    try {
+                        approvalManager.refreshReview(approval);
+                        log.info("成功刷新审批，processInstanceId={}", approval.getProcessInstanceId());
+                    } catch (Exception e) {
+                        log.error("刷新审批失败，processInstanceId={}", approval.getProcessInstanceId(), e);
+                    }
+                }
+            }
+            log.info("完成刷新钉钉审批");
+        } catch (Exception e) {
+            log.error("刷新钉钉审批失败", e);
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void refresh(Long id) {
+        DingApproval approval = dingApprovalRepository.require(id);
+        approvalManager.refreshReview(approval);
+    }
+
     private org.springframework.data.jpa.domain.Specification<DingApproval> buildDingApprovalSpec(String processInstanceId, String title, String status,
-            String processCode, String businessId, String contractNo, String originatorUserId,
-            String allExecutedUserIds, String waitExecutorUserIds, String executedUserIds, String ccUserId) {
+                                                                                                  String processCode, String businessId, String contractNo, String originatorUserId,
+                                                                                                  String allExecutedUserIds, String waitExecutorUserIds, String executedUserIds, String ccUserId) {
         return Specifications.query(DingApproval.class)
             .and(StringUtils.isNotBlank(processInstanceId), (root, q, b) -> b.like(root.get(DingApproval.Fields.processInstanceId), "%" + processInstanceId + "%"))
             .and(StringUtils.isNotBlank(title), (root, q, b) -> b.like(root.get(DingApproval.Fields.title), "%" + title + "%"))

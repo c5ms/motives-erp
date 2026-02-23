@@ -1,12 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.ProductionMaterialReturnConverter;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,30 +27,26 @@ import java.util.Optional;
 public class ProductionMaterialReturnController {
 
     private final ProductionMaterialReturnService productionMaterialReturnService;
-    private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
-    private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("productionMaterialReturn.getById")
     public Optional<ProductionMaterialReturnDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionMaterialReturnRepository.findById(id).map(productionMaterialReturnConverter::toDto);
+        return productionMaterialReturnService.getById(id);
     }
 
     @Operation(summary = "分页查询")
     @GetMapping("productionMaterialReturn.query")
     public PageResult<ProductionMaterialReturnDto> query(@ParameterObject ProductionMaterialReturnQuery query,
-                                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = productionMaterialReturnService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(productionMaterialReturnConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "创建和料单")
     @PostMapping("productionMaterialReturn.create")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto create(@Valid @RequestBody CreateProductionMaterialReturnCommand command) {
-        var returnDoc = productionMaterialReturnService.create(command);
-        return productionMaterialReturnConverter.toDto(returnDoc);
+        return productionMaterialReturnService.create(command);
     }
 
     @Operation(summary = "删除和料单")
@@ -67,23 +61,20 @@ public class ProductionMaterialReturnController {
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto updateItems(@Parameter(description = "和料单ID") @RequestParam Long id,
                                                    @Valid @RequestBody List<ProductionMaterialReturnItemDto> itemDtos) {
-        var returnDoc = productionMaterialReturnService.updateItems(id, itemDtos);
-        return productionMaterialReturnConverter.toDto(returnDoc);
+        return productionMaterialReturnService.updateItems(id, itemDtos);
     }
 
     @Operation(summary = "提交和料单（按实际余量计算消耗并扣减库存）")
     @PostMapping("productionMaterialReturn.submit")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto submit(@Parameter(description = "和料单ID") @RequestParam Long id) {
-        var returnDoc = productionMaterialReturnService.submit(id);
-        return productionMaterialReturnConverter.toDto(returnDoc);
+        return productionMaterialReturnService.submit(id);
     }
 
     @Operation(summary = "撤销和料单")
     @PostMapping("productionMaterialReturn.revoke")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto revoke(@Parameter(description = "和料单ID") @RequestParam Long id) {
-        var returnDoc = productionMaterialReturnService.revoke(id);
-        return productionMaterialReturnConverter.toDto(returnDoc);
+        return productionMaterialReturnService.revoke(id);
     }
 }

@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class CompanyConverter {
 
     private final CompanyRepository companyRepository;

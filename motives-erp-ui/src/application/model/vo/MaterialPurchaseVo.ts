@@ -1,4 +1,4 @@
-export default interface MaterialPurchaseVo {
+export interface MaterialPurchaseVo {
   id?: number;
   planId?: number;
   bulkOrderId?: number;

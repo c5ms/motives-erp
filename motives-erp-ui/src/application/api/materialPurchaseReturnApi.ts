@@ -1,9 +1,9 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialPurchaseReturnQuery} from "@/application/model/query/MaterialPurchaseReturnQuery";
-import type MaterialPurchaseReturnDto from "@/application/model/dto/MaterialPurchaseReturnDto.ts";
-import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPurchaseReceiptDto.ts";
-import type MaterialPurchaseReturnItemDto from "@/application/model/dto/MaterialPurchaseReturnItemDto.ts";
+import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
+import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
+import type { MaterialPurchaseReturnItemDto } from "@/application/model/dto/MaterialPurchaseReturnItemDto"
 
 const materialPurchaseReturnApi = {
   query(params: MaterialPurchaseReturnQuery, page: PageQuery) {

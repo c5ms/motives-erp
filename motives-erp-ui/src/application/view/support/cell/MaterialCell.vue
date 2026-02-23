@@ -98,8 +98,8 @@
 
 <script lang="ts" setup>
 import {nextTick, ref, useTemplateRef} from "vue";
-import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
+import type { MaterialVo } from "@/application/model/vo/MaterialVo"
+import type { MaterialDto } from "@/application/model/dto/MaterialDto"
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";

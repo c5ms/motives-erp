@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "订舱费用预计")
@@ -14,6 +15,12 @@ public class DeliveryBookingFeeDto {
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "订舱ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long deliveryBookingId;

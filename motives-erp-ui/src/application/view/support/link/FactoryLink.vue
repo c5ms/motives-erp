@@ -39,7 +39,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 import factoryApi from "@/application/api/factoryApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

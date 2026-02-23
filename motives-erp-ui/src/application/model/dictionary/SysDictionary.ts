@@ -62,6 +62,15 @@ import ProductionMaterialReturnStatus from "@/application/model/enums/Production
 import WarehouseType from "@/application/model/enums/WarehouseType.ts";
 import InventoryLogWay from "@/application/model/enums/InventoryLogWay.ts";
 import InventoryLogOperation from "@/application/model/enums/InventoryLogOperation.ts";
+import StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import SampleOrderStatus from "@/application/model/enums/SampleOrderStatus.ts";
+import SampleOrderType from "@/application/model/enums/SampleOrderType.ts";
+import SampleOrderResult from "@/application/model/enums/SampleOrderResult.ts";
+import SampleOrderReceiptStatus from "@/application/model/enums/SampleOrderReceiptStatus.ts";
+import SampleOrderDeliveryStatus from "@/application/model/enums/SampleOrderDeliveryStatus.ts";
+import SampleProductionScheduleStatus from "@/application/model/enums/SampleProductionScheduleStatus.ts";
+import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
+import SampleUsagePurpose from "@/application/model/enums/SampleUsagePurpose.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -127,5 +136,14 @@ export default {
   WarehouseType: Dictionary.fromObject(WarehouseType),
   InventoryLogWay: Dictionary.fromObject(InventoryLogWay),
   InventoryLogOperation: Dictionary.fromObject(InventoryLogOperation),
+  StyleStatus: Dictionary.fromObject(StyleStatus),
+  SampleOrderStatus: Dictionary.fromObject(SampleOrderStatus),
+  SampleOrderType: Dictionary.fromObject(SampleOrderType),
+  SampleOrderResult: Dictionary.fromObject(SampleOrderResult),
+  SampleOrderReceiptStatus: Dictionary.fromObject(SampleOrderReceiptStatus),
+  SampleOrderDeliveryStatus: Dictionary.fromObject(SampleOrderDeliveryStatus),
+  SampleProductionScheduleStatus: Dictionary.fromObject(SampleProductionScheduleStatus),
+  SampleUsageStatus: Dictionary.fromObject(SampleUsageStatus),
+  SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
 };
 

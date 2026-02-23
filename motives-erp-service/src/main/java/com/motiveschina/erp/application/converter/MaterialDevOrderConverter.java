@@ -21,7 +21,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialDevOrderConverter {
 
     private final CustomerRepository customerRepository;
@@ -36,14 +36,6 @@ public class MaterialDevOrderConverter {
             .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setRequirements(toRequirementDtos(order.getRequirements()))
             .setRecords(toRecordDtos(order.getRecords()));
-    }
-
-    public MaterialDevOrderDto toSimpleDto(MaterialDevOrder order) {
-        if (order == null) return null;
-        var customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
-        return modelMapper.map(order, MaterialDevOrderDto.class)
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
 
     private List<MaterialDevRequirementDto> toRequirementDtos(List<MaterialDevRequirement> requirements) {

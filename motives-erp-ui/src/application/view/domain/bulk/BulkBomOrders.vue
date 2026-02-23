@@ -15,8 +15,8 @@
         <bulk-order-link v-if="row.no" :no="row.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" prop="customerOrderNo" width="130">
-        <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
+      <el-table-column v-slot="{row}" label="PO号" prop="po" width="130">
+        <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="styleNo" width="100"/>
       <el-table-column label="品名" prop="productName" width="100"/>
@@ -47,8 +47,8 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="no" width="140">
           <bulk-order-link v-if="row.no" :no="row.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户单号" width="130">
-          <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
+        <el-table-column v-slot="{row}" label="PO号" width="130">
+          <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
@@ -80,8 +80,8 @@ import {ref, useTemplateRef, watch} from 'vue'
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";

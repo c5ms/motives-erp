@@ -8,6 +8,6 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 public enum MaterialPurchaseStatus implements DomainEnum {
     CONTRACT_PENDING,
     CONTRACT_DRAFT,
-    CONTRACT_EFFECTIVE;
+    CONTRACT_EFFECTIVE
 }
 

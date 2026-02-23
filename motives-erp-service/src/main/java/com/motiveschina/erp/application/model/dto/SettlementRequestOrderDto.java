@@ -18,6 +18,12 @@ public class SettlementRequestOrderDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "结算单编号")
     private String no;
 
@@ -60,9 +66,4 @@ public class SettlementRequestOrderDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "创建时间")
-    private LocalDateTime createAt;
-
-    @Schema(description = "更新时间")
-    private LocalDateTime updateAt;
 }

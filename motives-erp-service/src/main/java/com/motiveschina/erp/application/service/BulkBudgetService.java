@@ -1,28 +1,26 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkBudgetConverter;
+import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
+import com.motiveschina.erp.application.model.dto.BulkBudgetItemDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterial;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterialRepository;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItemRepository;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
-import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
+import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,15 +35,18 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkBudgetService {
 
+    private final CustomerRepository customerRepository;
+    private final MaterialRepository materialRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
     private final BulkBudgetMaterialRepository bulkBudgetMaterialRepository;
     private final BulkBudgetItemRepository bulkBudgetItemRepository;
-    private final BulkOrderRepository bulkOrderRepository;
-    private final CustomerRepository customerRepository;
-    private final MaterialRepository materialRepository;
+
+    private final BulkBudgetConverter bulkBudgetConverter;
+    private final BulkOrderConverter bulkOrderConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBudget save(BulkBudgetDto dto) {
+    public BulkBudgetDto save(BulkBudgetDto dto) {
         var budget = Optional.ofNullable(dto.getId())
             .map(bulkBudgetRepository::require)
             .orElseGet(BulkBudget::new);
@@ -63,7 +64,7 @@ public class BulkBudgetService {
         }
 
         budget.tidy();
-        return bulkBudgetRepository.save(budget);
+        return bulkBudgetConverter.toDto(bulkBudgetRepository.save(budget));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -74,26 +75,35 @@ public class BulkBudgetService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBudget submit(Long id) {
+    public BulkBudgetDto submit(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        var items = bulkBudgetItemRepository.findByBudgetId(id);
-        budget.submit(items);
-        for (BulkBudgetItem item : items) {
-            bulkOrderRepository.save(item.getBulkOrder());
+        budget.submit();
+        bulkBudgetRepository.save( budget);
+
+        for (BulkBudgetItem item : budget.getItems()) {
+            var order = item.getBulkOrder();
+            order.setBudgetStatus(CompleteStatus.COMPLETED);
+            order.tidy();
+            bulkOrderRepository.saveAndFlush(order);
         }
-        bulkBudgetRepository.save(budget);
-        return budget;
+
+        return bulkBudgetConverter.toDto(budget);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBudget revoke(Long id) {
+    public BulkBudgetDto revoke(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        var items = bulkBudgetItemRepository.findByBudgetId(id);
-        budget.revoke(items);
-        for (BulkBudgetItem item : items) {
-            bulkOrderRepository.save(item.getBulkOrder());
+        budget.revoke();
+        bulkBudgetRepository.save( budget);
+
+        for (BulkBudgetItem item : budget.getItems()) {
+            var order = item.getBulkOrder();
+            order.setBudgetStatus(CompleteStatus.ONGOING);
+            order.tidy();
+            bulkOrderRepository.save(order);
         }
-        return bulkBudgetRepository.save(budget);
+
+        return bulkBudgetConverter.toDto(budget);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -119,78 +129,82 @@ public class BulkBudgetService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBudget addOrders(Long budgetId, List<Long> orderIds) {
+    public BulkBudgetDto addOrders(Long budgetId, List<Long> orderIds) {
         var budget = bulkBudgetRepository.require(budgetId);
-        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.DRAFT || budget.getStatus() == BulkBudgetStatus.REVOKED, "只有草稿或撤销状态可删除");
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
         var existingOrderIds = bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
             .map(item -> item.getBulkOrder().getId())
             .toList();
         for (BulkOrder order : addedOrders) {
             if (!existingOrderIds.contains(order.getId())) {
-                order.setBudgetId(budgetId);
-                order.setBudgetStatus(CompleteStatus.ONGOING);
-                bulkOrderRepository.save(order);
-
-                var item = new BulkBudgetItem();
-                item.setBudget(budget);
-                item.setBulkOrder(order);
+                var item = budget.createNewItem(order);
                 item.setUnitPrice(order.getUnitPrice());
                 bulkBudgetItemRepository.save(item);
+                order.setBudget(budget);
+                order.setBudgetItem(item);
+                order.setBudgetStatus(CompleteStatus.ONGOING);
+                bulkOrderRepository.save(order);
             }
         }
-        return bulkBudgetRepository.save(budget);
+        bulkBudgetRepository.save(budget);
+        return bulkBudgetConverter.toDto(budget);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBudget removeOrders(Long budgetId, List<Long> orderIds) {
+    public BulkBudgetDto removeOrders(Long budgetId, List<Long> orderIds) {
         var budget = bulkBudgetRepository.require(budgetId);
         var items = bulkBudgetItemRepository.findByBudgetId(budgetId);
         for (BulkBudgetItem item : items) {
             if (orderIds.contains(item.getBulkOrder().getId())) {
                 var order = item.getBulkOrder();
-                order.setBudgetId(null);
+                order.setBudget(null);
+                order.setBudgetItem(null);
                 order.setBudgetStatus(CompleteStatus.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
             }
         }
-        return bulkBudgetRepository.save(budget);
+        return bulkBudgetConverter.toDto(bulkBudgetRepository.save(budget));
     }
 
     @Transactional(readOnly = true)
-    public List<BulkOrder> listAvailableOrders(Long budgetId) {
+    public List<BulkOrderDto> listAvailableOrders(Long budgetId) {
         var budget = bulkBudgetRepository.require(budgetId);
+        var orderIdsWithBudget = bulkBudgetItemRepository.findOrderIdsWithBudget();
         return bulkOrderRepository.findOrdersForCustomer(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBudgetId()))
+            .filter(o -> !orderIdsWithBudget.contains(o.getId()))
+            .map(bulkOrderConverter::toDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<BulkOrder> listBoundOrders(Long budgetId) {
+    public List<BulkOrderDto> listBoundOrders(Long budgetId) {
         return bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
             .map(BulkBudgetItem::getBulkOrder)
+            .map(bulkOrderConverter::toDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<BulkBudgetItem> listBudgetItems(Long budgetId) {
-        return bulkBudgetItemRepository.findByBudgetId(budgetId);
+    public List<BulkBudgetItemDto> listBudgetItems(Long budgetId) {
+        return bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
+            .map(bulkBudgetConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<BulkBudget> query(BulkBudgetQuery query, Pageable pageable) {
+    public Page<BulkBudgetDto> query(BulkBudgetQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBudget.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBudget.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
             .getSpec();
-        return bulkBudgetRepository.findAll(spec, pageable);
+        return bulkBudgetRepository.findAll(spec, pageable).map(bulkBudgetConverter::toQueryResult);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkBudgetMaterial> saveMaterials(Long budgetId, List<BulkBudgetMaterialDto> materialDtos) {
+    public List<BulkBudgetMaterialDto> saveMaterials(Long budgetId, List<BulkBudgetMaterialDto> materialDtos) {
         var budget = bulkBudgetRepository.require(budgetId);
 
         var saved = new ArrayList<BulkBudgetMaterial>();
@@ -199,13 +213,13 @@ public class BulkBudgetService {
                 .flatMap(budget::findMaterial)
                 .orElseGet(budget::createNewMaterial);
 
-            bulkBudgetMaterial.setMaterial(null);
-            if (dto.getMaterialId() != null) {
-                var material = materialRepository.require(dto.getMaterialId());
-                bulkBudgetMaterial.setMaterial(material);
-            }
+            Optional.ofNullable(dto.getMaterialId())
+                .map(materialRepository::require)
+                .ifPresent(material->{
+                    bulkBudgetMaterial.setMaterial(material);
+                    bulkBudgetMaterial.setCategory(material.getCategory());
+                });
 
-            bulkBudgetMaterial.setCategory(dto.getCategory());
             bulkBudgetMaterial.setPart(dto.getPart());
             bulkBudgetMaterial.setName(dto.getName());
             bulkBudgetMaterial.setRemark(dto.getRemark());
@@ -226,10 +240,9 @@ public class BulkBudgetService {
             saved.add(bulkBudgetMaterial);
         }
 
-        // 更新预算的总面料费和辅料费
         budget.tidy();
         bulkBudgetRepository.save(budget);
-        return saved;
+        return saved.stream().map(bulkBudgetConverter::toBulkBudgetMaterialDto).toList();
     }
 
 
@@ -257,8 +270,13 @@ public class BulkBudgetService {
 
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkBudgetMaterial> importFromBom(Long budgetId) {
+    public List<BulkBudgetMaterialDto> importFromBom(Long budgetId) {
         return new ArrayList<>();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<BulkBudgetDto> getById(Long id) {
+        return bulkBudgetRepository.findById(id).map(bulkBudgetConverter::toDto);
     }
 
 }

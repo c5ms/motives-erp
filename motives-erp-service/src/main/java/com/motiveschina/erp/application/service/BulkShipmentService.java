@@ -1,21 +1,23 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,9 +36,11 @@ public class BulkShipmentService {
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final CustomerRepository customerRepository;
+    private final BulkShipmentConverter bulkShipmentConverter;
+    private final ProductionScheduleConverter productionScheduleConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkShipment save(BulkShipmentDto dto) {
+    public BulkShipmentDto save(BulkShipmentDto dto) {
         var shipment = Optional.ofNullable(dto.getId())
             .map(bulkShipmentRepository::require)
             .orElseGet(BulkShipment::new);
@@ -74,11 +78,11 @@ public class BulkShipmentService {
         shipment.setRemark(dto.getRemark());
         shipment.setFinal(dto.getIsFinal() != null && dto.getIsFinal());
         shipment.tidy();
-        return bulkShipmentRepository.save(shipment);
+        return bulkShipmentConverter.toDto(bulkShipmentRepository.save(shipment));
     }
 
     @Transactional(readOnly = true)
-    public Page<BulkShipment> query(BulkShipmentQuery query, Pageable pageable) {
+    public Page<BulkShipmentDto> query(BulkShipmentQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkShipment.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
@@ -87,14 +91,22 @@ public class BulkShipmentService {
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
-        return bulkShipmentRepository.findAll(spec, pageable);
+        var page = bulkShipmentRepository.findAll(spec, pageable);
+        return page.map(bulkShipmentConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionSchedule> listSchedulesForCreate(Long customerId) {
+    public List<ProductionScheduleDto> listSchedulesForCreate(Long customerId) {
         var customer = customerRepository.require(customerId);
         var schedules = productionScheduleRepository.findByCustomerAndIsDelivered(customer, false);
-        return new ArrayList<>(schedules);
+        return new ArrayList<>(schedules).stream()
+            .map(productionScheduleConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<BulkShipmentDto> getById(Long id) {
+        return bulkShipmentRepository.findById(id).map(bulkShipmentConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)

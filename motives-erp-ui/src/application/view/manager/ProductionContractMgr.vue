@@ -31,7 +31,7 @@
           <el-table-column :formatter="appGridFormatter.link(handleOpenContract)" label="合同编号" prop="no" width="140"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="150"/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
-          <el-table-column label="公司抬头" prop="company.name" width="150"/>
+          <el-table-column label="往来帐户" prop="company.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
           <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="130">
@@ -58,8 +58,8 @@
     <app-editor-view :editor="contractCreator" show-logs @save="saveContract">
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyId">
-            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
+          <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
+            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
             <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
@@ -108,7 +108,7 @@ import type {FormInstance} from "element-plus";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionContractApi from '@/application/api/productionContractApi.ts';
-import type ProductionContractDto from '@/application/model/dto/ProductionContractDto';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
 import type {ProductionContractQuery} from '@/application/model/query/ProductionContractQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -123,7 +123,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import type { ClauseDto } from "@/application/model/dto/ClauseDto"
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

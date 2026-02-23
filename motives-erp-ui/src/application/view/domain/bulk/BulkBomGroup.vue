@@ -95,7 +95,7 @@
           <div class="flex space-x-1">
             <div class="w-12 text-gray-500">配置</div>
             <div class="grow grid grid-cols-2">
-              <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
+              <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing || group.skus?.length||0<=0" @change="markChanged(row)">分用料</el-checkbox>
               <el-checkbox v-if="props.group.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </div>
@@ -154,7 +154,7 @@
       <el-table-column v-for="(sku) in props.group.skus" :key="sku.code" :label="sku.code" width="180">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
-            <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
+            <div v-if="sku.po">订单：{{ sku.po }}</div>
             <div v-if="sku.garmentColor">颜色：{{ sku.garmentColor }}</div>
             <div v-if="sku.garmentSize">尺码：{{ sku.garmentSize }}</div>
             <div v-if="sku.totalQuantity">件数：{{ sku.totalQuantity }}</div>
@@ -209,9 +209,9 @@
 <script lang="ts" setup>
 import {computed, watch} from "vue";
 import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
-import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
-import type BulkBomGroupDto from "@/application/model/dto/BulkBomGroupDto.ts";
-import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
+import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
+import type { BulkBomGroupDto } from "@/application/model/dto/BulkBomGroupDto"
+import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -219,7 +219,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto"
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
@@ -231,9 +231,9 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
-import type BulkBomSkuDto from "@/application/model/dto/BulkBomSkuDto.ts";
+import type { BulkBomSkuDto } from "@/application/model/dto/BulkBomSkuDto"
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
+import type { MaterialVo } from "@/application/model/vo/MaterialVo"
 
 const props = defineProps<{
   group: BulkBomGroupDto;

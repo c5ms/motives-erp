@@ -1,4 +1,4 @@
-import type ThirdCompanyDto from "@/application/model/dto/ThirdCompanyDto.ts";
+import type { ThirdCompanyDto } from "@/application/model/dto/ThirdCompanyDto"
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

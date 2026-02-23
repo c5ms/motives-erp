@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractGenerator;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class PurchaseManager {
 
-    private final FileManager fileManager;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;

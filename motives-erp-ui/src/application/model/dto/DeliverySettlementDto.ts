@@ -1,8 +1,8 @@
-import type FactoryVo from "../vo/FactoryVo";
-import type CustomerVo from "../vo/CustomerVo";
-import type SettlementRequestOrderDto from "./SettlementRequestOrderDto";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { SettlementRequestOrderDto } from "./SettlementRequestOrderDto";
 
-export default interface DeliverySettlementDto {
+export interface DeliverySettlementDto {
   id?: number;
   version?: number;
   deliveryId?: number;

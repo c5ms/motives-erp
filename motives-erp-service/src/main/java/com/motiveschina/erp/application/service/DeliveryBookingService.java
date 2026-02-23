@@ -1,16 +1,18 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.converter.DeliveryBookingConverter;
+import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.model.command.*;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
+import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
@@ -20,11 +22,13 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -46,19 +50,22 @@ public class DeliveryBookingService {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionManager productionManager;
+    private final DeliveryBookingConverter deliveryBookingConverter;
+    private final DeliveryRequestConverter deliveryRequestConverter;
+    private final BulkShipmentConverter bulkShipmentConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking create(DeliveryBookingCreateCommand command) {
+    public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
         var booking = new DeliveryBooking();
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING));
         booking.setCustomer(customerRepository.require(command.getCustomerId()));
         booking.setGoodType(command.getGoodType() != null ? command.getGoodType() : DeliveryGoodType.BULK);
         booking.setRemark(null);
-        return deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking save(DeliveryBookingDto dto) {
+    public DeliveryBookingDto save(DeliveryBookingDto dto) {
         var booking = Optional.ofNullable(dto.getId()).map(deliveryBookingRepository::require).orElseGet(DeliveryBooking::new);
         if (booking.isNew()) {
             booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING));
@@ -70,34 +77,35 @@ public class DeliveryBookingService {
         booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
         booking.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
         booking.setRemark(dto.getRemark());
-        return deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
     @Transactional(readOnly = true)
-    public Page<DeliveryBooking> query(DeliveryBookingQuery query, Pageable pageable) {
+    public Page<DeliveryBookingDto> query(DeliveryBookingQuery query, Pageable pageable) {
         var spec = Specifications.query(DeliveryBooking.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
-        return deliveryBookingRepository.findAll(spec, pageable);
+        var page = deliveryBookingRepository.findAll(spec, pageable);
+        return page.map(deliveryBookingConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking submit(Long id) {
+    public DeliveryBookingDto submit(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
-        return deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking revoke(Long id) {
+    public DeliveryBookingDto revoke(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.DRAFT);
-        return deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -109,11 +117,11 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking addDeliveryRequests(Long bookingId, List<Long> deliveryRequestIds) {
+    public DeliveryBookingDto addDeliveryRequests(Long bookingId, List<Long> deliveryRequestIds) {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可添加出运委托");
         if (CollectionUtils.isEmpty(deliveryRequestIds)) {
-            return deliveryBookingRepository.require(bookingId);
+            return deliveryBookingConverter.toDto(deliveryBookingRepository.require(bookingId));
         }
         var existingRequestIds = deliveryRequestRepository.findByDeliveryBookingId(bookingId).stream()
             .map(DeliveryRequest::getId)
@@ -133,13 +141,13 @@ public class DeliveryBookingService {
             deliveryRequestRepository.save(request);
         }
         recalcAggregation(bookingId);
-        return deliveryBookingRepository.findById(bookingId).orElseThrow();
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.findById(bookingId).orElseThrow());
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking removeDeliveryRequests(Long bookingId, List<Long> requestIds) {
+    public DeliveryBookingDto removeDeliveryRequests(Long bookingId, List<Long> requestIds) {
         if (CollectionUtils.isEmpty(requestIds)) {
-            return deliveryBookingRepository.require(bookingId);
+            return deliveryBookingConverter.toDto(deliveryBookingRepository.require(bookingId));
         }
         for (Long requestId : requestIds) {
             var request = deliveryRequestRepository.findById(requestId).orElse(null);
@@ -152,7 +160,7 @@ public class DeliveryBookingService {
             deliveryRequestRepository.save(request);
         }
         recalcAggregation(bookingId);
-        return deliveryBookingRepository.require(bookingId);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.require(bookingId));
     }
 
     private void onBookingDetached(Long bookingId) {
@@ -177,12 +185,12 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking updateFees(Long bookingId, List<DeliveryBookingFeeDto> feeDtos) {
+    public DeliveryBookingDto updateFees(Long bookingId, List<DeliveryBookingFeeDto> feeDtos) {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可维护费用预计");
         if (CollectionUtils.isEmpty(feeDtos)) {
             booking.getFees().clear();
-            return deliveryBookingRepository.save(booking);
+            return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
         }
         var existingMap = booking.getFees().stream()
             .filter(f -> f.getId() != null)
@@ -199,34 +207,40 @@ public class DeliveryBookingService {
             fee.setRemark(dto.getRemark());
             booking.getFees().add(fee);
         }
-        return deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
     @Transactional(readOnly = true)
-    public Optional<DeliveryBooking> getById(Long id) {
-        return deliveryBookingRepository.findById(id);
+    public Optional<DeliveryBookingDto> getById(Long id) {
+        return deliveryBookingRepository.findById(id).map(deliveryBookingConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<DeliveryRequest> listBoundDeliveryRequests(Long bookingId) {
-        return deliveryRequestRepository.findByDeliveryBookingId(bookingId);
+    public List<DeliveryRequestDto> listBoundDeliveryRequests(Long bookingId) {
+        return deliveryRequestRepository.findByDeliveryBookingId(bookingId).stream()
+            .map(deliveryRequestConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<DeliveryRequest> listAvailableDeliveryRequests(Long bookingId) {
-        var booking = getById(bookingId).orElse(null);
+    public List<DeliveryRequestDto> listAvailableDeliveryRequests(Long bookingId) {
+        var booking = deliveryBookingRepository.findById(bookingId).orElse(null);
         if (booking == null || booking.getCustomer() == null) return List.of();
         return deliveryRequestRepository.findByStatusAndCustomerIdAndDeliveryBookingIdIsNull(
-            DeliveryRequestStatus.PENDING, booking.getCustomer().getId(), Sort.by("id"));
+                DeliveryRequestStatus.PENDING, booking.getCustomer().getId(), Sort.by("id")).stream()
+            .map(deliveryRequestConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipment> listBulkShipments(Long bookingId) {
-        return bulkShipmentRepository.findByDeliveryBookingId(bookingId);
+    public List<BulkShipmentDto> listBulkShipments(Long bookingId) {
+        return bulkShipmentRepository.findByDeliveryBookingId(bookingId).stream()
+            .map(bulkShipmentConverter::toDto)
+            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking markBooked(Long id, DeliveryBookingMarkBookedCommand command) {
+    public DeliveryBookingDto markBooked(Long id, DeliveryBookingMarkBookedCommand command) {
         var booking = deliveryBookingRepository.require(id);
         LocalDate bookedAt = command != null ? command.getBookedAt() : null;
         String bookingNo = command != null ? command.getBookingNo() : null;
@@ -239,11 +253,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking markCargoReady(Long id, DeliveryBookingMarkCargoReadyCommand command) {
+    public DeliveryBookingDto markCargoReady(Long id, DeliveryBookingMarkCargoReadyCommand command) {
         var booking = deliveryBookingRepository.require(id);
         LocalDate cargoReadyAt = command != null ? command.getCargoReadyAt() : null;
         String remark = command != null ? command.getRemark() : null;
@@ -254,11 +268,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking markShipped(Long id, DeliveryBookingMarkShippedCommand command) {
+    public DeliveryBookingDto markShipped(Long id, DeliveryBookingMarkShippedCommand command) {
         var booking = deliveryBookingRepository.require(id);
         LocalDate shippedAt = command != null ? command.getShippedAt() : null;
         String remark = command != null ? command.getRemark() : null;
@@ -269,11 +283,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking markDelivered(Long id, DeliveryBookingMarkDeliveredCommand command) {
+    public DeliveryBookingDto markDelivered(Long id, DeliveryBookingMarkDeliveredCommand command) {
         var booking = deliveryBookingRepository.require(id);
         LocalDate deliveredAt = command != null ? command.getDeliveredAt() : null;
         String remark = command != null ? command.getRemark() : null;
@@ -285,11 +299,11 @@ public class DeliveryBookingService {
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.COMPLETED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.DELIVERED);
         productionManager.delivery(booking);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking cancelBooked(Long id) {
+    public DeliveryBookingDto cancelBooked(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.BOOKED, "仅已订舱可取消订舱");
         booking.setBookedAt(null);
@@ -299,11 +313,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.REQUESTED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.ONGOING);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking cancelCargoReady(Long id) {
+    public DeliveryBookingDto cancelCargoReady(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.CARGO_READY, "仅已齐货可取消齐货");
         booking.setCargoReadyAt(null);
@@ -316,11 +330,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking cancelShipped(Long id) {
+    public DeliveryBookingDto cancelShipped(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.SHIPPED, "仅已出运可取消出运");
         booking.setShippedAt(null);
@@ -331,11 +345,11 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBooking cancelDelivered(Long id) {
+    public DeliveryBookingDto cancelDelivered(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DELIVERED, "仅已送达可取消送达");
         booking.setDeliveredAt(null);
@@ -345,6 +359,6 @@ public class DeliveryBookingService {
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
         productionManager.delivery(booking);
-        return booking;
+        return deliveryBookingConverter.toDto(booking);
     }
 }

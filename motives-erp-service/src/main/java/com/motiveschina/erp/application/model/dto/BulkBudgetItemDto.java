@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "预算单明细")
@@ -15,6 +17,12 @@ public class BulkBudgetItemDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "预算单ID")
     private Long budgetId;
 
@@ -22,7 +30,7 @@ public class BulkBudgetItemDto {
     private Long bulkOrderId;
 
     @Schema(description = "订单信息")
-    private BulkOrderDto bulkOrder;
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "单件加工费")
     private BigDecimal processingFee;
@@ -36,8 +44,8 @@ public class BulkBudgetItemDto {
     @Schema(description = "单件其他费")
     private BigDecimal otherFee;
 
-    @Schema(description = "单件总费用")
-    private BigDecimal totalFee;
+    @Schema(description = "单件总成本")
+    private BigDecimal totalCost;
 
     @Schema(description = "预算单价")
     private BigDecimal unitPrice;

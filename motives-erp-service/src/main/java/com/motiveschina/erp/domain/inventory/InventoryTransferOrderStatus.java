@@ -26,5 +26,5 @@ public enum InventoryTransferOrderStatus implements DomainEnum {
     /**
      * 已完成
      */
-    COMPLETED;
+    COMPLETED
 }

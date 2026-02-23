@@ -1,6 +1,6 @@
-import type BulkOrderVo from "../vo/BulkOrderVo.ts";
+import type { BulkOrderVo } from "../vo/BulkOrderVo"
 
-export default interface DeliverySettlementItemDto {
+export interface DeliverySettlementItemDto {
   id?: number;
   settlementId?: number;
   bulkOrderId?: number;

@@ -18,6 +18,15 @@ public enum InventorySource implements DomainEnum {
     /**
      * 调拨
      */
-    TRANSFER;
+    TRANSFER,
 
+    /**
+     * 样衣签收
+     */
+    SAMPLE_RECEIPT,
+
+    /**
+     * 打样单签收
+     */
+    SAMPLE_ORDER
 }

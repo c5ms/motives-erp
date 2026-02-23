@@ -1,11 +1,11 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type BulkBudgetQuery from "@/application/model/query/BulkBudgetQuery.ts";
-import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
-import type BulkBudgetMaterialDto from "@/application/model/dto/BulkBudgetMaterialDto.ts";
-import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
-import type BulkBudgetItemDto from "@/application/model/dto/BulkBudgetItemDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type { BulkBudgetQuery } from "@/application/model/query/BulkBudgetQuery"
+import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
+import type { BulkBudgetMaterialDto } from "@/application/model/dto/BulkBudgetMaterialDto"
+import type { BudgetSaveCommand } from "@/application/model/command/BudgetSaveCommand";
+import type { BulkBudgetItemDto } from "@/application/model/dto/BulkBudgetItemDto"
 
 const bulkBudgetApi = {
   query(params: BulkBudgetQuery, page: PageQuery) {

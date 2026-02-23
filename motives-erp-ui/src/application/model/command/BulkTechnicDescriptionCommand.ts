@@ -1,3 +1,3 @@
-export default interface BulkTechnicDescriptionCommand {
+export interface BulkTechnicDescriptionCommand {
   description?: string;
 }

@@ -1,4 +1,4 @@
-export default interface ProductionReportQuery {
+export interface ProductionReportQuery {
   scheduleId?: number;
   planId?: number;
   bulkOrderId?: number;

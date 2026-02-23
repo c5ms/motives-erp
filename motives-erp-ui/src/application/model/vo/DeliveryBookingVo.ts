@@ -1,4 +1,4 @@
-export default interface DeliveryBookingVo {
+export interface DeliveryBookingVo {
   id?: number;
   no?: string;
   status?: string;

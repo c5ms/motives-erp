@@ -1,7 +1,7 @@
-export default interface BulkOrderQuery {
+export interface BulkOrderQuery {
   no?: string;
   styleNo?: string;
-  customerOrderNo?: string;
+  po?: string;
   customerId?: number;
   status?: string;
 }

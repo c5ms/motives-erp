@@ -84,7 +84,7 @@
 <script lang="ts" setup>
 import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 

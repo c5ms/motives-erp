@@ -5,22 +5,20 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialConsumption;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialSkuConfig;
+import com.motiveschina.erp.domain.bulk.material.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.material.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.material.BulkMaterialSkuConfig;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class BulkMaterialConverter {
 
     private final BulkMaterialRepository bulkMaterialRepository;

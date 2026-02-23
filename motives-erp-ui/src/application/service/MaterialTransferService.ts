@@ -1,4 +1,4 @@
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
 import {isExisting} from "@/framework/util/Checks.ts";
 import InventoryTransferOrderStatus from "@/application/model/enums/InventoryTransferOrderStatus.ts";
 

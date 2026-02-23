@@ -15,7 +15,7 @@ public interface DictionaryReader {
 
     default String getLabelIfExist(String dictionaryCode, String entryCode) {
         return getEntry(dictionaryCode, entryCode)
-            .map(DictionaryEntry::getLabel)
+            .map(DictionaryEntry::label)
             .orElse("");
     }
 

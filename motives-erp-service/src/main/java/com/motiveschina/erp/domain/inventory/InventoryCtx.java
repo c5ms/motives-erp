@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -48,6 +48,40 @@ public class InventoryCtx {
     @Column(name = "style_no")
     private String styleNo;
 
+    @Column(name = "rel_sample_receipt_id")
+    private Long sampleReceiptId;
+
+    @Column(name = "rel_sample_receipt_item_id")
+    private Long sampleReceiptItemId;
+
+    @Column(name = "rel_sample_order_id")
+    private Long sampleOrderId;
+
+    @Column(name = "rel_sample_order_receipt_id")
+    private Long sampleOrderReceiptId;
+
+    public static InventoryCtx forSampleReceipt(Long sampleReceiptId, Long sampleReceiptItemId, String styleNo, Customer customer) {
+        var ctx = new InventoryCtx();
+        ctx.setSource(InventorySource.SAMPLE_RECEIPT);
+        ctx.setType(InventoryType.SAMPLE_GARMENT);
+        ctx.setSampleReceiptId(sampleReceiptId);
+        ctx.setSampleReceiptItemId(sampleReceiptItemId);
+        ctx.setStyleNo(styleNo);
+        ctx.setCustomer(customer);
+        return ctx;
+    }
+
+    public static InventoryCtx forSampleOrderReceipt(Long sampleOrderId, Long sampleOrderReceiptId, String styleNo, Customer customer) {
+        var ctx = new InventoryCtx();
+        ctx.setSource(InventorySource.SAMPLE_ORDER);
+        ctx.setType(InventoryType.SAMPLE_GARMENT);
+        ctx.setSampleOrderId(sampleOrderId);
+        ctx.setSampleOrderReceiptId(sampleOrderReceiptId);
+        ctx.setStyleNo(styleNo);
+        ctx.setCustomer(customer);
+        return ctx;
+    }
+
     public static InventoryCtx fromPurchase(MaterialPurchase purchase) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
@@ -67,7 +101,6 @@ public class InventoryCtx {
             default -> InventoryType.BULK_MATERIAL;
         };
     }
-
 
 
     public static InventoryCtx forward(InventoryCtx ctx) {

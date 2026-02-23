@@ -1,10 +1,11 @@
-import type MaterialVo from "../vo/MaterialVo";
-import type SupplierVo from "../vo/SupplierVo";
-import type FactoryVo from "../vo/FactoryVo";
-import type BulkOrderVo from "../vo/BulkOrderVo";
-import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo.ts";
+import type { MaterialVo } from "../vo/MaterialVo";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { BulkOrderVo } from "../vo/BulkOrderVo";
+import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo"
+import type { SampleOrderVo } from "../vo/SampleOrderVo";
 
-export default interface InventoryDto {
+export interface InventoryDto {
   id?: number;
   status?: string;
   source?: string;
@@ -30,5 +31,10 @@ export default interface InventoryDto {
   locationSupplier?: SupplierVo;
   bulkOrder?: BulkOrderVo;
   purchaseOrder?: MaterialPurchaseOrderVo;
+  sampleOrder?: SampleOrderVo;
+  styleNo?: string;
+  color?: string;
+  size?: string;
+  customerShortName?: string;
 }
 

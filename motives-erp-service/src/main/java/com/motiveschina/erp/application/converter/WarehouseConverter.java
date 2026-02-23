@@ -3,10 +3,10 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.WarehouseDto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
-import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
+import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class WarehouseConverter {
 
     private final WarehouseRepository warehouseRepository;

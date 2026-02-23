@@ -123,8 +123,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import warehouseApi from "@/application/api/warehouseApi.ts";
-import type WarehouseDto from "@/application/model/dto/WarehouseDto.ts";
-import type WarehouseQuery from "@/application/model/query/WarehouseQuery.ts";
+import type { WarehouseDto } from "@/application/model/dto/WarehouseDto"
+import type { WarehouseQuery } from "@/application/model/query/WarehouseQuery"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

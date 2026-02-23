@@ -1,0 +1,67 @@
+package com.motiveschina.erp.application.model.dto;
+
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.sys.style.StyleStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+@Schema(description = "款式")
+public class StyleDto {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
+    @Size(max = 100)
+    @Schema(description = "客户款号")
+    private String customerStyleNo;
+
+    @NotBlank(message = "款式季节不能为空")
+    @Size(max = 50)
+    @Schema(description = "款式季节")
+    private String styleSeason;
+
+    @NotNull(message = "款式年份不能为空")
+    @Schema(description = "款式年份")
+    private Integer styleYear;
+
+    @NotBlank(message = "款式名称不能为空")
+    @Size(max = 200)
+    @Schema(description = "款式名称")
+    private String styleName;
+
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleStatus status;
+
+    @Size(max = 500)
+    @Schema(description = "款式描述")
+    private String styleDescription;
+
+    @Size(max = 2000)
+    @Schema(description = "备注说明")
+    private String remark;
+
+    @Size(max = 500)
+    @Schema(description = "款式图URL")
+    private String styleImageUrl;
+}

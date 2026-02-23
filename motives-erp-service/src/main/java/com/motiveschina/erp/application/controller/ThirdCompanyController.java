@@ -1,10 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.ThirdCompanyConverter;
 import com.motiveschina.erp.application.model.dto.ThirdCompanyDto;
 import com.motiveschina.erp.application.model.query.ThirdCompanyQuery;
 import com.motiveschina.erp.application.service.ThirdCompanyService;
-import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,20 +23,17 @@ import java.util.Optional;
 public class ThirdCompanyController {
 
     private final ThirdCompanyService thirdCompanyService;
-    private final ThirdCompanyConverter thirdCompanyConverter;
-    private final ThirdCompanyRepository thirdCompanyRepository;
 
     @Operation(summary = "保存")
     @PostMapping("thirdCompany.save")
     public ThirdCompanyDto save(@Valid @RequestBody ThirdCompanyDto dto) {
-        var thirdCompany = thirdCompanyService.save(dto);
-        return thirdCompanyConverter.toDto(thirdCompany);
+        return thirdCompanyService.save(dto);
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("thirdCompany.getById")
     public Optional<ThirdCompanyDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return thirdCompanyRepository.findById(id).map(thirdCompanyConverter::toDto);
+        return thirdCompanyService.getById(id);
     }
 
     @Operation(summary = "删除")
@@ -50,22 +45,19 @@ public class ThirdCompanyController {
     @Operation(summary = "提交")
     @PostMapping("thirdCompany.submit")
     public ThirdCompanyDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        var thirdCompany = thirdCompanyService.submit(id);
-        return thirdCompanyConverter.toDto(thirdCompany);
+        return thirdCompanyService.submit(id);
     }
 
     @Operation(summary = "启用")
     @PostMapping("thirdCompany.enable")
     public ThirdCompanyDto enable(@Parameter(description = "ID") @RequestParam Long id) {
-        var thirdCompany = thirdCompanyService.enable(id);
-        return thirdCompanyConverter.toDto(thirdCompany);
+        return thirdCompanyService.enable(id);
     }
 
     @Operation(summary = "禁用")
     @PostMapping("thirdCompany.disable")
     public ThirdCompanyDto disable(@Parameter(description = "ID") @RequestParam Long id) {
-        var thirdCompany = thirdCompanyService.disable(id);
-        return thirdCompanyConverter.toDto(thirdCompany);
+        return thirdCompanyService.disable(id);
     }
 
     @Operation(summary = "分页查询")
@@ -73,6 +65,6 @@ public class ThirdCompanyController {
     public PageResult<ThirdCompanyDto> query(@ParameterObject ThirdCompanyQuery query,
                                              @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = thirdCompanyService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements()).map(thirdCompanyConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 }

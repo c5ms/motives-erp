@@ -1,16 +1,16 @@
 package com.motiveschina.erp.application.controller;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.application.converter.DeliverySettlementRequestConverter;
-import com.motiveschina.erp.application.converter.BulkShipmentConverter;
-import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderCommand;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderItemsCommand;
-import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.command.OtherFeeSettleCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderCreateCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderUpdateItemsCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.DeliverySettlementDto;
+import com.motiveschina.erp.application.model.dto.DeliverySettlementItemDto;
+import com.motiveschina.erp.application.model.dto.SettlementRequestOrderDto;
 import com.motiveschina.erp.application.model.query.DeliverySettlementQuery;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.service.DeliverySettlementRequestService;
-import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
 import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,11 +22,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
@@ -38,14 +34,11 @@ import java.util.Optional;
 public class DeliverySettlementRequestController {
 
     private final DeliverySettlementRequestService deliverySettlementRequestService;
-    private final DeliverySettlementRequestConverter deliverySettlementRequestConverter;
-    private final BulkShipmentConverter bulkShipmentConverter;
-    private final SettlementRequestRepository settlementRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("deliverySettlement.getById")
     public Optional<DeliverySettlementDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return settlementRequestRepository.findById(id).map(deliverySettlementRequestConverter::toDto);
+        return deliverySettlementRequestService.items(id);
     }
 
     @Operation(summary = "分页查询")
@@ -54,8 +47,7 @@ public class DeliverySettlementRequestController {
                                                    @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         query.setType(Lists.newArrayList(SettlementRequestBizType.DELIVERY_SETTLEMENT));
         var result = deliverySettlementRequestService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(deliverySettlementRequestConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "查询结算需求明细列表")
@@ -63,31 +55,26 @@ public class DeliverySettlementRequestController {
     public List<DeliverySettlementItemDto> items(@Parameter(description = "结算需求ID") @RequestParam Long settlementId,
                                                  @Parameter(description = "结算单ID") @RequestParam(required = false) Long settlementOrderId) {
         return deliverySettlementRequestService.items(settlementId)
-            .map(settlement -> deliverySettlementRequestConverter.toItemDtos(settlement, settlementOrderId))
+            .map(settlement -> deliverySettlementRequestService.toItemDtos(settlement, settlementOrderId))
             .orElse(Collections.emptyList());
     }
 
     @Operation(summary = "查询出运明细列表")
     @GetMapping("deliverySettlement.shipments")
     public List<BulkShipmentDto> shipments(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
-        var shipments = deliverySettlementRequestService.shipments(settlementId);
-        return shipments.stream()
-            .map(bulkShipmentConverter::toDto)
-            .toList();
+        return deliverySettlementRequestService.shipments(settlementId);
     }
 
     @Operation(summary = "创建结算单")
     @PostMapping("deliverySettlement.createOrder")
-    public SettlementRequestOrderDto createOrder(@Valid @RequestBody SettlementRequestOrderCommand command) {
-        var order = deliverySettlementRequestService.createOrder(command);
-        return deliverySettlementRequestConverter.toOrderDto(order);
+    public SettlementRequestOrderDto createOrder(@Valid @RequestBody SettlementRequestOrderCreateCommand command) {
+        return deliverySettlementRequestService.createOrder(command);
     }
 
     @Operation(summary = "提交结算单")
     @PostMapping("deliverySettlement.submitOrder")
     public SettlementRequestOrderDto submitOrder(@Parameter(description = "结算单ID") @RequestParam Long orderId) {
-        var order = deliverySettlementRequestService.submitOrder(orderId);
-        return deliverySettlementRequestConverter.toOrderDto(order);
+        return deliverySettlementRequestService.submitOrder(orderId);
     }
 
     @Operation(summary = "删除结算单")
@@ -100,27 +87,25 @@ public class DeliverySettlementRequestController {
     @Operation(summary = "完结结算")
     @PostMapping("deliverySettlement.complete")
     public DeliverySettlementDto complete(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
-        var settlement = deliverySettlementRequestService.complete(settlementId);
-        return deliverySettlementRequestConverter.toDto(settlement);
+        return deliverySettlementRequestService.complete(settlementId);
     }
 
     @Operation(summary = "回退结算")
     @PostMapping("deliverySettlement.rollback")
     public DeliverySettlementDto rollback(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
-        var settlement = deliverySettlementRequestService.rollback(settlementId);
-        return deliverySettlementRequestConverter.toDto(settlement);
+        return deliverySettlementRequestService.rollback(settlementId);
     }
 
     @Operation(summary = "保存结算单明细")
     @PostMapping("deliverySettlement.saveOrderItems")
-    public void saveOrderItems(@Valid @RequestBody SettlementRequestOrderItemsCommand command) {
+    public void saveOrderItems(@Valid @RequestBody SettlementRequestOrderUpdateItemsCommand command) {
         deliverySettlementRequestService.saveOrderItems(command);
     }
 
     @Operation(summary = "更新其他费用结算状态")
     @PostMapping("deliverySettlement.updateOtherFeeSettled")
     @Deprecated
-    public void updateOtherFeeSettled(@Valid @RequestBody OtherFeeSettledCommand command) {
+    public void updateOtherFeeSettled(@Valid @RequestBody OtherFeeSettleCommand command) {
         deliverySettlementRequestService.updateOtherFeeSettled(command);
     }
 
@@ -128,7 +113,7 @@ public class DeliverySettlementRequestController {
     @GetMapping("deliverySettlement.bulkOrders")
     public List<BulkOrderVo> bulkOrders(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
         var bulkOrderIds = deliverySettlementRequestService.getSettlementBulkOrderIds(settlementId);
-        return deliverySettlementRequestConverter.toBulkOrderVo(bulkOrderIds);
+        return deliverySettlementRequestService.toBulkOrderVo(bulkOrderIds);
     }
 
 }

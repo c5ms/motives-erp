@@ -5,5 +5,5 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 public enum MaterialPurchaseReturnStatus implements DomainEnum {
     DRAFT,
     EFFECTIVE,
-    CANCELED;
+    CANCELED
 }

@@ -18,7 +18,7 @@ public enum SettlementRequestOrderPaymentStatus implements DomainEnum {
     /**
      * 支付失败
      */
-    PAID_FAIL;
+    PAID_FAIL
 
 
 }

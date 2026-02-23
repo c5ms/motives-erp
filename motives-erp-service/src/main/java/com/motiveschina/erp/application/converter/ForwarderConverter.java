@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ForwarderConverter {
 
     private final ForwarderRepository forwarderRepository;

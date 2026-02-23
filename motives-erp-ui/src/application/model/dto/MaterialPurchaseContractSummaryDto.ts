@@ -1,4 +1,4 @@
-import type MaterialVo from "../vo/MaterialVo";
+import type { MaterialVo } from "../vo/MaterialVo";
 
 export interface MaterialPurchaseContractSummaryDto {
   id?: number;

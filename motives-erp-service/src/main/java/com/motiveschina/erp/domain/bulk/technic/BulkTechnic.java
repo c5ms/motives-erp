@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.bulk.technic;
 
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.LongListConverter;
 import jakarta.persistence.*;

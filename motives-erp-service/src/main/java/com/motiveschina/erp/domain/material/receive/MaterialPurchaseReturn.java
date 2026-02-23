@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -22,7 +22,6 @@ import java.util.Objects;
 @Getter
 @Setter
 @FieldNameConstants
-@NamedEntityGraph(name = "MaterialPurchaseReturn.withItems", attributeNodes = @NamedAttributeNode("items"))
 public class MaterialPurchaseReturn extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -71,8 +70,8 @@ public class MaterialPurchaseReturn extends AbstractDomainRoot {
 
     public boolean isCompleted() {
         return this.returnDate != null && this.reason != null && !this.reason.isBlank()
-            && this.supplier != null && this.materialCategory != null
-            && this.items != null && !this.items.isEmpty();
+               && this.supplier != null && this.materialCategory != null
+               && this.items != null && !this.items.isEmpty();
     }
 
     public void revoke() {

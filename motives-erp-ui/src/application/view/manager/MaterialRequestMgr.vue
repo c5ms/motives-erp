@@ -111,8 +111,8 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
-import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
-import type MaterialRequestQuery from "@/application/model/query/MaterialRequestQuery.ts";
+import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type { MaterialRequestQuery } from "@/application/model/query/MaterialRequestQuery"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import MaterialSchedules from "@/application/view/domain/material/MaterialSchedules.vue";
@@ -124,8 +124,8 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto.ts";
+import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
 import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";

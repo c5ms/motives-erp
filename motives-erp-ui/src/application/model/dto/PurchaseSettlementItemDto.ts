@@ -1,7 +1,7 @@
-import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
-import type BulkOrderVo from "../vo/BulkOrderVo.ts";
+import type { SupplierMaterialVo } from "../vo/SupplierMaterialVo";
+import type { BulkOrderVo } from "../vo/BulkOrderVo"
 
-export default interface PurchaseSettlementItemDto {
+export interface PurchaseSettlementItemDto {
   id?: number;
   settlementId?: number;
   bulkOrderId?: number;

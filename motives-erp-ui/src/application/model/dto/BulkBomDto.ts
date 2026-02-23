@@ -1,10 +1,10 @@
-import type CustomerVo from "../vo/CustomerVo";
-import type BulkBomGroupDto from "./BulkBomGroupDto.ts";
-import type BulkBomSizeDto from "@/application/model/dto/BulkBomSizeDto.ts";
-import type BulkBomColorDto from "@/application/model/dto/BulkBomColorDto.ts";
-import type BulkBomCustomerOrderNoDto from "@/application/model/dto/BulkBomCustomerOrderNoDto.ts";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { BulkBomGroupDto } from "./BulkBomGroupDto.ts";
+import type { BulkBomSizeDto } from "@/application/model/dto/BulkBomSizeDto.ts";
+import type { BulkBomColorDto } from "@/application/model/dto/BulkBomColorDto.ts";
+import type { BulkBomPoDto } from "@/application/model/dto/BulkBomPoDto.ts";
 
-export default interface BulkBomDto {
+export interface BulkBomDto {
   id?: number;
   version?: number;
   no?: string;
@@ -21,7 +21,7 @@ export default interface BulkBomDto {
   completedQty?: number;
   sizes: BulkBomSizeDto[];
   colors: BulkBomColorDto[];
-  customerOrderNos: BulkBomCustomerOrderNoDto[];
+  pos: BulkBomPoDto[];
   groups?: BulkBomGroupDto[];
   createAt?: string;
   updateAt?: string;

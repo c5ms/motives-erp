@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "加工合同项附加费用")
@@ -16,6 +17,12 @@ public class ProductionContractItemFeeDto {
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "大货订单ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bulkOrderId;

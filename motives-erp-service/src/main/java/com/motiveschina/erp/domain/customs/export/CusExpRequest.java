@@ -1,13 +1,13 @@
 package com.motiveschina.erp.domain.customs.export;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -53,7 +53,9 @@ public class CusExpRequest extends AbstractDomainRoot {
     @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpRequestGood> goods = new ArrayList<>();
 
-    /** 根据走货计划汇总更新发票号（走货计划来自关联的 CusExpRequestGood.bulkShipmentId） */
+    /**
+     * 根据走货计划汇总更新发票号（走货计划来自关联的 CusExpRequestGood.bulkShipmentId）
+     */
     public void updateInvoiceNosFromBulks(Stream<BulkShipment> bulkShipments) {
         if (bulkShipments == null) {
             this.invoiceNos = new ArrayList<>();
@@ -73,13 +75,17 @@ public class CusExpRequest extends AbstractDomainRoot {
         return this.status == CusExpRequestStatus.DRAFT;
     }
 
-    /** 提交：草稿 -> 生效 */
+    /**
+     * 提交：草稿 -> 生效
+     */
     public void submit() {
         AssertionUtils.must(this.status == CusExpRequestStatus.DRAFT, "仅草稿可提交");
         this.status = CusExpRequestStatus.EFFECTIVE;
     }
 
-    /** 撤销：生效 -> 草稿 */
+    /**
+     * 撤销：生效 -> 草稿
+     */
     public void revoke() {
         AssertionUtils.must(this.status == CusExpRequestStatus.EFFECTIVE, "仅生效可撤销");
         this.status = CusExpRequestStatus.DRAFT;

@@ -1,4 +1,4 @@
-export default interface DingApprovalQuery {
+export interface DingApprovalQuery {
   processInstanceId?: string;
   title?: string;
   status?: string;

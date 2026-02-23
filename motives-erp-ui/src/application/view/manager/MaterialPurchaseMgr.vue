@@ -138,8 +138,8 @@
 import {Delete, Edit, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialPurchaseApi from '@/application/api/materialPurchaseApi.ts';
 import materialRequestApi from '@/application/api/materialRequestApi.ts';
-import type MaterialPurchaseDto from '@/application/model/dto/MaterialPurchaseDto.ts';
-import type MaterialRequestDto from '@/application/model/dto/MaterialRequestDto.ts';
+import type { MaterialPurchaseDto } from '@/application/model/dto/MaterialPurchaseDto'
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto'
 import type {MaterialPurchaseQuery} from '@/application/model/query/MaterialPurchaseQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";

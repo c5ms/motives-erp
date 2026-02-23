@@ -114,14 +114,14 @@
 import {Check, Clear, Close, Search} from "@icon-park/vue-next";
 import {computed, ref, watch} from "vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
-import type InventoryDto from "@/application/model/dto/InventoryDto.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
+import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type { InventoryDto } from "@/application/model/dto/InventoryDto"
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
 import {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto.ts";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";

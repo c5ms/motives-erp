@@ -417,7 +417,7 @@ public class DingClient {
                 .setActionerUserId(actionerUserId)
                 .setTaskId(taskId);
             ExecuteProcessInstanceResponse response = client.executeProcessInstanceWithOptions(executeProcessInstanceRequest, executeProcessInstanceHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-            System.out.printf("完成");
+            System.out.print("完成");
         } catch (Exception e) {
             log.error("执行钉钉审批任务失败, processInstanceId={}, taskId={} ", processInstanceId, taskId, e);
             throw new DingClientException("执行钉钉审批任务失败", e);

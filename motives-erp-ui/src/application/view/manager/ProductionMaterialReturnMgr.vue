@@ -47,7 +47,7 @@
 <script lang="ts" setup>
 import {FileText, List, Search, Undo} from "@icon-park/vue-next";
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
-import type ProductionMaterialReturnDto from '@/application/model/dto/ProductionMaterialReturnDto.ts';
+import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto'
 import type {ProductionMaterialReturnQuery} from '@/application/model/query/ProductionMaterialReturnQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";

@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck,Ship, Warehousing} from "@icon-park/vue-next";
+import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck, Ship, Warehousing, Material} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -11,6 +11,7 @@ import CustomerMgr from "@/application/view/manager/CustomerMgr.vue";
 import MaterialMgr from "@/application/view/manager/MaterialMgr.vue";
 import ClauseMgr from "@/application/view/manager/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/manager/BizDictMgr.vue";
+import StyleMgr from "@/application/view/manager/StyleMgr.vue";
 import FactoryMgr from "@/application/view/manager/FactoryMgr.vue";
 import ThirdCompanyMgr from "@/application/view/manager/ThirdCompanyMgr.vue";
 import ForwarderMgr from "@/application/view/manager/ForwarderMgr.vue";
@@ -35,6 +36,7 @@ import UserMgr from "@/application/view/manager/UserMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import MaterialInventory from "@/application/view/manager/MaterialInventoryMgr.vue";
 import GarmentInventory from "@/application/view/manager/GarmentInventoryMgr.vue";
+import SampleGarmentInventory from "@/application/view/manager/SampleGarmentInventoryMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
@@ -48,6 +50,9 @@ import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrderMgr.vue";
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
+import SampleOrderMgr from "@/application/view/manager/SampleOrderMgr.vue";
+import SampleUsageMgr from "@/application/view/manager/SampleUsageMgr.vue";
+import SampleProductionScheduleMgr from "@/application/view/manager/SampleProductionScheduleMgr.vue";
 import BulkTechnicMgr from "@/application/view/manager/BulkTechnicMgr.vue";
 import OrderTrackingOverview from "@/application/view/analysis/OrderTrackingOverview.vue";
 import ProcurementOverview from "@/application/view/analysis/ProcurementOverview.vue";
@@ -73,6 +78,7 @@ export default createApplication({
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
+        {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
         {label: "货代公司", name: SystemPages.forwarder_mgr, path: "/ForwarderMgr", component: ForwarderMgr},
@@ -96,6 +102,16 @@ export default createApplication({
         {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr}
       ]
     },
+
+    {
+      label: "开发",
+      icon: markRaw(Material),
+      children: [
+        {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
+        {label: "打样排产", name: SystemPages.sample_schedule_mgr, path: "/SampleProductionScheduleMgr", component: SampleProductionScheduleMgr},
+        {label: "样衣领用", name: SystemPages.sample_usage_mgr, path: "/SampleUsageMgr", component: SampleUsageMgr},
+      ]
+    },
     {
       label: "大货",
       icon: markRaw(Order),
@@ -112,7 +128,7 @@ export default createApplication({
       label: "生产",
       icon: markRaw(FactoryBuilding),
       children: [
-        {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionRequestMgr", component: ProductionRequestMgr},
+        {label: "大货排产", name: SystemPages.production_plan_mgr, path: "/ProductionRequestMgr", component: ProductionRequestMgr},
         {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
@@ -156,6 +172,7 @@ export default createApplication({
       children: [
         {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
+        {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentInventory", component: SampleGarmentInventory},
         // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound", component: Todo, isDeveloping: true},
         // {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound", component: Todo, isDeveloping: true},
         // {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound", component: Todo, isDeveloping: true},

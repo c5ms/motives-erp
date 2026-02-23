@@ -1,6 +1,9 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.dto.DeliverySettlementDto;
+import com.motiveschina.erp.application.model.dto.DeliverySettlementItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionSettlementOtherFeeDto;
+import com.motiveschina.erp.application.model.dto.SettlementRequestOrderDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
@@ -19,16 +22,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class DeliverySettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
@@ -109,11 +108,11 @@ public class DeliverySettlementRequestConverter {
                 AtomicReference<BigDecimal> expectedAmount = new AtomicReference<>();
                 AtomicReference<String> feeRemark = new AtomicReference<>();
                 if (item.getDeliveryItemId() != null) {
-                              deliveryBookingFeeRepository.findById(item.getDeliveryItemId()).ifPresent(deliveryBookingFee -> {
-                                  feeType.set(deliveryBookingFee.getFeeType());
-                                  expectedAmount.set(deliveryBookingFee.getExpectedAmount());
-                                  feeRemark.set(deliveryBookingFee.getRemark());
-                            });
+                    deliveryBookingFeeRepository.findById(item.getDeliveryItemId()).ifPresent(deliveryBookingFee -> {
+                        feeType.set(deliveryBookingFee.getFeeType());
+                        expectedAmount.set(deliveryBookingFee.getExpectedAmount());
+                        feeRemark.set(deliveryBookingFee.getRemark());
+                    });
                 }
                 var dto = new DeliverySettlementItemDto()
                     .setId(item.getId())

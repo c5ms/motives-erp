@@ -1,4 +1,4 @@
-export default interface DingApprovalCommentCommand {
+export interface DingApprovalCommentCommand {
   processInstanceId: string;
   text: string;
 }

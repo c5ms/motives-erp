@@ -35,7 +35,7 @@
 import {computed, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type ProductionContractItemFeeDto from "@/application/model/dto/ProductionContractItemFeeDto.ts";
+import type { ProductionContractItemFeeDto } from "@/application/model/dto/ProductionContractItemFeeDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -47,7 +47,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
 
 const props = defineProps<{
   contract: ProductionContractDto;

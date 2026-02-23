@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.CompanyConverter;
 import com.motiveschina.erp.application.model.dto.CompanyDto;
 import com.motiveschina.erp.application.model.query.CompanyQuery;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -7,13 +8,15 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -22,9 +25,10 @@ import java.util.Optional;
 public class CompanyService {
 
     private final CompanyRepository companyRepository;
+    private final CompanyConverter companyConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Company save(CompanyDto dto) {
+    public CompanyDto save(CompanyDto dto) {
         var company = Optional.ofNullable(dto.getId())
             .map(companyRepository::require)
             .orElseGet(Company::new);
@@ -45,31 +49,31 @@ public class CompanyService {
         company.setBankAccount(dto.getBankAccount());
 
         companyRepository.save(company);
-        return company;
+        return companyConverter.toDto(company);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Company submit(Long id) {
+    public CompanyDto submit(Long id) {
         var company = companyRepository.require(id);
         company.submit();
         companyRepository.save(company);
-        return company;
+        return companyConverter.toDto(company);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Company enable(Long id) {
+    public CompanyDto enable(Long id) {
         var company = companyRepository.require(id);
         company.enable();
         companyRepository.save(company);
-        return company;
+        return companyConverter.toDto(company);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Company disable(Long id) {
+    public CompanyDto disable(Long id) {
         var company = companyRepository.require(id);
         company.disable();
         companyRepository.save(company);
-        return company;
+        return companyConverter.toDto(company);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -79,12 +83,26 @@ public class CompanyService {
         companyRepository.delete(company);
     }
 
+    public Optional<CompanyDto> getById(Long id) {
+        return companyRepository.findById(id).map(companyConverter::toDto);
+    }
+
     @Transactional(readOnly = true)
-    public Page<Company> query(CompanyQuery query, Pageable pageable) {
-        var spec = Specifications.query(Company.class)
+    public Page<CompanyDto> query(CompanyQuery query, Pageable pageable) {
+        return companyRepository.findAll(buildCompanySpec(query), pageable).map(companyConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CompanyDto> list(CompanyQuery query, Sort sort) {
+        return companyRepository.findAll(buildCompanySpec(query), sort).stream()
+            .map(companyConverter::toDto)
+            .toList();
+    }
+
+    private org.springframework.data.jpa.domain.Specification<Company> buildCompanySpec(CompanyQuery query) {
+        return Specifications.query(Company.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
-        return companyRepository.findAll(spec, pageable);
     }
 }

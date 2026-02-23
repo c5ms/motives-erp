@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -33,6 +32,16 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
     List<InventoryLog> findByWayAndOperationAndProductionMaterialReturnId(InventoryLogWay way, InventoryLogOperation operation, Long materialReturnId);
 
     List<InventoryLog> findByWayAndOperationAndMaterialTransferId(InventoryLogWay way, InventoryLogOperation operation, Long materialTransferId);
+
+    List<InventoryLog> findByWayAndOperationAndSampleReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long sampleReceiptId);
+
+    List<InventoryLog> findByWayAndOperationAndSampleOrderId(InventoryLogWay way, InventoryLogOperation operation, Long sampleOrderId);
+
+    List<InventoryLog> findByWayAndOperationAndSampleOrderReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long sampleOrderReceiptId);
+
+    List<InventoryLog> findByWayAndOperationAndSampleOrderDeliveryId(InventoryLogWay way, InventoryLogOperation operation, Long sampleOrderDeliveryId);
+
+    List<InventoryLog> findByWayAndOperationAndSampleUsageId(InventoryLogWay way, InventoryLogOperation operation, Long sampleUsageId);
 
     List<InventoryLog> findByInventory_IdOrderByIdAsc(Long inventoryId);
 

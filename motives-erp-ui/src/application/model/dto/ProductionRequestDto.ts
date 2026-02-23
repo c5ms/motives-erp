@@ -1,8 +1,8 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
-import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type { ProductionPlanItemDto } from "@/application/model/dto/ProductionPlanItemDto.ts";
 
-export default interface ProductionRequestDto {
+export interface ProductionRequestDto {
   id?: number;
   version?: number;
   createAt?: string;

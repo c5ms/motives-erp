@@ -1,5 +1,8 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.manager.BulkManager;
@@ -7,17 +10,17 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.Subquery;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,9 +38,11 @@ public class DeliveryRequestService {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CustomerRepository customerRepository;
     private final BulkManager bulkManager;
+    private final DeliveryRequestConverter deliveryRequestConverter;
+    private final BulkShipmentConverter bulkShipmentConverter;
 
     @Transactional(readOnly = true)
-    public Page<DeliveryRequest> query(DeliveryRequestQuery query, Pageable pageable) {
+    public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(DeliveryRequest.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(DeliveryRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> {
@@ -55,11 +60,12 @@ public class DeliveryRequestService {
             .and(Objects.nonNull(query.getShipDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.status), query.getStatus()))
             .getSpec();
-        return deliveryRequestRepository.findAll(spec, pageable);
+        var page = deliveryRequestRepository.findAll(spec, pageable);
+        return page.map(deliveryRequestConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequest save(DeliveryRequestDto dto) {
+    public DeliveryRequestDto save(DeliveryRequestDto dto) {
         var request = Optional.ofNullable(dto.getId())
             .map(deliveryRequestRepository::require)
             .orElseGet(DeliveryRequest::new);
@@ -92,14 +98,14 @@ public class DeliveryRequestService {
         request.setContainerQuantity(dto.getContainerQuantity());
         request.setPackingDescription(dto.getPackingDescription());
         request.setRemark(dto.getRemark());
-        return deliveryRequestRepository.save(request);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequest submit(Long requestId) {
+    public DeliveryRequestDto submit(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
         request.submit();
-        return deliveryRequestRepository.save(request);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -115,14 +121,14 @@ public class DeliveryRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequest revoke(Long requestId) {
+    public DeliveryRequestDto revoke(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
         request.revoke();
-        return deliveryRequestRepository.save(request);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequest addBulks(Long requestId, List<Long> bulkShipmentIds) {
+    public DeliveryRequestDto addBulks(Long requestId, List<Long> bulkShipmentIds) {
         var request = deliveryRequestRepository.require(requestId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
         for (var ship : bulkShipments) {
@@ -131,28 +137,37 @@ public class DeliveryRequestService {
         }
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
-        return request;
+        return deliveryRequestConverter.toDto(request);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequest removeBulk(Long requestId, Long bulkShipmentId) {
+    public DeliveryRequestDto removeBulk(Long requestId, Long bulkShipmentId) {
         var request = deliveryRequestRepository.require(requestId);
         var bulkShipment = bulkShipmentRepository.require(bulkShipmentId);
         bulkShipment.cancelDelivery();
         bulkShipmentRepository.save(bulkShipment);
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
-        return request;
+        return deliveryRequestConverter.toDto(request);
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipment> listBulks(Long requestId) {
-        return bulkShipmentRepository.findByDeliveryRequestId(requestId);
+    public List<BulkShipmentDto> listBulks(Long requestId) {
+        return bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(bulkShipmentConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipment> listAvailableBulkShipments(Long requestId) {
+    public List<BulkShipmentDto> listAvailableBulkShipments(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        return bulkShipmentRepository.findByCustomerAndStatus(request.getCustomer(), BulkShipmentStatus.DRAFT);
+        return bulkShipmentRepository.findByCustomerAndStatus(request.getCustomer(), BulkShipmentStatus.DRAFT).stream()
+            .map(bulkShipmentConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<DeliveryRequestDto> getById(Long id) {
+        return deliveryRequestRepository.findById(id).map(deliveryRequestConverter::toDto);
     }
 }

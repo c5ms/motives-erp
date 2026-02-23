@@ -10,6 +10,6 @@ public enum DingApprovalResult implements DomainEnum {
     /**
      * 拒绝
      */
-    refuse;
+    refuse
 }
 

@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.material.receive;
 
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -69,7 +69,7 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
         item.receiveFactory = purchase.getReceiveFactory();
         item.bulkOrderId = purchase.getBulkOrderId();
         item.bulkMaterialId = purchase.getBulkMaterialId();
-        item.purchaseOrderId=purchase.getPurchaseOrderId();
+        item.purchaseOrderId = purchase.getPurchaseOrderId();
         item.setReceiveQty(purchase.getScheduleQty().subtract(purchase.getReceivedQty()));
         return item;
     }

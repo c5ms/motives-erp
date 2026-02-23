@@ -46,6 +46,6 @@ public enum DingApprovalOperationType implements DomainEnum {
     /**
      * 抄送
      */
-    PROCESS_CC;
+    PROCESS_CC
 }
 

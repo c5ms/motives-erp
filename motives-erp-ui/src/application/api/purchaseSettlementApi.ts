@@ -1,14 +1,14 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSettlementQuery";
-import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
-import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
-import type SettlementRequestOrderDto from "@/application/model/dto/SettlementRequestOrderDto";
-import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand";
-import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
-import type SettlementRequestOrderFeeDetailsCommand from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
-import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
+import type { PurchaseSettlementQuery } from "@/application/model/query/PurchaseSettlementQuery";
+import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto";
+import type { PurchaseSettlementItemDto } from "@/application/model/dto/PurchaseSettlementItemDto";
+import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto";
+import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
+import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
+import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {

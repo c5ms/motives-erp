@@ -1,0 +1,11 @@
+{
+  "printWidth": 200, // 行长度阈值（对应你Java的200），超过才换行
+  "singleQuote": true,
+  "semi": true,
+  "tabWidth": 2,
+  "useTabs": false,
+  "wrapAttributes": "preserve", // 标签属性不自动换行
+  "arrowParens": "avoid",
+  "endOfLine": "auto",
+  "vueIndentScriptAndStyle": false // Vue的script/style不额外缩进
+}

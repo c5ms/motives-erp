@@ -1,14 +1,14 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

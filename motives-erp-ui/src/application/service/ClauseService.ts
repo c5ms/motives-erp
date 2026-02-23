@@ -1,4 +1,4 @@
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import type { ClauseDto } from "@/application/model/dto/ClauseDto"
 import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

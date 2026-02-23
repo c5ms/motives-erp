@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
-import type BulkShipmentQuery from "@/application/model/query/BulkShipmentQuery.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type { BulkShipmentQuery } from "@/application/model/query/BulkShipmentQuery"
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 
 const bulkShipmentApi = {

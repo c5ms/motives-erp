@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ClauseConverter {
 
     private final ClauseRepository clauseRepository;

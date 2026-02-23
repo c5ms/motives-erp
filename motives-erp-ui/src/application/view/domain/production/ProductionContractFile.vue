@@ -1,34 +1,9 @@
 <template>
-  <div v-if="contractDetail.isReady" class="flex space-x-2">
-    <app-panel class="flex-2" title="合同条款">
+  <div v-if="contractDetail.isReady">
+    <app-panel :icon="DocDetail" title="合同文件" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
-          <el-button v-if="contractDetail.isEditing" :icon="Save" :loading="contractDetail.isWriting" type="primary" @click="handleSaveContract()">保存</el-button>
-          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
-          <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.cancelEdit()">取消</el-button>
-        </el-button-group>
-      </template>
-      <el-form ref="contractForm" :model="contractDetail.data" class="pr-4" label-width="6em">
-        <el-form-item label="合同条款" prop="clauseId">
-          <clause-select v-if="contractDetail.isEditing"
-                         v-model="contractDetail.data.clauseId"
-                         :type="ClauseType.PRODUCTION_CONTRACT.name"
-                         @change="handleClauseChange"/>
-          <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
-        </el-form-item>
-        <el-form-item label="" prop="clauseContent">
-          <div v-if="contractDetail.isEditing" class="h-156 w-full">
-            <rich-text-editor v-model="contractDetail.data.clauseContent"/>
-          </div>
-          <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
-            <app-html-render :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
-          </div>
-        </el-form-item>
-      </el-form>
-    </app-panel>
-    <app-panel class="flex-3" title="合同文件">
-      <template #buttons>
-        <el-button-group>
+          <el-button :disabled="!contract.id || !permissions.editClause()" @click="clauseDialogVisible = true">修改条款</el-button>
           <el-button :disabled="!contract.id || !permissions.regenerate()" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
           <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
@@ -42,27 +17,42 @@
         </el-empty>
       </div>
     </app-panel>
+
+    <el-dialog v-model="clauseDialogVisible" title="修改条款" width="800px" destroy-on-close @open="initClauseForm">
+      <el-form :model="clauseForm" label-width="0">
+        <el-form-item prop="clauseId">
+          <clause-select v-model="clauseForm.clauseId" :type="ClauseType.PRODUCTION_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange"/>
+        </el-form-item>
+        <el-form-item prop="clauseContent">
+          <div class="h-80 w-full border rounded overflow-hidden">
+            <rich-text-editor-v2 v-model="clauseForm.clauseContent"/>
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="clauseDialogVisible = false">取消</el-button>
+        <el-button :loading="clauseSaving" type="primary" @click="handleSaveClause">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef, watch} from "vue";
+import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {Back, Edit, Save} from "@icon-park/vue-next";
-import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
+import type { ClauseDto } from "@/application/model/dto/ClauseDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
-import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import ProductionContractService from "@/application/service/ProductionContractService.ts";
-import type {FormInstance} from "element-plus";
-import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
+import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
+import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
+import {DocDetail} from "@icon-park/vue-next";
 
 const props = defineProps<{
   contract: ProductionContractDto;
@@ -71,20 +61,50 @@ const props = defineProps<{
 const emits = defineEmits(['saved']);
 
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
-const contractForm = useTemplateRef<FormInstance>('contractForm');
 const regenerating = ref(false);
 const contractContent = ref<string>('');
 const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
+const clauseDialogVisible = ref(false);
+const clauseSaving = ref(false);
+const clauseForm = reactive({clauseId: undefined as number | undefined, clauseContent: ''});
 
 const permissions = {
-  canStartEdit() {
-    return !contractDetail.isEditing && ProductionContractService.canEdit(contractDetail.data!);
-  },
-  edit() {
+  editClause() {
     return ProductionContractService.canEdit(contractDetail.data!);
   },
   regenerate() {
     return ProductionContractService.canRegenerateContract(contractDetail.data!);
+  }
+}
+
+const initClauseForm = () => {
+  const data = contractDetail.data;
+  clauseForm.clauseId = data?.clauseId;
+  clauseForm.clauseContent = data?.clauseContent ?? data?.clause?.content ?? '';
+}
+
+const handleClauseChange = (clause?: ClauseDto) => {
+  clauseForm.clauseId = clause?.id;
+  clauseForm.clauseContent = clause?.content ?? '';
+}
+
+const handleSaveClause = async () => {
+  if (!props.contract.id) {
+    Notifier.messageWarning('合同ID不存在');
+    return;
+  }
+  try {
+    clauseSaving.value = true;
+    const saved = await productionContractApi.saveClause(props.contract.id, {
+      clauseId: clauseForm.clauseId,
+      clauseContent: clauseForm.clauseContent
+    });
+    contractDetail.merge(saved);
+    clauseDialogVisible.value = false;
+    Notifier.messageSuccess('合同条款已保存');
+    emits('saved', saved);
+  } finally {
+    clauseSaving.value = false;
   }
 }
 
@@ -103,34 +123,6 @@ const loadContractContent = async () => {
   }
 };
 
-const handleClauseChange = (clause?: ClauseDto) => {
-  contractDetail.data.clauseId = clause?.id;
-  contractDetail.data.clause = clause as ClauseVo;
-  contractDetail.data.clauseContent = clause?.content;
-};
-
-const handleSaveContract = async () => {
-  if (!props.contract.id) {
-    Notifier.messageWarning('合同ID不存在');
-    return;
-  }
-  try {
-    contractDetail.startWriting();
-    const dataToSave = {
-      ...props.contract,
-      clauseId: contractDetail.data.clauseId,
-      clauseContent: contractDetail.data.clauseContent
-    };
-    const savedContract = await productionContractApi.save(dataToSave);
-    contractDetail.merge(savedContract);
-    contractDetail.endEdit();
-    Notifier.messageSuccess('加工合同已保存');
-    emits('saved', savedContract);
-  } finally {
-    contractDetail.finishWriting();
-  }
-};
-
 const handleRegenerateContract = async () => {
   if (!props.contract.id) {
     Notifier.messageWarning('合同ID不存在');
@@ -139,7 +131,7 @@ const handleRegenerateContract = async () => {
   await Notifier.messageConfirm('确认重新生成加工合同文件吗？');
   try {
     regenerating.value = true;
-    const regeneratedContract = await productionContractApi.regenerateContract(props.contract.id);
+    const regeneratedContract = await productionContractApi.regenerateContract(props.contract.id!);
     contractDetail.merge(regeneratedContract);
     Notifier.messageSuccess('加工合同文件已重新生成');
     emits('saved', regeneratedContract);
@@ -171,13 +163,6 @@ const handlePrint = async () => {
   }
 };
 
-watch(() => props.contract.contractFile?.id, (id) => loadContractContent(), {immediate: true});
-
-watch(() => props.contract, (newContract) => {
-  if (newContract && !contractDetail.isEditing) {
-    contractDetail.load(newContract);
-  }
-}, {deep: true});
+watch(() => props.contract.contractFile?.id, () => loadContractContent(), {immediate: true});
 
 </script>
-

@@ -46,6 +46,11 @@ const BizDictionary = {
     label: '口岸',
     extension: [],
   }),
+  SampleType: Dictionary.fromSchema({
+    code: 'SampleType',
+    label: '样品类型',
+    extension: [],
+  }),
 }
 
 export default BizDictionary;

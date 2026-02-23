@@ -337,7 +337,7 @@ class FormatterUtils {
    * @param amount 金额
    * @param config 配置
    */
-  static money(amount: number, config: CurrencyConfig = {}): string {
+  static money(amount?: number, config: CurrencyConfig = {}): string {
     if (!amount) {
       return '';
     }

@@ -14,5 +14,5 @@ public enum PartnerStatus implements DomainEnum {
     /**
      * 已禁用
      */
-    DISABLED;
+    DISABLED
 }

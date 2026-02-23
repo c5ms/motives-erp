@@ -7,43 +7,37 @@
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
       <el-button v-if="BulkOrderService.canEdit(bulkOrder)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew()">添加</el-button>
     </template>
-    <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
-        <el-table-column v-slot="{row}" align="center" label="样品" width="80">
+        <el-table-column  align="center" label="样品" width="80" v-slot="{row}">
           <rich-cell-checkbox v-model="row.item.isSample" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onIsSampleChange(row)"/>
         </el-table-column>
-        <el-table-column label="#" prop="item.id" width="80"/>
-        <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="100">
+<!--        <el-table-column label="#" prop="item.id" width="80"/>-->
+        <el-table-column  label="尺码" prop="item.size" width="100" v-slot="{row}">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="数量" prop="item.originalQuantity" width="100">
+        <el-table-column  align="right" label="数量" prop="item.originalQuantity" width="100" v-slot="{row}">
           <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.cuttingQuantity" width="100">
+        <el-table-column  align="right" label="加裁数量" prop="item.additionalQuantity" width="100" v-slot="{row}">
           <template v-if="!row.item.isSample">
-            <rich-cell-editor v-model="row.item.cuttingQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
+            <rich-cell-editor v-model="row.item.additionalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
           </template>
           <span v-else>-</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="总数量" prop="item.totalQuantity" width="80">
-          <span>{{ row.item.totalQuantity ?? '-' }}</span>
+        <el-table-column  align="right" label="总数量" prop="item.totalQuantity" width="80"/>
+        <el-table-column  align="right" label="加裁率(%)" prop="item.additionalRate" width="90"/>
+        <el-table-column  label="样品类型" prop="item.sampleType" width="120" v-slot="{row}">
+          <rich-cell-editor v-if="row.item.isSample" v-model="row.item.sampleType" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <span v-else></span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="加裁率(%)" prop="item.cuttingRate" width="90">
-          <span v-if="!row.item.isSample">{{ row.item.cuttingRate ?? '-' }}%</span>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="样品类型" prop="item.name" width="120">
-          <rich-cell-editor v-if="row.item.isSample" v-model="row.item.name" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="交付时间" prop="item.deliveryTime" width="120">
+        <el-table-column  label="交付日期" prop="item.deliveryDate" width="120" v-slot="{row}">
           <template v-if="row.item.isSample">
-            <el-date-picker v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.deliveryTime" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
-            <span v-else>{{ row.item.deliveryTime }}</span>
+            <el-date-picker v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
+            <span v-else>{{ row.item.deliveryDate }}</span>
           </template>
           <span v-else>-</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="center" label="是否收费" prop="item.isCharge" width="90">
+        <el-table-column  align="center" label="是否收费" prop="item.isCharge" width="90" v-slot="{row}">
           <template v-if="row.item.isSample">
             <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" clearable @change="markChanged(row)">
               <el-option :value="false" label="免费"/>
@@ -53,7 +47,7 @@
           </template>
           <span v-else>-</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="备注" prop="item.remark" min-width="120">
+        <el-table-column  label="备注" prop="item.remark" min-width="120" v-slot="{row}">
           <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
@@ -66,7 +60,6 @@
         </el-table-column>
       </el-table>
       <bulk-order-item-stat-line :currency="bulkOrder.currency" :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="bulkOrder.unitPrice"/>
-    </div>
     <bulk-order-item-cartesian-dialog v-model="showCartesianDialog" @confirm="handleCartesianConfirm"/>
   </app-panel>
 </template>
@@ -76,8 +69,7 @@ import {ref} from "vue";
 import {Back, Check, Copy, Delete, Edit, List, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type BulkOrderItemDto from "@/application/model/dto/BulkOrderItemDto.ts";
+import type {BulkOrderDto, BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -115,15 +107,15 @@ const {
 const updateItemDerivedValues = (item: BulkOrderItemDto) => {
   if (item.isSample) {
     item.totalQuantity = item.originalQuantity ?? 0
-    item.cuttingQuantity = 0
+    item.additionalQuantity = 0
   } else {
     const originalQuantity = item.originalQuantity || 0
-    const cuttingQuantity = item.cuttingQuantity || 0
-    item.totalQuantity = originalQuantity + cuttingQuantity
-    if (originalQuantity > 0 && cuttingQuantity) {
-      item.cuttingRate = Number(((cuttingQuantity / originalQuantity) * 100).toFixed(2))
+    const additionalQuantity = item.additionalQuantity || 0
+    item.totalQuantity = originalQuantity + additionalQuantity
+    if (originalQuantity > 0 && additionalQuantity) {
+      item.additionalRate = Number(((additionalQuantity / originalQuantity) * 100).toFixed(2))
     } else {
-      item.cuttingRate = 0
+      item.additionalRate = 0
     }
   }
 }
@@ -135,12 +127,12 @@ const onItemChanged = (row: EditableItem<BulkOrderItemDto>) => {
 
 const onIsSampleChange = (row: EditableItem<BulkOrderItemDto>) => {
   if (row.item.isSample) {
-    row.item.name = row.item.name ?? ''
+    row.item.sampleType = row.item.sampleType ?? ''
     row.item.isCharge = row.item.isCharge ?? false
-    row.item.cuttingQuantity = 0
+    row.item.additionalQuantity = 0
     row.item.totalQuantity = row.item.originalQuantity ?? 0
   } else {
-    row.item.cuttingQuantity = row.item.cuttingQuantity ?? 0
+    row.item.additionalQuantity = row.item.additionalQuantity ?? 0
     updateItemDerivedValues(row.item)
   }
   markChanged(row)
@@ -167,7 +159,7 @@ const saveAll = async () => {
         Notifier.messageWarning(`第${i + 1}行：数量不能为空且必须大于0`)
         return
       }
-      if (item.isSample && (!item.name || item.name.trim() === '')) {
+      if (item.isSample && (!item.sampleType || item.sampleType.trim() === '')) {
         Notifier.messageWarning(`第${i + 1}行：样品类型不能为空`)
         return
       }
@@ -198,7 +190,7 @@ const addNew = () => {
   addItem({
     isSample: false,
     originalQuantity: 0,
-    cuttingQuantity: 0
+    additionalQuantity: 0
   } as BulkOrderItemDto)
 }
 
@@ -224,7 +216,7 @@ const handleCartesianConfirm = (sizes: string[]) => {
       isSample: false,
       size: size,
       originalQuantity: 0,
-      cuttingQuantity: 0
+      additionalQuantity: 0
     } as BulkOrderItemDto)
   })
   Notifier.messageSuccess(`已添加${sizes.length}个订单明细项`)

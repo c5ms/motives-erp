@@ -8,7 +8,7 @@ export interface SettlementRequestOrderFeeDetailCommand {
   remark?: string;
 }
 
-export default interface SettlementRequestOrderFeeDetailsCommand {
+export interface SettlementRequestOrderFeeDetailsCommand {
   settlementId: number;
   settlementOrderId: number;
   items: SettlementRequestOrderFeeDetailCommand[];

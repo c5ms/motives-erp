@@ -1,4 +1,4 @@
-export default interface DingApprovalSaveCommand {
+export interface DingApprovalSaveCommand {
   title?: string;
   multiTitle?: string;
   days?: number;

@@ -1,4 +1,4 @@
-export default interface ClauseVo {
+export interface ClauseVo {
   id?: number;
   name?: string;
   type?: string;

@@ -10,5 +10,5 @@ public enum SettlementRequestOrderStatus implements DomainEnum {
     /**
      * 已结算
      */
-    SETTLED;
+    SETTLED
 }

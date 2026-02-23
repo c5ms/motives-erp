@@ -1,4 +1,4 @@
-export default interface ForwarderContactDto {
+export interface ForwarderContactDto {
   id?: number;
   contactName?: string;
   contactPhone?: string;

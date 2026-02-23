@@ -1,6 +1,13 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.*;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.motiveschina.erp.application.model.vo.BulkBomVo;
+import com.motiveschina.erp.application.model.vo.BulkBudgetItemVo;
+import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
+import com.motiveschina.erp.application.model.vo.BulkQuotationVo;
+import com.motiveschina.erp.application.model.vo.BulkTechnicVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -26,6 +33,12 @@ public class BulkOrderDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "订单编号")
     private OrderNo no;
 
@@ -42,29 +55,14 @@ public class BulkOrderDto {
     @Schema(description = "款描述")
     private String styleDescription;
 
-    @NotBlank(message = "客户单号不能为空")
-    @Size(max = 50, message = "客户单号长度不能超过50个字符")
-    @Schema(description = "客户单号")
-    private String customerOrderNo;
+    @NotBlank(message = "PO号不能为空")
+    @Size(max = 50, message = "PO号长度不能超过50个字符")
+    @Schema(description = "PO号")
+    private String po;
 
-    @Size(max = 50, message = "客户子单号长度不能超过50个字符")
-    @Schema(description = "客户子单号")
-    private String customerOrderItemNo;
-
-    @Schema(description = "报价成本")
-    private BigDecimal quotationCost;
-
-    @Schema(description = "报价单价")
-    private BigDecimal quotationPrice;
-
-    @Schema(description = "报价GP")
-    private BigDecimal quotationGp;
-
-    @Schema(description = "预算成本")
-    private BigDecimal budgetCost;
-
-    @Schema(description = "预算毛利率")
-    private BigDecimal budgetGp;
+    @Size(max = 50, message = "PO子单号长度不能超过50个字符")
+    @Schema(description = "PO子单号")
+    private String poItem;
 
     @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
@@ -88,14 +86,11 @@ public class BulkOrderDto {
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "报价单ID")
+    @Schema(description = "报价单ID，保存时传入用于绑定报价")
     private Long quotationId;
 
-    @Schema(description = "报价单明细ID")
-    private Long quotationItemId;
-
-    @Schema(description = "报价单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkQuotationItemVo quotationItem;
+    @Schema(description = "报价单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkQuotationVo quotation;
 
     @Schema(description = "大货规划ID")
     private Long bomId;
@@ -103,11 +98,11 @@ public class BulkOrderDto {
     @Schema(description = "大货物料清单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkBomVo bom;
 
-    @Schema(description = "大货预算ID")
-    private Long budgetId;
-
     @Schema(description = "大货预算信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkBudgetVo budget;
+
+    @Schema(description = "订单预算明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkBudgetItemVo budgetItem;
 
     @Schema(description = "工艺书ID")
     private Long technicId;
@@ -171,6 +166,7 @@ public class BulkOrderDto {
     @Schema(description = "备注")
     private String remark;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Valid
     @Schema(description = "订单明细（含成品与样品）")
     private List<BulkOrderItemDto> items;
@@ -184,11 +180,6 @@ public class BulkOrderDto {
     @Schema(description = "排产状态")
     private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
-
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 
     @Data
     @Schema(description = "大货订单明细")
@@ -210,10 +201,10 @@ public class BulkOrderDto {
         private Integer originalQuantity;
 
         @Schema(description = "加裁数量")
-        private Integer cuttingQuantity;
+        private Integer additionalQuantity;
 
         @Schema(description = "加裁率(%)")
-        private BigDecimal cuttingRate;
+        private BigDecimal additionalRate;
 
         @Schema(description = "总数量")
         private Integer totalQuantity;
@@ -224,10 +215,10 @@ public class BulkOrderDto {
 
         @Size(max = 50, message = "样品类型长度不能超过50个字符")
         @Schema(description = "样品类型（仅样品）")
-        private String name;
+        private String sampleType;
 
-        @Schema(description = "交付时间（仅样品）")
-        private LocalDate deliveryTime;
+        @Schema(description = "交付日期（仅样品）")
+        private LocalDate deliveryDate;
 
         @Schema(description = "是否收费（仅样品）")
         private Boolean isCharge;

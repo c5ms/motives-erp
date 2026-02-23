@@ -1,4 +1,4 @@
-export default interface Subject {
+export interface Subject {
   principal?: any;
   userId?: string;
   nickName?: string;

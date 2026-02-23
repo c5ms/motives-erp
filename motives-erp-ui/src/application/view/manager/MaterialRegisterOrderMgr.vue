@@ -248,8 +248,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialRegisterOrderApi from "@/application/api/materialRegisterOrderApi.ts";
-import type MaterialRegisterOrderDto from "@/application/model/dto/MaterialRegisterOrderDto";
-import type MaterialRegisterOrderQuery from "@/application/model/query/MaterialRegisterOrderQuery";
+import type { MaterialRegisterOrderDto } from "@/application/model/dto/MaterialRegisterOrderDto";
+import type { MaterialRegisterOrderQuery } from "@/application/model/query/MaterialRegisterOrderQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -261,7 +261,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import MaterialTypeSelect from "@/application/view/support/select/MaterialTypeSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto";
 
 const orderForm = useTemplateRef<FormInstance>("orderForm");
 const orderEditor = useDataEditor<MaterialRegisterOrderDto>();

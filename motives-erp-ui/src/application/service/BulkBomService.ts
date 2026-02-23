@@ -1,7 +1,7 @@
-import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
+import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
 import SalesOrderPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
 import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import {allTrue, isExisting, isStatusEqual, not} from "@/framework/util/Checks.ts";
 
 function isClosed(plan: BulkBomDto) {

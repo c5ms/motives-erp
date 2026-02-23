@@ -45,7 +45,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="companyEditor" height="900px" title="公司抬头" width="1000px">
+    <app-editor-window :editor="companyEditor" height="900px" title="往来帐户" width="1000px">
       <app-editor-view :editor="companyEditor" show-logs @save="saveCompany(companyEditor.data)">
 
         <template #buttons>
@@ -118,8 +118,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import companyApi from '@/application/api/companyApi.ts';
-import type CompanyDto from '@/application/model/dto/CompanyDto';
-import type CompanyQuery from '@/application/model/query/CompanyQuery';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto';
+import type { CompanyQuery } from '@/application/model/query/CompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -152,12 +152,12 @@ const queryCompany = async (reset: boolean = false) => {
 
 
 const deleteCompany = async (company: CompanyDto) => {
-  await Notifier.messageConfirm('您确定要删除该公司抬头吗？')
+  await Notifier.messageConfirm('您确定要删除该往来帐户吗？')
   try {
     companyEditor.startWriting();
     await companyApi.delete(company.id!);
     await queryCompany();
-    companyEditor.addWarning("公司抬头已删除");
+    companyEditor.addWarning("往来帐户已删除");
     companyEditor.close();
   } catch (e) {
     companyEditor.addError(e as Error);
@@ -182,7 +182,7 @@ const handleSubmit = async (company: CompanyDto) => {
   if (!company?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要提交该公司抬头吗？')
+  await Notifier.messageConfirm('您确定要提交该往来帐户吗？')
   try {
     companyEditor.startWriting();
     const resp = await companyApi.submit(company.id!);
@@ -201,7 +201,7 @@ const handleEnable = async (company: CompanyDto) => {
   if (!company?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要启用该公司抬头吗？')
+  await Notifier.messageConfirm('您确定要启用该往来帐户吗？')
   try {
     companyEditor.startWriting();
     const resp = await companyApi.enable(company.id!);
@@ -218,7 +218,7 @@ const handleDisable = async (company: CompanyDto) => {
   if (!company?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要禁用该公司抬头吗？')
+  await Notifier.messageConfirm('您确定要禁用该往来帐户吗？')
   try {
     companyEditor.startWriting();
     const resp = await companyApi.disable(company.id!);
@@ -260,7 +260,7 @@ const saveCompany = async (company: CompanyDto) => {
     companyEditor.startWriting();
     const response = await companyApi.save(company);
     companyEditor.merge(response);
-    companyEditor.addSuccess("公司抬头已保存");
+    companyEditor.addSuccess("往来帐户已保存");
     await queryCompany();
   } catch (e) {
     companyEditor.addError(e as Error);

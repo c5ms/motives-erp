@@ -1,4 +1,4 @@
-export default interface CompanyVo {
+export interface CompanyVo {
   id?: number;
   name?: string;
   nameEn?: string;

@@ -1,11 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ProductionRequestVo;
-import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -20,7 +16,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ProductionReportConverter {
 
     private final BulkOrderRepository bulkOrderRepository;

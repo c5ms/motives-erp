@@ -2,14 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestItemDto;
-import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialRequestItemVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
+import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.bulk.material.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -21,7 +15,6 @@ import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -30,7 +23,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialRequestConverter {
 
     private final MaterialRequestRepository materialRequestRepository;

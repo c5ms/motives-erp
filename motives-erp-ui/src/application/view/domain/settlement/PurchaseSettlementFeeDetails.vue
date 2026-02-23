@@ -32,15 +32,15 @@
 import {ref, toRefs, watch} from "vue";
 import {TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto.ts";
-import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto.ts";
+import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
+import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;

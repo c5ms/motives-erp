@@ -1,33 +1,26 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseReceiver;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractReceiver;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnStatus;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -116,7 +109,7 @@ public class MaterialManager {
             for (MaterialRequest request : existingRequests) {
                 removeInvalidMaterialRequest(request);
             }
-            refreshBulkBomPurchaseProgress(bulkBom.getId());
+            refreshBulkBomPurchaseProgress(bulkBom);
             return;
         }
 
@@ -144,7 +137,7 @@ public class MaterialManager {
         for (MaterialRequest request : invalidRequests) {
             removeInvalidMaterialRequest(request);
         }
-        refreshBulkBomPurchaseProgress(bulkBom.getId());
+        refreshBulkBomPurchaseProgress(bulkBom);
     }
 
     public void removeFor(MaterialPurchaseOrder order) {
@@ -156,22 +149,20 @@ public class MaterialManager {
 
     public void removeFor(BulkOrder order) {
         var requests = materialRequestRepository.findByBulkOrderId(order.getId());
-        Long bulkBomId = order.getBomId();
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
-        if (bulkBomId != null) {
-            refreshBulkBomPurchaseProgress(bulkBomId);
+        if (order.getBom() != null) {
+            refreshBulkBomPurchaseProgress(order.getBom());
         }
     }
 
     public void removeFor(BulkMaterial bulkMaterial) {
         var requests = materialRequestRepository.findByBulkMaterialId(bulkMaterial.getId());
-        Long bulkBomId = bulkMaterial.getGroup().getBom().getId();
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
-        refreshBulkBomPurchaseProgress(bulkBomId);
+        refreshBulkBomPurchaseProgress(bulkMaterial.getGroup().getBom());
     }
 
     public void createSchedule(MaterialPurchase schedule) {
@@ -210,12 +201,13 @@ public class MaterialManager {
             var hasUnCompleted = materialRequestRepository.existsByBulkMaterialIdAndIsCompleted(request.getBulkMaterialId(), false);
             if (!hasUnCompleted) {
                 var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
-                bomMaterial.setProgress( BulkMaterialProgress.COMPLETED);
+                bomMaterial.setProgress(BulkMaterialProgress.COMPLETED);
                 bulkMaterialRepository.save(bomMaterial);
             }
         }
         if (request.getBulkBomId() != null) {
-            refreshBulkBomPurchaseProgress(request.getBulkBomId());
+            var bulkBom=bulkBomRepository.require(request.getBulkBomId());
+            refreshBulkBomPurchaseProgress(bulkBom);
         }
     }
 
@@ -235,7 +227,8 @@ public class MaterialManager {
             bulkMaterialRepository.save(bomMaterial);
         }
         if (request.getBulkBomId() != null) {
-            refreshBulkBomPurchaseProgress(request.getBulkBomId());
+            var bulkBom=bulkBomRepository.require(request.getBulkBomId());
+            refreshBulkBomPurchaseProgress(bulkBom);
         }
     }
 
@@ -299,22 +292,22 @@ public class MaterialManager {
         var existingReceivers = contract.getReceivers() != null
             ? contract.getReceivers().stream()
             .filter(r -> r.getFactoryId() != null)
-            .collect(Collectors.toMap(MaterialPurchaseReceiver::getFactoryId, r -> r, (existing, replacement) -> existing))
-            : new java.util.HashMap<Long, MaterialPurchaseReceiver>();
+            .collect(Collectors.toMap(MaterialPurchaseContractReceiver::getFactoryId, r -> r, (existing, replacement) -> existing))
+            : new java.util.HashMap<Long, MaterialPurchaseContractReceiver>();
 
-        var finalReceivers = new ArrayList<MaterialPurchaseReceiver>();
+        var finalReceivers = new ArrayList<MaterialPurchaseContractReceiver>();
 
         for (var factoryId : factoryIds) {
             var existingReceiver = existingReceivers.get(factoryId);
             if (existingReceiver != null) {
                 finalReceivers.add(existingReceiver);
             } else {
-                var schedule = purchases.stream()
+                var purchase = purchases.stream()
                     .filter(s -> s.getReceiveFactory() != null && Objects.equals(s.getReceiveFactory().getId(), factoryId))
                     .findFirst()
                     .orElse(null);
-                if (schedule != null) {
-                    var newReceiver = MaterialPurchaseReceiver.from(schedule);
+                if (purchase != null) {
+                    var newReceiver = MaterialPurchaseContractReceiver.from(purchase);
                     if (newReceiver != null) {
                         finalReceivers.add(newReceiver);
                     }
@@ -420,11 +413,10 @@ public class MaterialManager {
             .create(material, demandQty);
     }
 
-    private void refreshBulkBomPurchaseProgress(Long bulkBomId) {
-        List<MaterialRequest> requests = materialRequestRepository.findByBulkBomId(bulkBomId);
+    private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
+        List<MaterialRequest> requests = materialRequestRepository.findByBulkBomId(bulkBom.getId());
         long demandCount = requests.size();
         long completedCount = requests.stream().filter(MaterialRequest::isCompleted).count();
-        BulkBom bulkBom = bulkBomRepository.require(bulkBomId);
         bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
         bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
         bulkBomRepository.save(bulkBom);

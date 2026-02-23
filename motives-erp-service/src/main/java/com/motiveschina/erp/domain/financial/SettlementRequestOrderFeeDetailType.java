@@ -10,7 +10,7 @@ public enum SettlementRequestOrderFeeDetailType implements DomainEnum {
     /**
      * 补款
      */
-    ADDITION;
+    ADDITION
 
 
 }

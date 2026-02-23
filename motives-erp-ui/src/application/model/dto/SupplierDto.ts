@@ -1,4 +1,4 @@
-export default interface SupplierDto {
+export interface SupplierDto {
   id?: number;
   version?: number;
   name?: string;

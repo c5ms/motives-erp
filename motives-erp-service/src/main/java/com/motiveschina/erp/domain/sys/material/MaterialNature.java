@@ -14,5 +14,5 @@ public enum MaterialNature implements DomainEnum {
     /**
      * 包装类
      */
-    PACKAGING;
+    PACKAGING
 }

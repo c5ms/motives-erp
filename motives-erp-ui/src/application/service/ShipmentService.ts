@@ -1,4 +1,4 @@
-import type ShipmentDto from "@/application/model/dto/ShipmentDto";
+import type { ShipmentDto } from "@/application/model/dto/ShipmentDto";
 import ShipmentStatus from "@/application/model/enums/ShipmentStatus";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

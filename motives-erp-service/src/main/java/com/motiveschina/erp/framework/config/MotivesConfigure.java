@@ -41,7 +41,6 @@ import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilde
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -55,7 +54,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Configuration
-@PropertySource("classpath:/config/application-core.properties")
 @EnableConfigurationProperties(MotivesProperties.class)
 @RequiredArgsConstructor
 public class MotivesConfigure implements WebMvcConfigurer {
@@ -73,12 +71,11 @@ public class MotivesConfigure implements WebMvcConfigurer {
         ModelMapper modelMapper = new ModelMapper();
         modelMapper.getConfiguration()
             .setAmbiguityIgnored(true)
-            .setFieldMatchingEnabled(true)
+            .setFieldMatchingEnabled(false)
             .setImplicitMappingEnabled(true)
             .setMethodAccessLevel(org.modelmapper.config.Configuration.AccessLevel.PRIVATE)
             .setFieldAccessLevel(org.modelmapper.config.Configuration.AccessLevel.PRIVATE)
-            .setMatchingStrategy(MatchingStrategies.STANDARD)
-        ;
+            .setMatchingStrategy(MatchingStrategies.STANDARD);
         return modelMapper;
     }
 

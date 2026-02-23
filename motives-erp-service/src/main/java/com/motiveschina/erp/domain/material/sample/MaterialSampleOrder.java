@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.material.sample;
 
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -23,13 +23,7 @@ import java.util.Optional;
 @Getter
 @Setter
 @FieldNameConstants
-@NamedEntityGraph(name = MaterialSampleOrder.GRAPH_WITH_ITEMS, attributeNodes = {
-    @NamedAttributeNode("items"),
-    @NamedAttributeNode("customer")
-})
 public class MaterialSampleOrder extends AbstractDomainRoot {
-
-    public static final String GRAPH_WITH_ITEMS = "MaterialSampleOrder.withItems";
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -73,6 +67,12 @@ public class MaterialSampleOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialSampleOrderStatus status = MaterialSampleOrderStatus.DRAFT;
+
+    @Column(name = "sample_bom_id")
+    private Long sampleBomId;
+
+    @Column(name = "sample_order_id")
+    private Long sampleOrderId;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialSampleOrderItem> items = new ArrayList<>();

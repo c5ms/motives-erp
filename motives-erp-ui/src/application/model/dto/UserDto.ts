@@ -1,4 +1,4 @@
-export default interface UserDto {
+export interface UserDto {
   id?: number;
   version?: number;
   username?: string;

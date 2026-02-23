@@ -1,11 +1,11 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -28,7 +28,7 @@ import java.util.Optional;
 @FieldNameConstants
 public class BulkBudget extends AbstractDomainRoot {
 
-    // 计划编号
+    // 预算编号
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
@@ -42,7 +42,7 @@ public class BulkBudget extends AbstractDomainRoot {
     @Column(name = "style_no", length = 50)
     private String styleNo;
 
-    // 订单状态
+    // 预算状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkBudgetStatus status = BulkBudgetStatus.DRAFT;
@@ -76,47 +76,29 @@ public class BulkBudget extends AbstractDomainRoot {
     @OrderBy("id")
     private List<BulkBudgetMaterial> materials = new ArrayList<>();
 
-    public void submit(List<BulkBudgetItem> items) {
-        for (BulkBudgetItem item : items) {
-            var order = item.getBulkOrder();
-            order.setBudgetCost(item.getTotalFee());
-            order.setBudgetGp(item.getGp());
-            order.setBudgetStatus(CompleteStatus.COMPLETED);
-        }
+    public void submit() {
         this.setStatus(BulkBudgetStatus.EFFECTIVE);
     }
 
-    public void revoke(List<BulkBudgetItem> items) {
+    public void revoke() {
         AssertionUtils.must(this.status == BulkBudgetStatus.EFFECTIVE, "只有生效状态可撤销");
-        for (BulkBudgetItem item : items) {
-            var order = item.getBulkOrder();
-            order.setBudgetStatus(CompleteStatus.ONGOING);
-        }
         this.setStatus(BulkBudgetStatus.REVOKED);
     }
 
     public void tidy() {
-        var fabricFee = BigDecimal.ZERO;
-        var accessoryFee = BigDecimal.ZERO;
+        this.fabricFee = this.materials.stream()
+            .filter(m -> m.getCategory() == MaterialCategory.FABRIC)
+            .map(BulkBudgetMaterial::getAmountIncludingTax)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        for (BulkBudgetMaterial material : this.getMaterials()) {
-            if (material.getAmountExcludingTax() == null) {
-                continue;
-            }
-            if (material.getCategory() == MaterialCategory.FABRIC) {
-                fabricFee = fabricFee.add(material.getAmountExcludingTax());
-            } else if (material.getCategory() == MaterialCategory.ACCESSORY) {
-                accessoryFee = accessoryFee.add(material.getAmountExcludingTax());
-            }
-        }
-
-        this.setFabricFee(fabricFee);
-        this.setAccessoryFee(accessoryFee);
-
+        this.accessoryFee = this.materials.stream()
+            .filter(m -> m.getCategory() == MaterialCategory.ACCESSORY)
+            .map(BulkBudgetMaterial::getAmountIncludingTax)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         for (var item : items) {
-            item.setFabricFee(fabricFee);
-            item.setAccessoryFee(accessoryFee);
+            item.setFabricFee(this.fabricFee);
+            item.setAccessoryFee(this.accessoryFee);
             item.tidy();
         }
 
@@ -139,5 +121,13 @@ public class BulkBudget extends AbstractDomainRoot {
         material.setBudget(this);
         materials.add(material);
         return material;
+    }
+
+    public BulkBudgetItem createNewItem(BulkOrder order) {
+        var item = new BulkBudgetItem();
+        item.setBudget(this);
+        item.setBulkOrder(order);
+        items.add(item);
+        return item;
     }
 }

@@ -8,7 +8,7 @@
         <app-grid-param label="申请编号">
           <el-input v-model="requestGridParams.query.no" clearable placeholder="申请编号"/>
         </app-grid-param>
-        <app-grid-param label="公司抬头">
+        <app-grid-param label="往来帐户">
           <company-select v-model="requestGridParams.query.companyId" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="状态">
@@ -25,7 +25,7 @@
         <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="申请编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)"/>
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
-          <el-table-column label="公司抬头" prop="companyVo.name" width="140"/>
+          <el-table-column label="往来帐户" prop="companyVo.name" width="140"/>
           <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="发票号" prop="invoiceNos" min-width="120" :formatter="appGridFormatter.array('/')"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -39,8 +39,8 @@
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'请选择公司抬头'}]" label="公司抬头" prop="companyId">
-            <company-select v-model="requestCreator.data.companyId" placeholder="请选择公司抬头" class="w-full"/>
+          <el-form-item :rules="[{required:true,message:'请选择往来帐户'}]" label="往来帐户" prop="companyId">
+            <company-select v-model="requestCreator.data.companyId" placeholder="请选择往来帐户" class="w-full"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
             <el-input-number v-model="requestCreator.data.exchangeRate" :controls="false" :min="0" :precision="6" placeholder="汇率" class="w-full"/>
@@ -60,8 +60,8 @@
 import {onMounted, ref} from "vue";
 import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import cusExpRequestApi from '@/application/api/cusExpRequestApi.ts';
-import type CusExpRequestDto from '@/application/model/dto/CusExpRequestDto.ts';
-import type CusExpRequestQuery from '@/application/model/query/CusExpRequestQuery.ts';
+import type { CusExpRequestDto } from '@/application/model/dto/CusExpRequestDto'
+import type { CusExpRequestQuery } from '@/application/model/query/CusExpRequestQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";

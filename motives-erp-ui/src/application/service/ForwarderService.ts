@@ -1,4 +1,4 @@
-import type ForwarderDto from "@/application/model/dto/ForwarderDto.ts";
+import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
 

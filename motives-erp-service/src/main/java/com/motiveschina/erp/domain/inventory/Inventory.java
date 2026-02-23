@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.annotation.Nonnull;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -32,18 +33,22 @@ public class Inventory {
 
     // 怎么来的
     @Embedded
+    @Nonnull
     private InventoryCtx ctx;
 
     // 库存的东西是什么
     @Embedded
+    @Nonnull
     private InventoryUnit unit;
 
     // 在什么位置
     @Embedded
+    @Nonnull
     private InventoryLocation location;
 
     // 有多少
     @Embedded
+    @Nonnull
     private InventoryQty quantity;
 
     // 总价值
@@ -118,14 +123,14 @@ public class Inventory {
     }
 
     public void updateQuantity(BigDecimal totalQty) {
-            this.quantity = InventoryQty.qty(totalQty != null ? totalQty : BigDecimal.ZERO);
-            this.totalValue = this.unit.totalPriceOf(this.quantity);
-            this.empty = quantity.isEmpty();
-            if (this.empty) {
-                this.status = InventoryStatus.EMPTY;
-            } else {
-                this.status = InventoryStatus.NORMAL;
-            }
+        this.quantity = InventoryQty.qty(totalQty != null ? totalQty : BigDecimal.ZERO);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = quantity.isEmpty();
+        if (this.empty) {
+            this.status = InventoryStatus.EMPTY;
+        } else {
+            this.status = InventoryStatus.NORMAL;
+        }
     }
 
     public void updateStockOutTime(java.time.LocalDateTime time) {

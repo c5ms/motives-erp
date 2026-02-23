@@ -1,11 +1,11 @@
-import type CompanyVo from "../vo/CompanyVo";
-import type CustomerVo from "../vo/CustomerVo";
-import type SysFileDto from "./SysFileDto";
-import type ClauseVo from "../vo/ClauseVo";
-import type FactoryVo from "../vo/FactoryVo";
-import type ProductionContractItemDto from "./ProductionContractItemDto";
+import type { CompanyVo } from "../vo/CompanyVo";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { SysFileDto } from "./SysFileDto";
+import type { ClauseVo } from "../vo/ClauseVo";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { ProductionContractItemDto } from "./ProductionContractItemDto";
 
-export default interface ProductionContractDto {
+export interface ProductionContractDto {
   id?: number;
   version?: number;
   no?: string;

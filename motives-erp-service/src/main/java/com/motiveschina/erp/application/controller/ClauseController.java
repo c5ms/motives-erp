@@ -1,10 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.ClauseConverter;
 import com.motiveschina.erp.application.model.dto.ClauseDto;
 import com.motiveschina.erp.application.model.query.ClauseQuery;
 import com.motiveschina.erp.application.service.ClauseService;
-import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,20 +23,17 @@ import java.util.Optional;
 public class ClauseController {
 
     private final ClauseService clauseService;
-    private final ClauseConverter clauseConverter;
-    private final ClauseRepository clauseRepository;
 
     @Operation(summary = "保存")
     @PostMapping("clause.save")
     public ClauseDto save(@Valid @RequestBody ClauseDto dto) {
-        var clause = clauseService.save(dto);
-        return clauseConverter.toDto(clause);
+        return clauseService.save(dto);
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("clause.getById")
     public Optional<ClauseDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return clauseRepository.findById(id).map(clauseConverter::toDto);
+        return clauseService.getById(id);
     }
 
     @Operation(summary = "删除")
@@ -50,22 +45,19 @@ public class ClauseController {
     @Operation(summary = "提交")
     @PostMapping("clause.submit")
     public ClauseDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        var clause = clauseService.submit(id);
-        return clauseConverter.toDto(clause);
+        return clauseService.submit(id);
     }
 
     @Operation(summary = "启用")
     @PostMapping("clause.enable")
     public ClauseDto enable(@Parameter(description = "ID") @RequestParam Long id) {
-        var clause = clauseService.enable(id);
-        return clauseConverter.toDto(clause);
+        return clauseService.enable(id);
     }
 
     @Operation(summary = "禁用")
     @PostMapping("clause.disable")
     public ClauseDto disable(@Parameter(description = "ID") @RequestParam Long id) {
-        var clause = clauseService.disable(id);
-        return clauseConverter.toDto(clause);
+        return clauseService.disable(id);
     }
 
     @Operation(summary = "分页查询")
@@ -73,7 +65,6 @@ public class ClauseController {
     public PageResult<ClauseDto> query(@ParameterObject ClauseQuery query,
                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = clauseService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements()).map(clauseConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 }
-

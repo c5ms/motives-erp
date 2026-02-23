@@ -1,4 +1,4 @@
-export default interface DingApprovalDto {
+export interface DingApprovalDto {
   id?: number;
   version?: number;
   processInstanceId?: string;

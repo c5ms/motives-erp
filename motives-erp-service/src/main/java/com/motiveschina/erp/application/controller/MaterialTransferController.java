@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.MaterialTransferConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferQuery;
 import com.motiveschina.erp.application.service.MaterialTransferService;
@@ -25,22 +24,19 @@ import java.util.List;
 public class MaterialTransferController {
 
     private final MaterialTransferService materialTransferService;
-    private final MaterialTransferConverter materialTransferConverter;
 
     @Operation(summary = "分页查询")
     @GetMapping("materialTransfer.query")
     public PageResult<MaterialTransferDto> query(@ParameterObject MaterialTransferQuery query,
                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialTransferService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(materialTransferConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "根据物料需求ID查询调拨列表")
     @GetMapping("materialTransfer.listByPlanId")
     public List<MaterialTransferDto> listByPlanId(@Parameter(description = "物料需求ID") @RequestParam Long planId) {
-        var transfers = materialTransferService.listByPlanId(planId);
-        return transfers.stream().map(materialTransferConverter::toDto).toList();
+        return materialTransferService.listByPlanId(planId);
     }
 
     @Operation(summary = "保存调拨计划")
@@ -48,8 +44,7 @@ public class MaterialTransferController {
     @Transactional(rollbackFor = Exception.class)
     public MaterialTransferDto saveTransfer(@Parameter(description = "物料需求ID") @RequestParam Long planId,
                                             @Valid @RequestBody MaterialTransferDto dto) {
-        var transfer = materialTransferService.saveTransfer(planId, dto);
-        return materialTransferConverter.toDto(transfer);
+        return materialTransferService.saveTransfer(planId, dto);
     }
 
     @Operation(summary = "删除调拨计划")
@@ -62,10 +57,9 @@ public class MaterialTransferController {
     @Operation(summary = "查询可用于调拨单的计划（未关联调拨单的计划）")
     @GetMapping("materialTransfer.queryAvailableForTransferOrder")
     public PageResult<MaterialTransferDto> queryAvailableForTransferOrder(@ParameterObject MaterialTransferQuery query,
-                                                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialTransferService.queryAvailableForTransferOrder(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(materialTransferConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
 }

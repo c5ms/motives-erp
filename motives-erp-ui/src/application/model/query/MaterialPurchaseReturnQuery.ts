@@ -1,4 +1,4 @@
-export default interface MaterialPurchaseReturnQuery {
+export interface MaterialPurchaseReturnQuery {
   no?: string;
   status?: string;
   returnDateStart?: string;

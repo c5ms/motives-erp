@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -16,8 +17,14 @@ public class ProductionContractItemDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本号")
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @NotNull(message = "生产计划ID不能为空")
     @Schema(description = "生产计划ID")

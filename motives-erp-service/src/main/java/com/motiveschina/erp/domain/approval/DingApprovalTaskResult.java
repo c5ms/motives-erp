@@ -14,6 +14,6 @@ public enum DingApprovalTaskResult implements DomainEnum {
     /**
      * 转交
      */
-    REDIRECTED;
+    REDIRECTED
 }
 

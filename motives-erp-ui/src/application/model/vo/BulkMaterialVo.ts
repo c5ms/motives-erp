@@ -1,6 +1,6 @@
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
-export default interface BulkMaterialVo {
+export interface BulkMaterialVo {
   id?: number;
   category?: keyof typeof MaterialCategory;
   part?: string;

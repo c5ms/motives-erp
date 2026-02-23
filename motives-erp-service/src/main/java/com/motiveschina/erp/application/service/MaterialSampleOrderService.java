@@ -1,21 +1,23 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialSampleOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrder;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderItem;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderRepository;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.collections4.CollectionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -34,8 +36,10 @@ public class MaterialSampleOrderService {
     private final SupplierRepository supplierRepository;
     private final MaterialSampleOrderRepository materialSampleOrderRepository;
 
+    private final MaterialSampleOrderConverter materialSampleOrderConverter;
+
     @Transactional(rollbackFor = Exception.class)
-    public MaterialSampleOrder save(MaterialSampleOrderDto dto) {
+    public MaterialSampleOrderDto save(MaterialSampleOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
             .map(materialSampleOrderRepository::require)
             .orElseGet(MaterialSampleOrder::new);
@@ -57,7 +61,10 @@ public class MaterialSampleOrderService {
         }
 
         order.tidy();
-        return materialSampleOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
+        return materialSampleOrderRepository.findByIdWithItems(order.getId())
+            .map(materialSampleOrderConverter::toDto)
+            .orElseThrow();
     }
 
 
@@ -69,42 +76,51 @@ public class MaterialSampleOrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialSampleOrder> query(MaterialSampleOrderQuery query, Pageable pageable) {
+    public Page<MaterialSampleOrderDto> query(MaterialSampleOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialSampleOrder.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.category), query.getCategory()))
             .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialSampleOrder.Fields.status).in(query.getStatusIn()))
             .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.status), query.getStatus()))
             .getSpec();
-        return materialSampleOrderRepository.findAll(spec, pageable);
+        return materialSampleOrderRepository.findAll(spec, pageable).map(materialSampleOrderConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialSampleOrder submit(Long id) {
+    public MaterialSampleOrderDto submit(Long id) {
         var order = materialSampleOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT, "非草稿不可提交");
         order.submit();
-        return materialSampleOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
+        return materialSampleOrderRepository.findByIdWithItems(id)
+            .map(materialSampleOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialSampleOrder start(Long id) {
+    public MaterialSampleOrderDto start(Long id) {
         var order = materialSampleOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.PENDING, "仅已生效可开始办理");
         order.startProcess();
-        return materialSampleOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
+        return materialSampleOrderRepository.findByIdWithItems(id)
+            .map(materialSampleOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialSampleOrder complete(Long id) {
+    public MaterialSampleOrderDto complete(Long id) {
         var order = materialSampleOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.ONGOING, "仅开发中可完成办理");
         order.completeProcess();
-        return materialSampleOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
+        return materialSampleOrderRepository.findByIdWithItems(id)
+            .map(materialSampleOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialSampleOrderItem> saveItems(Long orderId, List<MaterialSampleOrderItemDto> itemDtos) {
+    public List<MaterialSampleOrderItemDto> saveItems(Long orderId, List<MaterialSampleOrderItemDto> itemDtos) {
         var order = materialSampleOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT || order.getStatus() == MaterialSampleOrderStatus.ONGOING, "仅草稿或办理中可保存明细");
         if (itemDtos == null) {
@@ -147,7 +163,7 @@ public class MaterialSampleOrderService {
         }
         order.tidy();
         materialSampleOrderRepository.save(order);
-        return saved;
+        return saved.stream().map(materialSampleOrderConverter::toItemDto).toList();
     }
 
 
@@ -158,6 +174,16 @@ public class MaterialSampleOrderService {
         order.removeItems(itemIds);
         order.tidy();
         materialSampleOrderRepository.save(order);
+    }
+
+    public Optional<MaterialSampleOrderDto> getById(Long id) {
+        return materialSampleOrderRepository.findByIdWithItems(id).map(materialSampleOrderConverter::toDto);
+    }
+
+    public Optional<MaterialSampleOrderDto> getByNo(OrderNo no) {
+        return materialSampleOrderRepository.findByNo(no)
+            .flatMap(o -> materialSampleOrderRepository.findByIdWithItems(o.getId()))
+            .map(materialSampleOrderConverter::toDto);
     }
 
 }

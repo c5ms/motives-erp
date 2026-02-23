@@ -1,10 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.ForwarderConverter;
 import com.motiveschina.erp.application.model.dto.ForwarderDto;
 import com.motiveschina.erp.application.model.query.ForwarderQuery;
 import com.motiveschina.erp.application.service.ForwarderService;
-import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,20 +23,17 @@ import java.util.Optional;
 public class ForwarderController {
 
     private final ForwarderService forwarderService;
-    private final ForwarderConverter forwarderConverter;
-    private final ForwarderRepository forwarderRepository;
 
     @Operation(summary = "保存")
     @PostMapping("forwarder.save")
     public ForwarderDto save(@Valid @RequestBody ForwarderDto dto) {
-        var forwarder = forwarderService.save(dto);
-        return forwarderConverter.toDto(forwarder);
+        return forwarderService.save(dto);
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("forwarder.getById")
     public Optional<ForwarderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return forwarderRepository.findById(id).map(forwarderConverter::toDto);
+        return forwarderService.getById(id);
     }
 
     @Operation(summary = "删除")
@@ -50,30 +45,26 @@ public class ForwarderController {
     @Operation(summary = "提交")
     @PostMapping("forwarder.submit")
     public ForwarderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        var forwarder = forwarderService.submit(id);
-        return forwarderConverter.toDto(forwarder);
+        return forwarderService.submit(id);
     }
 
     @Operation(summary = "启用")
     @PostMapping("forwarder.enable")
     public ForwarderDto enable(@Parameter(description = "ID") @RequestParam Long id) {
-        var forwarder = forwarderService.enable(id);
-        return forwarderConverter.toDto(forwarder);
+        return forwarderService.enable(id);
     }
 
     @Operation(summary = "禁用")
     @PostMapping("forwarder.disable")
     public ForwarderDto disable(@Parameter(description = "ID") @RequestParam Long id) {
-        var forwarder = forwarderService.disable(id);
-        return forwarderConverter.toDto(forwarder);
+        return forwarderService.disable(id);
     }
 
     @Operation(summary = "分页查询")
     @GetMapping("forwarder.query")
     public PageResult<ForwarderDto> query(@ParameterObject ForwarderQuery query,
-                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = forwarderService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements()).map(forwarderConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 }
-

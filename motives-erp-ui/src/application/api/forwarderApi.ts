@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
-import type ForwarderQuery from "@/application/model/query/ForwarderQuery.ts";
-import type ForwarderDto from "@/application/model/dto/ForwarderDto.ts";
+import type { ForwarderQuery } from "@/application/model/query/ForwarderQuery"
+import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
 
 const forwarderApi = {
   query(params: ForwarderQuery, page: PageQuery) {

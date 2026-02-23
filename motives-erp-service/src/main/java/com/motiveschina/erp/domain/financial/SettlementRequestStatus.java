@@ -14,5 +14,5 @@ public enum SettlementRequestStatus implements DomainEnum {
     /**
      * 已作废
      */
-    CANCEL;
+    CANCEL
 }

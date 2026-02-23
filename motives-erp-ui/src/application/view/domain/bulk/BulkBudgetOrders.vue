@@ -19,8 +19,8 @@
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="130">
-        <span>{{ row.item.bulkOrder?.customerOrderNo + '' + (row.item.bulkOrder?.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '') }} </span>
+      <el-table-column v-slot="{row}" label="PO号" prop="item.bulkOrder.po" width="130">
+        <span>{{ row.item.bulkOrder?.po + '' + (row.item.bulkOrder?.poItem ? '-' + row.item.bulkOrder.poItem : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
       <el-table-column label="品名" prop="item.bulkOrder.productName" width="100"/>
@@ -76,8 +76,8 @@
         <el-table-column label="FOB成本" prop="item.fobCost" width="80" v-slot="{row}" align="right">
           <span v-if="row.item.fobCost != null">{{ Utils.formatter.money(row.item.fobCost, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
         </el-table-column>
-        <el-table-column label="总成本" prop="item.totalFee" width="80" v-slot="{row}" align="right">
-          <span v-if="row.item.totalFee != null">{{ Utils.formatter.money(row.item.totalFee, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
+        <el-table-column label="总成本" prop="item.totalCost" width="80" v-slot="{row}" align="right">
+          <span v-if="row.item.totalCost != null">{{ Utils.formatter.money(row.item.totalCost, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
         </el-table-column>
         <el-table-column label="单件利润" prop="item.unitProfit" width="80" v-slot="{row}" align="right">
           <span v-if="row.item.unitProfit != null">{{ Utils.formatter.money(row.item.unitProfit, {currency: SystemDefaults.BUDGET_CURRENCY}) }}</span>
@@ -106,8 +106,8 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="no" width="140">
           <bulk-order-link v-if="row.no" :no="row.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户单号" width="130">
-          <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
+        <el-table-column v-slot="{row}" label="PO号" width="130">
+          <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
@@ -138,16 +138,16 @@ import {ref, useTemplateRef, watch} from 'vue'
 import {Back, Delete, List, Plus, Refresh, Save} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
-import type BulkBudgetItemDto from "@/application/model/dto/BulkBudgetItemDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
+import type { BulkBudgetItemDto } from "@/application/model/dto/BulkBudgetItemDto"
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand.ts";
+import type { BudgetSaveCommand } from "@/application/model/command/BudgetSaveCommand"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';

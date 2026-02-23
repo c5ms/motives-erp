@@ -1,12 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
@@ -24,7 +19,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialTransferConverter {
 
     private final InventoryTransferOrderRepository inventoryTransferOrderRepository;
@@ -53,7 +48,7 @@ public class MaterialTransferConverter {
             .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(transfer.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setPreparation(Optional.ofNullable(transfer.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
+            .setPurchaseOrder(Optional.ofNullable(transfer.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
             .setInventoryTransferOrderNo(inventoryTransfer != null && inventoryTransfer.getNo() != null ? inventoryTransfer.getNo().toString() : null)
             .setInventoryTransferOrderStatus(inventoryTransfer != null ? inventoryTransfer.getStatus() : null)
             .setInventorySourceFactory(Optional.ofNullable(srcFactoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))

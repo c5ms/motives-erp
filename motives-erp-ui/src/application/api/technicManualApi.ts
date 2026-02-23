@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type BulkTechnicQuery from "@/application/model/query/BulkTechnicQuery.ts";
-import type BulkTechnicDto from "@/application/model/dto/BulkTechnicDto.ts";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkTechnicQuery } from "@/application/model/query/BulkTechnicQuery"
+import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 
 const technicManualApi = {
   query(params: BulkTechnicQuery, page: PageQuery) {

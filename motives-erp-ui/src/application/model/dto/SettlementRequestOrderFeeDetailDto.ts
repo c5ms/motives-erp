@@ -1,4 +1,4 @@
-export default interface SettlementRequestOrderFeeDetailDto {
+export interface SettlementRequestOrderFeeDetailDto {
   id?: number;
   version?: number;
   settlementOrderId?: number;

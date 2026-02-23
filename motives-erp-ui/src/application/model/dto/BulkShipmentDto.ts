@@ -1,10 +1,10 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
-import type DeliveryRequestVo from "@/application/model/vo/DeliveryRequestVo.ts";
-import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
+import type { DeliveryRequestVo } from "@/application/model/vo/DeliveryRequestVo"
+import type { ProductionScheduleVo } from "@/application/model/vo/ProductionScheduleVo"
 
-export default interface BulkShipmentDto {
+export interface BulkShipmentDto {
   id?: number;
   version?: number;
   no?: string;

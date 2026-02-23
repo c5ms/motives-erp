@@ -19,7 +19,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialSampleOrderConverter {
 
     private final CustomerRepository customerRepository;
@@ -33,14 +33,6 @@ public class MaterialSampleOrderConverter {
             .setCustomerId(customerId)
             .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setItems(toItemDtos(order.getItems()));
-    }
-
-    public MaterialSampleOrderDto toSimpleDto(MaterialSampleOrder order) {
-        if (order == null) return null;
-        var customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
-        return modelMapper.map(order, MaterialSampleOrderDto.class)
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
 
     private List<MaterialSampleOrderItemDto> toItemDtos(List<MaterialSampleOrderItem> items) {

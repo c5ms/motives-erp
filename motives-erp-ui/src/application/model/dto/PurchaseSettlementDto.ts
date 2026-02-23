@@ -1,8 +1,8 @@
-import type SupplierVo from "../vo/SupplierVo";
-import type CustomerVo from "../vo/CustomerVo";
-import type SettlementRequestOrderDto from "./SettlementRequestOrderDto";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { SettlementRequestOrderDto } from "./SettlementRequestOrderDto";
 
-export default interface PurchaseSettlementDto {
+export interface PurchaseSettlementDto {
   id?: number;
   version?: number;
   purchaseId?: number;

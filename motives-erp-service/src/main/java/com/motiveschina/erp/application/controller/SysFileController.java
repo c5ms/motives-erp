@@ -1,11 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
 import com.motiveschina.erp.application.service.SysFileService;
 import com.motiveschina.erp.domain.sys.file.SysFile;
-import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "系统文件管理", description = "系统文件的管理接口")
@@ -32,8 +29,6 @@ import java.util.stream.Collectors;
 public class SysFileController {
 
     private final SysFileService sysFileService;
-    private final SysFileConverter sysFileConverter;
-    private final SysFileRepository sysFileRepository;
 
     @Operation(summary = "上传文件")
     @PostMapping("sysFile.upload")
@@ -47,14 +42,13 @@ public class SysFileController {
         if (name == null) {
             name = originalName;
         }
-        SysFile sysFile = sysFileService.createFile(directory, name, originalName, file.getInputStream());
-        return sysFileConverter.toDto(sysFile);
+        return sysFileService.createFile(directory, name, originalName, file.getInputStream());
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("sysFile.getById")
     public Optional<SysFileDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return sysFileRepository.findById(id).map(sysFileConverter::toDto);
+        return sysFileService.getDtoById(id);
     }
 
     @Operation(summary = "下载文件")
@@ -83,8 +77,7 @@ public class SysFileController {
     public PageResult<SysFileDto> query(@ParameterObject SysFileQuery query,
                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = sysFileService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(sysFileConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "列表查询")
@@ -94,23 +87,20 @@ public class SysFileController {
         if (query == null) {
             query = new SysFileQuery();
         }
-        var files = sysFileService.list(query, sort);
-        return files.stream().map(sysFileConverter::toDto).collect(Collectors.toList());
+        return sysFileService.list(query, sort);
     }
 
     @Operation(summary = "查询所有文件（分页）")
     @GetMapping("sysFile.queryAll")
     public PageResult<SysFileDto> queryAll(@ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = sysFileService.queryAll(pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(sysFileConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "删除")
     @PostMapping("sysFile.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
-        SysFile sysFile = sysFileService.getById(id);
-        sysFileService.delete(sysFile);
+        sysFileService.delete(id);
     }
 
     @Operation(summary = "批量删除")
@@ -122,7 +112,6 @@ public class SysFileController {
     @Operation(summary = "根据ID列表查询")
     @PostMapping("sysFile.listByIds")
     public List<SysFileDto> listByIds(@RequestBody List<Long> ids) {
-        var files = sysFileService.listByIds(ids);
-        return files.stream().map(sysFileConverter::toDto).collect(Collectors.toList());
+        return sysFileService.listByIds(ids);
     }
 }

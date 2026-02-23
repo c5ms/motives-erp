@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.converter.CustomerConverter;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -7,15 +9,12 @@ import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -23,17 +22,16 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CustomerService {
 
+    private final CustomerConverter customerConverter;
     private final CustomerRepository customerRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public Customer save(CustomerDto dto) {
-        var customer = Optional.ofNullable(dto.getId())
-            .map(customerRepository::require)
-            .orElseGet(Customer::new);
-
+    public CustomerDto save(CustomerDto dto) {
         AssertionUtils.must(customerRepository.findByIdNotEqualAndCode(dto.getId(), dto.getCode()).isEmpty(), "客户编码已存在");
         AssertionUtils.must(customerRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), "客户名称已存在");
         AssertionUtils.must(customerRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), "客户简称已存在");
+
+        var customer = Optional.ofNullable(dto.getId()).map(customerRepository::require).orElseGet(Customer::new);
 
         customer.setCode(dto.getCode());
         customer.setName(dto.getName());
@@ -70,8 +68,9 @@ public class CustomerService {
         if (customer.isNew()) {
             customer.setStatus(PartnerStatus.DRAFT);
         }
+        customerRepository.save(customer);
 
-        return customerRepository.save(customer);
+        return customerConverter.toDto(customer);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -81,58 +80,53 @@ public class CustomerService {
         customerRepository.delete(customer);
     }
 
-    @Transactional(readOnly = true)
-    public Page<Customer> query(CustomerQuery query, Pageable pageable) {
-        return customerRepository.findAll(buildCustomerSpec(query), pageable);
+    @Transactional(rollbackFor = Exception.class)
+    public CustomerDto submit(Long id) {
+        var customer = customerRepository.require(id);
+        customer.submit();
+        customerRepository.save(customer);
+        return customerConverter.toDto(customer);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CustomerDto enable(Long id) {
+        var customer = customerRepository.require(id);
+        customer.enable();
+        customerRepository.save(customer);
+        return customerConverter.toDto(customer);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CustomerDto disable(Long id) {
+        var customer = customerRepository.require(id);
+        customer.disable();
+        customerRepository.save(customer);
+        return customerConverter.toDto(customer);
+    }
+
+    public Optional<CustomerDto> getById(Long id) {
+        return customerRepository.findById(id).map(customerConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Customer> queryCustomers(CustomerQuery query, Pageable pageable) {
-        return query(query, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Customer> listCustomers(CustomerQuery query, Sort sort) {
-        return customerRepository.findAll(buildCustomerSpec(query), sort);
-    }
-
-    private org.springframework.data.jpa.domain.Specification<Customer> buildCustomerSpec(CustomerQuery query) {
-        return Specifications.query(Customer.class)
-            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
-            .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
-            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+    public Page<CustomerDto> query(CustomerQuery query, Pageable pageable) {
+        var spec = Specifications.query(Customer.class)
+            .and(StrUtil.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Customer.Fields.name), "%" + query.getName() + "%"))
+            .and(StrUtil.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Customer.Fields.shortName), "%" + query.getShortName() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Customer.Fields.status), query.getStatus()))
             .getSpec();
+        return customerRepository.findAll(spec, pageable).map(customerConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Customer> search(String keyword, Pageable pageable) {
-        Specifications<Customer> spec = Specifications.query(Customer.class)
+    public Page<CustomerDto> search(String keyword, Pageable pageable) {
+        var spec = Specifications.query(Customer.class)
             .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
                 criteriaBuilder.like(root.get(Customer.Fields.name), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Customer.Fields.shortName), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Customer.Fields.code), "%" + keyword + "%")
-            ));
-        return customerRepository.findAll(spec.getSpec(), pageable);
+            )).getSpec();
+        return customerRepository.findAll(spec, pageable).map(customerConverter::toDto);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public Customer submit(Long id) {
-        var customer = customerRepository.require(id);
-        customer.submit();
-        return customerRepository.save(customer);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public Customer enable(Long id) {
-        var customer = customerRepository.require(id);
-        customer.enable();
-        return customerRepository.save(customer);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public Customer disable(Long id) {
-        var customer = customerRepository.require(id);
-        customer.disable();
-        return customerRepository.save(customer);
-    }
 }

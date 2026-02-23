@@ -1,4 +1,4 @@
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

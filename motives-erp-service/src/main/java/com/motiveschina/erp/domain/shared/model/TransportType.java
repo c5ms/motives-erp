@@ -22,5 +22,5 @@ public enum TransportType implements DomainEnum {
     /**
      * 海运
      */
-    SEA_FREIGHT;
+    SEA_FREIGHT
 }

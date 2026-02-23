@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts" setup>
-import type MaterialPurchaseOrderVo from "@/application/model/vo/MaterialPurchaseOrderVo.ts";
+import type { MaterialPurchaseOrderVo } from "@/application/model/vo/MaterialPurchaseOrderVo"
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 

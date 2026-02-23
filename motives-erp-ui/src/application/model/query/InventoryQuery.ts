@@ -1,4 +1,4 @@
-export default interface InventoryQuery {
+export interface InventoryQuery {
   status?: string;
   source?: string;
   type?: string;

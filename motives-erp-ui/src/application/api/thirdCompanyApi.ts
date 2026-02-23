@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type ThirdCompanyQuery from "@/application/model/query/ThirdCompanyQuery";
-import type ThirdCompanyDto from "@/application/model/dto/ThirdCompanyDto";
+import type { ThirdCompanyQuery } from "@/application/model/query/ThirdCompanyQuery";
+import type { ThirdCompanyDto } from "@/application/model/dto/ThirdCompanyDto";
 
 const thirdCompanyApi = {
   query(params: ThirdCompanyQuery, page: PageQuery) {

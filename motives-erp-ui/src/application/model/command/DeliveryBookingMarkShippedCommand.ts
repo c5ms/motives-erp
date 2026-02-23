@@ -1,4 +1,4 @@
-export default interface DeliveryBookingMarkShippedCommand {
+export interface DeliveryBookingMarkShippedCommand {
   shippedAt?: string;
   remark?: string;
 }

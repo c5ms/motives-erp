@@ -1,4 +1,4 @@
-export default interface BulkBomVo {
+export interface BulkBomVo {
   id?: number;
   no?: string;
 }

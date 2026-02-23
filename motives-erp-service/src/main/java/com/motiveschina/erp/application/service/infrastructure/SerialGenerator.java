@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service.infrastructure;
 
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.serial.Serial;
 import com.motiveschina.erp.domain.sys.serial.SerialRepository;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

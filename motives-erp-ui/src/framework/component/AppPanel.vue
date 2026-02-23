@@ -1,30 +1,38 @@
 <template>
-  <div v-loading="isLoading" class="app-panel" :class="{'is-full':isFullScreen, 'is-collapsed':isCollapsed}" element-loading-text="正在加载数据...">
-    <div class="app-panel-container" :class="{'is-full':isFullScreen, 'is-collapsed':isCollapsed}">
-      <div class="app-panel-header" v-if="shouldShowHeader">
+  <div
+    v-loading="isLoading"
+    class="app-panel"
+    :class="{
+      'is-full': isFullScreen,
+      'app-panel-interactive': props.interactive,
+    }"
+    element-loading-text="正在加载数据..."
+    @click="handleRootClick"
+  >
+    <div class="app-panel-container" :class="{'is-full':isFullScreen}">
+      <div v-if="shouldShowHeader" class="app-panel-header" :class="{
+        'app-panel-header-collapsible': props.allowCollapse,
+        'app-panel-header-expanded': !isCollapsed
+      }" @click="props.allowCollapse && handleCollapse()">
         <div class="app-panel-title">
           <app-icon color="var(--el-color-primary)" v-if="props.icon" :icon="props.icon"/>
           <span v-if="props.title && !slots.title">{{ props.title }}</span>
           <slot v-if="slots.title" name="title"/>
         </div>
-        <div class="app-panel-buttons" @dblclick.prevent.stop>
+        <div class="app-panel-buttons" @click.stop>
           <slot name="buttons"/>
-          <template v-if="props.allowCollapse">
-            <div class="w-2 inline-block cursor-pointer"></div>
-            <el-button type="primary" link :icon="Up" @click="handleCollapse" title="展开" v-if="isCollapsed"/>
-            <el-button type="primary" link :icon="Down" @click="handleCollapse" title="收缩" v-if="!isCollapsed"/>
-          </template>
           <template v-if="props.allowMaximize">
-            <div class="w-2 inline-block  cursor-pointer"></div>
-            <el-button type="primary" link :icon="FullScreen" @click="handleFull" title="全屏" v-if="!isFullScreen"/>
-            <el-button type="primary" link :icon="OverallReduction" @click="handleFull" title="还原" v-if="isFullScreen"/>
+            <div class="w-2 inline-block"/>
+            <el-button type="primary" link :icon="FullScreen" title="全屏" @click="handleFull" v-if="!isFullScreen"/>
+            <el-button type="primary" link :icon="OverallReduction" title="还原" @click="handleFull" v-if="isFullScreen"/>
           </template>
+          <el-button v-if="props.allowCollapse" class="app-panel-chevron" :class="{ expanded: !isCollapsed }" :icon="ArrowDown" link/>
         </div>
       </div>
-      <div class="app-panel-body">
+      <div v-show="!props.allowCollapse || !isCollapsed" class="app-panel-body">
         <slot name="default"/>
       </div>
-      <div class="app-panel-footer" v-if="shouldShowFooter && !isCollapsed">
+      <div v-if="shouldShowFooter && (!props.allowCollapse || !isCollapsed)" class="app-panel-footer">
         <slot name="footer"/>
       </div>
     </div>
@@ -35,7 +43,7 @@
 
 import {type Component, computed, type PropType, ref, watch} from 'vue'
 import AppIcon from "@/framework/component/AppIcon.vue";
-import {Down, FullScreen, OverallReduction, Up} from "@icon-park/vue-next";
+import {ArrowDown, FullScreen, OverallReduction} from "@icon-park/vue-next";
 import AppBlock from "@/framework/component/AppBlock.vue";
 
 const slots = defineSlots<{
@@ -49,12 +57,16 @@ const slots = defineSlots<{
 const props = defineProps({
   maximizable: {type: Boolean, default: false},
   title: {type: String},
-  allowMaximize: {type: Boolean, default: true},
+  allowMaximize: {type: Boolean, default: false},
   allowCollapse: {type: Boolean, default: false},
   collapsed: {type: Boolean, default: false},
   icon: {type: Object as PropType<Component>, default: undefined},
   isLoading: {type: Boolean, default: false},
+  interactive: {type: Boolean, default: false},
 })
+
+const emit = defineEmits<{ click: [] }>()
+const handleRootClick = () => { if (props.interactive) emit('click') }
 
 const isFullScreen = ref(false)
 const isCollapsed = ref(props.collapsed)
@@ -93,30 +105,19 @@ watch(() => props.collapsed, (newValue) => {
   }
 }
 
-@keyframes app-panel-collapse {
-  from {
-    max-height: 100%;
-  }
-  to {
-    max-height: 0;
-  }
-}
-
-@keyframes app-panel-expand {
-  from {
-    max-height: 0;
-  }
-  to {
-    max-height: 100%;
-  }
-}
-
 .app-panel {
-  @apply overflow-hidden  bg-white rounded  border border-gray-200;
+  @apply overflow-hidden bg-white rounded border border-gray-200;
 
   &.is-full {
     @apply absolute left-0 top-0 w-full h-full z-50 bg-white p-2 border-0;
     animation: app-panel-zoomIn 150ms;
+  }
+
+  &.app-panel-interactive {
+    @apply cursor-pointer border-gray-300 transition-all duration-150;
+  }
+  &.app-panel-interactive:hover {
+    @apply shadow-md border-blue-300;
   }
 }
 
@@ -124,23 +125,31 @@ watch(() => props.collapsed, (newValue) => {
   @apply flex flex-col size-full;
 
   &.is-full {
-    @apply rounded  overflow-hidden border border-gray-300 h-full;
-  }
-
-  &.is-collapsed {
-    .app-panel-body,
-    .app-panel-footer {
-      @apply h-1;
-    }
+    @apply rounded overflow-hidden border border-gray-300 h-full;
   }
 }
 
 .app-panel-header {
-  @apply flex justify-between items-center border-b border-b-gray-100  bg-gray-50;
+  @apply flex justify-between items-center bg-gray-50 px-2 py-1 border-b border-b-transparent transition-colors duration-150 h-10;
+}
+.app-panel-header-expanded{
+  @apply  border-b-gray-100;
+}
+
+.app-panel-header-collapsible {
+  @apply cursor-pointer hover:bg-gray-100/80 transition-colors;
 }
 
 .app-panel-title {
-  @apply flex space-x-1 items-center  px-2 text-sm font-semibold;
+  @apply flex space-x-1 items-center text-sm font-semibold min-w-0 flex-1;
+}
+
+.app-panel-chevron {
+  @apply text-gray-400 transition-transform duration-200 shrink-0 ml-1;
+}
+
+.app-panel-chevron.expanded {
+  transform: rotate(180deg);
 }
 
 .app-panel-buttons {

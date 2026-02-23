@@ -1,7 +1,7 @@
-import type FactoryVo from "./FactoryVo";
-import type BulkOrderVo from "./BulkOrderVo";
+import type { FactoryVo } from "./FactoryVo"
+import type { BulkOrderVo } from "./BulkOrderVo"
 
-export default interface ProductionScheduleVo {
+export interface ProductionScheduleVo {
   id?: number;
   quantity?: number;
   deliveredQty?: number;

@@ -14,8 +14,8 @@
               <bulk-order-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
               <span v-else>-</span>
             </el-descriptions-item>
-            <el-descriptions-item label="客户订单号">
-              {{ schedule.bulkOrder?.customerOrderNo }}{{ schedule.bulkOrder?.customerOrderItemNo ? '-' + schedule.bulkOrder.customerOrderItemNo : '' }}
+            <el-descriptions-item label="PO号">
+              {{ schedule.bulkOrder?.po }}{{ schedule.bulkOrder?.poItem ? '-' + schedule.bulkOrder.poItem : '' }}
             </el-descriptions-item>
             <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
             <el-descriptions-item label="工厂交期">
@@ -97,8 +97,8 @@
           <el-table-column v-slot="{row}" align="right" label="出勤人数" prop="attendanceCount" width="90">
             {{ utils.formatter.number(row.attendanceCount || 0) }}
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="裁剪数量" prop="cuttingQuantity" width="100">
-            {{ utils.formatter.number(row.cuttingQuantity || 0) }}
+          <el-table-column v-slot="{row}" align="right" label="裁剪数量" prop="additionalQuantity" width="100">
+            {{ utils.formatter.number(row.additionalQuantity || 0) }}
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="上线数量" prop="onlineQuantity" width="100">
             {{ utils.formatter.number(row.onlineQuantity || 0) }}
@@ -145,9 +145,9 @@ import {AddOne, Check, Refresh} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import productionRequestApi from "@/application/api/productionRequestApi.ts";
-import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
+import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -157,8 +157,8 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
-import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 import ProductionReportChart from "./ProductionReportChart.vue";
 import ProductionReportEditDialog from "./ProductionReportEditDialog.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

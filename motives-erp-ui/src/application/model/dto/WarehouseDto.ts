@@ -1,7 +1,7 @@
-import type FactoryVo from "@/application/model/vo/FactoryVo";
-import type ForwarderVo from "@/application/model/vo/ForwarderVo";
+import type { FactoryVo } from "@/application/model/vo/FactoryVo";
+import type { ForwarderVo } from "@/application/model/vo/ForwarderVo";
 
-export default interface WarehouseDto {
+export interface WarehouseDto {
   id?: number;
   version?: number;
   name?: string;

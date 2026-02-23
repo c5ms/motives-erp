@@ -6,5 +6,5 @@ public enum WarehouseType implements DomainEnum {
     FACTORY,
     FORWARDER,
     OTHER,
-    PRIVATE;
+    PRIVATE
 }

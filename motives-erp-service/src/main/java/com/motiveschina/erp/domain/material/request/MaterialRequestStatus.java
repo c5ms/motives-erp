@@ -10,6 +10,6 @@ public enum MaterialRequestStatus implements DomainEnum {
     /**
      * 已无效
      */
-    INVALID;
+    INVALID
 }
 

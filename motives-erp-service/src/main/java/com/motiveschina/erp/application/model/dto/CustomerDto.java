@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "客户")
@@ -17,6 +18,12 @@ public class CustomerDto {
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @NotBlank(message = "客户编码不能为空")
     @Size(max = 64, message = "客户编码长度不能超过64个字符")

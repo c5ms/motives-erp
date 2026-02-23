@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type LoginResult from "@/application/model/dto/LoginResult.ts";
 import type {DIngLoginSettingDto} from "@/application/model/dto/DIngLoginSettingDto.ts";
-import type AuthenticationDto from "@/application/model/dto/AuthenticationDto.ts";
+import type { AuthenticationDto } from "@/application/model/dto/AuthenticationDto"
 
 export default {
   loginByDingDing(authCode: string) {

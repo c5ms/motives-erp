@@ -1,4 +1,4 @@
-export default interface MaterialTransferQuery {
+export interface MaterialTransferQuery {
   supplierId?: number;
   bulkOrderId?: number;
   bulkOrderNo?: string;

@@ -1,4 +1,4 @@
-export default interface MaterialPurchaseReceiptQuery {
+export interface MaterialPurchaseReceiptQuery {
   no?: string;
   keyword?: string;
   status?: string;

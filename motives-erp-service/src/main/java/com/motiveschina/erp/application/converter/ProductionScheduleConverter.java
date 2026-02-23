@@ -20,7 +20,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ProductionScheduleConverter {
 
     private final ProductionScheduleRepository productionScheduleRepository;

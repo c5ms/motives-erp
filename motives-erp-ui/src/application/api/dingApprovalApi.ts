@@ -1,11 +1,11 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type DingApprovalQuery from "@/application/model/query/DingApprovalQuery";
-import type DingApprovalDto from "@/application/model/dto/DingApprovalDto";
-import type DingApprovalCommentCommand from "@/application/model/command/DingApprovalCommentCommand.ts";
-import type DingApprovalExecuteCommand from "@/application/model/command/DingApprovalExecuteCommand.ts";
-import type DingApprovalForwardCommand from "@/application/model/command/DingApprovalForwardCommand.ts";
-import type DingApprovalDetailDto from "@/application/model/dto/DingApprovalDetailDto.ts";
+import type { DingApprovalQuery } from "@/application/model/query/DingApprovalQuery";
+import type { DingApprovalDto } from "@/application/model/dto/DingApprovalDto";
+import type { DingApprovalCommentCommand } from "@/application/model/command/DingApprovalCommentCommand"
+import type { DingApprovalExecuteCommand } from "@/application/model/command/DingApprovalExecuteCommand"
+import type { DingApprovalForwardCommand } from "@/application/model/command/DingApprovalForwardCommand"
+import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
 
 const dingApprovalApi = {
   query(params: DingApprovalQuery, page: PageQuery) {

@@ -1,10 +1,10 @@
-import type ProductionRequestVo from "@/application/model/vo/ProductionRequestVo.ts";
-import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
+import type { ProductionRequestVo } from "@/application/model/vo/ProductionRequestVo"
+import type { ProductionScheduleVo } from "@/application/model/vo/ProductionScheduleVo"
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
 
-export default interface ProductionReportDto {
+export interface ProductionReportDto {
   id?: number;
   reportDate?: string;
   planId?: number;
@@ -26,7 +26,7 @@ export default interface ProductionReportDto {
   productionTeam?: string;
   registeredCount?: number;
   attendanceCount?: number;
-  cuttingQuantity?: number;
+  additionalQuantity?: number;
   onlineQuantity?: number;
   offlineQuantity?: number;
   ironingQuantity?: number;

@@ -1,4 +1,4 @@
-export default interface InventoryTransferOrderQuery {
+export interface InventoryTransferOrderQuery {
   no?: string;
   type?: string;
   styleNo?: string;

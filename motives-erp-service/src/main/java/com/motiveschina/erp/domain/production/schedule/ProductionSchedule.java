@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -235,7 +235,7 @@ public class ProductionSchedule {
         return this;
     }
 
-    public ProductionSchedule withStockStatus(CompleteStatus stockStatus){
+    public ProductionSchedule withStockStatus(CompleteStatus stockStatus) {
         this.stockStatus = stockStatus;
         return this;
     }

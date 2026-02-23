@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
-import type MaterialSampleOrderQuery from "@/application/model/query/MaterialSampleOrderQuery.ts";
-import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
-import type MaterialDevOrderItemDto from "@/application/model/dto/MaterialDevOrderItemDto.ts";
+import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
+import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
+import type { MaterialDevOrderItemDto } from "@/application/model/dto/MaterialDevOrderItemDto"
 
 const materialSampleApi = {
   query(params: MaterialSampleOrderQuery, page: PageQuery) {

@@ -1,8 +1,8 @@
-import type MaterialVo from "../vo/MaterialVo";
-import type BulkMaterialConsumptionDto from "./BulkMaterialConsumptionDto.ts";
-import type BulkMaterialSkuConfigDto from "./BulkMaterialSkuConfigDto.ts";
+import type { MaterialVo } from "../vo/MaterialVo";
+import type { BulkMaterialConsumptionDto } from "./BulkMaterialConsumptionDto.ts";
+import type { BulkMaterialSkuConfigDto } from "./BulkMaterialSkuConfigDto.ts";
 
-export default interface BulkMaterialDto {
+export interface BulkMaterialDto {
   id?: number;
   version?: number;
   category?: string;

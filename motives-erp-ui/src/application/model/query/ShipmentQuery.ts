@@ -1,4 +1,4 @@
-export default interface ShipmentQuery {
+export interface ShipmentQuery {
   no?: string;
   bulkOrderId?: number;
   factoryId?: number;

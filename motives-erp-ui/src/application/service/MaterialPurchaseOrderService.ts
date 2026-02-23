@@ -1,4 +1,4 @@
-import type materialPurchaseOrderDto from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
+import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

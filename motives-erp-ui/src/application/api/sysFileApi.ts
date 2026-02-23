@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import {HttpProgress, type PageQuery, type PageResult} from "@/framework/util/useApiClient.ts";
-import type SysFileQuery from "@/application/model/query/SysFileQuery";
-import type SysFileDto from "@/application/model/dto/SysFileDto";
+import type { SysFileQuery } from "@/application/model/query/SysFileQuery";
+import type { SysFileDto } from "@/application/model/dto/SysFileDto";
 
 const sysFileApi = {
   query(params: SysFileQuery, page: PageQuery) {

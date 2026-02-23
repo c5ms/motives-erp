@@ -7,7 +7,7 @@
 <script lang="ts" setup>
 import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import * as echarts from "echarts";
-import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
+import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
 
 const props = defineProps<{
   reports: ProductionReportDto[];

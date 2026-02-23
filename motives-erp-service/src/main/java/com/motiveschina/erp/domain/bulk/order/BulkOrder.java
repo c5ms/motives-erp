@@ -1,25 +1,28 @@
 package com.motiveschina.erp.domain.bulk.order;
 
-import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.bulk.material.BulkBom;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 
@@ -28,12 +31,7 @@ import java.util.Optional;
 @Getter
 @Setter
 @FieldNameConstants
-@NamedEntityGraph(name = "BulkOrder.withDetails", attributeNodes = {
-    @NamedAttributeNode("items"),
-    @NamedAttributeNode("customer")
-})
 public class BulkOrder extends AbstractDomainRoot {
-    public static final String GRAPH_WITH_DETAILS = "BulkOrder.withDetails";
 
     // 订单编号(系统生成)
     @Convert(converter = OrderNoJpaConverter.class)
@@ -52,13 +50,13 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "style_description", length = 500)
     private String styleDescription;
 
-    // 客户单号
-    @Column(name = "customer_order_no", length = 50)
-    private String customerOrderNo;
+    // PO号
+    @Column(name = "po", length = 50)
+    private String po;
 
-    // 客户子单号
-    @Column(name = "customer_order_item_no", length = 50)
-    private String customerOrderItemNo;
+    // PO子单号
+    @Column(name = "po_item", length = 50)
+    private String poItem;
 
     // 成衣单价
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -81,53 +79,33 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // 报价单ID
-    @Column(name = "quotation_id")
-    private Long quotationId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quotation_id")
+    private BulkQuotation quotation;
 
-    // 报价单明细ID
-    @Column(name = "quotation_item_id")
-    private Long quotationItemId;
-
-    // 报价成本
-    @Column(name = "quotation_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quotationCost;
-
-    // 报价单价
-    @Column(name = "quotation_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quotationPrice;
-
-    // 报价GP
-    @Column(name = "quotation_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quotationGp;
-
-    // 报价状态
     @Enumerated(EnumType.STRING)
     @Column(name = "quotation_status", length = 20)
     private CompleteStatus quotationStatus = CompleteStatus.PENDING;
 
+    // 订单预算
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "budget_id")
+    private BulkBudget budget;
 
-    // 预算ID
-    @Column(name = "budget_id")
-    private Long budgetId;
+    // 订单预算明细
+    @OneToOne
+    @JoinColumn(name = "budget_item_id")
+    private BulkBudgetItem budgetItem;
 
-    // 预算成本
-    @Column(name = "budget_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal budgetCost;
-
-    // 预算毛利率
-    @Column(name = "budget_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal budgetGp;
-
-
-    // 预算状态
+    // 订单预算状态
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", length = 20)
     private CompleteStatus budgetStatus = CompleteStatus.PENDING;
 
-    // 大货物料清单ID
-    @Column(name = "bom_id")
-    private Long bomId;
+    // 大货物料清单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bom_id")
+    private BulkBom bom;
 
     // 工艺书ID
     @Column(name = "technic_id")
@@ -146,7 +124,7 @@ public class BulkOrder extends AbstractDomainRoot {
     private String unit;
 
     // 尺码
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<String> sizes = new ArrayList<>();
 
@@ -188,7 +166,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
 
-
     // 排产状态
     @Enumerated(EnumType.STRING)
     @Column(name = "schedule_status", length = 20)
@@ -202,31 +179,16 @@ public class BulkOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "bulkOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkOrderItem> items = new ArrayList<>();
 
-    /**
-     * 计算并设置大货件数总数
-     * 根据订单明细项的数量自动合计
-     */
-    public void calculateTotalQuantity() {
+    @PrePersist
+    @PreUpdate
+    public void tidy() {
         this.totalQuantity = this.items.stream()
             .mapToInt(BulkOrderItem::getTotalQuantity)
             .sum();
-    }
-
-    // 计算订单所有的尺码集合
-    public void summarizeSizes() {
         this.sizes = this.items.stream()
             .map(BulkOrderItem::getSize)
             .distinct()
             .toList();
-    }
-
-    public void tidyState() {
-        this.calculateTotalQuantity();
-        this.summarizeSizes();
-    }
-
-    public boolean isEffective() {
-        return this.status == BulkOrderStatus.EFFECTIVE;
     }
 
     public Optional<BulkOrderItem> findItem(Long itemId) {
@@ -234,7 +196,7 @@ public class BulkOrder extends AbstractDomainRoot {
             return Optional.empty();
         }
         return this.items.stream()
-            .filter(item -> Objects.equals(item.getId(), itemId))
+            .filter(item -> item.hasTheSameId(itemId))
             .findFirst();
     }
 
@@ -245,23 +207,13 @@ public class BulkOrder extends AbstractDomainRoot {
         return item;
     }
 
-    public List<BulkOrderItem> removeItems(List<Long> itemIds) {
-        var removed = itemIds.stream()
-            .map(this::findItem)
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .toList();
-        this.items.removeAll(removed);
-        calculateTotalQuantity();
-        return removed;
+    public void removeItems(List<Long> itemIds) {
+        this.items.removeIf(item -> itemIds.contains(item.getId()));
+        this.tidy();
     }
 
-    public void applyQuotation(BulkQuotationItem item) {
-        this.quotationId = item.getBulkQuotation().getId();
-        this.quotationItemId = item.getId();
-        this.quotationCost = item.getUnitCost();
-        this.quotationPrice = item.getUnitPrice();
-        this.quotationGp = item.getGp();
+    public void applyQuotation(BulkQuotation quotation) {
+        this.quotation = quotation;
         this.quotationStatus = CompleteStatus.COMPLETED;
     }
 
@@ -271,12 +223,16 @@ public class BulkOrder extends AbstractDomainRoot {
         setStatus(BulkOrderStatus.EFFECTIVE);
     }
 
+    public boolean isEffective() {
+        return this.status == BulkOrderStatus.EFFECTIVE;
+    }
+
     public void completeSchedule() {
-        this.scheduleStatus = CompleteStatus.COMPLETED;
+        this.setScheduleStatus(CompleteStatus.COMPLETED);
     }
 
     public void pendingSchedule() {
-        this.scheduleStatus = CompleteStatus.ONGOING;
+        this.setScheduleStatus(CompleteStatus.ONGOING);
     }
 
 }

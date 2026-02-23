@@ -15,6 +15,12 @@ public class SysFileDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "文件名")
     private String name;
 
@@ -45,9 +51,5 @@ public class SysFileDto {
     @Schema(description = "原始文件名")
     private String originalName;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
 
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 }

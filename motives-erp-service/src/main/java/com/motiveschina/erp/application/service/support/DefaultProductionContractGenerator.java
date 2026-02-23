@@ -8,12 +8,10 @@ import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.bulk.bom.BulkBom;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.bulk.material.BulkBom;
+import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.sys.file.SysFile;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
@@ -22,6 +20,8 @@ import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.file.SysFile;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -62,7 +62,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("production/production-contract.html");
 
-        var viewModel = new ProductionContractViewModel(contract, dictionaryReader, productionScheduleRepository, bulkOrderRepository, bulkBomRepository);
+        var viewModel = new ProductionContractViewModel(contract, dictionaryReader, productionScheduleRepository, bulkOrderRepository);
         Map<String, Object> model = new HashMap<>();
         model.put("model", viewModel);
         return template.render(model);
@@ -83,15 +83,13 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
 
         public ProductionContractViewModel(ProductionContract contract, DictionaryReader dictionaryReader,
                                            ProductionScheduleRepository productionScheduleRepository,
-                                           BulkOrderRepository bulkOrderRepository,
-                                           BulkBomRepository bulkBomRepository) {
+                                           BulkOrderRepository bulkOrderRepository) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
 
             Map<Long, ProductionSchedule> scheduleMap = new HashMap<>();
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
-            Map<Long, BulkBom> bulkPlanMap = new HashMap<>();
 
             if (contract.getItems() != null && !contract.getItems().isEmpty()) {
                 var scheduleIds = contract.getItems().stream()
@@ -112,16 +110,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 if (!bulkOrderIds.isEmpty()) {
                     var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
                     bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
-
-                    var bulkPlanIds = bulkOrders.stream()
-                        .map(BulkOrder::getBomId)
-                        .filter(Objects::nonNull)
-                        .distinct()
-                        .toList();
-                    if (!bulkPlanIds.isEmpty()) {
-                        var bulkPlans = bulkBomRepository.findAllById(bulkPlanIds);
-                        bulkPlanMap = bulkPlans.stream().collect(Collectors.toMap(BulkBom::getId, p -> p));
-                    }
                 }
             }
 
@@ -139,10 +127,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     var plan = schedule.getRequest();
                     var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
 
-                    BulkBom bulkBom = null;
-                    if (bulkOrder != null && bulkOrder.getBomId() != null) {
-                        bulkBom = bulkPlanMap.get(bulkOrder.getBomId());
-                    }
+                    BulkBom bulkBom  = bulkOrder.getBom();
 
                     var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
                     var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
@@ -268,7 +253,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final BigDecimal extraAmount;
         private final BigDecimal totalAmountWithFee;
         private final String orderNo;
-        private final String customerOrderNo;
+        private final String po;
         private final String season;
         private final String productName;
 
@@ -294,7 +279,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.extraAmount = extraAmount;
             this.totalAmountWithFee = totalAmountWithFee;
             this.orderNo = bulkOrder != null && bulkOrder.getNo() != null ? bulkOrder.getNo().toString() : null;
-            this.customerOrderNo = bulkOrder != null ? bulkOrder.getCustomerOrderNo() : null;
+            this.po = bulkOrder != null ? bulkOrder.getPo() : null;
             this.season = bulkOrder != null ? bulkOrder.getSeason() : null;
             this.productName = bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null;
         }

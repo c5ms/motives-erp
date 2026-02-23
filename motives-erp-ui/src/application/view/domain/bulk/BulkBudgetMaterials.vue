@@ -117,8 +117,8 @@
 <script lang="ts" setup>
 import {Back, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
-import type BulkBudgetMaterialDto from "@/application/model/dto/BulkBudgetMaterialDto.ts";
+import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
+import type { BulkBudgetMaterialDto } from "@/application/model/dto/BulkBudgetMaterialDto"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import Utils from "@/framework/util/Utils.ts";

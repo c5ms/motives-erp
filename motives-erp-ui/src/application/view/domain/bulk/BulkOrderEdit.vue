@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="bulkOrderDetail.isLoading" use-scroll>
-    <div v-if="bulkOrderDetail.isReady" class="space-y-1">
+  <app-page :is-loading="bulkOrderDetail.isLoading" :is-ready="bulkOrderDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="bulkOrderDetail.isLoading" title="订单信息">
         <template #title>
           <div class="space-x-1 flex">
@@ -41,11 +41,10 @@
               <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId">
                 {{ bulkOrderDetail.data.customer?.shortName }}
               </el-form-item>
-              <el-form-item label="报价单" prop="quotationItemId">
-                <div class="bg-gray-200 px-1 grow mr-2 rounded" v-if="bulkOrderDetail.data.quotationItem">
-                  {{ bulkOrderDetail.data.quotationItem.no }} {{ utils.formatter.money(bulkOrderDetail.data.quotationItem?.unitPrice || 0, {currency: bulkOrderDetail.data.quotationItem?.currency}) }}
-                </div>
-                <bulk-quotation-selector :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
+              <el-form-item label="报价单" prop="quotationId">
+                <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId"
+                  :customer-id="bulkOrderDetail.data.customerId"
+                  @select="handleQuotationSelect"/>
               </el-form-item>
               <el-form-item class="col-span-1" label="对外工厂">
                 <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
@@ -56,10 +55,10 @@
               <el-form-item :rules="[{required: true, message: '来单日期必填'}]" label="来单日期" prop="orderDate">
                 <el-date-picker v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: '客户单号必填'}]" label="客户单号" prop="customerOrderNo">
+              <el-form-item :rules="[{required: true, message: 'PO号必填'}]" label="PO号" prop="po">
                 <div class="grid grid-cols-2 gap-1 w-full">
-                  <el-input v-model.trim="bulkOrderDetail.data.customerOrderNo" clearable maxlength="50" style="flex: 1"/>
-                  <el-input v-model.trim="bulkOrderDetail.data.customerOrderItemNo" clearable maxlength="50" placeholder="子单号" style="flex: 1"/>
+                  <el-input v-model.trim="bulkOrderDetail.data.po" clearable maxlength="50" />
+                  <el-input v-model.trim="bulkOrderDetail.data.poItem" clearable maxlength="50" placeholder="子单号" />
                 </div>
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
@@ -122,7 +121,7 @@
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
@@ -131,17 +130,17 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkOrderItems from "@/application/view/domain/bulk/BulkOrderItems.vue";
-import BulkQuotationSelector from "@/application/view/domain/bulk/BulkQuotationSelector.vue";
+import BulkQuotationSelector from "@/application/view/support/select/BulkQuotationSelector.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
-import type BulkQuotationItemDto from "@/application/model/dto/BulkQuotationItemDto.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-
+import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
+import HeroPage from "@/application/view/common/HeroPage.vue";
 const props = defineProps<{
   id: number;
 }>()
@@ -152,15 +151,6 @@ const bulkOrderDetail = useDataDetail<BulkOrderDto>()
 const bulkOrderForm = useTemplateRef<FormInstance>('bulkOrderForm')
 
 const formDisabled = computed(() => !bulkOrderDetail.isEditing)
-
-const quotationDisplayText = computed(() => {
-  const q = bulkOrderDetail.data?.quotationItem
-  return q ? utils.formatter.money(q.unitPrice ?? 0, {currency: q.currency}) : '未选择'
-})
-
-function statusDisplayText(value: string | undefined, dict: { findLabel: (v: string) => string | null }) {
-  return value ? (dict.findLabel(value) ?? value) : '-'
-}
 
 const loadBulkOrder = async () => {
   try {
@@ -231,14 +221,15 @@ const handleDelete = async () => {
   }
 };
 
-const handleQuotationItemConfirm = (items: Array<BulkQuotationItemDto>) => {
-  const item = items[0] ?? null
-  if (!item) {
+const handleQuotationSelect = (quotation: BulkQuotationDto | null) => {
+  if (!quotation) {
+    bulkOrderDetail.data!.quotation = undefined
     return
   }
-  bulkOrderDetail.data!.quotationItem = item
-  bulkOrderDetail.data!.quotationItemItemId = item.id || null
-  bulkOrderDetail.data!.quotationItemId = item.quotationId || null
+  bulkOrderDetail.data!.quotation = { ...quotation }
+  bulkOrderDetail.data!.unitPrice = quotation.unitPrice ?? bulkOrderDetail.data!.unitPrice
+  bulkOrderDetail.data!.currency = quotation.currency ?? bulkOrderDetail.data!.currency
+  bulkOrderDetail.data!.color = quotation.color ?? bulkOrderDetail.data!.color
 }
 
 loadBulkOrder()

@@ -14,5 +14,5 @@ public enum MaterialRequestPurpose implements DomainEnum {
     PREPARE_FOR_INTERNAL,
 
     //  物料销售，未开发
-    PURCHASE_FOR_SALE;
+    PURCHASE_FOR_SALE
 }

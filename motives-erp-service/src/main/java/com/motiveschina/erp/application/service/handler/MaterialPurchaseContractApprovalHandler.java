@@ -4,18 +4,16 @@ import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.service.manager.ApprovalHandler;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
-import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,8 +36,6 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final PurchaseManager purchaseManager;
     private final SettlementManager settlementManager;
-    private final MaterialManager materialManager;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
     private final DingProperties dingProperties;
     private final DingClient dingClient;
 

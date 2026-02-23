@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.bulk.material.BulkBomColor;
+import com.motiveschina.erp.domain.bulk.material.BulkBomPo;
+import com.motiveschina.erp.domain.bulk.material.BulkBomSize;
+import com.motiveschina.erp.domain.bulk.material.BulkBomStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -19,6 +22,12 @@ public class BulkBomDto {
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "物料清单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo no;
@@ -50,15 +59,11 @@ public class BulkBomDto {
     @Schema(description = "颜色组", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomColor> colors;
 
-    @Schema(description = "客户订单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomCustomerOrderNo> customerOrderNos;
+    @Schema(description = "PO编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<BulkBomPo> pos;
 
     @Schema(description = "分组列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomGroupDto> groups;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
 
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 }

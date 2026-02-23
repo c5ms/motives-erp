@@ -48,8 +48,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
-import type DeliveryBookingFeeDto from "@/application/model/dto/DeliveryBookingFeeDto.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
+import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

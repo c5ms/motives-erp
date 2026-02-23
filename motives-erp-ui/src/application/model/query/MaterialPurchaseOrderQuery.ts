@@ -1,4 +1,4 @@
-export default interface MaterialPurchaseOrderQuery {
+export interface MaterialPurchaseOrderQuery {
   customerId?: number;
   styleNo?: string;
   status?: string;

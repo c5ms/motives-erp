@@ -110,8 +110,8 @@ import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
-import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
-import type MaterialDevOrderItemDto from "@/application/model/dto/MaterialDevOrderItemDto.ts";
+import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
+import type { MaterialDevOrderItemDto } from "@/application/model/dto/MaterialDevOrderItemDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -126,7 +126,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
-import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
+import type { SupplierDto } from "@/application/model/dto/SupplierDto"
 
 const props = defineProps<{
   order: MaterialSampleOrderDto;

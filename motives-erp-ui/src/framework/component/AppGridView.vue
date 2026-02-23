@@ -81,7 +81,7 @@ const handleQuery = () => {
 @reference "tailwindcss";
 
 .app-grid {
-  @apply space-y-1  h-full flex flex-col ;
+  @apply space-y-1 p-1 h-full flex flex-col ;
 
   .app-grid__body {
     @apply flex flex-col;

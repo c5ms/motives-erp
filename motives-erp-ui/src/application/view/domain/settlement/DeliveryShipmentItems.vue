@@ -112,8 +112,8 @@ import {TableFile} from "@icon-park/vue-next";
 import {computed, ref, toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
-import type DeliverySettlementDto from "@/application/model/dto/DeliverySettlementDto";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto";
+import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 
 const props = defineProps<{

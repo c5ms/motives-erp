@@ -14,5 +14,5 @@ public enum ClauseType implements DomainEnum {
     /**
      * 采购合同
      */
-    PURCHASE_CONTRACT;
+    PURCHASE_CONTRACT
 }

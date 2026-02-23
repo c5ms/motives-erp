@@ -1,6 +1,6 @@
-import type BulkOrderVo from "./BulkOrderVo";
+import type { BulkOrderVo } from "./BulkOrderVo"
 
-export default interface MaterialPurchaseContractItemVo {
+export interface MaterialPurchaseContractItemVo {
   id?: number;
   purchaseContractId?: number;
   purchaseId?: number;

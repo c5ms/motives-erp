@@ -1,28 +1,30 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
-import jakarta.persistence.criteria.JoinType;
-import org.apache.commons.lang3.StringUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -45,8 +47,11 @@ public class MaterialPurchaseReceiptService {
     private final InventoryManager inventoryManager;
     private final MaterialManager materialManager;
 
+    private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
+    private final MaterialPurchaseConverter materialPurchaseConverter;
+
     @Transactional(readOnly = true)
-    public Page<MaterialPurchaseReceipt> query(MaterialPurchaseReceiptQuery query, Pageable pageable) {
+    public Page<MaterialPurchaseReceiptDto> query(MaterialPurchaseReceiptQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchaseReceipt.class)
             .and(Objects.nonNull(query.getNo()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.no), query.getNo().toString()))
             .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> {
@@ -60,20 +65,20 @@ public class MaterialPurchaseReceiptService {
             .and(Objects.nonNull(query.getReceiveDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateEnd()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), query.getStatus()))
             .getSpec();
-        return materialPurchaseReceiptRepository.findAll(spec, pageable);
+        return materialPurchaseReceiptRepository.findAll(spec, pageable).map(materialPurchaseReceiptConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialPurchaseReceipt> search(String keyword,  Pageable pageable) {
+    public Page<MaterialPurchaseReceiptDto> search(String keyword, Pageable pageable) {
         Specifications<MaterialPurchaseReceipt> spec = Specifications.query(MaterialPurchaseReceipt.class)
             .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
                 criteriaBuilder.equal(root.get(MaterialPurchaseReceipt.Fields.no), keyword)
             ));
-        return materialPurchaseReceiptRepository.findAll(spec.getSpec(), pageable);
+        return materialPurchaseReceiptRepository.findAll(spec.getSpec(), pageable).map(materialPurchaseReceiptConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt save(MaterialPurchaseReceiptDto dto) {
+    public MaterialPurchaseReceiptDto save(MaterialPurchaseReceiptDto dto) {
         var receipt = Optional.ofNullable(dto.getId())
             .map(materialPurchaseReceiptRepository::require)
             .orElseGet(() -> MaterialPurchaseReceipt.create(dto.getReceiveDate()));
@@ -94,7 +99,7 @@ public class MaterialPurchaseReceiptService {
         receipt.setReceiver(dto.getReceiver());
         receipt.setRemark(dto.getRemark());
 
-        return materialPurchaseReceiptRepository.save(receipt);
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -105,18 +110,18 @@ public class MaterialPurchaseReceiptService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt submit(Long id) {
+    public MaterialPurchaseReceiptDto submit(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
         AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
-        receipt.setStatus( MaterialPurchaseReceiptStatus.EFFECTIVE);
+        receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
         inventoryManager.confirmMaterialPurchaseReceipt(receipt);
         materialManager.receive(receipt);
-        return materialPurchaseReceiptRepository.save(receipt);
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt revoke(Long id) {
+    public MaterialPurchaseReceiptDto revoke(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
         AssertionUtils.must(!materialPurchaseReturnRepository.existsByReceiptId(receipt.getId()), "该收料单已存在退料单，不允许撤销");
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "收料单状态无效");
@@ -126,33 +131,35 @@ public class MaterialPurchaseReceiptService {
         inventoryManager.cancelMaterialPurchaseReceipt(receipt);
         materialManager.receive(receipt);
 
-        return receipt;
+        return materialPurchaseReceiptConverter.toDto(receipt);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchase> listAvailablePurchase(Long receiptId) {
+    public List<MaterialPurchaseDto> listAvailablePurchase(Long receiptId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractId = receipt.getContractId();
-        return materialPurchaseRepository.findByContractId(contractId);
+        return materialPurchaseRepository.findByContractId(contractId).stream()
+            .map(materialPurchaseConverter::toDto)
+            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt addItemsFromPurchases(Long receiptId, List<Long> purchaseIds) {
+    public MaterialPurchaseReceiptDto addItemsFromPurchases(Long receiptId, List<Long> purchaseIds) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var purchases = materialPurchaseRepository.findAllById(purchaseIds);
         receipt.addItems(purchases);
-        return materialPurchaseReceiptRepository.save(receipt);
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt removeItem(Long receiptId, Long itemId) {
+    public MaterialPurchaseReceiptDto removeItem(Long receiptId, Long itemId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         receipt.removeItem(itemId);
-        return materialPurchaseReceiptRepository.save(receipt);
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceipt updateItems(Long receiptId, List<MaterialPurchaseReceiptItemDto> itemDtos) {
+    public MaterialPurchaseReceiptDto updateItems(Long receiptId, List<MaterialPurchaseReceiptItemDto> itemDtos) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         if (!CollectionUtils.isEmpty(itemDtos)) {
             for (var itemDto : itemDtos) {
@@ -178,6 +185,10 @@ public class MaterialPurchaseReceiptService {
                     });
             }
         }
-        return materialPurchaseReceiptRepository.save(receipt);
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
+    }
+
+    public Optional<MaterialPurchaseReceiptDto> getById(Long id) {
+        return materialPurchaseReceiptRepository.findById(id).map(materialPurchaseReceiptConverter::toDto);
     }
 }

@@ -1,4 +1,4 @@
-export default interface CustomerVo {
+export interface CustomerVo {
   id?: number;
   code?: string;
   name?: string;

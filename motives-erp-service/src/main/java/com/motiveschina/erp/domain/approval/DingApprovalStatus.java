@@ -14,6 +14,6 @@ public enum DingApprovalStatus implements DomainEnum {
     /**
      * 审批完成
      */
-    COMPLETED;
+    COMPLETED
 
 }

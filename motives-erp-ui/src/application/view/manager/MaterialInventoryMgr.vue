@@ -187,8 +187,8 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
-import type InventoryDto from "@/application/model/dto/InventoryDto.ts";
-import type InventoryQuery from "@/application/model/query/InventoryQuery.ts";
+import type { InventoryDto } from "@/application/model/dto/InventoryDto"
+import type { InventoryQuery } from "@/application/model/query/InventoryQuery"
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

@@ -12,7 +12,8 @@
 <script lang="ts" setup>
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
-import type BulkOrderItemDto from "@/application/model/dto/BulkOrderItemDto.ts";
+
+import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const props = defineProps<{
   items?: Array<BulkOrderItemDto>;
@@ -31,7 +32,7 @@ const totalQuantity = computed(() => {
       }
       return true
     })
-    .reduce((sum, item) => sum + ((item.originalQuantity ?? 0) + (item.cuttingQuantity ?? 0)), 0)
+    .reduce((sum, item) => sum + ((item.originalQuantity ?? 0) + (item.additionalQuantity ?? 0)), 0)
 })
 
 const formattedTotalAmount = computed(() => {

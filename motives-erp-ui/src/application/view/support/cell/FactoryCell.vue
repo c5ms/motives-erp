@@ -18,8 +18,8 @@
 </template>
 
 <script lang="ts" setup>
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 import AppTag from "@/framework/component/AppTag.vue";
 import {Search} from "@element-plus/icons-vue";
 import FactorySelectWindow from "@/application/view/support/select/FactorySelectWindow.vue";

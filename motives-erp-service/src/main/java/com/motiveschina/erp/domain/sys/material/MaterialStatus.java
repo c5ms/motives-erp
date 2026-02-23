@@ -14,5 +14,5 @@ public enum MaterialStatus implements DomainEnum {
     /**
      * 已禁用
      */
-    DISABLED;
+    DISABLED
 }

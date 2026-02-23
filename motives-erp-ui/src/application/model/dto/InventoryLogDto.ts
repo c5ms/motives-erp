@@ -1,4 +1,4 @@
-export default interface InventoryLogDto {
+export interface InventoryLogDto {
   id?: number;
   inventoryId?: number;
   way?: string;

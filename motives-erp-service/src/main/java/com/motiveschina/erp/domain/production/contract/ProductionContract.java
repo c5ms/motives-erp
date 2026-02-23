@@ -1,14 +1,15 @@
 package com.motiveschina.erp.domain.production.contract;
 
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.ContractAmount;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.clause.Clause;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -48,7 +49,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
     @Embedded
-    private ProductionContractAmount amount = ProductionContractAmount.empty();
+    private ContractAmount amount = ContractAmount.empty();
 
     @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal extraAmount = BigDecimal.ZERO;
@@ -126,7 +127,7 @@ public class ProductionContract extends AbstractDomainRoot {
         if (this.items == null || this.items.isEmpty()) {
             this.productAmount = BigDecimal.ZERO;
             this.extraAmount = BigDecimal.ZERO;
-            this.amount = ProductionContractAmount.empty();
+            this.amount = ContractAmount.empty();
             this.totalQuantity = 0;
             return;
         }
@@ -146,7 +147,7 @@ public class ProductionContract extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
-        this.amount = ProductionContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
+        this.amount = ContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
 
         this.totalQuantity = this.items.stream()
             .map(ProductionContractItem::getQuantity)

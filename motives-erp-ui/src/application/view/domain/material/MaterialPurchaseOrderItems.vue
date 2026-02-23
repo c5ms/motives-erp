@@ -62,14 +62,14 @@
 import {watch} from "vue";
 import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type materialPurchaseOrderDto from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
-import type MaterialPurchaseOrderItemDto from "@/application/model/dto/MaterialPurchaseOrderItemDto.ts";
+import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
+import type { MaterialPurchaseOrderItemDto } from "@/application/model/dto/MaterialPurchaseOrderItemDto"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto"
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";

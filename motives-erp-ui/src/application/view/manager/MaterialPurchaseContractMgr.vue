@@ -43,13 +43,68 @@
 
       <template #data>
         <div class="grid grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-1 p-1">
-          <purchase-contract-card v-for="contract in contractGrid.rows"
-                                  :key="contract.id"
-                                  :contract="contract"
-                                  @click="handleOpenContract"
-                                  @copy="handleCopyContract"
-                                  @delete="handleDeleteContract"
-                                  @review="handleReviewContract"/>
+          <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
+            <template #title>{{ contract.no }}</template>
+            <template #buttons>
+              <el-button :disabled="!PurchaseContractService.canReview(contract)" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
+              <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
+              <el-button :disabled="!PurchaseContractService.canDelete(contract)" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
+            </template>
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">供应商：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.supplier?.shortName || contract.supplier?.name || '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">客户：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.customer?.shortName || contract.customer?.name || '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">物料大类：</span>
+                <span>{{ SysDictionary.MaterialCategory.findLabel(contract.materialCategory!) }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">物料类型：</span>
+                <span>{{ SysDictionary.MaterialSource.findLabel(contract.materialSource!) }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">采购原因：</span>
+                <span>{{ SysDictionary.MaterialRequestPurpose.findLabel(contract.purpose!) }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">往来账户：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.company?.name || '-' }}</span>
+              </div>
+            </div>
+            <template #footer>
+              <div class="space-y-1">
+                <div class="flex items-center gap-1 mb-1">
+                  <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contract.status"/>
+                  <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contract.settlementStatus"/>
+                  <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"/>
+                  <app-dict-render :dictionary="SysDictionary.MaterialRequestPurpose" :value="contract.purpose"/>
+                  <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="contract.materialSource"/>
+                  <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"/>
+                </div>
+                <div class="bg-linear-to-r from-blue-50 to-indigo-50 rounded p-1.5 mb-1 border border-gray-100">
+                  <div class="flex justify-between items-center mb-0.5">
+                    <span class="text-xs text-gray-600">含税总金额</span>
+                    <span class="text-sm font-bold text-orange-600">{{ contract.totalAmountWithTax != null ? utils.formatter.money(contract.totalAmountWithTax, {currency: contract.currency}) : '-' }}</span>
+                  </div>
+                  <div class="flex justify-between items-center text-xs text-gray-500">
+                    <span>不含税：{{ contract.totalAmount != null ? utils.formatter.money(contract.totalAmount, {currency: contract.currency}) : '-' }}</span>
+                    <span>税额：{{ contract.taxAmount != null ? utils.formatter.money(contract.taxAmount, {currency: contract.currency}) : '-' }}</span>
+                  </div>
+                </div>
+                <div class="flex justify-between items-center text-xs text-gray-500">
+                  <div class="flex items-center gap-2">
+                    <span>付款方式：<app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="contract.paymentMethod" plain/></span>
+                  </div>
+                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemFormats.date) : '' }}</span>
+                </div>
+              </div>
+            </template>
+          </app-panel>
         </div>
         <div v-if="contractGrid.rows.length === 0" class="text-center py-12 text-gray-400">
           <el-empty description="暂无采购合同数据"/>
@@ -68,8 +123,8 @@
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyId">
-            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
+          <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
+            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'合同币种必填'}]" label="合同币种" prop="currency">
             <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种"/>
@@ -109,7 +164,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Check, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
 import type {MaterialPurchaseContractDto} from '@/application/model/dto/MaterialPurchaseContractDto.ts';
@@ -126,19 +181,21 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import type { ClauseDto } from "@/application/model/dto/ClauseDto";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
-import PurchaseContractCard from "@/application/view/domain/material/MaterialPurchaseContractCard.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import {SystemDefaults} from "@/application/common/const.ts";
+import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import utils from "@/framework/util/Utils.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
+import type { SupplierDto } from "@/application/model/dto/SupplierDto"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();
 const contractGridParams = useDataGridParams<MaterialPurchaseContractQuery>({})

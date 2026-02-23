@@ -57,8 +57,8 @@ public class BizDictReader implements DictionaryReader {
         @SuppressWarnings("unchecked")
         List<BizDict> allBizDicts = (List<BizDict>) CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY);
         if (CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY) == null) {
-            synchronized (SystemConstants.CACHE_BIZ_DICTIONARY){
-                if(CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY) == null){
+            synchronized (SystemConstants.CACHE_BIZ_DICTIONARY) {
+                if (CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY) == null) {
                     allBizDicts = bizDictRepository.findAll().stream()
                         .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED).toList();
                     CaffeineStore.setCache(SystemConstants.CACHE_BIZ_DICTIONARY, allBizDicts);

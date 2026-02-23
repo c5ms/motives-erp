@@ -16,7 +16,7 @@
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">报价</span>
-              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.quotationItemStatus"/>
+              <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.quotationStatus"/>
             </div>
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
@@ -35,7 +35,7 @@
           <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
           <span v-else>-</span>
         </el-descriptions-item>
-        <el-descriptions-item label="客户单号">{{ bulkOrderDetail.data.customerOrderNo }}{{ bulkOrderDetail.data.customerOrderItemNo ? '-' + bulkOrderDetail.data.customerOrderItemNo : '' }}</el-descriptions-item>
+        <el-descriptions-item label="PO号">{{ bulkOrderDetail.data.po }}{{ bulkOrderDetail.data.poItem ? '-' + bulkOrderDetail.data.poItem : '' }}</el-descriptions-item>
         <el-descriptions-item label="订单款号">{{ bulkOrderDetail.data.styleNo }}</el-descriptions-item>
         <el-descriptions-item label="产品品名">{{ bulkOrderDetail.data.productName }}</el-descriptions-item>
         <el-descriptions-item label="产品款季">{{ bulkOrderDetail.data.season }}</el-descriptions-item>
@@ -53,8 +53,8 @@
         <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate }}</el-descriptions-item>
         <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate }}</el-descriptions-item>
         <el-descriptions-item label="报价单价">
-          <span v-if="bulkOrderDetail.data.quotationItem">
-            {{ utils.formatter.money(bulkOrderDetail.data.quotationItem?.unitPrice || 0, {currency: bulkOrderDetail.data.quotationItem?.currency}) }}
+          <span v-if="bulkOrderDetail.data.quotation">
+            {{ utils.formatter.money(bulkOrderDetail.data.quotation?.unitPrice || 0, {currency: bulkOrderDetail.data.quotation?.currency}) }}
           </span>
           <span v-else class="text-gray-400">-</span>
         </el-descriptions-item>
@@ -74,29 +74,29 @@
         <el-descriptions-item :span="2" label="款式描述">{{ bulkOrderDetail.data.styleDescription }}</el-descriptions-item>
         <el-descriptions-item :span="2" label="订单备注">{{ bulkOrderDetail.data.remark }}</el-descriptions-item>
       </el-descriptions>
-      <div v-if="bulkOrderDetail.data.budget">
+      <div v-if="bulkOrderDetail.data.budgetItem">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">预算信息</div>
         <el-descriptions :column="7" border direction="vertical">
           <el-descriptions-item label="加工费">
-            <span v-if="bulkOrderDetail.data.budget.processingFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.processingFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+            <span v-if="bulkOrderDetail.data.budgetItem.processingFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.processingFee, {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="物料费">
-            <span v-if="bulkOrderDetail.data.budget.materialFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.materialFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+            <span v-if="(bulkOrderDetail.data.budgetItem.fabricFee ?? 0) + (bulkOrderDetail.data.budgetItem.accessoryFee ?? 0)">{{ utils.formatter.money((bulkOrderDetail.data.budgetItem.fabricFee ?? 0) + (bulkOrderDetail.data.budgetItem.accessoryFee ?? 0), {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="运输费">
-            <span v-if="bulkOrderDetail.data.budget.shippingFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.shippingFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+            <span v-if="bulkOrderDetail.data.budgetItem.shippingFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.shippingFee, {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="管理费">
-            <span v-if="bulkOrderDetail.data.budget.managementFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.managementFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+            <span v-if="bulkOrderDetail.data.budgetItem.managementFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.managementFee, {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="其他费">
-            <span v-if="bulkOrderDetail.data.budget.otherFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.otherFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+            <span v-if="bulkOrderDetail.data.budgetItem.otherFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.otherFee, {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
-          <el-descriptions-item label="总费用">
-            <span v-if="bulkOrderDetail.data.budget.totalFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budget.totalFee, {currency: bulkOrderDetail.data.currency}) }}</span>
+          <el-descriptions-item label="总成本">
+            <span v-if="bulkOrderDetail.data.budgetItem.totalCost != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.totalCost, {currency: bulkOrderDetail.data.currency}) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="GP(%)">
-            <span v-if="bulkOrderDetail.data.budget.gp != null">{{ utils.formatter.number(bulkOrderDetail.data.budget.gp, {digits: 2}) }}%</span>
+            <span v-if="bulkOrderDetail.data.budgetItem.gp != null">{{ utils.formatter.number(bulkOrderDetail.data.budgetItem.gp, {digits: 2}) }}%</span>
           </el-descriptions-item>
         </el-descriptions>
       </div>
@@ -106,11 +106,11 @@
           <el-table-column :formatter="appGridFormatter.yesOrNo('是', '')" align="center" label="样品" prop="isSample" width="70"/>
           <el-table-column label="尺码" prop="size" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="数量" prop="originalQuantity" width="100"/>
-          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="100"/>
+          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="additionalQuantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="100"/>
-          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="90"/>
+          <el-table-column v-if="hasProductItems" :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="additionalRate" width="90"/>
           <el-table-column v-if="hasSampleItems" label="样品类型" prop="name" width="120"/>
-          <el-table-column v-if="hasSampleItems" :formatter="appGridFormatter.date(SystemFormats.date)" label="交付时间" prop="deliveryTime" width="120"/>
+          <el-table-column v-if="hasSampleItems" :formatter="appGridFormatter.date(SystemFormats.date)" label="交付日期" prop="deliveryDate" width="120"/>
           <el-table-column v-if="hasSampleItems" :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="90"/>
           <el-table-column label="备注" min-width="150" prop="remark"/>
         </el-table>
@@ -122,7 +122,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

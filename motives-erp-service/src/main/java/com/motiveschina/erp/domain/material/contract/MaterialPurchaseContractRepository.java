@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.material.contract;
 
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.framework.core.DomainRepository;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -18,11 +18,13 @@ public interface MaterialPurchaseContractRepository extends DomainRepository<Mat
 
     Optional<MaterialPurchaseContract> findByNo(OrderNo no);
 
-    @NotNull
-    @EntityGraph(value = MaterialPurchaseContract.GRAPH_WITH_ITEMS, type = EntityGraph.EntityGraphType.LOAD)
-    Page<MaterialPurchaseContract> findAll(@Nullable Specification<MaterialPurchaseContract> spec, @NotNull Pageable pageable);
+    @EntityGraph(attributePaths = {"supplier", "customer", "contractFile", "company", "clause"})
+    @NonNull
+    Page<MaterialPurchaseContract> findAll(@Nullable Specification<MaterialPurchaseContract> spec, @NonNull Pageable pageable);
 
-    @EntityGraph(value = MaterialPurchaseContract.GRAPH_WITH_ITEMS, type = EntityGraph.EntityGraphType.LOAD)
-    java.util.Optional<MaterialPurchaseContract> findById(Long id);
+    @EntityGraph(attributePaths = {"supplier", "customer", "contractFile", "company", "clause"})
+    @NonNull
+    Optional<MaterialPurchaseContract> findById(@NonNull Long id);
+
 }
 

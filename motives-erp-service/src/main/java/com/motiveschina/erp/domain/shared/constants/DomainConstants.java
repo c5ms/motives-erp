@@ -13,7 +13,7 @@ public class DomainConstants {
     // 大货订单
     public static final String BIZ_BULK_ORDER = "BLK";
     // 报价单
-    public static final String BIZ_BULK_QUOTATION = "BJD";
+    public static final String BIZ_BULK_QUOTATION = "BJD2";
     // BOM
     public static final String BIZ_BULK_BOM = "BOM";
     // 预算
@@ -24,6 +24,8 @@ public class DomainConstants {
     public static final String BIZ_BULK_TECHNIC = "GY";
     // 打样单
     public static final String BIZ_SAMPLE_ORDER = "DY";
+    // 样衣签收单
+    public static final String BIZ_SAMPLE_RECEIPT = "SR";
     // 出运委托
     public static final String BIZ_DELIVERY_REQUEST = "CYWT";
     // 订舱
@@ -52,4 +54,10 @@ public class DomainConstants {
     public static final String BIZ_SETTLEMENT_ORDER = "JSD";
     // 调拨单
     public static final String BIZ_INVENTORY_TRANSFER_ORDER = "TBD";
+    // 样衣登记
+    public static final String BIZ_SAMPLE_GARMENT_REGISTER = "YGR";
+    // 样衣领用单
+    public static final String BIZ_SAMPLE_GARMENT_RECEIPT = "YGL";
+    // 样衣交付单
+    public static final String BIZ_SAMPLE_DELIVERY = "SD";
 }

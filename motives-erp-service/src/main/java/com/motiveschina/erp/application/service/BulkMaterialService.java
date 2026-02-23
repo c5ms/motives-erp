@@ -1,12 +1,13 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
-import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -29,9 +30,10 @@ public class BulkMaterialService {
 
     private final MaterialManager materialManager;
     private final BulkOrderRepository bulkOrderRepository;
+    private final BulkMaterialConverter bulkMaterialConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkMaterial> saveMaterials(Long groupId, List<BulkMaterialDto> materialDtos) {
+    public List<BulkMaterialDto> saveMaterials(Long groupId, List<BulkMaterialDto> materialDtos) {
         var group = bulkBomGroupRepository.require(groupId);
         var bom = group.getBom();
         var sortNum = new LongAdder();
@@ -124,7 +126,7 @@ public class BulkMaterialService {
 
         bulkMaterialRepository.saveAll(materials);
         bulkBomGroupRepository.save(group);
-        return materials;
+        return materials.stream().map(bulkMaterialConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -141,7 +143,7 @@ public class BulkMaterialService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkMaterial confirmMaterial(Long materialId) {
+    public BulkMaterialDto confirmMaterial(Long materialId) {
         var material = bulkMaterialRepository.require(materialId);
         material.confirm();
         bulkMaterialRepository.save(material);
@@ -155,11 +157,11 @@ public class BulkMaterialService {
         }
 
 
-        return material;
+        return bulkMaterialConverter.toDto(material);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkMaterial revokeMaterial(Long materialId) {
+    public BulkMaterialDto revokeMaterial(Long materialId) {
         var hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkMaterialId(materialId);
         AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
 
@@ -168,7 +170,7 @@ public class BulkMaterialService {
         bulkMaterialRepository.save(material);
 
         materialManager.removeFor(material);
-        return material;
+        return bulkMaterialConverter.toDto(material);
     }
 
 }

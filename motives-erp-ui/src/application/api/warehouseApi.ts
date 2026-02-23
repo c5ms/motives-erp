@@ -1,7 +1,7 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type WarehouseQuery from "@/application/model/query/WarehouseQuery";
-import type WarehouseDto from "@/application/model/dto/WarehouseDto";
+import type { WarehouseQuery } from "@/application/model/query/WarehouseQuery";
+import type { WarehouseDto } from "@/application/model/dto/WarehouseDto";
 
 const warehouseApi = {
   query(params: WarehouseQuery, page: PageQuery) {

@@ -1,10 +1,12 @@
 package com.motiveschina.erp.domain.material.contract;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,7 +17,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 可编辑的合同明细项，与 MaterialPurchase 一一对应，支持费用。 */
+/**
+ * 可编辑的合同明细项，与 MaterialPurchase 一一对应，支持费用。
+ */
 @Entity
 @Table(name = "material_purchase_contract_item")
 @Getter
@@ -23,6 +27,7 @@ import java.util.List;
 @FieldNameConstants
 public class MaterialPurchaseContractItem extends AbstractDomainRoot {
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_id")
     private MaterialPurchaseContract contract;
@@ -71,7 +76,7 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
     private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
     @Embedded
-    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
+    private ContractAmount amount = ContractAmount.empty();
 
     public void tidy() {
         this.extraAmount = this.fees
@@ -80,7 +85,7 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
-        this.amount = MaterialPurchaseAmount.create(totalAmountWithTax, this.getContract().getTaxRate());
+        this.amount = ContractAmount.create(totalAmountWithTax, this.getContract().getTaxRate());
     }
 
 }

@@ -1,4 +1,4 @@
-export default interface CustomerQuery {
+export interface CustomerQuery {
   name?: string;
   shortName?: string;
   status?: string;

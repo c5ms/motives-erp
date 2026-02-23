@@ -1,4 +1,4 @@
-export default interface DingApprovalExecuteCommand {
+export interface DingApprovalExecuteCommand {
   processInstanceId: string;
   result: 'agree' | 'refuse';
   remark?: string;

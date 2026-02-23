@@ -51,15 +51,15 @@
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
 import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type DeliverySettlementDto from "@/application/model/dto/DeliverySettlementDto";
-import type DeliverySettlementItemDto from "@/application/model/dto/DeliverySettlementItemDto";
+import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
+import type { DeliverySettlementItemDto } from "@/application/model/dto/DeliverySettlementItemDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand.ts";
+import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand"
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";

@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.ProductionRequestConverter;
+import com.motiveschina.erp.application.model.dto.ProductionRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionRequestQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -20,9 +23,10 @@ public class ProductionRequestService {
 
     private final ProductionRequestRepository productionRequestRepository;
     private final ProductionManager productionManager;
+    private final ProductionRequestConverter productionRequestConverter;
 
     @Transactional(readOnly = true)
-    public Page<ProductionRequest> query(ProductionRequestQuery query, Pageable pageable) {
+    public Page<ProductionRequestDto> query(ProductionRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionRequest.class)
             .and(Objects.nonNull(query.getBulkOrderId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.customer).get("id"), query.getCustomerId()))
@@ -30,34 +34,40 @@ public class ProductionRequestService {
             .and(Objects.nonNull(query.getScheduleCompleted()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.scheduleCompleted), query.getScheduleCompleted()))
             .and(Objects.nonNull(query.getProductionCompleted()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.productionCompleted), query.getProductionCompleted()))
             .getSpec();
-        return productionRequestRepository.findAll(spec, pageable);
+        var page = productionRequestRepository.findAll(spec, pageable);
+        return page.map(productionRequestConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionRequest completeSchedule(Long planId) {
+    public ProductionRequestDto completeSchedule(Long planId) {
         var plan = productionRequestRepository.require(planId);
         productionManager.completeSchedule(plan);
-        return plan;
+        return productionRequestConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionRequest pendingSchedule(Long planId) {
+    public ProductionRequestDto pendingSchedule(Long planId) {
         var plan = productionRequestRepository.require(planId);
         productionManager.pendingSchedule(plan);
-        return plan;
+        return productionRequestConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionRequest completeProduction(Long planId) {
+    public ProductionRequestDto completeProduction(Long planId) {
         var plan = productionRequestRepository.require(planId);
         productionManager.completeProduction(plan);
-        return plan;
+        return productionRequestConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionRequest pendingProduction(Long planId) {
+    public ProductionRequestDto pendingProduction(Long planId) {
         var plan = productionRequestRepository.require(planId);
         productionManager.pendingProduction(plan);
-        return plan;
+        return productionRequestConverter.toDto(plan);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProductionRequestDto> getById(Long id) {
+        return productionRequestRepository.findById(id).map(productionRequestConverter::toDto);
     }
 }

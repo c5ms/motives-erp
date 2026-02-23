@@ -51,14 +51,14 @@ const iconSize = computed(() => {
   <div class="size-full flex items-center justify-center gap-2">
     <div
       :class="[
-          'relative flex items-center justify-center rounded-md border-2 transition-all duration-200 ',
+          'relative flex items-center justify-center rounded border transition-colors duration-150',
           {
-            'bg-blue-500 border-blue-500 shadow-blue-500/30': modelValue && !(disabled || !isEditing),
+            'bg-blue-500 border-blue-500': modelValue && !(disabled || !isEditing),
             'bg-white border-gray-300': !modelValue && !(disabled || !isEditing),
             'bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed': disabled || !isEditing,
             'bg-gray-400 border-gray-400': modelValue && (disabled || !isEditing),
-            'cursor-pointer hover:border-blue-500 hover:shadow-md hover:scale-105': isClickable && !modelValue,
-            'cursor-pointer hover:shadow-lg hover:scale-105': isClickable && modelValue
+            'cursor-pointer hover:border-blue-500': isClickable && !modelValue,
+            'cursor-pointer hover:border-blue-600': isClickable && modelValue
           }
         ]"
       :style="{ width: boxSize, height: boxSize }"

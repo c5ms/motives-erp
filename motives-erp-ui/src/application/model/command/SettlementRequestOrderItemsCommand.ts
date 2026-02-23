@@ -1,4 +1,4 @@
-export default interface SettlementRequestOrderItemsCommand {
+export interface SettlementRequestOrderItemsCommand {
   settlementId: number;
   settlementOrderId: number;
   items: SettlementRequestOrderItemCommand[];

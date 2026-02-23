@@ -25,8 +25,8 @@ import {TableFile} from "@icon-park/vue-next";
 import {toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
-import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto.ts";
-import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto.ts";
+import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
+import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 

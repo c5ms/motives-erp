@@ -162,8 +162,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import forwarderApi from "@/application/api/forwarderApi.ts";
-import type ForwarderDto from "@/application/model/dto/ForwarderDto.ts";
-import type ForwarderQuery from "@/application/model/query/ForwarderQuery.ts";
+import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
+import type { ForwarderQuery } from "@/application/model/query/ForwarderQuery"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

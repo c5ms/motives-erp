@@ -1,4 +1,4 @@
-import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
+import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
 import {allTrue, isExisting, not} from "@/framework/util/Checks.ts";
 
 function canSchedule(plan: ProductionRequestDto) {

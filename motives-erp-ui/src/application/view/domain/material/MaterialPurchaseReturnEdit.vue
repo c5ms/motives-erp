@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="returnDetail.isLoading" use-scroll>
-    <div class="space-y-1" v-if="returnDetail.isReady">
+  <app-page :is-loading="returnDetail.isLoading" :is-ready="returnDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel title="采购退料单信息" :icon="FileText" :is-loading="returnDetail.isLoading">
         <template #title>
           <div class="space-x-1 flex">
@@ -78,7 +78,7 @@
 import {useRouter} from "vue-router";
 import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type MaterialPurchaseReturnDto from "@/application/model/dto/MaterialPurchaseReturnDto.ts";
+import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
 import materialPurchaseReturnApi from '@/application/api/materialPurchaseReturnApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";

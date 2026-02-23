@@ -16,4 +16,6 @@ public interface BulkBudgetItemRepository extends DomainRepository<BulkBudgetIte
     @Query("SELECT item FROM BulkBudgetItem item WHERE item.bulkOrder.id = :bulkOrderId")
     List<BulkBudgetItem> findByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
 
+    @Query("SELECT DISTINCT i.bulkOrder.id FROM BulkBudgetItem i")
+    List<Long> findOrderIdsWithBudget();
 }

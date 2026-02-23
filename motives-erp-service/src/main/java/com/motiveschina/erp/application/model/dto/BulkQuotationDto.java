@@ -8,11 +8,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.math.BigDecimal;
 
 @Data
-@Schema(description = "报价单")
+@Schema(description = "大货报价单")
 public class BulkQuotationDto {
 
     @Schema(description = "ID")
@@ -52,19 +51,36 @@ public class BulkQuotationDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "报价轮数", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "报价轮数")
     private Integer quotationRound;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkQuotationStatus status;
 
-    @Schema(description = "报价项列表")
-    private List<BulkQuotationItemDto> items;
+    @Size(max = 100, message = "颜色长度不能超过100个字符")
+    @Schema(description = "颜色")
+    private String color;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
+    @Schema(description = "数量")
+    private Integer qty;
 
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
+    @Schema(description = "单件成本")
+    private BigDecimal unitCost;
+
+    @Schema(description = "单件报价")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "GP", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal gp;
+
+    @Size(max = 50, message = "币种长度不能超过50个字符")
+    @Schema(description = "币种")
+    private String currency;
+
+    @Schema(description = "是否返单")
+    private Boolean isReturn;
+
+    @Size(max = 50, message = "价格条款长度不能超过50个字符")
+    @Schema(description = "价格条款")
+    private String incoterms;
 }
-

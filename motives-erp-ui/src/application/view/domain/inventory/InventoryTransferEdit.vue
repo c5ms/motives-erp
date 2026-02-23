@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="detail.isLoading" use-scroll>
-    <div v-if="detail.isReady" class="space-y-1">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="Truck" :is-loading="detail.isLoading" title="调拨单信息">
         <template #title>
           <span v-if="detail.data!.no" class="ml-2">{{ detail.data!.no }}</span>
@@ -59,7 +59,7 @@
 import {useTemplateRef} from "vue";
 import {Back, Check, CheckOne, Delete, Edit, Save, Truck} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
-import type InventoryTransferOrderDto from "@/application/model/dto/InventoryTransferOrderDto";
+import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

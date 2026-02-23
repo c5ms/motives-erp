@@ -1,4 +1,4 @@
-export default interface DeliveryRequestQuery {
+export interface DeliveryRequestQuery {
   no?: string;
   invoiceNo?: string;
   customerId?: number;

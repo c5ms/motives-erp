@@ -20,7 +20,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class DeliveryRequestConverter {
 
     private final DeliveryRequestRepository deliveryRequestRepository;

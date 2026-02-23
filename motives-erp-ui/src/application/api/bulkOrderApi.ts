@@ -1,8 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type BulkOrderQuery from "@/application/model/query/BulkOrderQuery.ts";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type BulkOrderItemDto from "@/application/model/dto/BulkOrderItemDto.ts";
+import type { BulkOrderQuery } from "@/application/model/query/BulkOrderQuery"
+import type {BulkOrderDto, BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto"
 
 const bulkOrderApi = {
   query(params: BulkOrderQuery, page: PageQuery) {

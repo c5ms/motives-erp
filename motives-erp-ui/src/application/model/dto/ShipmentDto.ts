@@ -1,7 +1,7 @@
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo";
-import type FactoryVo from "@/application/model/vo/FactoryVo";
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo";
+import type { FactoryVo } from "@/application/model/vo/FactoryVo";
 
-export default interface ShipmentDto {
+export interface ShipmentDto {
   id?: number;
   version?: number;
   no?: string;

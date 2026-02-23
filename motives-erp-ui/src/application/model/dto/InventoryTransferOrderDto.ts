@@ -1,7 +1,7 @@
-import type FactoryVo from "../vo/FactoryVo";
-import type InventoryTransferOrderItemDto from "./InventoryTransferOrderItemDto";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { InventoryTransferOrderItemDto } from "./InventoryTransferOrderItemDto";
 
-export default interface InventoryTransferOrderDto {
+export interface InventoryTransferOrderDto {
   id?: number;
   no?: string;
   type?: string;

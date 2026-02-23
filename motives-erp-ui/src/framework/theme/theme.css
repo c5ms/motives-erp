@@ -8,8 +8,10 @@ html {
 
 :root {
   --el-color-primary: var(--color-sky-600);
-  --el-disabled-bg-color: var(--color-gray-200);
-  --el-disabled-text-color: var(--color-black);
+}
+
+.el-form{
+  --el-disabled-text-color: var(--color-gray-800);
 }
 
 .el-select__wrapper.is-disabled{
@@ -134,9 +136,6 @@ html {
   @apply p-0;
 }
 
-.el-tabs__header {
-  @apply mb-1;
-}
 
 .el-overlay.el-modal-dialog {
   @apply bg-gray-500/35

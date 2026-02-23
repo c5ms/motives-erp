@@ -1,13 +1,14 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
+import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
+import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.inventory.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -28,9 +29,9 @@ import java.util.Optional;
 public class InventoryManager {
 
     private final InventoryRepository inventoryRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
-    private final BulkOrderRepository bulkOrderRepository;
     private final InventoryLogRepository inventoryLogRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
+
 
     /**
      * 记录库存日志
@@ -191,7 +192,6 @@ public class InventoryManager {
 
     }
 
-
     /**
      * 取消采购收料
      */
@@ -239,7 +239,6 @@ public class InventoryManager {
             tidyInventory(inventory);
         }
     }
-
 
     public void cancelMaterialPurchaseReturn(MaterialPurchaseReturn materialPurchaseReturn) {
         if (materialPurchaseReturn == null) {
@@ -322,7 +321,135 @@ public class InventoryManager {
         }
     }
 
+    /**
+     * 样衣签收生效：按数量入库，库存类型 SAMPLE_GARMENT，按款记录
+     */
+    public void confirmSampleReceipt(SampleOrderReceipt receipt) {
+        if (receipt == null || receipt.getQuantity() == null || receipt.getQuantity() <= 0) return;
+        var order = receipt.getSampleOrder();
+        var styleNo = order.getStyle().getCustomerStyleNo();
+        var customer = order.getCustomer();
+        var businessTime = receipt.getReceiptDate() != null ? receipt.getReceiptDate().atStartOfDay() : null;
+        var qty = BigDecimal.valueOf(receipt.getQuantity());
+        var ctx = InventoryCtx.forSampleOrderReceipt(order.getId(), receipt.getId(), styleNo, customer);
+        var unit = InventoryUnit.sampleGarment(styleNo);
+        var location = InventoryLocation.factory(null);
+        var existing = inventoryRepository.findSampleGarmentByStyleNoAndCustomer(styleNo, customer.getId());
+        InventoryLog ctxLog = new InventoryLog();
+        ctxLog.setSampleOrderId(order.getId());
+        ctxLog.setSampleOrderReceiptId(receipt.getId());
+        if (existing.isPresent()) {
+            recordInventoryLog(existing.get(), InventoryLogWay.IN, InventoryLogOperation.SAMPLE_GARMENT_RECEIPT, qty, ctxLog, businessTime);
+        } else {
+            var inventory = Inventory.create(ctx, unit, location, businessTime);
+            inventoryRepository.save(inventory);
+            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.SAMPLE_GARMENT_RECEIPT, qty, ctxLog, businessTime);
+        }
+    }
 
+    /**
+     * 样衣签收撤销：删除该签收单产生的入库日志并整理库存
+     */
+    public void cancelSampleReceipt(SampleOrderReceipt receipt) {
+        if (receipt == null || receipt.getId() == null) return;
+        var logs = inventoryLogRepository.findByWayAndOperationAndSampleOrderReceiptId(InventoryLogWay.IN, InventoryLogOperation.SAMPLE_GARMENT_RECEIPT, receipt.getId());
+        for (InventoryLog log : logs) {
+            var inventory = inventoryRepository.require(log.getInventory().getId());
+            inventory.validateCanCancel();
+            var hasNewOutLog = inventoryLogRepository.hashNewLogAfter(log.getInventory().getId(), log.getId(), InventoryLogWay.OUT);
+            AssertionUtils.mustNot(hasNewOutLog, "样衣入库后存在出库记录，无法撤销");
+            inventoryLogRepository.delete(log);
+            tidyInventory(log.getInventory());
+        }
+    }
 
+    /**
+     * 样衣领用出库：按款扣减库存
+     */
+    public void deductForSampleUsage(SampleUsage usage) {
+        if (usage == null || usage.getQuantity() == null || usage.getQuantity() <= 0) return;
+        var styleNo = usage.getStyle() != null ? usage.getStyle().getCustomerStyleNo() : null;
+        AssertionUtils.must(styleNo != null, "款式不能为空");
+        var qty = BigDecimal.valueOf(usage.getQuantity());
+        var inventories = inventoryRepository.findSampleGarmentByStyleNo(styleNo);
+        AssertionUtils.mustNot(CollectionUtils.isEmpty(inventories), "未找到对应的样衣库存");
+        var totalAvailable = inventories.stream()
+            .map(i -> i.getQuantity().getAvailableQty())
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        AssertionUtils.must(totalAvailable.compareTo(qty) >= 0, "样衣库存可用数量不足");
+        var ctxLog = new InventoryLog();
+        ctxLog.setSampleUsageId(usage.getId());
+        var remaining = qty;
+        for (var inventory : inventories) {
+            if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
+            AssertionUtils.must(!inventory.isLocked(), "库存已被锁定，无法操作");
+            var available = inventory.getQuantity().getAvailableQty();
+            var deduct = remaining.min(available);
+            if (deduct.compareTo(BigDecimal.ZERO) > 0) {
+                recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.SAMPLE_GARMENT_USAGE, deduct, ctxLog);
+                remaining = remaining.subtract(deduct);
+            }
+        }
+    }
+
+    /**
+     * 样衣领用撤销：删除该领用单产生的出库日志并整理库存
+     */
+    public void cancelSampleUsage(SampleUsage usage) {
+        if (usage == null) return;
+        var logs = inventoryLogRepository.findByWayAndOperationAndSampleUsageId(
+            InventoryLogWay.OUT, InventoryLogOperation.SAMPLE_GARMENT_USAGE, usage.getId());
+        for (InventoryLog log : logs) {
+            inventoryLogRepository.delete(log);
+            tidyInventory(log.getInventory());
+        }
+    }
+
+    /**
+     * 样衣交付生效：按数量出库，库存类型 SAMPLE_GARMENT，按款扣减
+     */
+    public void confirmSampleDelivery(SampleOrderDelivery delivery) {
+        if (delivery == null || delivery.getQuantity() == null || delivery.getQuantity() <= 0) return;
+        var order = delivery.getSampleOrder();
+        var styleNo = order.getStyle().getCustomerStyleNo();
+        var qty = BigDecimal.valueOf(delivery.getQuantity());
+        var businessTime = delivery.getDeliveryDate() != null ? delivery.getDeliveryDate().atStartOfDay() : null;
+        var inventories = inventoryRepository.findSampleGarmentByStyleNo(styleNo);
+        AssertionUtils.mustNot(CollectionUtils.isEmpty(inventories), "未找到对应的样衣库存");
+        var totalAvailable = inventories.stream()
+            .map(i -> i.getQuantity().getAvailableQty())
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        AssertionUtils.must(totalAvailable.compareTo(qty) >= 0, "样衣库存可用数量不足");
+        var ctxLog = new InventoryLog();
+        ctxLog.setSampleOrderId(order.getId());
+        ctxLog.setSampleOrderDeliveryId(delivery.getId());
+        var remaining = qty;
+        for (var inventory : inventories) {
+            if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
+            AssertionUtils.must(!inventory.isLocked(), "库存已被锁定，无法操作");
+            var available = inventory.getQuantity().getAvailableQty();
+            var deduct = remaining.min(available);
+            if (deduct.compareTo(BigDecimal.ZERO) > 0) {
+                recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.SAMPLE_GARMENT_DELIVERY, deduct, ctxLog, businessTime);
+                remaining = remaining.subtract(deduct);
+            }
+        }
+    }
+
+    /**
+     * 样衣交付撤销：删除该交付单产生的出库日志并整理库存
+     */
+    public void cancelSampleDelivery(SampleOrderDelivery delivery) {
+        if (delivery == null || delivery.getId() == null) return;
+        var logs = inventoryLogRepository.findByWayAndOperationAndSampleOrderDeliveryId(InventoryLogWay.OUT, InventoryLogOperation.SAMPLE_GARMENT_DELIVERY, delivery.getId());
+        for (InventoryLog log : logs) {
+            var inventory = inventoryRepository.require(log.getInventory().getId());
+            inventory.validateCanCancel();
+            var hasNewOutLog = inventoryLogRepository.hashNewLogAfter(log.getInventory().getId(), log.getId(), InventoryLogWay.OUT);
+            AssertionUtils.mustNot(hasNewOutLog, "样衣出库后存在新的出库记录，无法撤销");
+            inventoryLogRepository.delete(log);
+            tidyInventory(log.getInventory());
+        }
+    }
 }
 

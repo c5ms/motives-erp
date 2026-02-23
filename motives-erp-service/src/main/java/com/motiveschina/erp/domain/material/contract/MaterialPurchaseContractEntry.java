@@ -1,10 +1,11 @@
 package com.motiveschina.erp.domain.material.contract;
 
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -16,7 +17,9 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Arrays;
 
-/** 按物料+工厂+单价等维度聚合的打印明细，Manager 计算后 set 入 Contract。 */
+/**
+ * 按物料+工厂+单价等维度聚合的打印明细，Manager 计算后 set 入 Contract。
+ */
 @Entity
 @Table(name = "material_purchase_contract_entry")
 @Getter
@@ -56,7 +59,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     private LocalDate deliveryDate;
 
     @Embedded
-    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
+    private ContractAmount amount = ContractAmount.empty();
 
     public static MaterialPurchaseContractEntry from(MaterialPurchaseContract contract, MaterialPurchase purchase) {
         var entry = new MaterialPurchaseContractEntry();
@@ -72,7 +75,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
         var totalAmountWithTax = purchase.getUnitPrice() != null && purchase.getScheduleQty() != null
             ? purchase.getUnitPrice().multiply(purchase.getScheduleQty())
             : BigDecimal.ZERO;
-        entry.setAmount(MaterialPurchaseAmount.create(totalAmountWithTax, contract.getTaxRate()));
+        entry.setAmount(ContractAmount.create(totalAmountWithTax, contract.getTaxRate()));
         return entry;
     }
 
@@ -97,7 +100,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
                 : BigDecimal.ZERO)
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         var taxRate = this.contract != null ? this.contract.getTaxRate() : BigDecimal.ZERO;
-        this.amount = MaterialPurchaseAmount.create(totalAmountWithTax, taxRate);
+        this.amount = ContractAmount.create(totalAmountWithTax, taxRate);
         if (this.receiveFactory == null && other.receiveFactory != null) {
             this.receiveFactory = other.receiveFactory;
         }

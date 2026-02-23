@@ -2,16 +2,13 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
-import com.motiveschina.erp.application.model.vo.ClauseVo;
-import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -27,10 +24,9 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ProductionContractConverter {
 
-    private final ProductionContractItemConverter productionContractItemConverter;
     private final FactoryRepository factoryRepository;
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
@@ -97,6 +93,22 @@ public class ProductionContractConverter {
             .setTotalAmount(item.getTotalAmount())
             .setExtraAmount(item.getExtraAmount())
             .setSchedule(Optional.ofNullable(item.getScheduleId()).flatMap(productionScheduleRepository::findById).map(s -> modelMapper.map(s, ProductionScheduleVo.class)).orElse(null))
-            .setFees(item.getFees() != null ? item.getFees().stream().map(productionContractItemConverter::toDto).toList() : null);
+            .setFees(item.getFees() != null ? item.getFees().stream().map(this::toItemFeeDto).toList() : null);
+    }
+
+    public ProductionContractItemFeeDto toItemFeeDto(ProductionContractItemFee fee) {
+        if (fee == null) return null;
+        var bulkOrderVo = Optional.ofNullable(fee.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null);
+        return new ProductionContractItemFeeDto()
+            .setId(fee.getId())
+            .setVersion(fee.getVersion())
+            .setBulkOrderId(fee.getBulkOrderId())
+            .setProductionContractId(fee.getProductionContractItem() != null && fee.getProductionContractItem().getContract() != null ? fee.getProductionContractItem().getContract().getId() : null)
+            .setProductionContractItemId(fee.getProductionContractItem() != null ? fee.getProductionContractItem().getId() : null)
+            .setFeeType(fee.getFeeType())
+            .setAmount(fee.getAmount())
+            .setRemark(fee.getRemark())
+            .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
+            .setBulkOrder(bulkOrderVo);
     }
 }

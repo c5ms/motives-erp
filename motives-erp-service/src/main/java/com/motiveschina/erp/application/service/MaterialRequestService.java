@@ -1,8 +1,11 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.FactoryConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,9 +29,15 @@ public class MaterialRequestService {
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialManager materialManager;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialRequestConverter materialRequestConverter;
+    private final FactoryConverter factoryConverter;
+
+    public Optional<MaterialRequestDto> getById(Long id) {
+        return materialRequestRepository.findById(id).map(materialRequestConverter::toDto);
+    }
 
     @Transactional(readOnly = true)
-    public Page<MaterialRequest> query(MaterialRequestQuery query, Pageable pageable) {
+    public Page<MaterialRequestDto> query(MaterialRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialRequest.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.styleNo), "%" + query.getStyleNo() + "%"))
@@ -36,25 +46,25 @@ public class MaterialRequestService {
             .and(Objects.nonNull(query.getBulkMaterialId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkMaterialId), query.getBulkMaterialId()))
             .and(Objects.nonNull(query.getPurchaseCompleted()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCompleted), query.getPurchaseCompleted()))
             .getSpec();
-        return materialRequestRepository.findAll(spec, pageable);
+        return materialRequestRepository.findAll(spec, pageable).map(materialRequestConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialRequest completePurchase(Long planId) {
+    public MaterialRequestDto completePurchase(Long planId) {
         var plan = materialRequestRepository.require(planId);
         materialManager.completePurchase(plan);
-        return plan;
+        return materialRequestConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialRequest pendingPurchase(Long planId) {
+    public MaterialRequestDto pendingPurchase(Long planId) {
         var plan = materialRequestRepository.require(planId);
         materialManager.pendingPurchase(plan);
-        return plan;
+        return materialRequestConverter.toDto(plan);
     }
 
     @Transactional(readOnly = true)
-    public List<Factory> getAvailableReceiveFactories(Long planId) {
+    public List<FactoryVo> getAvailableReceiveFactories(Long planId) {
         var plan = materialRequestRepository.require(planId);
         if (plan.getBulkOrderId() == null) {
             return List.of();
@@ -62,11 +72,9 @@ public class MaterialRequestService {
 
         var schedules = productionScheduleRepository.findByBulkOrderId(plan.getBulkOrderId());
 
-        // todo 判断下，是否需要根据工厂自动计算采购数量
-        // 注意：已移除 ProductionScheduleItem，如需按订单明细计算，请直接从订单获取明细
-
         return schedules.stream()
             .map(ProductionSchedule::getFactory)
+            .map(factoryConverter::toVo)
             .toList();
     }
 }

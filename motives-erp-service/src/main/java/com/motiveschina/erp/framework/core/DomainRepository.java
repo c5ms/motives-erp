@@ -10,4 +10,8 @@ public interface DomainRepository<D, ID> extends JpaRepository<D, ID>, JpaSpecif
     default D require(ID id) throws NotFoundException {
         return findById(id).orElseThrow(NotFoundException::empty);
     }
+
+    default D require(ID id, String message) {
+        return findById(id).orElseThrow(() -> NotFoundException.of(message));
+    }
 }

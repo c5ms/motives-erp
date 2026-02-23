@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
-import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
-import type CusExpRequestQuery from "@/application/model/query/CusExpRequestQuery.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
+import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
+import type { CusExpRequestQuery } from "@/application/model/query/CusExpRequestQuery"
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
 
 const cusExpRequestApi = {

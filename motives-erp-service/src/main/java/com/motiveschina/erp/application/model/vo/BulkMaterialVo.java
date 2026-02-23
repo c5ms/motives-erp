@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialStatus;
+import com.motiveschina.erp.domain.bulk.material.BulkMaterialStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

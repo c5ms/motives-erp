@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts" setup>
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
 
 const props = defineProps<{
   customer?: CustomerVo;

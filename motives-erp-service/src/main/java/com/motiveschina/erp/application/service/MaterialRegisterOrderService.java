@@ -1,24 +1,25 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialRegisterOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialRegisterOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderRepository;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,8 +39,10 @@ public class MaterialRegisterOrderService {
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
 
+    private final MaterialRegisterOrderConverter materialRegisterOrderConverter;
+
     @Transactional(rollbackFor = Exception.class)
-    public MaterialRegisterOrder save(MaterialRegisterOrderDto dto) {
+    public MaterialRegisterOrderDto save(MaterialRegisterOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
             .flatMap(materialRegisterOrderRepository::findByIdWithItems)
             .orElseGet(MaterialRegisterOrder::new);
@@ -96,11 +99,11 @@ public class MaterialRegisterOrderService {
             item.setInternalArticle(itemDto.getInternalArticle());
         }
 
-        return materialRegisterOrderRepository.save(order);
+        return materialRegisterOrderConverter.toDto(materialRegisterOrderRepository.save(order));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialRegisterOrder submit(Long id) {
+    public MaterialRegisterOrderDto submit(Long id) {
         var order = materialRegisterOrderRepository.findByIdWithItems(id).orElseThrow();
         AssertionUtils.must(order.getStatus() == MaterialRegisterOrderStatus.DRAFT, "只有草稿状态可提交");
         AssertionUtils.must(order.getItems() != null && !order.getItems().isEmpty(), "至少需要一条明细");
@@ -148,7 +151,7 @@ public class MaterialRegisterOrderService {
         }
 
         order.submit();
-        return materialRegisterOrderRepository.save(order);
+        return materialRegisterOrderConverter.toDto(materialRegisterOrderRepository.save(order));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -159,7 +162,7 @@ public class MaterialRegisterOrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialRegisterOrder> query(MaterialRegisterOrderQuery query, Pageable pageable) {
+    public Page<MaterialRegisterOrderDto> query(MaterialRegisterOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialRegisterOrder.class)
             .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.type), query.getType()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.supplier).get("id"), query.getSupplierId()))
@@ -175,6 +178,10 @@ public class MaterialRegisterOrderService {
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.category), query.getCategory()))
             .getSpec();
-        return materialRegisterOrderRepository.findAll(spec, pageable);
+        return materialRegisterOrderRepository.findAll(spec, pageable).map(materialRegisterOrderConverter::toDto);
+    }
+
+    public Optional<MaterialRegisterOrderDto> getByIdWithItems(Long id) {
+        return materialRegisterOrderRepository.findByIdWithItems(id).map(materialRegisterOrderConverter::toDto);
     }
 }

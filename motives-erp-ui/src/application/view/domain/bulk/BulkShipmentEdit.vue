@@ -1,6 +1,6 @@
 <template>
   <app-page :is-loading="shipmentDetail.isLoading">
-    <div v-if="shipmentDetail.isReady" class="space-y-1">
+    <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
           <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
@@ -114,7 +114,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

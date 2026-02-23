@@ -1,10 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
 import com.motiveschina.erp.domain.inventory.InventorySource;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
@@ -33,6 +29,9 @@ public class InventoryDto {
 
     @Schema(description = "物料ID")
     private Long materialId;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -82,6 +81,9 @@ public class InventoryDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
@@ -91,7 +93,34 @@ public class InventoryDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseOrderVo purchaseOrder;
+
+    @Schema(description = "物料采购单ID")
+    private Long purchaseOrderId;
+
+
+    @Schema(description = "打样单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SampleOrderVo sampleOrder;
+
+    @Schema(description = "打样单ID")
+    private Long sampleOrderId;
+
+    @Schema(description = "款号（样衣）")
+    private String styleNo;
+
+    @Schema(description = "颜色（样衣）")
+    private String color;
+
+    @Schema(description = "尺码（样衣）")
+    private String size;
+
+    @Schema(description = "客户简称（样衣）")
+    private String customerShortName;
+
+
 }
 

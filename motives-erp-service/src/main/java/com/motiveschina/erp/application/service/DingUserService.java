@@ -7,17 +7,20 @@ import cn.hutool.json.JSONUtil;
 import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.converter.DingUserConvertor;
+import com.motiveschina.erp.application.model.dto.AuthedUserDto;
+import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.dto.DingUserQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
 import lombok.RequiredArgsConstructor;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.framework.core.Specifications;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -43,9 +46,10 @@ public class DingUserService {
     private final AuthenticationProvider authenticationProvider;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
+    private final DingUserConvertor dingUserConvertor;
 
     @Transactional(rollbackFor = Exception.class)
-    public DingUser loginByAuthCode(String authCode) throws Exception {
+    public DingUserDto loginByAuthCode(String authCode) throws Exception {
         var token = dingClient.getUserTokenForSso(authCode);
         var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
         var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
@@ -53,33 +57,47 @@ public class DingUserService {
         var dingUser = syncUser(getUserResponse);
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
         dingUserRepository.save(dingUser);
-        return dingUser;
+        return dingUserConvertor.toDto(dingUser);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Optional<DingUser> syncUserByUserId(String userid) {
+    public Optional<DingUserDto> syncUserByUserId(String userid) {
         var getUserResponse = dingClient.getUserByUserId(userid);
         if (null != getUserResponse) {
             var dingUser = syncUser(getUserResponse);
             dingUserRepository.save(dingUser);
-            return Optional.ofNullable(dingUser);
+            return Optional.ofNullable(dingUserConvertor.toDto(dingUser));
         }
         return Optional.empty();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<DingUser> syncUserByDept(Long deptId) {
+    public List<DingUserDto> syncUserByDept(Long deptId) {
         var users = new ArrayList<>(syncUsersByDeptId(deptId));
 
         var subDeptList = dingDeptRepository.findByParentId(deptId);
         if (CollectionUtils.isNotEmpty(subDeptList)) {
             for (DingDept subDept : subDeptList) {
                 if (subDept.getDeptId() != null) {
-                    users.addAll(syncUserByDept(subDept.getDeptId()));
+                    users.addAll(syncUserByDeptRaw(subDept.getDeptId()));
                 }
             }
         }
         dingUserRepository.saveAll(users);
+        return users.stream().map(dingUserConvertor::toDto).toList();
+    }
+
+    private List<DingUser> syncUserByDeptRaw(Long deptId) {
+        var users = new ArrayList<>(syncUsersByDeptId(deptId));
+
+        var subDeptList = dingDeptRepository.findByParentId(deptId);
+        if (CollectionUtils.isNotEmpty(subDeptList)) {
+            for (DingDept subDept : subDeptList) {
+                if (subDept.getDeptId() != null) {
+                    users.addAll(syncUserByDeptRaw(subDept.getDeptId()));
+                }
+            }
+        }
         return users;
     }
 
@@ -109,7 +127,7 @@ public class DingUserService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<DingUser> syncUserByExcel(InputStream inputStream) throws Exception {
+    public List<DingUserDto> syncUserByExcel(InputStream inputStream) throws Exception {
         var params = new ImportParams();
         params.setHeadRows(1);
         List<DingUserImportDto> rcs = ExcelImportUtil.importExcel(inputStream, DingUserImportDto.class, params);
@@ -123,15 +141,15 @@ public class DingUserService {
 
         var userCompleted = new ArrayList<DingUser>();
         for (DingUser user : users) {
-            var dingUser = syncUserByUserId(user.getUserId());
+            var dingUser = dingUserRepository.findByUserId(user.getUserId());
             dingUser.ifPresentOrElse(userCompleted::add, () -> user.setActive(false));
         }
         dingUserRepository.saveAll(userCompleted);
-        return users;
+        return users.stream().map(dingUserConvertor::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<DingUser> query(DingUserQuery query, Pageable pageable) {
+    public Page<DingUserDto> query(DingUserQuery query, Pageable pageable) {
         final List<Long> deptIds = Objects.nonNull(query.getDeptId())
             ? getAllSubDeptIds(query.getDeptId(), dingDeptRepository.findAll())
             : null;
@@ -140,24 +158,30 @@ public class DingUserService {
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
             .getSpec();
-        return dingUserRepository.findAll(spec, pageable);
+        return dingUserRepository.findAll(spec, pageable).map(dingUserConvertor::toDto);
+    }
+
+    public List<DingUserDto> search(DingUserQuery query) {
+        var spec = Specifications.query(DingUser.class)
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(Objects.nonNull(query.getDeptId()), (root, q, b) -> b.equal(root.get("deptId"), query.getDeptId()))
+            .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
+            .getSpec();
+        return dingUserRepository.findAll(spec).stream().map(dingUserConvertor::toDto).toList();
+    }
+
+    public Optional<AuthedUserDto> findById(Long userId) {
+        return dingUserRepository.findById(userId).map(dingUserConvertor::toAuthedUserDto);
     }
 
     private DingUser syncUser(DingUserImportDto rc) {
-        // 根据用户ID查找现有用户，如果不存在则创建新用户
         var dingUser = dingUserRepository.findByUserId(rc.getUserId()).orElseGet(DingUser::new);
 
-        // 设置基本信息
         dingUser.setUserId(rc.getUserId());
-
-        // 优先使用英文名，如果为空则使用用户ID
         dingUser.setName(rc.getName());
-
-        // 设置入职时间和部门信息
         dingUser.setHiredDate(rc.getEntryDate());
         dingUser.setDeptId(rc.getMainDeptId());
-        dingUser.setActive(true); // 默认启用
-        // 邮箱 手机 座机 小号
+        dingUser.setActive(true);
         dingUser.setEmail(rc.getEmail());
         dingUser.setMobile(rc.getMobile());
 
@@ -185,19 +209,8 @@ public class DingUserService {
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
 
-//        // sync all depts by the user
-//        var dingDepts = new ArrayList<DingDept>();
-//        for (OapiV2DepartmentListparentbyuserResponse.DeptParentResponse deptParentResponse : dingClient.listDeptByUserId(resp.getUserid()).getParentList()) {
-//            for (Long deptId : CollectionUtil.reverse(deptParentResponse.getParentDeptIdList())) {
-//                var dingDept = syncDeptById(deptId);
-//                dingDepts.add(dingDept);
-//            }
-//        }
-//        dingDeptRepository.saveAll(dingDepts);
-
         return dingUser;
     }
-
 
     private DingDept syncDeptById(Long deptId) {
         var dept = dingClient.getDeptByDeptId(deptId);
@@ -226,12 +239,15 @@ public class DingUserService {
             });
     }
 
-    public Authentication authorize(DingUser dingUser, String authCode) {
-        // 应用内部授权
+    public Authentication authorize(String authCode) throws Exception {
+        var token = dingClient.getUserTokenForSso(authCode);
+        var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
+        var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
+        var getUserResponse = dingClient.getUserByUserId(unionIdResponse.getUserid());
+        var dingUser = syncUser(getUserResponse);
         var principal = new Principal(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
         var authenticationToken = new PrincipalAuthenticationToken(principal, authCode);
         return authenticationProvider.authenticate(authenticationToken);
     }
-
 
 }

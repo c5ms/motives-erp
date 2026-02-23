@@ -1,4 +1,4 @@
-import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
+import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
 import {allTrue, anyTrue, isExisting, isNew, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
 import bulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";

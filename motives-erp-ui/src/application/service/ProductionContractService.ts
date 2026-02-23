@@ -1,6 +1,6 @@
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
-import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
 
 const DRAFT_OR_REVOKED = [ProductionContractStatus.DRAFT, ProductionContractStatus.REVOKED];
 

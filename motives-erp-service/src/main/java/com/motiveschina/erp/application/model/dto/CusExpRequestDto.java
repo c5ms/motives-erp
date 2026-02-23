@@ -15,8 +15,14 @@ public class CusExpRequestDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本号")
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "申请编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String no;
@@ -41,10 +47,4 @@ public class CusExpRequestDto {
 
     @Schema(description = "货物明细")
     private List<CusExpRequestGoodDto> goods;
-
-    @Schema(description = "创建时间")
-    private LocalDateTime createAt;
-
-    @Schema(description = "更新时间")
-    private LocalDateTime updateAt;
 }

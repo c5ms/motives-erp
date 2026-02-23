@@ -36,8 +36,8 @@ import {ref, watch} from "vue";
 import {Box, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";

@@ -1,78 +1,85 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.SysFileDto;
-import com.motiveschina.erp.application.model.vo.ClauseVo;
-import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
+import cn.hutool.core.bean.BeanUtil;
+import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
-import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.file.SysFileRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.framework.core.DomainRoot;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialPurchaseContractConverter {
 
-    private final MaterialPurchaseContractItemConverter materialPurchaseContractItemConverter;
-    private final MaterialPurchaseContractEntryConverter materialPurchaseContractEntryConverter;
-    private final MaterialPurchaseContractSummaryConverter materialPurchaseContractSummaryConverter;
-    private final MaterialPurchaseReceiverConverter materialPurchaseReceiverConverter;
-    private final SupplierRepository supplierRepository;
-    private final CustomerRepository customerRepository;
-    private final CompanyRepository companyRepository;
-    private final SysFileRepository sysFileRepository;
-    private final ClauseRepository clauseRepository;
-    private final ModelMapper modelMapper;
+    private final BulkOrderRepository bulkOrderRepository;
+    private final FactoryRepository factoryRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
 
-    public MaterialPurchaseContractDto toSimpleDto(MaterialPurchaseContract contract) {
-        return toDto(contract, false);
-    }
-
-    public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract) {
-        return toDto(contract, true);
-    }
-
-    public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract, boolean withDetail) {
+    // toQueryResult 通常用于列表查询，避免返回对象中包含多余字段
+    public MaterialPurchaseContractDto toQueryResult(MaterialPurchaseContract contract) {
         if (contract == null) return null;
-        var supplierId = contract.getSupplier() != null ? contract.getSupplier().getId() : null;
-        var customerId = contract.getCustomer() != null ? contract.getCustomer().getId() : null;
-        var companyId = contract.getCompany() != null ? contract.getCompany().getId() : null;
-        var clauseId = contract.getClause() != null ? contract.getClause().getId() : null;
-        var contractFileId = contract.getContractFile() != null ? contract.getContractFile().getId() : null;
-        var amt = contract.getAmount();
-        var dto = modelMapper.map(contract, MaterialPurchaseContractDto.class)
-            .setSupplierId(supplierId)
-            .setCustomerId(customerId)
-            .setContractFileId(contractFileId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setContractFile(Optional.ofNullable(contract.getContractFile()).map(f -> modelMapper.map(f, SysFileDto.class)).orElse(null))
-            .setCompany(Optional.ofNullable(companyId).flatMap(companyRepository::findById).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
-            .setClause(Optional.ofNullable(contract.getClause()).map(c -> modelMapper.map(c, ClauseVo.class)).orElse(null))
-            .setCompanyId(companyId)
-            .setClauseId(clauseId)
-            .setTotalAmountWithTax(amt != null ? amt.getTotalAmountWithTax() : null)
-            .setTotalAmount(amt != null ? amt.getTotalAmount() : null)
-            .setTaxAmount(amt != null ? amt.getTaxAmount() : null);
-        if (withDetail) {
-            dto.setItems(contract.getItems() != null ? contract.getItems().stream().map(materialPurchaseContractItemConverter::toDto).toList() : Collections.emptyList())
-                .setEntries(contract.getEntries() != null ? contract.getEntries().stream().map(materialPurchaseContractEntryConverter::toDto).toList() : Collections.emptyList())
-                .setSummaries(contract.getSummaries() != null ? contract.getSummaries().stream().map(materialPurchaseContractSummaryConverter::toDto).toList() : Collections.emptyList())
-                .setReceivers(contract.getReceivers() != null ? contract.getReceivers().stream().map(materialPurchaseReceiverConverter::toDto).toList() : Collections.emptyList());
-        }
+
+        var dto = new MaterialPurchaseContractDto();
+        BeanUtil.copyProperties(contract, dto,
+            MaterialPurchaseContract.Fields.items,
+            MaterialPurchaseContract.Fields.entries,
+            MaterialPurchaseContract.Fields.summaries,
+            MaterialPurchaseContract.Fields.receivers);
+        BeanUtil.copyProperties(contract.getAmount(), dto);
+        enrichId(contract, dto);
         return dto;
     }
-}
 
+    // toDto 通常是用单个数据查询，返回对象中包含所有字段
+    public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract) {
+        if (contract == null) return null;
+
+        var dto = BeanUtil.copyProperties(contract, MaterialPurchaseContractDto.class);
+        BeanUtil.copyProperties(contract.getAmount(), dto);
+        enrichId(contract, dto);
+        dto.setItems(CollectionUtils.emptyIfNull(contract.getItems()).stream().map(item ->
+            BeanUtil.copyProperties(item, MaterialPurchaseContractItemDto.class)
+                .setPurchase(Optional.ofNullable(item.getPurchaseId()).flatMap(materialPurchaseRepository::findById).map(p -> BeanUtil.copyProperties(p, MaterialPurchaseVo.class)).orElse(null))
+                .setPurchaseOrder(Optional.ofNullable(item.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> BeanUtil.copyProperties(o, MaterialPurchaseOrderVo.class)).orElse(null))
+                .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(b -> BeanUtil.copyProperties(b, BulkOrderVo.class)).orElse(null))
+        ).toList());
+        dto.setEntries(CollectionUtils.emptyIfNull(contract.getEntries()).stream().map(entry ->
+            BeanUtil.copyProperties(entry, MaterialPurchaseContractEntryDto.class)
+                .setBulkOrder(Optional.ofNullable(entry.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(b -> BeanUtil.copyProperties(b, BulkOrderVo.class)).orElse(null))
+                .setPurchaseOrder(Optional.ofNullable(entry.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> BeanUtil.copyProperties(o, MaterialPurchaseOrderVo.class)).orElse(null))
+        ).toList());
+        dto.setSummaries(CollectionUtils.emptyIfNull(contract.getSummaries()).stream().map(summary -> BeanUtil.copyProperties(summary, MaterialPurchaseContractSummaryDto.class)).toList());
+        dto.setReceivers(CollectionUtils.emptyIfNull(contract.getReceivers()).stream().map(receiver ->
+            BeanUtil.copyProperties(receiver, MaterialPurchaseReceiverDto.class)
+                .setFactory(Optional.ofNullable(receiver.getFactoryId()).flatMap(factoryRepository::findById).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null))
+        ).toList());
+        return dto;
+    }
+
+    public MaterialPurchaseContractFeeDto toDto(MaterialPurchaseContractFee fee) {
+        if (fee == null) return null;
+        return BeanUtil.copyProperties(fee, MaterialPurchaseContractFeeDto.class);
+    }
+
+    private void enrichId(MaterialPurchaseContract contract, MaterialPurchaseContractDto dto) {
+        dto.setCompanyId(Optional.ofNullable(contract.getCompany()).map(DomainRoot::getId).orElse(null));
+        dto.setSupplierId(Optional.ofNullable(contract.getSupplier()).map(DomainRoot::getId).orElse(null));
+        dto.setClauseId(Optional.ofNullable(contract.getClause()).map(DomainRoot::getId).orElse(null));
+        dto.setContractFileId(Optional.ofNullable(contract.getContractFile()).map(DomainRoot::getId).orElse(null));
+    }
+
+}

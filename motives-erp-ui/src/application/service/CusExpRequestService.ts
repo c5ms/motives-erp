@@ -1,4 +1,4 @@
-import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
+import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
 import CusExpRequestStatus from "@/application/model/enums/CusExpRequestStatus.ts";
 import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
 

@@ -1,6 +1,6 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
 
-export default interface BulkTechnicDto {
+export interface BulkTechnicDto {
   id?: number;
   version?: number;
   no?: string;

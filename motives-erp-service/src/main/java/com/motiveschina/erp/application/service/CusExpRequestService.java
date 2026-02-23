@@ -1,26 +1,25 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.converter.CusExpRequestConverter;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
 import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.customs.export.CusExpRequest;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
+import com.motiveschina.erp.domain.customs.export.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -41,19 +40,22 @@ public class CusExpRequestService {
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
+    private final CusExpRequestConverter cusExpRequestConverter;
+    private final BulkShipmentConverter bulkShipmentConverter;
 
     @Transactional(readOnly = true)
-    public Page<CusExpRequest> query(CusExpRequestQuery query, Pageable pageable) {
+    public Page<CusExpRequestDto> query(CusExpRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(CusExpRequest.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(CusExpRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCompanyId()), (root, q, b) -> b.equal(root.get(CusExpRequest.Fields.company).get("id"), query.getCompanyId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(CusExpRequest.Fields.status), query.getStatus()))
             .getSpec();
-        return cusExpRequestRepository.findAll(spec, pageable);
+        var page = cusExpRequestRepository.findAll(spec, pageable);
+        return page.map(cusExpRequestConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CusExpRequest save(CusExpRequestDto dto) {
+    public CusExpRequestDto save(CusExpRequestDto dto) {
         var request = Optional.ofNullable(dto.getId())
             .map(cusExpRequestRepository::require)
             .orElseGet(CusExpRequest::new);
@@ -119,7 +121,7 @@ public class CusExpRequestService {
                 request.getGoods().add(good);
             }
         }
-        return cusExpRequestRepository.save(request);
+        return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -130,27 +132,27 @@ public class CusExpRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CusExpRequest submit(Long requestId) {
+    public CusExpRequestDto submit(Long requestId) {
         var request = cusExpRequestRepository.require(requestId);
         request.submit();
-        return cusExpRequestRepository.save(request);
+        return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CusExpRequest revoke(Long requestId) {
+    public CusExpRequestDto revoke(Long requestId) {
         var request = cusExpRequestRepository.require(requestId);
         request.revoke();
-        return cusExpRequestRepository.save(request);
+        return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CusExpRequest addBulks(Long requestId, List<Long> bulkShipmentIds) {
+    public CusExpRequestDto addBulks(Long requestId, List<Long> bulkShipmentIds) {
         var request = cusExpRequestRepository.require(requestId);
         var existingGoods = cusExpRequestGoodRepository.findByCusExpRequestId(requestId);
         int nextSeq = existingGoods.stream()
-            .mapToInt(g -> g.getElementSeq() != null ? g.getElementSeq() : 0)
-            .max()
-            .orElse(-1) + 1;
+                          .mapToInt(g -> g.getElementSeq() != null ? g.getElementSeq() : 0)
+                          .max()
+                          .orElse(-1) + 1;
         for (Long bulkId : bulkShipmentIds) {
             var ship = bulkShipmentRepository.require(bulkId);
             var order = ship.getBulkOrder();
@@ -174,18 +176,20 @@ public class CusExpRequestService {
             request.getGoods().add(good);
         }
         updateRequestInvoiceNos(request);
-        return cusExpRequestRepository.save(request);
+        return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CusExpRequest removeBulk(Long requestId, Long bulkShipmentId) {
+    public CusExpRequestDto removeBulk(Long requestId, Long bulkShipmentId) {
         var request = cusExpRequestRepository.require(requestId);
         request.getGoods().removeIf(g -> bulkShipmentId.equals(g.getBulkShipmentId()));
         updateRequestInvoiceNos(request);
-        return cusExpRequestRepository.save(request);
+        return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
 
-    /** 根据当前关联的走货计划汇总更新报关委托的发票号 */
+    /**
+     * 根据当前关联的走货计划汇总更新报关委托的发票号
+     */
     private void updateRequestInvoiceNos(CusExpRequest request) {
         var bulkIds = request.getGoods().stream()
             .map(CusExpRequestGood::getBulkShipmentId)
@@ -201,7 +205,7 @@ public class CusExpRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipment> listBulks(Long requestId) {
+    public List<BulkShipmentDto> listBulks(Long requestId) {
         var goodsWithBulk = cusExpRequestGoodRepository.findByCusExpRequestIdAndBulkShipmentIdNotNull(requestId);
         var orderedIds = goodsWithBulk.stream()
             .map(CusExpRequestGood::getBulkShipmentId)
@@ -209,19 +213,24 @@ public class CusExpRequestService {
             .toList();
         if (orderedIds.isEmpty()) return List.of();
         var byId = bulkShipmentRepository.findAllById(orderedIds).stream().collect(toMap(BulkShipment::getId, b -> b));
-        return orderedIds.stream().distinct().map(byId::get).filter(Objects::nonNull).toList();
+        return orderedIds.stream().distinct().map(byId::get).filter(Objects::nonNull).map(bulkShipmentConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipment> listAvailableBulkShipments(Long requestId) {
+    public List<BulkShipmentDto> listAvailableBulkShipments(Long requestId) {
         var alreadyIds = cusExpRequestGoodRepository.findByCusExpRequestIdAndBulkShipmentIdNotNull(requestId).stream()
             .map(CusExpRequestGood::getBulkShipmentId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
         var allDraft = bulkShipmentRepository.findByStatus(BulkShipmentStatus.REQUESTED);
-        if (alreadyIds.isEmpty()) return allDraft;
+        if (alreadyIds.isEmpty()) return allDraft.stream().map(bulkShipmentConverter::toDto).toList();
         var excludeSet = new HashSet<>(alreadyIds);
-        return allDraft.stream().filter(b -> !excludeSet.contains(b.getId())).toList();
+        return allDraft.stream().filter(b -> !excludeSet.contains(b.getId())).map(bulkShipmentConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CusExpRequestDto> getById(Long id) {
+        return cusExpRequestRepository.findById(id).map(cusExpRequestConverter::toDto);
     }
 }

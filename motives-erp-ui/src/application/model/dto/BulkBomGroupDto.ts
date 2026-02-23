@@ -1,7 +1,7 @@
-import type BulkBomSkuDto from "./BulkBomSkuDto.ts";
-import type BulkMaterialDto from "./BulkMaterialDto.ts";
+import type { BulkBomSkuDto } from "./BulkBomSkuDto.ts";
+import type { BulkMaterialDto } from "./BulkMaterialDto.ts";
 
-export default interface BulkBomGroupDto {
+export interface BulkBomGroupDto {
   id?: number;
   version?: number;
   bomId?: number;

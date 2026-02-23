@@ -22,7 +22,7 @@ public class Dictionary {
         this.label = label;
 
         if (null != entries) {
-            entries.forEach(entry -> this.entries.put(entry.getCode(), entry));
+            entries.forEach(entry -> this.entries.put(entry.code(), entry));
             AssertionUtils.must(this.entries.size() == entries.size(), "字典项编码重复");
         }
 

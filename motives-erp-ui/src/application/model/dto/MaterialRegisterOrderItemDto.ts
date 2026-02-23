@@ -1,4 +1,4 @@
-export default interface MaterialRegisterOrderItemDto {
+export interface MaterialRegisterOrderItemDto {
   id?: number;
   specification?: string;
   color?: string;

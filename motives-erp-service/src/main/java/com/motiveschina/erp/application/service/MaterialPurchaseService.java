@@ -1,15 +1,16 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,9 +34,10 @@ public class MaterialPurchaseService {
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseConverter materialPurchaseConverter;
 
     @Transactional(readOnly = true)
-    public Page<MaterialPurchase> query(MaterialPurchaseQuery query, Pageable pageable) {
+    public Page<MaterialPurchaseDto> query(MaterialPurchaseQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchase.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchase.Fields.supplier).get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialPurchase.Fields.bulkOrderId), query.getBulkOrderId()))
@@ -50,11 +52,12 @@ public class MaterialPurchaseService {
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchase.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchase.Fields.deliveryDate), query.getDeliveryDateTo()))
             .getSpec();
-        return materialPurchaseRepository.findAll(spec, pageable);
+        var page = materialPurchaseRepository.findAll(spec, pageable);
+        return page.map(materialPurchaseConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchase save(Long planId, MaterialPurchaseDto dto) {
+    public MaterialPurchaseDto save(Long planId, MaterialPurchaseDto dto) {
         var plan = materialRequestRepository.require(planId);
         AssertionUtils.must(plan.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
@@ -69,7 +72,7 @@ public class MaterialPurchaseService {
             .setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
 
         materialManager.createSchedule(schedule);
-        return schedule;
+        return materialPurchaseConverter.toDto(schedule);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -80,8 +83,10 @@ public class MaterialPurchaseService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchase> listByPlanId(Long planId) {
-        return materialPurchaseRepository.findByRequestId(planId);
+    public List<MaterialPurchaseDto> listByPlanId(Long planId) {
+        return materialPurchaseRepository.findByRequestId(planId).stream()
+            .map(materialPurchaseConverter::toDto)
+            .toList();
     }
 
 }

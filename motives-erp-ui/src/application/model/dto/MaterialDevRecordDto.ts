@@ -1,6 +1,6 @@
-import type SupplierVo from "@/application/model/vo/SupplierVo.ts";
+import type { SupplierVo } from "@/application/model/vo/SupplierVo"
 
-export default interface MaterialDevRecordDto {
+export interface MaterialDevRecordDto {
   id?: number;
   supplierId?: number;
   supplier?: SupplierVo;

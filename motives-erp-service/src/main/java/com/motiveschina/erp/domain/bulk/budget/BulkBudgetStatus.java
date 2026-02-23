@@ -14,5 +14,5 @@ public enum BulkBudgetStatus implements DomainEnum {
     /**
      * 已撤销
      */
-    REVOKED;
+    REVOKED
 }

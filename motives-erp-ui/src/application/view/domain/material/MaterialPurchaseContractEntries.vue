@@ -4,7 +4,7 @@
       <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
         <el-table-column v-slot="{row}" label="业务" min-width="200">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-          <material-purchase-order-cell v-if="row.preparation" :order="row.preparation as any" border/>
+          <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="物料信息" min-width="260">
           <material-cell :columns="4" :material="row.material" show-main show-others border/>

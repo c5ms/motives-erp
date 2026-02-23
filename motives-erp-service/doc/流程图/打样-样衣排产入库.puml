@@ -1,0 +1,55 @@
+@startuml
+'打样单 -> 轮次 -> 排产 -> 样衣登记入库
+
+title 打样样衣流程：排产与登记入库
+
+skinparam activityBackgroundColor #E8F5E9
+skinparam activityBorderColor #2E7D32
+skinparam arrowColor #1B5E20
+
+|打样单|
+start
+:创建打样单;
+note right
+  客户、款号、款描述
+  季节、年份、品名
+end note
+
+|打样轮次|
+:创建打样轮次;
+note right
+  样品类型：开发样/确认样/产前样/船样
+  期望交期、是否收费
+end note
+
+:打样项目;
+note right
+  颜色、尺码、数量
+  交付时间
+end note
+
+|排产|
+:排产到加工厂;
+note right
+  打样项目上维护：
+  排产加工厂
+  要求交期
+  谈判单价、谈判币种
+end note
+
+:加工厂打样;
+
+|样衣登记|
+:样衣登记单;
+note right
+  轮次完成后
+  从工厂/内部收到样衣
+  登记颜色尺码数量
+end note
+
+:登记生效;
+:样衣入库;
+
+stop
+
+@enduml

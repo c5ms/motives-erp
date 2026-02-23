@@ -24,8 +24,8 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="客户订单号" v-slot="{row}" width="150">
-            {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
+          <el-table-column label="PO号" v-slot="{row}" width="150">
+            {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
@@ -76,7 +76,7 @@ import {Calendar, CheckOne, FileText, Play, Search, Undo} from "@icon-park/vue-n
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import {useRouter} from "vue-router";
-import type ProductionScheduleDto from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto'
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";

@@ -1,7 +1,7 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type DeliveryBookingVo from "@/application/model/vo/DeliveryBookingVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { DeliveryBookingVo } from "@/application/model/vo/DeliveryBookingVo"
 
-export default interface DeliveryRequestDto {
+export interface DeliveryRequestDto {
   id?: number;
   version?: number;
   deliveryType?: string;

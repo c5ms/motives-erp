@@ -1,16 +1,16 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>采购项目</span>
+      <span>采购明细</span>
     </template>
     <template #buttons>
       <el-button :disabled="!permissions.add()" :icon="Plan" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip>
-      <el-table-column align="right" label="计划编号" prop="scheduleId" width="80"/>
+      <el-table-column align="right" label="计划编号" prop="purchaseId" width="80"/>
       <el-table-column v-slot="{row}" label="业务" min-width="260">
         <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-        <material-purchase-order-cell v-if="row.preparation" :order="row.preparation as any" border/>
+        <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
         <material-cell :columns="2" :material="row.material" show-main border/>
@@ -19,11 +19,11 @@
         <div class="rich-cell-box text-xs flex flex-col space-y-0.5">
           <div class="flex items-center space-x-1">
             <span class="text-gray-500">数量</span>
-            <span class="text-gray-800">{{ utils.formatter.number(row.materialPurchase?.scheduleQty, {digits: 2}) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
+            <span class="text-gray-800">{{ utils.formatter.number(row.purchase?.scheduleQty, {digits: 2}) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
           </div>
           <div class="flex items-center space-x-1">
             <span class="text-gray-500">交期</span>
-            <span class="text-gray-800">{{ row.materialPurchase?.deliveryDate ? utils.formatter.date(row.materialPurchase.deliveryDate, SystemFormats.date) : '-' }}</span>
+            <span class="text-gray-800">{{ row.purchase?.deliveryDate ? utils.formatter.date(row.purchase.deliveryDate, SystemFormats.date) : '-' }}</span>
           </div>
           <div class="flex items-center space-x-1">
             <span class="text-gray-500">金额</span>
@@ -55,8 +55,8 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="130">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户单号" width="140">
-          <span>{{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
+        <el-table-column v-slot="{row}" label="PO号" width="140">
+          <span>{{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
         </el-table-column>
         <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
         <el-table-column v-slot="{row}" label="供应商" min-width="100">
@@ -111,7 +111,7 @@ import materialPurchaseContractApi from "@/application/api/materialPurchaseContr
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
+import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";

@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type InventoryTransferOrderDto from "@/application/model/dto/InventoryTransferOrderDto";
-import type InventoryTransferOrderQuery from "@/application/model/query/InventoryTransferOrderQuery";
-import type InventoryTransferOrderItemDto from "@/application/model/dto/InventoryTransferOrderItemDto";
+import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
+import type { InventoryTransferOrderQuery } from "@/application/model/query/InventoryTransferOrderQuery";
+import type { InventoryTransferOrderItemDto } from "@/application/model/dto/InventoryTransferOrderItemDto";
 
 const inventoryTransferOrderApi = {
   query(params: InventoryTransferOrderQuery, page: PageQuery) {

@@ -41,14 +41,8 @@ public class MaterialVo {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "供应商")
-    private SupplierVo supplier;
-
     @Schema(description = "客户ID")
     private Long customerId;
-
-    @Schema(description = "客户")
-    private CustomerVo customer;
 
     @NotBlank(message = "供应商品号不能为空")
     @Size(max = 100, message = "供应商品号长度不能超过100个字符")

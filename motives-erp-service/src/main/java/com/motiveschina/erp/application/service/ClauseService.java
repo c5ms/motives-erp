@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.ClauseConverter;
 import com.motiveschina.erp.application.model.dto.ClauseDto;
 import com.motiveschina.erp.application.model.query.ClauseQuery;
 import com.motiveschina.erp.domain.sys.clause.Clause;
@@ -7,8 +8,8 @@ import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.clause.ClauseStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,10 @@ import java.util.Optional;
 public class ClauseService {
 
     private final ClauseRepository clauseRepository;
+    private final ClauseConverter clauseConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Clause save(ClauseDto dto) {
+    public ClauseDto save(ClauseDto dto) {
         var clause = Optional.ofNullable(dto.getId())
             .map(clauseRepository::require)
             .orElseGet(Clause::new);
@@ -34,31 +36,31 @@ public class ClauseService {
         clause.setContent(dto.getContent());
 
         clauseRepository.save(clause);
-        return clause;
+        return clauseConverter.toDto(clause);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Clause submit(Long id) {
+    public ClauseDto submit(Long id) {
         var clause = clauseRepository.require(id);
         clause.submit();
         clauseRepository.save(clause);
-        return clause;
+        return clauseConverter.toDto(clause);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Clause enable(Long id) {
+    public ClauseDto enable(Long id) {
         var clause = clauseRepository.require(id);
         clause.enable();
         clauseRepository.save(clause);
-        return clause;
+        return clauseConverter.toDto(clause);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Clause disable(Long id) {
+    public ClauseDto disable(Long id) {
         var clause = clauseRepository.require(id);
         clause.disable();
         clauseRepository.save(clause);
-        return clause;
+        return clauseConverter.toDto(clause);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -68,14 +70,17 @@ public class ClauseService {
         clauseRepository.delete(clause);
     }
 
+    public Optional<ClauseDto> getById(Long id) {
+        return clauseRepository.findById(id).map(clauseConverter::toDto);
+    }
+
     @Transactional(readOnly = true)
-    public Page<Clause> query(ClauseQuery query, Pageable pageable) {
+    public Page<ClauseDto> query(ClauseQuery query, Pageable pageable) {
         var spec = Specifications.query(Clause.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("type"), query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
-        return clauseRepository.findAll(spec, pageable);
+        return clauseRepository.findAll(spec, pageable).map(clauseConverter::toDto);
     }
 }
-

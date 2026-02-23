@@ -1,4 +1,4 @@
-export default interface PurchaseSettlementQuery {
+export interface PurchaseSettlementQuery {
   purchaseId?: number;
   purchaseContractNo?: string;
   type?: string;

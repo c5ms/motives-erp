@@ -1,4 +1,4 @@
-export default interface BulkBomColorDto {
+export interface BulkBomColorDto {
   color: string;
   quantity: number;
 }

@@ -2,7 +2,7 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
-import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
+import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
 import type {MaterialPurchaseContractFeeDto} from "@/application/model/dto/MaterialPurchaseContractFeeDto.ts";
 import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 
@@ -21,6 +21,10 @@ const materialPurchaseContractApi = {
 
   save(dto: MaterialPurchaseContractDto) {
     return http.post<MaterialPurchaseContractDto>('MaterialPurchaseContract.save', dto)
+  },
+
+  setClause(contractId: number, command: { clauseId?: number; clauseContent?: string }) {
+    return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.setClause?contractId=${contractId}`, command)
   },
 
   delete(id: number) {

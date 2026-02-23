@@ -6,6 +6,8 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.production.contract.ProductionContract;
+import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -36,6 +38,7 @@ public class ProductionManager {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
 
+    private final ProductionContractGenerator productionContractGenerator;
 
     /**
      * 为大货订单生产生产计划
@@ -195,7 +198,7 @@ public class ProductionManager {
             var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
             if (hasFinished) {
                 schedule.markDelivered();
-            }else{
+            } else {
                 schedule.markUnDelivered();
             }
             productionScheduleRepository.save(schedule);
@@ -210,4 +213,10 @@ public class ProductionManager {
         productionScheduleRepository.save(schedule);
     }
 
+    public void generateContractFileIfPossible(ProductionContract contract) throws Exception {
+        if (contract.isCompleted()) {
+            var sysFile = productionContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+        }
+    }
 }

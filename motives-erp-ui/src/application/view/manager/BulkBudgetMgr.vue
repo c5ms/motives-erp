@@ -61,7 +61,7 @@
 
   <app-editor-window :editor="budgetCreator" height="500px" title="创建大货预算" width="600px">
     <app-editor-view :editor="budgetCreator" show-logs @save="saveBudget">
-      <el-form ref="BudgetCreateForm" :model="budgetCreator.data" label-width="8em" @submit.prevent>
+      <el-form ref="BudgetCreateForm" :model="budgetCreator.data" label-width="5em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="budgetCreator.data.customerId" :disabled="budgetCreator.isEdit" placeholder="请选择客户"/>
@@ -70,18 +70,10 @@
             <el-input v-model.trim="budgetCreator.data.styleNo" :disabled="budgetCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
-            <el-input type="number" v-model="budgetCreator.data.exchangeRate"
-                      :precision="8"
-                      :step="0.0001"
-                      class="w-full"
-                      placeholder="请输入汇率"/>
+            <el-input type="number" v-model="budgetCreator.data.exchangeRate" placeholder="请输入汇率"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input type="number" v-model="budgetCreator.data.taxRate"
-                      :precision="8"
-                      :step="0.0001"
-                      class="w-full"
-                      placeholder="请输入税率"/>
+            <el-input type="number" v-model="budgetCreator.data.taxRate" placeholder="请输入税率"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">
             <el-input v-model.trim="budgetCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
@@ -103,8 +95,8 @@ import type {FormInstance} from "element-plus";
 import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBudgetApi from '@/application/api/bulkBudgetApi.ts';
-import type BulkBudgetDto from '@/application/model/dto/BulkBudgetDto.ts';
-import type BulkBudgetQuery from '@/application/model/query/BulkBudgetQuery.ts';
+import type {BulkBudgetDto} from '@/application/model/dto/BulkBudgetDto.ts';
+import type {BulkBudgetQuery} from '@/application/model/query/BulkBudgetQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

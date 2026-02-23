@@ -1,28 +1,32 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.ProductionContractConverter;
+import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
+import com.motiveschina.erp.application.model.command.ProductionContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
-import com.motiveschina.erp.application.service.infrastructure.FileManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
-import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -45,22 +49,23 @@ public class ProductionContractService {
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
-    private final ProductionContractGenerator productionContractGenerator;
-    private final FileManager fileManager;
+    private final ProductionManager productionManager;
     private final SettlementManager settlementManager;
+    private final ProductionContractConverter productionContractConverter;
+    private final ProductionScheduleConverter productionScheduleConverter;
 
     @Transactional(readOnly = true)
-    public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
+    public Page<ProductionContractDto> query(ProductionContractQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionContract.class)
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.factory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.status), query.getStatus()))
             .getSpec();
-        return productionContractRepository.findAll(spec, pageable);
+        return productionContractRepository.findAll(spec, pageable).map(productionContractConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract save(ProductionContractDto dto) {
+    public ProductionContractDto save(ProductionContractDto dto) {
         var contract = Optional.ofNullable(dto.getId())
             .map(productionContractRepository::require)
             .orElseGet(ProductionContract::new);
@@ -105,7 +110,7 @@ public class ProductionContractService {
         }
 
         contract.tidy();
-        return productionContractRepository.save(contract);
+        return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -120,63 +125,61 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract submit(Long id) throws Exception {
+    public ProductionContractDto submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
         contract.submit();
-        generateContractFileIfPossible(contract);
+        productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
 
         settlementManager.generateProductionSettlement(contract);
-        productionContractRepository.save(contract);
-        return contract;
+        return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract revoke(Long id) {
+    public ProductionContractDto revoke(Long id) {
         var contract = productionContractRepository.require(id);
         contract.revoke();
         adjustContractForSchedules(contract);
 
         settlementManager.invalidateProductionSettlement(contract);
-        productionContractRepository.save(contract);
-        return contract;
+        return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
+    public List<ProductionScheduleDto> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         return productionScheduleRepository.findByFactoryIdAndContractStatusAndCustomerId(
             contract.getFactory().getId(),
             CompleteStatus.PENDING,
             contract.getCustomer().getId()
-        );
+        ).stream().map(productionScheduleConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
+    public ProductionContractDto addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = productionContractRepository.require(contractId);
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
         contract.addItemsFromSchedules(schedules);
         productionContractRepository.save(contract);
         adjustContractForSchedules(contract);
-        return contract;
+        return productionContractConverter.toDto(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract removeItem(Long contractId, Long itemId) {
+    public ProductionContractDto removeItem(Long contractId, Long itemId) {
         var contract = productionContractRepository.require(contractId);
         contract.removeItem(itemId);
         productionContractRepository.save(contract);
         adjustContractForSchedules(contract);
-        return contract;
+        return productionContractConverter.toDto(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
+    public ProductionContractDto updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
         var contract = productionContractRepository.require(contractId);
         updateItems(contract, itemDtos);
         productionContractRepository.save(contract);
-        return contract;
+        return productionContractConverter.toDto(contract);
     }
 
     public void updateItems(ProductionContract contract, List<ProductionContractItemDto> itemDtos) {
@@ -197,20 +200,21 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract regenerateContract(Long contractId) throws Exception {
+    public ProductionContractDto saveClause(Long contractId, ProductionContractUpdateClauseCommand command) throws Exception {
         var contract = productionContractRepository.require(contractId);
-        generateContractFileIfPossible(contract);
-        return productionContractRepository.save(contract);
+        AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可修改条款");
+        var clause = Optional.ofNullable(command.getClauseId()).map(clauseRepository::require).orElse(null);
+        contract.setClause(clause);
+        contract.setClauseContent(StringUtils.firstNonBlank(command.getClauseContent(), clause != null ? clause.getContent() : ""));
+        productionManager.generateContractFileIfPossible(contract);
+        return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
-    private void generateContractFileIfPossible(ProductionContract contract) throws Exception {
-        if (contract.isCompleted()) {
-            if (contract.getContractFile() != null) {
-                fileManager.removeFile(contract.getContractFile());
-            }
-            var sysFile = productionContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-        }
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContractDto regenerateContract(Long contractId) throws Exception {
+        var contract = productionContractRepository.require(contractId);
+        productionManager.generateContractFileIfPossible(contract);
+        return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
     private void applySchedule(ProductionSchedule schedule, ProductionContract contract) {
@@ -225,7 +229,6 @@ public class ProductionContractService {
         }
         productionScheduleRepository.save(schedule);
     }
-
 
     private void adjustContractForSchedules(ProductionContract contract) {
         // 撤销关联的所有计划，避免合同中已经删除掉某些生产计划
@@ -243,7 +246,7 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractItemFee saveItemFee(Long contractId, ProductionContractItemFeeDto dto) {
+    public ProductionContractItemFeeDto saveItemFee(Long contractId, ProductionContractItemFeeDto dto) {
         var contract = productionContractRepository.require(contractId);
         var item = contract.getItems().stream()
             .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
@@ -266,7 +269,7 @@ public class ProductionContractService {
 
         contract.tidy();
         productionContractRepository.save(contract);
-        return fee;
+        return productionContractConverter.toItemFeeDto(fee);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -286,10 +289,16 @@ public class ProductionContractService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionContractItemFee> listItemFees(Long contractId) {
+    public List<ProductionContractItemFeeDto> listItemFees(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         return contract.getItems().stream()
             .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
+            .map(productionContractConverter::toItemFeeDto)
             .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProductionContractDto> getById(Long id) {
+        return productionContractRepository.findById(id).map(productionContractConverter::toDto);
     }
 }

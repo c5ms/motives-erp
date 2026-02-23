@@ -1,20 +1,21 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialPurchaseOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItemRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +37,10 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseOrderItemRepository materialPurchaseOrderItemRepository;
     private final MaterialManager materialManager;
 
+    private final MaterialPurchaseOrderConverter materialPurchaseOrderConverter;
+
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
+    public MaterialPurchaseOrderDto save(MaterialPurchaseOrderDto dto) {
         var order = Optional.ofNullable(dto.getId()).map(materialPurchaseOrderRepository::require).orElseGet(MaterialPurchaseOrder::new);
         AssertionUtils.must(order.getStatus() == null || order.getStatus() == MaterialPurchaseOrderStatus.DRAFT, "非草稿不可编辑");
 
@@ -53,7 +56,7 @@ public class MaterialPurchaseOrderService {
             order.setPurpose(dto.getPurpose());
         }
 
-        return materialPurchaseOrderRepository.save(order);
+        return materialPurchaseOrderConverter.toDto(materialPurchaseOrderRepository.save(order));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -64,37 +67,37 @@ public class MaterialPurchaseOrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialPurchaseOrder> query(MaterialPurchaseOrderQuery query, Pageable pageable) {
+    public Page<MaterialPurchaseOrderDto> query(MaterialPurchaseOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchaseOrder.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStyleNo()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.styleNo), query.getStyleNo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.status), query.getStatus()))
             .getSpec();
-        return materialPurchaseOrderRepository.findAll(spec, pageable);
+        return materialPurchaseOrderRepository.findAll(spec, pageable).map(materialPurchaseOrderConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseOrder submit(Long id) {
+    public MaterialPurchaseOrderDto submit(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
         order.submit();
         materialPurchaseOrderRepository.save(order);
 
         materialManager.requestFor(order);
-        return order;
+        return materialPurchaseOrderConverter.toDto(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseOrder revoke(Long id) {
+    public MaterialPurchaseOrderDto revoke(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
         order.revoke();
         materialPurchaseOrderRepository.save(order);
 
         materialManager.removeFor(order);
-        return order;
+        return materialPurchaseOrderConverter.toDto(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseOrderItem saveItem(Long orderId, MaterialPurchaseOrderItemDto dto) {
+    public MaterialPurchaseOrderItemDto saveItem(Long orderId, MaterialPurchaseOrderItemDto dto) {
         var order = materialPurchaseOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == MaterialPurchaseOrderStatus.DRAFT, "非草稿不可编辑明细");
 
@@ -114,7 +117,7 @@ public class MaterialPurchaseOrderService {
 
         materialPurchaseOrderItemRepository.save(item);
         materialPurchaseOrderRepository.save(order);
-        return item;
+        return materialPurchaseOrderConverter.toItemDto(item);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -124,5 +127,13 @@ public class MaterialPurchaseOrderService {
         var removed = order.removeItems(java.util.List.of(itemId));
         materialPurchaseOrderRepository.save(order);
         materialPurchaseOrderItemRepository.deleteAll(removed);
+    }
+
+    public Optional<MaterialPurchaseOrderDto> getById(Long id) {
+        return materialPurchaseOrderRepository.findById(id).map(materialPurchaseOrderConverter::toDto);
+    }
+
+    public Optional<MaterialPurchaseOrderDto> getByNo(OrderNo no) {
+        return materialPurchaseOrderRepository.findByNo(no).map(materialPurchaseOrderConverter::toDto);
     }
 }

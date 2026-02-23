@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.SupplierConverter;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
@@ -7,8 +8,8 @@ import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,10 @@ import java.util.Optional;
 public class SupplierService {
 
     private final SupplierRepository supplierRepository;
+    private final SupplierConverter supplierConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Supplier save(SupplierDto dto) {
+    public SupplierDto save(SupplierDto dto) {
         var supplier = Optional.ofNullable(dto.getId())
             .map(supplierRepository::require)
             .orElseGet(Supplier::new);
@@ -74,7 +76,7 @@ public class SupplierService {
         }
 
         supplierRepository.save(supplier);
-        return supplier;
+        return supplierConverter.toDto(supplier);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -85,48 +87,52 @@ public class SupplierService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Supplier enable(Long id) {
+    public SupplierDto enable(Long id) {
         var supplier = supplierRepository.require(id);
         supplier.enable();
         supplierRepository.save(supplier);
-        return supplier;
+        return supplierConverter.toDto(supplier);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Supplier disable(Long id) {
+    public SupplierDto disable(Long id) {
         var supplier = supplierRepository.require(id);
         supplier.disable();
         supplierRepository.save(supplier);
-        return supplier;
+        return supplierConverter.toDto(supplier);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Supplier submit(Long id) {
+    public SupplierDto submit(Long id) {
         var supplier = supplierRepository.require(id);
         supplier.submit();
         supplierRepository.save(supplier);
-        return supplier;
+        return supplierConverter.toDto(supplier);
+    }
+
+    public Optional<SupplierDto> getById(Long id) {
+        return supplierRepository.findById(id).map(supplierConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Supplier> query(SupplierQuery query, Pageable pageable) {
+    public Page<SupplierDto> query(SupplierQuery query, Pageable pageable) {
         var spec = Specifications.query(Supplier.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
-        return supplierRepository.findAll(spec, pageable);
+        return supplierRepository.findAll(spec, pageable).map(supplierConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Supplier> search(String keyword, Pageable pageable) {
+    public Page<SupplierDto> search(String keyword, Pageable pageable) {
         Specifications<Supplier> spec = Specifications.query(Supplier.class)
             .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
                 criteriaBuilder.like(root.get(Supplier.Fields.name), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Supplier.Fields.shortName), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Supplier.Fields.code), "%" + keyword + "%")
             ));
-        return supplierRepository.findAll(spec.getSpec(), pageable);
+        return supplierRepository.findAll(spec.getSpec(), pageable).map(supplierConverter::toDto);
     }
 
 }

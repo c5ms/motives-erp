@@ -1,9 +1,8 @@
 <template>
-  <app-tag :type="entry.type" :plain="plain" :disabled="disabled" >
+  <app-tag :type="entry.type" :plain="plain"   :text="text">
     <span v-if="showValue">{{ entry.code ? entry.code + '-': '' }}</span>
     <span>{{ entry.label||'-' }}</span>
   </app-tag>
-
 </template>
 
 
@@ -16,10 +15,11 @@ const props = withDefaults(defineProps<{
   dictionary: Dictionary,
   value?: string | null | undefined,
   showValue?: boolean,
-  disabled?: boolean,
   plain?: boolean,
   type?: DictionaryType
+  text?:boolean
 }>(), {
+  text: false,
   showValue: false,
 })
 

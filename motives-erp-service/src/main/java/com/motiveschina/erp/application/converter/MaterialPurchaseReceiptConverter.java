@@ -2,13 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
@@ -29,7 +23,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialPurchaseReceiptConverter {
 
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;

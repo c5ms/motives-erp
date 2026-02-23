@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="budgetDetail.isLoading" use-scroll>
-    <div v-if="budgetDetail.isReady" class="space-y-1">
+  <app-page :is-loading="budgetDetail.isLoading" :is-ready="budgetDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="budgetDetail.isLoading" title="预算信息">
         <template #title>
           <span v-if="budgetDetail.data!.no" class="ml-2">{{ budgetDetail.data!.no }}</span>
@@ -72,7 +72,7 @@
 import {useTemplateRef, watch} from "vue";
 import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
-import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
+import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

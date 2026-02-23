@@ -23,7 +23,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialPurchaseOrderConverter {
 
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;

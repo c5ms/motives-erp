@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="receiptDetail.isLoading" use-scroll>
-    <div class="space-y-1" v-if="receiptDetail.isReady">
+  <app-page :is-loading="receiptDetail.isLoading" :is-ready="receiptDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel title="采购收料单信息" :icon="FileText" :is-loading="receiptDetail.isLoading">
         <template #title>
           <div class="space-x-1 flex">
@@ -55,7 +55,7 @@
 <script setup lang="ts">
 import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPurchaseReceiptDto.ts";
+import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
 import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";

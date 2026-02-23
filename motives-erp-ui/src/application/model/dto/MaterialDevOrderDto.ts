@@ -1,8 +1,8 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type MaterialDevRequirementDto from "@/application/model/dto/MaterialDevRequirementDto.ts";
-import type MaterialDevRecordDto from "@/application/model/dto/MaterialDevRecordDto.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { MaterialDevRequirementDto } from "@/application/model/dto/MaterialDevRequirementDto.ts";
+import type { MaterialDevRecordDto } from "@/application/model/dto/MaterialDevRecordDto.ts";
 
-export default interface MaterialDevOrderDto {
+export interface MaterialDevOrderDto {
   id?: number;
   version?: number;
   no?: string;

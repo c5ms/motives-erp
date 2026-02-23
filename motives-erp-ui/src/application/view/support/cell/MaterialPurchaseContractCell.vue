@@ -9,7 +9,7 @@
 </template>
 
 <script lang="ts" setup>
-import type MaterialPurchaseContractVo from "@/application/model/vo/MaterialPurchaseContractVo.ts";
+import type { MaterialPurchaseContractVo } from "@/application/model/vo/MaterialPurchaseContractVo"
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PurchaseContractLink from "@/application/view/support/link/MaterialPurchaseContractLink.vue";

@@ -47,7 +47,7 @@ public class MaterialTransferDto {
     private Long purchaseOrderId;
 
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo preparation;
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "库存ID")
     private Long inventoryId;

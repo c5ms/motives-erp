@@ -1,14 +1,16 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo";
 
-export default interface StyleDto {
+export interface StyleDto {
   id?: number;
   version?: number;
   customerId?: number;
   customer?: CustomerVo;
-  styleNo?: string;
+  customerStyleNo?: string;
+  styleSeason?: string;
+  styleYear?: number;
   styleName?: string;
   styleDescription?: string;
   remark?: string;
-  status?: keyof typeof StyleStatus;
+  status?: string;
+  styleImageUrl?: string;
 }

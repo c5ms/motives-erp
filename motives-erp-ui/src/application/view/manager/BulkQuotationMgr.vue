@@ -1,205 +1,245 @@
 <template>
-  <app-page v-show="!id">
-    <app-grid-view :grid="quotationGrid" pagination show-query-form @query="queryQuotation">
+  <app-page>
+    <app-grid-view :grid="grid" pagination query-form-label-width="5em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="编号">
-          <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
+          <el-input v-model="params.query.no" clearable placeholder="编号"/>
         </app-grid-param>
         <app-grid-param label="客户">
-          <customer-select-v2 v-model="quotationGridQuery.query.customerId"/>
+          <customer-select-v2 v-model="params.query.customerId"/>
         </app-grid-param>
         <app-grid-param label="款号">
-          <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+          <el-input v-model="params.query.styleNo" clearable placeholder="款号"/>
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="quotationGridQuery.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
         </app-grid-param>
       </template>
-
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateQuotation()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
       </template>
-
       <template #buttons>
-        <el-button :icon="Search" type="primary" @click="queryQuotation()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryQuotation(true)">重置</el-button>
+        <el-button :icon="Search" @click="query()">查询</el-button>
+        <el-button :icon="Undo" @click="query(true)">重置</el-button>
       </template>
-
       <template #data>
-        <el-table :data="quotationGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="报价单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenQuotation)"/>
-          <el-table-column label="状态" prop="status" align="center" header-align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
-          <el-table-column label="客户" prop="customerName" header-align="center" width="150"/>
-          <el-table-column label="款季" prop="season" header-align="center" width="100"/>
-          <el-table-column label="款号" prop="styleNo" header-align="center" width="130"/>
-          <el-table-column label="品名" prop="productName" header-align="center" width="150"/>
-          <el-table-column label="报价轮数" prop="quotationRound" align="right" header-align="center" width="100"/>
-          <el-table-column label="备注" prop="remark" header-align="center" min-width="200"/>
-          <el-table-column label="创建时间" prop="createAt" header-align="center" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" header-align="center" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" header-align="center" width="130">
+        <el-table :data="grid.rows" border height="100%" row-key="id">
+          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)"/>
+          <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
+          <el-table-column label="客户" prop="customerName"/>
+          <el-table-column label="款季" prop="season" width="80"/>
+          <el-table-column label="款号" prop="styleNo" width="110"/>
+          <el-table-column label="颜色" prop="color" width="80"/>
+          <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="GP%" prop="gp" align="right" width="80" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
-              <el-button :icon="Copy" type="primary" @click="handleCopyQuotation(row)"/>
-              <el-button :disabled="!quotationUtils.canDelete(row)" :icon="Delete" type="warning" @click="deleteQuotation(row)"/>
+              <el-button :icon="Copy" @click="handleCopy(row)"/>
+              <el-button v-if="BulkQuotationService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"/>
+              <el-button v-if="BulkQuotationService.canRevoke(row)" :icon="Undo" @click="handleRevoke(row)"/>
+              <el-button :disabled="!BulkQuotationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
+    <app-editor-window :editor="editor" title="大货报价单" width="900px">
+      <app-editor-view :editor="editor" show-logs @save="save">
+        <template #buttons>
+          <el-button-group>
+            <el-button :disabled="!BulkQuotationService.canEdit(editor.data)" :icon="Save" :loading="editor.isLoading" @click="save">保存</el-button>
+            <el-button :disabled="!BulkQuotationService.canSubmit(editor.data)" :icon="CheckOne" @click="handleSubmit(editor.data)">提交</el-button>
+            <el-button :disabled="!BulkQuotationService.canRevoke(editor.data)" :icon="Undo" @click="handleRevoke(editor.data)">撤销</el-button>
+            <el-button :disabled="!BulkQuotationService.canDelete(editor.data)" :icon="Delete" @click="handleDelete(editor.data)">删除</el-button>
+          </el-button-group>
+        </template>
+        <template #default>
+          <el-form ref="formRef" :model="editor.data" :disabled="!BulkQuotationService.canEdit(editor.data)" label-width="9em" class="grid grid-cols-2 p-6">
+              <el-form-item :rules="[{required:true,message:'客户必选'}]" label="客户" prop="customerId">
+                <customer-select-v2 v-model="editor.data!.customerId"/>
+              </el-form-item>
+              <el-form-item label="款季" prop="season">
+                <el-input v-model.trim="editor.data!.season" clearable maxlength="50"/>
+              </el-form-item>
+              <el-form-item :rules="[{required:true,message:'款号必填'}]" label="款号" prop="styleNo">
+                <el-input v-model.trim="editor.data!.styleNo" clearable maxlength="50"/>
+              </el-form-item>
+              <el-form-item label="品名" prop="productName">
+                <el-input v-model.trim="editor.data!.productName" clearable maxlength="100"/>
+              </el-form-item>
+              <el-form-item label="颜色" prop="color">
+                <el-input v-model.trim="editor.data!.color" clearable maxlength="100"/>
+              </el-form-item>
+              <el-form-item label="数量" prop="qty">
+                <el-input type="number" v-model="editor.data!.qty" :controls="false"/>
+              </el-form-item>
+              <el-form-item label="单件成本" prop="unitCost">
+                <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp"/>
+              </el-form-item>
+              <el-form-item label="单件报价" prop="unitPrice">
+                <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp"/>
+              </el-form-item>
+              <el-form-item label="GP%" prop="gp">
+                <el-input :model-value="editor.data!.gp" disabled/>
+              </el-form-item>
+              <el-form-item label="币种" prop="currency">
+                <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable/>
+              </el-form-item>
+              <el-form-item label="返单" prop="isReturn">
+                <el-checkbox v-model="editor.data!.isReturn"/>
+              </el-form-item>
+              <el-form-item label="价格条款" prop="incoterms">
+                <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable/>
+              </el-form-item>
+              <el-form-item label="报价轮数" prop="quotationRound">
+                <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1"/>
+              </el-form-item>
+            <el-form-item label="备注" prop="remark" class="col-span-2">
+              <el-input v-model.trim="editor.data!.remark" :rows="3" clearable maxlength="500" type="textarea"/>
+            </el-form-item>
+          </el-form>
+        </template>
+      </app-editor-view>
+    </app-editor-window>
   </app-page>
-
-  <!-- 报价单创建窗口 -->
-  <app-editor-window :editor="quotationCreator" height="450px" title="创建报价单" width="800px">
-    <app-editor-view :editor="quotationCreator" show-logs @save="saveQuotation">
-      <el-form ref="quotationCreateForm" :model="quotationCreator.data" label-width="8em" @submit.prevent>
-        <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select-v2 v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
-          </el-form-item>
-          <el-form-item label="款季" prop="season">
-            <el-input v-model.trim="quotationCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
-          </el-form-item>
-          <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="quotationCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
-          </el-form-item>
-          <el-form-item label="品名" prop="productName">
-            <el-input v-model.trim="quotationCreator.data.productName" clearable maxlength="100" placeholder="请输入品名"/>
-          </el-form-item>
-          <el-form-item class="col-span-2" label="备注" prop="remark">
-            <el-input v-model.trim="quotationCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
-          </el-form-item>
-        </div>
-      </el-form>
-      <div class="text-center">
-        <el-button :icon="Save" :loading="quotationCreator.isLoading" size="default" type="primary" @click="saveQuotation">创建</el-button>
-      </div>
-    </app-editor-view>
-  </app-editor-window>
-
-  <!-- 报价单编辑页面 -->
-  <bulk-quotation-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
+import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import quotationApi from '@/application/api/quotationApi.ts';
-import type BulkQuotationDto from '@/application/model/dto/BulkQuotationDto.ts';
-import type BulkQuotationQuery from '@/application/model/query/BulkQuotationQuery.ts';
+import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts';
+import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto';
+import type {BulkQuotationQuery} from '@/application/model/query/BulkQuotationQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import QuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
+import useDataGridParams from "@/framework/util/useDataGridParams.ts";
+import BulkQuotationService from "@/application/service/BulkQuotationService.ts";
+import BulkQuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import {get} from "@vueuse/core";
-import quotationUtils from "@/application/service/BulkQuotationService.ts";
-import {useOpenById} from "@/framework/util/useOpenById.ts";
-import BulkQuotationEdit from "@/application/view/domain/bulk/BulkQuotationEdit.vue";
-import XEUtils from "xe-utils/ctor";
-import {SystemFormats} from "@/application/common/const.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import XEUtils from "xe-utils/ctor";
 
-const quotationGrid = useDataGrid<BulkQuotationDto>();
-const quotationGridQuery = useDataGridParams<BulkQuotationQuery>()
-const quotationCreator = useDataEditor<BulkQuotationDto>();
+const formRef = useTemplateRef<FormInstance>('formRef');
+const editor = useDataEditor<BulkQuotationDto>();
+const grid = useDataGrid<BulkQuotationDto>();
+const params = useDataGridParams<BulkQuotationQuery>({});
 
-const quotationCreateForm = useTemplateRef<FormInstance>('quotationCreateForm')
-const {id, backToList, openById, onBackToList} = useOpenById()
+const calculateGp = () => {
+  const d = editor.data;
+  if (!d?.unitPrice || !d?.unitCost || d.unitPrice <= 0) return;
+  d.gp = Number((((d.unitPrice - d.unitCost) / d.unitPrice) * 100).toFixed(2));
+};
 
-const queryQuotation = async (reset: boolean = false) => {
+const query = async (reset = false) => {
   try {
-    reset && quotationGridQuery.reset();
-    quotationGrid.startLoading();
-    const result = await quotationApi.query(quotationGridQuery.query, quotationGrid.pagination);
-    quotationGrid.updatePage(result)
+    reset && params.reset();
+    grid.startLoading();
+    const result = await bulkQuotationApi.query(params.query, grid.pagination);
+    grid.updatePage(result);
   } finally {
-    quotationGrid.finishLoading();
+    grid.finishLoading();
   }
 };
 
-const deleteQuotation = async (quotation: BulkQuotationDto) => {
-  await Notifier.messageConfirm('请注意，该操作不可逆，您确定要删除该报价单吗？')
+const handleCreate = () => editor.edit({status: BulkQuotationStatus.DRAFT.name, quotationRound: 1, isReturn: false});
+
+const handleEdit = async (row: BulkQuotationDto) => {
+  editor.open();
   try {
-    quotationCreator.startWriting();
-    await quotationApi.delete(quotation.id!);
-    quotationCreator.addWarning("报价单已删除");
-    quotationCreator.close();
-    await queryQuotation();
+    const detail = await bulkQuotationApi.getById(row.id!);
+    editor.edit(detail);
   } catch (e) {
-    quotationCreator.addError(e as Error);
+    editor.addError(e as Error);
+    editor.close();
+  }
+};
+
+const handleCopy = async (row: BulkQuotationDto) => {
+  try {
+    const detail = await bulkQuotationApi.getById(row.id!);
+    const cloned = XEUtils.clone(detail, true) as BulkQuotationDto;
+    delete cloned.id;
+    delete cloned.version;
+    delete cloned.no;
+    cloned.status = BulkQuotationStatus.DRAFT.name;
+    editor.edit(cloned);
+  } catch (e) {
+    editor.addError(e as Error);
+  }
+};
+
+const save = async () => {
+  await formRef.value?.validate();
+  try {
+    editor.startWriting();
+    const res = await bulkQuotationApi.save(editor.data!);
+    editor.merge(res);
+    editor.addSuccess("已保存");
+    await query();
+  } catch (e) {
+    editor.addError(e as Error);
   } finally {
-    quotationCreator.finishWriting();
+    editor.finishWriting();
   }
 };
 
-const handleCopyQuotation = async (quotation: BulkQuotationDto) => {
+const handleDelete = async (row: BulkQuotationDto) => {
+  await Notifier.messageConfirm('确定删除？');
   try {
-    // 获取完整的报价单数据（包括报价明细）
-    const fullQuotation = await quotationApi.getById(quotation.id!);
-
-    // 复制报价明细，清除id和version
-    const copiedItems = (fullQuotation.items || []).map(item => {
-      const copied = XEUtils.clone(item, true) as typeof item;
-      delete copied.id;
-      delete copied.version;
-      return copied;
-    });
-
-    quotationCreator.edit({
-      customerId: fullQuotation.customerId,
-      quotationRound: 1,
-      season: fullQuotation.season,
-      styleNo: fullQuotation.styleNo,
-      productName: fullQuotation.productName,
-      remark: fullQuotation.remark,
-      items: copiedItems,
-      status: QuotationStatus.DRAFT.name,
-    });
+    editor.startWriting();
+    await bulkQuotationApi.delete(row.id!);
+    await query();
+    editor.addWarning("已删除");
+    editor.close();
   } catch (e) {
-    console.error('复制报价单失败:', e);
-    Notifier.messageError('复制报价单失败');
-  }
-};
-
-const handleCreateQuotation = async () => {
-  quotationCreator.edit({
-    quotationRound: 1,
-    status: QuotationStatus.DRAFT.name,
-  })
-};
-
-const saveQuotation = async () => {
-  await get(quotationCreateForm)?.validate();
-  try {
-    quotationCreator.startWriting();
-    const newQuotation = await quotationApi.save(quotationCreator.data);
-    Notifier.messageSuccess("报价单已创建")
-    quotationCreator.close();
-    handleOpenQuotation(newQuotation);
-  } catch (e) {
-    quotationCreator.addError(e as Error);
+    editor.addError(e as Error);
   } finally {
-    quotationCreator.finishWriting();
+    editor.finishWriting();
   }
 };
 
-const handleOpenQuotation = (quotation: BulkQuotationDto) => {
-  openById(quotation.id)
+const handleSubmit = async (row: BulkQuotationDto) => {
+  if (!row?.id) return;
+  await Notifier.messageConfirm('确定提交？');
+  try {
+    editor.startWriting();
+    const res = await bulkQuotationApi.submit(row.id!);
+    editor.merge(res);
+    editor.addSuccess("已提交");
+    await query();
+  } catch (e) {
+    editor.addError(e as Error);
+  } finally {
+    editor.finishWriting();
+  }
 };
 
-onMounted(() => {
-  queryQuotation();
-})
+const handleRevoke = async (row: BulkQuotationDto) => {
+  if (!row?.id) return;
+  await Notifier.messageConfirm('确定撤销？');
+  try {
+    editor.startWriting();
+    const res = await bulkQuotationApi.revoke(row.id!);
+    editor.merge(res);
+    editor.addSuccess("已撤销");
+    await query();
+  } catch (e) {
+    editor.addError(e as Error);
+  } finally {
+    editor.finishWriting();
+  }
+};
 
-onBackToList(() => queryQuotation())
+onMounted(query);
 </script>
-

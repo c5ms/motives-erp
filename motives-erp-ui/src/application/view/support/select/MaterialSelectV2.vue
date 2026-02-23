@@ -1,24 +1,36 @@
 <template>
-  <el-input :model-value="displayText"
-            :disabled="disabled===true?true:undefined"
-            class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
-    <template #suffix>
-      <el-icon v-if="loading" class="is-loading">
-        <Loading/>
-      </el-icon>
-      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
-      <el-button v-if="modelValue" :disabled="disabled" :icon="Clear" link @click="handleClear"/>
+  <el-autocomplete v-model="display"
+                   :debounce="300"
+                   :disabled="disabled===true?true:undefined"
+                   :fetch-suggestions="search"
+                   :trigger-on-focus="false"
+                   :append-to="body"
+                   highlight-first-item
+                   clearable
+                   @clear="clear"
+                   placeholder="请选择物料"
+                   @dblclick.stop.prevent="showSelectWindow = true"
+                   @select="handleSelectItem">
+    <template #default="{ item }">
+      <div class="flex items-center justify-center">
+        <span class="grow">{{ item.invoiceName || item.internalArticle || item.supplierArticle || item.code || '-' }}</span>
+        <span v-if="item.code" class="text-gray-400 text-sm ml-1">({{ item.code }})</span>
+      </div>
     </template>
-  </el-input>
-  <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" @change="handleSelectMaterial"/>
+    <template #suffix>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+    </template>
+  </el-autocomplete>
+
+  <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" @change="select"/>
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
-import {Clear, Loading, Search} from "@icon-park/vue-next";
+import {ref, watch} from "vue";
+import {Search} from "@icon-park/vue-next";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import type MaterialDto from "@/application/model/dto/MaterialDto";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto";
 import {useDebounceFn} from "@vueuse/core";
 
 const props = defineProps<{
@@ -29,81 +41,92 @@ const props = defineProps<{
   showDetail?: boolean
 }>()
 
+const body = window.document.body;
+
 const emits = defineEmits<{
-  'update:modelValue': [id: number | null]
   select: [material: MaterialDto | null]
 }>()
 
-const modelValue = defineModel<number | null>()
-
+const display = ref('')
 const loading = ref(false)
 const showSelectWindow = ref(false)
-const currentMaterial = ref<MaterialDto | null>(null)
+const selected = ref<MaterialDto | null>(null)
+const modelValue = defineModel<number | null>()
 
-const displayText = computed(() => {
-  if (!currentMaterial.value) return ''
-  if (props.showDetail && currentMaterial.value.invoiceName) {
-    const code = currentMaterial.value.internalMaterialNo || currentMaterial.value.supplierMaterialNo || currentMaterial.value.customerMaterialNo || ''
-    if (code) {
-      return `${currentMaterial.value.invoiceName} - ${code}`
-    }
-    return currentMaterial.value.invoiceName
+function getDisplayText(material: MaterialDto | null): string {
+  if (!material) return ''
+  if (props.showDetail && material.invoiceName) {
+    const code = material.internalArticle || material.supplierArticle || material.customerArticle || material.code || ''
+    return code ? `${material.invoiceName} - ${code}` : material.invoiceName
   }
-  return currentMaterial.value.internalMaterialNo || currentMaterial.value.supplierMaterialNo || currentMaterial.value.customerMaterialNo || ''
-})
+  return material.invoiceName || material.internalArticle || material.supplierArticle || material.customerArticle || material.code || ''
+}
 
-const loadMaterial = async (id: number | null) => {
+const load = async (id: number | null) => {
   if (!id) {
-    currentMaterial.value = null
+    display.value = ''
+    selected.value = null
     emits('select', null)
     return
   }
-
-  if (loading.value) {
-    return
-  }
-
+  if (loading.value) return
   loading.value = true
   try {
     const material = await materialApi.getById(id)
-    if (material) {
-      currentMaterial.value = material
-      displayText.value = material.internalArticle || material.supplierArticle || material.code || ''
-      emits('select', material)
-    } else {
-      currentMaterial.value = null
-      emits('select', null)
-    }
-  } catch (e) {
-    currentMaterial.value = null
-    emits('select', null)
+    if (material) select(material)
+    else clear()
   } finally {
     loading.value = false
   }
 }
 
-const debouncedLoadMaterial = useDebounceFn(loadMaterial, 300)
-
-const handleSelectMaterial = (material: MaterialDto | null) => {
-  if (material?.id) {
-    modelValue.value = material.id
-    currentMaterial.value = material
-    displayText.value = material.supplierArticle || material.internalArticle || ''
-    emits('select', material)
-  } else {
-    handleClear()
-  }
-}
-
-const handleClear = () => {
+const clear = () => {
   modelValue.value = null
-  currentMaterial.value = null
+  selected.value = null
+  display.value = ''
   emits('select', null)
 }
 
-watch(modelValue, (newId) => {
-  if (newId !== currentMaterial.value?.id) {
-    debouncedLoadMaterial(newId!)
+const search = async (queryString: string, cb: (list: MaterialDto[]) => void) => {
+  if (!queryString?.trim()) {
+    cb([])
+    return
   }
-}, {immediate: true})
+  try {
+    loading.value = true
+    const res = await materialApi.query(
+      {
+        keyword: queryString.trim(),
+        category: props.category,
+        supplierId: props.supplierId,
+        customerId: props.customerId,
+      },
+      { page: 0, size: 20 }
+    )
+    cb(res?.items ?? [])
+  } catch {
+    cb([])
+  } finally {
+    loading.value = false
+  }
+}
+
+const select = (material: MaterialDto | null) => {
+  if (!material?.id) {
+    clear()
+    return
+  }
+  modelValue.value = material.id
+  selected.value = material
+  display.value = getDisplayText(material)
+  emits('select', material)
+}
+
+const handleSelectItem = (item: MaterialDto) => select(item)
+
+const debouncedLoad = useDebounceFn(load, 300)
+
+watch(modelValue, (newId) => {
+  if (newId !== selected.value?.id) debouncedLoad(newId!)
+}, { immediate: true })
 </script>

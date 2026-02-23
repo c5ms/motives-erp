@@ -1,11 +1,10 @@
 package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
-
-import org.springframework.data.domain.Sort;
 
 import java.util.List;
 

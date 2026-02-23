@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="orderDetail.isLoading" use-scroll>
-    <div v-if="orderDetail.isReady" class="space-y-1">
+  <app-page :is-loading="orderDetail.isLoading" :is-ready="orderDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="ChartStock" :is-loading="orderDetail.isLoading" title="核料单信息">
         <template #title>
           <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
@@ -78,7 +78,7 @@
 import {computed} from "vue";
 import {ChartStock, Check, Close, Delete, List} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
-import type ProductionMaterialReturnDto from "@/application/model/dto/ProductionMaterialReturnDto.ts";
+import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto"
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

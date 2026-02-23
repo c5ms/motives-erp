@@ -32,19 +32,19 @@ public class FinancialCost {
     /**
      * 款号
      */
-   // @Column(name = "style_no",  length = 50)
+    // @Column(name = "style_no",  length = 50)
     private String styleNo;
 
     /**
      * 出口发票号
      */
-   // @Column(name = "invoice_no",  length = 50)
+    // @Column(name = "invoice_no",  length = 50)
     private String invoiceNo;
 
     /**
      * 船期
      */
-   // @Column(name = "delivery_date")
+    // @Column(name = "delivery_date")
     private LocalDateTime deliveryDate;
 
     /**

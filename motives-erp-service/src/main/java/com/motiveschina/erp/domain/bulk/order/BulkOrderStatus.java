@@ -10,5 +10,5 @@ public enum BulkOrderStatus implements DomainEnum {
     /**
      * 已生效
      */
-    EFFECTIVE;
+    EFFECTIVE
 }

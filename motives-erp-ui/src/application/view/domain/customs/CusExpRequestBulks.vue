@@ -74,8 +74,8 @@ import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";
-import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
+import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import notifier from "@/framework/util/Notifier.ts";

@@ -22,5 +22,5 @@ public enum PartnerType implements DomainEnum {
     /**
      * 银行
      */
-    BANK;
+    BANK
 }

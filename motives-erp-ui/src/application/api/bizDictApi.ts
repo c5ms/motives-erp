@@ -1,6 +1,6 @@
 import http from "@/application/common/http";
-import type BizDictDto from "@/application/model/dto/BizDictDto";
-import type BizDictBatchImportCommand from "@/application/model/command/BizDictBatchImportCommand";
+import type { BizDictDto } from "@/application/model/dto/BizDictDto";
+import type { BizDictBatchImportCommand } from "@/application/model/command/BizDictBatchImportCommand";
 
 const bizDictApi = {
   listByDictionary(dictionary: string) {

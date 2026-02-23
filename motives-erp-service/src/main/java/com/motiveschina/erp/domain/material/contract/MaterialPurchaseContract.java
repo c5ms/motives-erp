@@ -1,5 +1,12 @@
 package com.motiveschina.erp.domain.material.contract;
 
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.ContractAmount;
+import com.motiveschina.erp.domain.shared.model.SettlementStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.clause.Clause;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.file.SysFile;
@@ -7,20 +14,14 @@ import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.SettlementStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Type;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.Strings;
+import org.hibernate.annotations.Type;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.lang.NonNull;
 
@@ -35,17 +36,8 @@ import java.util.stream.Collectors;
 @Table(name = "material_purchase_contract")
 @Getter
 @Setter
-@NamedEntityGraph(name = MaterialPurchaseContract.GRAPH_WITH_ITEMS, attributeNodes = {
-    @NamedAttributeNode("customer"),
-    @NamedAttributeNode("supplier"),
-    @NamedAttributeNode("contractFile"),
-    @NamedAttributeNode("company"),
-    @NamedAttributeNode("clause")
-})
 @FieldNameConstants
 public class MaterialPurchaseContract extends AbstractDomainRoot {
-    public static final String GRAPH_WITH_ITEMS = "MaterialPurchaseContract.withItems";
-
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -110,7 +102,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     @Embedded
     @NonNull
-    private MaterialPurchaseAmount amount = MaterialPurchaseAmount.empty();
+    private ContractAmount amount = ContractAmount.empty();
 
     @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal extraAmount = BigDecimal.ZERO;
@@ -129,7 +121,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     @Type(JsonType.class)
     @Column(name = "receivers", columnDefinition = "json")
-    private List<MaterialPurchaseReceiver> receivers = new ArrayList<>();
+    private List<MaterialPurchaseContractReceiver> receivers = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status", length = 20)
@@ -180,7 +172,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             .reduce(BigDecimal::add)
             .orElse(BigDecimal.ZERO);
 
-        this.amount = MaterialPurchaseAmount.create(this.purchaseAmount.add(this.extraAmount), this.taxRate);
+        this.amount = ContractAmount.create(this.purchaseAmount.add(this.extraAmount), this.taxRate);
 
     }
 
@@ -248,16 +240,14 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public MaterialPurchaseContract setEntries(List<MaterialPurchaseContractEntry> entries) {
+    public void setEntries(List<MaterialPurchaseContractEntry> entries) {
         this.entries.clear();
         this.entries.addAll(entries);
-        return this;
     }
 
-    public MaterialPurchaseContract setSummaries(List<MaterialPurchaseContractSummary> summaries) {
+    public void setSummaries(List<MaterialPurchaseContractSummary> summaries) {
         this.summaries.clear();
         this.summaries.addAll(summaries);
-        return this;
     }
 
 }

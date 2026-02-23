@@ -1,4 +1,4 @@
-export default interface ClauseQuery {
+export interface ClauseQuery {
   name?: string;
   type?: string;
   status?: string;

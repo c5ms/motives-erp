@@ -1,4 +1,4 @@
-export default interface BulkQuotationQuery {
+export interface BulkQuotationQuery {
   no?: string;
   customerId?: number;
   season?: string;
@@ -6,4 +6,3 @@ export default interface BulkQuotationQuery {
   productName?: string;
   status?: string;
 }
-

@@ -2,9 +2,9 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {ProductionContractQuery} from "@/application/model/query/ProductionContractQuery";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import type {ProductionContractItemDto} from "@/application/model/dto/ProductionContractItemDto.ts";
-import type ProductionContractItemFeeDto from "@/application/model/dto/ProductionContractItemFeeDto.ts";
+import type { ProductionContractItemFeeDto } from "@/application/model/dto/ProductionContractItemFeeDto"
 
 const productionContractApi = {
   query(params: ProductionContractQuery, page: PageQuery) {
@@ -17,6 +17,10 @@ const productionContractApi = {
 
   save(dto: ProductionContractDto) {
     return http.post<ProductionContractDto>('productionContract.save', dto)
+  },
+
+  saveClause(contractId: number, command: { clauseId?: number; clauseContent?: string }) {
+    return http.post<ProductionContractDto>(`productionContract.saveClause?contractId=${contractId}`, command)
   },
 
   delete(id: number) {

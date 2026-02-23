@@ -1,5 +1,5 @@
 import http from "@/application/common/http.ts";
-import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
+import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
 
 const materialTypeApi = {
   listAll() {

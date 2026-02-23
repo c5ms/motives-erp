@@ -1,10 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.ProductionRequestConverter;
 import com.motiveschina.erp.application.model.dto.ProductionRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionRequestQuery;
 import com.motiveschina.erp.application.service.ProductionRequestService;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,13 +26,11 @@ import java.util.Optional;
 public class ProductionRequestController {
 
     private final ProductionRequestService productionRequestService;
-    private final ProductionRequestConverter productionRequestConverter;
-    private final ProductionRequestRepository productionRequestRepository;
 
     @Operation(summary = "根据ID获取")
     @GetMapping("productionRequest.getById")
     public Optional<ProductionRequestDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return productionRequestRepository.findById(id).map(productionRequestConverter::toDto);
+        return productionRequestService.getById(id);
     }
 
     @Operation(summary = "分页查询")
@@ -42,39 +38,34 @@ public class ProductionRequestController {
     public PageResult<ProductionRequestDto> query(@ParameterObject ProductionRequestQuery query,
                                                   @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = productionRequestService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(productionRequestConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "完成排产")
     @PostMapping("productionRequest.completeSchedule")
     @Transactional(rollbackFor = Exception.class)
     public ProductionRequestDto completeSchedule(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        var plan = productionRequestService.completeSchedule(planId);
-        return productionRequestConverter.toDto(plan);
+        return productionRequestService.completeSchedule(planId);
     }
 
     @Operation(summary = "继续排产")
     @PostMapping("productionRequest.pendingSchedule")
     @Transactional(rollbackFor = Exception.class)
     public ProductionRequestDto unCompleteSchedule(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        var plan = productionRequestService.pendingSchedule(planId);
-        return productionRequestConverter.toDto(plan);
+        return productionRequestService.pendingSchedule(planId);
     }
 
     @Operation(summary = "完成生产")
     @PostMapping("productionRequest.completeProduction")
     @Transactional(rollbackFor = Exception.class)
     public ProductionRequestDto completeProduction(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        var plan = productionRequestService.completeProduction(planId);
-        return productionRequestConverter.toDto(plan);
+        return productionRequestService.completeProduction(planId);
     }
 
     @Operation(summary = "继续生产")
     @PostMapping("productionRequest.pendingProduction")
     @Transactional(rollbackFor = Exception.class)
     public ProductionRequestDto unCompleteProduction(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        var plan = productionRequestService.pendingProduction(planId);
-        return productionRequestConverter.toDto(plan);
+        return productionRequestService.pendingProduction(planId);
     }
 }

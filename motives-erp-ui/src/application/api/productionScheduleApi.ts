@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {ProductionScheduleQuery} from "@/application/model/query/ProductionScheduleQuery";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 
 const productionScheduleApi = {
   query(params: ProductionScheduleQuery, page: PageQuery) {

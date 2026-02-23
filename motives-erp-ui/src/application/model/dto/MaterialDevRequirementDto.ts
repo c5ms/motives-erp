@@ -1,4 +1,4 @@
-export default interface MaterialDevRequirementDto {
+export interface MaterialDevRequirementDto {
   id?: number;
   garmentStyle?: string;
   usePart?: string;

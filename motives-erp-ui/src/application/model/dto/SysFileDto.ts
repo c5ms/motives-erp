@@ -1,4 +1,4 @@
-export default interface SysFileDto {
+export interface SysFileDto {
   id?: number;
   version?: number;
   name?: string;

@@ -1,5 +1,5 @@
 import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
-import type BulkTechnicDto from "@/application/model/dto/BulkTechnicDto.ts";
+import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
 
 class BulkTechnicService {
   canEdit(bulkTechnic: BulkTechnicDto): boolean {

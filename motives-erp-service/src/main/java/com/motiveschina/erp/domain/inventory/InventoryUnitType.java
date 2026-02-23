@@ -10,5 +10,7 @@ public enum InventoryUnitType implements DomainEnum {
 
     MATERIAL,
 
-    GARMENT;
+    GARMENT,
+
+    SAMPLE_GARMENT
 }

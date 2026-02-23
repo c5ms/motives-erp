@@ -1,4 +1,4 @@
-export default interface MaterialSampleOrderQuery {
+export interface MaterialSampleOrderQuery {
   customerId?: number;
   category?: string;
   status?: string;

@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
-import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderBizType;
+import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseService;
@@ -25,15 +24,13 @@ import java.util.List;
 public class MaterialPurchaseController {
 
     private final MaterialPurchaseService materialPurchaseService;
-    private final MaterialPurchaseConverter materialPurchaseConverter;
 
     @Operation(summary = "分页查询")
     @GetMapping("materialPurchase.query")
     public PageResult<MaterialPurchaseDto> query(@ParameterObject MaterialPurchaseQuery query,
                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialPurchaseService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(materialPurchaseConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "保存满足计划")
@@ -41,8 +38,7 @@ public class MaterialPurchaseController {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseDto saveSchedule(@Parameter(description = "物料需求ID") @RequestParam Long planId,
                                             @Valid @RequestBody MaterialPurchaseDto dto) {
-        var schedule = materialPurchaseService.save(planId, dto);
-        return materialPurchaseConverter.toDto(schedule);
+        return materialPurchaseService.save(planId, dto);
     }
 
     @Operation(summary = "删除满足计划")
@@ -55,8 +51,7 @@ public class MaterialPurchaseController {
     @Operation(summary = "根据物料需求ID查询满足计划列表")
     @GetMapping("materialPurchase.listByPlanId")
     public List<MaterialPurchaseDto> listByPlanId(@Parameter(description = "物料需求ID") @RequestParam Long planId) {
-        var schedules = materialPurchaseService.listByPlanId(planId);
-        return schedules.stream().map(materialPurchaseConverter::toDto).toList();
+        return materialPurchaseService.listByPlanId(planId);
     }
 
 }

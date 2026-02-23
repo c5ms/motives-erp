@@ -26,6 +26,6 @@ public enum DingApprovalTaskStatus implements DomainEnum {
     /**
      * 终止
      */
-    TERMINATED;
+    TERMINATED
 }
 

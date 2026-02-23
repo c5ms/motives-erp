@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type InventoryQuery from "@/application/model/query/InventoryQuery.ts";
-import type InventoryDto from "@/application/model/dto/InventoryDto.ts";
-import type InventoryLogDto from "@/application/model/dto/InventoryLogDto.ts";
+import type { InventoryQuery } from "@/application/model/query/InventoryQuery"
+import type { InventoryDto } from "@/application/model/dto/InventoryDto"
+import type { InventoryLogDto } from "@/application/model/dto/InventoryLogDto"
 
 const inventoryApi = {
   queryMaterial(params: InventoryQuery, page: PageQuery) {
@@ -31,6 +31,10 @@ const inventoryApi = {
 
   listGarment(params: InventoryQuery, sort?: any) {
     return http.get<InventoryDto[]>("inventory.listGarment", {...params, ...sort});
+  },
+
+  querySampleGarment(params: InventoryQuery, page: PageQuery) {
+    return http.get<PageResult<InventoryDto>>("inventory.querySampleGarment", {...params, ...page});
   }
 };
 

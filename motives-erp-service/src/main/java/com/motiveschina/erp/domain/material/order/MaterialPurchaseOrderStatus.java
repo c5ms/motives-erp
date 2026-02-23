@@ -4,5 +4,5 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum MaterialPurchaseOrderStatus implements DomainEnum {
     DRAFT,
-    EFFECTIVE;
+    EFFECTIVE
 }

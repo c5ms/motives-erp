@@ -44,7 +44,7 @@
 import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto.ts";
+import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -57,11 +57,11 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto.ts";
+import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
 import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
-import type SettlementRequestOrderFeeDetailsCommand from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand.ts";
+import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;

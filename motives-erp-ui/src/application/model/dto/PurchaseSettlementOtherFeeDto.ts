@@ -1,4 +1,4 @@
-export default interface PurchaseSettlementOtherFeeDto {
+export interface PurchaseSettlementOtherFeeDto {
   id?: number;
   settlementId?: number;
   feeType?: string;

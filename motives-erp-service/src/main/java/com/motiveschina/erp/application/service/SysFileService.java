@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
+import com.motiveschina.erp.application.converter.SysFileConverter;
+import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.sys.file.SysFile;
@@ -22,11 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Objects;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -42,12 +40,13 @@ public class SysFileService {
     private final SysFileRepository sysFileRepository;
     private final FileStore fileStore;
     private final FileManager fileManager;
+    private final SysFileConverter sysFileConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public SysFile createFile(String directory,
-                              String name,
-                              String originalName,
-                              InputStream inputStream) throws IOException {
+    public SysFileDto createFile(String directory,
+                                 String name,
+                                 String originalName,
+                                 InputStream inputStream) throws IOException {
         if (StringUtils.isBlank(directory)) {
             directory = "/";
         }
@@ -70,7 +69,7 @@ public class SysFileService {
             sysFile.setName(name);
             sysFile.setOriginalName(originalName);
             sysFileRepository.save(sysFile);
-            return sysFile;
+            return sysFileConverter.toDto(sysFile);
         } finally {
             FileUtil.del(tmp);
         }
@@ -98,8 +97,30 @@ public class SysFileService {
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var file = sysFileRepository.require(id);
+        delete(file);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(List<Long> fileIds) {
+        for (SysFile sysFile : sysFileRepository.findAllById(fileIds)) {
+            try {
+                fileStore.remove(Path.of(sysFile.getStorePath()));
+            } catch (IOException e) {
+                log.error("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
+            }
+            sysFileRepository.delete(sysFile);
+        }
+    }
+
     public SysFile getById(Long id) {
         return sysFileRepository.require(id);
+    }
+
+    public Optional<SysFileDto> getDtoById(Long id) {
+        return sysFileRepository.findById(id).map(sysFileConverter::toDto);
     }
 
     public InputStream inputStream(SysFile sysFile) throws IOException {
@@ -113,13 +134,15 @@ public class SysFileService {
     }
 
     @Transactional(readOnly = true)
-    public Page<SysFile> query(SysFileQuery query, Pageable pageable) {
-        return sysFileRepository.findAll(buildSysFileSpec(query), pageable);
+    public Page<SysFileDto> query(SysFileQuery query, Pageable pageable) {
+        return sysFileRepository.findAll(buildSysFileSpec(query), pageable).map(sysFileConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<SysFile> list(SysFileQuery query, Sort sort) {
-        return sysFileRepository.findAll(buildSysFileSpec(query), sort);
+    public List<SysFileDto> list(SysFileQuery query, Sort sort) {
+        return sysFileRepository.findAll(buildSysFileSpec(query), sort).stream()
+            .map(sysFileConverter::toDto)
+            .toList();
     }
 
     private org.springframework.data.jpa.domain.Specification<SysFile> buildSysFileSpec(SysFileQuery query) {
@@ -133,39 +156,24 @@ public class SysFileService {
     }
 
     @Transactional(readOnly = true)
-    public Collection<SysFile> list(String directory) {
+    public Collection<SysFileDto> list(String directory) {
         SysFileQuery query = new SysFileQuery();
         query.setDirectory(directory);
         return list(query, Sort.by(Sort.Direction.DESC, "id"));
     }
 
     @Transactional(readOnly = true)
-    public List<SysFile> listAll(Sort sort) {
-        return sysFileRepository.findAll(sort);
+    public Page<SysFileDto> queryAll(Pageable pageable) {
+        return sysFileRepository.findAll(pageable).map(sysFileConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<SysFile> queryAll(Pageable pageable) {
-        return sysFileRepository.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public List<SysFile> listByIds(List<Long> ids) {
+    public List<SysFileDto> listByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        return sysFileRepository.findAllById(ids);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void delete(List<Long> fileIds) {
-        for (SysFile sysFile : sysFileRepository.findAllById(fileIds)) {
-            try {
-                fileStore.remove(Path.of(sysFile.getStorePath()));
-            } catch (IOException e) {
-                log.error("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
-            }
-            sysFileRepository.delete(sysFile);
-        }
+        return sysFileRepository.findAllById(ids).stream()
+            .map(sysFileConverter::toDto)
+            .toList();
     }
 }

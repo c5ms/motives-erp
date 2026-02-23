@@ -99,8 +99,8 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
-import type MaterialSampleOrderQuery from "@/application/model/query/MaterialSampleOrderQuery.ts";
+import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
+import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import MaterialSampleOrderService from "@/application/service/MaterialSampleOrderService.ts";
 import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";

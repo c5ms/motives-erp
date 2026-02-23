@@ -1,6 +1,4 @@
-import type BulkQuotationItemDto from "./BulkQuotationItemDto.ts";
-
-export default interface BulkQuotationDto {
+export interface BulkQuotationDto {
   id?: number;
   version?: number;
   no?: string;
@@ -13,8 +11,14 @@ export default interface BulkQuotationDto {
   remark?: string;
   quotationRound?: number;
   status?: string;
-  items?: BulkQuotationItemDto[];
+  color?: string;
+  qty?: number;
+  unitCost?: number;
+  unitPrice?: number;
+  gp?: number;
+  currency?: string;
+  isReturn?: boolean;
+  incoterms?: string;
   createAt?: string;
   updateAt?: string;
 }
-

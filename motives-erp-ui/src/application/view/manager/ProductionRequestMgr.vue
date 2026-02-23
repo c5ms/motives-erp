@@ -46,8 +46,8 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="客户订单号" prop="bulkOrder.customerOrderNo" v-slot="{row}" width="150">
-            <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
+          <el-table-column label="PO号" prop="bulkOrder.po" v-slot="{row}" width="150">
+            <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column v-slot="{row}" label="款号" prop="styleNo" width="100"/>
@@ -88,8 +88,8 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionRequestApi from "@/application/api/productionRequestApi.ts";
-import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
-import type ProductionRequestQuery from "@/application/model/query/ProductionRequestQuery.ts";
+import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
+import type { ProductionRequestQuery } from "@/application/model/query/ProductionRequestQuery"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/domain/production/ProductionSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";

@@ -63,8 +63,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import supplierApi from "@/application/api/supplierApi.ts";
-import type SupplierDto from "@/application/model/dto/SupplierDto";
-import type SupplierQuery from "@/application/model/query/SupplierQuery";
+import type { SupplierDto } from "@/application/model/dto/SupplierDto";
+import type { SupplierQuery } from "@/application/model/query/SupplierQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 

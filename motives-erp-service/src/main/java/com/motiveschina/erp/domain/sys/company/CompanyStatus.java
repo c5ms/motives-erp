@@ -14,5 +14,5 @@ public enum CompanyStatus implements DomainEnum {
     /**
      * 已禁用
      */
-    DISABLED;
+    DISABLED
 }

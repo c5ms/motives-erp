@@ -1,23 +1,21 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialDevOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.material.develop.*;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderRepository;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
-import com.motiveschina.erp.domain.material.develop.MaterialDevRecord;
-import com.motiveschina.erp.domain.material.develop.MaterialDevRequirement;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.collections4.CollectionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,8 +35,10 @@ public class MaterialDevOrderService {
     private final SupplierRepository supplierRepository;
     private final MaterialDevOrderRepository materialDevOrderRepository;
 
+    private final MaterialDevOrderConverter materialDevOrderConverter;
+
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder save(MaterialDevOrderDto dto) {
+    public MaterialDevOrderDto save(MaterialDevOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
             .map(materialDevOrderRepository::require)
             .orElseGet(MaterialDevOrder::new);
@@ -55,7 +55,10 @@ public class MaterialDevOrderService {
             order.setStatus(MaterialDevOrderStatus.DRAFT);
         }
 
-        return materialDevOrderRepository.save(order);
+        materialDevOrderRepository.save(order);
+        return materialDevOrderRepository.findByIdWithRequirements(order.getId())
+            .map(materialDevOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -66,7 +69,7 @@ public class MaterialDevOrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialDevOrder> query(MaterialDevOrderQuery query, Pageable pageable) {
+    public Page<MaterialDevOrderDto> query(MaterialDevOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialDevOrder.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.category), query.getCategory()))
@@ -74,35 +77,44 @@ public class MaterialDevOrderService {
             .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getStyleNo()) && !query.getStyleNo().isBlank(), (root, q, b) -> b.like(root.get(MaterialDevOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .getSpec();
-        return materialDevOrderRepository.findAll(spec, pageable);
+        return materialDevOrderRepository.findAll(spec, pageable).map(materialDevOrderConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder submit(Long id) {
+    public MaterialDevOrderDto submit(Long id) {
         var order = materialDevOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可提交");
         order.submit();
-        return materialDevOrderRepository.save(order);
+        materialDevOrderRepository.save(order);
+        return materialDevOrderRepository.findByIdWithRequirements(id)
+            .map(materialDevOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder start(Long id) {
+    public MaterialDevOrderDto start(Long id) {
         var order = materialDevOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.PENDING, "仅待办可开始办理");
         order.startProcess(LocalDateTime.now());
-        return materialDevOrderRepository.save(order);
+        materialDevOrderRepository.save(order);
+        return materialDevOrderRepository.findByIdWithRequirements(id)
+            .map(materialDevOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder complete(Long id) {
+    public MaterialDevOrderDto complete(Long id) {
         var order = materialDevOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可完成办理");
         order.completeProcess(LocalDateTime.now());
-        return materialDevOrderRepository.save(order);
+        materialDevOrderRepository.save(order);
+        return materialDevOrderRepository.findByIdWithRequirements(id)
+            .map(materialDevOrderConverter::toDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialDevRequirement> saveRequirements(Long orderId, List<MaterialDevRequirementDto> requirementDtos) {
+    public List<MaterialDevRequirementDto> saveRequirements(Long orderId, List<MaterialDevRequirementDto> requirementDtos) {
         var order = materialDevOrderRepository.findByIdWithRequirements(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅草稿或开发中可保存开发需求");
         if (requirementDtos == null) {
@@ -128,7 +140,7 @@ public class MaterialDevOrderService {
             saved.add(req);
         }
         materialDevOrderRepository.save(order);
-        return saved;
+        return saved.stream().map(materialDevOrderConverter::toRequirementDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -140,7 +152,7 @@ public class MaterialDevOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialDevRecord> saveRecords(Long orderId, List<MaterialDevRecordDto> recordDtos) {
+    public List<MaterialDevRecordDto> saveRecords(Long orderId, List<MaterialDevRecordDto> recordDtos) {
         var order = materialDevOrderRepository.findByIdWithRecords(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可保存采购记录");
         if (recordDtos == null) {
@@ -157,7 +169,7 @@ public class MaterialDevOrderService {
             saved.add(record);
         }
         materialDevOrderRepository.save(order);
-        return saved;
+        return saved.stream().map(materialDevOrderConverter::toRecordDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -166,5 +178,15 @@ public class MaterialDevOrderService {
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可删除采购记录");
         order.removeRecords(recordIds);
         materialDevOrderRepository.save(order);
+    }
+
+    public Optional<MaterialDevOrderDto> getById(Long id) {
+        return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto);
+    }
+
+    public Optional<MaterialDevOrderDto> getByNo(OrderNo no) {
+        return materialDevOrderRepository.findByNo(no)
+            .flatMap(o -> materialDevOrderRepository.findByIdWithRequirements(o.getId()))
+            .map(materialDevOrderConverter::toDto);
     }
 }

@@ -1,4 +1,4 @@
-import type BulkOrderVo from "../vo/BulkOrderVo.ts";
+import type { BulkOrderVo } from "../vo/BulkOrderVo"
 
 export interface MaterialPurchaseContractFeeDto {
   id?: number;

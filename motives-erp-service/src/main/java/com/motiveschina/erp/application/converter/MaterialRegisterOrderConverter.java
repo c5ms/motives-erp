@@ -19,7 +19,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialRegisterOrderConverter {
 
     private final SupplierRepository supplierRepository;
@@ -30,11 +30,6 @@ public class MaterialRegisterOrderConverter {
         if (order == null) return null;
         var items = order.getItems() == null ? Collections.<MaterialRegisterOrderItemDto>emptyList() : order.getItems().stream().map(this::toItemDto).toList();
         return buildDto(order, items);
-    }
-
-    public MaterialRegisterOrderDto toSimpleDto(MaterialRegisterOrder order) {
-        if (order == null) return null;
-        return buildDto(order, Collections.emptyList());
     }
 
     private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order, List<MaterialRegisterOrderItemDto> items) {

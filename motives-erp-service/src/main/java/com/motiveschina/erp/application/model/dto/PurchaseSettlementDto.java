@@ -22,6 +22,12 @@ public class PurchaseSettlementDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "采购单ID")
     private Long purchaseId;
 
@@ -77,11 +83,6 @@ public class PurchaseSettlementDto {
     @Schema(description = "其他费用是否已结算")
     private Boolean otherFeeSettled;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
-
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 
     @Schema(description = "结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<SettlementRequestOrderDto> orders;

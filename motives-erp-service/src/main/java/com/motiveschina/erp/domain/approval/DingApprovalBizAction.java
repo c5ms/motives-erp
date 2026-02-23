@@ -14,6 +14,6 @@ public enum DingApprovalBizAction implements DomainEnum {
     /**
      * 正常发起
      */
-    NONE;
+    NONE
 }
 

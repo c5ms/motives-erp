@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.WarehouseConverter;
 import com.motiveschina.erp.application.model.dto.WarehouseDto;
 import com.motiveschina.erp.application.model.query.WarehouseQuery;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -10,8 +11,8 @@ import com.motiveschina.erp.domain.sys.warehouse.WarehouseRepository;
 import com.motiveschina.erp.domain.sys.warehouse.WarehouseType;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -29,9 +30,10 @@ public class WarehouseService {
     private final WarehouseRepository warehouseRepository;
     private final FactoryRepository factoryRepository;
     private final ForwarderRepository forwarderRepository;
+    private final WarehouseConverter warehouseConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Warehouse save(WarehouseDto dto) {
+    public WarehouseDto save(WarehouseDto dto) {
         var warehouse = Optional.ofNullable(dto.getId())
             .map(warehouseRepository::require)
             .orElseGet(Warehouse::new);
@@ -67,7 +69,7 @@ public class WarehouseService {
         }
 
         warehouseRepository.save(warehouse);
-        return warehouse;
+        return warehouseConverter.toDto(warehouse);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -78,37 +80,43 @@ public class WarehouseService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Warehouse enable(Long id) {
+    public WarehouseDto enable(Long id) {
         var warehouse = warehouseRepository.require(id);
         warehouse.enable();
         warehouseRepository.save(warehouse);
-        return warehouse;
+        return warehouseConverter.toDto(warehouse);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Warehouse disable(Long id) {
+    public WarehouseDto disable(Long id) {
         var warehouse = warehouseRepository.require(id);
         warehouse.disable();
         warehouseRepository.save(warehouse);
-        return warehouse;
+        return warehouseConverter.toDto(warehouse);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Warehouse submit(Long id) {
+    public WarehouseDto submit(Long id) {
         var warehouse = warehouseRepository.require(id);
         warehouse.submit();
         warehouseRepository.save(warehouse);
-        return warehouse;
+        return warehouseConverter.toDto(warehouse);
+    }
+
+    public Optional<WarehouseDto> getById(Long id) {
+        return warehouseRepository.findById(id).map(warehouseConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Warehouse> query(WarehouseQuery query, Pageable pageable) {
-        return warehouseRepository.findAll(buildWarehouseSpec(query), pageable);
+    public Page<WarehouseDto> query(WarehouseQuery query, Pageable pageable) {
+        return warehouseRepository.findAll(buildWarehouseSpec(query), pageable).map(warehouseConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<Warehouse> list(WarehouseQuery query, Sort sort) {
-        return warehouseRepository.findAll(buildWarehouseSpec(query), sort);
+    public List<WarehouseDto> list(WarehouseQuery query, Sort sort) {
+        return warehouseRepository.findAll(buildWarehouseSpec(query), sort).stream()
+            .map(warehouseConverter::toDto)
+            .toList();
     }
 
     private org.springframework.data.jpa.domain.Specification<Warehouse> buildWarehouseSpec(WarehouseQuery query) {

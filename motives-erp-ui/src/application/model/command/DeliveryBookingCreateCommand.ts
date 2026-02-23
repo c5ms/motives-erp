@@ -1,4 +1,4 @@
-export default interface DeliveryBookingCreateCommand {
+export interface DeliveryBookingCreateCommand {
   customerId: number;
   goodType?: string;
 }

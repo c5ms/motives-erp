@@ -16,8 +16,8 @@ public enum InventoryType implements DomainEnum {
     PREPARATION_MATERIAL,
 
     //生产余料
-    PRODUCTION_LEFTOVER;
+    PRODUCTION_LEFTOVER,
 
-    //todo
-    // 调放样 、成衣
+    // 样衣（签收入库）
+    SAMPLE_GARMENT
 }

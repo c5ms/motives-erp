@@ -12,7 +12,7 @@
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
         </el-descriptions-item>
-        <el-descriptions-item label="公司抬头">{{ contractDetail.data.company?.name || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="往来帐户">{{ contractDetail.data.company?.name || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约日期">{{ contractDetail.data.signingDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="总数量">{{ contractDetail.data.totalQuantity || 0 }}</el-descriptions-item>
@@ -30,8 +30,8 @@
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
         <el-table :data="contractDetail.data.items" border>
           <el-table-column label="订单编号" prop="bulkOrder.no" width="130"/>
-          <el-table-column v-slot="{row}" label="客户订单号" width="150">
-            {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
+          <el-table-column v-slot="{row}" label="PO号" width="150">
+            {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column align="right" label="生产数量" prop="quantity" width="100"/>
@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

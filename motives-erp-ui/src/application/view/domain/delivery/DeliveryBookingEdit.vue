@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="detail.isLoading" use-scroll>
-    <div v-if="detail.isReady" class="space-y-1">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="FileText" title="订舱基本信息">
         <template #title>
           <span>订舱</span>
@@ -75,7 +75,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

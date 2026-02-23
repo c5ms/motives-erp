@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -44,7 +46,7 @@ public class InventoryTransferOrderItemDto {
     private Long purchaseOrderId;
 
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo preparation;
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "物料ID")
     private Long materialId;

@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "采购合同条目")
@@ -15,6 +17,12 @@ public class MaterialPurchaseContractEntryDto {
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 
     @Schema(description = "采购合同ID")
     private Long purchaseContractId;
@@ -59,16 +67,13 @@ public class MaterialPurchaseContractEntryDto {
     private Long purchaseOrderId;
 
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo preparation;
-
-    @Schema(description = "单位标签")
-    private String unitLabel;
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiveFactory;
 
     @Schema(description = "到料日期", accessMode = Schema.AccessMode.READ_ONLY)
-    private java.time.LocalDate deliveryDate;
+    private LocalDate deliveryDate;
 
 }
 

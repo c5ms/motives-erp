@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.ForwarderConverter;
 import com.motiveschina.erp.application.model.dto.ForwarderDto;
 import com.motiveschina.erp.application.model.query.ForwarderQuery;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
@@ -7,8 +8,8 @@ import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,10 @@ import java.util.Optional;
 public class ForwarderService {
 
     private final ForwarderRepository forwarderRepository;
+    private final ForwarderConverter forwarderConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Forwarder save(ForwarderDto dto) {
+    public ForwarderDto save(ForwarderDto dto) {
         var forwarder = Optional.ofNullable(dto.getId())
             .map(forwarderRepository::require)
             .orElseGet(Forwarder::new);
@@ -62,7 +64,7 @@ public class ForwarderService {
         }
 
         forwarderRepository.save(forwarder);
-        return forwarder;
+        return forwarderConverter.toDto(forwarder);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,36 +75,40 @@ public class ForwarderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Forwarder submit(Long id) {
+    public ForwarderDto submit(Long id) {
         var forwarder = forwarderRepository.require(id);
         forwarder.submit();
         forwarderRepository.save(forwarder);
-        return forwarder;
+        return forwarderConverter.toDto(forwarder);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Forwarder enable(Long id) {
+    public ForwarderDto enable(Long id) {
         var forwarder = forwarderRepository.require(id);
         forwarder.enable();
         forwarderRepository.save(forwarder);
-        return forwarder;
+        return forwarderConverter.toDto(forwarder);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Forwarder disable(Long id) {
+    public ForwarderDto disable(Long id) {
         var forwarder = forwarderRepository.require(id);
         forwarder.disable();
         forwarderRepository.save(forwarder);
-        return forwarder;
+        return forwarderConverter.toDto(forwarder);
+    }
+
+    public Optional<ForwarderDto> getById(Long id) {
+        return forwarderRepository.findById(id).map(forwarderConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Forwarder> query(ForwarderQuery query, Pageable pageable) {
+    public Page<ForwarderDto> query(ForwarderQuery query, Pageable pageable) {
         var spec = Specifications.query(Forwarder.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.name), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.shortName), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Forwarder.Fields.status), query.getStatus()))
             .getSpec();
-        return forwarderRepository.findAll(spec, pageable);
+        return forwarderRepository.findAll(spec, pageable).map(forwarderConverter::toDto);
     }
 }

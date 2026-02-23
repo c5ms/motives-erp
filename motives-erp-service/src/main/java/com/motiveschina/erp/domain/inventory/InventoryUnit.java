@@ -32,6 +32,15 @@ public class InventoryUnit {
     @Column(name = "unit_price")
     private BigDecimal unitPrice;
 
+    @Column(name = "unit_style_no", length = 200)
+    private String styleNo;
+
+    @Column(name = "unit_color", length = 100)
+    private String color;
+
+    @Column(name = "unit_size", length = 50)
+    private String size;
+
     public static InventoryUnit material(Material material, BigDecimal unitPrice) {
         var inventoryUnit = new InventoryUnit();
         inventoryUnit.setType(InventoryUnitType.MATERIAL);
@@ -41,8 +50,17 @@ public class InventoryUnit {
         return inventoryUnit;
     }
 
+    public static InventoryUnit sampleGarment(String styleNo) {
+        var u = new InventoryUnit();
+        u.setType(InventoryUnitType.SAMPLE_GARMENT);
+        u.setStyleNo(styleNo);
+        u.setUnitPrice(BigDecimal.ZERO);
+        return u;
+    }
+
     public BigDecimal totalPriceOf(InventoryQty qty) {
-        return this.unitPrice.multiply(qty.getTotalQty());
+        var price = unitPrice != null ? unitPrice : BigDecimal.ZERO;
+        return price.multiply(qty.getTotalQty());
     }
 
 }

@@ -28,9 +28,9 @@
         <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
         <el-table-column label="款号" prop="styleNo" width="100"/>
-        <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
+        <el-table-column label="PO" prop="pos" v-slot="{row}">
           <div class="flex flex-wrap gap-1">
-            <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
+            <app-tag v-for="(no) in row.pos" :key="no.po">{{ no.po }}</app-tag>
           </div>
         </el-table-column>
         <el-table-column label="颜色" prop="color" v-slot="{row}">
@@ -83,8 +83,8 @@ import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import XEUtils from "xe-utils/ctor";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBomApi from '@/application/api/bulkBomApi.ts';
-import type BulkBomDto from '@/application/model/dto/BulkBomDto.ts';
-import type BulkBomQuery from '@/application/model/query/BulkBomQuery.ts';
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto'
+import type { BulkBomQuery } from '@/application/model/query/BulkBomQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -100,7 +100,7 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import BulkPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
-import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
+import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
@@ -140,7 +140,7 @@ const deletePlan = async (plan: BulkBomDto) => {
 
 const handleCreatePlan = async () => {
   planCreator.edit({
-    sizes: [], colors: [], customerOrderNos: [], skus: []
+    sizes: [], colors: [], pos: [], skus: []
   })
 };
 

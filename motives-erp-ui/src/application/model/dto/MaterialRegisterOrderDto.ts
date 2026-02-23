@@ -1,8 +1,8 @@
-import type SupplierVo from "../vo/SupplierVo";
-import type CustomerVo from "../vo/CustomerVo";
-import type MaterialRegisterOrderItemDto from "./MaterialRegisterOrderItemDto";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { MaterialRegisterOrderItemDto } from "./MaterialRegisterOrderItemDto";
 
-export default interface MaterialRegisterOrderDto {
+export interface MaterialRegisterOrderDto {
   id?: number;
   version?: number;
   no?: string;

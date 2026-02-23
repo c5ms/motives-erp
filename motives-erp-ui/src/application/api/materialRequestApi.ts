@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type MaterialRequestQuery from "@/application/model/query/MaterialRequestQuery.ts";
-import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
+import type { MaterialRequestQuery } from "@/application/model/query/MaterialRequestQuery"
+import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
 
 const materialRequestApi = {
   query(params: MaterialRequestQuery, page: PageQuery) {

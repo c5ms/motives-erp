@@ -1,4 +1,4 @@
-export default interface MaterialRequestQuery {
+export interface MaterialRequestQuery {
   customerId?: number;
   styleNo?: string;
   materialName?: string;

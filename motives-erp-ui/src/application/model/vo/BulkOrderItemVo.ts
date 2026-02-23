@@ -1,4 +1,4 @@
-export default interface BulkOrderItemVo {
+export interface BulkOrderItemVo {
   id?: number;
   color?: string;
   size?: string;

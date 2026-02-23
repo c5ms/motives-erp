@@ -1,12 +1,12 @@
-import type BulkOrderVo from "../vo/BulkOrderVo.ts";
-import type SupplierVo from "../vo/SupplierVo";
-import type MaterialVo from "../vo/MaterialVo";
-import type MaterialPurchaseContractVo from "../vo/MaterialPurchaseContractVo.ts";
-import type CustomerVo from "../vo/CustomerVo";
-import type MaterialPurchaseOrderVo from "../vo/MaterialPurchaseOrderVo.ts";
-import type FactoryVo from "../vo/FactoryVo";
+import type { BulkOrderVo } from "../vo/BulkOrderVo"
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { MaterialVo } from "../vo/MaterialVo";
+import type { MaterialPurchaseContractVo } from "../vo/MaterialPurchaseContractVo"
+import type { CustomerVo } from "../vo/CustomerVo";
+import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo"
+import type { FactoryVo } from "../vo/FactoryVo";
 
-export default interface MaterialPurchaseDto {
+export interface MaterialPurchaseDto {
   id?: number;
   requestId?: number;
   bulkOrderId?: number;

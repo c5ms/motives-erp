@@ -7,7 +7,7 @@
              clearable
              default-first-option
              filterable
-             placeholder="请选择公司抬头"
+             placeholder="请选择往来帐户"
              @change="onSelect"
              @focus="load()">
     <template #header>
@@ -30,7 +30,7 @@ import {onMounted, ref} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import companyApi from "@/application/api/companyApi.ts";
-import type CompanyDto from "@/application/model/dto/CompanyDto.ts";
+import type { CompanyDto } from "@/application/model/dto/CompanyDto"
 import CompanyStatus from "@/application/model/enums/CompanyStatus.ts";
 
 defineProps<{
@@ -46,8 +46,7 @@ const load = async (force = false) => {
   if (!force && (loading.value || items.value.length > 0)) return
   try {
     loading.value = true
-    const result = await companyApi.query({status: CompanyStatus.ENABLED.name} as any, {page: 0, size: 100}) as any
-    items.value = result.items || []
+    items.value = await companyApi.list({status: CompanyStatus.ENABLED.name} as any)
   } finally {
     loading.value = false
   }

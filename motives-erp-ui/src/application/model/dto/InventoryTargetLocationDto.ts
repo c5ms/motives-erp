@@ -1,6 +1,6 @@
-import type FactoryVo from "../vo/FactoryVo";
+import type { FactoryVo } from "../vo/FactoryVo";
 
-export default interface InventoryTargetLocationDto {
+export interface InventoryTargetLocationDto {
   type?: string;
   factoryId?: number;
   factory?: FactoryVo;

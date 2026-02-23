@@ -21,5 +21,5 @@ public enum InventoryTransferOrderBizType implements DomainEnum {
     /**
      * 成衣调拨
      */
-    GARMENT_ALLOCATE;
+    GARMENT_ALLOCATE
 }

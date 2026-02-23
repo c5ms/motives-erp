@@ -1,41 +1,33 @@
-import type BulkOrderBudget from "./BulkOrderBudget.ts";
-import type BulkOrderItemDto from "./BulkOrderItemDto.ts";
-import type CustomerVo from "../vo/CustomerVo";
-import type BulkQuotationItemVo from "../vo/BulkQuotationItemVo.ts";
-import type BulkBomVo from "@/application/model/vo/BulkBomVo.ts";
-import type BulkBudgetVo from "@/application/model/vo/BulkBudgetVo.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
-import type BulkTechnicVo from "@/application/model/vo/BulkTechnicVo.ts";
+import type {CustomerVo} from "../vo/CustomerVo";
+import type {BulkQuotationVo} from "../vo/BulkQuotationVo"
+import type {BulkBomVo} from "@/application/model/vo/BulkBomVo"
+import type {BulkBudgetVo} from "../vo/BulkBudgetVo"
+import type {BulkBudgetItemVo} from "../vo/BulkBudgetItemVo"
+import type {FactoryVo} from "../vo/FactoryVo"
+import type {BulkTechnicVo} from "@/application/model/vo/BulkTechnicVo"
 
-export default interface BulkOrderDto {
+export interface BulkOrderDto {
   id?: number;
   version?: number;
   no?: string;
   orderDate?: string | null;
   styleNo?: string;
   styleDescription?: string;
-  customerOrderNo?: string;
-  customerOrderItemNo?: string;
-  budget?: BulkOrderBudget;
+  po?: string;
+  poItem?: string;
+  budget?: BulkBudgetVo;
+  budgetItem?: BulkBudgetItemVo;
   bom?: BulkBomVo;
-  budgetId?: number;
-  Budget?: BulkBudgetVo;
   technicId?: number;
   technic?: BulkTechnicVo;
-  quotationCost?: number | null;
-  quotationPrice?: number | null;
-  quotationGp?: number | null;
-  budgetCost?: number | null;
-  budgetGp?: number | null;
   unitPrice?: number | null;
   deliveryDate?: string | null;
   deliveryAddress?: string;
   image?: string;
   customerId?: number;
   customer?: CustomerVo;
-  quotationItem?: BulkQuotationItemVo | null;
   quotationId?: number | null;
-  quotationItemId?: number | null;
+  quotation?: BulkQuotationVo | null;
   bomId?: number | null;
   productName?: string;
   currency?: string;
@@ -60,3 +52,16 @@ export default interface BulkOrderDto {
   updateAt?: string;
 }
 
+export interface BulkOrderItemDto {
+  id?: number;
+  isSample?: boolean;
+  size?: string;
+  originalQuantity?: number;
+  additionalQuantity?: number;
+  additionalRate?: number;
+  totalQuantity?: number;
+  remark?: string;
+  sampleType?: string;
+  deliveryDate?: string | null;
+  isCharge?: boolean;
+}

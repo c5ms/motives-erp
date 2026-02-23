@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.material.develop;
 
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,13 +21,7 @@ import java.util.Optional;
 @Getter
 @Setter
 @FieldNameConstants
-@NamedEntityGraph(name = MaterialDevOrder.GRAPH_WITH_DETAILS, attributeNodes = {
-    @NamedAttributeNode("requirements"),
-    @NamedAttributeNode("customer")
-})
 public class MaterialDevOrder extends AbstractDomainRoot {
-
-    public static final String GRAPH_WITH_DETAILS = "MaterialDevOrder.withDetails";
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)

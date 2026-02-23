@@ -1,7 +1,7 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type FactoryV2Query from "@/application/model/query/FactoryV2Query";
-import type FactoryV2Dto from "@/application/model/dto/FactoryV2Dto";
+import type { FactoryV2Query } from "@/application/model/query/FactoryV2Query";
+import type { FactoryV2Dto } from "@/application/model/dto/FactoryV2Dto";
 
 const factoryV2Api = {
   query(params: FactoryV2Query, page: PageQuery) {

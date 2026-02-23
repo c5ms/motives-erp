@@ -1,13 +1,13 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -90,7 +90,7 @@ public class DeliveryBooking extends AbstractDomainRoot {
     // 费用分摊方式
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)
-    private FeeAllocationMethod feeAllocationMethod=FeeAllocationMethod.VOLUME;
+    private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)

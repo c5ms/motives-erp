@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialTypeConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTypeDto;
 import com.motiveschina.erp.domain.sys.material.MaterialType;
 import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
@@ -15,9 +16,10 @@ import java.util.Optional;
 public class MaterialTypeService {
 
     private final MaterialTypeRepository materialTypeRepository;
+    private final MaterialTypeConverter materialTypeConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialType save(MaterialTypeDto dto) {
+    public MaterialTypeDto save(MaterialTypeDto dto) {
         var materialType = Optional.ofNullable(dto.getId())
             .map(materialTypeRepository::require)
             .orElseGet(MaterialType::new);
@@ -40,9 +42,8 @@ public class MaterialTypeService {
         }
 
         materialTypeRepository.save(materialType);
-        return materialType;
+        return materialTypeConverter.toDto(materialType);
     }
-
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
@@ -50,8 +51,14 @@ public class MaterialTypeService {
         materialTypeRepository.delete(materialType);
     }
 
+    public Optional<MaterialTypeDto> getById(Long id) {
+        return materialTypeRepository.findById(id).map(materialTypeConverter::toDto);
+    }
+
     @Transactional(readOnly = true)
-    public List<MaterialType> listAll() {
-        return materialTypeRepository.findAll();
+    public List<MaterialTypeDto> listAll() {
+        return materialTypeRepository.findAll().stream()
+            .map(materialTypeConverter::toDto)
+            .toList();
     }
 }

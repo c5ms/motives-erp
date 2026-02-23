@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type DingApprovalDetailDto from "@/application/model/dto/DingApprovalDetailDto.ts";
+import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
 import DingApprovalTaskStatus from "@/application/model/enums/DingApprovalTaskStatus.ts";
 import DingApprovalTaskResult from "@/application/model/enums/DingApprovalTaskResult.ts";
 

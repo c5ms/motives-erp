@@ -2,11 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.InventoryTransferOrderDto;
 import com.motiveschina.erp.application.model.dto.InventoryTransferOrderItemDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrder;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderItem;
@@ -26,7 +22,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class InventoryTransferOrderConverter {
 
     private final FactoryRepository factoryRepository;
@@ -77,7 +73,7 @@ public class InventoryTransferOrderConverter {
             .setBulkOrderId(item.getBulkOrderId())
             .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setPurchaseOrderId(item.getPurchaseOrderId())
-            .setPreparation(Optional.ofNullable(item.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
+            .setPurchaseOrder(Optional.ofNullable(item.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
             .setMaterialId(materialId)
             .setMaterial(Optional.ofNullable(materialId).flatMap(materialRepository::findById).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
             .setStyleNo(item.getStyleNo())

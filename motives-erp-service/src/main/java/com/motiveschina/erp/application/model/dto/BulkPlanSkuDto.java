@@ -7,8 +7,8 @@ import lombok.Data;
 @Schema(description = "物料清单SKU")
 public class BulkPlanSkuDto {
 
-    @Schema(description = "客户订单号")
-    private String customerOrderNo;
+    @Schema(description = "PO号")
+    private String po;
 
     @Schema(description = "成衣颜色")
     private String garmentColor;

@@ -88,8 +88,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import type materialPurchaseOrderDto from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
-import type MaterialPurchaseOrderQuery from "@/application/model/query/MaterialPurchaseOrderQuery.ts";
+import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
+import type { MaterialPurchaseOrderQuery } from "@/application/model/query/MaterialPurchaseOrderQuery"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

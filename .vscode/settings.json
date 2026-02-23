@@ -1,3 +1,19 @@
 {
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "editor.codeLens": true,
+    "java.referencesCodeLens.enabled": true,
+    "editor.wordWrapColumn": 200,
+    "editor.rulers": [
+        200
+    ],
+    "java.inlayHints.parameterNames.enabled": "none",
+    // "java.format.settings.url": "${workspaceFolder}/.vscode/eclipse-formatter.xml",
+    // "java.format.settings.profile": "IntelliJ IDEA Default",
+    // 强制Vue文件用Prettier格式化
+    "[vue]": {
+        "editor.defaultFormatter": "vscode.typescript-language-features"
+    },
+    // 关闭自动换行（和Java一致）
+    "editor.wordWrap": "off"
 }

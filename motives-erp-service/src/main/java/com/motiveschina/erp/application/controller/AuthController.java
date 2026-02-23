@@ -2,14 +2,12 @@ package com.motiveschina.erp.application.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.aliyun.tea.TeaException;
-import com.motiveschina.erp.application.config.SystemConstants;
-import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.model.dto.AuthenticationDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
 import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,8 +28,6 @@ public class AuthController {
     private final DingClient dingClient;
     private final DingUserService dingUserService;
     private final SecurityContextRepository securityContextRepository;
-    private final DingUserRepository dingUserRepository;
-    private final DingUserConvertor dingUserConvertor;
 
     @GetMapping("auth.getDingLoginSetting")
     public DIngLoginSettingDto getDingLoginSetting(@RequestParam("redirect") String redirect) {
@@ -45,13 +41,8 @@ public class AuthController {
     @GetMapping("auth.loginByDingDing")
     public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
         try {
-            //  认证用户
-            var dingUser = dingUserService.loginByAuthCode(authCode);
+            var authentication = dingUserService.authorize(authCode);
 
-            // 授权用户
-            var authentication = dingUserService.authorize(dingUser, authCode);
-
-            // 存储认证信息
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
@@ -59,7 +50,7 @@ public class AuthController {
 
             return LoginResult.ok();
         } catch (TeaException e) {
-            throw com.motiveschina.erp.framework.core.BusinessException.of(e.getMessage());
+            throw BusinessException.of(e.getMessage());
         }
     }
 
@@ -75,9 +66,7 @@ public class AuthController {
     @GetMapping("auth.current")
     public AuthenticationDto current() {
         var subject = SecurityUtils.getCurrentSubject();
-        var userDto = dingUserRepository.findById(subject.getUserId())
-            .map(dingUserConvertor::toAuthedUserDto)
-            .orElse(null);
+        var userDto = dingUserService.findById(subject.getUserId()).orElse(null);
         return new AuthenticationDto()
             .setSubject(subject)
             .setUser(userDto);

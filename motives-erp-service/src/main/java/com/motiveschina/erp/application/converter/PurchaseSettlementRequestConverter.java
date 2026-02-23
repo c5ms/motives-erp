@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class PurchaseSettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
@@ -54,7 +54,7 @@ public class PurchaseSettlementRequestConverter {
             .setDeductionAmount(settlementFee != null ? settlementFee.getDeductionAmount() : null)
             .setAdditionAmount(settlementFee != null ? settlementFee.getAdditionAmount() : null)
             .setPaidAmount(settlementFee != null ? settlementFee.getPaidAmount() : null)
-            .setOrders(CollectionUtils.isNotEmpty(orders) ? orders.stream().map(this::toOrderDto).collect(Collectors.toList()) : Collections.emptyList());
+            .setOrders(CollectionUtils.isNotEmpty(orders) ? orders.stream().map(this::toOrderDto).toList() : Collections.emptyList());
 
         if (settlement.getPurchaseId() != null) {
             materialPurchaseContractRepository.findById(settlement.getPurchaseId()).ifPresent(contract -> {
@@ -103,7 +103,7 @@ public class PurchaseSettlementRequestConverter {
                 }
                 return dto;
             })
-            .collect(Collectors.toList());
+            .toList();
     }
 
     public SettlementRequestOrderDto toOrderDto(SettlementRequestOrder order) {
@@ -149,18 +149,12 @@ public class PurchaseSettlementRequestConverter {
                     .setOtherFeeDesc(fee.getRemark())
                     .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null);
             })
-            .collect(Collectors.toList());
+            .toList();
     }
 
     private MaterialVo toMaterialVo(com.motiveschina.erp.domain.sys.material.Material material) {
         if (material == null) return null;
-        var supplierId = material.getSupplier() != null ? material.getSupplier().getId() : null;
-        var customerId = material.getCustomer() != null ? material.getCustomer().getId() : null;
-        return modelMapper.map(material, MaterialVo.class)
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+        return modelMapper.map(material, MaterialVo.class);
     }
 }
 

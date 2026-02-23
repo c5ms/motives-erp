@@ -1,15 +1,13 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.ClauseVo;
-import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
-import com.motiveschina.erp.domain.shared.model.SettlementStatus;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -25,8 +23,15 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本号")
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
 
     @Schema(description = "合同编号")
     private OrderNo no;
@@ -47,7 +52,7 @@ public class MaterialPurchaseContractDto {
     private Long contractFileId;
 
     @Schema(description = "合同文件信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SysFileDto contractFile;
+    private SysFileVo contractFile;
 
     @Schema(description = "状态")
     private MaterialPurchaseContractStatus status;
@@ -112,26 +117,30 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
 
+    // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "合同项列表")
     private List<MaterialPurchaseContractItemDto> items;
 
+    // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "合同条目列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseContractEntryDto> entries;
 
+    // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "按物料汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseContractSummaryDto> summaries;
 
+    // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "物料采购收料方列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseReceiverDto> receivers;
 
-    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createAt;
 
-    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updateAt;
 }
 

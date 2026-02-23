@@ -22,7 +22,7 @@ public class MaterialPurchaseVo {
     private Long id;
 
     @Schema(description = "物料需求ID")
-    private Long planId;
+    private Long requestId;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
@@ -62,12 +62,6 @@ public class MaterialPurchaseVo {
 
     @Schema(description = "目的")
     private MaterialRequestPurpose purpose;
-
-    @Schema(description = "物料颜色", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialColor;
-
-    @Schema(description = "物料尺码", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialSize;
 
     @Schema(description = "备注")
     private String remark;

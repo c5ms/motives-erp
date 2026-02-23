@@ -1,13 +1,13 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type DeliverySettlementQuery from "@/application/model/query/DeliverySettlementQuery";
-import type DeliverySettlementDto from "@/application/model/dto/DeliverySettlementDto";
-import type DeliverySettlementItemDto from "@/application/model/dto/DeliverySettlementItemDto";
-import type SettlementRequestOrderDto from "@/application/model/dto/SettlementRequestOrderDto";
-import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand";
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
-import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto";
+import type { DeliverySettlementQuery } from "@/application/model/query/DeliverySettlementQuery";
+import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
+import type { DeliverySettlementItemDto } from "@/application/model/dto/DeliverySettlementItemDto";
+import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto";
+import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type { ProductionSettlementOtherFeeDto } from "@/application/model/dto/ProductionSettlementOtherFeeDto";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 
 const deliverySettlementApi = {
   query(params: DeliverySettlementQuery, page: PageQuery) {

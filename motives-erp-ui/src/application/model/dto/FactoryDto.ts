@@ -1,4 +1,4 @@
-export default interface FactoryDto {
+export interface FactoryDto {
   id?: number;
   version?: number;
   name?: string;

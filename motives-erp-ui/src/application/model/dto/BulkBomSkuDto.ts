@@ -1,6 +1,6 @@
-export default interface BulkBomSkuDto {
+export interface BulkBomSkuDto {
   code: string;
-  customerOrderNo?: string;
+  po?: string;
   garmentColor?: string;
   garmentSize?: string;
   totalQuantity?: number;

@@ -1,22 +1,16 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseReturnConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReturnQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnStatus;
+import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.micrometer.common.util.StringUtils;
@@ -44,20 +38,23 @@ public class MaterialPurchaseReturnService {
 
     private final InventoryManager inventoryManager;
     private final MaterialManager materialManager;
+    private final MaterialPurchaseReturnConverter materialPurchaseReturnConverter;
+    private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
 
     @Transactional(readOnly = true)
-    public Page<MaterialPurchaseReturn> query(MaterialPurchaseReturnQuery query, Pageable pageable) {
+    public Page<MaterialPurchaseReturnDto> query(MaterialPurchaseReturnQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchaseReturn.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(MaterialPurchaseReturn.Fields.no), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getReturnDateStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseReturn.Fields.returnDate), query.getReturnDateStart()))
             .and(Objects.nonNull(query.getReturnDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReturn.Fields.returnDate), query.getReturnDateEnd()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReturn.Fields.status), query.getStatus()))
             .getSpec();
-        return materialPurchaseReturnRepository.findAll(spec, pageable);
+        var page = materialPurchaseReturnRepository.findAll(spec, pageable);
+        return page.map(materialPurchaseReturnConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn save(MaterialPurchaseReturnDto dto) {
+    public MaterialPurchaseReturnDto save(MaterialPurchaseReturnDto dto) {
         var materialPurchaseReturn = Optional.ofNullable(dto.getId())
             .map(materialPurchaseReturnRepository::require)
             .orElseGet(() -> createNew(dto));
@@ -76,7 +73,7 @@ public class MaterialPurchaseReturnService {
         materialPurchaseReturn.setReason(dto.getReason());
         materialPurchaseReturn.setRemark(dto.getRemark());
 
-        return materialPurchaseReturnRepository.save(materialPurchaseReturn);
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturnRepository.save(materialPurchaseReturn));
     }
 
     private MaterialPurchaseReturn createNew(MaterialPurchaseReturnDto dto) {
@@ -93,7 +90,7 @@ public class MaterialPurchaseReturnService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn submit(Long id) {
+    public MaterialPurchaseReturnDto submit(Long id) {
         var materialPurchaseReturn = materialPurchaseReturnRepository.require(id);
         materialPurchaseReturn.submit();
         materialPurchaseReturnRepository.save(materialPurchaseReturn);
@@ -107,11 +104,11 @@ public class MaterialPurchaseReturnService {
 
         inventoryManager.confirmMaterialPurchaseReturn(materialPurchaseReturn);
         materialManager.returnMaterial(materialPurchaseReturn);
-        return materialPurchaseReturn;
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn revoke(Long id) {
+    public MaterialPurchaseReturnDto revoke(Long id) {
         var materialPurchaseReturn = materialPurchaseReturnRepository.require(id);
         materialPurchaseReturn.revoke();
         materialPurchaseReturnRepository.save(materialPurchaseReturn);
@@ -123,24 +120,26 @@ public class MaterialPurchaseReturnService {
         }
         inventoryManager.cancelMaterialPurchaseReturn(materialPurchaseReturn);
         materialManager.returnMaterial(materialPurchaseReturn);
-        return materialPurchaseReturn;
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseReceipt> listEffectiveReceipts() {
+    public List<MaterialPurchaseReceiptDto> listEffectiveReceipts() {
         var spec = Specifications.query(MaterialPurchaseReceipt.class)
             .and((root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), MaterialPurchaseReceiptStatus.EFFECTIVE))
             .getSpec();
-        return materialPurchaseReceiptRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "receiveDate"));
+        return materialPurchaseReceiptRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "receiveDate")).stream()
+            .map(materialPurchaseReceiptConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public MaterialPurchaseReceipt getReceiptWithItems(Long receiptId) {
-        return materialPurchaseReceiptRepository.require(receiptId);
+    public MaterialPurchaseReceiptDto getReceiptWithItems(Long receiptId) {
+        return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.require(receiptId));
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseReceiptItem> listReturnableReceiptItems(Long returnId) {
+    public List<MaterialPurchaseReturnItemDto> listReturnableReceiptItems(Long returnId) {
         var theReturn = materialPurchaseReturnRepository.require(returnId);
         var theReceipt = materialPurchaseReceiptRepository.require(theReturn.getReceiptId());
         AssertionUtils.must(theReceipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "只能选择已生效的收料单");
@@ -150,21 +149,20 @@ public class MaterialPurchaseReturnService {
             var excludeIds = new HashSet<>(existing);
             items = items.stream().filter(i -> !excludeIds.contains(i.getId())).toList();
         }
-        return items;
+        return items.stream().map(materialPurchaseReturnConverter::toReturnableItemDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn addItemsFromReceiptItems(Long returnId, List<MaterialPurchaseReturnItemDto> itemDtos) {
+    public MaterialPurchaseReturnDto addItemsFromReceiptItems(Long returnId, List<MaterialPurchaseReturnItemDto> itemDtos) {
         var materialPurchaseReturn = materialPurchaseReturnRepository.require(returnId);
         if (CollectionUtils.isEmpty(itemDtos)) {
-            return materialPurchaseReturn;
+            return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
         }
         for (var itemDto : itemDtos) {
             if (itemDto.getReceiptItemId() == null || itemDto.getReturnQty() == null || itemDto.getReturnQty().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-            var receiptItem = materialPurchaseReceiptItemRepository.findById(itemDto.getReceiptItemId()).orElse(null);
-            AssertionUtils.must(receiptItem != null, "收料单条目不存在");
+            var receiptItem = materialPurchaseReceiptItemRepository.require(itemDto.getReceiptItemId());
             AssertionUtils.must(receiptItem.getReceipt().getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "收料单未生效");
             var receiveQty = receiptItem.getReceiveQty() != null ? receiptItem.getReceiveQty() : BigDecimal.ZERO;
             var returnedQty = materialPurchaseReturnRepository.sumReturnedQtyByReceiptItemId(receiptItem.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);
@@ -182,18 +180,18 @@ public class MaterialPurchaseReturnService {
                 existing.get().setReturnQty(newTotal);
             }
         }
-        return materialPurchaseReturnRepository.save(materialPurchaseReturn);
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturnRepository.save(materialPurchaseReturn));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn removeItem(Long returnId, Long itemId) {
+    public MaterialPurchaseReturnDto removeItem(Long returnId, Long itemId) {
         var materialPurchaseReturn = materialPurchaseReturnRepository.require(returnId);
         materialPurchaseReturn.removeItem(itemId);
-        return materialPurchaseReturnRepository.save(materialPurchaseReturn);
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturnRepository.save(materialPurchaseReturn));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReturn updateItems(Long returnId, List<MaterialPurchaseReturnItemDto> itemDtos) {
+    public MaterialPurchaseReturnDto updateItems(Long returnId, List<MaterialPurchaseReturnItemDto> itemDtos) {
         var materialPurchaseReturn = materialPurchaseReturnRepository.require(returnId);
         if (!CollectionUtils.isEmpty(itemDtos)) {
             for (var itemDto : itemDtos) {
@@ -210,7 +208,12 @@ public class MaterialPurchaseReturnService {
                     });
             }
         }
-        return materialPurchaseReturnRepository.save(materialPurchaseReturn);
+        return materialPurchaseReturnConverter.toDto(materialPurchaseReturnRepository.save(materialPurchaseReturn));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<MaterialPurchaseReturnDto> getByIdWithItems(Long id) {
+        return materialPurchaseReturnRepository.findByIdWithItems(id).map(materialPurchaseReturnConverter::toDto);
     }
 
 }

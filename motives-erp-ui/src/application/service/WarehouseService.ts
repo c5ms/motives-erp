@@ -1,4 +1,4 @@
-import type WarehouseDto from "@/application/model/dto/WarehouseDto.ts";
+import type { WarehouseDto } from "@/application/model/dto/WarehouseDto"
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="detail.isLoading" use-scroll>
-    <div v-if="detail.isReady" class="space-y-1">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出口报关申请信息">
         <template #title>
           <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
@@ -20,7 +20,7 @@
         <div class="px-2 py-2">
           <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
             <el-form-item label="申请编号"><span>{{ detail.data?.no }}</span></el-form-item>
-            <el-form-item label="公司抬头"><span>{{ detail.data?.companyVo?.name }}</span></el-form-item>
+            <el-form-item label="往来帐户"><span>{{ detail.data?.companyVo?.name }}</span></el-form-item>
             <el-form-item label="汇率" prop="exchangeRate">
               <el-input-number v-model="detail.data!.exchangeRate" :controls="false" :min="0" :precision="6" class="w-full"/>
             </el-form-item>
@@ -182,8 +182,8 @@ import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";
-import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
-import type CusExpRequestGoodDto from "@/application/model/dto/CusExpRequestGoodDto.ts";
+import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
+import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequestGoodDto"
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

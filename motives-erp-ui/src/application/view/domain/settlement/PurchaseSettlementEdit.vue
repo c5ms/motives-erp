@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="isLoading" use-scroll>
+  <app-page :is-loading="isLoading" use-scrollbar>
     <div v-if="purchaseSettlementDetail" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="isLoading" title="结算信息">
         <template #title>
@@ -135,9 +135,9 @@ import {computed, nextTick, ref} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
-import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto.ts";
-import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto.ts";
-import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto.ts";
+import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
+import type { PurchaseSettlementItemDto } from "@/application/model/dto/PurchaseSettlementItemDto"
+import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";

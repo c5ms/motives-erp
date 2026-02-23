@@ -1,6 +1,6 @@
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
-export default interface SupplierQuery {
+export interface SupplierQuery {
   name?: string;
   shortName?: string;
   isFabric?: boolean;

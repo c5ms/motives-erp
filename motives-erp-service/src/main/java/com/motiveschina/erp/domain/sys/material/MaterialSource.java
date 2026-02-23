@@ -10,5 +10,5 @@ public enum MaterialSource implements DomainEnum {
     /**
      * 自主开发
      */
-    SELF;
+    SELF
 }

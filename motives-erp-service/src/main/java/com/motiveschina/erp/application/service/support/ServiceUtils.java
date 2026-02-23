@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.service.infrastructure.SerialGenerator;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.user.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.CurrentUserReader;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 

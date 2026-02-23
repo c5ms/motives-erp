@@ -1,8 +1,8 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type ForwarderVo from "@/application/model/vo/ForwarderVo.ts";
-import type DeliveryBookingFeeDto from "@/application/model/dto/DeliveryBookingFeeDto.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { ForwarderVo } from "@/application/model/vo/ForwarderVo"
+import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto.ts";
 
-export default interface DeliveryBookingDto {
+export interface DeliveryBookingDto {
   id?: number;
   version?: number;
   no?: string;

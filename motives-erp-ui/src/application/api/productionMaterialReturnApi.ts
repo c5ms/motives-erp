@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type ProductionMaterialReturnDto from "@/application/model/dto/ProductionMaterialReturnDto.ts";
-import type ProductionMaterialReturnItemDto from "@/application/model/dto/ProductionMaterialReturnItemDto.ts";
+import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto"
+import type { ProductionMaterialReturnItemDto } from "@/application/model/dto/ProductionMaterialReturnItemDto"
 import type {ProductionMaterialReturnQuery} from "@/application/model/query/ProductionMaterialReturnQuery.ts";
 import type {CreateProductionMaterialReturnCommand} from "@/application/model/command/CreateProductionMaterialReturnCommand.ts";
 

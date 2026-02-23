@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ThirdCompanyConverter {
 
     private final ThirdCompanyRepository thirdCompanyRepository;

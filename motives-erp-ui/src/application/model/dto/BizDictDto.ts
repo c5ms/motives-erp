@@ -1,4 +1,4 @@
-export default interface BizDictDto {
+export interface BizDictDto {
   id?: number;
   dictionary?: string;
   code?: string;

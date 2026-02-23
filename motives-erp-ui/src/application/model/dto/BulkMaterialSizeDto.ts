@@ -1,4 +1,4 @@
-export default interface BulkMaterialSizeDto {
+export interface BulkMaterialSizeDto {
   garmentSize?: string;
   materialSize?: string;
 }

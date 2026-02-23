@@ -1,28 +1,27 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BulkBomConverter;
+import com.motiveschina.erp.application.converter.BulkOrderConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.bom.BulkBom;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomGroupRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -46,8 +45,12 @@ public class BulkBomService {
 
     private final MaterialManager materialManager;
 
+    private final BulkBomConverter bulkBomConverter;
+    private final BulkOrderConverter bulkOrderConverter;
+    private final MaterialRequestConverter materialRequestConverter;
+
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom save(BulkBomDto dto) {
+    public BulkBomDto save(BulkBomDto dto) {
         var plan = Optional.ofNullable(dto.getId())
             .map(bulkBomRepository::require)
             .orElseGet(BulkBom::new);
@@ -64,7 +67,8 @@ public class BulkBomService {
         }
 
         plan.tidy();
-        return bulkBomRepository.save(plan);
+        bulkBomRepository.save(plan);
+        return bulkBomConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -75,48 +79,55 @@ public class BulkBomService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom submit(Long id) {
+    public BulkBomDto submit(Long id) {
         var plan = bulkBomRepository.require(id);
         plan.submit();
-        return bulkBomRepository.save(plan);
+        bulkBomRepository.save(plan);
+        return bulkBomConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom close(Long id) {
+    public BulkBomDto close(Long id) {
         var plan = bulkBomRepository.require(id);
         plan.close();
-        return bulkBomRepository.save(plan);
+        bulkBomRepository.save(plan);
+        return bulkBomConverter.toDto(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom reopen(Long id) {
+    public BulkBomDto reopen(Long id) {
         var plan = bulkBomRepository.require(id);
         plan.reopen();
-        return bulkBomRepository.save(plan);
+        bulkBomRepository.save(plan);
+        return bulkBomConverter.toDto(plan);
+    }
+
+    public Optional<BulkBomDto> getById(Long id) {
+        return bulkBomRepository.findById(id).map(bulkBomConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<BulkBom> query(BulkBomQuery query, Pageable pageable) {
+    public Page<BulkBomDto> query(BulkBomQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBom.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBom.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.status), query.getStatus()))
             .getSpec();
-        return bulkBomRepository.findAll(spec, pageable);
+        return bulkBomRepository.findAll(spec, pageable).map(bulkBomConverter::toQueryResult);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom addOrders(Long planId, List<Long> orderIds) {
-        var plan = bulkBomRepository.require(planId);
+    public BulkBomDto addOrders(Long planId, List<Long> orderIds) {
+        var bom = bulkBomRepository.require(planId);
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
-        plan.boundOrders(addedOrders);
-        plan.tidy();
-        bulkBomRepository.save(plan);
-        return plan;
+        bom.boundOrders(addedOrders);
+        bom.tidy();
+        bulkBomRepository.save(bom);
+        return bulkBomConverter.toDto(bom);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBom removeOrders(Long planId, List<Long> orderIds) {
+    public BulkBomDto removeOrders(Long planId, List<Long> orderIds) {
         var orders = bulkOrderRepository.findAllById(orderIds);
         var plan = bulkBomRepository.require(planId);
 
@@ -129,26 +140,29 @@ public class BulkBomService {
 
         plan.tidy();
         bulkBomRepository.save(plan);
-        return plan;
+        return bulkBomConverter.toDto(plan);
     }
 
     @Transactional(readOnly = true)
-    public List<BulkOrder> listAvailableOrders(Long planId) {
-        var plan = bulkBomRepository.require(planId);
+    public List<BulkOrderDto> listAvailableOrders(Long bomId) {
+        var plan = bulkBomRepository.require(bomId);
         return bulkOrderRepository.findOrdersForCustomer(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBomId()))
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBom()))
+            .map(bulkOrderConverter::toDto)
             .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public List<BulkOrder> listBoundOrders(Long planId) {
-        var plan = bulkBomRepository.require(planId);
-        return plan.getOrders();
+    public List<BulkOrderDto> listBoundOrders(Long bomId) {
+        var plan = bulkBomRepository.require(bomId);
+        return plan.getOrders().stream()
+            .map(bulkOrderConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialRequest> listMaterialRequest(Long planId) {
+    public List<MaterialRequestDto> listMaterialRequest(Long planId) {
         var plan = bulkBomRepository.require(planId);
         var materials = plan.getGroups().stream()
             .flatMap(bom -> bom.getMaterials().stream())
@@ -159,20 +173,21 @@ public class BulkBomService {
         }
         return materialRequestRepository.findAll().stream()
             .filter(p -> materials.contains(p.getBulkMaterialId()))
+            .map(materialRequestConverter::toDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBomGroup createBom(Long planId) {
+    public BulkBomGroupDto createBom(Long planId) {
         var plan = bulkBomRepository.require(planId);
         var bom = plan.createBom();
         plan.tidy();
         bulkBomRepository.save(plan);
-        return bom;
+        return bulkBomConverter.toDto(bom);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkBomGroup saveBom(BulkBomGroupDto dto) {
+    public BulkBomGroupDto saveBom(BulkBomGroupDto dto) {
         var plan = bulkBomRepository.require(dto.getBomId());
         var bom = plan.getGroups().stream()
             .filter(b -> b.hasTheSameId(dto.getId()))
@@ -186,7 +201,7 @@ public class BulkBomService {
 
         plan.tidy();
         bulkBomRepository.save(plan);
-        return bom;
+        return bulkBomConverter.toDto(bom);
     }
 
     @Transactional(rollbackFor = Exception.class)

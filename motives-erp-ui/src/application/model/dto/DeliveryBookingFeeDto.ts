@@ -1,4 +1,4 @@
-export default interface DeliveryBookingFeeDto {
+export interface DeliveryBookingFeeDto {
   id?: number;
   version?: number;
   deliveryBookingId?: number;

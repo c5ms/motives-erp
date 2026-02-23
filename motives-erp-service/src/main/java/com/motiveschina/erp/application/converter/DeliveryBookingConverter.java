@@ -21,7 +21,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class DeliveryBookingConverter {
 
     private final DeliveryBookingRepository deliveryBookingRepository;

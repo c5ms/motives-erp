@@ -1,4 +1,4 @@
-export default interface DeliveryBookingQuery {
+export interface DeliveryBookingQuery {
   no?: string;
   customerId?: number;
   createAtStart?: string;

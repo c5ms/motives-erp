@@ -1,6 +1,6 @@
 import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
 
-export default interface BulkTechnicQuery {
+export interface BulkTechnicQuery {
   no?: string;
   styleNo?: string;
   customerId?: number;

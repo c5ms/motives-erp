@@ -1,6 +1,6 @@
-import type MaterialVo from "../vo/MaterialVo";
+import type { MaterialVo } from "../vo/MaterialVo";
 
-export default interface BulkBudgetMaterialDto {
+export interface BulkBudgetMaterialDto {
   id?: number;
   version?: number;
   category?: string;

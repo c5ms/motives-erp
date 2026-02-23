@@ -78,8 +78,8 @@ import {ref, watch} from "vue";
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
-import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
+import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";

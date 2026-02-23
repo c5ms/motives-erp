@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="planDetail.isLoading" use-scroll>
-    <div v-if="planDetail.isReady" class="space-y-1">
+  <app-page :is-loading="planDetail.isLoading" :is-ready="planDetail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息">
         <template #title>
           <span v-if="planDetail.data!.no" class="ml-2">{{ planDetail.data!.no }}</span>
@@ -17,9 +17,9 @@
             <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
-        <div v-if="planDetail.isReady">
+        <template #default>
           <el-form ref="planForm" :model="planDetail.data" class="pr-8" label-width="6em">
-            <div class="grid grid-cols-4 gap-x-12">
+            <div class="grid grid-cols-4">
               <el-form-item label="清单编号" prop="no">
                 <span>{{ planDetail.data.no || '-' }}</span>
               </el-form-item>
@@ -31,10 +31,10 @@
               </el-form-item>
             </div>
             <div class="grid grid-cols-4">
-              <el-form-item class="col-span-1" label="客户订单">
+              <el-form-item class="col-span-1" label="PO">
                 <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no.customerOrderNo }}</app-tag>
-                  <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
+                  <app-tag v-for="(no, index) in planDetail.data!.pos" :key="index" plain>{{ no.po }}</app-tag>
+                  <span v-if="!planDetail.data!.pos || planDetail.data!.pos.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
               <el-form-item class="col-span-1" label="成衣颜色">
@@ -52,19 +52,21 @@
             </div>
             <el-form-item class="col-span-4" label="清单备注" prop="remark">
               <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark || '-' }}</span>
+              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark  }}</span>
             </el-form-item>
           </el-form>
-        </div>
+        </template>
       </app-panel>
 
       <bulk-bom-orders v-model:orders="state.orders" :plan="planDetail.data!" @orders-changed="loadPlan"/>
 
-      <div class="space-y-1">
-        <template v-for="(group, index) in planDetail.data!.groups" :key="group.id || index">
-          <bulk-bom-group :group="group" :plan="planDetail.data!" @deleted="loadPlan()" @created="loadPlan()" @saved="loadPlan()"/>
-        </template>
-      </div>
+      <bulk-bom-group v-for="(group, index) in planDetail.data!.groups"
+                      :key="group.id || index"
+                      :group="group"
+                      :plan="planDetail.data!"
+                      @deleted="loadPlan()"
+                      @created="loadPlan()"
+                      @saved="loadPlan()"/>
 
       <app-panel :icon="List">
         <template #title>
@@ -96,8 +98,8 @@
           <el-table-column v-slot="{row}" label="订单编号" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.customerOrderNo" width="130">
-            <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
+          <el-table-column v-slot="{row}" label="PO号" prop="bulkOrder.po" width="130">
+            <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
@@ -130,13 +132,13 @@
 import {reactive, useTemplateRef} from "vue";
 import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
-import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
+import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkBomOrders from "@/application/view/domain/bulk/BulkBomOrders.vue";
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import BulkBomGroup from "@/application/view/domain/bulk/BulkBomGroup.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -144,7 +146,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
-import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
+import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

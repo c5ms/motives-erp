@@ -1,4 +1,4 @@
-export default interface BulkMaterialColorDto {
+export interface BulkMaterialColorDto {
   garmentColor?: string;
   materialColor?: string;
 }

@@ -1,8 +1,11 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.InventoryConverter;
+import com.motiveschina.erp.application.converter.InventoryLogConverter;
+import com.motiveschina.erp.application.model.dto.InventoryDto;
+import com.motiveschina.erp.application.model.dto.InventoryLogDto;
 import com.motiveschina.erp.application.model.query.InventoryQuery;
 import com.motiveschina.erp.domain.inventory.Inventory;
-import com.motiveschina.erp.domain.inventory.InventoryLog;
 import com.motiveschina.erp.domain.inventory.InventoryLogRepository;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryUnitType;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -24,40 +28,74 @@ public class InventoryService {
 
     private final InventoryRepository inventoryRepository;
     private final InventoryLogRepository inventoryLogRepository;
+    private final InventoryConverter inventoryConverter;
+    private final InventoryLogConverter inventoryLogConverter;
 
     @Transactional(readOnly = true)
-    public Inventory getById(Long id) {
-        return inventoryRepository.require(id);
+    public InventoryDto getById(Long id) {
+        return inventoryConverter.toDto(inventoryRepository.require(id));
     }
 
     @Transactional(readOnly = true)
-    public List<InventoryLog> listLogs(Long inventoryId) {
-        return inventoryLogRepository.findByInventory_IdOrderByIdAsc(inventoryId);
+    public List<InventoryLogDto> listLogs(Long inventoryId) {
+        return inventoryLogRepository.findByInventory_IdOrderByIdAsc(inventoryId).stream()
+            .map(inventoryLogConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<Inventory> queryMaterial(InventoryQuery query, Pageable pageable) {
-        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, query.getEmpty(), query.getLocked()), pageable);
+    public Page<InventoryDto> queryMaterial(InventoryQuery query, Pageable pageable) {
+        var page = inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, query.getEmpty(), query.getLocked()), pageable);
+        return page.map(inventoryConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<Inventory> listMaterial(InventoryQuery query, Sort sort) {
-        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, query.getEmpty(), query.getLocked()), sort);
+    public List<InventoryDto> listMaterial(InventoryQuery query, Sort sort) {
+        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, query.getEmpty(), query.getLocked()), sort).stream()
+            .map(inventoryConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<Inventory> queryTransferMaterial(InventoryQuery query, Pageable pageable) {
-        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, false, false), pageable);
+    public Page<InventoryDto> queryTransferMaterial(InventoryQuery query, Pageable pageable) {
+        var page = inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.MATERIAL, false, false), pageable);
+        return page.map(inventoryConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Inventory> queryGarment(InventoryQuery query, Pageable pageable) {
-        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.GARMENT, query.getEmpty(), query.getLocked()), pageable);
+    public Page<InventoryDto> queryGarment(InventoryQuery query, Pageable pageable) {
+        var page = inventoryRepository.findAll(buildGarmentSpec(query, query.getEmpty(), query.getLocked()), pageable);
+        return page.map(inventoryConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<Inventory> listGarment(InventoryQuery query, Sort sort) {
-        return inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.GARMENT, query.getEmpty(), query.getLocked()), sort);
+    public List<InventoryDto> listGarment(InventoryQuery query, Sort sort) {
+        return inventoryRepository.findAll(buildGarmentSpec(query, query.getEmpty(), query.getLocked()), sort).stream()
+            .map(inventoryConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<InventoryDto> querySampleGarment(InventoryQuery query, Pageable pageable) {
+        var page = inventoryRepository.findAll(buildInventorySpec(query, InventoryUnitType.SAMPLE_GARMENT, query.getEmpty(), query.getLocked()), pageable);
+        return page.map(inventoryConverter::toDto);
+    }
+
+    private org.springframework.data.jpa.domain.Specification<Inventory> buildGarmentSpec(InventoryQuery query, Boolean empty, Boolean locked) {
+        var unitTypes = Set.of(InventoryUnitType.GARMENT, InventoryUnitType.SAMPLE_GARMENT);
+        return Specifications.query(Inventory.class)
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(Objects.nonNull(query.getSource()), (root, q, b) -> b.equal(root.get("ctx").get("source"), query.getSource()))
+            .and((root, q, b) -> root.get("unit").get("type").in(unitTypes))
+            .and(Objects.nonNull(query.getMaterialId()), (root, q, b) -> b.equal(root.get("unit").get("material").get("id"), query.getMaterialId()))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("unit").get("supplier").get("id"), query.getSupplierId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get("location").get("factory").get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(empty), (root, q, b) -> b.equal(root.get("empty"), empty))
+            .and(Objects.nonNull(query.getShared()), (root, q, b) -> b.equal(root.get("shared"), query.getShared()))
+            .and(Objects.nonNull(locked), (root, q, b) -> b.equal(root.get("locked"), locked))
+            .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(b.lower(root.get("unit").get("material").get("invoiceName")), "%" + query.getMaterialName().toLowerCase() + "%"))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(b.lower(root.get("ctx").get("styleNo")), "%" + query.getStyleNo().toLowerCase() + "%"))
+            .getSpec();
     }
 
     private org.springframework.data.jpa.domain.Specification<Inventory> buildInventorySpec(InventoryQuery query, InventoryUnitType type, Boolean empty, Boolean locked) {

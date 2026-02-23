@@ -29,7 +29,4 @@ class BizDictionaryLoader {
   }
 }
 
-const bizDictionaryManager = new BizDictionaryLoader()
-
-
-export default bizDictionaryManager;
+export default new BizDictionaryLoader()

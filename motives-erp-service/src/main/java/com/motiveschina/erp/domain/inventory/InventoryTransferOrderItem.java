@@ -1,14 +1,15 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 
 
@@ -35,7 +36,7 @@ public class InventoryTransferOrderItem extends AbstractDomainRoot {
     private Material material;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice= BigDecimal.ZERO;
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;

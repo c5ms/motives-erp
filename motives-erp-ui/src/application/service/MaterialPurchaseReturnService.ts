@@ -1,5 +1,5 @@
 import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
-import type MaterialPurchaseReturnDto from "@/application/model/dto/MaterialPurchaseReturnDto.ts";
+import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
 import MaterialPurchaseReturnStatus from "@/application/model/enums/MaterialPurchaseReturnStatus.ts";
 
 const DRAFT_OR_CANCELED = [MaterialPurchaseReturnStatus.DRAFT, MaterialPurchaseReturnStatus.CANCELED];

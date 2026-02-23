@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto";
-import type MaterialTransferQuery from "@/application/model/query/MaterialTransferQuery";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
+import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery";
 
 const materialTransferApi = {
   query(params: MaterialTransferQuery, page: PageQuery) {

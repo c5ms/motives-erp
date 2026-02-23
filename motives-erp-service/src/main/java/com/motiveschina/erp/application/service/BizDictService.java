@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.BizDictConverter;
 import com.motiveschina.erp.application.model.command.BizDictBatchImportCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
@@ -21,9 +22,10 @@ public class BizDictService {
 
     private final BizDictRepository bizDictRepository;
     private final DictionaryReader dictionaryReader;
+    private final BizDictConverter bizDictConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public BizDict save(BizDictDto dto) {
+    public BizDictDto save(BizDictDto dto) {
         var bizDict = Optional.ofNullable(dto.getId())
             .map(bizDictRepository::require)
             .orElseGet(BizDict::new);
@@ -37,31 +39,31 @@ public class BizDictService {
         bizDict.setExtension(Optional.ofNullable(dto.getExtension()).orElseGet(HashMap::new));
 
         bizDictRepository.save(bizDict);
-        return bizDict;
+        return bizDictConverter.toDto(bizDict);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BizDict submit(Long id) {
+    public BizDictDto submit(Long id) {
         var bizDict = bizDictRepository.require(id);
         bizDict.submit();
         bizDictRepository.save(bizDict);
-        return bizDict;
+        return bizDictConverter.toDto(bizDict);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BizDict enable(Long id) {
+    public BizDictDto enable(Long id) {
         var bizDict = bizDictRepository.require(id);
         bizDict.enable();
         bizDictRepository.save(bizDict);
-        return bizDict;
+        return bizDictConverter.toDto(bizDict);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BizDict disable(Long id) {
+    public BizDictDto disable(Long id) {
         var bizDict = bizDictRepository.require(id);
         bizDict.disable();
         bizDictRepository.save(bizDict);
-        return bizDict;
+        return bizDictConverter.toDto(bizDict);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -71,19 +73,27 @@ public class BizDictService {
         bizDictRepository.delete(bizDict);
     }
 
-    @Transactional(readOnly = true)
-    public List<BizDict> listByDictionary(String dictionary) {
-        return bizDictRepository.findByDictionary(dictionary);
+    public Optional<BizDictDto> getById(Long id) {
+        return bizDictRepository.findById(id).map(bizDictConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<BizDict> listAll() {
-        return dictionaryReader.getDictionaries();
+    public List<BizDictDto> listByDictionary(String dictionary) {
+        return bizDictRepository.findByDictionary(dictionary).stream()
+            .map(bizDictConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BizDictDto> listAll() {
+        return dictionaryReader.getDictionaries().stream()
+            .map(bizDictConverter::toDto)
+            .toList();
     }
 
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BizDict> batchImport(BizDictBatchImportCommand command) {
+    public List<BizDictDto> batchImport(BizDictBatchImportCommand command) {
         return command.getItems().stream().map(dto -> {
             var existing = bizDictRepository.findByDictionaryAndCode(dto.getDictionary(), dto.getCode());
             var bizDict = existing.orElseGet(BizDict::new);
@@ -100,8 +110,7 @@ public class BizDictService {
                 }
             }
             bizDictRepository.save(bizDict);
-            return bizDict;
+            return bizDictConverter.toDto(bizDict);
         }).toList();
     }
 }
-

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.FactoryConverter;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.query.FactoryQuery;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -7,8 +8,8 @@ import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,9 +25,10 @@ import java.util.Optional;
 public class FactoryService {
 
     private final FactoryRepository factoryRepository;
+    private final FactoryConverter factoryConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Factory save(FactoryDto dto) {
+    public FactoryDto save(FactoryDto dto) {
         var factory = Optional.ofNullable(dto.getId())
             .map(factoryRepository::require)
             .orElseGet(Factory::new);
@@ -79,7 +81,7 @@ public class FactoryService {
         }
 
         factoryRepository.save(factory);
-        return factory;
+        return factoryConverter.toDto(factory);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -90,37 +92,43 @@ public class FactoryService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Factory enable(Long id) {
+    public FactoryDto enable(Long id) {
         var factory = factoryRepository.require(id);
         factory.enable();
         factoryRepository.save(factory);
-        return factory;
+        return factoryConverter.toDto(factory);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Factory disable(Long id) {
+    public FactoryDto disable(Long id) {
         var factory = factoryRepository.require(id);
         factory.disable();
         factoryRepository.save(factory);
-        return factory;
+        return factoryConverter.toDto(factory);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Factory submit(Long id) {
+    public FactoryDto submit(Long id) {
         var factory = factoryRepository.require(id);
         factory.submit();
         factoryRepository.save(factory);
-        return factory;
+        return factoryConverter.toDto(factory);
+    }
+
+    public Optional<FactoryDto> getById(Long id) {
+        return factoryRepository.findById(id).map(factoryConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<Factory> query(FactoryQuery query, Pageable pageable) {
-        return factoryRepository.findAll(buildFactorySpec(query), pageable);
+    public Page<FactoryDto> query(FactoryQuery query, Pageable pageable) {
+        return factoryRepository.findAll(buildFactorySpec(query), pageable).map(factoryConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<Factory> listFactories(FactoryQuery query, Sort sort) {
-        return factoryRepository.findAll(buildFactorySpec(query), sort);
+    public List<FactoryDto> listFactories(FactoryQuery query, Sort sort) {
+        return factoryRepository.findAll(buildFactorySpec(query), sort).stream()
+            .map(factoryConverter::toDto)
+            .toList();
     }
 
     private org.springframework.data.jpa.domain.Specification<Factory> buildFactorySpec(FactoryQuery query) {
@@ -132,13 +140,13 @@ public class FactoryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Factory> search(String keyword, Pageable pageable) {
+    public Page<FactoryDto> search(String keyword, Pageable pageable) {
         Specifications<Factory> spec = Specifications.query(Factory.class)
             .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
                 criteriaBuilder.like(root.get(Factory.Fields.name), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Factory.Fields.shortName), "%" + keyword + "%"),
                 criteriaBuilder.like(root.get(Factory.Fields.code), "%" + keyword + "%")
             ));
-        return factoryRepository.findAll(spec.getSpec(), pageable);
+        return factoryRepository.findAll(spec.getSpec(), pageable).map(factoryConverter::toDto);
     }
 }

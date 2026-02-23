@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="isLoading" use-scroll>
+  <app-page :is-loading="isLoading" use-scrollbar>
     <div v-if="productionSettlementDetail" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="isLoading" title="结算信息">
         <template #title>
@@ -136,8 +136,8 @@ import {computed, nextTick, ref} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
-import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";
-import type ProductionSettlementItemDto from "@/application/model/dto/ProductionSettlementItemDto";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
+import type { ProductionSettlementItemDto } from "@/application/model/dto/ProductionSettlementItemDto";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";
@@ -149,7 +149,7 @@ import utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
-import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
+import type { ProductionSettlementOtherFeeDto } from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import ProductionSettlementItems from "@/application/view/domain/settlement/ProductionSettlementItems.vue";
 import ProductionSettlementFeeDetails from "@/application/view/domain/settlement/ProductionSettlementFeeDetails.vue";
 import ProductionSettlementOtherFeeItems from "@/application/view/domain/settlement/ProductionSettlementOtherFeeItems.vue";

@@ -1,6 +1,6 @@
 <template>
-  <app-page :is-loading="detail.isLoading" use-scroll>
-    <div v-if="detail.isReady" class="space-y-1">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出运委托信息">
         <template #title>
           <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
@@ -111,7 +111,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
-import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
+import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";

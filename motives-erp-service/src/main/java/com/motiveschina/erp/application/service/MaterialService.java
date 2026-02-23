@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -9,8 +10,8 @@ import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,9 +30,10 @@ public class MaterialService {
     private final MaterialTypeRepository materialTypeRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
+    private final MaterialConverter materialConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public Material save(MaterialDto dto) {
+    public MaterialDto save(MaterialDto dto) {
         var material = Optional.ofNullable(dto.getId())
             .map(materialRepository::require)
             .orElseGet(Material::new);
@@ -79,31 +81,31 @@ public class MaterialService {
         }
 
         materialRepository.save(material);
-        return material;
+        return materialConverter.toDto(material);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Material submit(Long id) {
+    public MaterialDto submit(Long id) {
         var material = materialRepository.require(id);
         material.enable();
         materialRepository.save(material);
-        return material;
+        return materialConverter.toDto(material);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Material enable(Long id) {
+    public MaterialDto enable(Long id) {
         var material = materialRepository.require(id);
         material.enable();
         materialRepository.save(material);
-        return material;
+        return materialConverter.toDto(material);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Material disable(Long id) {
+    public MaterialDto disable(Long id) {
         var material = materialRepository.require(id);
         material.disable();
         materialRepository.save(material);
-        return material;
+        return materialConverter.toDto(material);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -112,8 +114,12 @@ public class MaterialService {
         materialRepository.delete(material);
     }
 
+    public Optional<MaterialDto> getById(Long id) {
+        return materialRepository.findById(id).map(materialConverter::toDto);
+    }
+
     @Transactional(readOnly = true)
-    public Page<Material> query(MaterialQuery query, Pageable pageable) {
+    public Page<MaterialDto> query(MaterialQuery query, Pageable pageable) {
         var spec = Specifications.query(Material.class)
             .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("type"), query.getType()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
@@ -124,11 +130,11 @@ public class MaterialService {
             .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> b.or(b.like(root.get("supplierArticle"), "%" + query.getKeyword() + "%"), b.like(root.get("internalArticle"), "%" + query.getKeyword() + "%")))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
-        return materialRepository.findAll(spec, pageable);
+        return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<Material> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
+    public List<MaterialDto> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
         var sa = supplierArticle != null && !supplierArticle.isBlank() ? supplierArticle.trim() : null;
         var ca = customerArticle != null && !customerArticle.isBlank() ? customerArticle.trim() : null;
         var ia = internalArticle != null && !internalArticle.isBlank() ? internalArticle.trim() : null;
@@ -138,8 +144,9 @@ public class MaterialService {
             .and(StringUtils.isNotBlank(ca), (root, q, b) -> b.like(root.get("customerArticle"), "%" + ca + "%"))
             .and(StringUtils.isNotBlank(ia), (root, q, b) -> b.like(root.get("internalArticle"), "%" + ia + "%"))
             .getSpec();
-        return materialRepository.findAll(spec, PageRequest.of(0, Integer.MAX_VALUE)).getContent();
+        return materialRepository.findAll(spec, PageRequest.of(0, Integer.MAX_VALUE)).getContent().stream()
+            .map(materialConverter::toDto)
+            .toList();
     }
 
 }
-

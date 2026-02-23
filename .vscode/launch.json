@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "run-backend-local",
+            "type": "java",
+            "request": "launch",
+            "mainClass": "com.motiveschina.ErpApplication",
+            "projectName": "motives-erp-service",
+            "cwd": "${workspaceFolder}/motives-erp-service",
+            "args": [
+                "--spring.profiles.active=local"
+            ]
+        },
+        {
+            "name": "run-frontend-local",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/motives-erp-ui",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": [
+                "run",
+                "dev"
+            ]
+        }
+    ]
+}

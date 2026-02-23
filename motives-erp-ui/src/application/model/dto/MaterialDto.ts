@@ -1,7 +1,7 @@
-import type SupplierVo from "../vo/SupplierVo";
-import type CustomerVo from "../vo/CustomerVo";
+import type { SupplierVo } from "../vo/SupplierVo";
+import type { CustomerVo } from "../vo/CustomerVo";
 
-export default interface MaterialDto {
+export interface MaterialDto {
   id?: number;
   name?: string;
   category?: string;

@@ -1,20 +1,15 @@
 package com.motiveschina.erp.application.controller;
 
 
-import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportResult;
 import com.motiveschina.erp.application.model.dto.DingUserQuery;
 import com.motiveschina.erp.application.service.DingUserService;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.core.PageResult;
-import com.motiveschina.erp.framework.core.Specifications;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -27,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 
@@ -37,22 +31,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class DingUserController {
 
-    private final DingUserRepository dingUserRepository;
-    private final DingUserConvertor dingUserConvertor;
     private final DingUserService dingUserService;
 
     @Operation(summary = "查询用户")
     @GetMapping("user.search")
     public List<DingUserDto> searchUser(@ParameterObject DingUserQuery qo) {
-        var spec = Specifications.query(DingUser.class)
-            .and(StringUtils.isNotBlank(qo.getName()), (root, query, builder) -> builder.like(root.get("name"), "%" + qo.getName() + "%"))
-            .and(Objects.nonNull(qo.getDeptId()), (root, query, builder) -> builder.equal(root.get("deptId"), qo.getDeptId()))
-            .and(Objects.nonNull(qo.getActive()), (root, query, builder) -> builder.equal(root.get("active"), qo.getActive()))
-            .getSpec();
-        return dingUserRepository.findAll(spec)
-            .stream()
-            .map(dingUserConvertor::toDto)
-            .toList();
+        return dingUserService.search(qo);
     }
 
     @Operation(summary = "分页查询用户")
@@ -60,35 +44,29 @@ public class DingUserController {
     public PageResult<DingUserDto> query(@ParameterObject DingUserQuery query,
                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = dingUserService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements()).map(dingUserConvertor::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "根据用户id同步用户")
     @GetMapping("user.syncByUserId")
     public Optional<DingUserDto> syncByUserId(@RequestParam("userId") String userId) {
-        var user = dingUserService.syncUserByUserId(userId);
-        return user.map(dingUserConvertor::toDto);
+        return dingUserService.syncUserByUserId(userId);
     }
 
     @Operation(summary = "根据部门同步用户")
     @GetMapping("user.syncByDeptId")
     public List<DingUserDto> syncByDeptId(@RequestParam("deptId") Long deptId) {
-        return dingUserService.syncUserByDept(deptId)
-            .stream()
-            .map(dingUserConvertor::toDto)
-            .toList();
+        return dingUserService.syncUserByDept(deptId);
     }
 
     @Operation(summary = "导入用户Excel文件")
     @PostMapping("user.importExcel")
     public DingUserImportResult importExcel(@RequestParam("file") MultipartFile file) {
         try {
-            // 验证文件
             if (file.isEmpty()) {
                 return new DingUserImportResult(false, "文件不能为空", 0, 0);
             }
 
-            // 验证文件类型
             String originalFilename = file.getOriginalFilename();
             if (originalFilename == null || (!originalFilename.endsWith(".xlsx") && !originalFilename.endsWith(".xls"))) {
                 return new DingUserImportResult(false, "只支持Excel文件(.xlsx或.xls)", 0, 0);
@@ -96,9 +74,8 @@ public class DingUserController {
 
             log.info("开始导入用户Excel文件: {}", originalFilename);
 
-            // 调用服务方法导入Excel
             InputStream inputStream = file.getInputStream();
-            List<DingUser> users = dingUserService.syncUserByExcel(inputStream);
+            List<DingUserDto> users = dingUserService.syncUserByExcel(inputStream);
 
             log.info("Excel导入完成，共导入 {} 个用户", users.size());
 

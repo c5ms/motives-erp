@@ -1,23 +1,15 @@
 package com.motiveschina.erp.framework.dict;
 
 import lombok.Builder;
-import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-@Getter
-public class DictionaryEntry {
-
-    private final String code;
-
-    private final String label;
-
-    private final String description;
-
-    // 字典扩展项
-    private final Map<String, String> extension;
+/**
+ * @param extension 字典扩展项
+ */
+public record DictionaryEntry(String code, String label, String description, Map<String, String> extension) {
 
     @Builder
     public DictionaryEntry(String code, String label, String description, Map<String, String> extension) {

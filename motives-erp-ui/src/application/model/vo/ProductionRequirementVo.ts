@@ -1,6 +1,6 @@
 import type ProductionRequirementType from "../enums/ProductionRequirementType";
 
-export default interface ProductionRequirementVo {
+export interface ProductionRequirementVo {
   id?: number;
   type?: keyof typeof ProductionRequirementType;
   quantity?: number;

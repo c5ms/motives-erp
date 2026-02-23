@@ -14,8 +14,8 @@
       <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="130">
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" width="150">
-        {{ row.item.bulkOrder?.customerOrderNo }}{{ row.item.bulkOrder?.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '' }}
+      <el-table-column v-slot="{row}" label="PO号" width="150">
+        {{ row.item.bulkOrder?.po }}{{ row.item.bulkOrder?.poItem ? '-' + row.item.bulkOrder.poItem : '' }}
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
       <el-table-column :formatter="formatOrderDeliveryDate" align="center" label="订单交期" prop="item.bulkOrder.deliveryDate" width="100"/>
@@ -83,8 +83,8 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="130">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户订单号" width="150">
-          {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
+        <el-table-column v-slot="{row}" label="PO号" width="150">
+          {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
         </el-table-column>
         <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
         <el-table-column align="right" label="数量" prop="quantity" width="100"/>
@@ -109,16 +109,16 @@
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
-import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type ProductionContractItemDto from "@/application/model/dto/ProductionContractItemDto.ts";
+import type { ProductionContractItemDto } from "@/application/model/dto/ProductionContractItemDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";

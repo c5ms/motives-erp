@@ -1,4 +1,4 @@
-export default interface MaterialDevOrderQuery {
+export interface MaterialDevOrderQuery {
   customerId?: number;
   category?: string;
   status?: string;

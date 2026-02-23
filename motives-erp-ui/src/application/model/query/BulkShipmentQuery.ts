@@ -1,4 +1,4 @@
-export default interface BulkShipmentQuery {
+export interface BulkShipmentQuery {
   no?: string;
   customerId?: number;
   invoiceNo?: string;

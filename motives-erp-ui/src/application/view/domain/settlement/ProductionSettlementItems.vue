@@ -32,9 +32,9 @@
         <el-table-column v-slot="{row}" fixed="left" label="款号" prop="item.bulkOrder.styleNo" width="130">
           <span>{{ row.item.bulkOrder?.styleNo || '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="160">
+        <el-table-column v-slot="{row}" fixed="left" label="PO号" prop="item.bulkOrder.po" width="160">
           <span>
-            {{ row.item.bulkOrder.customerOrderNo + (row.item.bulkOrder.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '') }}
+            {{ row.item.bulkOrder.po + (row.item.bulkOrder.poItem ? '-' + row.item.bulkOrder.poItem : '') }}
           </span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="已结数量" prop="item.settledQuantity" width="100">
@@ -90,15 +90,15 @@
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
 import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";
-import type ProductionSettlementItemDto from "@/application/model/dto/ProductionSettlementItemDto";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
+import type { ProductionSettlementItemDto } from "@/application/model/dto/ProductionSettlementItemDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand.ts";
+import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand"
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";

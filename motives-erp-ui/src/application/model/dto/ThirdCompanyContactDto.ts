@@ -1,4 +1,4 @@
-export default interface ThirdCompanyContactDto {
+export interface ThirdCompanyContactDto {
   id?: number;
   contactName?: string;
   contactPhone?: string;

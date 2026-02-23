@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type MaterialQuery from "@/application/model/query/MaterialQuery";
-import type MaterialDto from "@/application/model/dto/MaterialDto";
+import type { MaterialQuery } from "@/application/model/query/MaterialQuery";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto";
 
 export interface MaterialSimilarQuery {
   supplierId?: number;

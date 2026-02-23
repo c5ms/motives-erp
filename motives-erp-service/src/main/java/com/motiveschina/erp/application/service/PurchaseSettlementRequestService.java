@@ -1,36 +1,26 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderCommand;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderFeeDetailsCommand;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderItemsCommand;
+import com.motiveschina.erp.application.converter.PurchaseSettlementRequestConverter;
+import com.motiveschina.erp.application.model.command.OtherFeeSettleCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderCreateCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderUpdateFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderUpdateItemsCommand;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
-import com.motiveschina.erp.domain.financial.SettlementRequest;
-import com.motiveschina.erp.domain.financial.SettlementRequestItem;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrder;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrderFeeDetail;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrderFeeDetailRepository;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrderItem;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrderRepository;
-import com.motiveschina.erp.domain.financial.SettlementRequestOrderStatus;
-import com.motiveschina.erp.domain.financial.SettlementRequestRepository;
-import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -42,30 +32,38 @@ public class PurchaseSettlementRequestService {
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final PurchaseSettlementRequestConverter purchaseSettlementRequestConverter;
 
     @Transactional(readOnly = true)
-    public Page<SettlementRequest> query(PurchaseSettlementQuery query, Pageable pageable) {
+    public Page<PurchaseSettlementDto> query(PurchaseSettlementQuery query, Pageable pageable) {
         var spec = Specifications.query(SettlementRequest.class)
             .and(Objects.nonNull(query.getPurchaseId()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.purchaseId), query.getPurchaseId()))
             .and(StringUtils.isNotBlank(query.getPurchaseContractNo()), (root, q, b) -> b.like(root.get(SettlementRequest.Fields.purchaseContractNo), "%" + query.getPurchaseContractNo() + "%"))
             .and(CollectionUtils.isNotEmpty(query.getType()), (root, q, b) -> root.get(SettlementRequest.Fields.type).in(query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.status), query.getStatus()))
             .getSpec();
-        return settlementRequestRepository.findAll(spec, pageable);
+        return settlementRequestRepository.findAll(spec, pageable).map(purchaseSettlementRequestConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Optional<SettlementRequest> items(Long settlementId) {
-        return Optional.of(settlementRequestRepository.require(settlementId));
+    public Optional<PurchaseSettlementDto> getById(Long id) {
+        return settlementRequestRepository.findById(id).map(purchaseSettlementRequestConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseSettlementItemDto> items(Long settlementId, Long settlementOrderId) {
+        return settlementRequestRepository.findById(settlementId)
+            .map(settlement -> purchaseSettlementRequestConverter.toItemDtos(settlement, settlementOrderId))
+            .orElse(Collections.emptyList());
     }
 
 
     @Transactional(rollbackFor = Exception.class)
-    public SettlementRequestOrder submitOrder(Long orderId) {
+    public SettlementRequestOrderDto submitOrder(Long orderId) {
         var order = settlementRequestOrderRepository.require(orderId);
         AssertionUtils.must(order.getSettlementRequest() != null && order.getSettlementRequest().getStatus() != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
         order.submit();
-        return settlementRequestOrderRepository.save(order);
+        return purchaseSettlementRequestConverter.toOrderDto(settlementRequestOrderRepository.save(order));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -79,7 +77,7 @@ public class PurchaseSettlementRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public SettlementRequest complete(Long settlementId) {
+    public PurchaseSettlementDto complete(Long settlementId) {
         var settlement = settlementRequestRepository.require(settlementId);
         var orders = settlement.getOrders();
         if (orders != null && !orders.isEmpty()) {
@@ -88,18 +86,18 @@ public class PurchaseSettlementRequestService {
             AssertionUtils.must(!hasUnsettledOrder, "存在未结算的结算单，不允许完结");
         }
         settlement.complete();
-        return settlementRequestRepository.save(settlement);
+        return purchaseSettlementRequestConverter.toDto(settlementRequestRepository.save(settlement));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public SettlementRequest rollback(Long settlementId) {
+    public PurchaseSettlementDto rollback(Long settlementId) {
         var settlement = settlementRequestRepository.require(settlementId);
         settlement.rollback();
-        return settlementRequestRepository.save(settlement);
+        return purchaseSettlementRequestConverter.toDto(settlementRequestRepository.save(settlement));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public SettlementRequestOrder createOrder(SettlementRequestOrderCommand command) {
+    public SettlementRequestOrderDto createOrder(SettlementRequestOrderCreateCommand command) {
         var settlement = settlementRequestRepository.require(command.getSettlementId());
         var items = settlement.getItems() == null ? new ArrayList<SettlementRequestItem>() : settlement.getItems();
         var order = settlement.createOrder(items);
@@ -107,11 +105,12 @@ public class PurchaseSettlementRequestService {
         return settlement.getOrders()
             .stream().filter(o -> o.getNo().equals(order.getNo()))
             .findFirst()
-            .get();
+            .map(purchaseSettlementRequestConverter::toOrderDto)
+            .orElseThrow();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void saveOrderItems(SettlementRequestOrderItemsCommand command) {
+    public void saveOrderItems(SettlementRequestOrderUpdateItemsCommand command) {
         var settlement = settlementRequestRepository.require(command.getSettlementId());
         var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(() -> com.motiveschina.erp.framework.core.BusinessException.of("结算单不存在"));
         order.updateItems(command.getItems());
@@ -119,7 +118,7 @@ public class PurchaseSettlementRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateOtherFeeSettled(OtherFeeSettledCommand command) {
+    public void updateOtherFeeSettled(OtherFeeSettleCommand command) {
         var settlement = settlementRequestRepository.require(command.getSettlementId());
         var order = settlement.findOrder(command.getOrderId()).orElseThrow(() -> com.motiveschina.erp.framework.core.BusinessException.of("结算单不存在"));
         //如果当前订单勾选其他费用,但已经被选择结算情况判断
@@ -131,7 +130,7 @@ public class PurchaseSettlementRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void saveOrderFeeDetails(SettlementRequestOrderFeeDetailsCommand command) {
+    public void saveOrderFeeDetails(SettlementRequestOrderUpdateFeeDetailsCommand command) {
         var settlement = settlementRequestRepository.require(command.getSettlementId());
         AssertionUtils.must(settlement.getStatus() != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
 
@@ -168,8 +167,10 @@ public class PurchaseSettlementRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<SettlementRequestOrderFeeDetail> feeDetails(Long settlementOrderId) {
-        return settlementRequestOrderFeeDetailRepository.findBySettlementOrderId(settlementOrderId);
+    public List<SettlementRequestOrderFeeDetailDto> feeDetails(Long settlementOrderId) {
+        return settlementRequestOrderFeeDetailRepository.findBySettlementOrderId(settlementOrderId).stream()
+            .map(purchaseSettlementRequestConverter::toFeeDetailDto)
+            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -183,28 +184,30 @@ public class PurchaseSettlementRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<Long> getSettlementBulkOrderIds(Long settlementId) {
+    public List<BulkOrderVo> getSettlementBulkOrderIds(Long settlementId) {
         var settlement = settlementRequestRepository.require(settlementId);
-        return settlement.getItems().stream()
+        var bulkOrderIds = settlement.getItems().stream()
             .map(SettlementRequestItem::getBulkOrderId)
             .distinct()
             .toList();
+        return purchaseSettlementRequestConverter.toBulkOrderVo(bulkOrderIds);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseContractFee> getOtherFees(Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> getOtherFees(Long settlementId) {
         var settlement = settlementRequestRepository.require(settlementId);
         var materialPurchaseContract = materialPurchaseContractRepository.findById(settlement.getPurchaseId());
-        if(materialPurchaseContract.isPresent()){
+        if (materialPurchaseContract.isPresent()) {
             return List.of();
         }
-        return materialPurchaseContract
+        var otherFees = materialPurchaseContract
             .stream()
             .flatMap(contract ->
                 Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))
             .flatMap(item ->
                 Optional.ofNullable(item.getFees()).stream().flatMap(List::stream))
             .toList();
+        return purchaseSettlementRequestConverter.toOtherFeeDtos(otherFees, settlementId);
     }
 }
 

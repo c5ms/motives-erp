@@ -1,7 +1,7 @@
-import type SupplierVo from "@/application/model/vo/SupplierVo.ts";
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type { SupplierVo } from "@/application/model/vo/SupplierVo"
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
 
-export default interface MaterialVo {
+export interface MaterialVo {
   id?: number;
   name?: string;
   code?: string;

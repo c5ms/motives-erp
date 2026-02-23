@@ -1,14 +1,14 @@
 package com.motiveschina.erp.domain.material.transfer;
 
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -109,7 +109,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    public static MaterialTransfer create(MaterialRequest plan, BigDecimal unitPrice , LocalDate deliveryDate) {
+    public static MaterialTransfer create(MaterialRequest plan, BigDecimal unitPrice, LocalDate deliveryDate) {
         var transfer = new MaterialTransfer();
         transfer.request = plan;
         transfer.unitPrice = unitPrice;
@@ -165,6 +165,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
         this.inventoryTransferOrderId = inventoryTransferOrderId;
         return this;
     }
+
     public MaterialTransfer setInventoryId(Long inventoryId) {
         this.inventoryId = inventoryId;
         return this;

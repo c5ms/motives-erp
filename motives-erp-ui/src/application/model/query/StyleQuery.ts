@@ -1,8 +1,8 @@
-import StyleStatus from "@/application/model/enums/StyleStatus.ts";
-
-export default interface StyleQuery {
+export interface StyleQuery {
   customerId?: number;
-  styleNo?: string;
+  customerStyleNo?: string;
   styleName?: string;
-  status?: keyof typeof StyleStatus;
+  styleSeason?: string;
+  styleYear?: number;
+  status?: string;
 }

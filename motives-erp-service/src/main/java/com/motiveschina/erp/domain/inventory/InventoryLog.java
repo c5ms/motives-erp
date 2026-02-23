@@ -62,10 +62,10 @@ public class InventoryLog {
     private Long productionScheduleId;
     // 生产核料
     @Column(name = "production_material_return_id")
-    private Long  productionMaterialReturnId;
+    private Long productionMaterialReturnId;
     // 生产核料条目
     @Column(name = "production_material_return_item_id")
-    private Long  productionMaterialReturnItemId;
+    private Long productionMaterialReturnItemId;
 
 
     //采购调拨计划ID
@@ -79,6 +79,23 @@ public class InventoryLog {
     @Column(name = "inventory_transfer_order_item_id")
     private Long inventoryTransferOrderItemId;
 
+    @Column(name = "sample_receipt_id")
+    private Long sampleReceiptId;
+    @Column(name = "sample_receipt_item_id")
+    private Long sampleReceiptItemId;
+
+    @Column(name = "sample_order_id")
+    private Long sampleOrderId;
+    @Column(name = "sample_order_receipt_id")
+    private Long sampleOrderReceiptId;
+
+    @Column(name = "sample_order_delivery_id")
+    private Long sampleOrderDeliveryId;
+
+    @Column(name = "sample_usage_id")
+    private Long sampleUsageId;
+    @Column(name = "sample_usage_item_id")
+    private Long sampleUsageItemId;
 
     //todo 应该存操作人
 
@@ -92,9 +109,9 @@ public class InventoryLog {
         log.inventory = inventory;
         log.way = way;
         log.operation = operation;
-        if(way==InventoryLogWay.OUT){
+        if (way == InventoryLogWay.OUT) {
             log.changeQty = changeQty.abs().negate();
-        }else {
+        } else {
             log.changeQty = changeQty.abs();
         }
         log.logTime = logTime != null ? logTime : LocalDateTime.now();
@@ -110,12 +127,19 @@ public class InventoryLog {
             log.inventoryTransferOrderItemId = ctxLog.inventoryTransferOrderItemId;
             log.materialPurchaseReturnId = ctxLog.materialPurchaseReturnId;
             log.materialPurchaseReturnItemId = ctxLog.materialPurchaseReturnItemId;
+            log.sampleReceiptId = ctxLog.sampleReceiptId;
+            log.sampleReceiptItemId = ctxLog.sampleReceiptItemId;
+            log.sampleOrderId = ctxLog.sampleOrderId;
+            log.sampleOrderReceiptId = ctxLog.sampleOrderReceiptId;
+            log.sampleOrderDeliveryId = ctxLog.sampleOrderDeliveryId;
+            log.sampleUsageId = ctxLog.sampleUsageId;
+            log.sampleUsageItemId = ctxLog.sampleUsageItemId;
         }
         return log;
     }
 
     public static InventoryLog createReturnLog(Inventory inventory, InventoryLogOperation operation, BigDecimal changeQty,
-        Long materialPurchaseReturnId, Long materialPurchaseReturnItemId, Long materialPurchaseId, Long productionMaterialReceiptItemId) {
+                                               Long materialPurchaseReturnId, Long materialPurchaseReturnItemId, Long materialPurchaseId, Long productionMaterialReceiptItemId) {
         var log = create(inventory, InventoryLogWay.OUT, operation, changeQty, null);
         log.materialPurchaseReturnId = materialPurchaseReturnId;
         log.materialPurchaseReturnItemId = materialPurchaseReturnItemId;

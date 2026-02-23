@@ -1,7 +1,7 @@
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { FactoryVo } from "@/application/model/vo/FactoryVo"
 
-export default interface CusExpRequestGoodDto {
+export interface CusExpRequestGoodDto {
   id?: number;
   bulkShipmentId?: number;
   elementSeq?: number;

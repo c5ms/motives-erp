@@ -1,4 +1,4 @@
-import type FactoryVo from "../vo/FactoryVo.ts";
+import type { FactoryVo } from "../vo/FactoryVo"
 
 export interface MaterialPurchaseReceiverDto {
   id?: number;

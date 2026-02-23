@@ -28,7 +28,7 @@
       </el-table-column>
       <el-table-column label="业务" v-slot="{row}" min-width="260">
         <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
-        <material-purchase-order-cell v-if="row.item.preparation" :order="row.item.preparation" border/>
+        <material-purchase-order-cell v-if="row.item.purchaseOrder" :order="row.item.purchaseOrder" border/>
       </el-table-column>
       <el-table-column label="物料" v-slot="{row}" min-width="180">
         <material-cell v-if="row.item.material" :columns="2" :material="row.item.material" show-main border/>
@@ -78,7 +78,7 @@
         </el-table-column>
         <el-table-column label="业务" v-slot="{row}" min-width="260">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-          <material-purchase-order-cell v-if="row.preparation" :order="row.preparation" border/>
+          <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
         </el-table-column>
         <el-table-column label="物料" min-width="180">
           <template #default="{row}">
@@ -137,8 +137,8 @@
 import {nextTick, ref, useTemplateRef, watch} from "vue";
 import {Back, Delete, List, Plus, Refresh, Save, Search} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type InventoryTransferOrderDto from "@/application/model/dto/InventoryTransferOrderDto";
-import type InventoryTransferOrderItemDto from "@/application/model/dto/InventoryTransferOrderItemDto";
+import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
+import type { InventoryTransferOrderItemDto } from "@/application/model/dto/InventoryTransferOrderItemDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -156,11 +156,11 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto";
-import type MaterialTransferQuery from "@/application/model/query/MaterialTransferQuery.ts";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
+import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery"
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
-import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
+import type { MaterialDto } from "@/application/model/dto/MaterialDto"
+import type { MaterialVo } from "@/application/model/vo/MaterialVo"
 
 const props = defineProps<{
   transfer: InventoryTransferOrderDto

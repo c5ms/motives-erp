@@ -1,4 +1,4 @@
-import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
+import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 
 export default {

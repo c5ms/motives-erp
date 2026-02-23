@@ -1,4 +1,4 @@
-export default interface DeliveryRequestVo {
+export interface DeliveryRequestVo {
   id?: number;
   no?: string;
 }

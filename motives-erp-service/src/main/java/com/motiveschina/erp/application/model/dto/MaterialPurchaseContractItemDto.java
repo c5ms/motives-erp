@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -17,14 +18,20 @@ public class MaterialPurchaseContractItemDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
     @Schema(description = "采购合同ID")
-    private Long purchaseContractId;
+    private Long contractId;
 
     @Schema(description = "物料采购计划ID")
-    private Long scheduleId;
+    private Long purchaseId;
 
     @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseVo materialPurchase;
+    private MaterialPurchaseVo purchase;
 
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiver;
@@ -42,7 +49,7 @@ public class MaterialPurchaseContractItemDto {
     private Long purchaseOrderId;
 
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo preparation;
+    private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -66,6 +73,6 @@ public class MaterialPurchaseContractItemDto {
     private BigDecimal extraAmount;
 
     @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<PurchaseContractItemFeeDto> fees;
+    private List<MaterialPurchaseContractFeeDto> fees;
 }
 

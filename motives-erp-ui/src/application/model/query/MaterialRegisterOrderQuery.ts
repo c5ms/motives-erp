@@ -1,4 +1,4 @@
-export default interface MaterialRegisterOrderQuery {
+export interface MaterialRegisterOrderQuery {
   type?: string;
   supplierId?: number;
   customerId?: number;

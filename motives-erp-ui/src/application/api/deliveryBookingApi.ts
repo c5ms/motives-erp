@@ -1,15 +1,15 @@
 import http from "@/application/common/http.ts";
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
-import type DeliveryBookingDto from "@/application/model/dto/DeliveryBookingDto.ts";
-import type DeliveryBookingQuery from "@/application/model/query/DeliveryBookingQuery.ts";
-import type DeliveryBookingCreateCommand from "@/application/model/command/DeliveryBookingCreateCommand.ts";
-import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
-import type DeliveryBookingFeeDto from "@/application/model/dto/DeliveryBookingFeeDto.ts";
-import type DeliveryBookingMarkBookedCommand from "@/application/model/command/DeliveryBookingMarkBookedCommand.ts";
-import type DeliveryBookingMarkCargoReadyCommand from "@/application/model/command/DeliveryBookingMarkCargoReadyCommand.ts";
-import type DeliveryBookingMarkShippedCommand from "@/application/model/command/DeliveryBookingMarkShippedCommand.ts";
-import type DeliveryBookingMarkDeliveredCommand from "@/application/model/command/DeliveryBookingMarkDeliveredCommand.ts";
+import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
+import type { DeliveryBookingQuery } from "@/application/model/query/DeliveryBookingQuery"
+import type { DeliveryBookingCreateCommand } from "@/application/model/command/DeliveryBookingCreateCommand"
+import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto"
+import type { DeliveryBookingMarkBookedCommand } from "@/application/model/command/DeliveryBookingMarkBookedCommand"
+import type { DeliveryBookingMarkCargoReadyCommand } from "@/application/model/command/DeliveryBookingMarkCargoReadyCommand"
+import type { DeliveryBookingMarkShippedCommand } from "@/application/model/command/DeliveryBookingMarkShippedCommand"
+import type { DeliveryBookingMarkDeliveredCommand } from "@/application/model/command/DeliveryBookingMarkDeliveredCommand"
 
 const deliveryBookingApi = {
   query(params: DeliveryBookingQuery, page: PageQuery) {

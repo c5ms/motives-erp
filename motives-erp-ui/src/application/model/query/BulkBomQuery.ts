@@ -1,4 +1,4 @@
-export default interface BulkBomQuery {
+export interface BulkBomQuery {
   customerId?: number;
   styleNo?: string;
   status?: string;

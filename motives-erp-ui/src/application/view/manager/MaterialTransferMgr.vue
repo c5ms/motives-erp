@@ -68,7 +68,7 @@
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-purchase-order-cell v-if="row.preparation" :order="row.preparation" border/>
+            <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
           </el-table-column>
           <el-table-column label="调拨物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
@@ -147,8 +147,8 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto";
-import type MaterialTransferQuery from "@/application/model/query/MaterialTransferQuery";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
+import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

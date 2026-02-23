@@ -1,62 +1,52 @@
 <template>
-  <div class="app-tag" :class="{
-              'is-primary': props.type == 'primary',
-              'is-warning': props.type == 'warning',
-              'is-danger': props.type == 'danger',
-              'is-success': props.type == 'success',
-              'is-info': props.type == 'info',
-               'is-plain': plain,
-              'is-disabled': props.disabled
-       }">
-    <slot name="default"/>
-  </div>
+  <span class="app-tag" :class="[
+    `is-${type}`,
+    plain && 'is-plain',
+    text && 'is-text',
+    disabled && 'is-disabled',
+  ]">
+    <slot/>
+  </span>
 </template>
 
 <script setup lang="ts">
-
-const props = withDefaults(defineProps<{
-  type?: "primary" | "success" | "warning" | "danger" | "info",
-  plain?: boolean,
-  disabled?: boolean
-}>(), {
-  type: "primary",
-})
+withDefaults(defineProps<{
+  type?: "primary" | "success" | "warning" | "danger" | "info";
+  plain?: boolean;
+  text?: boolean;
+  disabled?: boolean;
+}>(), { type: "primary" });
 </script>
-
 
 <style>
 @reference "tailwindcss";
 
 .app-tag {
-  @apply inline-block text-xs border  duration-150 cursor-default rounded p-0.5;
-
-  &.is-primary {
-    @apply bg-sky-100  text-sky-600 border-gray-200
-  }
-
-  &.is-success {
-    @apply bg-green-100 text-green-600 border-gray-200
-  }
-
-  &.is-warning {
-    @apply bg-yellow-100 text-yellow-600 border-gray-200
-  }
-
-  &.is-danger {
-    @apply bg-red-100 text-red-600 border-gray-200
-  }
-
-  &.is-info {
-    @apply bg-gray-100 text-gray-600 border-gray-200 ;
-  }
-
-  &.is-disabled {
-    @apply line-through bg-gray-100 text-gray-600;
-  }
-
-  &.is-plain {
-    @apply bg-blue-100 text-gray-800 border-gray-300;
-  }
-
+  @apply inline-block duration-150 cursor-default;
 }
+
+/* fill 模式：背景 + 边框 */
+.app-tag:not(.is-text) {
+  @apply text-xs rounded p-0.5 border;
+}
+
+.app-tag.is-primary:not(.is-text) { @apply bg-sky-100 text-sky-600 border-gray-200; }
+.app-tag.is-success:not(.is-text) { @apply bg-green-100 text-green-600 border-gray-200; }
+.app-tag.is-warning:not(.is-text) { @apply bg-yellow-100 text-yellow-600 border-gray-200; }
+.app-tag.is-danger:not(.is-text) { @apply bg-red-100 text-red-600 border-gray-200; }
+.app-tag.is-info:not(.is-text) { @apply bg-gray-100 text-gray-600 border-gray-200; }
+.app-tag.is-plain:not(.is-text) { @apply bg-blue-100 text-gray-800 border-gray-300; }
+
+/* text 模式：仅粗体 + 颜色 */
+.app-tag.is-text { @apply font-semibold; }
+.app-tag.is-text.is-primary { @apply text-sky-600; }
+.app-tag.is-text.is-success { @apply text-green-600; }
+.app-tag.is-text.is-warning { @apply text-yellow-600; }
+.app-tag.is-text.is-danger { @apply text-red-600; }
+.app-tag.is-text.is-info { @apply text-gray-600; }
+.app-tag.is-text.is-plain { @apply text-gray-800; }
+
+/* disabled */
+.app-tag.is-disabled:not(.is-text) { @apply line-through bg-gray-100 text-gray-600; }
+.app-tag.is-disabled.is-text { @apply line-through text-gray-500; }
 </style>

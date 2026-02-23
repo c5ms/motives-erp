@@ -8,14 +8,10 @@ import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
+import com.motiveschina.erp.domain.material.contract.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractGenerator;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseReceiver;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -104,9 +100,9 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
                 .toList();
             this.itemFees = contract.getItems() != null
                 ? contract.getItems().stream()
-                    .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
-                    .map(fee -> new ItemFeeViewModel(fee, dictionaryReader))
-                    .toList()
+                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
+                .map(fee -> new ItemFeeViewModel(fee, dictionaryReader))
+                .toList()
                 : List.of();
 
             this.totalQuantity = contractEntries.stream()
@@ -165,10 +161,10 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
      */
     @Getter
     private static class ReceiverProxy {
-        private final MaterialPurchaseReceiver receiver;
+        private final MaterialPurchaseContractReceiver receiver;
         private final Factory factory;
 
-        ReceiverProxy(MaterialPurchaseReceiver receiver, FactoryRepository factoryRepository) {
+        ReceiverProxy(MaterialPurchaseContractReceiver receiver, FactoryRepository factoryRepository) {
             this.receiver = receiver;
             this.factory = receiver != null && receiver.getFactoryId() != null
                 ? factoryRepository.findById(receiver.getFactoryId()).orElse(null)

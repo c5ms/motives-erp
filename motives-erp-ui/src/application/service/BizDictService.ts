@@ -1,4 +1,4 @@
-import type BizDictDto from "@/application/model/dto/BizDictDto.ts";
+import type { BizDictDto } from "@/application/model/dto/BizDictDto"
 import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

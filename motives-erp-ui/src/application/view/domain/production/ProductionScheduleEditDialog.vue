@@ -37,8 +37,8 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import ProductionPlanService from "@/application/service/ProductionRequestService.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";

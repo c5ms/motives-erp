@@ -18,7 +18,7 @@ import java.util.List;
 public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
 
     @NotNull
-    @EntityGraph(value = BulkOrder.GRAPH_WITH_DETAILS, type = EntityGraph.EntityGraphType.LOAD)
+    @EntityGraph(attributePaths = {"quotation", "customer", "factory", "budget", "budgetItem"}, type = EntityGraph.EntityGraphType.FETCH)
     Page<BulkOrder> findAll(@Nullable Specification<BulkOrder> spec, @NotNull Pageable pageable);
 
     @Query("SELECT s FROM BulkOrder s WHERE  s.customer.id = :customerId AND s.status IN :statuses AND (:styleNo IS NULL OR s.styleNo = :styleNo)")
@@ -27,10 +27,9 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @Query("SELECT s FROM BulkOrder s WHERE s.no = :no")
     java.util.Optional<BulkOrder> findByNo(@Param("no") OrderNo no);
 
-    @Query("SELECT s FROM BulkOrder s WHERE s.bomId = :bomId")
+    @Query("SELECT s FROM BulkOrder s WHERE s.bom.id = :bomId")
     List<BulkOrder> findByBulkBomId(@Param("bomId") Long bomId);
 
     @Query("SELECT s FROM BulkOrder s WHERE s.technicId = :technicId")
     List<BulkOrder> findByBulkTechnicId(@Param("technicId") Long technicId);
-
 }

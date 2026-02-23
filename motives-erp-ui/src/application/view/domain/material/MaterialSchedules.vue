@@ -197,8 +197,8 @@
 import {Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialPurchaseApi from "@/application/api/materialPurchaseApi.ts";
-import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
-import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
+import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
+import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 import {computed, onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -213,7 +213,7 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto.ts";
+import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";

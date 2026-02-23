@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class DingDeptConvertor {
 
     private final DingDeptRepository dingDeptRepository;

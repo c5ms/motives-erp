@@ -1,8 +1,8 @@
-export default interface BulkOrderVo {
+export interface BulkOrderVo {
   id?: number;
   no?: string;
-  customerOrderNo?: string;
-  customerOrderItemNo?: string;
+  po?: string;
+  poItem?: string;
   styleNo?: string;
   productName?: string;
   unitPrice?: number;

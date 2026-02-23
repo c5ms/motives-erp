@@ -1,4 +1,4 @@
-export default interface DeliveryRequestBulkDto {
+export interface DeliveryRequestBulkDto {
   id?: number;
   bulkShipmentId?: number;
   deliveryOrderId?: number;

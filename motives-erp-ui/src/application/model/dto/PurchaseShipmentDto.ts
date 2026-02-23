@@ -1,4 +1,4 @@
-import type FactoryVo from "../vo/FactoryVo";
+import type { FactoryVo } from "../vo/FactoryVo";
 import type {PurchaseShipmentItemDto} from "./PurchaseShipmentItemDto";
 
 export interface PurchaseShipmentDto {

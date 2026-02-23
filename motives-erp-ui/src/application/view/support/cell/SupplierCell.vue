@@ -13,7 +13,7 @@
 </template>
 
 <script lang="ts" setup>
-import type SupplierVo from "@/application/model/vo/SupplierVo.ts";
+import type { SupplierVo } from "@/application/model/vo/SupplierVo"
 
 const props = defineProps<{
   supplier?: SupplierVo;

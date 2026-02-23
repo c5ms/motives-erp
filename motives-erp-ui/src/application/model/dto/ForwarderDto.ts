@@ -1,4 +1,4 @@
-export default interface ForwarderDto {
+export interface ForwarderDto {
   id?: number;
   version?: number;
   name?: string;

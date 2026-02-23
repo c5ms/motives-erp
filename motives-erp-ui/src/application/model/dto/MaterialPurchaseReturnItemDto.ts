@@ -1,10 +1,10 @@
-import type BulkOrderVo from "../vo/BulkOrderVo";
-import type FactoryVo from "../vo/FactoryVo";
-import type MaterialPurchaseVo from "../vo/MaterialPurchaseVo";
-import type MaterialVo from "../vo/MaterialVo";
-import type SupplierVo from "../vo/SupplierVo";
+import type { BulkOrderVo } from "../vo/BulkOrderVo";
+import type { FactoryVo } from "../vo/FactoryVo";
+import type { MaterialPurchaseVo } from "../vo/MaterialPurchaseVo";
+import type { MaterialVo } from "../vo/MaterialVo";
+import type { SupplierVo } from "../vo/SupplierVo";
 
-export default interface MaterialPurchaseReturnItemDto {
+export interface MaterialPurchaseReturnItemDto {
   id?: number;
   version?: number;
   receiptItemId?: number;

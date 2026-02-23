@@ -1,11 +1,15 @@
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import http from "@/application/common/http";
-import type CompanyQuery from "@/application/model/query/CompanyQuery";
-import type CompanyDto from "@/application/model/dto/CompanyDto";
+import type { CompanyQuery } from "@/application/model/query/CompanyQuery";
+import type { CompanyDto } from "@/application/model/dto/CompanyDto";
 
 const companyApi = {
   query(params: CompanyQuery, page: PageQuery) {
     return http.get<PageResult<CompanyDto>>('company.query', {...params, ...page})
+  },
+
+  list(params: CompanyQuery) {
+    return http.get<CompanyDto[]>("company.list", params);
   },
 
   getById(id: number) {

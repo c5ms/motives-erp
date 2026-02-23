@@ -1,6 +1,6 @@
-import type MaterialVo from "../vo/MaterialVo.ts";
+import type { MaterialVo } from "../vo/MaterialVo"
 
-export default interface ProductionMaterialReturnItemDto {
+export interface ProductionMaterialReturnItemDto {
   id?: number;
   inventoryId?: number;
   materialId?: number;

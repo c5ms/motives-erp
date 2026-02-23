@@ -17,7 +17,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class MaterialConverter {
 
     private final MaterialRepository materialRepository;
@@ -43,12 +43,7 @@ public class MaterialConverter {
 
     public MaterialVo toVo(Material material) {
         if (material == null) return null;
-        var supplierId = material.getSupplier() != null ? material.getSupplier().getId() : null;
-        var customerId = material.getCustomer() != null ? material.getCustomer().getId() : null;
-        return modelMapper.map(material, MaterialVo.class)
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+        return modelMapper.map(material, MaterialVo.class);
+
     }
 }

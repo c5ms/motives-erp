@@ -1,32 +1,75 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.domain.bulk.bom.BulkBom;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialConsumption;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialSkuConfig;
+import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.framework.core.DomainRoot;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class BulkBomConverter {
 
-    private final ModelMapper modelMapper;
+    private final MaterialRepository materialRepository;
+
+    public BulkBomDto toQueryResult(BulkBom bom) {
+        if (bom == null) return null;
+        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class, BulkBom.Fields.groups, BulkBom.Fields.orders);
+        fillupIds(bom, dto);
+        return dto;
+    }
 
     public BulkBomDto toDto(BulkBom bom) {
         if (bom == null) return null;
-        return modelMapper.map(bom, BulkBomDto.class);
+        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class);
+        dto.setCustomer(Optional.ofNullable(bom.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        dto.setGroups(CollectionUtils.emptyIfNull(bom.getGroups()).stream().map(this::toDto).toList());
+        return dto;
     }
 
+    public BulkBomGroupDto toDto(BulkBomGroup group) {
+        if (group == null) return null;
+        var dto = BeanUtil.copyProperties(group, BulkBomGroupDto.class, BulkBomGroup.Fields.skus, BulkBomGroup.Fields.materials);
+        dto.setBomId(Optional.ofNullable(group.getBom()).map(DomainRoot::getId).orElse(null));
+        dto.setCustomerId(Optional.ofNullable(group.getCustomer()).map(DomainRoot::getId).orElse(null));
+        dto.setSkus(CollectionUtils.emptyIfNull(group.getSkus()).stream().map(sku -> {
+                var skuDto = BeanUtil.copyProperties(sku, BulkPlanSkuDto.class);
+                skuDto.setCode(sku.getCode());
+                return skuDto;
+            })
+            .toList());
+        dto.setMaterials(CollectionUtils.emptyIfNull(group.getMaterials()).stream().map(this::toBulkMaterialDto).toList());
+        dto.setMaterialCount(dto.getMaterials() != null ? dto.getMaterials().size() : 0);
+        return dto;
+    }
+
+    private void fillupIds(BulkBom bom, BulkBomDto dto) {
+        dto.setCustomerId(Optional.ofNullable(bom.getCustomer()).map(DomainRoot::getId).orElse(null));
+    }
+
+
+    private BulkMaterialDto toBulkMaterialDto(BulkMaterial material) {
+        if (material == null) return null;
+        var dto = BeanUtil.copyProperties(material, BulkMaterialDto.class);
+        dto.setMaterialId(Optional.ofNullable(material.getMaterial()).map(DomainRoot::getId).orElse(null));
+        dto.setMaterial(Optional.ofNullable(material.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
+        dto.setBomId(Optional.ofNullable(material.getBom()).map(DomainRoot::getId).orElse(null));
+        dto.setSkuConfigs(CollectionUtils.emptyIfNull(material.getSkuConfigs()).stream().map(this::toBulkMaterialSkuConfigDto).toList());
+        dto.setConsumptions(BeanUtil.copyToList(CollectionUtils.emptyIfNull(material.getConsumptions()), BulkMaterialConsumptionDto.class));
+        return dto;
+    }
+
+    private BulkMaterialSkuConfigDto toBulkMaterialSkuConfigDto(BulkMaterialSkuConfig config) {
+        if (config == null) return null;
+        var dto = BeanUtil.copyProperties(config, BulkMaterialSkuConfigDto.class);
+        dto.setMaterial(Optional.ofNullable(config.getMaterialId()).flatMap(materialRepository::findById).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
+        return dto;
+    }
 }

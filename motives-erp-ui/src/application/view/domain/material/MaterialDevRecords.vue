@@ -33,8 +33,8 @@ import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
-import type MaterialDevRecordDto from "@/application/model/dto/MaterialDevRecordDto.ts";
+import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
+import type { MaterialDevRecordDto } from "@/application/model/dto/MaterialDevRecordDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -43,7 +43,7 @@ import MaterialDevOrderService from "@/application/service/MaterialDevOrderServi
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
+import type { SupplierDto } from "@/application/model/dto/SupplierDto"
 
 const props = defineProps<{
   order: MaterialDevOrderDto;

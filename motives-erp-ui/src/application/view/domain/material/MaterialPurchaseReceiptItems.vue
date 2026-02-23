@@ -111,16 +111,16 @@
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
-import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPurchaseReceiptDto.ts";
+import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type MaterialPurchaseReceiptItemDto from "@/application/model/dto/MaterialPurchaseReceiptItemDto.ts";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
+import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";

@@ -22,5 +22,5 @@ public enum DingApprovalTabType implements DomainEnum {
     /**
      * 抄送我的
      */
-    CC_TO_ME;
+    CC_TO_ME
 }

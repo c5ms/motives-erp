@@ -1,0 +1,59 @@
+package com.motiveschina.erp.domain.sys.style;
+
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import static jakarta.persistence.FetchType.LAZY;
+
+@Entity
+@Table(name = "sys_style")
+@Getter
+@Setter
+@FieldNameConstants
+public class Style extends AbstractDomainRoot {
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @Column(name = "customer_style_no", length = 100)
+    private String customerStyleNo;
+
+    @Column(name = "style_season", length = 50)
+    private String styleSeason;
+
+    @Column(name = "style_year")
+    private Integer styleYear;
+
+    @Column(name = "style_name", length = 200)
+    private String styleName;
+
+    @Column(name = "style_description", length = 500)
+    private String styleDescription;
+
+    @Column(name = "remark", length = 2000)
+    private String remark;
+
+    @Column(name = "style_image_url", length = 500)
+    private String styleImageUrl;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private StyleStatus status = StyleStatus.DRAFT;
+
+    public void enable() {
+        this.status = StyleStatus.ENABLED;
+    }
+
+    public void disable() {
+        this.status = StyleStatus.DISABLED;
+    }
+
+    public void submit() {
+        this.status = StyleStatus.ENABLED;
+    }
+}

@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-import type DingApprovalDetailDto from "@/application/model/dto/DingApprovalDetailDto.ts";
+import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
 import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";
 import {computed} from "vue";
 

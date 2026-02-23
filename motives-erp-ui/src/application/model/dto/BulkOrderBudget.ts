@@ -1,4 +1,4 @@
-export default interface BulkOrderBudget {
+export interface BulkOrderBudget {
   processingFee?: number | null;
   shippingFee?: number | null;
   managementFee?: number | null;

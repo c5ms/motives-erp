@@ -8,7 +8,7 @@
     <div class="grid grid-cols-2">
       <div class="text-xs text-gray-500">
         <span>单号：</span>
-        <span>{{ props.bulkOrder?.customerOrderNo }}{{ props.bulkOrder?.customerOrderItemNo ? '-' + props.bulkOrder.customerOrderItemNo : '' }}</span>
+        <span>{{ props.bulkOrder?.po }}{{ props.bulkOrder?.poItem ? '-' + props.bulkOrder.poItem : '' }}</span>
       </div>
       <div class="text-xs text-gray-500">
         <span>交期：</span>
@@ -31,9 +31,9 @@
 </template>
 
 <script lang="ts" setup>
-import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
+import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type { CustomerVo } from "@/application/model/vo/CustomerVo"
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppTag from "@/framework/component/AppTag.vue";

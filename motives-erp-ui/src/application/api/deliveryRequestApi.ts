@@ -1,8 +1,8 @@
 import http from "@/application/common/http.ts";
-import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
-import type DeliveryRequestQuery from "@/application/model/query/DeliveryRequestQuery.ts";
-import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
-import type PageQuery from "@/framework/model/PageQuery.ts";
+import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
+import type { DeliveryRequestQuery } from "@/application/model/query/DeliveryRequestQuery"
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type { PageQuery } from "@/framework/model/PageQuery"
 import type PageResult from "@/framework/model/PageResult.ts";
 
 const deliveryRequestApi = {

@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.financial;
 
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.application.model.command.SettlementRequestOrderItemsCommand;
+import com.motiveschina.erp.application.model.command.SettlementRequestOrderUpdateItemsCommand;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -193,7 +193,7 @@ public class SettlementRequestOrder extends AbstractDomainRoot {
         this.items.add(item);
     }
 
-    public void updateItems(List<SettlementRequestOrderItemsCommand.SettlementRequestOrderItemCommand> itemCommands) {
+    public void updateItems(List<SettlementRequestOrderUpdateItemsCommand.SettlementRequestOrderItemCommand> itemCommands) {
         AssertionUtils.must(this.status == SettlementRequestOrderStatus.UNSETTLED, "当前状态不可操作");
         AssertionUtils.must(this.settlementRequest != null && this.settlementRequest.getStatus() != SettlementRequestStatus.COMPLETED, "结算已完结，不允许操作");
         //查询当前结算订单现有的item集合

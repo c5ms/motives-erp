@@ -23,8 +23,8 @@
           <el-form-item label="出勤人数" prop="attendanceCount">
             <el-input v-model.number="reportEditor.data.attendanceCount" :disabled="!canEdit" class="report-form-input" placeholder="请输入出勤人数" type="number"/>
           </el-form-item>
-          <el-form-item label="裁剪数量" prop="cuttingQuantity">
-            <el-input v-model.number="reportEditor.data.cuttingQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入裁剪数量" type="number"/>
+          <el-form-item label="裁剪数量" prop="additionalQuantity">
+            <el-input v-model.number="reportEditor.data.additionalQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入裁剪数量" type="number"/>
           </el-form-item>
           <el-form-item label="上线数量" prop="onlineQuantity">
             <el-input v-model.number="reportEditor.data.onlineQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入上线数量" type="number"/>
@@ -58,9 +58,9 @@ import {Delete, Save} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
-import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
-import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
+import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
+import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
+import type { FactoryDto } from "@/application/model/dto/FactoryDto"
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import dayjs from "dayjs";
@@ -157,7 +157,7 @@ const openNew = () => {
     productionTeam: undefined,
     registeredCount: 0,
     attendanceCount: 0,
-    cuttingQuantity: 0,
+    additionalQuantity: 0,
     onlineQuantity: 0,
     offlineQuantity: 0,
     ironingQuantity: 0,

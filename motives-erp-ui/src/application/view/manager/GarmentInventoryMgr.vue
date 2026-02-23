@@ -9,6 +9,9 @@
         <app-grid-param label="库存来源">
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款号">
+          <el-input v-model.trim="inventoryGridParams.query.styleNo" clearable placeholder="包含"/>
+        </app-grid-param>
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" placeholder="全部"/>
         </app-grid-param>
@@ -44,19 +47,25 @@
           <el-table-column label="库存来源" v-slot="{row}" width="100">
             <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
           </el-table-column>
+          <el-table-column label="款号" prop="styleNo" width="120" show-overflow-tooltip/>
+          <el-table-column label="颜色" prop="color" width="80"/>
+          <el-table-column label="尺码" prop="size" width="70"/>
+          <el-table-column label="客户" prop="customerShortName" width="100" show-overflow-tooltip/>
           <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="位置" min-width="150">
             <div class="space-y-1">
-              <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
+              <div v-if="row.locationType === InventoryLocationType.FACTORY.name">
                 <span class="text-gray-500">工厂:</span>
-                <factory-cell :factory="row.factory"/>
+                <factory-cell v-if="row.factory" :factory="row.factory"/>
+                <span v-else class="text-gray-400">-</span>
               </div>
-              <div v-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">
-                <span class="text-gray-500">仓库:</span>
-                <supplier-cell :supplier="row.locationSupplier"/>
-              </div>
+<!--              <div v-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">-->
+<!--                <span class="text-gray-500">仓库:</span>-->
+<!--                <supplier-cell :supplier="row.locationSupplier"/>-->
+<!--              </div>-->
+              <div v-if="!row.locationType && !row.locationSupplier" class="text-gray-400">-</div>
             </div>
           </el-table-column>
           <el-table-column label="数量信息" width="200" v-slot="{row}">
@@ -119,8 +128,8 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
-import type InventoryDto from "@/application/model/dto/InventoryDto.ts";
-import type InventoryQuery from "@/application/model/query/InventoryQuery.ts";
+import type { InventoryDto } from "@/application/model/dto/InventoryDto"
+import type { InventoryQuery } from "@/application/model/query/InventoryQuery"
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

@@ -32,7 +32,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import ForwarderSelectWindow from "@/application/view/support/select/ForwarderSelectWindow.vue";
 import forwarderApi from "@/application/api/forwarderApi.ts";
-import type ForwarderDto from "@/application/model/dto/ForwarderDto.ts";
+import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
 import {useDebounceFn} from "@vueuse/core";
 
 defineProps<{

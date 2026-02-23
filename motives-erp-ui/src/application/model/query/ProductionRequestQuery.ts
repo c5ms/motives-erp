@@ -1,4 +1,4 @@
-export default interface ProductionRequestQuery {
+export interface ProductionRequestQuery {
   bulkOrderId?: number;
   customerId?: number;
   styleNo?: string;

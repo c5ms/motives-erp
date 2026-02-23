@@ -18,6 +18,6 @@ public enum SettlementRequestBizType implements DomainEnum {
     /**
      * 船务结算
      */
-    DELIVERY_SETTLEMENT;
+    DELIVERY_SETTLEMENT
 
 }

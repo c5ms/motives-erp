@@ -1,4 +1,4 @@
-import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 

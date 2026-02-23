@@ -12,8 +12,11 @@ import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import org.modelmapper.ModelMapper;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +29,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+
 public class ProductionSettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
@@ -126,7 +129,7 @@ public class ProductionSettlementRequestConverter {
 
                 return dto;
             })
-            .collect(Collectors.toList());
+            .toList();
     }
 
     public SettlementRequestOrderDto toOrderDto(SettlementRequestOrder order) {
@@ -194,7 +197,7 @@ public class ProductionSettlementRequestConverter {
                     .setOtherFeeDesc(fee.getRemark())
                     .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null);
             })
-            .collect(Collectors.toList());
+            .toList();
     }
 }
 
