@@ -14,7 +14,7 @@ export interface BulkMaterialDto {
   material?: Partial<MaterialDto>;
   acquireType?: string;
   remark?: string;
-  progress?: BulkMaterialProgress;
+  progress?: string;
   status?: string;
   quotationConsumption?: number;
   orderConsumption?: number;

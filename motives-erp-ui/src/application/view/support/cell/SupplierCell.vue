@@ -13,10 +13,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { SupplierVo } from "@/application/model/vo/SupplierVo"
+import type {SupplierDto} from "@/application/model/dto/SupplierDto.ts";
 
 const props = defineProps<{
-  supplier?: SupplierVo;
+  supplier?: Partial<SupplierDto>;
   border?: boolean;
 }>();
 </script>

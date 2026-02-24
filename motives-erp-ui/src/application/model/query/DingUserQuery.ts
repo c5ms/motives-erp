@@ -3,4 +3,3 @@ export interface DingUserQuery {
   name?: string;
   active?: boolean;
 }
-

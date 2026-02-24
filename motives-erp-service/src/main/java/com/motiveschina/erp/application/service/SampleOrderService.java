@@ -160,4 +160,11 @@ public class SampleOrderService {
             .getSpec();
         return sampleOrderRepository.findAll(spec, pageable).map(sampleOrderConverter::toDto);
     }
+
+    @Transactional(readOnly = true)
+    public Page<SampleOrderDto> search(String keyword, Pageable pageable) {
+        var spec = Specifications.query(SampleOrder.class)
+            .and((r, q, b) -> b.like(r.get(SampleOrder.Fields.no).as(String.class), "%" + keyword + "%"));
+        return sampleOrderRepository.findAll(spec.getSpec(), pageable).map(sampleOrderConverter::toDto);
+    }
 }

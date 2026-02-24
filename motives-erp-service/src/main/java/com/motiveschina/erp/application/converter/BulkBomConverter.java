@@ -43,7 +43,7 @@ public class BulkBomConverter {
         dto.setBomId(Optional.ofNullable(group.getBom()).map(DomainRoot::getId).orElse(null));
         dto.setCustomerId(Optional.ofNullable(group.getCustomer()).map(DomainRoot::getId).orElse(null));
         dto.setSkus(CollectionUtils.emptyIfNull(group.getSkus()).stream().map(sku -> {
-                var skuDto = BeanUtil.copyProperties(sku, BulkPlanSkuDto.class);
+                var skuDto = BeanUtil.copyProperties(sku, BulkBomSkuDto.class);
                 skuDto.setCode(sku.getCode());
                 return skuDto;
             })

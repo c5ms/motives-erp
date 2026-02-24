@@ -3,10 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import com.motiveschina.erp.domain.sys.comment.CommentBusinessType;
 import com.motiveschina.erp.domain.sys.comment.CommentImportance;
@@ -15,9 +12,6 @@ import com.motiveschina.erp.domain.sys.comment.CommentLevel;
 import java.time.LocalDateTime;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "评论")
 public class CommentDto {
 

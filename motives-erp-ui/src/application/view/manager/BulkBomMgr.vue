@@ -140,7 +140,7 @@ const deletePlan = async (plan: BulkBomDto) => {
 
 const handleCreatePlan = async () => {
   planCreator.edit({
-    sizes: [], colors: [], pos: [], skus: []
+    sizes: [], colors: [], pos: []
   })
 };
 
@@ -172,10 +172,6 @@ const handleCopyPlan = (plan: BulkBomDto) => {
     copy.status = BulkPlanStatus.DRAFT.name;
     copy.createAt = undefined;
     copy.updateAt = undefined;
-    copy.materials?.forEach((material: BulkMaterialDto) => {
-      delete material.id;
-      delete material.version;
-    });
     planCreator.edit(copy);
   } catch (e) {
     planCreator.addError(e as Error);

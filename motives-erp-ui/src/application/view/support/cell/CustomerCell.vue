@@ -14,10 +14,11 @@
 </template>
 
 <script lang="ts" setup>
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+
+import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
 
 const props = defineProps<{
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   border?: boolean;
 }>();
 </script>

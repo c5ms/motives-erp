@@ -10,7 +10,7 @@ export interface MaterialRegisterOrderDto {
   category?: string;
   type?: string;
   path?: string;
-  nature?: MaterialNature;
+  nature?: string;
   supplierId?: number;
   customerId?: number;
   supplierArticle?: string;

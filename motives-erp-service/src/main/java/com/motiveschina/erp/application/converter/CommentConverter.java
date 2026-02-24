@@ -34,19 +34,19 @@ public class CommentConverter {
                 createByAvatar = user.getAvatar();
             }
         }
-        return CommentDto.builder()
-            .id(c.getId())
-            .businessType(c.getBusinessType())
-            .businessId(c.getBusinessId())
-            .parentId(c.getParentId())
-            .level(c.getLevel())
-            .content(c.getContent())
-            .isImportant(c.getIsImportant())
-            .createBy(c.getCreateBy())
-            .createByName(createByName)
-            .createByAvatar(createByAvatar)
-            .createAt(c.getCreateAt())
-            .updateAt(c.getUpdateAt())
-            .build();
+        return new CommentDto()
+            .setId(c.getId())
+            .setBusinessType(c.getBusinessType())
+            .setBusinessId(c.getBusinessId())
+            .setParentId(c.getParentId())
+            .setLevel(c.getLevel())
+            .setContent(c.getContent())
+            .setIsImportant(c.getIsImportant())
+            .setCreateBy(c.getCreateBy())
+            .setCreateByName(createByName)
+            .setCreateByAvatar(createByAvatar)
+            .setCreateAt(c.getCreateAt())
+            .setUpdateAt(c.getUpdateAt())
+            ;
     }
 }

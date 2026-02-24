@@ -8,7 +8,7 @@ export interface MaterialDto {
   category?: string;
   type?: string;
   materialType?: Partial<MaterialTypeDto>;
-  nature?: MaterialNature;
+  nature?: string;
   supplierId?: number;
   customerId?: number;
   supplierArticle?: string;

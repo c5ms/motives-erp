@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportResult;
-import com.motiveschina.erp.application.model.dto.DingUserQuery;
+import com.motiveschina.erp.application.model.query.DingUserQuery;
 import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;

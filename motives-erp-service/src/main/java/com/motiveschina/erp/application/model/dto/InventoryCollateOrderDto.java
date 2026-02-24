@@ -2,19 +2,13 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.inventory.InventoryCollateOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "库存盘点单")
 public class InventoryCollateOrderDto {
 

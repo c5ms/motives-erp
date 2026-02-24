@@ -4,7 +4,7 @@
       <span>{{ detail.data?.no ?? '打样单' }}</span>
     </template>
     <template #meta>
-      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.customerStyleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo?? '-' }}轮
+      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.customerStyleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
     </template>
     <template #stats>
       <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
@@ -23,12 +23,12 @@
             <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
           </el-button-group>
         </template>
-        <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" class="grid grid-cols-4 " label-width="7em">
+        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4 " label-width="7em">
           <el-form-item label="打样轮次" prop="roundNo">
             <el-input v-model="detail.data!.roundNo" clearable placeholder="请输入打样轮次"/>
           </el-form-item>
           <el-form-item label="交期" prop="deliveryDate">
-            <el-date-picker v-model="detail.data!.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date" style="width:100%"/>
+            <el-date-picker v-model="detail.data!.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
           <el-form-item label="收费币种" prop="chargeCurrency">
             <el-input v-model="detail.data!.chargeCurrency" clearable placeholder="请输入币种"/>
@@ -41,7 +41,7 @@
           </el-form-item>
         </el-form>
       </app-panel>
-      <el-tabs type="border-card" class="min-h-100">
+      <el-tabs class="min-h-100" type="border-card">
         <el-tab-pane label="打样条目">
           <sample-order-items :sample-order="detail.data" @saved="load"/>
         </el-tab-pane>
@@ -61,13 +61,12 @@
 
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
-import {Back, Check, Delete, Dollar, Edit, FileText, List} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
-import AppIcon from "@/framework/component/AppIcon.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleOrderService from "@/application/service/SampleOrderService.ts";
 import {SystemFormats} from "@/application/common/const.ts";

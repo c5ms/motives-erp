@@ -30,18 +30,18 @@ public class InventoryCollateOrderConverter {
 
     public InventoryCollateOrderDto toDto(InventoryCollateOrder order) {
         if (order == null) return null;
-        return InventoryCollateOrderDto.builder()
-            .id(order.getId())
-            .no(order.getNo() != null ? order.getNo().toString() : null)
-            .planStartDate(order.getPlanStartDate())
-            .planEndDate(order.getPlanEndDate())
-            .actualEndDate(order.getActualEndDate())
-            .status(order.getStatus())
-            .remark(order.getRemark())
-            .items(toItemDtos(order.getItems()))
-            .createAt(order.getCreateAt())
-            .updateAt(order.getUpdateAt())
-            .build();
+        return new InventoryCollateOrderDto()
+            .setId(order.getId())
+            .setNo(order.getNo() != null ? order.getNo().toString() : null)
+            .setPlanStartDate(order.getPlanStartDate())
+            .setPlanEndDate(order.getPlanEndDate())
+            .setActualEndDate(order.getActualEndDate())
+            .setStatus(order.getStatus())
+            .setRemark(order.getRemark())
+            .setItems(toItemDtos(order.getItems()))
+            .setCreateAt(order.getCreateAt())
+            .setUpdateAt(order.getUpdateAt())
+            ;
     }
 
     private List<InventoryCollateOrderItemDto> toItemDtos(List<InventoryCollateOrderItem> items) {
@@ -60,11 +60,11 @@ public class InventoryCollateOrderConverter {
         if (item == null) return null;
         var inventory = item.getInventoryId() != null
             ? inventoryConverter.toDto(inventoryRepository.require(item.getInventoryId())) : null;
-        return InventoryCollateOrderItemDto.builder()
-            .id(item.getId())
-            .inventoryId(item.getInventoryId())
-            .inventory(inventory)
-            .quantity(item.getQuantity())
-            .build();
+        return new InventoryCollateOrderItemDto()
+            .setId(item.getId())
+            .setInventoryId(item.getInventoryId())
+            .setInventory(inventory)
+            .setQuantity(item.getQuantity())
+            ;
     }
 }

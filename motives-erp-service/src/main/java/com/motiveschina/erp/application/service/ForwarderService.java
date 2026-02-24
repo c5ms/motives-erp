@@ -112,4 +112,14 @@ public class ForwarderService {
             .getSpec();
         return forwarderRepository.findAll(spec, pageable).map(forwarderConverter::toDto);
     }
+
+    @Transactional(readOnly = true)
+    public Page<ForwarderDto> search(String keyword, Pageable pageable) {
+        var spec = Specifications.query(Forwarder.class)
+            .and((root, q, b) -> b.or(
+                b.like(root.get(Forwarder.Fields.name), "%" + keyword + "%"),
+                b.like(root.get(Forwarder.Fields.shortName), "%" + keyword + "%")
+            ));
+        return forwarderRepository.findAll(spec.getSpec(), pageable).map(forwarderConverter::toDto);
+    }
 }

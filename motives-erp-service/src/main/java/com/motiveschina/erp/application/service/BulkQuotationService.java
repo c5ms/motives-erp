@@ -96,8 +96,8 @@ public class BulkQuotationService {
     @Transactional(readOnly = true)
     public Page<BulkQuotationDto> query(BulkQuotationQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkQuotation.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get("no").as(String.class), "%" + query.getNo() + "%"))
-            .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get("customer").get("id"), query.getCustomerId()))
+            .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))

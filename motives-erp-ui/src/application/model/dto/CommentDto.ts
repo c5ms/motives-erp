@@ -3,9 +3,9 @@ export interface CommentDto {
   businessType?: string;
   businessId?: number;
   parentId?: number;
-  level?: CommentLevel;
+  level?: string;
   content?: string;
-  isImportant?: CommentImportance;
+  isImportant?: string;
   createBy?: number;
   createByName?: string;
   createByAvatar?: string;

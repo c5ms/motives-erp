@@ -41,10 +41,6 @@ const sysFileApi = {
     return http.post(`sysFile.delete?id=${id}`);
   },
 
-  deleteByIds(fileIds: number[]) {
-    return http.post("sysFile.deleteByIds", fileIds);
-  },
-
   listByIds(ids: number[]): Promise<SysFileDto[]> {
     return http.post<SysFileDto[]>("sysFile.listByIds", ids);
   }

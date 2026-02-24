@@ -4,8 +4,8 @@
       <el-button :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAddDelivery">新增交付</el-button>
     </template>
     <div class="space-y-1">
-      <el-empty v-if="deliveries.length === 0" description="暂无交付记录" />
-      <app-panel v-else v-for="d in deliveries" :key="d.id" :allow-collapse="true" >
+      <el-empty v-if="deliveries.length === 0" description="暂无交付记录"/>
+      <app-panel v-for="d in deliveries" v-else :key="d.id" :allow-collapse="true">
         <template #title>
           <span class="text-sm font-medium">{{ d.deliveryDate ?? '-' }} · {{ d.quantity ?? 0 }}件</span>
           <app-dict-render :dictionary="SysDictionary.SampleOrderDeliveryStatus" :value="d.status" class="ml-2"/>
@@ -24,9 +24,9 @@
           </template>
           <el-button v-else-if="SampleOrderDeliveryService.canRevoke(d)" :icon="Back" :loading="writingId === d.id" type="warning" @click.stop="handleRevoke(d)">撤销</el-button>
         </template>
-        <el-form label-width="6em" class="grid grid-cols-3">
+        <el-form class="grid grid-cols-3" label-width="6em">
           <el-form-item label="交付日期" label-width="6em">
-            <el-date-picker v-model="d.deliveryDate" :disabled="!isEditing(d)" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date" />
+            <el-date-picker v-model="d.deliveryDate" :disabled="!isEditing(d)" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="快递单号" label-width="6em">
             <el-input v-model="d.expressNo" :disabled="!isEditing(d)" clearable placeholder="请输入快递单号"/>
@@ -45,12 +45,12 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
+import {ref, watch} from "vue";
 import {Back, Check, Delete, Edit, Plus, Send} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
-import type { SampleOrderDeliveryDto } from "@/application/model/dto/SampleOrderDeliveryDto"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderDeliveryDto} from "@/application/model/dto/SampleOrderDeliveryDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {SystemFormats} from "@/application/common/const.ts";
@@ -58,7 +58,7 @@ import SampleOrderDeliveryService from "@/application/service/SampleOrderDeliver
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
-const props = defineProps<{sampleOrder: SampleOrderDto}>();
+const props = defineProps<{ sampleOrder: SampleOrderDto }>();
 
 const loading = useLoading();
 const writingId = ref<number | null>(null);

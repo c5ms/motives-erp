@@ -18,7 +18,13 @@ export interface SampleOrderDto {
   roundNo?: string;
   requirement?: string;
   chargeCurrency?: string;
+  status?: string;
+  result?: string;
+  type?: string;
+  totalChargeAmount?: number;
   totalQuantity?: number;
+  receivedQuantity?: number;
+  deliveredQuantity?: number;
   items?: Array<SampleOrderItemDto>;
   charges?: Array<SampleOrderChargeDto>;
 }

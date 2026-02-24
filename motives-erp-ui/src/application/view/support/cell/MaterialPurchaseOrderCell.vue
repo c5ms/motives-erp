@@ -22,12 +22,12 @@
 </template>
 
 <script lang="ts" setup>
-import type { MaterialPurchaseOrderVo } from "@/application/model/vo/MaterialPurchaseOrderVo"
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 
 const props = defineProps<{
-  order?: MaterialPurchaseOrderVo;
+  order?: Partial<MaterialPurchaseOrderDto>;
   showBizType?: boolean;
   border?: boolean;
 }>();

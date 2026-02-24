@@ -48,10 +48,6 @@ const bulkBudgetApi = {
     return http.get<BulkOrderDto[]>(`bulkBudget.listAvailableOrders?budgetId=${budgetId}`)
   },
 
-  listBoundOrders(budgetId: number) {
-    return http.get<BulkOrderDto[]>(`bulkBudget.listBoundOrders?budgetId=${budgetId}`)
-  },
-
   saveMaterials(budgetId: number, materials: BulkBudgetMaterialDto[]) {
     return http.post<BulkBudgetMaterialDto[]>(`bulkBudget.saveMaterials?budgetId=${budgetId}`, materials)
   },
@@ -62,10 +58,6 @@ const bulkBudgetApi = {
 
   listBudgetItems(budgetId: number) {
     return http.get<BulkBudgetItemDto[]>(`bulkBudget.listBudgetItems?budgetId=${budgetId}`)
-  },
-
-  importFromBom(budgetId: number) {
-    return http.post<BulkBudgetMaterialDto[]>(`bulkBudget.importFromBom?budgetId=${budgetId}`)
   }
 };
 

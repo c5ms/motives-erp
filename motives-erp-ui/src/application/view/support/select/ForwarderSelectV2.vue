@@ -83,10 +83,7 @@ const search = async (queryString: string, cb: (list: ForwarderDto[]) => void) =
   }
   try {
     loading.value = true;
-    const res = await forwarderApi.query(
-      {name: queryString.trim()},
-      {page: 0, size: 30}
-    );
+    const res = await forwarderApi.search(queryString.trim());
     const list = res?.items ?? [];
     cb(list);
   } catch {

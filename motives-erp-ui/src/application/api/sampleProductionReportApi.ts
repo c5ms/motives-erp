@@ -8,10 +8,6 @@ const sampleProductionReportApi = {
     return http.get<PageResult<SampleProductionReportDto>>("sampleProductionReport.query", { ...params, ...page });
   },
 
-  listByScheduleId(scheduleId: number) {
-    return http.get<SampleProductionReportDto[]>("sampleProductionReport.listByScheduleId", { scheduleId });
-  },
-
   save(dto: SampleProductionReportDto) {
     return http.post<SampleProductionReportDto>("sampleProductionReport.save", dto);
   },

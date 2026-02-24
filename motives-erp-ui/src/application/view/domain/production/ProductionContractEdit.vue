@@ -58,9 +58,7 @@
         </el-form>
       </app-panel>
 
-      <app-panel title="排产项目">
         <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="contractDetail.data.items || []" :payment-currency="contractDetail.data.paymentCurrency" @saved="loadContract"/>
-      </app-panel>
       <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
   </hero-page>

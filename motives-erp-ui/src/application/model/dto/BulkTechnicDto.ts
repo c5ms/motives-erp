@@ -12,4 +12,5 @@ export interface BulkTechnicDto {
   remark?: string;
   description?: string;
   fileIds?: Array<number>;
+  status?: string;
 }

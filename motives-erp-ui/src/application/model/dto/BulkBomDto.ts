@@ -1,4 +1,7 @@
+import type { BulkBomColorDto } from '@/application/model/dto/BulkBomColorDto.ts';
 import type { BulkBomGroupDto } from '@/application/model/dto/BulkBomGroupDto.ts';
+import type { BulkBomPoDto } from '@/application/model/dto/BulkBomPoDto.ts';
+import type { BulkBomSizeDto } from '@/application/model/dto/BulkBomSizeDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 
 export interface BulkBomDto {
@@ -14,8 +17,8 @@ export interface BulkBomDto {
   remark?: string;
   demandQty?: number;
   completedQty?: number;
-  sizes?: Array<BulkBomSize>;
-  colors?: Array<BulkBomColor>;
-  pos?: Array<BulkBomPo>;
+  sizes?: Array<BulkBomSizeDto>;
+  colors?: Array<BulkBomColorDto>;
+  pos?: Array<BulkBomPoDto>;
   groups?: Array<BulkBomGroupDto>;
 }

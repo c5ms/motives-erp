@@ -29,10 +29,6 @@ const inventoryApi = {
     return http.get<PageResult<InventoryDto>>("inventory.queryGarment", {...params, ...page});
   },
 
-  listGarment(params: InventoryQuery, sort?: any) {
-    return http.get<InventoryDto[]>("inventory.listGarment", {...params, ...sort});
-  },
-
   querySampleGarment(params: InventoryQuery, page: PageQuery) {
     return http.get<PageResult<InventoryDto>>("inventory.querySampleGarment", {...params, ...page});
   },

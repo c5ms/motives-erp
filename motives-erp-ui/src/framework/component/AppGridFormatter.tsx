@@ -23,7 +23,7 @@ export default {
   link(handler: (row: any) => unknown) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <el-link underline="always" onClick={() => handler(row)}> <span class="text-gray-400">未知</span> </el-link>
+        return <el-link underline="always" onClick={() => handler(row)}><span class="text-gray-400">未知</span></el-link>
       }
       return (
         <el-link underline="always" onClick={() => handler(row)}>{cellValue}</el-link>
@@ -31,14 +31,18 @@ export default {
     }
   },
 
-  dict(dict: Dictionary, plain: boolean = false) {
+  dict(dict: Dictionary, empty?: string ) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span class="text-gray-300">-</span>
+        if (empty) {
+          return <AppTag type="warning">{empty}</AppTag>
+        }
+        return <span class="text-gray-300">{empty}</span>
       }
-      return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue}/>)
     }
   },
+
 
   onEmpty(label: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
@@ -67,10 +71,10 @@ export default {
     }
   },
 
-  onTrue(label:string,type: "primary" | "success" | "warning" | "danger" | "info"="info"){
+  onTrue(label: string, type: "primary" | "success" | "warning" | "danger" | "info" = "info") {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       return (
-        !!cellValue ? <AppTag type={type}>{label}</AppTag>:null
+        !!cellValue ? <AppTag type={type}>{label}</AppTag> : null
       )
     }
   },
@@ -129,8 +133,8 @@ export default {
     }
   },
 
-  array(splitter:string='') {
-    if(splitter){
+  array(splitter: string = '') {
+    if (splitter) {
       return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
         if (!cellValue) {
           return <span class="text-gray-300">-</span>

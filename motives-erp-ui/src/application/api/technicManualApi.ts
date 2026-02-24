@@ -13,10 +13,6 @@ const technicManualApi = {
     return http.get<BulkTechnicDto>(`technicManual.getById?id=${id}`);
   },
 
-  getByNo(no: string) {
-    return http.get<BulkTechnicDto>(`technicManual.getByNo?no=${no}`);
-  },
-
   save(bulkTechnic: BulkTechnicDto) {
     return http.post<BulkTechnicDto>("technicManual.save", bulkTechnic);
   },

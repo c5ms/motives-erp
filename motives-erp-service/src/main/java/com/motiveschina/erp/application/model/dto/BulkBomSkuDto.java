@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "物料清单SKU")
-public class BulkPlanSkuDto {
+public class BulkBomSkuDto {
 
     @Schema(description = "PO号")
     private String po;

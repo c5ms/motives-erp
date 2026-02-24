@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.model.dto.DingDeptDto;
-import com.motiveschina.erp.application.model.dto.DingDeptQuery;
+import com.motiveschina.erp.application.model.query.DingDeptQuery;
 import com.motiveschina.erp.application.service.DingDeptService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -1,5 +1,6 @@
 export interface BulkOrderItemDto {
   id?: number;
+  isSample?: boolean;
   size?: string;
   originalQuantity?: number;
   additionalQuantity?: number;

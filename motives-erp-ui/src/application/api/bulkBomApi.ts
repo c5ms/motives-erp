@@ -4,7 +4,6 @@ import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import type { BulkBomQuery } from "@/application/model/query/BulkBomQuery"
 import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
 import type { BulkBomGroupDto } from "@/application/model/dto/BulkBomGroupDto"
-import type { BudgetSaveCommand } from "@/application/model/command/BudgetSaveCommand";
 import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 
 const bulkBomApi = {
@@ -50,10 +49,6 @@ const bulkBomApi = {
 
   reopen(id: number) {
     return http.post<BulkBomDto>(`bulkBom.reopen?planId=${id}`)
-  },
-
-  submitMaterials(planId: number) {
-    return http.post(`bulkBom.submitMaterials?planId=${planId}`);
   },
 
   listMaterialPlan(planId: number) {

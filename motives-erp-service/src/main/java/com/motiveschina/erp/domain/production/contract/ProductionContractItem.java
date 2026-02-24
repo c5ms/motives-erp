@@ -18,6 +18,7 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class ProductionContractItem extends AbstractDomainRoot {
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private ProductionContract contract;

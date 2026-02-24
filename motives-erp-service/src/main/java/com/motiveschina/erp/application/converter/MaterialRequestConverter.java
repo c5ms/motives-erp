@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.material.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -20,6 +21,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialRequestConverter {
     private final BulkOrderRepository bulkOrderRepository;
+    private final BulkOrderItemRepository bulkOrderItemRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final ModelMapper modelMapper;
@@ -52,6 +54,7 @@ public class MaterialRequestConverter {
             return null;
         }
         return modelMapper.map(item, MaterialRequestItemDto.class)
+            .setBulkOrderItem(Optional.ofNullable(item.getBulkOrderItemId()).flatMap(bulkOrderItemRepository::findById).map(o -> modelMapper.map(o, BulkOrderItemVo.class)).orElse(null))
             .setPlanId(item.getPlan() != null ? item.getPlan().getId() : null)
             .setCustomerId(item.getCustomer() != null ? item.getCustomer().getId() : null);
     }

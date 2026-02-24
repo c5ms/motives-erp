@@ -19,13 +19,7 @@ public class MaterialConverter {
 
     public MaterialDto toDto(Material material) {
         if (material == null) return null;
-        return modelMapper.map(material, MaterialDto.class)
-            .setSupplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
-            .setSupplier(Optional.ofNullable(material.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomerId(material.getCustomer() != null ? material.getCustomer().getId() : null)
-            .setCustomer(Optional.ofNullable(material.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setType(material.getMaterialType() != null ? material.getMaterialType().getCode() : null)
-            .setMaterialType(Optional.ofNullable(material.getMaterialType()).map(t -> modelMapper.map(t, MaterialTypeVo.class)).orElse(null));
+        return modelMapper.map(material, MaterialDto.class);
     }
 
 

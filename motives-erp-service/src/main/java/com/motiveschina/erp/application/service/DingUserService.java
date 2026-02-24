@@ -11,7 +11,7 @@ import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
-import com.motiveschina.erp.application.model.dto.DingUserQuery;
+import com.motiveschina.erp.application.model.query.DingUserQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;

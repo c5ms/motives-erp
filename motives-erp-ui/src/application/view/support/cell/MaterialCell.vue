@@ -2,8 +2,7 @@
   <div v-loading="loading" :class="{'rich-cell-box':border}">
     <div class="flex flex-col h-full">
       <div v-if="material" class="w-full">
-        <div class="flex w-full font-semibold">
-          <div class="space-x-1 w-full flex items-center">
+          <div class="font-semibold gap-1 w-full flex items-center">
             <div>#{{ material?.id }}</div>
             <div class="truncate text-ellipsis ">
               <span>{{ material?.supplierArticle }}</span>
@@ -11,18 +10,16 @@
             <div class="text-orange-500 space-x-0.5 text-xs">
               <span>{{ material.price }}</span>
               <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-              <span>/</span>
-              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+<!--              <span>/</span>-->
+<!--              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>-->
             </div>
           </div>
-        </div>
-
         <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
-          <div title="品名" v-if="showMain" class="text-nowrap">
+          <div v-if="showMain" class="text-nowrap" title="品名">
             <span class="text-gray-400">品名：</span>
             <span>{{ material?.invoiceName || '-' }}</span>
           </div>
-          <div title="颜色" v-if="showMain" class="text-nowrap">
+          <div v-if="showMain" class="text-nowrap" title="颜色">
             <span class="text-gray-400">颜色：</span>
             <span :title="material?.color">{{ material?.color || '-' }}</span>
           </div>
@@ -71,9 +68,8 @@
       <el-input v-if="editable"
                 ref="quickInputRef"
                 v-model.number="quickIdInput"
-                autofocus
-                class="mat-quick-elect"
                 :placeholder="material?.id??''+''"
+                autofocus
                 tabindex="1"
                 @blur="handleQuickSet"
                 @keyup.enter="handleQuickSet"
@@ -98,8 +94,7 @@
 
 <script lang="ts" setup>
 import {nextTick, ref, useTemplateRef} from "vue";
-import type { MaterialVo } from "@/application/model/vo/MaterialVo"
-import type { MaterialDto } from "@/application/model/dto/MaterialDto"
+import type {MaterialDto} from "@/application/model/dto/MaterialDto"
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
@@ -107,7 +102,7 @@ import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
 
 const props = defineProps<{
-  material?: MaterialVo | null;
+  material?: MaterialDto | null;
   materialId?: number | null;
   border?: boolean;
   showId?: boolean
@@ -127,13 +122,13 @@ const loading = ref(false)
 const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').ElInput>>('quickInputRef')
 
 const emits = defineEmits<{
-  'update:material': [material: MaterialVo | null]
+  'update:material': [material: MaterialDto | null]
   'update:materialId': [material: number | null]
   select: [material: MaterialDto | null]
 }>()
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
-  emits('update:material', mat as MaterialVo | null)
+  emits('update:material', mat as MaterialDto | null)
   emits('update:materialId', mat?.id || null)
   emits('select', mat)
   quickIdInput.value = mat?.id!

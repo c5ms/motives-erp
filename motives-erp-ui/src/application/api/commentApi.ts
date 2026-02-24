@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type CommentDto from "@/application/model/dto/CommentDto.ts";
-import type CommentQuery from "@/application/model/query/CommentQuery.ts";
+import type {CommentDto} from "@/application/model/dto/CommentDto.ts";
+import type {CommentQuery} from "@/application/model/query/CommentQuery.ts";
 
 const commentApi = {
   query(params: CommentQuery, page: PageQuery) {

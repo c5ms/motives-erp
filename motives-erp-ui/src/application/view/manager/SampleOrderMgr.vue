@@ -26,26 +26,26 @@
     </template>
     <template #data>
       <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleOpen">
-        <el-table-column label="打样单号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpen)"/>
-        <el-table-column label="轮次" prop="roundNo" width="80" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="类型" prop="type" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderType)"/>
-        <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderStatus)"/>
-        <el-table-column label="结果" prop="result" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderResult)"/>
-        <el-table-column label="客户" prop="customer.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="客户款号" prop="style.customerStyleNo" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="款式名称" prop="style.styleName" width="150" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="款式季节" prop="style.styleSeason" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="款式年份" prop="style.styleYear" align="center" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="打样件数" prop="totalQuantity" align="right" width="70" :formatter="appGridFormatter.number(0)"/>
-        <el-table-column label="签收件数" prop="receivedQuantity" align="right" width="80" :formatter="appGridFormatter.number(0)"/>
-        <el-table-column label="交付件数" prop="deliveredQuantity" align="right" width="80" :formatter="appGridFormatter.number(0)"/>
-        <el-table-column label="收费" prop="totalChargeAmount" align="right" width="100" v-slot="{row}">
+        <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="打样单号" prop="no" width="130"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="轮次" prop="roundNo" width="80"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SampleOrderType)" align="center" label="类型" prop="type" width="90"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SampleOrderStatus)" align="center" label="状态" prop="status" width="90"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SampleOrderResult)" align="center" label="结果" prop="result" width="90"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="120"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户款号" prop="style.customerStyleNo" width="120"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款式名称" prop="style.styleName" width="150"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款式季节" prop="style.styleSeason" width="90"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" align="center" label="款式年份" prop="style.styleYear" width="90"/>
+        <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="打样件数" prop="totalQuantity" width="70"/>
+        <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="签收件数" prop="receivedQuantity" width="80"/>
+        <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="交付件数" prop="deliveredQuantity" width="80"/>
+        <el-table-column v-slot="{row}" align="right" label="收费" prop="totalChargeAmount" width="100">
           <span>{{ utils.formatter.money(row.totalChargeAmount, {currency: row.chargeCurrency}) }}</span>
         </el-table-column>
-        <el-table-column label="收费币种" prop="chargeCurrency" align="center" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="备注" prop="remark" width="200" :formatter="appGridFormatter.onEmpty('-')"/>
-        <el-table-column label="操作" align="center" fixed="right" width="130">
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" align="center" label="收费币种" prop="chargeCurrency" width="90"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" prop="remark" width="200"/>
+        <el-table-column align="center" fixed="right" label="操作" width="130">
           <template #default="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySampleOrder(row)"/>
@@ -71,7 +71,7 @@
             <el-input v-model="creator.data.roundNo" clearable placeholder="请输入打样轮次"/>
           </el-form-item>
           <el-form-item label="交期" prop="deliveryDate">
-            <el-date-picker v-model="creator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date" style="width:100%"/>
+            <el-date-picker v-model="creator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
           <el-form-item label="收费币种" prop="chargeCurrency">
             <app-dict-select v-model="creator.data.chargeCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="USD"/>
@@ -95,10 +95,9 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, FileText, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import XEUtils from "xe-utils/ctor";
 import type {FormInstance} from "element-plus";
-import AppIcon from "@/framework/component/AppIcon.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -110,8 +109,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
-import type { SampleOrderQuery } from "@/application/model/query/SampleOrderQuery"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderQuery} from "@/application/model/query/SampleOrderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SampleOrderService from "@/application/service/SampleOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

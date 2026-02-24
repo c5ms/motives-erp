@@ -23,7 +23,6 @@ public class ProductionRequestDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
 

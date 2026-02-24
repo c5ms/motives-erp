@@ -9,18 +9,18 @@
 </template>
 
 <script lang="ts" setup>
-import type { MaterialPurchaseContractVo } from "@/application/model/vo/MaterialPurchaseContractVo"
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PurchaseContractLink from "@/application/view/support/link/MaterialPurchaseContractLink.vue";
 import {Edit} from "@icon-park/vue-next";
 import {useRouter} from "vue-router";
 import {SystemPages} from "@/application/common/const.ts";
+import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 
 const router = useRouter();
 
 const props = defineProps<{
-  contract?: MaterialPurchaseContractVo;
+  contract?: Partial<MaterialPurchaseContractDto>;
   border?: boolean;
 }>();
 

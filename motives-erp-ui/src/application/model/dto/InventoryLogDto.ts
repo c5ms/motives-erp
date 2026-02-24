@@ -1,8 +1,8 @@
 export interface InventoryLogDto {
   id?: number;
   inventoryId?: number;
-  way?: InventoryLogWay;
-  operation?: InventoryLogOperation;
+  way?: string;
+  operation?: string;
   logTime?: string;
   changeQty?: number;
 }

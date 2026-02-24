@@ -13,7 +13,7 @@ export interface DingApprovalDetailDto {
   originatorDeptName?: string;
   createTime?: number;
   finishTime?: number;
-  formComponentValues?: Record<string, any><String, String>;
+  formComponentValues?: Record<string, string>;
   operationRecords?: Array<OperationRecordDto>;
   tasks?: Array<TaskDto>;
   ccUsers?: Array<CcUserDto>;

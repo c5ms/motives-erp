@@ -28,7 +28,5 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.request.id = :planId AND s.factory.id = :factoryId")
     List<ProductionSchedule> findByPlanIdAndFactoryId(@Param("planId") Long planId, @Param("factoryId") Long factoryId);
 
-    List<ProductionSchedule> findByCustomer(Customer customer);
-
     List<ProductionSchedule> findByCustomerAndIsDelivered(Customer customer, boolean isDelivered);
 }

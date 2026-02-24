@@ -7,8 +7,8 @@ import type { SettlementRequestOrderDto } from "@/application/model/dto/Settleme
 import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
 import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
 import type { ProductionSettlementOtherFeeDto } from "@/application/model/dto/ProductionSettlementOtherFeeDto";
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const productionSettlementApi = {
   query(params: ProductionSettlementQuery, page: PageQuery) {
@@ -63,12 +63,8 @@ const productionSettlementApi = {
     return http.post<void>("productionSettlement.saveOrderFeeDetails", command);
   },
 
-  deleteOrderFeeDetails(settlementId: number, settlementOrderId: number, detailIds: number[]) {
-    return http.post<void>(`productionSettlement.deleteOrderFeeDetails?settlementId=${settlementId}&settlementOrderId=${settlementOrderId}`, detailIds);
-  },
-
   bulkOrders(settlementId: number) {
-    return http.get<BulkOrderVo[]>("productionSettlement.bulkOrders", {settlementId});
+    return http.get<BulkOrderDto[]>("productionSettlement.bulkOrders", {settlementId});
   },
 
   otherFees(settlementId: number) {
