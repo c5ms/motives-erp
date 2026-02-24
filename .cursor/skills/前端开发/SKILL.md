@@ -67,7 +67,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **如果要** 状态比较/按钮是否可用 **，就** 用 XxxService.canEdit、canSubmit、canDelete 等，禁止在页面写 `status === 'DRAFT'`。
 - **如果要** 表格列展示 **，就** 用 `appGridFormatter.link/dict/date/money/number/onEmpty` 等，禁止列里 `|| '-'` 或手写状态文案；状态列用 `appGridFormatter.dict(SysDictionary.Xxx)` 或 `<app-dict-render>`。
 - **如果要** 日期/金额/常量 **，就** SystemFormats.date|datetime、utils.formatter.money、SystemDefaults、SystemPages，禁止手写格式或路由字符串。
-- **如果要** 枚举展示或比较 **，就** 从 `@/application/model/enums/XxxStatus.ts` 引入；新建设值用 `XxxStatus.DRAFT.name`；展示用 SysDictionary.Xxx + formatter 或 app-dict-render。
+- **如果要** 枚举展示或比较 **，就** 从 `@/application/model/dict/XxxStatus.ts` 引入；新建设值用 `XxxStatus.DRAFT.name`；展示用 SysDictionary.Xxx + formatter 或 app-dict-render。
 - **如果要** 删除或状态变更 **，就** Notifier.messageConfirm 确认 → api.delete/submit/revoke → query 或 detail.load、emit('saved')；编辑中 startWriting/finishWriting。
 - **如果要** 表单校验与重置 **，就** formRef useTemplateRef，提交前 get(formRef)?.validate()，取消或重置后 clearValidate；编辑态 `:disabled="!detail.isEditing"`。
 - **如果要** 复制一条 **，就** XEUtils.clone 去掉 id、version、no，status 设为草稿，子项按需过滤。
@@ -79,7 +79,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 
 **系统字典（SysDictionary）**：与后端枚举一一对应，用于状态、类型等固定选项的展示与筛选。
 
-- **定义**：在 `application/model/enums/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 可选用于标签颜色）。
+- **定义**：在 `application/model/dict/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 可选用于标签颜色）。
 - **注册**：在 `application/model/dictionary/SysDictionary.ts` 中 import 该枚举，并写入 `XxxStatus: Dictionary.fromObject(XxxStatus)`。
 - **使用**：模板或表格用 `SysDictionary.XxxStatus`、`appGridFormatter.dict(SysDictionary.XxxStatus)`、`<app-dict-render :dictionary="SysDictionary.XxxStatus" :value="row.status"/>`、`<app-dict-select :dictionary="SysDictionary.XxxStatus" v-model="..."/>`。禁止手写「草稿」「已启用」等文案。
 
