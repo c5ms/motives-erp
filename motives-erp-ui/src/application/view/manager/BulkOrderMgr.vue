@@ -153,7 +153,6 @@ import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import type {BulkOrderDto, BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto"
 import type { BulkOrderQuery } from "@/application/model/query/BulkOrderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkOrderService from "@/application/service/BulkOrderService.ts";
@@ -170,7 +169,8 @@ import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
-import CommentBusinessType from "@/application/model/enums/CommentBusinessType.ts";
+import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
