@@ -9,13 +9,11 @@ import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class DingUserConvertor {
 
     private final DingDeptRepository dingDeptRepository;

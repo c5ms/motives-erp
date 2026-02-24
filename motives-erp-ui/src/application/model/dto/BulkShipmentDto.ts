@@ -1,19 +1,21 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
-import type { FactoryVo } from "@/application/model/vo/FactoryVo"
-import type { DeliveryRequestVo } from "@/application/model/vo/DeliveryRequestVo"
-import type { ProductionScheduleVo } from "@/application/model/vo/ProductionScheduleVo"
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   invoiceNo?: string;
   shipDate?: string;
   paymentMethod?: string;
@@ -21,9 +23,9 @@ export interface BulkShipmentDto {
   incoterms?: string;
   productionScheduleId?: number;
   deliveryRequestId?: number;
-  deliveryRequest?: DeliveryRequestVo;
+  deliveryRequest?: Partial<DeliveryRequestDto>;
   deliveryOrderId?: number;
-  productionSchedule?: ProductionScheduleVo;
+  productionSchedule?: Partial<ProductionScheduleDto>;
   quantity?: number;
   grossWeight?: number;
   netWeight?: number;
@@ -38,6 +40,4 @@ export interface BulkShipmentDto {
   remark?: string;
   status?: string;
   isFinal?: boolean;
-  createAt?: string;
-  updateAt?: string;
 }

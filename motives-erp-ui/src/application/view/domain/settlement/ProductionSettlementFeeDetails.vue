@@ -39,7 +39,7 @@ import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
 import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
 
 const props = defineProps<{

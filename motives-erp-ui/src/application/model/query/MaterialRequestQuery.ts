@@ -3,6 +3,6 @@ export interface MaterialRequestQuery {
   styleNo?: string;
   materialName?: string;
   bulkOrderId?: number;
-  bulkOrderMaterialId?: number;
-  isCompleted?: boolean;
+  bulkMaterialId?: number;
+  purchaseCompleted?: boolean;
 }

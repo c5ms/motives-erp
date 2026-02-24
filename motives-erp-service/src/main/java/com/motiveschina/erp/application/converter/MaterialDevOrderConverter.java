@@ -8,12 +8,9 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
 import com.motiveschina.erp.domain.material.develop.MaterialDevRecord;
 import com.motiveschina.erp.domain.material.develop.MaterialDevRequirement;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -21,19 +18,15 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class MaterialDevOrderConverter {
 
-    private final CustomerRepository customerRepository;
-    private final SupplierRepository supplierRepository;
     private final ModelMapper modelMapper;
 
     public MaterialDevOrderDto toDto(MaterialDevOrder order) {
         if (order == null) return null;
-        var customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
         return modelMapper.map(order, MaterialDevOrderDto.class)
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
+            .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setRequirements(toRequirementDtos(order.getRequirements()))
             .setRecords(toRecordDtos(order.getRecords()));
     }
@@ -55,9 +48,8 @@ public class MaterialDevOrderConverter {
 
     public MaterialDevRecordDto toRecordDto(MaterialDevRecord record) {
         if (record == null) return null;
-        var supplierId = record.getSupplier() != null ? record.getSupplier().getId() : null;
         return modelMapper.map(record, MaterialDevRecordDto.class)
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
+            .setSupplierId(record.getSupplier() != null ? record.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(record.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
     }
 }

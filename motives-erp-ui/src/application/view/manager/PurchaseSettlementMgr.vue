@@ -98,7 +98,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});

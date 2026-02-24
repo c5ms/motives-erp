@@ -1,6 +1,11 @@
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+
 export interface DingApprovalDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   processInstanceId?: string;
   businessId?: string;
   title?: string;
@@ -10,11 +15,14 @@ export interface DingApprovalDto {
   originatorDeptName?: string;
   result?: string;
   bizAction?: string;
-  fieldMap?: Record<string, string>;
-  createAt?: string;
+  fieldMap?: Record<string, any><String, String>;
   finishTime?: string;
-  updateAt?: string;
-  waitExecutorUserIds?: string[];
-  waitExecutorUserNames?: string[];
+  contractNo?: string;
+  supplier?: Partial<SupplierDto>;
+  customer?: Partial<CustomerDto>;
+  taxAmount?: number;
+  totalAmountWithTax?: number;
+  currency?: string;
+  waitExecutorUserIds?: Array<string>;
+  waitExecutorUserNames?: Array<string>;
 }
-

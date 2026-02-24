@@ -1,20 +1,20 @@
-import type { BulkOrderVo } from "../vo/BulkOrderVo"
-import type { CustomerVo } from "../vo/CustomerVo"
-import type { FactoryVo } from "../vo/FactoryVo"
-import type { ProductionScheduleVo } from "../vo/ProductionScheduleVo"
-import type { ProductionMaterialReturnItemDto } from "./ProductionMaterialReturnItemDto.ts";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionMaterialReturnItemDto } from '@/application/model/dto/ProductionMaterialReturnItemDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 
 export interface ProductionMaterialReturnDto {
   id?: number;
   no?: string;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   productionScheduleId?: number;
-  productionSchedule?: ProductionScheduleVo;
+  productionSchedule?: Partial<ProductionScheduleDto>;
   status?: string;
-  items?: ProductionMaterialReturnItemDto[];
+  items?: Array<ProductionMaterialReturnItemDto>;
 }

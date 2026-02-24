@@ -1,23 +1,23 @@
-import type { ProductionRequestVo } from "@/application/model/vo/ProductionRequestVo"
-import type { ProductionScheduleVo } from "@/application/model/vo/ProductionScheduleVo"
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { FactoryVo } from "@/application/model/vo/FactoryVo"
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionRequestDto } from '@/application/model/dto/ProductionRequestDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 
 export interface ProductionReportDto {
   id?: number;
   reportDate?: string;
   planId?: number;
-  plan?: ProductionRequestVo;
+  plan?: Partial<ProductionRequestDto>;
   scheduleId?: number;
-  schedule?: ProductionScheduleVo;
+  schedule?: Partial<ProductionScheduleDto>;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   contractId?: number;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   styleNo?: string;
   color?: string;
   remark?: string;
@@ -26,7 +26,7 @@ export interface ProductionReportDto {
   productionTeam?: string;
   registeredCount?: number;
   attendanceCount?: number;
-  additionalQuantity?: number;
+  cuttingQuantity?: number;
   onlineQuantity?: number;
   offlineQuantity?: number;
   ironingQuantity?: number;

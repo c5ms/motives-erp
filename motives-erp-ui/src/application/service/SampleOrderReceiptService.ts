@@ -1,5 +1,5 @@
 import type { SampleOrderReceiptDto } from "@/application/model/dto/SampleOrderReceiptDto"
-import SampleOrderReceiptStatus from "@/application/model/enums/SampleOrderReceiptStatus.ts";
+import SampleOrderReceiptStatus from "@/application/model/dict/SampleOrderReceiptStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(receipt: SampleOrderReceiptDto) {

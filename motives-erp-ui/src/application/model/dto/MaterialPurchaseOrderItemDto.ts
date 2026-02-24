@@ -1,13 +1,12 @@
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { MaterialVo } from "../vo/MaterialVo";
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialPurchaseOrderItemDto {
   id?: number;
   category?: string;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
   supplierId?: number;
-  supplier?: SupplierVo;
-  quantity?: number | string;
+  supplier?: Partial<SupplierDto>;
   remark?: string;
 }

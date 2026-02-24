@@ -141,7 +141,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

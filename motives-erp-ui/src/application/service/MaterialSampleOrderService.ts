@@ -1,6 +1,6 @@
 import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
 import { allTrue, anyTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
-import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
+import MaterialSampleOrderStatus from "@/application/model/dict/MaterialSampleOrderStatus.ts";
 
 function canEdit(row: MaterialSampleOrderDto) {
   return anyTrue([

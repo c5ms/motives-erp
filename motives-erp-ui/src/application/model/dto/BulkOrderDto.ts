@@ -1,60 +1,53 @@
-import type {CustomerVo} from "../vo/CustomerVo";
-import type {BulkQuotationVo} from "../vo/BulkQuotationVo"
-import type {BulkBomVo} from "@/application/model/vo/BulkBomVo"
-import type {BulkBudgetVo} from "../vo/BulkBudgetVo"
-import type {BulkBudgetItemVo} from "../vo/BulkBudgetItemVo"
-import type {FactoryVo} from "../vo/FactoryVo"
-import type {BulkTechnicVo} from "@/application/model/vo/BulkTechnicVo"
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
+import type { BulkBudgetDto } from '@/application/model/dto/BulkBudgetDto.ts';
+import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
+import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
+import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface BulkOrderDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
-  orderDate?: string | null;
+  orderDate?: string;
   styleNo?: string;
   styleDescription?: string;
   po?: string;
   poItem?: string;
-  budget?: BulkBudgetVo;
-  budgetItem?: BulkBudgetItemVo;
-  bom?: BulkBomVo;
-  technicId?: number;
-  technic?: BulkTechnicVo;
-  unitPrice?: number | null;
-  deliveryDate?: string | null;
+  unitPrice?: number;
+  deliveryDate?: string;
   deliveryAddress?: string;
   image?: string;
   customerId?: number;
-  customer?: CustomerVo;
-  quotationId?: number | null;
-  quotation?: BulkQuotationVo | null;
-  bomId?: number | null;
+  customer?: Partial<CustomerDto>;
+  quotationId?: number;
+  quotation?: Partial<BulkQuotationDto>;
+  bomId?: number;
+  bom?: Partial<BulkBomDto>;
+  budget?: Partial<BulkBudgetDto>;
+  budgetItem?: Partial<BulkBudgetItemDto>;
+  technicId?: number;
+  technic?: Partial<BulkTechnicDto>;
   productName?: string;
   currency?: string;
   unit?: string;
-  sizes?: string[];
+  sizes?: Array<string>;
   color?: string;
-  totalQuantity?: number | null;
+  totalQuantity?: number;
   season?: string;
   incoterms?: string;
   paymentMethod?: string;
   mainFabric?: string;
   mainComposition?: string;
-  factoryId?: number | null;
-  factory?: FactoryVo;
-  status?: string;
-  scheduleStatus?: string;
-  quotationStatus?: string;
-  budgetStatus?: string;
+  factoryId?: number;
+  factory?: Partial<FactoryDto>;
   remark?: string;
-  items?: BulkOrderItemDto[];
-  createAt?: string;
-  updateAt?: string;
-}
-
-export interface BulkOrderItemDto {
+  items?: Array<BulkOrderItemDto>;
   id?: number;
-  isSample?: boolean;
   size?: string;
   originalQuantity?: number;
   additionalQuantity?: number;
@@ -62,6 +55,6 @@ export interface BulkOrderItemDto {
   totalQuantity?: number;
   remark?: string;
   sampleType?: string;
-  deliveryDate?: string | null;
+  deliveryDate?: string;
   isCharge?: boolean;
 }

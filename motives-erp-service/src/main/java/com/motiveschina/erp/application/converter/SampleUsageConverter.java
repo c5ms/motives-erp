@@ -2,18 +2,14 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SampleUsageDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.SampleUsageInventoryVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
-import com.motiveschina.erp.domain.inventory.Inventory;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-
 public class SampleUsageConverter {
 
     private final ModelMapper modelMapper;
@@ -32,12 +28,5 @@ public class SampleUsageConverter {
         return dto;
     }
 
-    public SampleUsageInventoryVo toVo(Inventory inv) {
-        if (inv == null || inv.getQuantity() == null) return null;
-        var vo = new SampleUsageInventoryVo();
-        vo.setInventoryId(inv.getId());
-        vo.setStyleNo(inv.getUnit() != null ? inv.getUnit().getStyleNo() : null);
-        vo.setAvailableQty(inv.getQuantity().getAvailableQty());
-        return vo;
-    }
+
 }

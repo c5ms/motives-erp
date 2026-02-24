@@ -1,25 +1,22 @@
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { BulkOrderDto } from "./BulkOrderDto.ts";
-import type { BulkBudgetMaterialDto } from "./BulkBudgetMaterialDto.ts";
-import type { BulkBudgetItemDto } from "./BulkBudgetItemDto.ts";
+import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
+import type { BulkBudgetMaterialDto } from '@/application/model/dto/BulkBudgetMaterialDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 
 export interface BulkBudgetDto {
   id?: number;
   version?: number;
-  no?: string;
-  customerId?: number;
-  customer?: CustomerVo;
-  styleNo?: string;
-  status?: string;
-  budgetStatus?: string;
-  remark?: string;
-  fabricFee?: number | null;
-  accessoryFee?: number | null;
-  exchangeRate?: number | null;
-  taxRate?: number | null;
-  materials?: BulkBudgetMaterialDto[];
-  items?: BulkBudgetItemDto[];
   createAt?: string;
   updateAt?: string;
+  no?: string;
+  customerId?: number;
+  customer?: Partial<CustomerDto>;
+  styleNo?: string;
+  status?: string;
+  remark?: string;
+  fabricFee?: number;
+  accessoryFee?: number;
+  exchangeRate?: number;
+  taxRate?: number;
+  materials?: Array<BulkBudgetMaterialDto>;
+  items?: Array<BulkBudgetItemDto>;
 }
-

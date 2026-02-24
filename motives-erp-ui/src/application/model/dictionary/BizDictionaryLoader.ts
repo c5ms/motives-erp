@@ -1,7 +1,7 @@
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
+import BizDictStatus from "@/application/model/dict/BizDictStatus.ts";
 
 class BizDictionaryLoader {
 

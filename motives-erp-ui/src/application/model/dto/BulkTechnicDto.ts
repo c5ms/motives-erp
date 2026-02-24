@@ -1,16 +1,15 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 
 export interface BulkTechnicDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   styleNo?: string;
   remark?: string;
   description?: string;
-  fileIds?: number[];
-  status?: string;
-  createAt?: string;
-  updateAt?: string;
+  fileIds?: Array<number>;
 }

@@ -1,8 +1,6 @@
-import type Subject from "./Subject";
-import type { UserDto } from "./UserDto";
+import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
 
 export interface AuthenticationDto {
+  user?: AuthedUserDto;
   subject?: Subject;
-  user?: UserDto;
 }
-

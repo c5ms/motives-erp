@@ -116,7 +116,7 @@ import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
+import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{

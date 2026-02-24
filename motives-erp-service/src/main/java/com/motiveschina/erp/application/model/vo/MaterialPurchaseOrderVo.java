@@ -5,15 +5,9 @@ import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料采购单简单信息")
 public class MaterialPurchaseOrderVo {
 
@@ -34,6 +28,9 @@ public class MaterialPurchaseOrderVo {
 
     @Schema(description = "采购目的")
     private MaterialPurchaseOrderPurpose purpose;
+
+    @Schema(description = "备注")
+    private String remark;
 
     @Schema(description = "状态")
     private MaterialPurchaseOrderStatus status;

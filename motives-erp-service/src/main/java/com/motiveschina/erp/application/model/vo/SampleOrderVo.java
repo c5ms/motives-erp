@@ -5,19 +5,12 @@ import com.motiveschina.erp.domain.develop.order.SampleOrderStatus;
 import com.motiveschina.erp.domain.develop.order.SampleOrderType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "打样单简单信息")
 public class SampleOrderVo {
 
@@ -42,6 +35,12 @@ public class SampleOrderVo {
     @Schema(description = "已生产数")
     private Integer producedQuantity;
 
+    @Schema(description = "已收货数")
+    private Integer receivedQuantity;
+
+    @Schema(description = "已发货数")
+    private Integer deliveredQuantity;
+
     @Schema(description = "收费总额")
     private BigDecimal totalChargeAmount;
 
@@ -63,12 +62,6 @@ public class SampleOrderVo {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "客户")
-    private CustomerVo customer;
-
-    @Schema(description = "款式")
-    private StyleVo style;
-
-    @Schema(description = "打样条目")
-    private List<SampleOrderItemVo> items;
+    @Schema(description = "轮次号")
+    private String roundNo;
 }

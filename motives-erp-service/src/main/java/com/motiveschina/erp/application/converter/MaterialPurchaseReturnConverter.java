@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -13,7 +12,6 @@ import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -22,13 +20,10 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class MaterialPurchaseReturnConverter {
 
-    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final SupplierRepository supplierRepository;
     private final MaterialRepository materialRepository;
     private final FactoryRepository factoryRepository;
@@ -38,13 +33,12 @@ public class MaterialPurchaseReturnConverter {
 
     public MaterialPurchaseReturnDto toDto(MaterialPurchaseReturn materialPurchaseReturn) {
         if (materialPurchaseReturn == null) return null;
-        var supplierId = materialPurchaseReturn.getSupplier() != null ? materialPurchaseReturn.getSupplier().getId() : null;
-        var receipt = materialPurchaseReturn.getReceiptId() != null ? materialPurchaseReceiptRepository.findById(materialPurchaseReturn.getReceiptId()).map(this::toReceiptVo).orElse(null) : null;
+        var receipt = materialPurchaseReturn.getReceiptId() != null ? materialPurchaseReceiptRepository.findById(materialPurchaseReturn.getReceiptId()).map(r -> modelMapper.map(r, MaterialPurchaseReceiptVo.class)).orElse(null) : null;
         return new MaterialPurchaseReturnDto()
             .setId(materialPurchaseReturn.getId())
             .setVersion(materialPurchaseReturn.getVersion())
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setSupplierId(materialPurchaseReturn.getSupplier() != null ? materialPurchaseReturn.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(materialPurchaseReturn.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setMaterialCategory(materialPurchaseReturn.getMaterialCategory())
             .setNo(materialPurchaseReturn.getNo())
             .setReturnDate(materialPurchaseReturn.getReturnDate())
@@ -64,11 +58,6 @@ public class MaterialPurchaseReturnConverter {
         return items.stream().map(this::toItemDto).toList();
     }
 
-    private MaterialPurchaseReceiptVo toReceiptVo(MaterialPurchaseReceipt receipt) {
-        if (receipt == null) return null;
-        var contractNo = receipt.getContractId() != null ? materialPurchaseContractRepository.findById(receipt.getContractId()).map(c -> c.getNo() != null ? c.getNo().toString() : null).orElse(null) : null;
-        return MaterialPurchaseReceiptVo.builder().id(receipt.getId()).no(receipt.getNo()).receiveDate(receipt.getReceiveDate()).status(receipt.getStatus()).contractNo(contractNo).build();
-    }
 
     public MaterialPurchaseReturnItemDto toReturnableItemDto(MaterialPurchaseReceiptItem receiptItem) {
         if (receiptItem == null) return null;

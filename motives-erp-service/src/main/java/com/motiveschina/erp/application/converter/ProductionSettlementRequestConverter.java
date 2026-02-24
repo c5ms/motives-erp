@@ -5,20 +5,14 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
-import org.modelmapper.ModelMapper;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -29,14 +23,11 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-
 public class ProductionSettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderItemRepository settlementRequestOrderItemRepository;
     private final BulkOrderRepository bulkOrderRepository;
-    private final CustomerRepository customerRepository;
-    private final FactoryRepository factoryRepository;
     private final ModelMapper modelMapper;
     private final ProductionContractRepository productionContractRepository;
 
@@ -68,8 +59,7 @@ public class ProductionSettlementRequestConverter {
 
         if (settlement.getProductionId() != null) {
             productionContractRepository.findById(settlement.getProductionId()).ifPresent(contract -> {
-                var factoryId = contract.getFactory() != null ? contract.getFactory().getId() : null;
-                dto.setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+                dto.setFactory(Optional.ofNullable(contract.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
             });
         }
         if (settlement.getCustomer() != null) {

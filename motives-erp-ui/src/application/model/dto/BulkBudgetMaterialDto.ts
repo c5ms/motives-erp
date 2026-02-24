@@ -1,12 +1,20 @@
-import type { MaterialVo } from "../vo/MaterialVo";
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 
 export interface BulkBudgetMaterialDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   category?: string;
+  styleNo?: string;
   part?: string;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
+  specification?: string;
+  composition?: string;
+  width?: string;
+  weight?: number;
+  unit?: string;
   remark?: string;
   name?: string;
   consumption?: number;
@@ -24,4 +32,3 @@ export interface BulkBudgetMaterialDto {
   usdAmountIncludingTax?: number;
   taxRate?: number;
 }
-

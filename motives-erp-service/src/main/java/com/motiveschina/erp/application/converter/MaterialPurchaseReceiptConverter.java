@@ -8,14 +8,9 @@ import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRep
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,45 +18,26 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class MaterialPurchaseReceiptConverter {
 
-    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final SupplierRepository supplierRepository;
-    private final MaterialRepository materialRepository;
-    private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
     private final ModelMapper modelMapper;
 
-    public Optional<MaterialPurchaseReceiptVo> toVo(Long id) {
-        if (id == null) return Optional.empty();
-        return materialPurchaseReceiptRepository.findById(id).map(this::toVo);
-    }
-
-    public MaterialPurchaseReceiptVo toVo(MaterialPurchaseReceipt receipt) {
-        if (receipt == null) return null;
-        var contractNo = receipt.getContractId() != null ? materialPurchaseContractRepository.findById(receipt.getContractId()).map(c -> c.getNo() != null ? c.getNo().toString() : null).orElse(null) : null;
-        return MaterialPurchaseReceiptVo.builder()
-            .id(receipt.getId())
-            .no(receipt.getNo())
-            .receiveDate(receipt.getReceiveDate())
-            .status(receipt.getStatus())
-            .contractNo(contractNo)
-            .build();
-    }
-
     public MaterialPurchaseReceiptDto toDto(MaterialPurchaseReceipt receipt) {
         if (receipt == null) return null;
-        var supplierId = receipt.getSupplier() != null ? receipt.getSupplier().getId() : null;
         var contractVo = receipt.getContractId() != null ? materialPurchaseContractRepository.findById(receipt.getContractId())
-            .map(c -> MaterialPurchaseContractVo.builder().id(c.getId()).no(c.getNo()).status(c.getStatus()).totalAmountWithTax(c.getAmount().getTotalAmountWithTax()).build()).orElse(null) : null;
+            .map(c -> {
+                var vo = modelMapper.map(c, MaterialPurchaseContractVo.class);
+                vo.setTotalAmountWithTax(c.getAmount().getTotalAmountWithTax());
+                return vo;
+            }).orElse(null) : null;
         return new MaterialPurchaseReceiptDto()
             .setId(receipt.getId())
             .setVersion(receipt.getVersion())
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setSupplierId(receipt.getSupplier() != null ? receipt.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(receipt.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setMaterialCategory(receipt.getMaterialCategory())
             .setNo(receipt.getNo())
             .setReceiveDate(receipt.getReceiveDate())
@@ -83,19 +59,16 @@ public class MaterialPurchaseReceiptConverter {
 
     public MaterialPurchaseReceiptItemDto toItemDto(MaterialPurchaseReceiptItem item) {
         if (item == null) return null;
-        var materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
-        var supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
-        var receiveFactoryId = item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null;
         return new MaterialPurchaseReceiptItemDto()
             .setId(item.getId())
             .setVersion(item.getVersion())
             .setPurchaseId(item.getPurchaseId())
-            .setMaterialId(materialId)
-            .setMaterial(Optional.ofNullable(materialId).flatMap(materialRepository::findById).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setReceiveFactoryId(receiveFactoryId)
-            .setReceiveFactory(Optional.ofNullable(receiveFactoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setMaterialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
+            .setMaterial(Optional.ofNullable(item.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
+            .setSupplierId(item.getSupplier() != null ? item.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(item.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setReceiveFactoryId(item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null)
+            .setReceiveFactory(Optional.ofNullable(item.getReceiveFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setReceiveQty(item.getReceiveQty())
             .setReturnedQty(item.getReturnedQty())
             .setBulkOrderId(item.getBulkOrderId())

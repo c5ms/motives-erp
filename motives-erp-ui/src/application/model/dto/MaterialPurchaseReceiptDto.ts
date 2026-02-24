@@ -1,12 +1,14 @@
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { MaterialPurchaseContractVo } from "../vo/MaterialPurchaseContractVo";
-import type { MaterialPurchaseReceiptItemDto } from "./MaterialPurchaseReceiptItemDto";
+import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialPurchaseReceiptDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   supplierId?: number;
-  supplier?: SupplierVo;
+  supplier?: Partial<SupplierDto>;
   materialCategory?: string;
   no?: string;
   receiveDate?: string;
@@ -14,9 +16,7 @@ export interface MaterialPurchaseReceiptDto {
   remark?: string;
   contractNo?: string;
   contractId?: number;
-  contract?: MaterialPurchaseContractVo;
+  contract?: Partial<MaterialPurchaseContractDto>;
   status?: string;
-  items?: MaterialPurchaseReceiptItemDto[];
-  createAt?: string;
-  updateAt?: string;
+  items?: Array<MaterialPurchaseReceiptItemDto>;
 }

@@ -1,5 +1,5 @@
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
-import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
 import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
 
 const DRAFT_OR_REVOKED_OR_REFUSE = [PurchaseContractStatus.DRAFT, PurchaseContractStatus.REVOKED, PurchaseContractStatus.REFUSE];

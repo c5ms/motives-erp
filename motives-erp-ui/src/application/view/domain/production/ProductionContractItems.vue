@@ -121,7 +121,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
-import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

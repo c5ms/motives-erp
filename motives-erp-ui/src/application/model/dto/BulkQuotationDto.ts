@@ -19,6 +19,4 @@ export interface BulkQuotationDto {
   currency?: string;
   isReturn?: boolean;
   incoterms?: string;
-  createAt?: string;
-  updateAt?: string;
 }

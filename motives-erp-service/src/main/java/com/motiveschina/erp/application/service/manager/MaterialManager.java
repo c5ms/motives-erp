@@ -5,8 +5,8 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractReceiver;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
@@ -206,7 +206,7 @@ public class MaterialManager {
             }
         }
         if (request.getBulkBomId() != null) {
-            var bulkBom=bulkBomRepository.require(request.getBulkBomId());
+            var bulkBom = bulkBomRepository.require(request.getBulkBomId());
             refreshBulkBomPurchaseProgress(bulkBom);
         }
     }
@@ -227,7 +227,7 @@ public class MaterialManager {
             bulkMaterialRepository.save(bomMaterial);
         }
         if (request.getBulkBomId() != null) {
-            var bulkBom=bulkBomRepository.require(request.getBulkBomId());
+            var bulkBom = bulkBomRepository.require(request.getBulkBomId());
             refreshBulkBomPurchaseProgress(bulkBom);
         }
     }

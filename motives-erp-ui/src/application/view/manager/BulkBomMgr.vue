@@ -99,7 +99,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
-import BulkPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
+import BulkPlanStatus from "@/application/model/dict/BulkBomStatus.ts";
 import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";

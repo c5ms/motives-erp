@@ -1,19 +1,17 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "出运委托简要信息")
 public class DeliveryRequestVo {
 
@@ -23,8 +21,68 @@ public class DeliveryRequestVo {
     @Schema(description = "委托编号")
     private OrderNo no;
 
+    @Schema(description = "货物类型")
+    private DeliveryGoodType goodType;
+
     @Schema(description = "船期")
     private LocalDate shipDate;
+
+    @Schema(description = "相关发票")
+    private List<String> invoiceNos;
+
+    @Schema(description = "发货人")
+    private String shipper;
+
+    @Schema(description = "收货人")
+    private String consignee;
+
+    @Schema(description = "通知人")
+    private String notifier;
+
+    @Schema(description = "装货联系人")
+    private String loadingContact;
+
+    @Schema(description = "起运港")
+    private String portOfLoading;
+
+    @Schema(description = "目的港")
+    private String portOfDestination;
+
+    @Schema(description = "总数量")
+    private Integer totalQuantity;
+
+    @Schema(description = "总毛重")
+    private BigDecimal totalGrossWeight;
+
+    @Schema(description = "总净重")
+    private BigDecimal totalNetWeight;
+
+    @Schema(description = "总箱数")
+    private Integer totalCarton;
+
+    @Schema(description = "总体积")
+    private BigDecimal totalVolume;
+
+    @Schema(description = "总价值")
+    private BigDecimal totalValue;
+
+    @Schema(description = "运输方式")
+    private TransportType transportType;
+
+    @Schema(description = "集装箱规格")
+    private String containerType;
+
+    @Schema(description = "集装箱数量")
+    private Integer containerQuantity;
+
+    @Schema(description = "装箱方式")
+    private String packingDescription;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "订舱 ID")
+    private Long deliveryBookingId;
 
     @Schema(description = "状态")
     private DeliveryRequestStatus status;

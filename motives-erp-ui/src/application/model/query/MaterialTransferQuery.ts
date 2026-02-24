@@ -9,4 +9,3 @@ export interface MaterialTransferQuery {
   sourceFactoryId?: number;
   targetFactoryId?: number;
 }
-

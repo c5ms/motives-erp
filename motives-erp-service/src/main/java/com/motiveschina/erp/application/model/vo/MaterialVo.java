@@ -1,27 +1,25 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.MaterialNature;
 import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "物料简单信息")
 public class MaterialVo {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "模式版本")
+    private int schemaVersion;
 
     @Schema(description = "物料编码")
     private String code;
@@ -34,6 +32,9 @@ public class MaterialVo {
 
     @Schema(description = "物料分类路径", accessMode = Schema.AccessMode.READ_ONLY)
     private String path;
+
+    @Schema(description = "物料性质")
+    private MaterialNature nature;
 
     @Schema(description = "物料来源")
     private MaterialSource source;

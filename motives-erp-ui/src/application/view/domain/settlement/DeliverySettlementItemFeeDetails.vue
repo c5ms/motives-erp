@@ -57,9 +57,9 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
-import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
-import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
+import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 

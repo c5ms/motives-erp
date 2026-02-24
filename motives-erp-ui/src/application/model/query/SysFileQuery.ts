@@ -5,8 +5,3 @@ export interface SysFileQuery {
   bizType?: string;
   bizId?: number;
 }
-
-
-
-
-

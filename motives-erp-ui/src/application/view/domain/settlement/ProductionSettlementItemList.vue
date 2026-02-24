@@ -42,8 +42,8 @@ import {SystemFormats} from "@/application/common/const.ts";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
-import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
 
 const props = defineProps<{
   orders: SettlementRequestOrderDto[];

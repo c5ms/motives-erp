@@ -4,4 +4,3 @@ export interface DingUserImportResult {
   successCount?: number;
   failCount?: number;
 }
-

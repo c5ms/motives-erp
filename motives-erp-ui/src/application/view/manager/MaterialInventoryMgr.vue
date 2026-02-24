@@ -204,7 +204,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import InventoryDetail from "@/application/view/domain/inventory/InventoryDetail.vue";
 

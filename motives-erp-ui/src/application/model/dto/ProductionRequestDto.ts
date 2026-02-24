@@ -1,6 +1,5 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
-import type { ProductionPlanItemDto } from "@/application/model/dto/ProductionPlanItemDto.ts";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 
 export interface ProductionRequestDto {
   id?: number;
@@ -8,14 +7,13 @@ export interface ProductionRequestDto {
   createAt?: string;
   updateAt?: string;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   styleNo?: string;
   scheduleCompleted?: boolean;
   productionCompleted?: boolean;
   demand?: number;
   scheduled?: number;
   produced?: number;
-  totalAmount?: number;
 }

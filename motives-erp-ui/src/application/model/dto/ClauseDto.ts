@@ -5,4 +5,3 @@ export interface ClauseDto {
   content?: string;
   status?: string;
 }
-

@@ -246,7 +246,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactoryService from "@/application/service/FactoryService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm')

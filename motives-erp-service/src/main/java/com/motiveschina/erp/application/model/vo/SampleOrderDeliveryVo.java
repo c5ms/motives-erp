@@ -14,23 +14,23 @@ public class SampleOrderDeliveryVo {
     @Schema(description = "ID")
     private Long id;
 
+    @Schema(description = "打样单ID")
+    private Long sampleOrderId;
+
     @Schema(description = "交付单号")
     private OrderNo no;
 
     @Schema(description = "交付日期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "收件人")
-    private String receiver;
-
-    @Schema(description = "快递公司")
-    private String expressCompany;
-
     @Schema(description = "快递单号")
     private String expressNo;
 
     @Schema(description = "数量")
     private Integer quantity;
+
+    @Schema(description = "备注")
+    private String remark;
 
     @Schema(description = "状态")
     private SampleOrderDeliveryStatus status;

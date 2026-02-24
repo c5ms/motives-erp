@@ -1,19 +1,18 @@
-import type { SupplierMaterialVo } from "../vo/SupplierMaterialVo";
-import type { BulkOrderVo } from "../vo/BulkOrderVo"
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 
 export interface PurchaseSettlementItemDto {
   id?: number;
   settlementId?: number;
   bulkOrderId?: number;
-  settlementOrderId?: number;
   purchaseItemId?: number;
-  quantity?: number | null;
-  price?: number | null;
-  settledQuantity?: number | null;
-  supplierMaterial?: SupplierMaterialVo | null;
-  bulkOrder?: BulkOrderVo | null;
-  adjustedPrice?: number | null;
-  adjustedQuantity?: number | null;
-  settlementOrderItemId?: number | null;
-  adjustedRemark?: string | null;
+  settledQuantity?: number;
+  quantity?: number;
+  price?: number;
+  bulkOrder?: Partial<BulkOrderDto>;
+  settlementOrderItemId?: number;
+  adjustedPrice?: number;
+  adjustedQuantity?: number;
+  adjustedRemark?: string;
+  material?: Partial<MaterialDto>;
 }

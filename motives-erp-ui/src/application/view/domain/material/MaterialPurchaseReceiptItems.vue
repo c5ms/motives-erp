@@ -124,7 +124,7 @@ import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurcha
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
+import MaterialPurchaseReceiptStatus from "@/application/model/dict/MaterialPurchaseReceiptStatus.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

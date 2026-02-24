@@ -15,5 +15,8 @@
         "editor.defaultFormatter": "vscode.typescript-language-features"
     },
     // 关闭自动换行（和Java一致）
-    "editor.wordWrap": "off"
+    "editor.wordWrap": "off",
+    "java.dependency.packagePresentation": "hierarchical",
+    "java.dependency.syncWithFolderExplorer": false,
+    "explorer.autoReveal": false
 }

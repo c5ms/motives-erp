@@ -155,7 +155,7 @@ import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
-import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
+import BulkOrderStatus from "@/application/model/dict/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";

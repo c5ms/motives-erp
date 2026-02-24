@@ -9,4 +9,3 @@ export interface MaterialPurchaseContractQuery {
   settlementStatus?: string;
   no?: string;
 }
-

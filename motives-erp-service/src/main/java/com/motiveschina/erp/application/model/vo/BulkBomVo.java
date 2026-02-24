@@ -3,15 +3,9 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.bulk.material.BulkBomStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货物料清单简单信息")
 public class BulkBomVo {
 
@@ -29,5 +23,11 @@ public class BulkBomVo {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "需求数量")
+    private java.math.BigDecimal demandQty;
+
+    @Schema(description = "完成数量")
+    private java.math.BigDecimal completedQty;
 }
 

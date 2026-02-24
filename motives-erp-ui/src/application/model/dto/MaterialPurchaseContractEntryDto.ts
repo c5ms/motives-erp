@@ -1,30 +1,29 @@
-import type { MaterialVo } from "../vo/MaterialVo";
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { BulkOrderVo } from "../vo/BulkOrderVo"
-import type { FactoryVo } from "../vo/FactoryVo"
-import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo"
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialPurchaseContractEntryDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   purchaseContractId?: number;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
   supplierId?: number;
-  supplier?: SupplierVo;
-  materialColor?: string;
-  materialSize?: string;
+  supplier?: Partial<SupplierDto>;
+  color?: string;
   quantity?: number;
   unitPrice?: number;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   purchaseOrderId?: number;
-  purchaseOrder?: MaterialPurchaseOrderVo;
+  purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
+  receiveFactory?: Partial<FactoryDto>;
   deliveryDate?: string;
-  unitLabel?: string;
-  receiveFactory?: FactoryVo;
 }
-

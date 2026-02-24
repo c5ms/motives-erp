@@ -1,4 +1,4 @@
-import type ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
+import type ProductionRequirementType from "@/application/model/dict/ProductionRequirementType.ts";
 import type { BulkOrderItemVo } from "../vo/BulkOrderItemVo"
 
 export interface ProductionRequirementDto {

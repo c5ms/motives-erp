@@ -1,5 +1,5 @@
 import type { SupplierDto } from "@/application/model/dto/SupplierDto"
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(supplier: SupplierDto) {

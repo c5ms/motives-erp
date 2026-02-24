@@ -1,10 +1,10 @@
-import type { MaterialVo } from "../vo/MaterialVo"
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 
 export interface ProductionMaterialReturnItemDto {
   id?: number;
   inventoryId?: number;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
   receivedQty?: number;
   expectedConsumeQty?: number;
   expectedRemainQty?: number;

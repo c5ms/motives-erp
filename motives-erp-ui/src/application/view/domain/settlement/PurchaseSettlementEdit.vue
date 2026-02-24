@@ -149,8 +149,8 @@ import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/domain/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/domain/settlement/PurchaseSettlementOtherFeeItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import PurchaseSettlementFeeDetails from "@/application/view/domain/settlement/PurchaseSettlementFeeDetails.vue";
 
 const props = defineProps<{

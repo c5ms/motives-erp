@@ -22,6 +22,5 @@ export interface DingUserDto {
   alias?: string;
   active?: boolean;
   lastLoginTime?: string;
-  roles?: string[];
+  roles?: Array<string>;
 }
-

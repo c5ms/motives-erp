@@ -1,5 +1,5 @@
 import type { ShipmentDto } from "@/application/model/dto/ShipmentDto";
-import ShipmentStatus from "@/application/model/enums/ShipmentStatus";
+import ShipmentStatus from "@/application/model/dict/ShipmentStatus";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(shipment: ShipmentDto) {

@@ -1,6 +1,6 @@
 import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
-import type Subject from "@/application/model/dto/Subject";
+import type {Subject} from "@/application/model/dto/Subject";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
 import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
 

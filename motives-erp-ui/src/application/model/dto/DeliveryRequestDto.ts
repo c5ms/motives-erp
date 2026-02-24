@@ -1,12 +1,14 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { DeliveryBookingVo } from "@/application/model/vo/DeliveryBookingVo"
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto.ts';
 
 export interface DeliveryRequestDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   deliveryType?: string;
   customerId?: number;
-  customerVo?: CustomerVo;
+  customerVo?: Partial<CustomerDto>;
   shipDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;
@@ -26,13 +28,11 @@ export interface DeliveryRequestDto {
   containerQuantity?: number;
   packingDescription?: string;
   remark?: string;
+  invoiceNos?: Array<string>;
   bulkShipmentId?: number;
   bulkShipmentNo?: string;
   invoiceNo?: string;
-  invoiceNos?: string[];
   deliveryOrderId?: number;
-  deliveryBookingVo?: DeliveryBookingVo;
+  deliveryBookingVo?: Partial<DeliveryBookingDto>;
   status?: string;
-  createAt?: string;
-  updateAt?: string;
 }

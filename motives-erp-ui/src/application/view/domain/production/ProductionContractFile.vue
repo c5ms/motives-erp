@@ -50,7 +50,7 @@ import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import ProductionContractService from "@/application/service/ProductionContractService.ts";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
+import ClauseType from "@/application/model/dict/ClauseType.ts";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import {DocDetail} from "@icon-park/vue-next";
 

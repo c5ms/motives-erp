@@ -1,20 +1,22 @@
-import type { BulkOrderDto } from "./BulkOrderDto.ts";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
 export interface BulkBudgetItemDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   budgetId?: number;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderDto;
+  bulkOrder?: Partial<BulkOrderDto>;
   processingFee?: number;
   shippingFee?: number;
   managementFee?: number;
   otherFee?: number;
+  totalCost?: number;
+  unitPrice?: number;
+  gp?: number;
   fabricFee?: number;
   accessoryFee?: number;
-  unitPrice?: number;
-  totalCost?: number;
-  gp?: number;
   fobCost?: number;
   commission?: number;
   tax?: number;

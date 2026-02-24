@@ -1,4 +1,4 @@
 export interface DeliveryBookingCreateCommand {
-  customerId: number;
+  customerId?: number;
   goodType?: string;
 }

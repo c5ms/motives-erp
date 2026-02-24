@@ -63,7 +63,7 @@ import type { CustomerDto } from "@/application/model/dto/CustomerDto";
 import type { CustomerQuery } from "@/application/model/query/CustomerQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
 
 const emits = defineEmits<{
   change: [customer: CustomerDto | null]

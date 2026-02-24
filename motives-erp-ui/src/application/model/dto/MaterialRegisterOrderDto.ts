@@ -1,6 +1,6 @@
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { MaterialRegisterOrderItemDto } from "./MaterialRegisterOrderItemDto";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialRegisterOrderItemDto } from '@/application/model/dto/MaterialRegisterOrderItemDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialRegisterOrderDto {
   id?: number;
@@ -10,29 +10,28 @@ export interface MaterialRegisterOrderDto {
   category?: string;
   type?: string;
   path?: string;
-  nature?: string;
+  nature?: MaterialNature;
   supplierId?: number;
+  customerId?: number;
   supplierArticle?: string;
   customerArticle?: string;
-  internalArticle?: string;
   source?: string;
-  customerId?: number;
   purchaseUnit?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
-  invoiceNameEn?: string;
   technique?: string;
   construction?: string;
   density?: string;
   composition?: string;
   compositionEn?: string;
+  invoiceNameEn?: string;
   weight?: number;
   conversionRate?: number;
   minimumOrderQuantity?: number;
   productionCycleDays?: number;
   remark?: string;
-  items?: MaterialRegisterOrderItemDto[];
-  supplier?: SupplierVo;
-  customer?: CustomerVo;
+  items?: Array<MaterialRegisterOrderItemDto>;
+  supplier?: Partial<SupplierDto>;
+  customer?: Partial<CustomerDto>;
 }

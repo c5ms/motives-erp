@@ -55,7 +55,7 @@ import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceip
 import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto";
 import type { MaterialPurchaseReceiptQuery } from "@/application/model/query/MaterialPurchaseReceiptQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
+import MaterialPurchaseReceiptStatus from "@/application/model/dict/MaterialPurchaseReceiptStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 
 const emits = defineEmits<{

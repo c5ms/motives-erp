@@ -18,6 +18,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class SampleUsageService {
     private final InventoryRepository inventoryRepository;
     private final InventoryManager inventoryManager;
     private final SampleUsageConverter sampleUsageConverter;
+    private final ModelMapper modelMapper;
 
     @Transactional(rollbackFor = Exception.class)
     public SampleUsageDto save(SampleUsageDto dto) {
@@ -107,7 +109,13 @@ public class SampleUsageService {
         var style = styleId != null ? styleRepository.require(styleId) : null;
         var styleNo = style != null ? style.getCustomerStyleNo() : null;
         return inventoryRepository.findAvailableSampleGarment(customerId, styleNo).stream()
-            .map(sampleUsageConverter::toVo)
+            .map(inv -> {
+                if (inv == null || inv.getQuantity() == null) return null;
+                var vo = modelMapper.map(inv, SampleUsageInventoryVo.class);
+                vo.setStyleNo(inv.getUnit() != null ? inv.getUnit().getStyleNo() : null);
+                vo.setAvailableQty(inv.getQuantity().getAvailableQty());
+                return vo;
+            })
             .filter(Objects::nonNull)
             .toList();
     }

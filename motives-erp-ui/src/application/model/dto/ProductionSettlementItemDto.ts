@@ -1,17 +1,16 @@
-import type { BulkOrderVo } from "../vo/BulkOrderVo"
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
 export interface ProductionSettlementItemDto {
   id?: number;
   settlementId?: number;
   bulkOrderId?: number;
   productionItemId?: number;
-  quantity?: number | null;
-  price?: number | null;
-  settledQuantity?: number | null;
-  bulkOrder?: BulkOrderVo | null;
-  adjustedPrice?: number | null;
-  adjustedQuantity?: number | null;
-  settlementOrderItemId?: number | null;
-  adjustedRemark?: string | null;
+  settledQuantity?: number;
+  quantity?: number;
+  price?: number;
+  bulkOrder?: Partial<BulkOrderDto>;
+  settlementOrderItemId?: number;
+  adjustedPrice?: number;
+  adjustedQuantity?: number;
+  adjustedRemark?: string;
 }
-

@@ -1,29 +1,28 @@
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { SettlementRequestOrderDto } from "./SettlementRequestOrderDto";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { SettlementRequestOrderDto } from '@/application/model/dto/SettlementRequestOrderDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface PurchaseSettlementDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   purchaseId?: number;
   purchaseCustomContractNo?: string;
   purchaseContractNo?: string;
-  supplier?: SupplierVo | null;
-  customer?: CustomerVo | null;
+  supplier?: Partial<SupplierDto>;
+  customer?: Partial<CustomerDto>;
   type?: string;
-  contractAmount?: number | null;
-  totalAmount?: number | null;
-  settlementAmount?: number | null;
-  otherAmount?: number | null;
-  deductionAmount?: number | null;
-  additionAmount?: number | null;
-  paidAmount?: number | null;
+  contractAmount?: number;
+  totalAmount?: number;
+  settlementAmount?: number;
+  otherAmount?: number;
+  deductionAmount?: number;
+  additionAmount?: number;
+  paidAmount?: number;
   status?: string;
   currency?: string;
   paymentMethod?: string;
   otherFeeSettled?: boolean;
-  createAt?: string;
-  updateAt?: string;
-  orders?: SettlementRequestOrderDto[];
+  orders?: Array<SettlementRequestOrderDto>;
 }
-

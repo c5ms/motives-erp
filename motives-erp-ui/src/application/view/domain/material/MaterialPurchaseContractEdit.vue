@@ -86,7 +86,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
-import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type { CompanyDto } from "@/application/model/dto/CompanyDto"

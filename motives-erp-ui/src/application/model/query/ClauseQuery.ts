@@ -3,4 +3,3 @@ export interface ClauseQuery {
   type?: string;
   status?: string;
 }
-

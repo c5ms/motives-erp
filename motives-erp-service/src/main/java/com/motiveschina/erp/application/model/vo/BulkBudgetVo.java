@@ -3,15 +3,9 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货预算简单信息")
 public class BulkBudgetVo {
 
@@ -29,4 +23,16 @@ public class BulkBudgetVo {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "面料费")
+    private java.math.BigDecimal fabricFee;
+
+    @Schema(description = "辅料费")
+    private java.math.BigDecimal accessoryFee;
+
+    @Schema(description = "汇率")
+    private java.math.BigDecimal exchangeRate;
+
+    @Schema(description = "税率")
+    private java.math.BigDecimal taxRate;
 }

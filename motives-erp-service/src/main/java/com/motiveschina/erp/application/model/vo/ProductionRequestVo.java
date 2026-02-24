@@ -1,15 +1,11 @@
 package com.motiveschina.erp.application.model.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "生产需求简单信息")
 public class ProductionRequestVo {
 
@@ -39,4 +35,7 @@ public class ProductionRequestVo {
 
     @Schema(description = "已生产")
     private Integer produced;
+
+    @Schema(description = "总费用")
+    private BigDecimal totalAmount;
 }

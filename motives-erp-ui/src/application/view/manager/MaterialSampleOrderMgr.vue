@@ -103,7 +103,7 @@ import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSam
 import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import MaterialSampleOrderService from "@/application/service/MaterialSampleOrderService.ts";
-import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
+import MaterialSampleOrderStatus from "@/application/model/dict/MaterialSampleOrderStatus.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialSampleOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

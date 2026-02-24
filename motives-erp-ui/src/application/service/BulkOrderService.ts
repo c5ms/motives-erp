@@ -1,5 +1,5 @@
 import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
-import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
+import BulkOrderStatus from "@/application/model/dict/BulkOrderStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canEdit(bulkOrder: BulkOrderDto) {

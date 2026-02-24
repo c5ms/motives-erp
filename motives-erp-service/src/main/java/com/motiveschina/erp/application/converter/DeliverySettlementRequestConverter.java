@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DeliverySettlementDto;
 import com.motiveschina.erp.application.model.dto.DeliverySettlementItemDto;
-import com.motiveschina.erp.application.model.dto.ProductionSettlementOtherFeeDto;
 import com.motiveschina.erp.application.model.dto.SettlementRequestOrderDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
@@ -12,14 +11,11 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -27,7 +23,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @RequiredArgsConstructor
-
 public class DeliverySettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
@@ -36,7 +31,6 @@ public class DeliverySettlementRequestConverter {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
-    private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
     private final ModelMapper modelMapper;
 
@@ -102,7 +96,7 @@ public class DeliverySettlementRequestConverter {
                 BigDecimal price = null;
                 if (shipment != null && item.getBulkOrderId() != null && item.getBulkOrderId().equals(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)) {
                     quantity = shipment.getQuantity() != null ? BigDecimal.valueOf(shipment.getQuantity()) : null;
-                    price = shipment.getBulkOrder() != null && shipment.getBulkOrder().getUnitPrice() != null ? shipment.getBulkOrder().getUnitPrice() : null;
+                    price = shipment.getBulkOrder().getUnitPrice() != null ? shipment.getBulkOrder().getUnitPrice() : null;
                 }
                 AtomicReference<String> feeType = new AtomicReference<>();
                 AtomicReference<BigDecimal> expectedAmount = new AtomicReference<>();
@@ -172,19 +166,5 @@ public class DeliverySettlementRequestConverter {
     public List<BulkOrderVo> toBulkOrderVo(List<Long> bulkOrderIds) {
         if (bulkOrderIds == null || bulkOrderIds.isEmpty()) return Collections.emptyList();
         return bulkOrderRepository.findAllById(bulkOrderIds).stream().map(o -> modelMapper.map(o, BulkOrderVo.class)).toList();
-    }
-
-    public List<ProductionSettlementOtherFeeDto> toOtherFeeDtos(List<ProductionContractItemFee> otherFees, Long settlementId) {
-        if (otherFees == null || otherFees.isEmpty()) return Collections.emptyList();
-        return otherFees.stream().map(fee -> {
-            var bulkOrderVo = Optional.ofNullable(fee.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null);
-            return new ProductionSettlementOtherFeeDto()
-                .setId(fee.getId())
-                .setSettlementId(settlementId)
-                .setFeeType(fee.getFeeType())
-                .setAmount(fee.getAmount())
-                .setOtherFeeDesc(fee.getRemark())
-                .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null);
-        }).toList();
     }
 }

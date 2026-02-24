@@ -1,17 +1,17 @@
-import type { CompanyVo } from "@/application/model/vo/CompanyVo"
-import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequestGoodDto.ts";
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CusExpRequestGoodDto } from '@/application/model/dto/CusExpRequestGoodDto.ts';
 
 export interface CusExpRequestDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
-  invoiceNos?: string[];
+  invoiceNos?: Array<string>;
   companyId?: number;
-  companyVo?: CompanyVo;
+  companyVo?: Partial<CompanyDto>;
   exchangeRate?: number;
   cusExpDecId?: number;
   status?: string;
-  goods?: CusExpRequestGoodDto[];
-  createAt?: string;
-  updateAt?: string;
+  goods?: Array<CusExpRequestGoodDto>;
 }

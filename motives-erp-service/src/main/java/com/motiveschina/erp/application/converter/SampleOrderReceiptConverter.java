@@ -5,11 +5,9 @@ import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-
 public class SampleOrderReceiptConverter {
 
     private final ModelMapper modelMapper;

@@ -1,7 +1,7 @@
 export interface InventoryTransferOrderQuery {
   no?: string;
-  type?: string;
   styleNo?: string;
+  type?: string;
   sourceFactoryId?: number;
   targetFactoryId?: number;
   status?: string;

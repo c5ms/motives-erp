@@ -37,7 +37,6 @@ public class DeliveryRequestService {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CustomerRepository customerRepository;
-    private final BulkManager bulkManager;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
 

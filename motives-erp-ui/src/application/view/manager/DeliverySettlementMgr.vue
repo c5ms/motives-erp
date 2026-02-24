@@ -84,10 +84,10 @@ import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import DeliverySettlementEdit from "@/application/view/domain/settlement/DeliverySettlementEdit.vue";
 import DeliverySettlementItemList from "@/application/view/domain/settlement/DeliverySettlementItemList.vue";
-import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
+import SettlementRequestBizType from "@/application/model/dict/SettlementRequestBizType.ts";
 
 const deliverySettlementGrid = useDataGrid<DeliverySettlementDto>();
 const deliverySettlementGridParams = useDataGridParams<DeliverySettlementQuery>({});

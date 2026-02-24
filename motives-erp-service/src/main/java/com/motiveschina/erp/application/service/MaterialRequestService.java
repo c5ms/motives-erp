@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.FactoryConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
+import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
@@ -64,7 +64,7 @@ public class MaterialRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<FactoryVo> getAvailableReceiveFactories(Long planId) {
+    public List<FactoryDto> getAvailableReceiveFactories(Long planId) {
         var plan = materialRequestRepository.require(planId);
         if (plan.getBulkOrderId() == null) {
             return List.of();
@@ -74,7 +74,7 @@ public class MaterialRequestService {
 
         return schedules.stream()
             .map(ProductionSchedule::getFactory)
-            .map(factoryConverter::toVo)
+            .map(factoryConverter::toDto)
             .toList();
     }
 }

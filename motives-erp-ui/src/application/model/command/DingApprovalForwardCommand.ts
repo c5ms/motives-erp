@@ -1,6 +1,5 @@
 export interface DingApprovalForwardCommand {
-  processInstanceId: string;
-  toUserId: string;
+  processInstanceId?: string;
+  toUserId?: string;
   remark?: string;
 }
-

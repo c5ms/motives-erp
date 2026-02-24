@@ -1,9 +1,11 @@
-import type { BulkBomSkuDto } from "./BulkBomSkuDto.ts";
-import type { BulkMaterialDto } from "./BulkMaterialDto.ts";
+import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
+import type { BulkPlanSkuDto } from '@/application/model/dto/BulkPlanSkuDto.ts';
 
 export interface BulkBomGroupDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   bomId?: number;
   customerId?: number;
   styleNo?: string;
@@ -12,7 +14,7 @@ export interface BulkBomGroupDto {
   configBySize?: boolean;
   isConsumptionSeparated?: boolean;
   isDefault?: boolean;
-  skus?: BulkBomSkuDto[];
+  skus?: Array<BulkPlanSkuDto>;
   materialCount?: number;
-  materials?: BulkMaterialDto[];
+  materials?: Array<BulkMaterialDto>;
 }

@@ -1,15 +1,17 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { MaterialDevOrderItemDto } from "@/application/model/dto/MaterialDevOrderItemDto.ts";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialSampleOrderItemDto } from '@/application/model/dto/MaterialSampleOrderItemDto.ts';
 
 export interface MaterialSampleOrderDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
-  styleNo?: string;
   category?: string;
   applyCategory?: string;
+  styleNo?: string;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   customerDesignatedMaterial?: boolean;
   amount?: number;
   quantity?: number;
@@ -18,7 +20,5 @@ export interface MaterialSampleOrderDto {
   businessRemark?: string;
   devRemark?: string;
   status?: string;
-  createAt?: string;
-  updateAt?: string;
-  items?: MaterialDevOrderItemDto[];
+  items?: Array<MaterialSampleOrderItemDto>;
 }

@@ -3,4 +3,3 @@ export interface BulkBudgetQuery {
   styleNo?: string;
   status?: string;
 }
-

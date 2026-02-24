@@ -1,5 +1,5 @@
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
-import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
+import CompleteStatus from "@/application/model/dict/CompleteStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canEdit(schedule: ProductionScheduleDto) {

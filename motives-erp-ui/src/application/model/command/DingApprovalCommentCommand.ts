@@ -1,5 +1,4 @@
 export interface DingApprovalCommentCommand {
-  processInstanceId: string;
-  text: string;
+  processInstanceId?: string;
+  text?: string;
 }
-

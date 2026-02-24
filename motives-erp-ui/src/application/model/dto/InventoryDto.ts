@@ -1,9 +1,10 @@
-import type { MaterialVo } from "../vo/MaterialVo";
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { FactoryVo } from "../vo/FactoryVo";
-import type { BulkOrderVo } from "../vo/BulkOrderVo";
-import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo"
-import type { SampleOrderVo } from "../vo/SampleOrderVo";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface InventoryDto {
   id?: number;
@@ -11,6 +12,7 @@ export interface InventoryDto {
   source?: string;
   type?: string;
   materialId?: number;
+  customerId?: number;
   supplierId?: number;
   unitPrice?: number;
   locationType?: string;
@@ -25,16 +27,19 @@ export interface InventoryDto {
   locked?: boolean;
   stockInTime?: string;
   stockOutTime?: string;
-  material?: MaterialVo;
-  supplier?: SupplierVo;
-  factory?: FactoryVo;
-  locationSupplier?: SupplierVo;
-  bulkOrder?: BulkOrderVo;
-  purchaseOrder?: MaterialPurchaseOrderVo;
-  sampleOrder?: SampleOrderVo;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  customer?: Partial<CustomerDto>;
+  factory?: Partial<FactoryDto>;
+  locationSupplier?: Partial<SupplierDto>;
+  bulkOrder?: Partial<BulkOrderDto>;
+  bulkOrderId?: number;
+  purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
+  purchaseOrderId?: number;
+  sampleOrder?: Partial<SampleOrderDto>;
+  sampleOrderId?: number;
   styleNo?: string;
   color?: string;
   size?: string;
   customerShortName?: string;
 }
-

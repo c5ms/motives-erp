@@ -92,7 +92,7 @@ import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkTechnicEdit from "@/application/view/domain/bulk/BulkTechnicEdit.vue";
 import {get} from "@vueuse/core";
-import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
+import BulkTechnicStatus from "@/application/model/dict/BulkTechnicStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 

@@ -1,5 +1,5 @@
 export interface SampleProductionScheduleCommand {
-  sampleOrderId: number;
+  sampleOrderId?: number;
   factoryId?: number;
-  requiredDeliveryDate?: string | null;
+  requiredDeliveryDate?: string;
 }

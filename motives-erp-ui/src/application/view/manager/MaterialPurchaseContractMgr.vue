@@ -188,7 +188,7 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
+import ClauseType from "@/application/model/dict/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";

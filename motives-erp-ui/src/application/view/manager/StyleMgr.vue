@@ -157,7 +157,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import StyleStatus from "@/application/model/dict/StyleStatus.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const styleForm = useTemplateRef<FormInstance>('styleForm');

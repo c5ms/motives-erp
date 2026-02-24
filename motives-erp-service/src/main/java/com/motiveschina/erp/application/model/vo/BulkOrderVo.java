@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
-import com.motiveschina.erp.application.model.vo.BulkBudgetItemVo;
-import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -11,10 +9,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,9 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "订单简单信息")
 public class BulkOrderVo {
 
@@ -127,7 +119,7 @@ public class BulkOrderVo {
     private String mainComposition;
 
     @Schema(description = "订单状态")
-    private BulkOrderStatus status = BulkOrderStatus.DRAFT;
+    private BulkOrderStatus status;
 
     @Size(max = 500, message = "备注长度不能超过500个字符")
     @Schema(description = "备注")
@@ -138,13 +130,12 @@ public class BulkOrderVo {
     private List<BulkOrderDto.BulkOrderItemDto> items;
 
     @Schema(description = "报价状态")
-    private CompleteStatus quotationStatus = CompleteStatus.PENDING;
+    private CompleteStatus quotationStatus;
 
     @Schema(description = "预算状态")
-    private CompleteStatus budgetStatus = CompleteStatus.PENDING;
+    private CompleteStatus budgetStatus;
 
     @Schema(description = "排产状态")
-    private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
+    private CompleteStatus scheduleStatus;
 
 }
-

@@ -1,6 +1,8 @@
 export interface SettlementRequestOrderFeeDetailDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   settlementOrderId?: number;
   settlementOrderItemId?: number;
   bulkOrderId?: number;

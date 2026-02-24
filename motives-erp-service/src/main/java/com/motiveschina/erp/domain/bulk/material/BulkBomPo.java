@@ -2,8 +2,12 @@ package com.motiveschina.erp.domain.bulk.material;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
 @Data
-public class BulkBomPo {
+public class BulkBomPo implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String po;
 

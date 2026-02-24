@@ -1,4 +1,4 @@
 export interface BulkBomColorDto {
-  color: string;
-  quantity: number;
+  color?: string;
+  quantity?: number;
 }

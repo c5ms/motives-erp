@@ -1,6 +1,8 @@
 export interface SysFileDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   name?: string;
   size?: number;
   extension?: string;
@@ -11,11 +13,4 @@ export interface SysFileDto {
   path?: string;
   hash?: string;
   originalName?: string;
-  createAt?: string;
-  updateAt?: string;
 }
-
-
-
-
-

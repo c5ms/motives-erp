@@ -1,5 +1,5 @@
 import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
-import CusExpRequestStatus from "@/application/model/enums/CusExpRequestStatus.ts";
+import CusExpRequestStatus from "@/application/model/dict/CusExpRequestStatus.ts";
 import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
 
 function canEdit(request: CusExpRequestDto) {

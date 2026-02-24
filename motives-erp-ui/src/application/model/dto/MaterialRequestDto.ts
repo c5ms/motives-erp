@@ -1,27 +1,28 @@
-import type { MaterialVo } from "../vo/MaterialVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { BulkMaterialVo } from "../vo/BulkMaterialVo"
-import type { BulkOrderVo } from "../vo/BulkOrderVo"
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo"
-import type { MaterialPlanItemDto } from "./MaterialPlanItemDto";
+import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { MaterialRequestItemDto } from '@/application/model/dto/MaterialRequestItemDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialRequestDto {
   id?: number;
-  version: number;
-  material?: MaterialVo;
-  supplier?: SupplierVo;
+  version?: number;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  quantity?: MaterialRequestQuantity;
   demandQty?: number;
   purchaseQty?: number;
   transferQty?: number;
   pendingQty?: number;
-  bulkMaterial?: BulkMaterialVo;
-  customer?: CustomerVo;
+  bulkMaterial?: Partial<BulkMaterialDto>;
+  customer?: Partial<CustomerDto>;
   styleNo?: string;
-  bulkOrder?: BulkOrderVo;
-  purchaseOrder?: MaterialPurchaseOrderVo;
-  purpose?: string;
+  bulkOrder?: Partial<BulkOrderDto>;
+  purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   isCompleted?: boolean;
   isCompletable?: boolean;
-  items?: MaterialPlanItemDto[];
+  purpose?: string;
+  items?: Array<MaterialRequestItemDto>;
 }

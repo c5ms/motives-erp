@@ -1,4 +1,4 @@
 export interface BulkBomPoDto {
-  po: string;
-  quantity: number;
+  po?: string;
+  quantity?: number;
 }

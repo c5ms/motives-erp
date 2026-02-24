@@ -1,20 +1,20 @@
 export interface SettlementRequestOrderDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   settlementId?: number;
-  paymentOrderId?: number | null;
+  paymentOrderId?: number;
   type?: string;
-  totalAmount?: number | null;
-  amount?: number | null;
-  otherAmount?: number | null;
-  deductionAmount?: number | null;
-  additionAmount?: number | null;
+  totalAmount?: number;
+  amount?: number;
+  otherAmount?: number;
+  deductionAmount?: number;
+  additionAmount?: number;
   currency?: string;
   paymentMethod?: string;
   status?: string;
   hasOtherFee?: boolean;
-  remark?: string | null;
-  createAt?: string;
-  updateAt?: string;
+  remark?: string;
 }

@@ -1,6 +1,6 @@
 import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
 import {isExisting} from "@/framework/util/Checks.ts";
-import InventoryTransferOrderStatus from "@/application/model/enums/InventoryTransferOrderStatus.ts";
+import InventoryTransferOrderStatus from "@/application/model/dict/InventoryTransferOrderStatus.ts";
 
 function canDelete(transfer: MaterialTransferDto) {
   if (!isExisting(transfer.id)) {

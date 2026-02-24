@@ -3,17 +3,11 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.bulk.material.BulkMaterialStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "订单物料简单信息")
 public class BulkMaterialVo {
 
@@ -44,12 +38,29 @@ public class BulkMaterialVo {
     @Schema(description = "订料单耗")
     private BigDecimal orderConsumption;
 
-
     @Schema(description = "是否分用量")
     private Boolean isConsumptionSeparated;
 
     @Schema(description = "是否按SKU配置物料")
     private Boolean isSkuBased;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "排序")
+    private Integer sortNum;
+
+    @Schema(description = "采购进展")
+    private com.motiveschina.erp.domain.bulk.material.BulkMaterialProgress progress;
+
+    @Schema(description = "获取方式")
+    private com.motiveschina.erp.domain.bulk.material.BulkMaterialAcquireType acquireType;
+
+    @Schema(description = "客户物料编码")
+    private String customerMaterialCode;
+
+    @Schema(description = "是否客户指定物料")
+    private Boolean isCustomerSpecified;
 
 }
 

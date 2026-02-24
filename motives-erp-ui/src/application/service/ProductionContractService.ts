@@ -1,4 +1,4 @@
-import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
 import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
 

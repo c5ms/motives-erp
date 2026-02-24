@@ -1,20 +1,18 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.sys.style.StyleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "款式简单信息")
 public class StyleVo {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
 
     @Schema(description = "客户款号")
     private String customerStyleNo;
@@ -27,4 +25,16 @@ public class StyleVo {
 
     @Schema(description = "款式年份")
     private Integer styleYear;
+
+    @Schema(description = "款式描述")
+    private String styleDescription;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "款式图片URL")
+    private String styleImageUrl;
+
+    @Schema(description = "状态")
+    private StyleStatus status;
 }

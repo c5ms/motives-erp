@@ -7,4 +7,3 @@ export interface AuthedUserDto {
   email?: string;
   mobile?: string;
 }
-

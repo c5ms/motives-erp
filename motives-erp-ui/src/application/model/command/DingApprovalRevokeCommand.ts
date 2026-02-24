@@ -1,5 +1,4 @@
 export interface DingApprovalRevokeCommand {
-  processInstanceId: string;
+  processInstanceId?: string;
   remark?: string;
 }
-

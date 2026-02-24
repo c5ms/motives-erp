@@ -1,11 +1,8 @@
-import type { FactoryVo } from "../vo/FactoryVo"
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface MaterialPurchaseReceiverDto {
-  id?: number;
-  version?: number;
-  purchaseContractId?: number;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   contactName?: string;
   contactPhone?: string;
   address?: string;

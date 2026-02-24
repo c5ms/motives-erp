@@ -5,4 +5,3 @@ export interface BulkOrderQuery {
   customerId?: number;
   status?: string;
 }
-

@@ -204,7 +204,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import MaterialScheduleStatus from "@/application/model/enums/MaterialPurchaseStatus.ts";
+import MaterialScheduleStatus from "@/application/model/dict/MaterialPurchaseStatus.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
@@ -220,7 +220,7 @@ import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {useRouter} from "vue-router";
 import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 
 const props = defineProps<{
   plan: MaterialRequestDto;

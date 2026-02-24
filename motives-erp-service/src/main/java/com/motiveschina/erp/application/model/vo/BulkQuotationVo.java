@@ -2,17 +2,11 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "大货报价单展示信息")
 public class BulkQuotationVo {
 
@@ -46,5 +40,25 @@ public class BulkQuotationVo {
     @Schema(description = "币种")
     private String currency;
 
-}
+    @Schema(description = "季节")
+    private String season;
 
+    @Schema(description = "附件")
+    private String attachment;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "报价轮次")
+    private Integer quotationRound;
+
+    @Schema(description = "状态")
+    private com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus status;
+
+    @Schema(description = "是否退货")
+    private Boolean isReturn;
+
+    @Schema(description = "价格条款")
+    private String incoterms;
+
+}

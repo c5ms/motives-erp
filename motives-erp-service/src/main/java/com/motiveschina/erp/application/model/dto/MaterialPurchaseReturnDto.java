@@ -41,10 +41,10 @@ public class MaterialPurchaseReturnDto {
     @Schema(description = "退料单编号")
     private OrderNo no;
 
-    @Schema(description = "退料日期", required = true)
+    @Schema(description = "退料日期")
     private LocalDate returnDate;
 
-    @Schema(description = "退料原因", required = true)
+    @Schema(description = "退料原因")
     private String reason;
 
     @Schema(description = "备注")

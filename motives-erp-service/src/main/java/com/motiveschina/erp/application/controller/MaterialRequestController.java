@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.service.MaterialRequestService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -56,7 +56,7 @@ public class MaterialRequestController {
 
     @Operation(summary = "查询可用收料工厂")
     @GetMapping("materialRequest.getAvailableReceiveFactories")
-    public List<FactoryVo> getAvailableReceiveFactories(@Parameter(description = "物料采购计划ID") @RequestParam Long planId) {
+    public List<FactoryDto> getAvailableReceiveFactories(@Parameter(description = "物料采购计划ID") @RequestParam Long planId) {
         return materialRequestService.getAvailableReceiveFactories(planId);
     }
 

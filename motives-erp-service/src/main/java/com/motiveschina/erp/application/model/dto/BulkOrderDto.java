@@ -1,13 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.motiveschina.erp.application.model.vo.BulkBomVo;
-import com.motiveschina.erp.application.model.vo.BulkBudgetItemVo;
-import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
-import com.motiveschina.erp.application.model.vo.BulkQuotationVo;
-import com.motiveschina.erp.application.model.vo.BulkTechnicVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;

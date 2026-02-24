@@ -1,7 +1,5 @@
-import type { BizDictDto } from "../dto/BizDictDto";
+import type { BizDictDto } from '@/application/model/dto/BizDictDto.ts';
 
 export interface BizDictBatchImportCommand {
-  items: BizDictDto[];
-  autoSubmit?: boolean;
+  items?: Array<BizDictDto>;
 }
-

@@ -1,10 +1,11 @@
 export interface DingApprovalSaveCommand {
+  formType?: string;
+  formTypeName?: string;
   title?: string;
   multiTitle?: string;
   days?: number;
   date?: string;
   amount?: number;
-  attachments?: Array<Record<string, string>>;
-  images?: Array<Record<string, string>>;
+  singleSelect?: string;
+  multiSelect?: Array<string>;
 }
-

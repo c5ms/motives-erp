@@ -1,13 +1,10 @@
 export interface MaterialQuery {
-  name?: string;
-  category?: string;
   type?: string;
   supplierId?: number;
   customerId?: number;
   supplierArticle?: string;
-  internalArticle?: string;
   customerArticle?: string;
+  internalArticle?: string;
   keyword?: string;
   status?: string;
 }
-

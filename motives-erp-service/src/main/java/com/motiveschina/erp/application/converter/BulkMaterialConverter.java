@@ -18,7 +18,6 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class BulkMaterialConverter {
 
     private final BulkMaterialRepository bulkMaterialRepository;

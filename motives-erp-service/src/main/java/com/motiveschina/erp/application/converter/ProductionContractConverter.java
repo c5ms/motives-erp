@@ -10,13 +10,9 @@ import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,30 +20,22 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class ProductionContractConverter {
 
-    private final FactoryRepository factoryRepository;
-    private final CompanyRepository companyRepository;
-    private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ModelMapper modelMapper;
 
     public ProductionContractDto toDto(ProductionContract contract) {
         if (contract == null) return null;
-        var factoryId = contract.getFactory() != null ? contract.getFactory().getId() : null;
-        var customerId = contract.getCustomer() != null ? contract.getCustomer().getId() : null;
-        var companyId = contract.getCompany() != null ? contract.getCompany().getId() : null;
-        var receivingFactoryId = contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null;
         return new ProductionContractDto()
             .setId(contract.getId())
             .setVersion(contract.getVersion())
             .setNo(contract.getNo())
-            .setFactoryId(factoryId)
-            .setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setFactoryId(contract.getFactory() != null ? contract.getFactory().getId() : null)
+            .setFactory(Optional.ofNullable(contract.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setCustomerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
+            .setCustomer(Optional.ofNullable(contract.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setContractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
             .setContractFile(contract.getContractFile() != null ? modelMapper.map(contract.getContractFile(), SysFileDto.class) : null)
             .setStatus(contract.getStatus())
@@ -56,8 +44,8 @@ public class ProductionContractConverter {
             .setTaxAmount(contract.getAmount() != null ? contract.getAmount().getTaxAmount() : null)
             .setExtraAmount(contract.getExtraAmount())
             .setProductAmount(contract.getProductAmount())
-            .setCompanyId(companyId)
-            .setCompany(Optional.ofNullable(companyId).flatMap(companyRepository::findById).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setCompanyId(contract.getCompany() != null ? contract.getCompany().getId() : null)
+            .setCompany(Optional.ofNullable(contract.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
             .setClauseId(contract.getClause() != null ? contract.getClause().getId() : null)
             .setClause(contract.getClause() != null ? modelMapper.map(contract.getClause(), ClauseVo.class) : null)
             .setClauseContent(contract.getClauseContent())
@@ -65,8 +53,8 @@ public class ProductionContractConverter {
             .setSigningDate(contract.getSigningDate())
             .setTaxRate(contract.getTaxRate())
             .setPaymentMethod(contract.getPaymentMethod())
-            .setReceivingFactoryId(receivingFactoryId)
-            .setReceivingFactory(Optional.ofNullable(receivingFactoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setReceivingFactoryId(contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null)
+            .setReceivingFactory(Optional.ofNullable(contract.getReceivingFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setPaymentCurrency(contract.getPaymentCurrency())
             .setPaymentTerm(contract.getPaymentTerm())
             .setTotalQuantity(contract.getTotalQuantity())

@@ -127,7 +127,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     var plan = schedule.getRequest();
                     var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
 
-                    BulkBom bulkBom  = bulkOrder.getBom();
+                    BulkBom bulkBom = bulkOrder.getBom();
 
                     var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
                     var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;

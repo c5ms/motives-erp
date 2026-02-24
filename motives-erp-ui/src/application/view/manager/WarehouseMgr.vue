@@ -137,7 +137,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import WarehouseService from "@/application/service/WarehouseService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 

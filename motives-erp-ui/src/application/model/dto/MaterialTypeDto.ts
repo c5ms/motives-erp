@@ -3,8 +3,8 @@ export interface MaterialTypeDto {
   parentId?: number;
   category?: string;
   name?: string;
-  nature?: string;
+  nature?: MaterialNature;
   description?: string;
   code?: string;
-  children?: MaterialTypeDto[];
+  path?: string;
 }

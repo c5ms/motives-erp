@@ -1,29 +1,28 @@
-import type { FactoryVo } from "../vo/FactoryVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { SettlementRequestOrderDto } from "./SettlementRequestOrderDto";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { SettlementRequestOrderDto } from '@/application/model/dto/SettlementRequestOrderDto.ts';
 
 export interface ProductionSettlementDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   productionId?: number;
   productionContractNo?: string;
   productionCustomContractNo?: string;
-  factory?: FactoryVo | null;
-  customer?: CustomerVo | null;
+  factory?: Partial<FactoryDto>;
+  customer?: Partial<CustomerDto>;
   type?: string;
-  contractAmount?: number | null;
-  totalAmount?: number | null;
-  settlementAmount?: number | null;
-  otherAmount?: number | null;
-  deductionAmount?: number | null;
-  additionAmount?: number | null;
-  paidAmount?: number | null;
+  contractAmount?: number;
+  totalAmount?: number;
+  settlementAmount?: number;
+  otherAmount?: number;
+  deductionAmount?: number;
+  additionAmount?: number;
+  paidAmount?: number;
   status?: string;
   currency?: string;
   paymentMethod?: string;
-  otherFeeSettled?: boolean | null;
-  createAt?: string;
-  updateAt?: string;
-  orders?: SettlementRequestOrderDto[];
+  otherFeeSettled?: boolean;
+  orders?: Array<SettlementRequestOrderDto>;
 }
-

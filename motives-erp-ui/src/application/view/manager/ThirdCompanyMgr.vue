@@ -171,7 +171,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import ThirdCompanyService from "@/application/service/ThirdCompanyService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

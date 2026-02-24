@@ -11,4 +11,3 @@ export interface InventoryQuery {
   materialName?: string;
   styleNo?: string;
 }
-

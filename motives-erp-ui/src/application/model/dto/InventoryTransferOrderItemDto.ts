@@ -1,24 +1,23 @@
-import type { InventoryDto } from "./InventoryDto";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { BulkOrderVo } from "../vo/BulkOrderVo";
-import type { MaterialPurchaseOrderVo } from "../vo/MaterialPurchaseOrderVo";
-import type { MaterialVo } from "../vo/MaterialVo";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { InventoryDto } from '@/application/model/dto/InventoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
 
 export interface InventoryTransferOrderItemDto {
   id?: number;
   sourceInventoryId?: number;
-  sourceInventory?: InventoryDto;
   targetInventoryId?: number;
   targetInventory?: InventoryDto;
   materialTransferId?: number;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
-  bulkOrder?: BulkOrderVo;
+  bulkOrder?: Partial<BulkOrderDto>;
   purchaseOrderId?: number;
-  purchaseOrder?: MaterialPurchaseOrderVo;
+  purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
   styleNo?: string;
   quantity?: number;
 }

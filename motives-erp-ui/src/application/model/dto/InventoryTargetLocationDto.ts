@@ -1,7 +1,7 @@
-import type { FactoryVo } from "../vo/FactoryVo";
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface InventoryTargetLocationDto {
   type?: string;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
 }

@@ -167,7 +167,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const transferGrid = useDataGrid<MaterialTransferDto>();

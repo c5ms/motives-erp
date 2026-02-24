@@ -2,8 +2,7 @@ import http from "@/application/common/http.ts";
 import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import type { DeliveryRequestQuery } from "@/application/model/query/DeliveryRequestQuery"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { PageQuery } from "@/framework/model/PageQuery"
-import type PageResult from "@/framework/model/PageResult.ts";
+import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 
 const deliveryRequestApi = {
   getById(id: number) {

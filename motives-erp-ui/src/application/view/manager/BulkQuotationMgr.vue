@@ -123,7 +123,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import BulkQuotationService from "@/application/service/BulkQuotationService.ts";
-import BulkQuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";
+import BulkQuotationStatus from "@/application/model/dict/BulkQuotationStatus.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

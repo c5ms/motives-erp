@@ -106,7 +106,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import BizDictService from "@/application/service/BizDictService.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
+import BizDictStatus from "@/application/model/dict/BizDictStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";

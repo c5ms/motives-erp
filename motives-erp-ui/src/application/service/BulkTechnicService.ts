@@ -1,4 +1,4 @@
-import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
+import BulkTechnicStatus from "@/application/model/dict/BulkTechnicStatus.ts";
 import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
 
 class BulkTechnicService {

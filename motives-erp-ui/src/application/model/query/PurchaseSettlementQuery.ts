@@ -1,7 +1,6 @@
 export interface PurchaseSettlementQuery {
   purchaseId?: number;
   purchaseContractNo?: string;
-  type?: string;
+  type?: Array<string>;
   status?: string;
 }
-

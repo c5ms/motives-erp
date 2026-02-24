@@ -7,18 +7,12 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "采购合同简单信息")
 public class MaterialPurchaseContractVo {
 
@@ -31,26 +25,14 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "合同编号")
     private OrderNo no;
 
-    @Schema(description = "供应商ID")
-    private Long supplierId;
-
-    @Schema(description = "客户ID")
-    private Long customerId;
-
-    @Schema(description = "合同文件ID")
-    private Long contractFileId;
-
     @Schema(description = "状态")
     private MaterialPurchaseContractStatus status;
 
     @Schema(description = "结算状态", accessMode = Schema.AccessMode.READ_ONLY)
     private SettlementStatus settlementStatus;
 
-    @Schema(description = "公司抬头ID")
-    private Long companyId;
-
-    @Schema(description = "合同条款ID")
-    private Long clauseId;
+    @Schema(description = "合同条款内容")
+    private String clauseContent;
 
     @Schema(description = "签约地点")
     private String signingPlace;
@@ -93,6 +75,9 @@ public class MaterialPurchaseContractVo {
 
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
+
+    @Schema(description = "采购金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchaseAmount;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

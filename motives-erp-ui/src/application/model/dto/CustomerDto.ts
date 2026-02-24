@@ -1,6 +1,8 @@
-export interface CustomerDto  {
+export interface CustomerDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   code?: string;
   name?: string;
   nameEn?: string;
@@ -33,4 +35,4 @@ export interface CustomerDto  {
   insuranceLimit?: number;
   remark?: string;
   status?: string;
-} ;
+}

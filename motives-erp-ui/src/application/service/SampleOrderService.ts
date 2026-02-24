@@ -1,5 +1,5 @@
 import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
-import SampleOrderStatus from "@/application/model/enums/SampleOrderStatus.ts";
+import SampleOrderStatus from "@/application/model/dict/SampleOrderStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(order: SampleOrderDto) {

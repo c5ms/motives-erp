@@ -78,7 +78,7 @@ public class BulkBudgetService {
     public BulkBudgetDto submit(Long id) {
         var budget = bulkBudgetRepository.require(id);
         budget.submit();
-        bulkBudgetRepository.save( budget);
+        bulkBudgetRepository.save(budget);
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();
@@ -94,7 +94,7 @@ public class BulkBudgetService {
     public BulkBudgetDto revoke(Long id) {
         var budget = bulkBudgetRepository.require(id);
         budget.revoke();
-        bulkBudgetRepository.save( budget);
+        bulkBudgetRepository.save(budget);
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();
@@ -215,7 +215,7 @@ public class BulkBudgetService {
 
             Optional.ofNullable(dto.getMaterialId())
                 .map(materialRepository::require)
-                .ifPresent(material->{
+                .ifPresent(material -> {
                     bulkBudgetMaterial.setMaterial(material);
                     bulkBudgetMaterial.setCategory(material.getCategory());
                 });

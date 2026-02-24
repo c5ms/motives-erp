@@ -1,5 +1,5 @@
-import type { FactoryVo } from "@/application/model/vo/FactoryVo";
-import type { ForwarderVo } from "@/application/model/vo/ForwarderVo";
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 
 export interface WarehouseDto {
   id?: number;
@@ -13,9 +13,9 @@ export interface WarehouseDto {
   contactPhone?: string;
   remark?: string;
   type?: string;
-  factoryId?: number | null;
-  factory?: FactoryVo | null;
-  forwarderId?: number | null;
-  forwarder?: ForwarderVo | null;
+  factoryId?: number;
+  factory?: Partial<FactoryDto>;
+  forwarderId?: number;
+  forwarder?: Partial<ForwarderDto>;
   status?: string;
 }

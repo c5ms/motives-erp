@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.material.contract;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import lombok.*;
+import lombok.Data;
 
 import java.io.Serializable;
 

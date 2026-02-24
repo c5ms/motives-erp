@@ -14,6 +14,6 @@ export interface CompanyDto {
   bankAddress?: string;
   swiftCode?: string;
   bankAccount?: string;
+  isDefault?: boolean;
   status?: string;
 }
-

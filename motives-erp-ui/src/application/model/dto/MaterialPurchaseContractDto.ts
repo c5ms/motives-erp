@@ -1,30 +1,31 @@
-import type { CompanyVo } from "../vo/CompanyVo";
-import type { SysFileDto } from "./SysFileDto";
-import type { ClauseVo } from "../vo/ClauseVo";
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type {MaterialPurchaseContractItemDto} from "./MaterialPurchaseContractItemDto.ts";
-import type {MaterialPurchaseContractEntryDto} from "./MaterialPurchaseContractEntryDto.ts";
-import type {MaterialPurchaseContractFeeDto} from "./MaterialPurchaseContractFeeDto.ts";
-import type {MaterialPurchaseReceiverDto} from "./MaterialPurchaseReceiverDto.ts";
-import type {MaterialPurchaseContractSummaryDto} from "./MaterialPurchaseContractSummaryDto.ts";
+import type { ClauseDto } from '@/application/model/dto/ClauseDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto.ts';
+import type { MaterialPurchaseContractItemDto } from '@/application/model/dto/MaterialPurchaseContractItemDto.ts';
+import type { MaterialPurchaseContractSummaryDto } from '@/application/model/dto/MaterialPurchaseContractSummaryDto.ts';
+import type { MaterialPurchaseReceiverDto } from '@/application/model/dto/MaterialPurchaseReceiverDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
 export interface MaterialPurchaseContractDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   supplierId?: number;
-  supplier?: SupplierVo;
+  supplier?: Partial<SupplierDto>;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   contractFileId?: number;
-  contractFile?: SysFileDto;
+  contractFile?: Partial<SysFileDto>;
   status?: string;
   settlementStatus?: string;
   companyId?: number;
-  company?: CompanyVo;
+  company?: Partial<CompanyDto>;
   clauseId?: number;
-  clause?: ClauseVo;
+  clause?: Partial<ClauseDto>;
   clauseContent?: string;
   signingPlace?: string;
   paymentMethod?: string;
@@ -40,11 +41,8 @@ export interface MaterialPurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
-  items?: MaterialPurchaseContractItemDto[];
-  entries?: MaterialPurchaseContractEntryDto[];
-  summaries?: MaterialPurchaseContractSummaryDto[];
-  receivers?: MaterialPurchaseReceiverDto[];
-  createAt?: string;
-  updateAt?: string;
+  items?: Array<MaterialPurchaseContractItemDto>;
+  entries?: Array<MaterialPurchaseContractEntryDto>;
+  summaries?: Array<MaterialPurchaseContractSummaryDto>;
+  receivers?: Array<MaterialPurchaseReceiverDto>;
 }
-

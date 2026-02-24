@@ -1,18 +1,20 @@
-import type { CompanyVo } from "../vo/CompanyVo";
-import type { CustomerVo } from "../vo/CustomerVo";
-import type { SysFileDto } from "./SysFileDto";
-import type { ClauseVo } from "../vo/ClauseVo";
-import type { FactoryVo } from "../vo/FactoryVo";
-import type { ProductionContractItemDto } from "./ProductionContractItemDto";
+import type { ClauseDto } from '@/application/model/dto/ClauseDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionContractItemDto } from '@/application/model/dto/ProductionContractItemDto.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
 export interface ProductionContractDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   factoryId?: number;
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   contractFileId?: number;
   contractFile?: SysFileDto;
   status?: string;
@@ -22,20 +24,18 @@ export interface ProductionContractDto {
   extraAmount?: number;
   productAmount?: number;
   companyId?: number;
-  company?: CompanyVo;
+  company?: Partial<CompanyDto>;
   clauseId?: number;
-  clause?: ClauseVo;
+  clause?: Partial<ClauseDto>;
   clauseContent?: string;
   signingPlace?: string;
   signingDate?: string;
   taxRate?: number;
   paymentMethod?: string;
   receivingFactoryId?: number;
-  receivingFactory?: FactoryVo;
+  receivingFactory?: Partial<FactoryDto>;
   paymentCurrency?: string;
   paymentTerm?: string;
   totalQuantity?: number;
-  items?: ProductionContractItemDto[];
-  createAt?: string;
-  updateAt?: string;
+  items?: Array<ProductionContractItemDto>;
 }

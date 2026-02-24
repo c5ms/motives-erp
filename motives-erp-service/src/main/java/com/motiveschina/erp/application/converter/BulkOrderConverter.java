@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-
 public class BulkOrderConverter {
 
     public BulkOrderDto toQueryResult(BulkOrder bulkOrder) {

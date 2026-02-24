@@ -1,17 +1,19 @@
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
-import type { ForwarderVo } from "@/application/model/vo/ForwarderVo"
-import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto.ts";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto.ts';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 
 export interface DeliveryBookingDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   customerId?: number;
-  customer?: CustomerVo;
+  customer?: Partial<CustomerDto>;
   goodType?: string;
   feeAllocationMethod?: string;
-  forwarderId?: number | null;
-  forwarderVo?: ForwarderVo | null;
+  forwarderId?: number;
+  forwarderVo?: Partial<ForwarderDto>;
   remark?: string;
   totalQuantity?: number;
   totalGrossWeight?: number;
@@ -20,7 +22,7 @@ export interface DeliveryBookingDto {
   totalContainerQuantity?: number;
   totalVolume?: number;
   totalValue?: number;
-  invoiceNos?: string[];
+  invoiceNos?: Array<string>;
   status?: string;
   bookedAt?: string;
   bookingNo?: string;
@@ -31,7 +33,5 @@ export interface DeliveryBookingDto {
   shippedRemark?: string;
   deliveredAt?: string;
   deliveredRemark?: string;
-  fees?: DeliveryBookingFeeDto[];
-  createAt?: string;
-  updateAt?: string;
+  fees?: Array<DeliveryBookingFeeDto>;
 }

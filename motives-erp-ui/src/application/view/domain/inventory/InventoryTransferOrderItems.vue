@@ -158,7 +158,7 @@ import utils from "@/framework/util/Utils.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
 import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery"
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import type { MaterialDto } from "@/application/model/dto/MaterialDto"
 import type { MaterialVo } from "@/application/model/vo/MaterialVo"
 

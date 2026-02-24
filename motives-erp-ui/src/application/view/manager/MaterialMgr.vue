@@ -260,7 +260,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
 import MaterialService from "@/application/service/MaterialService.ts";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";

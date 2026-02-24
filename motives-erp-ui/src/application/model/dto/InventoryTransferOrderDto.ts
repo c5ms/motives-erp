@@ -1,19 +1,19 @@
-import type { FactoryVo } from "../vo/FactoryVo";
-import type { InventoryTransferOrderItemDto } from "./InventoryTransferOrderItemDto";
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { InventoryTransferOrderItemDto } from '@/application/model/dto/InventoryTransferOrderItemDto.ts';
 
 export interface InventoryTransferOrderDto {
   id?: number;
   no?: string;
   type?: string;
   styleNo?: string;
-  sourceFactoryId?: number;
-  sourceFactory?: FactoryVo;
-  targetFactoryId?: number;
-  targetFactory?: FactoryVo;
   sourceLocationType?: string;
+  sourceFactoryId?: number;
+  sourceFactory?: Partial<FactoryDto>;
+  targetFactoryId?: number;
+  targetFactory?: Partial<FactoryDto>;
   quantity?: number;
   status?: string;
   remark?: string;
-  items?: InventoryTransferOrderItemDto[];
+  items?: Array<InventoryTransferOrderItemDto>;
   createAt?: string;
 }

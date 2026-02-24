@@ -134,7 +134,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const transferGrid = useDataGrid<InventoryTransferOrderDto>();

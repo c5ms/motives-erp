@@ -6,12 +6,9 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -19,11 +16,8 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class MaterialRegisterOrderConverter {
 
-    private final SupplierRepository supplierRepository;
-    private final CustomerRepository customerRepository;
     private final ModelMapper modelMapper;
 
     public MaterialRegisterOrderDto toDto(MaterialRegisterOrder order) {
@@ -33,8 +27,6 @@ public class MaterialRegisterOrderConverter {
     }
 
     private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order, List<MaterialRegisterOrderItemDto> items) {
-        var supplierId = order.getSupplier() != null ? order.getSupplier().getId() : null;
-        var customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
         return new MaterialRegisterOrderDto()
             .setId(order.getId())
             .setVersion(order.getVersion())
@@ -63,10 +55,10 @@ public class MaterialRegisterOrderConverter {
             .setProductionCycleDays(order.getProductionCycleDays())
             .setRemark(order.getRemark())
             .setItems(items)
-            .setSupplierId(supplierId)
-            .setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+            .setSupplierId(order.getSupplier() != null ? order.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(order.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
+            .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
 
     public MaterialRegisterOrderItemDto toItemDto(MaterialRegisterOrderItem item) {

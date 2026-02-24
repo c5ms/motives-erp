@@ -3,9 +3,9 @@ export interface DingApprovalQuery {
   title?: string;
   status?: string;
   originatorUserId?: string;
+  processCode?: string;
   businessId?: string;
   contractNo?: string;
   ccUserId?: string;
   tabType?: string;
 }
-

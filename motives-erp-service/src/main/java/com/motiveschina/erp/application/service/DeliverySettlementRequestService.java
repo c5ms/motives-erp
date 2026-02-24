@@ -33,10 +33,7 @@ public class DeliverySettlementRequestService {
 
     private final SettlementRequestRepository settlementRequestRepository;
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
-    private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final ProductionContractRepository productionContractRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
     private final DeliverySettlementRequestConverter deliverySettlementRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
 

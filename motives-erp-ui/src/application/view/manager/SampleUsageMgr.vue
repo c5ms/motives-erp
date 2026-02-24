@@ -100,7 +100,7 @@ import SampleUsageEdit from "@/application/view/domain/develop/SampleUsageEdit.v
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import { SystemFormats } from "@/application/common/const.ts";
-import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
+import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
 import { get } from "@vueuse/core";
 
 const createForm = useTemplateRef<FormInstance>("createForm");

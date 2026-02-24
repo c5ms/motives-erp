@@ -1,8 +1,10 @@
 export interface SampleProductionReportDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   sampleProductionScheduleId?: number;
-  reportDate?: string | null;
-  quantity?: number | null;
-  remark?: string | null;
+  reportDate?: string;
+  quantity?: number;
+  remark?: string;
 }

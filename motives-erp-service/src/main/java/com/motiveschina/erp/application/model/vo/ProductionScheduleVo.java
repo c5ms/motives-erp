@@ -1,23 +1,30 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "生产计划简单信息")
 public class ProductionScheduleVo {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "生产需求ID")
+    private Long requestId;
+
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
 
     @Schema(description = "总排产数量")
     private Integer quantity;
@@ -28,8 +35,23 @@ public class ProductionScheduleVo {
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
+    @Schema(description = "首周日产能")
+    private Integer firstWeekCapacity;
+
+    @Schema(description = "次周日产能")
+    private Integer secondWeekCapacity;
+
     @Schema(description = "实际裁剪日")
     private LocalDate actualCuttingDate;
+
+    @Schema(description = "齐料日")
+    private LocalDate materialReadyDate;
+
+    @Schema(description = "放料日")
+    private LocalDate materialReleaseDate;
+
+    @Schema(description = "投产日")
+    private LocalDate productionStartDate;
 
     @Schema(description = "加工单价")
     private BigDecimal unitPrice;
@@ -40,15 +62,21 @@ public class ProductionScheduleVo {
     @Schema(description = "总成本")
     private BigDecimal totalAmount;
 
-    @Schema(description = "工厂")
-    private FactoryVo factory;
-
-    @Schema(description = "订单")
-    private BulkOrderVo bulkOrder;
-
     @Schema(description = "合同ID")
     private Long contractId;
 
     @Schema(description = "合同编号")
     private String contractNo;
+
+    @Schema(description = "合同状态")
+    private CompleteStatus contractStatus;
+
+    @Schema(description = "核料状态")
+    private CompleteStatus stockStatus;
+
+    @Schema(description = "是否生产完成")
+    private boolean isCompleted;
+
+    @Schema(description = "是否出运完成")
+    private boolean isDelivered;
 }

@@ -220,12 +220,12 @@ import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type { MaterialDto } from "@/application/model/dto/MaterialDto"
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
-import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
-import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
-import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
+import BulkMaterialAcquireType from "@/application/model/dict/BulkMaterialAcquireType.ts";
+import BulkMaterialProgress from "@/application/model/dict/BulkMaterialProgress.ts";
+import BulkMaterialStatus from "@/application/model/dict/BulkMaterialStatus.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

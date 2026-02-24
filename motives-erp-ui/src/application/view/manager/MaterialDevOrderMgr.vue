@@ -98,7 +98,7 @@ import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrd
 import type { MaterialDevOrderQuery } from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
-import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
+import MaterialDevOrderStatus from "@/application/model/dict/MaterialDevOrderStatus.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialDevOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

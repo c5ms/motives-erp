@@ -150,7 +150,7 @@ public class BulkOrderService {
     @Transactional(readOnly = true)
     public Page<BulkOrderDto> query(BulkOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkOrder.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.no ).as(String.class), "%" + query.getNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.po), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
@@ -179,7 +179,7 @@ public class BulkOrderService {
             productionManager.planFor(bulkOrder);
         }
 
-        if(null!=bulkOrder.getBom()){
+        if (null != bulkOrder.getBom()) {
             bulkOrder.getBom().tidy();
             bulkBomRepository.save(bulkOrder.getBom());
         }

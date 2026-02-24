@@ -10,24 +10,18 @@ import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-
 public class PurchaseSettlementRequestConverter {
 
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
@@ -35,9 +29,6 @@ public class PurchaseSettlementRequestConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-    private final SupplierRepository supplierRepository;
-    private final CustomerRepository customerRepository;
-    private final MaterialRepository materialRepository;
     private final ModelMapper modelMapper;
 
     public PurchaseSettlementDto toDto(SettlementRequest settlement) {
@@ -58,8 +49,7 @@ public class PurchaseSettlementRequestConverter {
 
         if (settlement.getPurchaseId() != null) {
             materialPurchaseContractRepository.findById(settlement.getPurchaseId()).ifPresent(contract -> {
-                var supplierId = contract.getSupplier() != null ? contract.getSupplier().getId() : null;
-                dto.setSupplier(Optional.ofNullable(supplierId).flatMap(supplierRepository::findById).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
+                dto.setSupplier(Optional.ofNullable(contract.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
             });
         }
         if (settlement.getCustomer() != null) {

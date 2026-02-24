@@ -41,7 +41,7 @@ public class MaterialPurchaseReceiptDto {
     @Schema(description = "收料单编号")
     private OrderNo no;
 
-    @Schema(description = "收料日期", required = true)
+    @Schema(description = "收料日期")
     private LocalDate receiveDate;
 
     @Schema(description = "收料人")

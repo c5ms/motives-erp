@@ -232,7 +232,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
+import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {useRouter} from "vue-router";
 import AppTag from "@/framework/component/AppTag.vue";

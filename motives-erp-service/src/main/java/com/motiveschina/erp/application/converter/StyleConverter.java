@@ -6,11 +6,9 @@ import com.motiveschina.erp.domain.sys.style.Style;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
-
 public class StyleConverter {
 
     private final ModelMapper modelMapper;

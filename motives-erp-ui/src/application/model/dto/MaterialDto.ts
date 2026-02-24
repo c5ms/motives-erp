@@ -1,29 +1,29 @@
-import type { SupplierVo } from "../vo/SupplierVo";
-import type { CustomerVo } from "../vo/CustomerVo";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialDto {
   id?: number;
-  name?: string;
+  code?: string;
   category?: string;
-  type?: number;
+  type?: string;
   path?: string;
-  nature?: string;
+  nature?: MaterialNature;
   supplierId?: number;
+  customerId?: number;
   supplierArticle?: string;
   internalArticle?: string;
   customerArticle?: string;
   source?: string;
-  customerId?: number;
   purchaseUnit?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
-  invoiceNameEn?: string;
   technique?: string;
   construction?: string;
   density?: string;
   composition?: string;
   compositionEn?: string;
+  invoiceNameEn?: string;
   specification?: string;
   weight?: number;
   conversionRate?: number;
@@ -36,7 +36,6 @@ export interface MaterialDto {
   specialPrice?: boolean;
   exclusivePrice?: boolean;
   status?: string;
-  supplier?: SupplierVo;
-  customer?: CustomerVo;
+  supplier?: Partial<SupplierDto>;
+  customer?: Partial<CustomerDto>;
 }
-

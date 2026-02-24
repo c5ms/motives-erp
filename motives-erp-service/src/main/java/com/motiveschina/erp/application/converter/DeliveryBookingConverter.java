@@ -3,17 +3,12 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
@@ -21,47 +16,23 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-
 public class DeliveryBookingConverter {
 
-    private final DeliveryBookingRepository deliveryBookingRepository;
-    private final CustomerRepository customerRepository;
-    private final ForwarderRepository forwarderRepository;
     private final ModelMapper modelMapper;
 
-    public DeliveryBookingVo toVo(DeliveryBooking booking) {
-        if (booking == null) return null;
-        return DeliveryBookingVo.builder()
-            .id(booking.getId())
-            .no(booking.getNo())
-            .status(booking.getStatus())
-            .currency(booking.getCurrency())
-            .totalAmount(booking.getTotalAmount())
-            .remark(booking.getRemark())
-            .totalQuantity(booking.getTotalQuantity())
-            .bookedAt(booking.getBookedAt())
-            .build();
-    }
-
-    public Optional<DeliveryBookingVo> toVo(Long id) {
-        if (id == null) return Optional.empty();
-        return deliveryBookingRepository.findById(id).map(this::toVo);
-    }
 
     public DeliveryBookingDto toDto(DeliveryBooking booking) {
         if (booking == null) return null;
-        var customerId = booking.getCustomer() != null ? booking.getCustomer().getId() : null;
-        var forwarderId = booking.getForwarder() != null ? booking.getForwarder().getId() : null;
         return new DeliveryBookingDto()
             .setId(booking.getId())
             .setVersion(booking.getVersion())
             .setNo(booking.getNo())
-            .setCustomerId(customerId)
-            .setCustomer(Optional.ofNullable(customerId).flatMap(customerRepository::findById).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setCustomerId(booking.getCustomer() != null ? booking.getCustomer().getId() : null)
+            .setCustomer(Optional.ofNullable(booking.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setGoodType(booking.getGoodType())
             .setFeeAllocationMethod(booking.getFeeAllocationMethod())
-            .setForwarderId(forwarderId)
-            .setForwarderVo(Optional.ofNullable(forwarderId).flatMap(forwarderRepository::findById).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null))
+            .setForwarderId(booking.getForwarder() != null ? booking.getForwarder().getId() : null)
+            .setForwarderVo(Optional.ofNullable(booking.getForwarder()).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null))
             .setRemark(booking.getRemark())
             .setTotalQuantity(booking.getTotalQuantity())
             .setTotalGrossWeight(booking.getTotalGrossWeight())

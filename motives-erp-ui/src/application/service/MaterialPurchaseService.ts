@@ -1,5 +1,5 @@
 import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
-import MaterialScheduleStatus from "@/application/model/enums/MaterialPurchaseStatus.ts";
+import MaterialScheduleStatus from "@/application/model/dict/MaterialPurchaseStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canEdit(schedule: MaterialPurchaseDto) {

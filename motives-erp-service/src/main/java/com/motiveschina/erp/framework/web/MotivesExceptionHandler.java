@@ -1,6 +1,5 @@
 package com.motiveschina.erp.framework.web;
 
-import cn.hutool.core.exceptions.ExceptionUtil;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.ErrorResult;
 import com.motiveschina.erp.framework.core.NotFoundException;

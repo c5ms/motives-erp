@@ -128,7 +128,7 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import XEUtils from "xe-utils";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";

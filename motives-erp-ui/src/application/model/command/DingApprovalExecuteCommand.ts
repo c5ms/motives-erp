@@ -1,6 +1,5 @@
 export interface DingApprovalExecuteCommand {
-  processInstanceId: string;
-  result: 'agree' | 'refuse';
+  processInstanceId?: string;
+  result?: string;
   remark?: string;
 }
-
