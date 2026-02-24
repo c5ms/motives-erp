@@ -35,11 +35,9 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "code", length = 200, unique = true)
     private String code;
 
-    @Column(name = "type", length = 500)
-    private String type;
-
-    @Column(name = "path", length = 500)
-    private String path;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_type_id")
+    private MaterialType materialType;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "nature", length = 20)

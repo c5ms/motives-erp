@@ -1,4 +1,4 @@
-import type InventoryCollateOrderDto from "@/application/model/dto/InventoryCollateOrderDto";
+import type {InventoryCollateOrderDto} from "@/application/model/dto/InventoryCollateOrderDto";
 import {isExisting} from "@/framework/util/Checks.ts";
 import InventoryCollateOrderStatus from "@/application/model/dict/InventoryCollateOrderStatus.ts";
 

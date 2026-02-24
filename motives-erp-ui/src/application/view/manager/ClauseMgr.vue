@@ -82,7 +82,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

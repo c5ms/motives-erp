@@ -25,6 +25,7 @@
       </template>
       <template #data>
         <el-table :data="customerGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="#" prop="id" width="80"/>
           <el-table-column label="编码" prop="code" width="130"/>
           <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditCustomer)"/>
           <el-table-column label="简称" prop="shortName" width="150"/>

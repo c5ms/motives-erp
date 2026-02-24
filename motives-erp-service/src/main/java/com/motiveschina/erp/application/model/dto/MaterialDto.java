@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.MaterialTypeVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialNature;
@@ -30,8 +31,8 @@ public class MaterialDto {
     @Schema(description = "物料分类")
     private String type;
 
-    @Schema(description = "物料分类路径", accessMode = Schema.AccessMode.READ_ONLY)
-    private String path;
+    @Schema(description = "物料分类", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialTypeVo materialType;
 
     @Schema(description = "性质", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialNature nature;

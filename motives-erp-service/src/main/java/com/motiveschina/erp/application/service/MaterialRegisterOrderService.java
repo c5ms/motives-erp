@@ -114,8 +114,8 @@ public class MaterialRegisterOrderService {
         for (MaterialRegisterOrderItem item : order.getItems()) {
             var material = new Material();
             material.setSchemaVersion(Material.SCHEMA_V_2_0);
-            material.setType(materialType.getCode());
-            material.setPath(materialType.getPath());
+
+            material.setMaterialType(materialType);
             material.setCategory(materialType.getCategory());
             material.setNature(materialType.getNature());
             material.setSupplier(order.getSupplier());

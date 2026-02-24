@@ -43,8 +43,8 @@
               </el-form-item>
               <el-form-item label="报价单" prop="quotationId">
                 <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId"
-                  :customer-id="bulkOrderDetail.data.customerId"
-                  @select="handleQuotationSelect"/>
+                                         :customer-id="bulkOrderDetail.data.customerId"
+                                         @select="handleQuotationSelect"/>
               </el-form-item>
               <el-form-item class="col-span-1" label="对外工厂">
                 <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
@@ -57,8 +57,8 @@
               </el-form-item>
               <el-form-item :rules="[{required: true, message: 'PO号必填'}]" label="PO号" prop="po">
                 <div class="grid grid-cols-2 gap-1 w-full">
-                  <el-input v-model.trim="bulkOrderDetail.data.po" clearable maxlength="50" />
-                  <el-input v-model.trim="bulkOrderDetail.data.poItem" clearable maxlength="50" placeholder="子单号" />
+                  <el-input v-model.trim="bulkOrderDetail.data.po" clearable maxlength="50"/>
+                  <el-input v-model.trim="bulkOrderDetail.data.poItem" clearable maxlength="50" placeholder="子单号"/>
                 </div>
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
@@ -101,10 +101,10 @@
                 <el-input disabled :value="bulkOrderDetail.data.sizes?.join(', ') ?? ''"/>
               </el-form-item>
               <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
-                <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit/>
+                <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
               </el-form-item>
               <el-form-item class="col-span-2" label="订单备注" prop="remark">
-                <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit/>
+                <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
               </el-form-item>
               <el-form-item label="物料清单" prop="bulkPlanId">
                 <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
@@ -121,7 +121,7 @@
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
@@ -136,11 +136,10 @@ import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
-import HeroPage from "@/application/view/common/HeroPage.vue";
+
 const props = defineProps<{
   id: number;
 }>()
@@ -226,7 +225,7 @@ const handleQuotationSelect = (quotation: BulkQuotationDto | null) => {
     bulkOrderDetail.data!.quotation = undefined
     return
   }
-  bulkOrderDetail.data!.quotation = { ...quotation }
+  bulkOrderDetail.data!.quotation = {...quotation}
   bulkOrderDetail.data!.unitPrice = quotation.unitPrice ?? bulkOrderDetail.data!.unitPrice
   bulkOrderDetail.data!.currency = quotation.currency ?? bulkOrderDetail.data!.currency
   bulkOrderDetail.data!.color = quotation.color ?? bulkOrderDetail.data!.color

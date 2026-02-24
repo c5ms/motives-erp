@@ -27,33 +27,39 @@
         </template>
 
         <template #data>
-          <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectMaterial">
+          <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelectMaterial">
             <el-table-column label="ID" prop="id" width="60"/>
-            <el-table-column label="品号" prop="supplierArticle"/>
+            <el-table-column label="ID" prop="id" width="90"/>
+            <el-table-column label="分类" prop="materialType.path" min-width="130"/>
+            <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
+            <el-table-column label="供应商品号" prop="supplierArticle" :formatter="appGridFormatter.link(handleSelectMaterial)"/>
+            <el-table-column label="客户品号" prop="customerArticle"/>
             <el-table-column label="我司品号" prop="internalArticle"/>
             <el-table-column label="开票品名" prop="invoiceName"/>
-            <el-table-column label="加工方式" prop="technique"/>
-            <el-table-column label="供应商" prop="supplier.shortName"/>
-            <el-table-column label="纱织" prop="construction"/>
-            <el-table-column label="密度" prop="density"/>
-            <el-table-column label="颜色" prop="color"/>
-            <el-table-column label="成分" prop="composition"/>
-            <el-table-column label="单位" prop="purchaseUnit" v-slot="{row}">
-              <div class="justify-center items-center space-x-1">
-                <span>1</span>
-                <span>{{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
-                <span v-if="row.conversionRate!==1">=</span>
-                <span v-if="row.conversionRate!==1">{{ row.conversionRate }}</span>
-                <span v-if="row.conversionRate!==1">{{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
-              </div>
+            <el-table-column label="开票品名-英" prop="invoiceNameEn"/>
+            <el-table-column label="登记客户" prop="customer.shortName" width="130"/>
+            <el-table-column label="登记来源" prop="source" width="70" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
+            <el-table-column label="单位/转换率" prop="purchaseUnit" width="140" v-slot="{row}">
+              <span>1 {{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
+              <span v-if="row.conversionRate != null && row.conversionRate !== 1"> = {{ row.conversionRate }} {{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
             </el-table-column>
-            <el-table-column label="币种" prop="purchaseCurrency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency,true)"/>
-            <el-table-column label="分类" prop="path"/>
-            <el-table-column label="登记来源" prop="source" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
-            <el-table-column label="宽度" prop="width"/>
-            <el-table-column label="克重" prop="weight" align="right"/>
-            <el-table-column label="编码" prop="code"/>
-            <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
+            <el-table-column label="价格" prop="price" width="60" align="right"/>
+            <el-table-column label="币种" prop="purchaseCurrency" width="60" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+            <el-table-column label="特价" prop="specialPrice" width="50" align="center" :formatter="appGridFormatter.onTrue('是','warning')"/>
+            <el-table-column label="独享" prop="exclusivePrice" width="50" align="center" :formatter="appGridFormatter.onTrue('是','warning')"/>
+            <el-table-column label="纱织" prop="construction" width="90"/>
+            <el-table-column label="密度" prop="density" width="90"/>
+            <el-table-column label="规格" prop="specification" width="90"/>
+            <el-table-column label="克重" prop="weight" width="80" align="right"/>
+            <el-table-column label="成分" prop="composition" min-width="100"/>
+            <el-table-column label="成分-英）" prop="compositionEn" min-width="100"/>
+            <el-table-column label="颜色" prop="color" width="100"/>
+            <el-table-column label="颜色-英）" prop="colorEn" width="100"/>
+            <el-table-column label="起订量" prop="minimumOrderQuantity" width="80" align="right"/>
+            <el-table-column label="生产周期-天" prop="productionCycleDays" align="center"/>
+            <el-table-column label="加工方式" prop="technique" min-width="100"/>
+            <el-table-column label="物料编码" prop="code" min-width="180"/>
+            <el-table-column label="备注" prop="remark" min-width="130"/>
           </el-table>
         </template>
       </app-grid-view>
@@ -81,6 +87,7 @@ import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
 import XEUtils from "xe-utils/ctor";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   category?: string;

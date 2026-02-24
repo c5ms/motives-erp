@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.MaterialTypeVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.sys.material.Material;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,9 @@ public class MaterialConverter {
             .setSupplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
             .setSupplier(Optional.ofNullable(material.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomerId(material.getCustomer() != null ? material.getCustomer().getId() : null)
-            .setCustomer(Optional.ofNullable(material.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+            .setCustomer(Optional.ofNullable(material.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setType(material.getMaterialType() != null ? material.getMaterialType().getCode() : null)
+            .setMaterialType(Optional.ofNullable(material.getMaterialType()).map(t -> modelMapper.map(t, MaterialTypeVo.class)).orElse(null));
     }
 
 

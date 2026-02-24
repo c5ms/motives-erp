@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialTypeDto } from '@/application/model/dto/MaterialTypeDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialDto {
@@ -6,7 +7,7 @@ export interface MaterialDto {
   code?: string;
   category?: string;
   type?: string;
-  path?: string;
+  materialType?: Partial<MaterialTypeDto>;
   nature?: MaterialNature;
   supplierId?: number;
   customerId?: number;
