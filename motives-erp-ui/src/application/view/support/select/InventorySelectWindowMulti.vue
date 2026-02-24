@@ -141,7 +141,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 
 const props = defineProps<{
   materialId?: number | null;

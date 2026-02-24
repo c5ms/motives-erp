@@ -126,7 +126,7 @@ const PAGE_SIZE = 15;
 const props = withDefaults(
   defineProps<{
     modelValue: boolean;
-    businessType: import("@/application/model/enums/CommentBusinessType").CommentBusinessTypeValue | "";
+    businessType: import("@/application/model/dict/CommentBusinessType").CommentBusinessTypeValue | "";
     businessId: number | null;
     title?: string;
   }>(),
@@ -155,7 +155,7 @@ const loadingMore = ref(false);
 const submitLoading = ref(false);
 const replyLoading = ref(false);
 const newContent = ref("");
-const newIsImportant = ref<import("@/application/model/enums/CommentImportance").CommentImportanceValue>("NORMAL");
+const newIsImportant = ref<import("@/application/model/dict/CommentImportance").CommentImportanceValue>("NORMAL");
 const replyingId = ref<number | null>(null);
 const replyContent = ref("");
 
