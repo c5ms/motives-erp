@@ -40,6 +40,7 @@ public class CusExpRequestConverter {
             .setInvoiceNos(invoiceNos)
             .setCompanyId(request.getCompany() != null ? request.getCompany().getId() : null)
             .setCompanyVo(Optional.ofNullable(request.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setCurrency(request.getCurrency())
             .setExchangeRate(request.getExchangeRate())
             .setCusExpDecId(request.getCusExpDecId())
             .setStatus(request.getStatus() != null ? request.getStatus().name() : null)

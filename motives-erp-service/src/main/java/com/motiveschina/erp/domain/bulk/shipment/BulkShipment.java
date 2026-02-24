@@ -77,6 +77,14 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
+    // 报关委托ID（关联 cus_exp_request）
+    @Column(name = "cus_exp_request_id")
+    private Long cusExpRequestId;
+
+    // 报关受理ID（关联 cus_exp_dec）
+    @Column(name = "cus_exp_dec_id")
+    private Long cusExpDecId;
+
     // 走货数量
     @Column(name = "quantity")
     private Integer quantity;

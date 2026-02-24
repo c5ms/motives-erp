@@ -36,6 +36,9 @@ public class CusExpRequestDto {
     @Schema(description = "公司抬头", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo companyVo;
 
+    @Schema(description = "币种")
+    private String currency;
+
     @Schema(description = "汇率")
     private BigDecimal exchangeRate;
 

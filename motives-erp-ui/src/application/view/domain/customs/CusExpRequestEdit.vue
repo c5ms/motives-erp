@@ -21,11 +21,11 @@
           <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
             <el-form-item label="申请编号"><span>{{ detail.data?.no }}</span></el-form-item>
             <el-form-item label="往来帐户"><span>{{ detail.data?.companyVo?.name }}</span></el-form-item>
+            <el-form-item label="币种" prop="currency">
+              <app-dict-select v-model="detail.data!.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" class="w-full"/>
+            </el-form-item>
             <el-form-item label="汇率" prop="exchangeRate">
               <el-input-number v-model="detail.data!.exchangeRate" :controls="false" :min="0" :precision="6" class="w-full"/>
-            </el-form-item>
-            <el-form-item label="报关单ID" prop="cusExpDecId">
-              <el-input v-model.number="detail.data!.cusExpDecId" :controls="false" type="number" placeholder="报关单（草稿）ID"/>
             </el-form-item>
             <el-form-item class="col-span-4" label="发票号">
               <div>{{ invoiceNosDisplay }}</div>
@@ -38,9 +38,9 @@
 
       <app-panel :icon="List" title="货物明细">
         <template #buttons>
-          <el-button v-if="goodsEditing" :icon="Check" :loading="goodsSaving" type="success" size="small" @click="handleSaveGoods">保存</el-button>
-          <el-button v-if="!goodsEditing" :icon="Edit" type="primary" size="small" @click="handleStartEditGoods">编辑</el-button>
-          <el-button v-if="goodsEditing" :icon="Back" type="primary" size="small" @click="handleCancelEditGoods">取消</el-button>
+          <el-button v-if="canEdit && goodsEditing" :icon="Check" :loading="goodsSaving" type="success" size="small" @click="handleSaveGoods">保存</el-button>
+          <el-button v-if="canEdit && !goodsEditing" :icon="Edit" type="primary" size="small" @click="handleStartEditGoods">编辑</el-button>
+          <el-button v-if="canEdit && goodsEditing" :icon="Back" type="primary" size="small" @click="handleCancelEditGoods">取消</el-button>
         </template>
         <div class="relative overflow-x-auto">
           <el-table :data="goodsList" border size="small" :row-key="getGoodRowKey" show-overflow-tooltip>
@@ -53,117 +53,119 @@
             </el-table-column>
             <el-table-column label="报关品名" min-width="140">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.customsProductName" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.customsProductName" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="英文品名" min-width="120">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.englishProductName" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.englishProductName" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="报关数量" width="90" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.customsQuantity" :is-editing="goodsEditing" :precision="4" type="number"/>
+                <rich-cell-editor v-model="row.customsQuantity" :is-editing="goodsEditing && canEdit" :precision="4" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="单位" width="60">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.unit" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-if="goodsEditing && canEdit" v-model="row.unit" :is-editing="true" type="text"/>
+                <app-dict-render v-else :dictionary="bizDictionary.GarmentUnit" :value="row.unit"/>
               </template>
             </el-table-column>
             <el-table-column label="净重(kg)" width="88" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.netWeight" :is-editing="goodsEditing" :precision="3" type="number"/>
+                <rich-cell-editor v-model="row.netWeight" :is-editing="goodsEditing && canEdit" :precision="3" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="毛重(kg)" width="88" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.grossWeight" :is-editing="goodsEditing" :precision="3" type="number"/>
+                <rich-cell-editor v-model="row.grossWeight" :is-editing="goodsEditing && canEdit" :precision="3" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="总体积" width="88" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.totalVolume" :is-editing="goodsEditing" :precision="4" type="number"/>
+                <rich-cell-editor v-model="row.totalVolume" :is-editing="goodsEditing && canEdit" :precision="4" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="箱数" width="68" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.boxCount" :is-editing="goodsEditing" :precision="0" type="number"/>
+                <rich-cell-editor v-model="row.boxCount" :is-editing="goodsEditing && canEdit" :precision="0" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="包装方式" min-width="100">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.packingMethod" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.packingMethod" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="HS编码" width="100">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.hsCode" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.hsCode" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="报关公司" min-width="100">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.customsCompany" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.customsCompany" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="国内货源地" min-width="100">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.domesticSource" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.domesticSource" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="仓库编号" width="90">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.warehouseNo" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.warehouseNo" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="卷号/箱号" min-width="90">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.rollOrBoxNo" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.rollOrBoxNo" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="付款方式" width="90">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.paymentMethod" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-if="goodsEditing && canEdit" v-model="row.paymentMethod" :is-editing="true" type="text"/>
+                <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="row.paymentMethod"/>
               </template>
             </el-table-column>
             <el-table-column label="出口单价" width="95" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.exportUnitPrice" :is-editing="goodsEditing" :precision="2" type="number"/>
+                <rich-cell-editor v-model="row.exportUnitPrice" :is-editing="goodsEditing && canEdit" :precision="2" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="出口总金额" width="100" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.exportTotalAmount" :is-editing="goodsEditing" :precision="2" type="number"/>
+                <rich-cell-editor v-model="row.exportTotalAmount" :is-editing="goodsEditing && canEdit" :precision="2" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="退税率" width="78" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.exportRebateRate" :is-editing="goodsEditing" :precision="2" type="number"/>
+                <rich-cell-editor v-model="row.exportRebateRate" :is-editing="goodsEditing && canEdit" :precision="2" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="英文单位" width="78">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.englishUnit" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.englishUnit" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="美元单价" width="88" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.exportUsdUnitPrice" :is-editing="goodsEditing" :precision="2" type="number"/>
+                <rich-cell-editor v-model="row.exportUsdUnitPrice" :is-editing="goodsEditing && canEdit" :precision="2" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="美元金额" width="88" align="right">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.exportUsdAmount" :is-editing="goodsEditing" :precision="2" type="number"/>
+                <rich-cell-editor v-model="row.exportUsdAmount" :is-editing="goodsEditing && canEdit" :precision="2" type="number"/>
               </template>
             </el-table-column>
             <el-table-column label="采购方式" width="88">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.purchaseMethod" :is-editing="goodsEditing" type="text"/>
+                <rich-cell-editor v-model="row.purchaseMethod" :is-editing="goodsEditing && canEdit" type="text"/>
               </template>
             </el-table-column>
             <el-table-column label="备注" min-width="100">
               <template #default="{ row }">
-                <rich-cell-editor v-model="row.remark" :is-editing="goodsEditing" type="textarea" :rows="1"/>
+                <rich-cell-editor v-model="row.remark" :is-editing="goodsEditing && canEdit" type="textarea" :rows="1"/>
               </template>
             </el-table-column>
           </el-table>
@@ -187,6 +189,7 @@ import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequest
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CusExpRequestService from "@/application/service/CusExpRequestService.ts";
 import CusExpRequestBulks from "@/application/view/domain/customs/CusExpRequestBulks.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
@@ -241,7 +244,6 @@ async function handleSaveGoods() {
     goodsEditing.value = false;
     notifier.messageSuccess("货物明细已保存");
   } catch (e) {
-    notifier.messageError((e as Error)?.message ?? "保存失败");
   } finally {
     goodsSaving.value = false;
   }
@@ -295,7 +297,6 @@ async function handleSubmit() {
     detail.merge(saved);
     notifier.messageSuccess("已提交");
   } catch (e) {
-    notifier.messageError((e as Error)?.message ?? "提交失败");
   } finally {
     isSubmitting.value = false;
   }
@@ -310,7 +311,6 @@ async function handleRevoke() {
     detail.merge(saved);
     notifier.messageSuccess("已撤销");
   } catch (e) {
-    notifier.messageError((e as Error)?.message ?? "撤销失败");
   } finally {
     isRevoking.value = false;
   }
@@ -325,7 +325,6 @@ async function handleDelete() {
     notifier.messageSuccess("已删除");
     emits("deleted");
   } catch (e) {
-    notifier.messageError((e as Error)?.message || "删除失败");
   } finally {
     isDeleting.value = false;
   }

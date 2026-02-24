@@ -78,6 +78,7 @@ public class CusExpRequestService {
         }
 
         request.setExchangeRate(dto.getExchangeRate());
+        request.setCurrency(dto.getCurrency());
         request.setCusExpDecId(dto.getCusExpDecId());
         if (dto.getInvoiceNos() != null) {
             request.setInvoiceNos(new ArrayList<>(dto.getInvoiceNos()));

@@ -1,0 +1,129 @@
+<template>
+  <app-panel :icon="Dollar" title="费用明细">
+    <template #buttons>
+      <el-button :disabled="!canEdit" :icon="Plus" type="primary" @click="handleAdd()">新增</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
+    </template>
+    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无费用" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column label="费用类型" min-width="120">
+        <template #default="{ row }">
+          <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
+          <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="预计金额" min-width="120" align="right">
+        <template #default="{ row }">
+          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.expectedAmount" type="number" class="w-full" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, { currency: dec?.currency }) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际金额" min-width="120" align="right">
+        <template #default="{ row }">
+          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.actualAmount" type="number" class="w-full" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, { currency: dec?.currency }) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" min-width="160">
+        <template #default="{ row }">
+          <el-input v-if="row.isEditing && canEdit" v-model="row.item.remark" class="w-full" @input="markChanged(row)"/>
+          <span v-else>{{ row.item.remark || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="80">
+        <template #default="{ row }">
+          <el-button :icon="Delete" type="danger" @click="markDeleted(row)">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </app-panel>
+</template>
+
+<script lang="ts" setup>
+import {computed, watch} from "vue";
+import {Back, Check, Delete, Dollar, Plus} from "@icon-park/vue-next";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
+import type {CusExpDecFeeDto} from "@/application/model/dto/CusExpDecFeeDto.ts"
+import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
+import CusExpDecService from "@/application/service/CusExpDecService.ts";
+import Notifier from "@/framework/util/Notifier.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
+import utils from "@/framework/util/Utils.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+
+const props = defineProps<{
+  dec: CusExpDecDto | null;
+}>();
+
+const emits = defineEmits<{ (e: "fees-changed"): void }>();
+
+const loading = useLoading();
+const canEdit = computed(() => props.dec != null && CusExpDecService.canEdit(props.dec));
+
+const {
+  markChanged,
+  markDeleted,
+  startEdit,
+  addItem,
+  merge,
+  restore,
+  initial,
+  editableItems,
+  isAnyEditing,
+} = useArrayEditor<CusExpDecFeeDto>([]);
+
+watch(
+  () => [props.dec?.id, props.dec?.version, props.dec?.fees],
+  () => {
+    const fees = props.dec?.fees;
+    initial(fees && fees.length ? [...fees] : []);
+  },
+  {immediate: true, deep: true}
+);
+
+async function cancelEdit() {
+  if (editableItems.some((e) => e.isChanged || e.isDeleted)) {
+    await Notifier.messageConfirm("您对费用有更改未保存，确认要取消编辑吗？");
+  }
+  restore();
+}
+
+function handleAdd() {
+  addItem({
+    feeType: undefined,
+    expectedAmount: undefined,
+    actualAmount: undefined,
+    remark: undefined,
+  });
+  const newRow = editableItems[editableItems.length - 1];
+  if (newRow) startEdit(newRow);
+}
+
+function handleRowDblClick(row: EditableItem<CusExpDecFeeDto>) {
+  if (!row.isEditing && canEdit.value) startEdit(row);
+}
+
+function getRowClass({row}: { row: EditableItem<CusExpDecFeeDto> }) {
+  return row.isDeleted ? "text-gray-300 line-through" : "";
+}
+
+async function saveAll() {
+  if (!props.dec?.id) return;
+  const payload = editableItems.filter((e) => !e.isDeleted).map((e) => e.item);
+  try {
+    loading.startLoading();
+    await cusExpDecApi.updateFees(props.dec.id, payload);
+    merge();
+    Notifier.messageSuccess("已保存");
+    emits("fees-changed");
+  } catch (e) {
+    Notifier.messageError((e as Error)?.message ?? "保存失败");
+  } finally {
+    loading.finishLoading();
+  }
+}
+</script>

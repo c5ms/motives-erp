@@ -42,6 +42,9 @@
           <el-form-item :rules="[{required:true,message:'请选择往来帐户'}]" label="往来帐户" prop="companyId">
             <company-select v-model="requestCreator.data.companyId" placeholder="请选择往来帐户" class="w-full"/>
           </el-form-item>
+          <el-form-item label="币种" prop="currency">
+            <app-dict-select v-model="requestCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择币种" class="w-full"/>
+          </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
             <el-input-number v-model="requestCreator.data.exchangeRate" :controls="false" :min="0" :precision="6" placeholder="汇率" class="w-full"/>
           </el-form-item>
@@ -69,6 +72,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -105,6 +109,7 @@ function handleOpenDetail(row: CusExpRequestDto) {
 function handleCreate() {
   requestCreator.edit({
     companyId: undefined as unknown as number,
+    currency: undefined,
     exchangeRate: undefined,
     goods: [],
   });
@@ -116,6 +121,7 @@ async function saveNewRequest() {
     requestCreator.startWriting();
     const saved = await cusExpRequestApi.save({
       companyId: requestCreator.data.companyId!,
+      currency: requestCreator.data.currency,
       exchangeRate: requestCreator.data.exchangeRate,
       goods: requestCreator.data.goods ?? [],
     });

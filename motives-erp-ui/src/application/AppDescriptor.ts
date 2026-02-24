@@ -62,6 +62,7 @@ import CostOverview from "@/application/view/analysis/CostOverview.vue";
 import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCenter.vue";
 import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTransferOrderMgr.vue";
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
+import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 
 
 export default createApplication({
@@ -161,6 +162,7 @@ export default createApplication({
       icon: markRaw(Ship),
       children: [
         {label: "报关委托", name: SystemPages.cus_exp_request_mgr, path: "/CusExpRequestMgr", component: CusExpRequestMgr},
+        {label: "报关受理", name: SystemPages.cus_exp_dec_mgr, path: "/CusExpDecMgr", component: CusExpDecMgr},
         {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
         {label: "加贸手册", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
         {label: "核注清单", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},

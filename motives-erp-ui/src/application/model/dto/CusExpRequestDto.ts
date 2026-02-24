@@ -10,6 +10,7 @@ export interface CusExpRequestDto {
   invoiceNos?: Array<string>;
   companyId?: number;
   companyVo?: Partial<CompanyDto>;
+  currency?: string;
   exchangeRate?: number;
   cusExpDecId?: number;
   status?: string;

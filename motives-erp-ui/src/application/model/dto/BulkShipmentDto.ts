@@ -40,4 +40,6 @@ export interface BulkShipmentDto {
   remark?: string;
   status?: string;
   isFinal?: boolean;
+  /** 报关委托编号（仅 listBulkShipments 等场景返回） */
+  cusExpRequestNo?: string;
 }

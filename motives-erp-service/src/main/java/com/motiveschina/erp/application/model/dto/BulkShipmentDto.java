@@ -120,5 +120,6 @@ public class BulkShipmentDto {
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;
 
-
+    @Schema(description = "报关委托编号（仅 listBulkShipments 等场景填充）", accessMode = Schema.AccessMode.READ_ONLY)
+    private String cusExpRequestNo;
 }

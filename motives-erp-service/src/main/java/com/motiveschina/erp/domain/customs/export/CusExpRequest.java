@@ -39,6 +39,9 @@ public class CusExpRequest extends AbstractDomainRoot {
     @JoinColumn(name = "company_id")
     private Company company;
 
+    @Column(name = "currency", length = 20)
+    private String currency;
+
     @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exchangeRate;
 
@@ -68,7 +71,7 @@ public class CusExpRequest extends AbstractDomainRoot {
             .distinct()
             .sorted()
             .toList();
-        this.invoiceNos = list != null ? new ArrayList<>(list) : new ArrayList<>();
+        this.invoiceNos = new ArrayList<>(list);
     }
 
     public boolean canDelete() {
@@ -88,6 +91,7 @@ public class CusExpRequest extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == CusExpRequestStatus.EFFECTIVE, "仅生效可撤销");
+        AssertionUtils.must(this.cusExpDecId == null, "已关联报关受理，不可撤销");
         this.status = CusExpRequestStatus.DRAFT;
     }
 }
