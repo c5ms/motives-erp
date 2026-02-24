@@ -88,6 +88,9 @@ public class CusExpDecService {
         var dec = cusExpDecRepository.require(id);
         AssertionUtils.must(dec.canDelete(), "只有草稿状态的报关单可以删除");
         onDecDetached(id);
+        var bulkShipments = bulkShipmentRepository.findByCusExpDecId(id);
+        bulkShipments.forEach(bulkShipment -> bulkShipment.setCusExpDecId(null));
+        bulkShipmentRepository.saveAll(bulkShipments);
         cusExpDecRepository.delete(dec);
     }
 

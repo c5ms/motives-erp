@@ -130,6 +130,10 @@ public class CusExpRequestService {
     public void delete(Long id) {
         var request = cusExpRequestRepository.require(id);
         AssertionUtils.must(request.canDelete(), "仅草稿可删除");
+        var bulkShipmentIds = request.getGoods().stream().map(CusExpRequestGood::getBulkShipmentId).toList();
+        var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
+        bulkShipments.forEach(bulkShipment -> bulkShipment.setCusExpRequestId(null));
+        bulkShipmentRepository.saveAll(bulkShipments);
         cusExpRequestRepository.delete(request);
     }
 
@@ -156,6 +160,9 @@ public class CusExpRequestService {
             .max()
             .orElse(-1) + 1);
         var ships = bulkShipmentRepository.findAllById(bulkShipmentIds);
+        boolean anyBoundToOther = ships.stream()
+            .anyMatch(ship -> ship.getCusExpRequestId() != null && !ship.getCusExpRequestId().equals(requestId));
+        AssertionUtils.must(!anyBoundToOther, "所选走货计划中已有被其他报关委托添加的，不可重复添加");
         ships.forEach(ship -> {
             var order = ship.getBulkOrder();
             var good = new CusExpRequestGood();
@@ -230,10 +237,15 @@ public class CusExpRequestService {
             .filter(Objects::nonNull)
             .distinct()
             .toList();
-        var allDraft = bulkShipmentRepository.findByStatus(BulkShipmentStatus.REQUESTED);
-        if (alreadyIds.isEmpty()) return allDraft.stream().map(bulkShipmentConverter::toDto).toList();
+        var allRequested = bulkShipmentRepository.findByStatus(BulkShipmentStatus.REQUESTED);
+        // 走货计划只能被一个报关委托添加：仅展示未关联任何委托，或已关联本报关委托的
+        var available = allRequested.stream()
+            .filter(b -> b.getCusExpRequestId() == null || requestId.equals(b.getCusExpRequestId()));
+        if (alreadyIds.isEmpty()) {
+            return available.map(bulkShipmentConverter::toDto).toList();
+        }
         var excludeSet = new HashSet<>(alreadyIds);
-        return allDraft.stream().filter(b -> !excludeSet.contains(b.getId())).map(bulkShipmentConverter::toDto).toList();
+        return available.filter(b -> !excludeSet.contains(b.getId())).map(bulkShipmentConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)

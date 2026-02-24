@@ -20,6 +20,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByStatus(BulkShipmentStatus status);
 
+    List<BulkShipment> findByCusExpDecId(Long cusExpDecId);
+
+
     @Modifying
     @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")
     void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentStatus status);
