@@ -13,7 +13,6 @@ export interface ProductionScheduleDto {
   bulkOrder?: Partial<BulkOrderDto>;
   quantity?: number;
   deliveredQty?: number;
-  produced?: number;
   deliveryDate?: string;
   actualCuttingDate?: string;
   materialReadyDate?: string;

@@ -7,6 +7,7 @@ export interface SampleOrderDeliveryDto {
   sampleOrderId?: number;
   deliveryDate?: string;
   expressNo?: string;
+  status?: string;
   quantity?: number;
   remark?: string;
 }

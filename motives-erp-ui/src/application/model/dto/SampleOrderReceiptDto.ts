@@ -8,5 +8,6 @@ export interface SampleOrderReceiptDto {
   receiptDate?: string;
   warehouse?: string;
   remark?: string;
+  status?: string;
   quantity?: number;
 }

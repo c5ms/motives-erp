@@ -18,7 +18,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **application.view.support**：选择器（select）、链接（link）、单元格（cell）等可复用组件，被 Mgr/Edit 引用。
 - **application.view.common**：通用布局或区块，如 HeroPage.vue，供详情页使用。
 - **application.api**：按资源一个文件，如 bulkOrderApi.ts、sampleUsageApi.ts，封装后端 资源名.动作 的请求。
-- **application.model**：**dto**、**query**、**vo**、**enums**（状态等枚举）、**dictionary**（SysDictionary、BizDictionary）。与后端 DTO/枚举一致。**DTO/query/vo 一个聚合根一个文件**，聚合根及其子项（ItemDto、ChargeDto 等）同文件；**全部用命名导出**（`export interface XxxDto`、`export interface XxxItemDto`），禁止 default 导出。
+- **application.model**：**dto**、**query**、**vo**、**enums**（状态等枚举）、**dictionary**（SysDictionary、BizDictionary）。与后端 DTO/枚举一致。**DTO 一个聚合根一个文件**，主 DTO 与子项可同文件或子项单独文件（典型见 MaterialPurchaseContractDto）；**全部命名导出**（`export interface XxxDto`），禁止 default；关联对象用 `Partial<XxxDto>`，外键与嵌套成对（xxxId + xxx）。
 - **application.service**：前端业务规则，如 XxxService.canEdit、canSubmit、canDelete，供模板里按钮禁用与展示逻辑使用，不请求接口。
 - **framework**：**component**（AppPage、AppGridView、AppPanel、AppEditorWindow、AppDictSelect 等）、**util**（useDataGrid、useDataEditor、useDataDetail、useOpenById、Notifier、appGridFormatter 等）、**page**（Main、Todo 等）。业务代码只依赖 framework，不反向依赖。AppPanel 有 `interactive` 属性，为 true 时呈可点击卡片样式（hover 阴影、边框高亮、@click）。
 
@@ -51,7 +51,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 
 禁止：在模板里写 `status === 'DRAFT'`，用 XxxService.canEdit/canSubmit/canDelete；日期/金额/状态列手写格式化，用 appGridFormatter；魔法字符串，用 const/SystemFormats/SystemPages/枚举；DTO/query/vo 用 default 导出，应全部命名导出。
 
-**DTO 约定**：一个聚合根一个文件；主 DTO 与子项（ItemDto、ChargeDto 等）同文件；全部 `export interface XxxDto`、`export interface XxxItemDto` 命名导出，禁止 `export default`。
+**DTO 约定**（典型模式见 MaterialPurchaseContractDto）：一个聚合根一个文件；主 DTO 与子项可同文件或子项单独文件（复杂聚合如采购合同子项单独）；全部 `export interface XxxDto` 命名导出，禁止 default；字段全部 `?` 可选；外键与嵌套成对 `xxxId?: number` + `xxx?: Partial<XxxDto>`；关联对象统一用 Partial 包裹；子列表 `items?: Array<XxxItemDto>`；用 `import type` 引入关联 DTO。
 
 ---
 
@@ -67,11 +67,12 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **如果要** 状态比较/按钮是否可用 **，就** 用 XxxService.canEdit、canSubmit、canDelete 等，禁止在页面写 `status === 'DRAFT'`。
 - **如果要** 表格列展示 **，就** 用 `appGridFormatter.link/dict/date/money/number/onEmpty` 等，禁止列里 `|| '-'` 或手写状态文案；状态列用 `appGridFormatter.dict(SysDictionary.Xxx)` 或 `<app-dict-render>`。
 - **如果要** 日期/金额/常量 **，就** SystemFormats.date|datetime、utils.formatter.money、SystemDefaults、SystemPages，禁止手写格式或路由字符串。
-- **如果要** 枚举展示或比较 **，就** 从 `@/application/model/enums/XxxStatus.ts` 引入；新建设值用 `XxxStatus.DRAFT.name`；展示用 SysDictionary.Xxx + formatter 或 app-dict-render。
+- **如果要** 枚举展示或比较 **，就** 从 `@/application/model/dict/XxxStatus.ts` 引入；新建设值用 `XxxStatus.DRAFT.name`；展示用 SysDictionary.Xxx + formatter 或 app-dict-render。
 - **如果要** 删除或状态变更 **，就** Notifier.messageConfirm 确认 → api.delete/submit/revoke → query 或 detail.load、emit('saved')；编辑中 startWriting/finishWriting。
 - **如果要** 表单校验与重置 **，就** formRef useTemplateRef，提交前 get(formRef)?.validate()，取消或重置后 clearValidate；编辑态 `:disabled="!detail.isEditing"`。
 - **如果要** 复制一条 **，就** XEUtils.clone 去掉 id、version、no，status 设为草稿，子项按需过滤。
 - **如果要** 输入数字 **，就** 用 `<el-input type="number" v-model="row.quantity" />`，禁止用 el-input-number 或普通 input。
+- **如果要** 设计或新增 DTO **，就** 参考 MaterialPurchaseContractDto：一个聚合根一个文件；主 DTO 与子项（ItemDto、EntryDto 等）可同文件或子项单独文件；全部 `export interface XxxDto` 命名导出，禁止 default；字段全部可选 `?`；外键与嵌套成对 `xxxId?: number` + `xxx?: Partial<XxxDto>`，关联对象用 Partial 包裹表示可能部分回填；子列表 `items?: Array<XxxItemDto>`；用 `import type` 引入关联 DTO。禁止在关联 DTO 上写完整类型，统一用 Partial。
 
 ---
 
@@ -79,7 +80,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 
 **系统字典（SysDictionary）**：与后端枚举一一对应，用于状态、类型等固定选项的展示与筛选。
 
-- **定义**：在 `application/model/enums/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 可选用于标签颜色）。
+- **定义**：在 `application/model/dict/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 可选用于标签颜色）。
 - **注册**：在 `application/model/dictionary/SysDictionary.ts` 中 import 该枚举，并写入 `XxxStatus: Dictionary.fromObject(XxxStatus)`。
 - **使用**：模板或表格用 `SysDictionary.XxxStatus`、`appGridFormatter.dict(SysDictionary.XxxStatus)`、`<app-dict-render :dictionary="SysDictionary.XxxStatus" :value="row.status"/>`、`<app-dict-select :dictionary="SysDictionary.XxxStatus" v-model="..."/>`。禁止手写「草稿」「已启用」等文案。
 

@@ -8,5 +8,6 @@ export interface MaterialPurchaseOrderItemDto {
   material?: Partial<MaterialDto>;
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
+  quantity?: number;
   remark?: string;
 }

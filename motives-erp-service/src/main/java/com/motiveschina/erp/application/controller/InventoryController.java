@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.InventoryDto;
 import com.motiveschina.erp.application.model.dto.InventoryLogDto;
 import com.motiveschina.erp.application.model.query.InventoryQuery;
 import com.motiveschina.erp.application.service.InventoryService;
+import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,6 +42,7 @@ public class InventoryController {
     public List<InventoryLogDto> listLogs(@Parameter(description = "库存ID") @RequestParam Long inventoryId) {
         return inventoryService.listLogs(inventoryId);
     }
+    private final InventoryRepository inventoryRepository;
 
     @Operation(summary = "物料库存分页查询")
     @GetMapping("inventory.queryMaterial")
@@ -48,18 +52,12 @@ public class InventoryController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "物料库存列表查询")
-    @GetMapping("inventory.listMaterial")
-    public List<InventoryDto> listMaterial(@ParameterObject InventoryQuery query,
-                                           @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        return inventoryService.listMaterial(query, sort);
-    }
 
     @Operation(summary = "调拨可用物料库存分页查询")
-    @GetMapping("inventory.queryTransferMaterial")
-    public PageResult<InventoryDto> queryTransferMaterial(@ParameterObject InventoryQuery query,
+    @GetMapping("inventory.queryInventoryMaterial")
+    public PageResult<InventoryDto> queryInventoryMaterial(@ParameterObject InventoryQuery query,
                                                           @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = inventoryService.queryTransferMaterial(query, pageable);
+        var result = inventoryService.queryInventoryMaterial(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
@@ -84,6 +82,18 @@ public class InventoryController {
                                                        @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         var result = inventoryService.querySampleGarment(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "设置库存是否锁定")
+    @PostMapping("inventory.setLocked")
+    public InventoryDto setLocked(@RequestParam Long id, @RequestParam boolean locked) {
+        return inventoryService.setLocked(id, locked);
+    }
+
+    @Operation(summary = "设置库存是否共享")
+    @PostMapping("inventory.setShared")
+    public InventoryDto setShared(@RequestParam Long id, @RequestParam boolean shared) {
+        return  inventoryService.setShared(id, shared);
     }
 }
 

@@ -16,4 +16,5 @@ export interface ProductionRequestDto {
   demand?: number;
   scheduled?: number;
   produced?: number;
+  totalAmount?: number;
 }

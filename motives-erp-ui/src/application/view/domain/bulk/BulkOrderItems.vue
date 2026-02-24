@@ -8,9 +8,7 @@
       <el-button v-if="BulkOrderService.canEdit(bulkOrder)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew()">添加</el-button>
     </template>
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
-        <el-table-column  align="center" label="样品" width="80" v-slot="{row}">
-          <rich-cell-checkbox v-model="row.item.isSample" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onIsSampleChange(row)"/>
-        </el-table-column>
+
 <!--        <el-table-column label="#" prop="item.id" width="80"/>-->
         <el-table-column  label="尺码" prop="item.size" width="100" v-slot="{row}">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
@@ -25,9 +23,12 @@
           <span v-else>-</span>
         </el-table-column>
         <el-table-column  align="right" label="总数量" prop="item.totalQuantity" width="80"/>
-        <el-table-column  align="right" label="加裁率(%)" prop="item.additionalRate" width="90"/>
+        <el-table-column  align="right" label="加裁率(%)" prop="item.additionalRate" width="90" :formatter="appGridFormatter.suffix('%')"/>
+        <el-table-column  align="center" label="样品" width="80" v-slot="{row}">
+          <rich-cell-checkbox  v-model="row.item.isSample" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onIsSampleChange(row)"/>
+        </el-table-column>
         <el-table-column  label="样品类型" prop="item.sampleType" width="120" v-slot="{row}">
-          <rich-cell-editor v-if="row.item.isSample" v-model="row.item.sampleType" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <rich-cell-editor :options="bizDictionary.SampleType.entries" type="select" v-if="row.item.isSample" v-model="row.item.sampleType" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
           <span v-else></span>
         </el-table-column>
         <el-table-column  label="交付日期" prop="item.deliveryDate" width="120" v-slot="{row}">
@@ -80,6 +81,8 @@ import BulkOrderItemStatLine from "@/application/view/domain/bulk/BulkOrderItemS
 import BulkOrderItemCartesianDialog from "@/application/view/domain/bulk/BulkOrderItemCartesianDialog.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import RichCellCheckbox from "@/application/view/common/RichCellCheckbox.vue";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   bulkOrder: BulkOrderDto

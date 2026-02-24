@@ -4,6 +4,6 @@ export interface BizDictDto {
   code?: string;
   label?: string;
   description?: string;
-  extension?: Record<string, any><String, String>;
+  extension?: Record<string, string>;
   status?: string;
 }

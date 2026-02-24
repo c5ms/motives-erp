@@ -124,6 +124,7 @@ public class BulkOrderService {
                 item.setSampleType(dto.getSampleType());
                 item.setAdditionalQuantity(0);
                 item.setTotalQuantity(dto.getOriginalQuantity());
+                item.setColor(bulkOrder.getColor());
                 item.setIsCharge(BooleanUtil.isTrue(dto.getIsCharge()));
             }
 

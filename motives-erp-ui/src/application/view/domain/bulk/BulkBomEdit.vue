@@ -116,7 +116,7 @@
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="未采数量" prop="pendingQty" width="90"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="90"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)" align="center" label="采购单位" prop="material.purchaseUnit" width="80"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="80"/>
           <el-table-column v-slot="{row}" align="center" label="采购完成" width="100">
             <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
             <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>

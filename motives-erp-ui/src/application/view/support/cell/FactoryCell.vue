@@ -5,7 +5,7 @@
         <app-tag v-if="showBizType" plain>加工厂</app-tag>
         <span>{{ props.factory?.shortName }}</span>
       </div>
-      <el-button v-if="selectable" type="primary" :icon="Search" link @click="openSelect"/>
+      <el-button v-if="selectable" :icon="Search" link type="primary" @click="openSelect"/>
     </div>
     <div class="text-xs text-gray-500">
       <span>{{ props.factory?.code }}</span>
@@ -18,15 +18,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { FactoryVo } from "@/application/model/vo/FactoryVo"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import AppTag from "@/framework/component/AppTag.vue";
 import {Search} from "@element-plus/icons-vue";
 import FactorySelectWindow from "@/application/view/support/select/FactorySelectWindow.vue";
 import {ref} from "vue";
 
 const props = defineProps<{
-  factory?: FactoryVo;
+  factory?: Partial<FactoryDto>;
   border?: boolean;
   showBizType?: boolean;
   selectable?: boolean;

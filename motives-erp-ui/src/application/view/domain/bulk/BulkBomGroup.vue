@@ -95,7 +95,7 @@
           <div class="flex space-x-1">
             <div class="w-12 text-gray-500">配置</div>
             <div class="grow grid grid-cols-2">
-              <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing || group.skus?.length||0<=0" @change="markChanged(row)">分用料</el-checkbox>
+              <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing || !group.skus?.length" @change="markChanged(row)">分用料</el-checkbox>
               <el-checkbox v-if="props.group.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </div>
@@ -134,7 +134,7 @@
           <div class="flex space-x-1">
             <div class="w-20 text-gray-500">客户指定</div>
             <div class="grow">
-              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)"/>
+              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)">客户指定物料</el-checkbox>
             </div>
           </div>
         </div>
@@ -173,7 +173,7 @@
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
-      <el-table-column v-for="(size) in planSizes" v-if="props.group.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
+      <el-table-column v-for="(size) in bomSizes" v-if="props.group.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
             <div>尺码：{{ size.size }}</div>
@@ -189,13 +189,13 @@
             <div class="flex space-x-1">
               <div class="w-16  text-gray-500">订料单耗</div>
               <div class="grow">
-                <rich-cell-editor :display="readConfigConsumption(row, size.size)"
+                <rich-cell-editor :display="readConfigConsumption(row, size.size!)"
                                   :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.group.isConsumptionSeparated"
                                   :precision="2"
                                   border
                                   class="bg-sky-100 p-1 border border-gray-200"
                                   type="number"
-                                  @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
+                                  @input="(value)=>handleConfigConsumption(row,value as number,size.size!)"/>
               </div>
             </div>
           </div>
@@ -233,7 +233,6 @@ import BulkPlanService from "@/application/service/BulkBomService.ts";
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import type { BulkBomSkuDto } from "@/application/model/dto/BulkBomSkuDto"
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type { MaterialVo } from "@/application/model/vo/MaterialVo"
 
 const props = defineProps<{
   group: BulkBomGroupDto;
@@ -243,7 +242,7 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved', 'deleted', 'created'])
 
-const planSizes = computed(() => props.plan.sizes || [])
+const bomSizes = computed(() => props.plan.sizes || [])
 
 const {
   markChanged,
@@ -389,18 +388,6 @@ const addAccessory = () => {
   } as BulkMaterialDto);
 }
 
-const handleSubmitMaterials = async () => {
-  try {
-    await Notifier.messageConfirm('确认提交物料需求吗？')
-    loading.startLoading()
-    await bulkBomApi.submitMaterials(props.plan.id!)
-    Notifier.messageSuccess('物料需求计算完成')
-    emits('submitted')
-  } finally {
-    loading.finishLoading()
-  }
-}
-
 const getSkuConfig = (row: EditableItem<BulkMaterialDto>, sku: BulkBomSkuDto) => {
   if (!sku.code) return undefined
   if (!row.item.skuConfigs) {
@@ -424,7 +411,7 @@ const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto | 
     markChanged(row)
     return
   }
-  row.item.material = mat as MaterialVo
+  row.item.material = mat as MaterialDto
   row.item.materialId = mat.id
   markChanged(row)
 }
@@ -439,7 +426,7 @@ const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkBomS
     return
   }
 
-  config.material = mat as MaterialVo
+  config.material = mat as MaterialDto
   config.materialId = mat.id
   markChanged(row)
 }

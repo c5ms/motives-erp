@@ -12,7 +12,7 @@
     <template #stats>
       <hero-stat label="件数">{{ detail.data?.sampleOrder?.totalQuantity ?? 0 }}</hero-stat>
       <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
-      <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, { currency: detail.data?.sampleOrder?.chargeCurrency }) ?? '-' }}</hero-stat>
+      <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, {currency: detail.data?.sampleOrder?.chargeCurrency}) ?? '-' }}</hero-stat>
     </template>
 
     <div class="space-y-1">
@@ -29,15 +29,15 @@
           <el-descriptions-item label="打样单类型">
             <app-dict-render :dictionary="SysDictionary.SampleOrderType" :value="detail.data?.sampleOrder?.type"/>
           </el-descriptions-item>
-          <el-descriptions-item label="客户要求" :span="2">{{ detail.data?.sampleOrder?.requirement ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="备注" :span="2">{{ detail.data?.sampleOrder?.remark ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item :span="2" label="客户要求">{{ detail.data?.sampleOrder?.requirement ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item :span="2" label="备注">{{ detail.data?.sampleOrder?.remark ?? '-' }}</el-descriptions-item>
         </el-descriptions>
         <el-table v-if="displayItems.length > 0" :data="displayItems" border class="mt-2" size="small">
           <el-table-column label="#" type="index" width="50"/>
           <el-table-column label="颜色" prop="color" width="100"/>
           <el-table-column label="尺码" prop="size" width="80"/>
           <el-table-column align="right" label="数量" prop="quantity" width="80"/>
-          <el-table-column label="描述" prop="description" min-width="120"/>
+          <el-table-column label="描述" min-width="120" prop="description"/>
         </el-table>
       </app-panel>
 
@@ -48,12 +48,12 @@
           <el-button v-if="detail.isEditing" :icon="Back" type="primary" @click="handleCancelEdit">取消</el-button>
           <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
         </template>
-        <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" class="grid grid-cols-2 gap-x-8" label-width="8em">
+        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-2 gap-x-8" label-width="8em">
           <el-form-item :rules="[{ required: true, message: '请选择加工厂' }]" label="加工厂" prop="factoryId">
             <factory-select-v2 v-model="detail.data!.factoryId" placeholder="请选择加工厂"/>
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择要求交期' }]" label="要求交期" prop="requiredDeliveryDate">
-            <el-date-picker v-model="detail.data!.requiredDeliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" type="date" style="width:100%"/>
+            <el-date-picker v-model="detail.data!.requiredDeliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -65,25 +65,26 @@
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Back, Calendar, Check, CheckOne, Edit} from "@icon-park/vue-next";
+import {Back, Calendar, CheckOne, Edit} from "@icon-park/vue-next";
 import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import sampleProductionScheduleApi from "@/application/api/sampleProductionScheduleApi.ts";
-import type { SampleProductionScheduleDto } from "@/application/model/dto/SampleProductionScheduleDto"
+import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleProductionScheduleService from "@/application/service/SampleProductionScheduleService.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import type { FormInstance } from "element-plus";
-import { get } from "@vueuse/core";
+import type {FormInstance} from "element-plus";
+import {get} from "@vueuse/core";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import SampleProductionReportItems from "@/application/view/domain/develop/SampleProductionReportItems.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderItemVo} from "@/application/model/vo/SampleOrderVo.ts";
+
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(["back", "deleted"]);
 const detail = useDataDetail<SampleProductionScheduleDto>();

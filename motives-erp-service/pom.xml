@@ -38,7 +38,7 @@
         <docker.baseImage>azul/zulu-openjdk:17-jre</docker.baseImage>
 
         <!--  spring -->
-        <spring-boot.version>3.5.9</spring-boot.version>
+        <spring-boot.version>3.5.11</spring-boot.version>
         <spring-cloud.version>2025.0.1</spring-cloud.version>
     </properties>
 

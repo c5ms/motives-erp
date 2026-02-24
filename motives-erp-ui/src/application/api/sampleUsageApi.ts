@@ -2,7 +2,6 @@ import http from "@/application/common/http.ts";
 import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
 import type { SampleUsageDto } from "@/application/model/dto/SampleUsageDto"
 import type { SampleUsageQuery } from "@/application/model/query/SampleUsageQuery"
-import type { SampleUsageInventoryVo } from "@/application/model/vo/SampleUsageInventoryVo"
 
 const sampleUsageApi = {
   query(params: SampleUsageQuery, page: PageQuery) {
@@ -29,9 +28,6 @@ const sampleUsageApi = {
     return http.post<SampleUsageDto>(`sampleUsage.revoke?id=${id}`);
   },
 
-  listAvailableInventory(customerId: number, styleId?: number) {
-    return http.get<SampleUsageInventoryVo[]>(`sampleUsage.listAvailableInventory?customerId=${customerId}${styleId != null ? `&styleId=${styleId}` : ""}`);
-  },
 };
 
 export default sampleUsageApi;

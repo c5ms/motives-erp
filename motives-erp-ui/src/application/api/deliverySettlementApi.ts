@@ -5,9 +5,8 @@ import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySett
 import type { DeliverySettlementItemDto } from "@/application/model/dto/DeliverySettlementItemDto";
 import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto";
 import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
-import type { ProductionSettlementOtherFeeDto } from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const deliverySettlementApi = {
   query(params: DeliverySettlementQuery, page: PageQuery) {
@@ -59,7 +58,7 @@ const deliverySettlementApi = {
   },
 
   bulkOrders(settlementId: number) {
-    return http.get<BulkOrderVo[]>("deliverySettlement.bulkOrders", {settlementId});
+    return http.get<BulkOrderDto[]>("deliverySettlement.bulkOrders", {settlementId});
   }
 };
 

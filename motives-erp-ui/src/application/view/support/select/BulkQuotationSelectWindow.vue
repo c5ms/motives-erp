@@ -24,15 +24,16 @@
 
         <template #data>
           <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelect">
-            <el-table-column label="编号" prop="no" width="130"/>
-            <el-table-column label="款号" prop="styleNo" width="100"/>
-            <el-table-column label="品名" prop="productName" width="100"/>
+            <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleSelect)"/>
+            <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
+            <el-table-column label="客户" prop="customerName"/>
+            <el-table-column label="报价轮次" prop="quotationRound" width="80"/>
             <el-table-column label="款季" prop="season" width="80"/>
+            <el-table-column label="款号" prop="styleNo" width="110"/>
             <el-table-column label="颜色" prop="color" width="80"/>
-            <el-table-column label="数量" prop="qty" align="right" width="70" :formatter="appGridFormatter.number()"/>
-            <el-table-column label="成本" prop="unitCost" align="right" width="90" :formatter="appGridFormatter.money()"/>
-            <el-table-column label="报价" prop="unitPrice" align="right" width="90" :formatter="appGridFormatter.money()"/>
-            <el-table-column label="GP%" prop="gp" align="right" width="70" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="GP%" prop="gp" align="right" width="80" :formatter="appGridFormatter.number()"/>
             <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" label="币种" prop="currency" width="80"/>
             <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
           </el-table>

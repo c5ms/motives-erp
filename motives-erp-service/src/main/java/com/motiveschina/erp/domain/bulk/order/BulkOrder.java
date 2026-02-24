@@ -172,7 +172,7 @@ public class BulkOrder extends AbstractDomainRoot {
     private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
 
     // 备注
-    @Column(name = "remark")
+    @Column(name = "remark", length = 500)
     private String remark;
 
     // 订单色码数量明细

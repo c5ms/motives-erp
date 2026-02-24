@@ -15,6 +15,10 @@ const materialApi = {
     return http.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
   },
 
+  search(keyword: string, category?: string, supplierId?: number, customerId?: number) {
+    return http.get<PageResult<MaterialDto>>("material.search", {keyword: keyword || "", category, supplierId, customerId});
+  },
+
   listSimilar(params: MaterialSimilarQuery) {
     return http.get<MaterialDto[]>("material.listSimilar", params);
   },

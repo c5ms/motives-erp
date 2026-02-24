@@ -79,6 +79,12 @@ public class InventoryLog {
     @Column(name = "inventory_transfer_order_item_id")
     private Long inventoryTransferOrderItemId;
 
+    //盘点单ID
+    @Column(name = "inventory_collate_order_id")
+    private Long inventoryCollateOrderId;
+    //盘点单item
+    @Column(name = "inventory_collate_order_item_id")
+    private Long inventoryCollateOrderItemId;
     @Column(name = "sample_receipt_id")
     private Long sampleReceiptId;
     @Column(name = "sample_receipt_item_id")
@@ -127,6 +133,8 @@ public class InventoryLog {
             log.inventoryTransferOrderItemId = ctxLog.inventoryTransferOrderItemId;
             log.materialPurchaseReturnId = ctxLog.materialPurchaseReturnId;
             log.materialPurchaseReturnItemId = ctxLog.materialPurchaseReturnItemId;
+            log.inventoryCollateOrderId = ctxLog.inventoryCollateOrderId;
+            log.inventoryCollateOrderItemId = ctxLog.inventoryCollateOrderItemId;
             log.sampleReceiptId = ctxLog.sampleReceiptId;
             log.sampleReceiptItemId = ctxLog.sampleReceiptItemId;
             log.sampleOrderId = ctxLog.sampleOrderId;

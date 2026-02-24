@@ -1,11 +1,9 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -124,10 +122,6 @@ public class BulkOrderVo {
     @Size(max = 500, message = "备注长度不能超过500个字符")
     @Schema(description = "备注")
     private String remark;
-
-    @Valid
-    @Schema(description = "订单明细（含成品与样品）")
-    private List<BulkOrderDto.BulkOrderItemDto> items;
 
     @Schema(description = "报价状态")
     private CompleteStatus quotationStatus;

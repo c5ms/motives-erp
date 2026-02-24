@@ -2,15 +2,9 @@ package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "客户查询条件")
 public class CustomerQuery {
 

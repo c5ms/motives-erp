@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { InventoryDto } from "@/application/model/dto/InventoryDto";
+import type {InventoryDto} from "@/application/model/dto/InventoryDto";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 

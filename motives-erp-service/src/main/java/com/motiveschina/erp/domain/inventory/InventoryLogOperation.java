@@ -29,6 +29,8 @@ public enum InventoryLogOperation implements DomainEnum {
     OUT_PURCHASE_TRANSFER_CANCEL,
     // 采购调拨转入
     IN_PURCHASE_TRANSFER,
+    // 库存盘点
+    COLLATE,
     // 调整
     ADJUSTMENT,
 

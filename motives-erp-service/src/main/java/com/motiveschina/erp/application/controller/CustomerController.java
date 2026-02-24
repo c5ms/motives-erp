@@ -12,10 +12,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
@@ -26,26 +24,10 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
-    @Operation(summary = "根据ID获取")
-    @GetMapping("customer.getById")
-    public Optional<CustomerDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return customerService.getById(id);
-    }
-
-    @Operation(summary = "分页查询")
-    @GetMapping("customer.query")
-    public PageResult<CustomerDto> query(@ParameterObject CustomerQuery query,
-                                         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = customerService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
-    }
-
-    @Operation(summary = "搜索")
-    @GetMapping("customer.search")
-    public PageResult<CustomerDto> search(@ParameterObject String keyword,
-                                          @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = customerService.search(keyword, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
+    @Operation(summary = "保存")
+    @PostMapping("customer.save")
+    public CustomerDto save(@Validated @RequestBody CustomerDto dto) {
+        return customerService.save(dto);
     }
 
     @Operation(summary = "删除")
@@ -71,4 +53,27 @@ public class CustomerController {
     public CustomerDto disable(@Parameter(description = "ID") @RequestParam Long id) {
         return customerService.disable(id);
     }
+
+    @Operation(summary = "根据ID获取")
+    @GetMapping("customer.getById")
+    public Optional<CustomerDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return customerService.getById(id);
+    }
+
+    @Operation(summary = "分页查询")
+    @GetMapping("customer.query")
+    public PageResult<CustomerDto> query(@ParameterObject CustomerQuery query,
+                                         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = customerService.query(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "搜索")
+    @GetMapping("customer.search")
+    public PageResult<CustomerDto> search(@ParameterObject String keyword,
+                                          @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = customerService.search(keyword, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
 }

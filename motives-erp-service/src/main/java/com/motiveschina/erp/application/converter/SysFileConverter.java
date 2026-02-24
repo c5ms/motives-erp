@@ -13,9 +13,7 @@ public class SysFileConverter {
     private final ModelMapper modelMapper;
 
     public SysFileDto toDto(SysFile sysFile) {
-        if (sysFile == null) {
-            return null;
-        }
+        if (sysFile == null) return null;
         return modelMapper.map(sysFile, SysFileDto.class);
     }
 }

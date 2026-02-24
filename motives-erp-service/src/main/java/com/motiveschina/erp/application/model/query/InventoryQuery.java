@@ -10,6 +10,9 @@ import lombok.Data;
 @Schema(description = "库存查询条件")
 public class InventoryQuery {
 
+    @Schema(description = "排除的库存ID，逗号分隔，如 1,2,3")
+    private String excludeInventoryIds;
+
     @Schema(description = "库存状态")
     private InventoryStatus status;
 

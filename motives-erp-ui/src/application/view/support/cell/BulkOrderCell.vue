@@ -31,16 +31,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import type { CustomerVo } from "@/application/model/vo/CustomerVo"
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const props = defineProps<{
-  bulkOrder: BulkOrderVo;
-  customer?: CustomerVo;
+  bulkOrder: Partial<BulkOrderDto>;
   showBizType?: boolean;
   border?: boolean;
 }>();

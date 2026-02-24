@@ -8,6 +8,10 @@ const forwarderApi = {
     return http.get<PageResult<ForwarderDto>>("forwarder.query", { ...params, ...page });
   },
 
+  search(keyword: string) {
+    return http.get<PageResult<ForwarderDto>>("forwarder.search", { keyword: keyword || "" });
+  },
+
   getById(id: number) {
     return http.get<ForwarderDto>(`forwarder.getById?id=${id}`);
   },

@@ -15,5 +15,6 @@ export interface SampleUsageDto {
   purpose?: string;
   destination?: string;
   issueDate?: string;
+  status?: string;
   remark?: string;
 }

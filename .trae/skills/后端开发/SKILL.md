@@ -16,8 +16,8 @@ description: 领域模型、应用层（Service/Manager）、接口层（Control
 - **domain.\***（领域）：按限界上下文分子包，如 `domain.bulk`、`domain.material`、`domain.develop`、`domain.sys`、`domain.inventory`。每块内放实体（Entity）、枚举、**Repository 接口**（继承 `DomainRepository`）。实体与 Repository 同包或就近，如 `BulkOrder` 与 `BulkOrderRepository` 在 `domain.bulk.order`。
 - **application.controller**（接口层）：REST 入口，按资源分文件，如 `BulkOrderController`、`SampleUsageController`。路径为 资源名.动作（如 `bulkOrder.save`、`sampleUsage.getById`）。
 - **application.service**（应用层）：用例入口，按聚合或资源分文件，如 `BulkOrderService`、`SampleUsageService`。**application.service.manager** 下放跨聚合逻辑，如 `DevelopManager`、`InventoryManager`，仅被 Service 调用。
-- **application.converter**：实体 ↔ DTO/VO 转换，如 `BulkOrderConverter`、`MaterialPurchaseContractConverter`。依赖模型类、Hutool BeanUtil；完成 id→Vo 时**可注入所需 Repository**，不依赖 Service。
-- **application.model**：**dto**（入参/出参）、**query**（查询条件）、**vo**（列表项/选择项等只读结构）、**command**（部分写操作入参）。与后端接口一一对应。**一个聚合根一个 DTO 类**，聚合根下的子实体（Item、Fee 等）通常作为该 DTO 的**内部类**（`XxxDto.Item`、`XxxDto.Fee`）；**一个聚合根一个 Converter**。
+- **application.converter**：实体 ↔ DTO/VO 转换，如 `BulkOrderConverter`、`MaterialPurchaseContractConverter`。依赖模型类、Hutool BeanUtil、ModelMapper；完成 id→Vo 时**可注入所需 Repository**，不依赖 Service。
+- **application.model**：**dto**（入参/出参）、**query**（查询条件）、**vo**（在其他Dto中出现的信息展示）、**command**（部分写操作入参）。与后端接口一一对应。**一个聚合根一个 DTO 类**，聚合根下的子实体（Item、Fee 等）通常作为该 DTO 的**内部类**（`XxxDto.Item`、`XxxDto.Fee`）；**一个聚合根一个 Converter**。
 - **application.service.support / application.service.infrastructure**：支撑类、外部调用封装等，被 Service 或 Manager 使用。
 - **framework.\***：通用能力（如 `DomainRepository`、`Specifications`、`AssertionUtils`、安全、日志等），被各层引用。
 
@@ -45,7 +45,7 @@ description: 领域模型、应用层（Service/Manager）、接口层（Control
 | **Controller** | Service | Converter、Repository、Manager、infra；其它 Controller |
 | **Service** | Repository、Manager、infra、Converter | Controller；其它 Service |
 | **Manager** | Repository、领域实体、infra | Service、Controller、Converter；其它 Manager |
-| **Converter** | 模型类（DTO/VO/实体）、BeanUtil、Repository（仅用于 id→Vo 查库） | Service、Manager |
+| **Converter** | 模型类（DTO/VO/实体）、BeanUtil、ModelMapper、Repository（仅用于 id→Vo 查库） | Service、Manager |
 
 **核心约定**：Controller 只依赖 Service，入参/出参均为 DTO；实体 ↔ DTO 转换在 Service 内由 Converter 完成。
 
@@ -80,7 +80,7 @@ Service 内方法按「**写方法优先，读方法其次**」排列：save / d
 ### 4.2 列表查询
 
 - **目标**：分页/搜索接口仅返回主表字段及关联 id，**不**加载子集合（items/entries 等），减少查询量和序列化。
-- **Converter**：提供 `toQueryResult(entity)`，用 `BeanUtil.copyProperties(entity, dto, Fields.items, Fields.entries, ...)` 排除子集合，再用 `enrichIds` 填充「实体→id」。
+- **Converter**：提供 `toQueryResult(entity)`，用 `BeanUtil.copyProperties(entity, dto, Fields.items, Fields.entries, ...)` 排除子集合，再用 `fillupId` 填充「实体→id」。
 - **Service**：`findAll(spec, pageable).map(converter::toQueryResult)` 或 `.map(converter::toQueryResult)`。
 - **注意**：原数据是 **entity**（如 `contract.getSupplier()`），DTO 需要 **id**（如 `supplierId`）→ 在 `enrichIds` 中：`Optional.ofNullable(entity.getSupplier()).map(DomainRoot::getId).orElse(null)`。
 
@@ -89,15 +89,15 @@ Service 内方法按「**写方法优先，读方法其次**」排列：save / d
 - **目标**：按 id 查询单条时返回完整 DTO（含子项、关联 Vo）。
 - **Converter**：提供 `toDto(entity)`，先调 `toQueryResult`，再调 `enrichDetail` 填充子项及「id→Vo」。
 - **Service**：`repository.findById(id).map(converter::toDto)`。
-- **注意**：原数据是 **id**（如 `item.getPurchaseId()`），DTO 需要 **Vo**（如 `purchase`）→ 在 `enrichDetail` 中：`Optional.ofNullable(item.getPurchaseId()).flatMap(xxxRepository::findById).map(p -> BeanUtil.copyProperties(p, XxxVo.class)).orElse(null)`；若需强校验存在则用 `require`。
+- **注意**：原数据是 **id**（如 `item.getPurchaseId()`），DTO 需要 **Vo**（如 `purchase`）→ 在 `enrichDetail` 中：`Optional.ofNullable(item.getPurchaseId()).flatMap(xxxRepository::findById).map(p -> modelMapper.map(p, XxxVo.class)).orElse(null)`；若需强校验存在则用 `require`。
 
 ### 4.4 VO 转换（Converter 实现）
 
 - **工具**：使用 Hutool `BeanUtil.copyProperties(source, targetClass)` 或 `BeanUtil.copyProperties(source, target, ignoreProperties)`；**List 批量转换**用 `BeanUtil.copyToList(sourceList, targetClass)`，**无需** 手写 `.stream().map(converter::toDto).toList()`。
-- **listXxx 列表**（供选择/下拉）：Service 内 `BeanUtil.copyToList(entities, XxxDto.class)` 或 `entities.stream().map(converter::toDto).toList()`；若 DTO 有 entity→id 需 enrich，则用后者并在 converter.toDto 中完成。
+- **listXxx 列表**（供选择/下拉）：Service 内 `entities.stream().map(converter::toDto).toList()`；若 DTO 有 entity→id 需 enrich，则用后者并在 converter.toDto 中完成。
 - **实体→id**（原数据是关联 entity，DTO 要 id）：在 `enrichIds` 中 `dto.setXxxId(Optional.ofNullable(entity.getXxx()).map(DomainRoot::getId).orElse(null))`。
-- **id→Vo**（原数据是 id 字段，DTO 要展示 Vo）：在 `enrichDetail` 中通过 Repository 查实体，再 `BeanUtil.copyProperties(entity, XxxVo.class)`；Converter 可注入所需 Repository。
-- **子项列表**：无额外 id→Vo 时，直接用 `BeanUtil.copyToList(items, ItemDto.class)`；有 id→Vo 时，对每个子项先 `BeanUtil.copyProperties(item, ItemDto.class)` 再 `setXxx(repository.findById(id).map(e -> BeanUtil.copyProperties(e, XxxVo.class)).orElse(null))`。
+- **id→Vo**（原数据是 id 字段，DTO 要展示 Vo）：在 `enrichDetail` 中通过 Repository 查实体，再 `modelMapper.map(entity, XxxVo.class)`；Converter 可注入所需 Repository。
+- **子项列表**：无额外 id→Vo 时，直接用 `modelMapper.map(items, ItemDto.class)`；有 id→Vo 时，对每个子项先 `modelMapper.map(item, ItemDto.class)` 再 `setXxx(repository.findById(id).map(e -> modelMapper.map(e, XxxVo.class)).orElse(null))`。
 
 ---
 

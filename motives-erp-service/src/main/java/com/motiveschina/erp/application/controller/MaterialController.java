@@ -61,6 +61,20 @@ public class MaterialController {
         return materialService.disable(id);
     }
 
+    @Operation(summary = "搜索")
+    @GetMapping("material.search")
+    public PageResult<MaterialDto> search(
+        @Parameter(description = "关键词") @RequestParam(required = false) String keyword,
+        @Parameter(description = "物料分类") @RequestParam(required = false) String category,
+        @Parameter(description = "供应商ID") @RequestParam(required = false) Long supplierId,
+        @Parameter(description = "客户ID") @RequestParam(required = false) Long customerId) {
+        if (keyword == null || keyword.isBlank()) {
+            return PageResult.of(List.of(), 0L);
+        }
+        var result = materialService.search(keyword, category, supplierId, customerId, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("material.query")
     public PageResult<MaterialDto> query(@ParameterObject MaterialQuery query,

@@ -16,16 +16,7 @@ public class SampleUsageConverter {
 
     public SampleUsageDto toDto(SampleUsage usage) {
         if (usage == null) return null;
-        var dto = modelMapper.map(usage, SampleUsageDto.class);
-        if (usage.getCustomer() != null) {
-            dto.setCustomerId(usage.getCustomer().getId());
-            dto.setCustomer(modelMapper.map(usage.getCustomer(), CustomerVo.class));
-        }
-        if (usage.getStyle() != null) {
-            dto.setStyleId(usage.getStyle().getId());
-            dto.setStyle(modelMapper.map(usage.getStyle(), StyleVo.class));
-        }
-        return dto;
+        return modelMapper.map(usage, SampleUsageDto.class);
     }
 
 

@@ -1,3 +1,4 @@
 export default {
-  FACTORY: {name: 'FACTORY', label: '工厂', type: 'primary'}
+  FACTORY: {name: 'FACTORY', label: '工厂', type: 'primary'},
+  WAREHOUSE: {name: 'WAREHOUSE', label: '仓库', type: 'info'}
 }

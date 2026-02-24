@@ -15,7 +15,7 @@ export interface DingApprovalDto {
   originatorDeptName?: string;
   result?: string;
   bizAction?: string;
-  fieldMap?: Record<string, any><String, String>;
+  fieldMap?: Record<string, string>;
   finishTime?: string;
   contractNo?: string;
   supplier?: Partial<SupplierDto>;

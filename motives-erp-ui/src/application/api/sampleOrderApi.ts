@@ -11,6 +11,10 @@ const sampleOrderApi = {
     return http.get<PageResult<SampleOrderDto>>("sampleOrder.query", {...params, ...page});
   },
 
+  search(keyword: string) {
+    return http.get<PageResult<SampleOrderDto>>("sampleOrder.search", {keyword: keyword || ""});
+  },
+
   getById(id: number) {
     return http.get<SampleOrderDto>(`sampleOrder.getById?id=${id}`);
   },

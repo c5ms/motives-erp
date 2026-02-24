@@ -6,6 +6,9 @@ import type { ProductionScheduleDto } from '@/application/model/dto/ProductionSc
 
 export interface ProductionMaterialReturnDto {
   id?: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
   factoryId?: number;
   factory?: Partial<FactoryDto>;

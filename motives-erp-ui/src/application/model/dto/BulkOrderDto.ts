@@ -45,16 +45,10 @@ export interface BulkOrderDto {
   mainComposition?: string;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
+  status?: string;
   remark?: string;
   items?: Array<BulkOrderItemDto>;
-  id?: number;
-  size?: string;
-  originalQuantity?: number;
-  additionalQuantity?: number;
-  additionalRate?: number;
-  totalQuantity?: number;
-  remark?: string;
-  sampleType?: string;
-  deliveryDate?: string;
-  isCharge?: boolean;
+  quotationStatus?: string;
+  budgetStatus?: string;
+  scheduleStatus?: string;
 }

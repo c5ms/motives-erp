@@ -18,10 +18,6 @@ public class WarehouseConverter {
 
     public WarehouseDto toDto(Warehouse warehouse) {
         if (warehouse == null) return null;
-        return modelMapper.map(warehouse, WarehouseDto.class)
-            .setFactoryId(warehouse.getFactory() != null ? warehouse.getFactory().getId() : null)
-            .setFactory(Optional.ofNullable(warehouse.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setForwarderId(warehouse.getForwarder() != null ? warehouse.getForwarder().getId() : null)
-            .setForwarder(Optional.ofNullable(warehouse.getForwarder()).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null));
+        return modelMapper.map(warehouse, WarehouseDto.class);
     }
 }

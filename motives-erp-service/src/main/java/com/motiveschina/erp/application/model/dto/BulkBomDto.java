@@ -54,16 +54,14 @@ public class BulkBomDto {
     private BigDecimal completedQty;
 
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomSize> sizes;
+    private List<BulkBomSizeDto> sizes;
 
     @Schema(description = "颜色组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomColor> colors;
+    private List<BulkBomColorDto> colors;
 
     @Schema(description = "PO编号", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomPo> pos;
 
     @Schema(description = "分组列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomGroupDto> groups;
-
-
 }

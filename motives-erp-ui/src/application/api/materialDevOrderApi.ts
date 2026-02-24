@@ -14,10 +14,6 @@ const materialDevOrderApi = {
     return http.get<MaterialDevOrderDto>(`materialDevOrder.getById?id=${id}`);
   },
 
-  getByNo(no: string) {
-    return http.get<MaterialDevOrderDto>(`materialDevOrder.getByNo?no=${encodeURIComponent(no)}`);
-  },
-
   save(dto: MaterialDevOrderDto) {
     return http.post<MaterialDevOrderDto>("materialDevOrder.save", dto);
   },

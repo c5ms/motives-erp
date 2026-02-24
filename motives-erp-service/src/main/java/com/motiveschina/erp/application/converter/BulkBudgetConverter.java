@@ -13,12 +13,19 @@ import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterial;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import org.apache.commons.collections4.CollectionUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
 public class BulkBudgetConverter {
+
+    private final ModelMapper modelMapper;
+
+    public BulkBudgetConverter(ModelMapper modelMapper) {
+        this.modelMapper = modelMapper;
+    }
 
     public BulkBudgetDto toQueryResult(BulkBudget budget) {
         if (budget == null) return null;
@@ -47,7 +54,7 @@ public class BulkBudgetConverter {
         var dto = BeanUtil.copyProperties(item, BulkBudgetItemDto.class);
         dto.setBudgetId(item.getBudget() != null ? item.getBudget().getId() : null);
         dto.setBulkOrderId(Optional.ofNullable(item.getBulkOrder()).map(DomainRoot::getId).orElse(null));
-        dto.setBulkOrder(Optional.ofNullable(item.getBulkOrder()).map(this::toBulkOrderVo).orElse(null));
+        dto.setBulkOrder(Optional.ofNullable(item.getBulkOrder()).map((element) -> modelMapper.map(element, BulkOrderVo.class)).orElse(null));
         return dto;
     }
 
@@ -61,10 +68,4 @@ public class BulkBudgetConverter {
         dto.setItems(CollectionUtils.emptyIfNull(budget.getItems()).stream().map(this::toDto).toList());
     }
 
-    private BulkOrderVo toBulkOrderVo(com.motiveschina.erp.domain.bulk.order.BulkOrder order) {
-        if (order == null) return null;
-        var vo = BeanUtil.copyProperties(order, BulkOrderVo.class);
-        vo.setItems(Optional.ofNullable(order.getItems()).map(list -> BeanUtil.copyToList(list, BulkOrderDto.BulkOrderItemDto.class)).orElse(null));
-        return vo;
-    }
 }

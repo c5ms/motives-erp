@@ -16,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "technic_manual")
+@Table(name = "bulk_technic")
 @FieldNameConstants
 public class BulkTechnic extends AbstractDomainRoot {
 

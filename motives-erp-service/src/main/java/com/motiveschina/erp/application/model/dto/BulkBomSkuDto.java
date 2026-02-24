@@ -1,0 +1,24 @@
+package com.motiveschina.erp.application.model.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Data
+@Schema(description = "物料清单SKU")
+public class BulkBomSkuDto {
+
+    @Schema(description = "PO号")
+    private String po;
+
+    @Schema(description = "成衣颜色")
+    private String garmentColor;
+
+    @Schema(description = "成衣尺码")
+    private String garmentSize;
+
+    @Schema(description = "SKU编码")
+    private String code;
+
+    @Schema(description = "总数量")
+    private Integer totalQuantity;
+}

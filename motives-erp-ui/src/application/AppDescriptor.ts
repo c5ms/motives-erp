@@ -63,6 +63,7 @@ import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCent
 import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTransferOrderMgr.vue";
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
+import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
 
 
 export default createApplication({
@@ -182,7 +183,7 @@ export default createApplication({
         // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery", component: Todo, isDeveloping: true},
         // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset", component: Todo, isDeveloping: true},
         {label: "库存调拨", name: SystemPages.inventory_transfer_order, path: "/InventoryTransferOrder", component: InventoryTransferOrderMgr},
-        {label: "库存盘点", name: SystemPages.inventory_check, path: "/InventoryCheck", component: Todo, isDeveloping: true},
+        {label: "库存盘点", name: SystemPages.inventory_collate_order_mgr, path: "/InventoryCollateOrder", component: InventoryCollateOrderMgr},
        // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting", component: Todo, isDeveloping: true},
       ]
     },

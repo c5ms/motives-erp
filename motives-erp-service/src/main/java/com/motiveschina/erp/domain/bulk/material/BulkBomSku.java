@@ -4,11 +4,12 @@ import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Objects;
 
 @Data
-public class BulkBomSku {
+public class BulkBomSku implements Serializable {
 
     private String po;
 

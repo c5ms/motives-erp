@@ -85,6 +85,7 @@ export const SystemPages = {
   surplus_recovery:             'surplus.recovery',
   surplus_offset:               'surplus.offset',
   inventory_transfer_order:     'inventory.transfer.order',
+  inventory_collate_order_mgr:  'inventory.collate.order.manager',
   inventory_check:              'inventory.check',
   warehouse_sorting:            'warehouse.sorting',
 

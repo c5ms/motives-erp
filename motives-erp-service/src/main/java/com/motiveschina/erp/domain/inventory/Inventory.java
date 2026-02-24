@@ -137,4 +137,27 @@ public class Inventory {
         this.stockOutTime = time;
     }
 
+    public void lock() {
+        this.locked = true;
+    }
+
+    public void unlock() {
+        this.locked = false;
+    }
+
+    public void applyLocked(boolean locked) {
+        if (locked) {
+            lock();
+        } else {
+            unlock();
+        }
+    }
+
+    public void markShared(boolean shared) {
+        this.shared = shared;
+    }
+
+    public void applyShared(boolean shared) {
+        markShared(shared);
+    }
 }

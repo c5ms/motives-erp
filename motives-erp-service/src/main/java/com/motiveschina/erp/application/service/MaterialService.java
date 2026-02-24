@@ -41,9 +41,7 @@ public class MaterialService {
         var supplier = supplierRepository.require(dto.getSupplierId());
         var materialType = materialTypeRepository.findByCode(dto.getType());
 
-        material.setCode(dto.getCode());
-        material.setType(materialType.getCode());
-        material.setPath(materialType.getPath());
+        material.setMaterialType(materialType);
         material.setCategory(materialType.getCategory());
         material.setNature(materialType.getNature());
         material.setSupplier(supplier);
@@ -122,7 +120,7 @@ public class MaterialService {
     @Transactional(readOnly = true)
     public Page<MaterialDto> query(MaterialQuery query, Pageable pageable) {
         var spec = Specifications.query(Material.class)
-            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("type"), query.getType()))
+            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("materialType").get("code"), query.getType()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSupplierArticle()), (root, q, b) -> b.like(root.get("supplierArticle"), "%" + query.getSupplierArticle() + "%"))
@@ -130,6 +128,23 @@ public class MaterialService {
             .and(StringUtils.isNotBlank(query.getInternalArticle()), (root, q, b) -> b.like(root.get("internalArticle"), "%" + query.getInternalArticle() + "%"))
             .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> b.or(b.like(root.get("supplierArticle"), "%" + query.getKeyword() + "%"), b.like(root.get("internalArticle"), "%" + query.getKeyword() + "%")))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .getSpec();
+        return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MaterialDto> search(String keyword, String category, Long supplierId, Long customerId, Pageable pageable) {
+        var spec = Specifications.query(Material.class)
+            .and((root, q, b) -> b.or(
+                b.like(root.get("supplierArticle"), "%" + keyword + "%"),
+                b.like(root.get("internalArticle"), "%" + keyword + "%"),
+                b.like(root.get("invoiceName"), "%" + keyword + "%"),
+                b.like(root.get("code"), "%" + keyword + "%")
+            ))
+            .and(Objects.nonNull(category), (root, q, b) -> b.equal(root.get("materialType").get("code"), category))
+            .and(Objects.nonNull(supplierId), (root, q, b) -> b.equal(root.get("supplier").get("id"), supplierId))
+            .and(Objects.nonNull(customerId), (root, q, b) -> b.equal(root.get("customer").get("id"), customerId))
+            .and((root, q, b) -> b.equal(root.get("status"), MaterialStatus.ENABLED))
             .getSpec();
         return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }

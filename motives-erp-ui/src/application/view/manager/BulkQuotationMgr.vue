@@ -27,6 +27,7 @@
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
           <el-table-column label="客户" prop="customerName"/>
+          <el-table-column label="报价轮次" prop="quotationRound"/>
           <el-table-column label="款季" prop="season" width="80"/>
           <el-table-column label="款号" prop="styleNo" width="110"/>
           <el-table-column label="颜色" prop="color" width="80"/>
@@ -44,7 +45,7 @@
         </el-table>
       </template>
     </app-grid-view>
-    <app-editor-window :editor="editor" title="大货报价单" width="900px">
+    <app-editor-window :editor="editor" title="大货报价单" width="900px" height="800px">
       <app-editor-view :editor="editor" show-logs @save="save">
         <template #buttons>
           <el-button-group>
@@ -92,7 +93,7 @@
               <el-form-item label="价格条款" prop="incoterms">
                 <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable/>
               </el-form-item>
-              <el-form-item label="报价轮数" prop="quotationRound">
+              <el-form-item label="报价轮次" prop="quotationRound">
                 <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1"/>
               </el-form-item>
             <el-form-item label="备注" prop="remark" class="col-span-2">

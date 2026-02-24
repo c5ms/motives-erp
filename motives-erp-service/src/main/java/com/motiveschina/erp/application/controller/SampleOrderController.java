@@ -43,6 +43,13 @@ public class SampleOrderController {
         return sampleOrderService.getById(id);
     }
 
+    @Operation(summary = "搜索")
+    @GetMapping("sampleOrder.search")
+    public PageResult<SampleOrderDto> search(@ParameterObject String keyword) {
+        var result = sampleOrderService.search(keyword, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("sampleOrder.query")
     public PageResult<SampleOrderDto> query(@ParameterObject SampleOrderQuery query,

@@ -123,7 +123,7 @@ const queryInventories = async (reset: boolean = false) => {
       inventoryGridParams.reset();
     }
     inventoryGrid.startLoading();
-    const result = await inventoryApi.queryTransferMaterial(inventoryGridParams.query, inventoryGrid.pagination);
+    const result = await inventoryApi.queryInventoryMaterial(inventoryGridParams.query, inventoryGrid.pagination);
     inventoryGrid.updatePage(result);
   } catch (error) {
     inventoryGrid.clear();

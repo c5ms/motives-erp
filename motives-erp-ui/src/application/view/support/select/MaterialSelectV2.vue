@@ -94,15 +94,7 @@ const search = async (queryString: string, cb: (list: MaterialDto[]) => void) =>
   }
   try {
     loading.value = true
-    const res = await materialApi.query(
-      {
-        keyword: queryString.trim(),
-        category: props.category,
-        supplierId: props.supplierId,
-        customerId: props.customerId,
-      },
-      { page: 0, size: 20 }
-    )
+    const res = await materialApi.search(queryString.trim(), props.category, props.supplierId, props.customerId)
     cb(res?.items ?? [])
   } catch {
     cb([])

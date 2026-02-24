@@ -47,7 +47,7 @@ public class BulkBomGroupDto {
     private Boolean isDefault;
 
     @Schema(description = "SKU列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkPlanSkuDto> skus;
+    private List<BulkBomSkuDto> skus;
 
     @Schema(description = "物料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer materialCount;

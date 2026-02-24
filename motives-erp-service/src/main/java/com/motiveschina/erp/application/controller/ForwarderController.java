@@ -67,4 +67,11 @@ public class ForwarderController {
         var result = forwarderService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
+
+    @Operation(summary = "搜索")
+    @GetMapping("forwarder.search")
+    public PageResult<ForwarderDto> search(@ParameterObject String keyword) {
+        var result = forwarderService.search(keyword, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
 }

@@ -77,7 +77,7 @@ const search = async (queryString: string, cb: (list: SampleOrderDto[]) => void)
   }
   try {
     loading.value = true
-    const res = await sampleOrderApi.query({no: queryString.trim()}, {page: 0, size: 20})
+    const res = await sampleOrderApi.search(queryString.trim())
     const list = res?.items ?? []
     cb(list)
   } catch {

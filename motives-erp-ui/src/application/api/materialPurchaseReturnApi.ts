@@ -2,7 +2,6 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialPurchaseReturnQuery} from "@/application/model/query/MaterialPurchaseReturnQuery";
 import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
-import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
 import type { MaterialPurchaseReturnItemDto } from "@/application/model/dto/MaterialPurchaseReturnItemDto"
 
 const materialPurchaseReturnApi = {
@@ -20,14 +19,6 @@ const materialPurchaseReturnApi = {
 
   delete(id: number) {
     return http.post(`materialPurchaseReturn.delete?id=${id}`)
-  },
-
-  listEffectiveReceipts() {
-    return http.get<MaterialPurchaseReceiptDto[]>('materialPurchaseReturn.listEffectiveReceipts')
-  },
-
-  getReceiptById(receiptId: number) {
-    return http.get<MaterialPurchaseReceiptDto>(`materialPurchaseReturn.getReceiptById?receiptId=${receiptId}`)
   },
 
   listReturnableReceiptItems(returnId: number) {

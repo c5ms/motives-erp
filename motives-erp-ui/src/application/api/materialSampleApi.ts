@@ -13,10 +13,6 @@ const materialSampleApi = {
     return http.get<MaterialSampleOrderDto>(`materialSampleOrder.getById?id=${id}`);
   },
 
-  getByNo(no: string) {
-    return http.get<MaterialSampleOrderDto>(`materialSampleOrder.getByNo?no=${encodeURIComponent(no)}`);
-  },
-
   save(dto: MaterialSampleOrderDto) {
     return http.post<MaterialSampleOrderDto>("materialSampleOrder.save", dto);
   },

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface StyleRepository extends DomainRepository<Style, Long> {
 
-    @EntityGraph(attributePaths = {"customer"})
+    @EntityGraph(attributePaths = {Style.Fields.customer})
     @NonNull
     Page<Style> findAll(@NonNull Specification<Style> spec, @NonNull Pageable pageable);
 
