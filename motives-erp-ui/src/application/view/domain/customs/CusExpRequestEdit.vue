@@ -21,9 +21,18 @@
           <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
             <el-form-item label="申请编号"><span>{{ detail.data?.no }}</span></el-form-item>
             <el-form-item label="往来帐户"><span>{{ detail.data?.companyVo?.name }}</span></el-form-item>
-            <el-form-item label="币种" prop="currency">
-              <app-dict-select v-model="detail.data!.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" class="w-full"/>
-            </el-form-item>
+            <!-- 币种独立于 form-item，避免被表单 disabled 继承导致无法修改 -->
+            <div class="el-form-item flex items-center gap-x-4">
+              <label class="el-form-item__label text-right shrink-0" style="width: 8em;">币种</label>
+              <div class="el-form-item__content flex-1 min-w-0">
+                <div v-show="!detail.isEditing">
+                  <app-dict-render :dictionary="bizDictionary.Currency" :value="detail.data?.currency"/>
+                </div>
+                <div v-show="detail.isEditing">
+                  <app-dict-select v-model="detail.data!.currency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择币种" class="w-full"/>
+                </div>
+              </div>
+            </div>
             <el-form-item label="汇率" prop="exchangeRate">
               <el-input-number v-model="detail.data!.exchangeRate" :controls="false" :min="0" :precision="6" class="w-full"/>
             </el-form-item>
@@ -193,6 +202,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CusExpRequestService from "@/application/service/CusExpRequestService.ts";
 import CusExpRequestBulks from "@/application/view/domain/customs/CusExpRequestBulks.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();

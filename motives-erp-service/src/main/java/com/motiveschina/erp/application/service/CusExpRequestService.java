@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.util.stream.Collectors.toMap;
 
@@ -150,17 +151,17 @@ public class CusExpRequestService {
     public CusExpRequestDto addBulks(Long requestId, List<Long> bulkShipmentIds) {
         var request = cusExpRequestRepository.require(requestId);
         var existingGoods = cusExpRequestGoodRepository.findByCusExpRequestId(requestId);
-        int nextSeq = existingGoods.stream()
-                          .mapToInt(g -> g.getElementSeq() != null ? g.getElementSeq() : 0)
-                          .max()
-                          .orElse(-1) + 1;
-        for (Long bulkId : bulkShipmentIds) {
-            var ship = bulkShipmentRepository.require(bulkId);
+        AtomicInteger nextSeq = new AtomicInteger(existingGoods.stream()
+            .mapToInt(g -> g.getElementSeq() != null ? g.getElementSeq() : 0)
+            .max()
+            .orElse(-1) + 1);
+        var ships = bulkShipmentRepository.findAllById(bulkShipmentIds);
+        ships.forEach(ship -> {
             var order = ship.getBulkOrder();
             var good = new CusExpRequestGood();
             good.setCusExpRequest(request);
-            good.setBulkShipmentId(bulkId);
-            good.setElementSeq(nextSeq++);
+            good.setBulkShipmentId(ship.getId());
+            good.setElementSeq(nextSeq.getAndIncrement());
             good.setCustomer(ship.getCustomer());
             good.setFactory(ship.getFactory());
             good.setCustomsQuantity(ship.getQuantity() != null ? BigDecimal.valueOf(ship.getQuantity()) : null);
@@ -174,8 +175,10 @@ public class CusExpRequestService {
             good.setUnit(order != null ? order.getUnit() : null);
             good.setCustomsProductName(order != null ? order.getProductName() : null);
             good.setExportUnitPrice(order != null ? order.getUnitPrice() : null);
+            ship.setCusExpRequestId(requestId);
             request.getGoods().add(good);
-        }
+        });
+        bulkShipmentRepository.saveAll(ships);
         updateRequestInvoiceNos(request);
         return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }
@@ -184,6 +187,9 @@ public class CusExpRequestService {
     public CusExpRequestDto removeBulk(Long requestId, Long bulkShipmentId) {
         var request = cusExpRequestRepository.require(requestId);
         request.getGoods().removeIf(g -> bulkShipmentId.equals(g.getBulkShipmentId()));
+        var bulkShipment = bulkShipmentRepository.require(bulkShipmentId);
+        bulkShipment.setCusExpRequestId(null);
+        bulkShipmentRepository.save(bulkShipment);
         updateRequestInvoiceNos(request);
         return cusExpRequestConverter.toDto(cusExpRequestRepository.save(request));
     }

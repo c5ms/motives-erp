@@ -26,7 +26,8 @@
           <el-table-column label="申请编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)"/>
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
           <el-table-column label="往来帐户" prop="companyVo.name" width="140"/>
-          <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="币种" prop="currency" width="90" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+          <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(6)"/>
           <el-table-column label="发票号" prop="invoiceNos" min-width="120" :formatter="appGridFormatter.array('/')"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>

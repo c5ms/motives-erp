@@ -101,7 +101,7 @@ public class CusExpDecService {
         }
         var existingMap = dec.getFees().stream()
             .filter(f -> f.getId() != null)
-            .collect(java.util.stream.Collectors.toMap(CusExpDecFee::getId, f -> f, (a, b) -> a));
+            .collect(Collectors.toMap(CusExpDecFee::getId, f -> f, (a, b) -> a));
         dec.getFees().clear();
         for (var dto : feeDtos) {
             var fee = dto.getId() != null ? existingMap.get(dto.getId()) : null;
@@ -125,16 +125,28 @@ public class CusExpDecService {
         if (CollectionUtils.isEmpty(requestIds)) {
             return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
         }
-        for (Long requestId : requestIds) {
-            if (requestId == null) continue;
-            var request = cusExpRequestRepository.findById(requestId).orElse(null);
-            if (request == null || !Objects.equals(CusExpRequestStatus.EFFECTIVE, request.getStatus())) continue;
-            if (Objects.equals(request.getCusExpDecId(), decId)) continue;
-            request.setCusExpDecId(decId);
-            cusExpRequestRepository.save(request);
+        var requests = cusExpRequestRepository.findAllById(requestIds);
+        var validRequests = requests.stream()
+            .filter(Objects::nonNull)
+            .filter(request -> CusExpRequestStatus.EFFECTIVE.equals(request.getStatus()))
+            .filter(request -> !Objects.equals(request.getCusExpDecId(), decId))
+            .peek(request -> request.setCusExpDecId(decId))
+            .toList();
+        if (!validRequests.isEmpty()) {
+            cusExpRequestRepository.saveAll(validRequests);
+            updateBulkShipments(validRequests, decId);
         }
         recalcDecAggregation(decId);
         return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
+    }
+
+    private void updateBulkShipments(List<CusExpRequest> requests, Long decId){
+        var bulkShipmentIds = requests.stream()
+            .flatMap(request -> request.getGoods().stream()).map(CusExpRequestGood::getBulkShipmentId)
+            .toList();
+        var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
+        bulkShipments.forEach(bulkShipment -> bulkShipment.setCusExpDecId(decId));
+        bulkShipmentRepository.saveAll(bulkShipments);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -142,11 +154,16 @@ public class CusExpDecService {
         if (CollectionUtils.isEmpty(requestIds)) {
             return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
         }
-        for (Long requestId : requestIds) {
-            var request = cusExpRequestRepository.findById(requestId).orElse(null);
-            if (request == null || !Objects.equals(request.getCusExpDecId(), decId)) continue;
-            request.setCusExpDecId(null);
-            cusExpRequestRepository.save(request);
+        List<CusExpRequest> requests = cusExpRequestRepository.findAllById(requestIds);
+
+        List<CusExpRequest> validRequests = requests.stream()
+            .filter(Objects::nonNull)
+            .filter(request -> Objects.equals(request.getCusExpDecId(), decId))
+            .peek(request -> request.setCusExpDecId(null))
+            .toList();
+        if (!validRequests.isEmpty()) {
+            cusExpRequestRepository.saveAll(validRequests);
+            updateBulkShipments(validRequests, null);
         }
         recalcDecAggregation(decId);
         return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
