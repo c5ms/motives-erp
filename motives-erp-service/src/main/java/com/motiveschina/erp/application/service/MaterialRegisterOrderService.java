@@ -44,7 +44,7 @@ public class MaterialRegisterOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialRegisterOrderDto save(MaterialRegisterOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
-            .flatMap(materialRegisterOrderRepository::findByIdWithItems)
+            .flatMap(materialRegisterOrderRepository::findById)
             .orElseGet(MaterialRegisterOrder::new);
 
         AssertionUtils.must(order.getStatus() == MaterialRegisterOrderStatus.DRAFT, "只有草稿状态可修改");
@@ -98,13 +98,13 @@ public class MaterialRegisterOrderService {
             item.setExclusivePrice(itemDto.getExclusivePrice());
             item.setInternalArticle(itemDto.getInternalArticle());
         }
-
-        return materialRegisterOrderConverter.toDto(materialRegisterOrderRepository.save(order));
+        materialRegisterOrderRepository.save(order);
+        return materialRegisterOrderConverter.toDto(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialRegisterOrderDto submit(Long id) {
-        var order = materialRegisterOrderRepository.findByIdWithItems(id).orElseThrow();
+        var order = materialRegisterOrderRepository.findById(id).orElseThrow();
         AssertionUtils.must(order.getStatus() == MaterialRegisterOrderStatus.DRAFT, "只有草稿状态可提交");
         AssertionUtils.must(order.getItems() != null && !order.getItems().isEmpty(), "至少需要一条明细");
         AssertionUtils.must(order.isEffective(), "表体须全部生效方可提交：每条明细需填写规格、颜色、单价");
@@ -173,7 +173,7 @@ public class MaterialRegisterOrderService {
                     q.distinct(true);
                 }
                 var itemRoot = root.join(MaterialRegisterOrder.Fields.items);
-                return b.like(itemRoot.get("internalArticle"), "%" + query.getInternalArticle() + "%");
+                return b.like(itemRoot.get(MaterialRegisterOrderItem.Fields.internalArticle), "%" + query.getInternalArticle() + "%");
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialRegisterOrder.Fields.category), query.getCategory()))
@@ -181,7 +181,8 @@ public class MaterialRegisterOrderService {
         return materialRegisterOrderRepository.findAll(spec, pageable).map(materialRegisterOrderConverter::toDto);
     }
 
-    public Optional<MaterialRegisterOrderDto> getByIdWithItems(Long id) {
-        return materialRegisterOrderRepository.findByIdWithItems(id).map(materialRegisterOrderConverter::toDto);
+    @Transactional(readOnly = true)
+    public Optional<MaterialRegisterOrderDto> getById(Long id) {
+        return materialRegisterOrderRepository.findById(id).map(materialRegisterOrderConverter::toDto);
     }
 }

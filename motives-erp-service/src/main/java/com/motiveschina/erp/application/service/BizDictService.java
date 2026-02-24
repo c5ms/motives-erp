@@ -73,6 +73,7 @@ public class BizDictService {
         bizDictRepository.delete(bizDict);
     }
 
+    @Transactional(readOnly = true)
     public Optional<BizDictDto> getById(Long id) {
         return bizDictRepository.findById(id).map(bizDictConverter::toDto);
     }

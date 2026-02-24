@@ -103,6 +103,7 @@ public class WarehouseService {
         return warehouseConverter.toDto(warehouse);
     }
 
+    @Transactional(readOnly = true)
     public Optional<WarehouseDto> getById(Long id) {
         return warehouseRepository.findById(id).map(warehouseConverter::toDto);
     }

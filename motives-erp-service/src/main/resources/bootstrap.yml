@@ -25,25 +25,14 @@ spring:
         properties:
             'hibernate.jdbc.batch_size': 200
             'hibernate.order_inserts': true
+        open-in-view: false
 
     cache:
         type: caffeine
-    
+
     web:
         resources:
             static-locations: file:./ui/
-
-
-management:
-    tracing:
-        enabled: false
-        sampling:
-            probability: 1
-    health:
-        redis:
-            enabled: false
-
-
 
 motives:
     logs:

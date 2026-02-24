@@ -102,6 +102,7 @@ public class BulkBomService {
         return bulkBomConverter.toDto(plan);
     }
 
+    @Transactional(readOnly = true)
     public Optional<BulkBomDto> getById(Long id) {
         return bulkBomRepository.findById(id).map(bulkBomConverter::toDto);
     }

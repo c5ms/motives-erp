@@ -110,9 +110,9 @@ public class SampleUsageService {
         var styleNo = style != null ? style.getCustomerStyleNo() : null;
         return inventoryRepository.findAvailableSampleGarment(customerId, styleNo).stream()
             .map(inv -> {
-                if (inv == null || inv.getQuantity() == null) return null;
+                if (inv == null) return null;
                 var vo = modelMapper.map(inv, SampleUsageInventoryVo.class);
-                vo.setStyleNo(inv.getUnit() != null ? inv.getUnit().getStyleNo() : null);
+                vo.setStyleNo(inv.getUnit().getStyleNo());
                 vo.setAvailableQty(inv.getQuantity().getAvailableQty());
                 return vo;
             })

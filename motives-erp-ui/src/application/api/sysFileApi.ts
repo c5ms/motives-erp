@@ -8,15 +8,6 @@ const sysFileApi = {
     return http.get<PageResult<SysFileDto>>("sysFile.query", {...params, ...page});
   },
 
-  queryAll(page: PageQuery) {
-    return http.get<PageResult<SysFileDto>>("sysFile.queryAll", page);
-  },
-
-  list(params: SysFileQuery, sort?: any) {
-    return http.get<SysFileDto[]>("sysFile.list", {...params, ...sort});
-  },
-
-
   getById(id: number) {
     return http.get<SysFileDto>(`sysFile.getById?id=${id}`);
   },

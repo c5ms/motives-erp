@@ -70,7 +70,7 @@
         <template #default>
           <div class="flex h-full items-stretch justify-items-stretch gap-1 px-1 overflow-auto">
             <el-form class="flex-4 space-y-1 overflow-auto" ref="orderForm" :model="orderEditor.data" label-width="7em" @submit.prevent :disabled="!MaterialRegisterOrderService.canEdit(orderEditor.data)">
-              <app-panel title="登记信息">
+              <app-panel title="登记信息" :icon="Edit">
                 <el-form-item label="登记单号">
                   <el-input v-model="orderEditor.data.no" disabled/>
                 </el-form-item>
@@ -102,7 +102,7 @@
                   <el-input v-model.trim="orderEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
                 </el-form-item>
               </app-panel>
-              <app-panel title="物料属性">
+              <app-panel title="物料属性" :icon="Setting">
                 <div class="grid grid-cols-3">
                   <el-form-item label="开票品名" prop="invoiceName">
                     <el-input v-model.trim="orderEditor.data.invoiceName" clearable maxlength="200">
@@ -114,7 +114,6 @@
                       <template #prepend>英</template>
                     </el-input>
                   </el-form-item>
-
                   <el-form-item label="采购币种" prop="purchaseCurrency">
                     <app-dict-select v-model="orderEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="币种"/>
                   </el-form-item>
@@ -164,7 +163,7 @@
                   </el-form-item>
                 </div>
               </app-panel>
-              <app-panel title="物料明细">
+              <app-panel title="规格明细" :icon="DocDetail">
                 <template #buttons>
                   <el-button :icon="Add" @click="addItem">新增明细</el-button>
                 </template>
@@ -217,8 +216,8 @@
                 </el-table>
               </app-panel>
             </el-form>
-            <app-panel class="flex-2 sticky top-0 min-w-0" title="可能重复的物料">
-              <el-table :data="similarMaterials" height="100%" border row-key="id" show-overflow-tooltip v-loading="similarLoading">
+            <app-panel class="flex-2 sticky top-0 min-w-0" title="可能重复的物料" :icon="Warning">
+              <el-table :data="similarMaterials" border row-key="id" show-overflow-tooltip v-loading="similarLoading">
                 <el-table-column label="规格" prop="specification" min-width="90"/>
                 <el-table-column label="颜色" prop="color" width="90"/>
                 <el-table-column label="单价" prop="price" align="right" width="90"/>
@@ -235,8 +234,8 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref, useTemplateRef, watch} from "vue";
-import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {onMounted, ref, useTemplateRef} from "vue";
+import {Add, CheckOne, Copy, Delete, DocDetail, Edit, Save, Search, Setting, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -248,8 +247,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialRegisterOrderApi from "@/application/api/materialRegisterOrderApi.ts";
-import type { MaterialRegisterOrderDto } from "@/application/model/dto/MaterialRegisterOrderDto";
-import type { MaterialRegisterOrderQuery } from "@/application/model/query/MaterialRegisterOrderQuery";
+import type {MaterialRegisterOrderDto} from "@/application/model/dto/MaterialRegisterOrderDto";
+import type {MaterialRegisterOrderQuery} from "@/application/model/query/MaterialRegisterOrderQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -261,7 +260,9 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import MaterialTypeSelect from "@/application/view/support/select/MaterialTypeSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import {Warning} from "@element-plus/icons-vue";
+import {watchDebounced} from "@vueuse/core";
 
 const orderForm = useTemplateRef<FormInstance>("orderForm");
 const orderEditor = useDataEditor<MaterialRegisterOrderDto>();
@@ -271,10 +272,10 @@ const orderGridParams = useDataGridParams<MaterialRegisterOrderQuery>({});
 const similarMaterials = ref<MaterialDto[]>([]);
 const similarLoading = ref(false);
 
-async function loadSimilarMaterial() {
+const loadSimilarMaterial = async () => {
   const data = orderEditor.data;
   if (!data) return;
-  if (data.supplierId == null && !data.supplierArticle?.trim() && !data.customerArticle?.trim()) {
+  if (!data.supplierId || !data.supplierArticle?.trim()) {
     similarMaterials.value = [];
     return;
   }
@@ -282,20 +283,13 @@ async function loadSimilarMaterial() {
     similarLoading.value = true;
     const result = await materialApi.listSimilar({
       supplierId: data.supplierId ?? undefined,
-      supplierArticle: data.supplierArticle?.trim() || undefined,
-      // customerArticle: data.customerArticle?.trim() || undefined,
-      // internalArticle: data.internalArticle?.trim() || undefined,
+      supplierArticle: data.supplierArticle?.trim() || undefined
     });
     similarMaterials.value = Array.isArray(result) ? result : [];
   } finally {
     similarLoading.value = false;
   }
 }
-
-function querySimilarMaterial() {
-  loadSimilarMaterial();
-}
-
 
 const queryOrder = async (reset = false) => {
   try {
@@ -327,12 +321,13 @@ const deleteOrder = async (order: MaterialRegisterOrderDto) => {
 const handleEdit = async (order: MaterialRegisterOrderDto) => {
   try {
     if (order.id) {
+      orderEditor.open();
       const detail = await materialRegisterOrderApi.getById(order.id);
       orderEditor.edit(detail ?? order);
     } else {
       orderEditor.edit(order);
     }
-    await querySimilarMaterial();
+    await loadSimilarMaterial();
   } catch (e) {
     orderEditor.addError(e as Error);
   }
@@ -403,17 +398,10 @@ const saveOrder = async (order: MaterialRegisterOrderDto) => {
   }
 };
 
-watch(
-  () => [
-    orderEditor.data?.supplierId,
-    orderEditor.data?.supplierArticle,
-    orderEditor.data?.customerArticle,
-    orderEditor.data?.internalArticle,
-  ],
-  () => {
-    querySimilarMaterial();
-  },
-  {deep: true, immediate: true}
+watchDebounced(
+  () => [orderEditor.data?.supplierId, orderEditor.data?.supplierArticle],
+  () => loadSimilarMaterial(),
+  {deep: true, immediate: true, debounce: 500, maxWait: 1000}
 );
 
 onMounted(() => {

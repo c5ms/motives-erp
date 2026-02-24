@@ -110,6 +110,7 @@ public class SupplierService {
         return supplierConverter.toDto(supplier);
     }
 
+    @Transactional(readOnly = true)
     public Optional<SupplierDto> getById(Long id) {
         return supplierRepository.findById(id).map(supplierConverter::toDto);
     }

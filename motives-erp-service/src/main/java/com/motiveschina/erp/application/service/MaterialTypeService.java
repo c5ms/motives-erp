@@ -51,6 +51,7 @@ public class MaterialTypeService {
         materialTypeRepository.delete(materialType);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialTypeDto> getById(Long id) {
         return materialTypeRepository.findById(id).map(materialTypeConverter::toDto);
     }

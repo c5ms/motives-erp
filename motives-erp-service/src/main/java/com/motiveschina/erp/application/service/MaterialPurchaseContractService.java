@@ -277,6 +277,7 @@ public class MaterialPurchaseContractService {
         return materialPurchaseContractConverter.toDto(contract);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialPurchaseContractDto> getById(Long id) {
         return materialPurchaseContractRepository.findById(id).map(materialPurchaseContractConverter::toDto);
     }

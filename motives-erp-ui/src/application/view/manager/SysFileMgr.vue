@@ -11,9 +11,6 @@
         <app-grid-param label="扩展名">
           <el-input v-model="fileGridParams.query.extension" clearable placeholder="请输入扩展名"/>
         </app-grid-param>
-        <app-grid-param label="业务类型">
-          <el-input v-model="fileGridParams.query.bizType" clearable placeholder="请输入业务类型"/>
-        </app-grid-param>
       </template>
 
       <template #title>

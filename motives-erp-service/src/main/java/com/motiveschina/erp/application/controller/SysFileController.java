@@ -80,23 +80,6 @@ public class SysFileController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "列表查询")
-    @GetMapping("sysFile.list")
-    public List<SysFileDto> list(@ParameterObject SysFileQuery query,
-                                 @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        if (query == null) {
-            query = new SysFileQuery();
-        }
-        return sysFileService.list(query, sort);
-    }
-
-    @Operation(summary = "查询所有文件（分页）")
-    @GetMapping("sysFile.queryAll")
-    public PageResult<SysFileDto> queryAll(@ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = sysFileService.queryAll(pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
-    }
-
     @Operation(summary = "删除")
     @PostMapping("sysFile.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {

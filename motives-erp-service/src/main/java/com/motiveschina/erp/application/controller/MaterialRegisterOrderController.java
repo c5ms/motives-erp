@@ -33,7 +33,7 @@ public class MaterialRegisterOrderController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialRegisterOrder.getById")
     public Optional<MaterialRegisterOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialRegisterOrderService.getByIdWithItems(id);
+        return materialRegisterOrderService.getById(id);
     }
 
     @Operation(summary = "提交")

@@ -15,10 +15,4 @@ public class SysFileQuery {
 
     @Schema(description = "扩展名")
     private String extension;
-
-    @Schema(description = "业务类型")
-    private String bizType;
-
-    @Schema(description = "业务ID")
-    private Long bizId;
 }

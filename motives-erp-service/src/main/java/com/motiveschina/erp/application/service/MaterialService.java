@@ -114,6 +114,7 @@ public class MaterialService {
         materialRepository.delete(material);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialDto> getById(Long id) {
         return materialRepository.findById(id).map(materialConverter::toDto);
     }

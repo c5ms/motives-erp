@@ -180,6 +180,7 @@ public class MaterialDevOrderService {
         materialDevOrderRepository.save(order);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialDevOrderDto> getById(Long id) {
         return materialDevOrderRepository.findByIdWithRequirements(id).map(materialDevOrderConverter::toDto);
     }

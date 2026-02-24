@@ -176,6 +176,7 @@ public class MaterialSampleOrderService {
         materialSampleOrderRepository.save(order);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialSampleOrderDto> getById(Long id) {
         return materialSampleOrderRepository.findByIdWithItems(id).map(materialSampleOrderConverter::toDto);
     }

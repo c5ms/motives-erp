@@ -70,6 +70,7 @@ public class ClauseService {
         clauseRepository.delete(clause);
     }
 
+    @Transactional(readOnly = true)
     public Optional<ClauseDto> getById(Long id) {
         return clauseRepository.findById(id).map(clauseConverter::toDto);
     }

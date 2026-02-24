@@ -129,10 +129,12 @@ public class MaterialPurchaseOrderService {
         materialPurchaseOrderItemRepository.deleteAll(removed);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialPurchaseOrderDto> getById(Long id) {
         return materialPurchaseOrderRepository.findById(id).map(materialPurchaseOrderConverter::toDto);
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialPurchaseOrderDto> getByNo(OrderNo no) {
         return materialPurchaseOrderRepository.findByNo(no).map(materialPurchaseOrderConverter::toDto);
     }

@@ -98,6 +98,7 @@ public class ForwarderService {
         return forwarderConverter.toDto(forwarder);
     }
 
+    @Transactional(readOnly = true)
     public Optional<ForwarderDto> getById(Long id) {
         return forwarderRepository.findById(id).map(forwarderConverter::toDto);
     }

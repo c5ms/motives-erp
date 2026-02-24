@@ -188,6 +188,7 @@ public class MaterialPurchaseReceiptService {
         return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
+    @Transactional(readOnly = true)
     public Optional<MaterialPurchaseReceiptDto> getById(Long id) {
         return materialPurchaseReceiptRepository.findById(id).map(materialPurchaseReceiptConverter::toDto);
     }

@@ -10,6 +10,4 @@ import java.util.Optional;
 @Repository
 public interface MaterialRegisterOrderRepository extends DomainRepository<MaterialRegisterOrder, Long> {
 
-    @Query("SELECT o FROM MaterialRegisterOrder o WHERE o.id = :id")
-    Optional<MaterialRegisterOrder> findByIdWithItems(@Param("id") Long id);
 }

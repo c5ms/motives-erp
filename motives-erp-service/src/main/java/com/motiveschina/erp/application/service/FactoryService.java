@@ -115,6 +115,7 @@ public class FactoryService {
         return factoryConverter.toDto(factory);
     }
 
+    @Transactional(readOnly = true)
     public Optional<FactoryDto> getById(Long id) {
         return factoryRepository.findById(id).map(factoryConverter::toDto);
     }

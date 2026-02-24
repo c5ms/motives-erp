@@ -120,9 +120,7 @@ public class MotivesConfigure implements WebMvcConfigurer {
             );
     }
 
-
     @Bean
-    @ConditionalOnBean(ObjectMapper.class)
     ModelResolver modelResolver(ObjectMapper objectMapper) {
         return new ModelResolver(objectMapper);
     }

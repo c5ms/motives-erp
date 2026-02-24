@@ -144,6 +144,7 @@ public class SampleOrderService {
             .orElseThrow();
     }
 
+    @Transactional(readOnly = true)
     public Optional<SampleOrderDto> getById(Long id) {
         return sampleOrderRepository.findByIdWithItemsAndCharges(id).map(sampleOrderConverter::toDto);
     }

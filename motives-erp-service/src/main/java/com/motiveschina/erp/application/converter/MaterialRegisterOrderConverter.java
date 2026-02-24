@@ -22,11 +22,6 @@ public class MaterialRegisterOrderConverter {
 
     public MaterialRegisterOrderDto toDto(MaterialRegisterOrder order) {
         if (order == null) return null;
-        var items = order.getItems() == null ? Collections.<MaterialRegisterOrderItemDto>emptyList() : order.getItems().stream().map(this::toItemDto).toList();
-        return buildDto(order, items);
-    }
-
-    private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order, List<MaterialRegisterOrderItemDto> items) {
         return new MaterialRegisterOrderDto()
             .setId(order.getId())
             .setVersion(order.getVersion())
@@ -54,12 +49,14 @@ public class MaterialRegisterOrderConverter {
             .setMinimumOrderQuantity(order.getMinimumOrderQuantity())
             .setProductionCycleDays(order.getProductionCycleDays())
             .setRemark(order.getRemark())
-            .setItems(items)
+            .setItems(order.getItems().stream().map(this::toItemDto).toList())
             .setSupplierId(order.getSupplier() != null ? order.getSupplier().getId() : null)
             .setSupplier(Optional.ofNullable(order.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
+
+
 
     public MaterialRegisterOrderItemDto toItemDto(MaterialRegisterOrderItem item) {
         if (item == null) {

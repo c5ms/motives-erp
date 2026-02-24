@@ -83,6 +83,7 @@ public class CompanyService {
         companyRepository.delete(company);
     }
 
+    @Transactional(readOnly = true)
     public Optional<CompanyDto> getById(Long id) {
         return companyRepository.findById(id).map(companyConverter::toDto);
     }

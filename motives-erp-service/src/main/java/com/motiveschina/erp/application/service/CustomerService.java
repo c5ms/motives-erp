@@ -104,6 +104,7 @@ public class CustomerService {
         return customerConverter.toDto(customer);
     }
 
+    @Transactional(readOnly = true)
     public Optional<CustomerDto> getById(Long id) {
         return customerRepository.findById(id).map(customerConverter::toDto);
     }

@@ -97,6 +97,7 @@ public class ThirdCompanyService {
         return thirdCompanyConverter.toDto(thirdCompany);
     }
 
+    @Transactional(readOnly = true)
     public Optional<ThirdCompanyDto> getById(Long id) {
         return thirdCompanyRepository.findById(id).map(thirdCompanyConverter::toDto);
     }

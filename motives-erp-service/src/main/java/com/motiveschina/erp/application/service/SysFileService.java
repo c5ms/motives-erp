@@ -16,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -115,18 +114,19 @@ public class SysFileService {
         }
     }
 
+    @Transactional(readOnly = true)
     public SysFile getById(Long id) {
         return sysFileRepository.require(id);
     }
-
+    @Transactional(readOnly = true)
     public Optional<SysFileDto> getDtoById(Long id) {
         return sysFileRepository.findById(id).map(sysFileConverter::toDto);
     }
-
+    @Transactional(readOnly = true)
     public InputStream inputStream(SysFile sysFile) throws IOException {
         return fileManager.inputStream(sysFile);
     }
-
+    @Transactional(readOnly = true)
     public String getContentAsString(SysFile sysFile) throws IOException {
         try (var inputStream = fileManager.inputStream(sysFile)) {
             return IoUtil.readUtf8(inputStream);
@@ -135,37 +135,14 @@ public class SysFileService {
 
     @Transactional(readOnly = true)
     public Page<SysFileDto> query(SysFileQuery query, Pageable pageable) {
-        return sysFileRepository.findAll(buildSysFileSpec(query), pageable).map(sysFileConverter::toDto);
-    }
-
-    @Transactional(readOnly = true)
-    public List<SysFileDto> list(SysFileQuery query, Sort sort) {
-        return sysFileRepository.findAll(buildSysFileSpec(query), sort).stream()
-            .map(sysFileConverter::toDto)
-            .toList();
-    }
-
-    private org.springframework.data.jpa.domain.Specification<SysFile> buildSysFileSpec(SysFileQuery query) {
-        return Specifications.query(SysFile.class)
-            .and(StringUtils.isNotBlank(query.getDirectory()), (root, q, b) -> b.equal(root.get("directory"), query.getDirectory()))
-            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
-            .and(StringUtils.isNotBlank(query.getExtension()), (root, q, b) -> b.equal(root.get("extension"), query.getExtension()))
-            .and(StringUtils.isNotBlank(query.getBizType()), (root, q, b) -> b.equal(root.get("bizType"), query.getBizType()))
-            .and(Objects.nonNull(query.getBizId()), (root, q, b) -> b.equal(root.get("bizId"), query.getBizId()))
+        var spec=Specifications.query(SysFile.class)
+            .and(StringUtils.isNotBlank(query.getDirectory()), (root, q, b) -> b.equal(root.get(SysFile.Fields.directory), query.getDirectory()))
+            .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(SysFile.Fields.name), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getExtension()), (root, q, b) -> b.equal(root.get(SysFile.Fields.extension), query.getExtension()))
             .getSpec();
+        return sysFileRepository.findAll(spec,pageable).map(sysFileConverter::toDto);
     }
 
-    @Transactional(readOnly = true)
-    public Collection<SysFileDto> list(String directory) {
-        SysFileQuery query = new SysFileQuery();
-        query.setDirectory(directory);
-        return list(query, Sort.by(Sort.Direction.DESC, "id"));
-    }
-
-    @Transactional(readOnly = true)
-    public Page<SysFileDto> queryAll(Pageable pageable) {
-        return sysFileRepository.findAll(pageable).map(sysFileConverter::toDto);
-    }
 
     @Transactional(readOnly = true)
     public List<SysFileDto> listByIds(List<Long> ids) {

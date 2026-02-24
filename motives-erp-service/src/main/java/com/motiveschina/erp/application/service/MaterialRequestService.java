@@ -32,6 +32,7 @@ public class MaterialRequestService {
     private final MaterialRequestConverter materialRequestConverter;
     private final FactoryConverter factoryConverter;
 
+    @Transactional(readOnly = true)
     public Optional<MaterialRequestDto> getById(Long id) {
         return materialRequestRepository.findById(id).map(materialRequestConverter::toDto);
     }
