@@ -1,15 +1,11 @@
-import type { CommentBusinessTypeValue } from "@/application/model/enums/CommentBusinessType.ts";
-import type { CommentImportanceValue } from "@/application/model/enums/CommentImportance.ts";
-import type { CommentLevelValue } from "@/application/model/enums/CommentLevel.ts";
-
-export default interface CommentDto {
+export interface CommentDto {
   id?: number;
-  businessType?: CommentBusinessTypeValue;
+  businessType?: string;
   businessId?: number;
   parentId?: number;
-  level?: CommentLevelValue;
+  level?: CommentLevel;
   content?: string;
-  isImportant?: CommentImportanceValue;
+  isImportant?: CommentImportance;
   createBy?: number;
   createByName?: string;
   createByAvatar?: string;

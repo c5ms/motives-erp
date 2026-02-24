@@ -1,4 +1,4 @@
-export default interface InventoryCollateOrderQuery {
+export interface InventoryCollateOrderQuery {
   no?: string;
   status?: string;
   planStartDateFrom?: string;

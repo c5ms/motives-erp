@@ -1,0 +1,9 @@
+export interface SettlementRequestOrderFeeDetailCommand {
+  id?: number;
+  settlementOrderItemId?: number;
+  bulkOrderId?: number;
+  name?: string;
+  type?: string;
+  fee?: number;
+  remark?: string;
+}

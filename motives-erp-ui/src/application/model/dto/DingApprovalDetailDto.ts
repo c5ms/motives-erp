@@ -17,25 +17,4 @@ export interface DingApprovalDetailDto {
   operationRecords?: Array<OperationRecordDto>;
   tasks?: Array<TaskDto>;
   ccUsers?: Array<CcUserDto>;
-  userId?: string;
-  userName?: string;
-  avatar?: string;
-  operationType?: string;
-  userId?: string;
-  userName?: string;
-  avatar?: string;
-  deptName?: string;
-  date?: number;
-  result?: string;
-  remark?: string;
-  taskId?: string;
-  taskStatus?: string;
-  taskResult?: string;
-  dingUserId?: number;
-  userId?: string;
-  userName?: string;
-  avatar?: string;
-  deptName?: string;
-  createTime?: number;
-  finishTime?: number;
 }

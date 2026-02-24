@@ -21,13 +21,4 @@ export interface SampleOrderDto {
   totalQuantity?: number;
   items?: Array<SampleOrderItemDto>;
   charges?: Array<SampleOrderChargeDto>;
-  id?: number;
-  color?: string;
-  size?: string;
-  quantity?: number;
-  description?: string;
-  id?: number;
-  feeType?: string;
-  amount?: number;
-  remark?: string;
 }

@@ -1,6 +1,6 @@
-import type InventoryDto from "./InventoryDto";
+import type { InventoryDto } from '@/application/model/dto/InventoryDto.ts';
 
-export default interface InventoryCollateOrderItemDto {
+export interface InventoryCollateOrderItemDto {
   id?: number;
   inventoryId?: number;
   inventory?: InventoryDto;

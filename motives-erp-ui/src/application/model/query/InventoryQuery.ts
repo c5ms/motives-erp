@@ -1,4 +1,5 @@
-export default interface InventoryQuery {
+export interface InventoryQuery {
+  excludeInventoryIds?: string;
   status?: string;
   source?: string;
   type?: string;

@@ -3,9 +3,9 @@ import re
 import glob
 
 # 后端模型目录
-backend_model_dir = "/Users/wangzc/codes_motives/motives-erp/motives-erp-service/src/main/java/com/motiveschina/erp/application/model"
+backend_model_dir = "../motives-erp-service/src/main/java/com/motiveschina/erp/application/model"
 # 前端模型目录
-frontend_model_dir = "/Users/wangzc/codes_motives/motives-erp/motives-erp-ui/src/application/model"
+frontend_model_dir = "../motives-erp-ui/src/application/model"
 
 # 类型映射
 java_to_ts_types = {
@@ -39,21 +39,52 @@ def extract_java_model_info(file_path):
     with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
         content = f.read()
     
-    # 提取类名
-    class_name_match = re.search(r'class\s+(\w+)', content)
-    if not class_name_match:
+    # 提取所有类名（包括内部类）
+    classes = []
+    class_pattern = re.compile(r'(?:public\s+)?(?:static\s+)?class\s+(\w+)')
+    for match in class_pattern.finditer(content):
+        class_name = match.group(1)
+        classes.append(class_name)
+    
+    if not classes:
         return None, []
-    class_name = class_name_match.group(1)
     
-    # 提取字段
-    fields = []
-    field_pattern = re.compile(r'private\s+(\w+(?:<.*?>)?)(?:\[\])?\s+(\w+);')
-    for match in field_pattern.finditer(content):
-        field_type = match.group(1)
-        field_name = match.group(2)
-        fields.append((field_type, field_name))
+    # 返回所有类名和对应的字段
+    result = []
+    for class_name in classes:
+        # 提取字段（只提取当前类的字段，不包括其他类的字段）
+        fields = []
+        
+        # 找到当前类的开始和结束位置
+        class_start_pattern = re.compile(r'(?:public\s+)?(?:static\s+)?class\s+' + re.escape(class_name) + r'\s*\{')
+        class_start_match = class_start_pattern.search(content)
+        
+        if not class_start_match:
+            continue
+        
+        class_start_pos = class_start_match.end()
+        
+        # 找到类的结束位置（匹配下一个类或文件结束）
+        next_class_pattern = re.compile(r'(?:public\s+)?(?:static\s+)?class\s+\w+')
+        next_class_match = next_class_pattern.search(content[class_start_pos:])
+        
+        if next_class_match:
+            class_end_pos = class_start_pos + next_class_match.start()
+        else:
+            class_end_pos = len(content)
+        
+        class_content = content[class_start_pos:class_end_pos]
+        
+        # 提取字段
+        field_pattern = re.compile(r'private\s+(\w+(?:<.*?>)?)(?:\[\])?\s+(\w+);')
+        for match in field_pattern.finditer(class_content):
+            field_type = match.group(1)
+            field_name = match.group(2)
+            fields.append((field_type, field_name))
+        
+        result.append((class_name, fields))
     
-    return class_name, fields
+    return result
 
 # 生成TypeScript文件内容
 def generate_ts_file_content(class_name, fields, model_type):
@@ -147,24 +178,9 @@ def generate_ts_file_content(class_name, fields, model_type):
     
     return ts_content
 
-# 提取TypeScript文件中的字段
-def extract_ts_file_fields(file_path):
-    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-        content = f.read()
-    
-    # 提取字段
-    fields = []
-    field_pattern = re.compile(r'\s+(\w+):\s+([^;]+);')
-    for match in field_pattern.finditer(content):
-        field_name = match.group(1)
-        field_type = match.group(2)
-        fields.append((field_name, field_type))
-    
-    return fields
-
 # 比较并生成缺失的前端模型文件
 def compare_and_generate_models():
-    model_types = ['dto', 'vo', 'query', 'command']
+    model_types = ['dto', 'query', 'command']
     missing_files = []
     generated_files = []
     inconsistent_files = []
@@ -187,34 +203,48 @@ def compare_and_generate_models():
         for backend_file in backend_files:
             # 提取文件名（不含扩展名）
             file_name = os.path.basename(backend_file).replace('.java', '')
-            # 前端对应文件路径
-            frontend_file = os.path.join(frontend_path, f"{file_name}.ts")
             
-            # 提取Java文件信息
-            class_name, backend_fields = extract_java_model_info(backend_file)
-            if not class_name:
+            # 提取Java文件信息（可能包含多个类）
+            classes_info = extract_java_model_info(backend_file)
+            if not classes_info:
                 continue
             
-            # 生成TypeScript文件内容
-            ts_content = generate_ts_file_content(class_name, backend_fields, model_type)
-            
-            # 检查前端文件是否存在
-            if not os.path.exists(frontend_file):
-                missing_files.append(f"{model_type}/{file_name}")
-                # 写入前端文件
-                with open(frontend_file, 'w', encoding='utf-8') as f:
-                    f.write(ts_content)
-                generated_files.append(f"{model_type}/{file_name}")
-            else:
-                # 无论是否一致，都强制更新为最新内容
-                inconsistent_files.append({
-                    'file': f"{model_type}/{file_name}",
-                    'missing': [],
-                    'extra': []
-                })
-                # 写入前端文件
-                with open(frontend_file, 'w', encoding='utf-8') as f:
-                    f.write(ts_content)
+            # 为每个类生成独立的前端文件
+            for class_name, backend_fields in classes_info:
+                # 判断是否为内部类
+                is_inner_class = class_name != file_name
+                
+                # 确定前端文件名
+                if is_inner_class:
+                    # 内部类使用独立文件名，如 BulkOrderItemDto
+                    frontend_file_name = class_name
+                else:
+                    # 外部类使用原文件名
+                    frontend_file_name = file_name
+                
+                # 前端对应文件路径
+                frontend_file = os.path.join(frontend_path, f"{frontend_file_name}.ts")
+                
+                # 生成TypeScript文件内容
+                ts_content = generate_ts_file_content(class_name, backend_fields, model_type)
+                
+                # 检查前端文件是否存在
+                if not os.path.exists(frontend_file):
+                    missing_files.append(f"{model_type}/{frontend_file_name}")
+                    # 写入前端文件
+                    with open(frontend_file, 'w', encoding='utf-8') as f:
+                        f.write(ts_content)
+                    generated_files.append(f"{model_type}/{frontend_file_name}")
+                else:
+                    # 无论是否一致，都强制更新为最新内容
+                    inconsistent_files.append({
+                        'file': f"{model_type}/{frontend_file_name}",
+                        'missing': [],
+                        'extra': []
+                    })
+                    # 写入前端文件
+                    with open(frontend_file, 'w', encoding='utf-8') as f:
+                        f.write(ts_content)
     
     # 输出结果
     print("=== 模型文件比较结果 ===")

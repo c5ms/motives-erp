@@ -1,6 +1,6 @@
-import type InventoryCollateOrderItemDto from "./InventoryCollateOrderItemDto";
+import type { InventoryCollateOrderItemDto } from '@/application/model/dto/InventoryCollateOrderItemDto.ts';
 
-export default interface InventoryCollateOrderDto {
+export interface InventoryCollateOrderDto {
   id?: number;
   no?: string;
   planStartDate?: string;
@@ -8,7 +8,7 @@ export default interface InventoryCollateOrderDto {
   actualEndDate?: string;
   status?: string;
   remark?: string;
-  items?: InventoryCollateOrderItemDto[];
+  items?: Array<InventoryCollateOrderItemDto>;
   createAt?: string;
   updateAt?: string;
 }
