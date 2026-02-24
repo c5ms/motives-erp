@@ -54,10 +54,13 @@ public class DomainConstants {
     public static final String BIZ_SETTLEMENT_ORDER = "JSD";
     // 调拨单
     public static final String BIZ_INVENTORY_TRANSFER_ORDER = "TBD";
+    // 盘点单
+    public static final String INVENTORY_COLLATE_ORDER = "PDD";
     // 样衣登记
     public static final String BIZ_SAMPLE_GARMENT_REGISTER = "YGR";
     // 样衣领用单
     public static final String BIZ_SAMPLE_GARMENT_RECEIPT = "YGL";
     // 样衣交付单
     public static final String BIZ_SAMPLE_DELIVERY = "SD";
+
 }

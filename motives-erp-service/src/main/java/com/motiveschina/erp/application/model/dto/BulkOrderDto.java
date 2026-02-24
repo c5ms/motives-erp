@@ -108,7 +108,7 @@ public class BulkOrderDto {
     @Schema(description = "品名")
     private String productName;
 
-    @NotBlank(message = "款号不能为空")
+    @NotBlank(message = "币种不能为空")
     @Size(max = 20, message = "币种长度不能超过20个字符")
     @Schema(description = "币种")
     private String currency;

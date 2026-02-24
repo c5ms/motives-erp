@@ -62,6 +62,7 @@ import ProductionMaterialReturnStatus from "@/application/model/dict/ProductionM
 import WarehouseType from "@/application/model/dict/WarehouseType.ts";
 import InventoryLogWay from "@/application/model/dict/InventoryLogWay.ts";
 import InventoryLogOperation from "@/application/model/dict/InventoryLogOperation.ts";
+import InventoryCollateOrderStatus from "@/application/model/dict/InventoryCollateOrderStatus.ts";
 import StyleStatus from "@/application/model/dict/StyleStatus.ts";
 import SampleOrderStatus from "@/application/model/dict/SampleOrderStatus.ts";
 import SampleOrderType from "@/application/model/dict/SampleOrderType.ts";
@@ -136,6 +137,7 @@ export default {
   WarehouseType: Dictionary.fromObject(WarehouseType),
   InventoryLogWay: Dictionary.fromObject(InventoryLogWay),
   InventoryLogOperation: Dictionary.fromObject(InventoryLogOperation),
+  InventoryCollateOrderStatus: Dictionary.fromObject(InventoryCollateOrderStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
   SampleOrderStatus: Dictionary.fromObject(SampleOrderStatus),
   SampleOrderType: Dictionary.fromObject(SampleOrderType),

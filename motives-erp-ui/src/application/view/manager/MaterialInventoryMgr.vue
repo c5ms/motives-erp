@@ -9,9 +9,6 @@
         <app-grid-param label="库存类型">
           <app-dict-select v-model="inventoryGridParams.query.type" :dictionary="SysDictionary.InventoryType" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="库存状态">
-          <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
-        </app-grid-param>
         <app-grid-param label="库存来源">
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-param>
@@ -32,9 +29,6 @@
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-param>
-        <app-grid-param label="库存来源">
-          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-param>
       </template>
 
@@ -70,13 +64,23 @@
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">锁定:</span>
-                  <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
-                  <app-tag v-else type="warning">未锁定</app-tag>
+                  <span
+                    class="cursor-pointer text-primary hover:underline"
+                    :class="{ 'opacity-50 pointer-events-none': rowLockLoading[row.id] }"
+                    @click="clickLock(row)"
+                  >
+                    {{ row.locked ? '已锁定' : '未锁定' }}
+                  </span>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">共享:</span>
-                  <app-tag v-if="row.shared" type="success">共享</app-tag>
-                  <app-tag v-else type="warning">不共享</app-tag>
+                  <span
+                    class="cursor-pointer text-primary hover:underline"
+                    :class="{ 'opacity-50 pointer-events-none': rowSharedLoading[row.id] }"
+                    @click="clickShared(row)"
+                  >
+                    {{ row.shared ? '共享' : '不共享' }}
+                  </span>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">出清:</span>
@@ -103,12 +107,21 @@
               <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
             </div>
           </el-table-column>
+          <el-table-column label="转换" v-slot="{row}" width="140" align="center">
+            <div v-if="row.material?.conversionRate != null" class="flex items-center justify-center space-x-0.5 text-xs">
+              <span class="text-gray-400">转换：</span>
+              <span class="font-semibold text-amber-600">1</span>
+              <span class="font-semibold text-amber-600" >{{ bizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit!) }}</span>
+              <span>=</span>
+              <span>{{ row.material?.conversionRate }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(row.material?.baseUnit!) }}</span>
+            </div>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="数量信息" v-slot="{row}" width="200">
             <div class="rich-cell-box">
               <div class="space-y-1 ">
-
-                <template v-if="row.material?.conversionRate && row.material.conversionRate >1">
-                  <div class="flex justify-between pt-1 border-t border-gray-200">
+                  <div class="flex justify-between">
                     <span class="text-gray-500">总数量:</span>
                     <span class="text-orange-600 font-semibold">
                       {{ formatNumber((row.totalQty || 0) / row.material.conversionRate) }}
@@ -122,8 +135,6 @@
                       {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
                     </span>
                   </div>
-                </template>
-                <template v-else>
                   <div class="flex justify-between">
                     <span class="text-gray-500">总量:</span>
                     <span>{{ formatNumber(row.totalQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
@@ -132,7 +143,6 @@
                     <span class="text-gray-500">可用:</span>
                     <span>{{ formatNumber(row.availableQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                   </div>
-                </template>
               </div>
             </div>
           </el-table-column>
@@ -178,6 +188,7 @@
 </template>
 
 <script lang="ts" setup>
+import { reactive } from "vue";
 import {ref} from "vue";
 import {Search, Undo, Warehousing} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -221,6 +232,9 @@ const inventoryGridParams = useDataGridParams<InventoryQuery>({
   locked: false
 });
 
+const rowLockLoading = reactive<Record<number, boolean>>({});
+const rowSharedLoading = reactive<Record<number, boolean>>({});
+
 const formatMoney = (amount?: number | null) => {
   if (amount == null) return '-';
   return utils.formatter.money(amount, {currency: 'CNY', digits: 2});
@@ -243,6 +257,48 @@ const queryInventory = async (reset: boolean = false) => {
     Notifier.messageError((error as Error).message || '查询失败');
   } finally {
     inventoryGrid.finishLoading();
+  }
+};
+
+const clickLock = async (row: InventoryDto) => {
+  const nextLocked = !row.locked;
+  const msg = row.locked ? '当前已锁定，确认取消锁定吗？' : '当前未锁定，确认锁定该库存吗？';
+  try {
+    await Notifier.messageConfirm(msg);
+  } catch {
+    return;
+  }
+  const id = row.id!;
+  rowLockLoading[id] = true;
+  try {
+    const updated = await inventoryApi.setLocked(id, nextLocked);
+    Object.assign(row, { locked: updated.locked });
+    Notifier.messageSuccess(updated.locked ? '已锁定' : '已取消锁定');
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '操作失败');
+  } finally {
+    rowLockLoading[id] = false;
+  }
+};
+
+const clickShared = async (row: InventoryDto) => {
+  const nextShared = !row.shared;
+  const msg = row.shared ? '当前为共享状态，确认取消共享吗？' : '当前未共享，确认设为共享吗？';
+  try {
+    await Notifier.messageConfirm(msg);
+  } catch {
+    return;
+  }
+  const id = row.id!;
+  rowSharedLoading[id] = true;
+  try {
+    const updated = await inventoryApi.setShared(id, nextShared);
+    Object.assign(row, { shared: updated.shared });
+    Notifier.messageSuccess(updated.shared ? '已设为共享' : '已取消共享');
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '操作失败');
+  } finally {
+    rowSharedLoading[id] = false;
   }
 };
 

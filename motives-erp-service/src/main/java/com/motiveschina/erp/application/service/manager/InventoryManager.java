@@ -322,6 +322,33 @@ public class InventoryManager {
     }
 
     /**
+     *  库存盘点
+     */
+    public void collateInventory(InventoryCollateOrder order) {
+        if (order == null || order.getItems() == null) {
+            return;
+        }
+        for (InventoryCollateOrderItem item : order.getItems()) {
+            if (item.getInventoryId() == null) continue;
+            var inventory = inventoryRepository.require(item.getInventoryId());
+            BigDecimal newQuantity = item.getQuantity() != null ? item.getQuantity() : BigDecimal.ZERO;
+            //盘点数量为0，则不处理
+            if (newQuantity.compareTo(BigDecimal.ZERO) <= 0) continue;
+            var quantity = inventory.getQuantity().getAvailableQty();
+            //盘点数量和库存数量相同，则不处理
+            if (quantity.compareTo(newQuantity) == 0) continue;
+
+            InventoryLog ctxLog = new InventoryLog();
+            ctxLog.setInventoryCollateOrderId(order.getId());
+            ctxLog.setInventoryCollateOrderItemId(item.getId());
+            //todo 测试一下并发操作 quantity.subtract(newQuantity)
+            recordInventoryLog(inventory,
+                quantity.compareTo(newQuantity) < 0 ? InventoryLogWay.IN : InventoryLogWay.OUT,
+                InventoryLogOperation.COLLATE, quantity.subtract(newQuantity), ctxLog);
+        }
+    }
+
+    /**
      * 样衣签收生效：按数量入库，库存类型 SAMPLE_GARMENT，按款记录
      */
     public void confirmSampleReceipt(SampleOrderReceipt receipt) {
@@ -391,7 +418,6 @@ public class InventoryManager {
             }
         }
     }
-
     /**
      * 样衣领用撤销：删除该领用单产生的出库日志并整理库存
      */

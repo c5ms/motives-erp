@@ -70,8 +70,9 @@
         </el-table-column>
         <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
+        <el-table-column label="操作" align="center" fixed="right" width="160" v-slot="{row}">
           <el-button-group>
+            <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
             <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
             <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
           </el-button-group>
@@ -127,11 +128,18 @@
   </app-editor-window>
 
   <bulk-order-edit v-if="id" :id="id!" @deleted="backToList"/>
+
+  <comment-drawer
+    v-model="commentDrawerVisible"
+    :business-id="commentDrawerRow?.id ?? null"
+    :business-type="commentDrawerRow ? CommentBusinessType.BULK_ORDER.name : ''"
+    :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"
+  />
 </template>
 
 <script lang="ts" setup>
-import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {onMounted, ref, useTemplateRef} from "vue";
+import {Add, Comment, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -161,12 +169,21 @@ import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
+import CommentBusinessType from "@/application/model/enums/CommentBusinessType.ts";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();
 const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
-const {id, backToList, openById, onBackToList} = useOpenById()
+const {id, backToList, openById, onBackToList} = useOpenById();
+const commentDrawerVisible = ref(false);
+const commentDrawerRow = ref<BulkOrderDto | null>(null);
+
+const openCommentDrawer = (row: BulkOrderDto) => {
+  commentDrawerRow.value = row;
+  commentDrawerVisible.value = true;
+};
 
 const queryBulkOrder = async (reset: boolean = false) => {
   try {
