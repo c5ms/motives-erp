@@ -69,7 +69,7 @@
               </div>
               <el-form-item :rules="[{required:true,message:'内容必填'}]" label="内容" prop="content">
                 <div class="h-170 w-full">
-                  <rich-text-editor v-model="clauseEditor.data.content"/>
+                  <rich-text-editor-v2 v-model="clauseEditor.data.content"/>
                 </div>
               </el-form-item>
             </el-form>
@@ -87,8 +87,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import clauseApi from '@/application/api/clauseApi.ts';
-import type { ClauseDto } from '@/application/model/dto/ClauseDto';
-import type { ClauseQuery } from '@/application/model/query/ClauseQuery';
+import type {ClauseDto} from '@/application/model/dto/ClauseDto';
+import type {ClauseQuery} from '@/application/model/query/ClauseQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -102,7 +102,7 @@ import ClauseService from "@/application/service/ClauseService.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ClauseStatus from "@/application/model/dict/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
+import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 
 const clauseForm = useTemplateRef<FormInstance>('clauseForm')
 const clauseEditor = useDataEditor<ClauseDto>();

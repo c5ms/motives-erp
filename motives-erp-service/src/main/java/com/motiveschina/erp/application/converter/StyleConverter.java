@@ -15,11 +15,6 @@ public class StyleConverter {
 
     public StyleDto toDto(Style style) {
         if (style == null) return null;
-        var dto = modelMapper.map(style, StyleDto.class);
-        if (style.getCustomer() != null) {
-            dto.setCustomerId(style.getCustomer().getId());
-            dto.setCustomer(modelMapper.map(style.getCustomer(), CustomerVo.class));
-        }
-        return dto;
+        return modelMapper.map(style, StyleDto.class);
     }
 }

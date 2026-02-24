@@ -13,9 +13,7 @@ public class ThirdCompanyConverter {
     private final ModelMapper modelMapper;
 
     public ThirdCompanyDto toDto(ThirdCompany thirdCompany) {
-        if (thirdCompany == null) {
-            return null;
-        }
+        if (thirdCompany == null) return null;
         return modelMapper.map(thirdCompany, ThirdCompanyDto.class);
     }
 }

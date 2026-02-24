@@ -14,17 +14,8 @@ public class SupplierConverter {
     private final ModelMapper modelMapper;
 
     public SupplierDto toDto(Supplier supplier) {
-        if (supplier == null) {
-            return null;
-        }
+        if (supplier == null) return null;
         return modelMapper.map(supplier, SupplierDto.class);
     }
 
-
-    public SupplierVo toVo(Supplier supplier) {
-        if (supplier == null) {
-            return null;
-        }
-        return modelMapper.map(supplier, SupplierVo.class);
-    }
 }
