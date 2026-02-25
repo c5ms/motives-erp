@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.InventoryCollateOrderConverter;
 import com.motiveschina.erp.application.model.dto.InventoryCollateOrderDto;
 import com.motiveschina.erp.application.model.dto.InventoryCollateOrderSaveItemDto;
 import com.motiveschina.erp.application.model.query.InventoryCollateOrderQuery;
@@ -26,27 +25,25 @@ import java.util.Optional;
 public class InventoryCollateOrderController {
 
     private final InventoryCollateOrderService inventoryCollateOrderService;
-    private final InventoryCollateOrderConverter inventoryCollateOrderConverter;
 
     @Operation(summary = "分页查询")
     @GetMapping("inventoryCollateOrder.query")
     public PageResult<InventoryCollateOrderDto> query(@ParameterObject InventoryCollateOrderQuery query,
                                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = inventoryCollateOrderService.query(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryCollateOrderConverter::toDto);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "根据ID获取")
     @GetMapping("inventoryCollateOrder.getById")
     public Optional<InventoryCollateOrderDto> getById(@Parameter(description = "盘点单ID") @RequestParam Long id) {
-        return inventoryCollateOrderConverter.toDto(id);
+        return inventoryCollateOrderService.getById(id);
     }
 
     @Operation(summary = "保存")
     @PostMapping("inventoryCollateOrder.save")
     public InventoryCollateOrderDto save(@Valid @RequestBody InventoryCollateOrderDto dto) {
-        var order = inventoryCollateOrderService.save(dto);
-        return inventoryCollateOrderConverter.toDto(order);
+        return inventoryCollateOrderService.save(dto);
     }
 
     @Operation(summary = "删除")
@@ -58,15 +55,13 @@ public class InventoryCollateOrderController {
     @Operation(summary = "提交")
     @PostMapping("inventoryCollateOrder.submit")
     public InventoryCollateOrderDto submit(@Parameter(description = "盘点单ID") @RequestParam Long id) {
-        var order = inventoryCollateOrderService.submit(id);
-        return inventoryCollateOrderConverter.toDto(order);
+        return inventoryCollateOrderService.submit(id);
     }
 
     @Operation(summary = "完成")
     @PostMapping("inventoryCollateOrder.completed")
     public InventoryCollateOrderDto completed(@Parameter(description = "盘点单ID") @RequestParam Long id) {
-        var order = inventoryCollateOrderService.completed(id);
-        return inventoryCollateOrderConverter.toDto(order);
+        return inventoryCollateOrderService.completed(id);
     }
 
     @Operation(summary = "保存盘点单明细")
