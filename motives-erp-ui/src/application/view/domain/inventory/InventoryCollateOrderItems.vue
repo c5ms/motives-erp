@@ -48,17 +48,17 @@
             <div class="space-y-1 text-xs">
               <div class="flex justify-between">
                 <span class="text-gray-500">总数量:</span>
-                <span>{{ formatNumber(row.item.inventory.totalQty) }}{{ row.item.inventory.material?.baseUnit ? unitLabel(row.item.inventory.material.baseUnit) : '' }}</span>
+                <span>{{ formatNumber(row.item.inventory.totalQty) }}{{ row.item.inventory.material?.purchaseUnit ? unitLabel(row.item.inventory.material.purchaseUnit) : '' }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-500">可用数量:</span>
-                <span>{{ formatNumber(row.item.inventory.availableQty) }}{{ row.item.inventory.material?.baseUnit ? unitLabel(row.item.inventory.material.baseUnit) : '' }}</span>
+                <span>{{ formatNumber(row.item.inventory.availableQty) }}{{ row.item.inventory.material?.purchaseUnit ? unitLabel(row.item.inventory.material.purchaseUnit) : '' }}</span>
               </div>
             </div>
           </div>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="盘点数量(基础单位)" width="140" align="right">
+        <el-table-column v-slot="{row}" label="盘点数量(采购单位)" width="140" align="right">
           <el-input-number
             v-if="canEditQuantity(row) && !('isDeleted' in row && row.isDeleted)"
             v-model="row.item.quantity"
