@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.converter.InventoryCollateOrderConverter;
 import com.motiveschina.erp.application.model.dto.InventoryCollateOrderDto;
 import com.motiveschina.erp.application.model.dto.InventoryCollateOrderSaveItemDto;
 import com.motiveschina.erp.application.model.query.InventoryCollateOrderQuery;
@@ -26,11 +27,11 @@ import java.util.Optional;
 public class InventoryCollateOrderService {
 
     private final InventoryCollateOrderRepository inventoryCollateOrderRepository;
-    private final InventoryRepository inventoryRepository;
+    private final InventoryCollateOrderConverter inventoryCollateOrderConverter;
     private final InventoryManager inventoryManager;
 
     @Transactional(readOnly = true)
-    public Page<InventoryCollateOrder> query(InventoryCollateOrderQuery query, Pageable pageable) {
+    public Page<InventoryCollateOrderDto> query(InventoryCollateOrderQuery query, Pageable pageable) {
         var spec =  Specifications.query(InventoryCollateOrder.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) ->
                 b.like(root.get(InventoryCollateOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
@@ -41,16 +42,16 @@ public class InventoryCollateOrderService {
             .and(Objects.nonNull(query.getPlanStartDateTo()), (root, q, b) ->
                 b.lessThanOrEqualTo(root.get(InventoryCollateOrder.Fields.planStartDate), query.getPlanStartDateTo()))
             .getSpec();
-        return inventoryCollateOrderRepository.findAll(spec, pageable);
+        return inventoryCollateOrderRepository.findAll(spec, pageable).map(inventoryCollateOrderConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Optional<InventoryCollateOrder> getById(Long id) {
-        return inventoryCollateOrderRepository.findById(id);
+    public Optional<InventoryCollateOrderDto> getById(Long id) {
+        return inventoryCollateOrderConverter.toDto(id);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public InventoryCollateOrder save(InventoryCollateOrderDto dto) {
+    public InventoryCollateOrderDto save(InventoryCollateOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
             .map(inventoryCollateOrderRepository::require)
             .orElseGet(() -> InventoryCollateOrder.create(
@@ -62,7 +63,8 @@ public class InventoryCollateOrderService {
             order.setPlanEndDate(dto.getPlanEndDate());
             order.setRemark(dto.getRemark());
         }
-        return inventoryCollateOrderRepository.save(order);
+        var saved = inventoryCollateOrderRepository.save(order);
+        return inventoryCollateOrderConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -73,20 +75,22 @@ public class InventoryCollateOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public InventoryCollateOrder submit(Long id) {
+    public InventoryCollateOrderDto submit(Long id) {
         var order = inventoryCollateOrderRepository.require(id);
         order.submit();
-        return inventoryCollateOrderRepository.save(order);
+        var saved = inventoryCollateOrderRepository.save(order);
+        return inventoryCollateOrderConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public InventoryCollateOrder completed(Long id) {
+    public InventoryCollateOrderDto completed(Long id) {
         var order = inventoryCollateOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == InventoryCollateOrderStatus.ONGOING, "只有盘点中状态的盘点单才能完成");
         inventoryManager.collateInventory(order);
         order.setStatus(InventoryCollateOrderStatus.COMPLETED);
         order.setActualEndDate(LocalDate.now());
-        return inventoryCollateOrderRepository.save(order);
+        var saved = inventoryCollateOrderRepository.save(order);
+        return inventoryCollateOrderConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
