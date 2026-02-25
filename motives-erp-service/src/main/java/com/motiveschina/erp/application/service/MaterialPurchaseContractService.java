@@ -116,7 +116,7 @@ public class MaterialPurchaseContractService {
     public void delete(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
-       purchaseManager.deleteContract(contract);
+        purchaseManager.deleteContract(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -171,10 +171,7 @@ public class MaterialPurchaseContractService {
             .stream()
             .filter(contract::isMatch)
             .toList();
-        for (MaterialPurchaseSchedule purchaseSchedule : schedules) {
-            purchaseSchedule.setContract(contract);
-            purchaseSchedule.tidy();
-        }
+        contract.signup(schedules);
         materialPurchaseScheduleRepository.saveAll(schedules);
 
         var allPurchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
@@ -188,7 +185,7 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        AssertionUtils.must(null==purchaseSchedule.getContract() || !Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
+        AssertionUtils.must(null == purchaseSchedule.getContract() || !Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
         purchaseManager.removeSchedule(contract, purchaseSchedule);
         return materialPurchaseContractConverter.toDto(contract);
     }
@@ -227,7 +224,7 @@ public class MaterialPurchaseContractService {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
         AssertionUtils.must(Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
-        purchaseManager.removeFee(contract,purchaseSchedule,feeId);
+        purchaseManager.removeFee(contract, purchaseSchedule, feeId);
     }
 
     @Transactional(readOnly = true)

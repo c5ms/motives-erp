@@ -147,7 +147,24 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             || this.status == MaterialPurchaseContractStatus.REVOKED;
     }
 
+    public void sync(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+            this.entries.stream()
+                .filter(e -> e.isMatch(purchaseSchedule))
+                .findFirst()
+                .ifPresent(entry -> entry.merge(purchaseSchedule));
+        }
+    }
+
+    /**
+     * 根据采购计划，生成合同明细
+     *
+     * @param purchaseSchedules 要签订到该合同的采购计划
+     */
     public void signup(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+            purchaseSchedule.setContract(this);
+        }
 
         // 汇总合同采购条目
         this.entries.clear();
