@@ -25,11 +25,11 @@
       </el-table-column>
       <el-table-column label="收料情况" v-slot="{row}" width="450">
         <div class="rich-cell-box">
-          <progress-line :total="row.item.purchase.scheduleQty || 0" :value="getProgressValue(row.item)" warning-if-overflow/>
+          <progress-line :total="row.item.purchaseSchedule?.quantity || 0" :value="getProgressValue(row.item)" warning-if-overflow/>
           <div class="mt-0.5 p-0.5 px-1  flex justify-between  rounded bg-blue-100">
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">采购</span>
-              <span class=" text-gray-800 "> {{ utils.formatter.number(row.item.purchase.scheduleQty, {digits: 2}) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }} </span>
+              <span class=" text-gray-800 "> {{ utils.formatter.number(row.item.purchaseSchedule?.quantity, {digits: 2}) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }} </span>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">收料</span>
@@ -74,7 +74,7 @@
       <div class="mb-4 flex items-center gap-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
-      <el-table row-key="id" ref="scheduleTable" border :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料采购计划" @selection-change="(selection: MaterialPurchaseDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
+      <el-table row-key="id" ref="scheduleTable" border :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料采购计划" @selection-change="(selection: MaterialPurchaseScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="订单编号" prop="bulkOrder.no" width="250" v-slot="{row}">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
@@ -92,7 +92,7 @@
           <el-tag v-if="row.isReceived" type="success" size="small">是</el-tag>
           <span v-else class="text-gray-400">否</span>
         </el-table-column>
-        <el-table-column label="采购数量" prop="scheduleQty" width="80" align="right"/>
+        <el-table-column label="采购数量" prop="quantity" width="80" align="right"/>
         <el-table-column label="已收数量" prop="receivedQty" width="80" align="right"/>
       </el-table>
       <template #footer>
@@ -120,7 +120,7 @@ import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceip
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
+import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
@@ -149,7 +149,7 @@ const toPurchaseUnit = (baseQty: number, item: MaterialPurchaseReceiptItemDto) =
 }
 
 const getProgressValue = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
+  const received = item.purchaseSchedule?.receivedQty ?? 0
   const rate = item.material?.conversionRate
   if (!rate || rate <= 0) return received
   if (isReceiptEffective()) {
@@ -159,7 +159,7 @@ const getProgressValue = (item: MaterialPurchaseReceiptItemDto) => {
 }
 
 const getReceivedDisplay = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
+  const received = item.purchaseSchedule?.receivedQty ?? 0
   return toPurchaseUnit(received, item)
 }
 
@@ -201,11 +201,11 @@ const {
 
 watch(() => props.items, (newItems) => {
   const rows = (newItems || []).map(i => {
-    const scheduleQty = i?.purchase?.scheduleQty
+    const quantity = i?.purchaseSchedule?.quantity
     const rate = i?.material?.conversionRate
-    if (scheduleQty != null && rate != null && XEUtils.isNumber(rate) && rate > 0) {
-      const expected = scheduleQty * rate
-      if (i.receiveQty == null || Math.abs(i.receiveQty - scheduleQty) < 1e-9) {
+    if (quantity != null && rate != null && XEUtils.isNumber(rate) && rate > 0) {
+      const expected = quantity * rate
+      if (i.receiveQty == null || Math.abs(i.receiveQty - quantity) < 1e-9) {
         i.receiveQty = expected
       }
     }
@@ -270,8 +270,8 @@ const emits = defineEmits(['saved'])
 
 const loading = useLoading()
 const showScheduleSelector = ref(false)
-const scheduleGrid = useDataGrid<MaterialPurchaseDto>()
-const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: MaterialPurchaseDto) => void }>('scheduleTable')
+const scheduleGrid = useDataGrid<MaterialPurchaseScheduleDto>()
+const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: MaterialPurchaseScheduleDto) => void }>('scheduleTable')
 
 const handleAddSchedule = () => {
   if (!permissions.add()) {
@@ -310,7 +310,7 @@ const loadSchedulesForSelector = async () => {
   }
 }
 
-const handleScheduleRowClick = (row: MaterialPurchaseDto) => {
+const handleScheduleRowClick = (row: MaterialPurchaseScheduleDto) => {
   get(scheduleTable)?.toggleRowSelection(row)
 }
 

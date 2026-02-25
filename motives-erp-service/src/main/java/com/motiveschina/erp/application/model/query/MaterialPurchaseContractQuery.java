@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;

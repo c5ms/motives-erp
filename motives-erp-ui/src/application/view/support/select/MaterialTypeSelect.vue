@@ -75,7 +75,7 @@ onMounted(() => {
 <template>
   <el-cascader :model-value="modelValue"
                :options="materialTypeCascaderOptions"
-               :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false, emitPath: false }"
+               :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false, emitPath: false }"
                class="w-full"
                :clearable="clearable"
                filterable

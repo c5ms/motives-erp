@@ -4,9 +4,9 @@
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
           <app-grid-param class="w-[40em]" label="分类">
-            <el-cascader v-model="materialGridParams.query.type"
+            <el-cascader v-model="materialGridParams.query.typeId"
                          :options="materialTypeCascaderOptions"
-                         :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
+                         :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
                          class="w-full"
                          clearable
                          filterable
@@ -28,7 +28,7 @@
         <template #data>
           <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelectMaterial">
             <el-table-column label="#" prop="id" width="100"/>
-            <el-table-column label="分类" prop="materialType.path" min-width="130"/>
+            <el-table-column label="分类" prop="type.path" min-width="130"/>
             <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
             <el-table-column label="供应商品号" prop="supplierArticle" :formatter="appGridFormatter.link(handleSelectMaterial)" min-width="100"/>
             <el-table-column label="客户品号" prop="customerArticle"/>

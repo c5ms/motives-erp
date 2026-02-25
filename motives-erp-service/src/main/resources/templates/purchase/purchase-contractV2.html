@@ -134,7 +134,7 @@
         </tr>
         <tr>
             <td>供方：<span th:text="${model.contract.supplier != null ? model.contract.supplier.name : ''}">-</span></td>
-            <td>合同账期：<span th:text="${model.contract.contractTerm != null and !#strings.isEmpty(model.contract.contractTerm) ? model.contract.contractTerm : '-'}">-</span></td>
+            <td>合同账期：<span th:text="${model.contract.paymentTerm != null and !#strings.isEmpty(model.contract.paymentTerm) ? model.contract.paymentTerm : '-'}">-</span></td>
             <td>增值税率：<span th:text="${model.contract.taxRate != null ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) : ''}">-</span>%</td>
             <td>签订日期：<span th:text="${model.today != null ? #temporals.format(model.today, 'yyyy-MM-dd') : ''}">-</span></td>
         </tr>
@@ -170,9 +170,9 @@
                     <td th:text="${detail.material != null and detail.material.composition != null ? detail.material.composition : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.weight != null ? #numbers.formatDecimal(detail.material.weight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.purchaseUnit != null ? model.translateDict(model.dictMaterialUnit, detail.material.purchaseUnit) : '-'}">-</td>
-                    <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.purchaseQuantity != null ? #numbers.formatDecimal(detail.purchaseQuantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.unitPrice != null ? #numbers.formatDecimal(detail.unitPrice, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.amount != null and detail.amount.totalAmountWithTax != null ? #numbers.formatDecimal(detail.amount.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.contractAmount != null and detail.contractAmount.totalAmountWithTax != null ? #numbers.formatDecimal(detail.contractAmount.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td th:text="${detail.receiveFactory != null and detail.receiveFactory.shortName != null ? detail.receiveFactory.shortName : '-'}">-</td>
                     <td th:text="${detail.deliveryDate != null ? #temporals.format(detail.deliveryDate, 'yyyy-MM-dd') : '-'}">-</td>
                 </tr>

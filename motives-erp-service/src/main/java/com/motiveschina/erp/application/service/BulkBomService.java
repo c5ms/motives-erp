@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -41,7 +41,7 @@ public class BulkBomService {
     private final BulkBomRepository bulkBomRepository;
     private final BulkBomGroupRepository bulkBomGroupRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private final MaterialManager materialManager;
 
@@ -133,7 +133,7 @@ public class BulkBomService {
         var plan = bulkBomRepository.require(planId);
 
         for (BulkOrder order : orders) {
-            boolean hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkOrderId(order.getId());
+            boolean hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkOrderId(order.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该订单已有物料正在采购，不可移除！");
             materialManager.removeFor(order);
             plan.unboundOrder(order.getId());

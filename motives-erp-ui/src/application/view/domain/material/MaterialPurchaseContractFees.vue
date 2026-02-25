@@ -35,7 +35,7 @@
 import {computed, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type {MaterialPurchaseContractFeeDto} from "@/application/model/dto/MaterialPurchaseContractFeeDto.ts";
+import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -48,10 +48,12 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto.ts";
 
 const props = defineProps<{
   contract: MaterialPurchaseContractDto;
-  contractItemId: number;
+  purchaseId: number;
+  schedule?: Partial<MaterialPurchaseScheduleDto>;
 }>()
 
 const loading = useLoading()
@@ -70,30 +72,19 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<MaterialPurchaseContractFeeDto>([])
+} = useArrayEditor<MaterialPurchaseFeeDto>([])
 
 const currency = computed(() => props.contract?.currency || 'CNY')
 
-const loadExtraFees = async () => {
-  if (!props.contractItemId) {
+const loadExtraFees = () => {
+  if (!props.purchaseId) {
     initial([])
     return
   }
-  const item = props.contract?.items?.find(i => i.id === props.contractItemId)
-  if (item?.fees) {
-    initial(item.fees)
-  } else {
-    initial([])
-  }
+  initial(props.schedule?.purchaseFees ?? [])
 }
 
-watch(() => props.contractItemId, () => {
-  loadExtraFees()
-}, {immediate: true})
-
-watch(() => props.contract?.items, () => {
-  loadExtraFees()
-}, {deep: true})
+watch(() => [props.purchaseId, props.schedule?.purchaseFees], loadExtraFees, {immediate: true, deep: true})
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
@@ -123,7 +114,7 @@ const saveAll = async () => {
     if (deleted && deleted.length > 0) {
       for (const item of deleted) {
         if (item && item.id && props.contract?.id) {
-          await materialPurchaseContractApi.deleteItemFee(props.contract.id, props.contractItemId, item.id)
+          await materialPurchaseContractApi.deleteItemFee(props.contract.id, props.purchaseId, item.id)
         }
       }
     }
@@ -131,7 +122,7 @@ const saveAll = async () => {
     if (changed && changed.length > 0) {
       if (props.contract?.id) {
         for (const item of changed) {
-          item.purchaseContractItemId = props.contractItemId
+          item.purchaseId = props.purchaseId
           await materialPurchaseContractApi.saveItemFee(props.contract.id, item)
         }
       }
@@ -140,7 +131,6 @@ const saveAll = async () => {
     merge()
     Notifier.messageSuccess("附加费用已保存")
     emits('saved')
-    await loadExtraFees()
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存附加费用失败:', e)
@@ -152,8 +142,8 @@ const saveAll = async () => {
 }
 
 const handleAdd = () => {
-  const newFee: MaterialPurchaseContractFeeDto = {
-    purchaseContractItemId: props.contractItemId,
+  const newFee: MaterialPurchaseFeeDto = {
+    purchaseId: props.purchaseId,
     feeType: undefined,
     amount: undefined,
     remark: undefined
@@ -165,17 +155,17 @@ const handleAdd = () => {
   }
 }
 
-const handleStartEdit = (row: EditableItem<MaterialPurchaseContractFeeDto>) => {
+const handleStartEdit = (row: EditableItem<MaterialPurchaseFeeDto>) => {
   startEdit(row)
 }
 
-const handleRowDblClick = (row: EditableItem<MaterialPurchaseContractFeeDto>) => {
+const handleRowDblClick = (row: EditableItem<MaterialPurchaseFeeDto>) => {
   if (!row.isEditing && canEdit.value) {
     handleStartEdit(row)
   }
 }
 
-const getRowClass = ({row}: { row: EditableItem<MaterialPurchaseContractFeeDto> }) => {
+const getRowClass = ({row}: { row: EditableItem<MaterialPurchaseFeeDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>

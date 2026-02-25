@@ -9,7 +9,8 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class PurchaseSettlementRequestService {
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final PurchaseSettlementRequestConverter purchaseSettlementRequestConverter;
 
     @Transactional(readOnly = true)
@@ -197,15 +199,13 @@ public class PurchaseSettlementRequestService {
     public List<PurchaseSettlementOtherFeeDto> getOtherFees(Long settlementId) {
         var settlement = settlementRequestRepository.require(settlementId);
         var materialPurchaseContract = materialPurchaseContractRepository.findById(settlement.getPurchaseId());
-        if (materialPurchaseContract.isPresent()) {
+        if (materialPurchaseContract.isEmpty()) {
             return List.of();
         }
-        var otherFees = materialPurchaseContract
-            .stream()
-            .flatMap(contract ->
-                Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))
-            .flatMap(item ->
-                Optional.ofNullable(item.getFees()).stream().flatMap(List::stream))
+        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(settlement.getPurchaseId());
+        var otherFees = purchaseSchedules.stream()
+            .flatMap(purchaseSchedule ->
+                Optional.ofNullable(purchaseSchedule.getPurchaseFees()).stream().flatMap(List::stream))
             .toList();
         return purchaseSettlementRequestConverter.toOtherFeeDtos(otherFees, settlementId);
     }

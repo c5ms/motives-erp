@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

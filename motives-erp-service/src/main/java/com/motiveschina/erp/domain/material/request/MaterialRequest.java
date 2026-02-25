@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.material.request;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -75,10 +75,10 @@ public class MaterialRequest extends AbstractDomainRoot {
     private List<MaterialRequestItem> items = new ArrayList<>();
 
     @Column(name = "is_completable", columnDefinition = "boolean default false")
-    private boolean completable = false;
+    private Boolean isCompletable = false;
 
     @Column(name = "is_completed", columnDefinition = "boolean default false")
-    private boolean isCompleted = false;
+    private Boolean isCompleted = false;
 
     public static MaterialRequest create(Material material) {
         var request = new MaterialRequest();
@@ -168,26 +168,23 @@ public class MaterialRequest extends AbstractDomainRoot {
     /**
      * 批量更新采购数量
      *
-     * @param purchases 已经安排所有物料采购
+     * @param purchaseSchedules 已经安排所有物料采购
      */
-    public void updateQuantity(List<MaterialPurchase> purchases) {
-        if (purchases == null || purchases.isEmpty()) {
+    public void updateQuantity(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        if (purchaseSchedules == null || purchaseSchedules.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO, this.quantity.getTransferQty());
-            this.completable = false;
+            this.isCompletable = false;
             return;
         }
 
-        var totalPurchaseQty = purchases.stream()
-            .map(MaterialPurchase::getEffectiveQty)
+        var totalPurchaseQty = purchaseSchedules.stream()
+            .map(MaterialPurchaseSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty, this.quantity.getTransferQty());
 
-        var allContractsSigned = purchases.stream()
-            .allMatch(purchase -> purchase.getStatus() == MaterialPurchaseStatus.CONTRACT_EFFECTIVE);
-        this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0
-                           && allContractsSigned;
+        this.isCompletable = purchaseSchedules.stream().allMatch(purchaseSchedule -> purchaseSchedule.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE);
     }
 
     /**
@@ -198,7 +195,7 @@ public class MaterialRequest extends AbstractDomainRoot {
     public void updateTransferQuantity(List<MaterialTransfer> transfers) {
         if (transfers == null || transfers.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), BigDecimal.ZERO);
-            this.completable = false;
+            this.isCompletable = false;
             return;
         }
 
@@ -208,8 +205,8 @@ public class MaterialRequest extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), totalTransferQty);
-
-        this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0;
+        // todo 部考虑使用数量决定是否可完成
+        this.isCompletable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0;
     }
 
 }

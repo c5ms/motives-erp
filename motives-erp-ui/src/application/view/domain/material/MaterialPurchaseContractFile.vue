@@ -165,7 +165,7 @@ const handlePrint = async () => {
   }
 };
 
-watch(() => props.contract.contractFile?.id, (id) => loadContractContent(), {immediate: true});
+watch(() => props.contract.version, (id) => loadContractContent(), {immediate: true});
 
 </script>
 

@@ -1,16 +1,17 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptConverter;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
@@ -39,16 +40,17 @@ import java.util.Optional;
 public class MaterialPurchaseReceiptService {
 
     private final FactoryRepository factoryRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
     private final InventoryManager inventoryManager;
-    private final MaterialManager materialManager;
+    private final PurchaseManager purchaseManager;
 
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
-    private final MaterialPurchaseConverter materialPurchaseConverter;
+    private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
+
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseReceiptDto> query(MaterialPurchaseReceiptQuery query, Pageable pageable) {
@@ -116,7 +118,7 @@ public class MaterialPurchaseReceiptService {
         AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
         receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
         inventoryManager.confirmMaterialPurchaseReceipt(receipt);
-        materialManager.receive(receipt);
+        purchaseManager.materialPurchaseReceive(receipt);
         return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 
@@ -129,25 +131,25 @@ public class MaterialPurchaseReceiptService {
         materialPurchaseReceiptRepository.save(receipt);
 
         inventoryManager.cancelMaterialPurchaseReceipt(receipt);
-        materialManager.receive(receipt);
+        purchaseManager.materialPurchaseReceive(receipt);
 
         return materialPurchaseReceiptConverter.toDto(receipt);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseDto> listAvailablePurchase(Long receiptId) {
+    public List<MaterialPurchaseScheduleDto> listAvailablePurchase(Long receiptId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractId = receipt.getContractId();
-        return materialPurchaseRepository.findByContractId(contractId).stream()
-            .map(materialPurchaseConverter::toDto)
+        return materialPurchaseScheduleRepository.findByContractId(contractId).stream()
+            .map(materialPurchaseScheduleConverter::toDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseReceiptDto addItemsFromPurchases(Long receiptId, List<Long> purchaseIds) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
-        var purchases = materialPurchaseRepository.findAllById(purchaseIds);
-        receipt.addItems(purchases);
+        var purchaseSchedules = materialPurchaseScheduleRepository.findAllById(purchaseIds);
+        receipt.addItems(purchaseSchedules);
         return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 

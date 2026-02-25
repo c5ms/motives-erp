@@ -160,7 +160,6 @@ import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransf
 import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery"
 import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import type { MaterialDto } from "@/application/model/dto/MaterialDto"
-import type { MaterialVo } from "@/application/model/vo/MaterialVo"
 
 const props = defineProps<{
   transfer: InventoryTransferOrderDto

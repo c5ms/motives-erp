@@ -26,9 +26,6 @@ public class MaterialRequestDto {
     @Schema(description = "供应商ID", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "需求数量")
-    private MaterialRequestQuantity quantity;
-
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
 

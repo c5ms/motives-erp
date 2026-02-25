@@ -28,7 +28,7 @@ import ProductionContractMgr from "@/application/view/manager/ProductionContract
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
 import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
-import MaterialPurchaseMgr from "@/application/view/manager/MaterialPurchaseMgr.vue";
+import MaterialPurchaseScheduleMgr from "@/application/view/manager/MaterialPurchaseScheduleMgr.vue";
 import MaterialTransferMgr from "@/application/view/manager/MaterialTransferMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
@@ -143,7 +143,7 @@ export default createApplication({
       children: [
         {label: "采购单", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
         {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
-        {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseMgr", component: MaterialPurchaseMgr},
+        {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},

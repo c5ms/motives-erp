@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -74,9 +74,9 @@ public class MaterialPurchaseReceipt extends AbstractDomainRoot {
         return this.status == MaterialPurchaseReceiptStatus.DRAFT || this.status == MaterialPurchaseReceiptStatus.CANCELED;
     }
 
-    public void addItems(List<MaterialPurchase> purchases) {
+    public void addItems(List<MaterialPurchaseSchedule> purchaseSchedules) {
         AssertionUtils.must(this.status == MaterialPurchaseReceiptStatus.DRAFT || this.status == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
-        if (CollectionUtils.isEmpty(purchases)) {
+        if (CollectionUtils.isEmpty(purchaseSchedules)) {
             return;
         }
 
@@ -85,12 +85,12 @@ public class MaterialPurchaseReceipt extends AbstractDomainRoot {
             .collect(Collectors.toSet());
 
         var newItems = new ArrayList<MaterialPurchaseReceiptItem>();
-        for (MaterialPurchase purchase : purchases) {
-            if (existingPurchaseIds.contains(purchase.getId())) {
+        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+            if (existingPurchaseIds.contains(purchaseSchedule.getId())) {
                 continue;
             }
 
-            var item = MaterialPurchaseReceiptItem.create(this, purchase);
+            var item = MaterialPurchaseReceiptItem.create(this, purchaseSchedule);
             newItems.add(item);
         }
 

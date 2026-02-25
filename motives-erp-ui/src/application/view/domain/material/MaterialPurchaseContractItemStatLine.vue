@@ -11,10 +11,10 @@
 <script lang="ts" setup>
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
-import type {MaterialPurchaseContractItemDto} from "@/application/model/dto/MaterialPurchaseContractItemDto.ts";
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto.ts";
 
 const props = defineProps<{
-  items?: Array<MaterialPurchaseContractItemDto>;
+  items?: Array<MaterialPurchaseScheduleDto>;
   currency?: string;
 }>()
 

@@ -35,7 +35,7 @@ import MaterialPurchaseContractStatus from "@/application/model/dict/MaterialPur
 import SettlementStatus from "@/application/model/dict/SettlementStatus.ts";
 import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
 import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
-import MaterialPurchaseStatus from "@/application/model/dict/MaterialPurchaseStatus.ts";
+import MaterialPurchaseScheduleStatus from "@/application/model/dict/MaterialPurchaseScheduleStatus.ts";
 import PurchaseShipmentProgress from "@/application/model/dict/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/dict/PurchaseShipmentDestination.ts";
 import InventoryType from "@/application/model/dict/InventoryType.ts";
@@ -88,7 +88,7 @@ export default {
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
   MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
-  MaterialPurchaseStatus: Dictionary.fromObject(MaterialPurchaseStatus),
+  MaterialPurchaseScheduleStatus: Dictionary.fromObject(MaterialPurchaseScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   MaterialSource: Dictionary.fromObject(MaterialSource),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),

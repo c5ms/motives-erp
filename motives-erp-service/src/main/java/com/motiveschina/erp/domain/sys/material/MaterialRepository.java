@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 public interface MaterialRepository extends DomainRepository<Material, Long> {
 
     @NotNull
-    @EntityGraph(attributePaths = {Material.Fields.supplier, Material.Fields.customer, Material.Fields.materialType})
+    @EntityGraph(attributePaths = {Material.Fields.supplier, Material.Fields.customer, Material.Fields.type})
     Page<Material> findAll(@Nullable Specification<Material> spec, @NotNull Pageable pageable);
 }
 

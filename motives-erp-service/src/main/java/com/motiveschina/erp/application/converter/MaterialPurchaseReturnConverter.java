@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -28,7 +28,7 @@ public class MaterialPurchaseReturnConverter {
     private final MaterialRepository materialRepository;
     private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ModelMapper modelMapper;
 
     public MaterialPurchaseReturnDto toDto(MaterialPurchaseReturn materialPurchaseReturn) {
@@ -96,6 +96,6 @@ public class MaterialPurchaseReturnConverter {
             .setReturnQty(returnQty)
             .setBulkOrderId(bulkOrderId)
             .setBulkOrder(Optional.ofNullable(bulkOrderId).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setPurchase(Optional.ofNullable(purchaseId).flatMap(materialPurchaseRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseVo.class)).orElse(null));
+            .setPurchaseSchedule(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseScheduleVo.class)).orElse(null));
     }
 }

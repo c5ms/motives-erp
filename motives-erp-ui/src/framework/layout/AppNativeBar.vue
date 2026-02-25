@@ -24,10 +24,6 @@ const handleBack = () => {
   <div class="relative items-center  overflow-hidden bg-gray-200 border-b border-b-gray-300 shadow-lg  px-1 py-1.5">
     <div class="flex justify-between items-center">
       <div class="flex items-center ">
-        <el-button link @click="handleBack" :icon="Back">
-          <span class="text-gray-800">返回</span>
-        </el-button>
-
         <el-button link :icon="route.meta['icon'] || Home">
           <span class="text-gray-800">{{ route.meta['group'] || '首页' }}</span>
         </el-button>

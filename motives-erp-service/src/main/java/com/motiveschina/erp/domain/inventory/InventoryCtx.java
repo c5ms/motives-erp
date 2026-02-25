@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import jakarta.persistence.*;
@@ -82,15 +82,15 @@ public class InventoryCtx {
         return ctx;
     }
 
-    public static InventoryCtx fromPurchase(MaterialPurchase purchase) {
+    public static InventoryCtx fromPurchase(MaterialPurchaseSchedule purchaseSchedule) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
-        ctx.setType(toInventoryType(purchase.getPurpose()));
-        ctx.setBulkOrderId(purchase.getBulkOrderId());
-        ctx.setPurchaseOrderId(purchase.getPurchaseOrderId());
-        ctx.setMaterialPurchaseId(purchase.getId());
-        ctx.setStyleNo(purchase.getStyleNo());
-        ctx.setCustomer(purchase.getCustomer());
+        ctx.setType(toInventoryType(purchaseSchedule.getPurpose()));
+        ctx.setBulkOrderId(purchaseSchedule.getBulkOrderId());
+        ctx.setPurchaseOrderId(purchaseSchedule.getPurchaseOrderId());
+        ctx.setMaterialPurchaseId(purchaseSchedule.getId());
+        ctx.setStyleNo(purchaseSchedule.getStyleNo());
+        ctx.setCustomer(purchaseSchedule.getCustomer());
         return ctx;
     }
 

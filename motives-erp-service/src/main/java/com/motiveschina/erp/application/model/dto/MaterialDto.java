@@ -9,7 +9,6 @@ import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -27,12 +26,11 @@ public class MaterialDto {
     @Schema(description = "物料类型", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialCategory category;
 
-    @NotNull(message = "物料分类不能为空")
-    @Schema(description = "物料分类")
-    private String type;
+    @Schema(description = "物料分类ID")
+    private Long typeId;
 
     @Schema(description = "物料分类", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialTypeVo materialType;
+    private MaterialTypeVo type;
 
     @Schema(description = "性质", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialNature nature;

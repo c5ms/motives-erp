@@ -3,14 +3,10 @@ package com.motiveschina.erp.application.service.manager;
 import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractReceiver;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
@@ -20,14 +16,16 @@ import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -39,11 +37,8 @@ public class MaterialManager {
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialTransferRepository materialTransferRepository;
-    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
-    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
-
     public void requestFor(MaterialPurchaseOrder order) {
         var customer = order.getCustomer();
         var styleNo = order.getStyleNo();
@@ -165,24 +160,23 @@ public class MaterialManager {
         refreshBulkBomPurchaseProgress(bulkMaterial.getGroup().getBom());
     }
 
-    public void createSchedule(MaterialPurchase schedule) {
-        var request = schedule.getRequest();
+    public void createSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+        var request = purchaseSchedule.getRequest();
         AssertionUtils.must(request.isEffective(), "物料采购计划已作废，不允许创建采购计划");
-        //save位置只有放在这里,下面查询汇算物料采购计划才能包含在内
-        materialPurchaseRepository.save(schedule);
-        var allSchedules = materialPurchaseRepository.findByRequestId(request.getId());
-        request.updateQuantity(allSchedules);
+        materialPurchaseScheduleRepository.save(purchaseSchedule);
+        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
 
         this.pendingPurchase(request);
     }
 
-    public void deleteSchedule(MaterialPurchase schedule) {
-        var request = schedule.getRequest();
-        materialPurchaseRepository.delete(schedule);
+    public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+        var request = purchaseSchedule.getRequest();
+        materialPurchaseScheduleRepository.delete(purchaseSchedule);
 
-        var allSchedules = materialPurchaseRepository.findByRequestId(request.getId());
-        request.updateQuantity(allSchedules);
+        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
 
         if (request.isEmpty()) {
@@ -217,7 +211,7 @@ public class MaterialManager {
 
         if (null != request.getBulkMaterialId()) {
             var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
-            var purchaseCount = materialPurchaseRepository.countByBulkMaterialId(bomMaterial.getId());
+            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterialId(bomMaterial.getId());
             var transferCount = materialTransferRepository.countByBulkMaterialId(bomMaterial.getId());
             if (purchaseCount > 0 || transferCount > 0) {
                 bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
@@ -257,65 +251,6 @@ public class MaterialManager {
         }
 
         this.pendingPurchase(request);
-    }
-
-    public void summary(MaterialPurchaseContract contract) {
-        var purchases = materialPurchaseRepository.findByContractId(contract.getId());
-
-        var entries = purchases.stream()
-            .map(purchase -> MaterialPurchaseContractEntry.from(contract, purchase))
-            .collect(Collectors.groupingBy(MaterialPurchaseContractEntry::key))
-            .values()
-            .stream()
-            .map(entryList -> entryList.stream().reduce(MaterialPurchaseContractEntry::merge).orElse(null))
-            .filter(Objects::nonNull)
-            .collect(Collectors.toList());
-        contract.setEntries(entries);
-
-        var summaries = purchases.stream()
-            .map(purchase -> MaterialPurchaseContractSummary.from(contract, purchase))
-            .collect(Collectors.groupingBy(MaterialPurchaseContractSummary::key))
-            .values()
-            .stream()
-            .map(summaryList -> summaryList.stream().reduce(MaterialPurchaseContractSummary::merge).orElse(null))
-            .filter(Objects::nonNull)
-            .collect(Collectors.toList());
-        contract.setSummaries(summaries);
-
-        var factoryIds = purchases.stream()
-            .map(MaterialPurchase::getReceiveFactory)
-            .filter(Objects::nonNull)
-            .map(Factory::getId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-
-        var existingReceivers = contract.getReceivers() != null
-            ? contract.getReceivers().stream()
-            .filter(r -> r.getFactoryId() != null)
-            .collect(Collectors.toMap(MaterialPurchaseContractReceiver::getFactoryId, r -> r, (existing, replacement) -> existing))
-            : new java.util.HashMap<Long, MaterialPurchaseContractReceiver>();
-
-        var finalReceivers = new ArrayList<MaterialPurchaseContractReceiver>();
-
-        for (var factoryId : factoryIds) {
-            var existingReceiver = existingReceivers.get(factoryId);
-            if (existingReceiver != null) {
-                finalReceivers.add(existingReceiver);
-            } else {
-                var purchase = purchases.stream()
-                    .filter(s -> s.getReceiveFactory() != null && Objects.equals(s.getReceiveFactory().getId(), factoryId))
-                    .findFirst()
-                    .orElse(null);
-                if (purchase != null) {
-                    var newReceiver = MaterialPurchaseContractReceiver.from(purchase);
-                    if (newReceiver != null) {
-                        finalReceivers.add(newReceiver);
-                    }
-                }
-            }
-        }
-
-        contract.setReceivers(finalReceivers);
     }
 
     private Optional<MaterialRequestItem> createRequestItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
@@ -369,37 +304,6 @@ public class MaterialManager {
         return Optional.of(actuallyMaterial);
     }
 
-    public void receive(MaterialPurchaseReceipt receipt) {
-        for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            tidyMaterialPurchase(item.getPurchaseId());
-        }
-    }
-
-    public void returnMaterial(MaterialPurchaseReturn materialPurchaseReturn) {
-        if (materialPurchaseReturn == null || materialPurchaseReturn.getItems() == null) {
-            return;
-        }
-        var purchaseIds = materialPurchaseReturn.getItems().stream()
-            .map(MaterialPurchaseReturnItem::getPurchaseId)
-            .filter(Objects::nonNull)
-            .distinct()
-            .toList();
-        for (Long purchaseId : purchaseIds) {
-            tidyMaterialPurchase(purchaseId);
-        }
-    }
-
-    private void tidyMaterialPurchase(Long purchaseId) {
-        var purchase = materialPurchaseRepository.require(purchaseId);
-        var totalReceivedQty = materialPurchaseReceiptRepository.sumReceivedQty(purchase.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        var totalReturnedQty = materialPurchaseReturnRepository.sumReturnedQty(purchase.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);
-        purchase.setReturnedQty(totalReturnedQty);
-        purchase.setReceivedQty(totalReceivedQty);
-        var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchase.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        purchase.setReceived(hasFinalReceipt);
-        materialPurchaseRepository.save(purchase);
-    }
-
     private MaterialRequestItem createRequestItem(MaterialPurchaseOrderItem item) {
         if (item.getMaterial() == null) {
             return null;
@@ -416,7 +320,7 @@ public class MaterialManager {
     private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
         List<MaterialRequest> requests = materialRequestRepository.findByBulkBomId(bulkBom.getId());
         long demandCount = requests.size();
-        long completedCount = requests.stream().filter(MaterialRequest::isCompleted).count();
+        long completedCount = requests.stream().filter(MaterialRequest::getIsCompleted).count();
         bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
         bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
         bulkBomRepository.save(bulkBom);

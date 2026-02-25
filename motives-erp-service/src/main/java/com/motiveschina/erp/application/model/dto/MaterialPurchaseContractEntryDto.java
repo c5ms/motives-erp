@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -39,11 +41,20 @@ public class MaterialPurchaseContractEntryDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "物料颜色")
-    private String color;
+    @Schema(description = "客户款号")
+    private String styleNo;
 
-    @Schema(description = "采购数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal quantity;
+    @Schema(description = "采购数量")
+    private BigDecimal purchaseQuantity = BigDecimal.ZERO;
+
+    @Schema(description = "已收货数量")
+    private BigDecimal receivedQty = BigDecimal.ZERO;
+
+    @Schema(description = "已退货数量")
+    private BigDecimal returnedQty = BigDecimal.ZERO;
+
+    @Schema(description = "币种")
+    private String currency;
 
     @Schema(description = "单价", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal unitPrice;

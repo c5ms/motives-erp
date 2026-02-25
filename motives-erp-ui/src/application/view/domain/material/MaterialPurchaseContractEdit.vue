@@ -40,8 +40,8 @@
               <template #suffix>%</template>
             </el-input>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="contractTerm">
-            <el-input v-model.trim="contractDetail.data.contractTerm" clearable maxlength="50"/>
+          <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="paymentTerm">
+            <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="50"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'价格条款必填'}]" label="价格条款" prop="incoterms">
             <app-dict-select v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择价格条款"/>
@@ -54,12 +54,9 @@
           </el-form-item>
         </el-form>
       </app-panel>
-      <el-tabs class="min-h-100" type="border-card">
+      <el-tabs  type="border-card">
         <el-tab-pane label="采购明细">
-          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :items="contractDetail.data.items || []" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
-        </el-tab-pane>
-        <el-tab-pane label="采购项目">
-          <purchase-contract-summaries v-if="contractDetail.data" :currency="contractDetail.data.currency" :summary-list="contractDetail.data.summaries || []"/>
+          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
           <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receiver-list="contractDetail.data.receivers || []" @saved="loadContract"/>
@@ -90,8 +87,7 @@ import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseCon
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type {CompanyDto} from "@/application/model/dto/CompanyDto"
-import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractItems.vue";
-import PurchaseContractSummaries from "@/application/view/domain/material/MaterialPurchaseContractSummaries.vue";
+import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractSchedules.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
 

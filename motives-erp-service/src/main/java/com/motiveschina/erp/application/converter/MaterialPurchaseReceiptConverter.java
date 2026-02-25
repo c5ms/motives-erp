@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class MaterialPurchaseReceiptConverter {
 
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final BulkOrderRepository bulkOrderRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ModelMapper modelMapper;
 
     public MaterialPurchaseReceiptDto toDto(MaterialPurchaseReceipt receipt) {
@@ -76,6 +76,6 @@ public class MaterialPurchaseReceiptConverter {
             .setBulkMaterialId(item.getBulkMaterialId())
             .setRemark(item.getRemark())
             .setIsFinal(item.isFinal())
-            .setPurchase(Optional.ofNullable(item.getPurchaseId()).flatMap(materialPurchaseRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseVo.class)).orElse(null));
+            .setPurchaseSchedule(Optional.ofNullable(item.getPurchaseId()).flatMap(materialPurchaseScheduleRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseScheduleVo.class)).orElse(null));
     }
 }

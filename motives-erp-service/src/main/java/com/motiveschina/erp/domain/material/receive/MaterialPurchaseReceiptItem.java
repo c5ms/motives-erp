@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -24,6 +24,7 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     @JoinColumn(name = "receipt_id")
     private MaterialPurchaseReceipt receipt;
 
+    // todo 改为 purchaseScheduleId
     @Column(name = "purchase_id")
     private Long purchaseId;
 
@@ -60,17 +61,17 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     @Column(name = "is_final", columnDefinition = "boolean default false")
     private boolean isFinal = true;
 
-    public static MaterialPurchaseReceiptItem create(MaterialPurchaseReceipt receipt, MaterialPurchase purchase) {
+    public static MaterialPurchaseReceiptItem create(MaterialPurchaseReceipt receipt, MaterialPurchaseSchedule purchaseSchedule) {
         var item = new MaterialPurchaseReceiptItem();
         item.receipt = receipt;
-        item.purchaseId = purchase.getId();
-        item.material = purchase.getMaterial();
-        item.supplier = purchase.getSupplier();
-        item.receiveFactory = purchase.getReceiveFactory();
-        item.bulkOrderId = purchase.getBulkOrderId();
-        item.bulkMaterialId = purchase.getBulkMaterialId();
-        item.purchaseOrderId = purchase.getPurchaseOrderId();
-        item.setReceiveQty(purchase.getScheduleQty().subtract(purchase.getReceivedQty()));
+        item.purchaseId = purchaseSchedule.getId();
+        item.material = purchaseSchedule.getMaterial();
+        item.supplier = purchaseSchedule.getSupplier();
+        item.receiveFactory = purchaseSchedule.getReceiveFactory();
+        item.bulkOrderId = purchaseSchedule.getBulkOrderId();
+        item.bulkMaterialId = purchaseSchedule.getBulkMaterialId();
+        item.purchaseOrderId = purchaseSchedule.getPurchaseOrderId();
+        item.setReceiveQty(purchaseSchedule.getQuantity().subtract(purchaseSchedule.getReceivedQty()));
         return item;
     }
 }

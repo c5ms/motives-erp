@@ -69,5 +69,5 @@ public class MaterialPurchaseReturnItemDto {
     private Long bulkMaterialId;
 
     @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseVo purchase;
+    private MaterialPurchaseScheduleVo purchaseSchedule;
 }

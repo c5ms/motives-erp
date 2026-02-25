@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.bulk.material.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class BulkMaterialService {
     private final BulkBomGroupRepository bulkBomGroupRepository;
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private final MaterialManager materialManager;
     private final BulkOrderRepository bulkOrderRepository;
@@ -134,7 +134,7 @@ public class BulkMaterialService {
         var materials = bulkMaterialRepository.findAllById(materialIds);
 
         for (BulkMaterial material : materials) {
-            var hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkMaterialId(material.getId());
+            var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterialId(material.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
             bulkMaterialRepository.delete(material);
             materialManager.removeFor(material);
@@ -162,7 +162,7 @@ public class BulkMaterialService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkMaterialDto revokeMaterial(Long materialId) {
-        var hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkMaterialId(materialId);
+        var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterialId(materialId);
         AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
 
         var material = bulkMaterialRepository.require(materialId);

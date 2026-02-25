@@ -39,9 +39,9 @@ public class MaterialService {
             .orElseGet(Material::new);
 
         var supplier = supplierRepository.require(dto.getSupplierId());
-        var materialType = materialTypeRepository.findByCode(dto.getType());
+        var materialType = materialTypeRepository.require(dto.getTypeId());
 
-        material.setMaterialType(materialType);
+        material.setType(materialType);
         material.setCategory(materialType.getCategory());
         material.setNature(materialType.getNature());
         material.setSupplier(supplier);
@@ -120,7 +120,7 @@ public class MaterialService {
     @Transactional(readOnly = true)
     public Page<MaterialDto> query(MaterialQuery query, Pageable pageable) {
         var spec = Specifications.query(Material.class)
-            .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get("materialType").get("code"), query.getType()))
+            .and(Objects.nonNull(query.getTypeId()), (root, q, b) -> b.equal(root.get("type").get("id"), query.getTypeId()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSupplierArticle()), (root, q, b) -> b.like(root.get("supplierArticle"), "%" + query.getSupplierArticle() + "%"))

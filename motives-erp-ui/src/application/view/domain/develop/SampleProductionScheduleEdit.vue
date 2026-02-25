@@ -84,12 +84,13 @@ import SampleProductionReportItems from "@/application/view/domain/develop/Sampl
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderItemVo} from "@/application/model/vo/SampleOrderVo.ts";
+import type {SampleOrderItemDto} from "@/application/model/dto/SampleOrderItemDto.ts";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(["back", "deleted"]);
 const detail = useDataDetail<SampleProductionScheduleDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
-const fetchedOrderItems = ref<SampleOrderItemVo[]>([]);
+const fetchedOrderItems = ref<SampleOrderItemDto[]>([]);
 
 const displayItems = computed(() => {
   const items = detail.data?.sampleOrder?.items;

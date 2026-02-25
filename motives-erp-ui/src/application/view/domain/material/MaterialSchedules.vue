@@ -17,16 +17,13 @@
                 <el-button v-if="!plan.isCompleted" :icon="FileText" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
               </div>
               <div class="text-xs text-orange-500">
-                <span>单价：</span>
+                <span>单价</span>
                 {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
                 {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
-                /
-                {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
               </div>
               <div class="text-xs text-orange-500 ">
-                <span>共计：</span>
-                {{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '' }}
-                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+                <span>共计</span>
+                {{formatMoney(row.purchaseAmount+row.extraAmount, row.currency)}}
               </div>
             </div>
           </el-table-column>
@@ -42,7 +39,7 @@
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                <progress-line :total="row.quantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
               <div class=" text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
@@ -50,9 +47,9 @@
                 </div>
                 <div class="flex items-center space-x-1">
                   <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
-                    <span class="text-gray-500">数量：</span>
+                    <span class="text-gray-500">数量:</span>
                     <span class=" text-gray-800 font-semibold">
-                        {{ utils.formatter.number((row.scheduleQty || 0) * row.material.conversionRate, {digits: 2}) }}
+                        {{ utils.formatter.number((row.quantity || 0) * row.material.conversionRate, {digits: 2}) }}
                         {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
                     </span>
                   </template>
@@ -60,9 +57,9 @@
               </div>
               <div class=" text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">采购：</span>
+                  <span class="text-gray-500">采购:</span>
                   <span class=" text-gray-800 font-semibold">
-                      {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
+                      {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
                       {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
                   </span>
                 </div>
@@ -176,13 +173,7 @@
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
           <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
-              <el-button
-                v-if="!plan.isCompleted"
-                :disabled="plan.isCompleted"
-                :icon="Delete"
-                type="danger"
-                @click="handleDeleteTransfer(row)"
-              />
+              <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted"  :icon="Delete" type="danger" @click="handleDeleteTransfer(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -196,18 +187,18 @@
 <script lang="ts" setup>
 import {Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import materialPurchaseApi from "@/application/api/materialPurchaseApi.ts";
-import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
+import materialPurchaseScheduleApi from "@/application/api/materialPurchaseScheduleApi.ts";
+import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 import {computed, onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import MaterialScheduleStatus from "@/application/model/dict/MaterialPurchaseStatus.ts";
+import MaterialPurchaseScheduleStatus from "@/application/model/dict/MaterialPurchaseScheduleStatus.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
+import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
@@ -236,12 +227,12 @@ const isContracted = (contractStatus?: string) => {
   if (!contractStatus) {
     return false;
   }
-  return contractStatus === MaterialScheduleStatus.CONTRACT_DRAFT.name || contractStatus === MaterialScheduleStatus.CONTRACT_EFFECTIVE.name;
+  return contractStatus === MaterialPurchaseScheduleStatus.CONTRACT_DRAFT.name || contractStatus === MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE.name;
 };
 
-const schedules = ref<MaterialPurchaseDto[]>([]);
+const schedules = ref<MaterialPurchaseScheduleDto[]>([]);
 const isLoading = ref(false);
-const scheduleEditor = useDataEditor<MaterialPurchaseDto>();
+const scheduleEditor = useDataEditor<MaterialPurchaseScheduleDto>();
 const transfers = ref<MaterialTransferDto[]>([]);
 const isTransferLoading = ref(false);
 const panelLoading = computed(() => isLoading.value || isTransferLoading.value);
@@ -250,7 +241,7 @@ const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
 };
 
-const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseDto | MaterialTransferDto) => {
+const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseScheduleDto | MaterialTransferDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }
@@ -260,7 +251,7 @@ const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseDto | MaterialTransfe
 const querySchedules = async () => {
   try {
     isLoading.value = true;
-    schedules.value = await materialPurchaseApi.listByPlanId(props.plan.id!);
+    schedules.value = await materialPurchaseScheduleApi.listByPlanId(props.plan.id!);
   } finally {
     isLoading.value = false;
   }
@@ -284,37 +275,37 @@ const handleRefresh = async () => {
   await queryTransfers();
 };
 
-const handleEdit = (schedule: MaterialPurchaseDto) => {
+const handleEdit = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
     return;
   }
-  if (isContracted(schedule.status)) {
+  if (isContracted(purchaseSchedule.status)) {
     Notifier.messageWarning('该采购计划已签订合同，不允许编辑');
     return;
   }
   scheduleEditor.edit({
-    ...schedule,
-    material: schedule.material,
-    materialId: schedule.materialId || schedule.material?.id
+    ...purchaseSchedule,
+    material: purchaseSchedule.material,
+    materialId: purchaseSchedule.materialId || purchaseSchedule.material?.id
   });
 };
 
-const handleCopy = (schedule: MaterialPurchaseDto) => {
+const handleCopy = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许复制采购计划');
     return;
   }
   scheduleEditor.edit({
     requestId: props.plan.id,
-    materialId: schedule.materialId || schedule.material?.id,
-    material: schedule.material,
-    scheduleQty: props.plan.pendingQty || 0,
-    deliveryDate: schedule.deliveryDate,
-    remark: schedule.remark,
-    currency: schedule.currency,
-    receiveFactoryId: schedule.receiveFactoryId,
-    receiveFactory: schedule.receiveFactory
+    materialId: purchaseSchedule.materialId || purchaseSchedule.material?.id,
+    material: purchaseSchedule.material,
+    quantity: props.plan.pendingQty || 0,
+    deliveryDate: purchaseSchedule.deliveryDate,
+    remark: purchaseSchedule.remark,
+    currency: purchaseSchedule.currency,
+    receiveFactoryId: purchaseSchedule.receiveFactoryId,
+    receiveFactory: purchaseSchedule.receiveFactory
   });
 };
 
@@ -324,22 +315,22 @@ const handleSaved = async () => {
   emits('changed');
 };
 
-const handleDelete = async (schedule: MaterialPurchaseDto) => {
+const handleDelete = async (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许删除采购计划');
     return;
   }
-  if (isContracted(schedule.status)) {
+  if (isContracted(purchaseSchedule.status)) {
     Notifier.messageWarning('该采购计划已签订合同，不允许删除');
     return;
   }
-  if (!schedule.id) {
+  if (!purchaseSchedule.id) {
     return;
   }
   try {
     await Notifier.messageConfirm('确认删除该采购计划吗？');
     isLoading.value = true;
-    await materialPurchaseApi.deleteSchedule(schedule.id);
+    await materialPurchaseScheduleApi.deleteSchedule(purchaseSchedule.id);
     Notifier.messageSuccess('删除成功');
     await querySchedules();
     await refreshPlan();
@@ -375,19 +366,19 @@ const refreshPlan = async () => {
   }
 };
 
-const handleCreateContract = (schedule: MaterialPurchaseDto) => {
+const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许创建合同');
     return;
   }
   putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
-    supplierId: schedule.supplierId,
-    customerId: schedule.customer?.id,
-    currency: schedule.currency,
-    purpose: schedule.purpose,
-    materialCategory: schedule.material?.category,
-    materialSource: schedule.material?.source,
-    scheduleId: schedule.id
+    supplierId: purchaseSchedule.supplierId,
+    customerId: purchaseSchedule.customer?.id,
+    currency: purchaseSchedule.currency,
+    purpose: purchaseSchedule.purpose,
+    materialCategory: purchaseSchedule.material?.category,
+    materialSource: purchaseSchedule.material?.source,
+    scheduleId: purchaseSchedule.id
   });
   router.push({name: SystemPages.purchase_contract_mgr});
 };
