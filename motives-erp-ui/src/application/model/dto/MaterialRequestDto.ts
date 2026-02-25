@@ -11,7 +11,6 @@ export interface MaterialRequestDto {
   version?: number;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
-  quantity?: string;
   demandQty?: number;
   purchaseQty?: number;
   transferQty?: number;

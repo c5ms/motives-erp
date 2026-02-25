@@ -40,7 +40,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
-import type { BulkOrderVo } from "@/application/model/vo/BulkOrderVo"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const props = defineProps<{
   settlement: ProductionSettlementDto;
@@ -50,7 +50,7 @@ const props = defineProps<{
 const {settlement} = toRefs(props)
 
 const items = ref<SettlementRequestOrderFeeDetailDto[]>([])
-const bulkOrders = ref<BulkOrderVo[]>([])
+const bulkOrders = ref<BulkOrderDto[]>([])
 
 const loadItems = async () => {
   if (!props.settlementOrderId) {

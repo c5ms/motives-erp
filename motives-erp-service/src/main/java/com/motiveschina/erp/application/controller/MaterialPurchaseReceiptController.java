@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
@@ -62,7 +62,7 @@ public class MaterialPurchaseReceiptController {
 
     @Operation(summary = "查询可做收料单的物料采购计划")
     @GetMapping("materialPurchaseReceipt.listAvailablePurchase")
-    public List<MaterialPurchaseDto> listAvailablePurchase(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
+    public List<MaterialPurchaseScheduleDto> listAvailablePurchase(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
         return materialPurchaseReceiptService.listAvailablePurchase(receiptId);
     }
 

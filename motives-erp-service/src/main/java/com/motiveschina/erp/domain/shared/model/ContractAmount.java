@@ -43,4 +43,5 @@ public class ContractAmount {
         return amount;
     }
 
+
 }

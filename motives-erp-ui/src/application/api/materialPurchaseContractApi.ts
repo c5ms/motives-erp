@@ -2,8 +2,8 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
-import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
-import type {MaterialPurchaseContractFeeDto} from "@/application/model/dto/MaterialPurchaseContractFeeDto.ts";
+import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 
 const materialPurchaseContractApi = {
@@ -43,28 +43,32 @@ const materialPurchaseContractApi = {
     return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.revoke?id=${id}`)
   },
 
+  listSchedules(contractId: number) {
+    return http.get<MaterialPurchaseScheduleDto[]>(`MaterialPurchaseContract.listSchedules?contractId=${contractId}`)
+  },
+
   queryAvailableSchedules(contractId: number) {
-    return http.get<MaterialPurchaseDto[]>(`MaterialPurchaseContract.queryAvailableSchedules?contractId=${contractId}`)
+    return http.get<MaterialPurchaseScheduleDto[]>(`MaterialPurchaseContract.queryAvailableSchedules?contractId=${contractId}`)
   },
 
   addItemsFromSchedules(contractId: number, scheduleIds: number[]) {
     return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.addItemsFromSchedules?contractId=${contractId}`, scheduleIds)
   },
 
-  removeItem(contractId: number, itemId: number) {
-    return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.removeItem?contractId=${contractId}&itemId=${itemId}`)
+  removeItem(contractId: number, purchaseId: number) {
+    return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.removeItem?contractId=${contractId}&purchaseId=${purchaseId}`)
   },
 
   regenerateContract(contractId: number) {
     return http.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.regenerateContract?contractId=${contractId}`)
   },
 
-  saveItemFee(contractId: number, fee: MaterialPurchaseContractFeeDto) {
-    return http.post<MaterialPurchaseContractFeeDto>(`MaterialPurchaseContract.saveItemFee?contractId=${contractId}`, fee)
+  saveItemFee(contractId: number, purchaseFee: MaterialPurchaseFeeDto) {
+    return http.post<MaterialPurchaseFeeDto>(`MaterialPurchaseContract.saveItemFee?contractId=${contractId}`, purchaseFee)
   },
 
-  deleteItemFee(contractId: number, itemId: number, feeId: number) {
-    return http.post(`MaterialPurchaseContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
+  deleteItemFee(contractId: number, purchaseId: number, feeId: number) {
+    return http.post(`MaterialPurchaseContract.deleteItemFee?contractId=${contractId}&purchaseId=${purchaseId}&feeId=${feeId}`)
   },
 
   saveReceivers(contractId: number, dtos: MaterialPurchaseReceiverDto[]) {

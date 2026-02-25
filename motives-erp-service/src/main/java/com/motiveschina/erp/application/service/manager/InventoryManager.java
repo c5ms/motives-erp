@@ -4,7 +4,7 @@ import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
@@ -30,7 +30,7 @@ public class InventoryManager {
 
     private final InventoryRepository inventoryRepository;
     private final InventoryLogRepository inventoryLogRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
 
     /**
@@ -151,8 +151,8 @@ public class InventoryManager {
         }
 
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            var purchase = materialPurchaseRepository.require(item.getPurchaseId());
-            var unitPrice = purchase.getUnitPrice() != null ? purchase.getUnitPrice() : BigDecimal.ZERO;
+            var purchaseSchedule = materialPurchaseScheduleRepository.require(item.getPurchaseId());
+            var unitPrice = purchaseSchedule.getUnitPrice() != null ? purchaseSchedule.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
 
             if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
@@ -163,7 +163,7 @@ public class InventoryManager {
             Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
             Long factoryId = item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null;
 
-            var inventoryCtx = InventoryCtx.fromPurchase(purchase);
+            var inventoryCtx = InventoryCtx.fromPurchase(purchaseSchedule);
             List<Inventory> byPurchaseId = inventoryRepository.findByPurchaseIdAndSourceAndType(item.getPurchaseId(), InventorySource.PURCHASE, inventoryCtx.getType());
             Optional<Inventory> sameUnique = byPurchaseId.stream()
                 .filter(inv -> Objects.equals(inv.getUnit().getMaterial() != null ? inv.getUnit().getMaterial().getId() : null, materialId)

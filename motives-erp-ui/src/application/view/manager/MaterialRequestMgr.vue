@@ -56,7 +56,7 @@
           <el-table-column label="需求物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="规划情况" v-slot="{row}" width="300">
+          <el-table-column label="采购情况" v-slot="{row}" width="300">
             <div class="space-y-2 rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
@@ -122,9 +122,9 @@ import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
-import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
+import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import type { MaterialPurchaseDto } from "@/application/model/dto/MaterialPurchaseDto"
+import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
 import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
@@ -134,7 +134,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
-const scheduleEditor = useDataEditor<MaterialPurchaseDto>();
+const scheduleEditor = useDataEditor<MaterialPurchaseScheduleDto>();
 const transferEditor = useDataEditor<MaterialTransferDto>();
 const currentPlan = ref<MaterialRequestDto | null>(null);
 const currentTransferPlan = ref<MaterialRequestDto | null>(null);
@@ -198,7 +198,7 @@ const handlePurchase = (row: MaterialRequestDto) => {
     requestId: row.id,
     materialId: row.material?.id,
     material: row.material,
-    scheduleQty: XEUtils.divide(row.pendingQty || 0, row.material?.conversionRate || 1),
+    quantity: XEUtils.divide(row.pendingQty || 0, row.material?.conversionRate || 1),
     deliveryDate: undefined,
     remark: undefined,
     currency: row.material?.purchaseCurrency,

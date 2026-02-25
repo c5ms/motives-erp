@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -97,7 +97,7 @@ public class MaterialPurchaseContractDto {
     private MaterialRequestPurpose purpose;
 
     @Schema(description = "合同账期")
-    private String contractTerm;
+    private String paymentTerm;
 
     @Schema(description = "价格条款")
     private String incoterms;
@@ -120,20 +120,8 @@ public class MaterialPurchaseContractDto {
     // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Schema(description = "合同项列表")
-    private List<MaterialPurchaseContractItemDto> items;
-
-    // 一对多关系，如果是NULL，表示是列表查询，不输出
-    @Valid
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "合同条目列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseContractEntryDto> entries;
-
-    // 一对多关系，如果是NULL，表示是列表查询，不输出
-    @Valid
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Schema(description = "按物料汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<MaterialPurchaseContractSummaryDto> summaries;
 
     // 一对多关系，如果是NULL，表示是列表查询，不输出
     @Valid

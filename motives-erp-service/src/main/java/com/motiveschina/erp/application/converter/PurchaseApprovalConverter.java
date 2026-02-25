@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;

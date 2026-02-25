@@ -36,8 +36,8 @@ public class Material extends AbstractDomainRoot {
     private String code;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_type_id")
-    private MaterialType materialType;
+    @JoinColumn(name = "type_id")
+    private MaterialType type;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "nature", length = 20)
@@ -119,7 +119,7 @@ public class Material extends AbstractDomainRoot {
     private String colorEn;
 
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal price;
+    private BigDecimal price=BigDecimal.ZERO;
 
     @Column(name = "special_price")
     private Boolean specialPrice = false;

@@ -8,7 +8,7 @@ import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.material.contract.*;
+import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -47,6 +47,7 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
     private final FileManager fileManager;
     private final DictionaryReader dictionaryReader;
     private final FactoryRepository factoryRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -63,7 +64,8 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("purchase/purchase-contractV2.html");
 
-        var viewModel = new MaterialPurchaseContractViewModel(contract, dictionaryReader, factoryRepository);
+        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        var viewModel = new MaterialPurchaseContractViewModel(contract, purchaseSchedules, dictionaryReader, factoryRepository);
         Map<String, Object> model = new HashMap<>();
         model.put("model", viewModel);
         return template.render(model);
@@ -89,7 +91,7 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         private final BigDecimal taxAmount;
         private final BigDecimal totalAmountWithTax;
 
-        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, DictionaryReader dictionaryReader, FactoryRepository factoryRepository) {
+        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, List<MaterialPurchaseSchedule> purchaseSchedules, DictionaryReader dictionaryReader, FactoryRepository factoryRepository) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
@@ -98,15 +100,13 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
             this.receivers = contract.getReceivers().stream()
                 .map(r -> new ReceiverProxy(r, factoryRepository))
                 .toList();
-            this.itemFees = contract.getItems() != null
-                ? contract.getItems().stream()
-                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
-                .map(fee -> new ItemFeeViewModel(fee, dictionaryReader))
-                .toList()
-                : List.of();
+            this.itemFees = purchaseSchedules.stream()
+                .flatMap(purchaseSchedule -> purchaseSchedule.getPurchaseFees() != null ? purchaseSchedule.getPurchaseFees().stream() : Stream.empty())
+                .map(purchaseFee -> new ItemFeeViewModel(purchaseFee, dictionaryReader))
+                .toList();
 
             this.totalQuantity = contractEntries.stream()
-                .map(e -> e.getQuantity() != null ? e.getQuantity() : BigDecimal.ZERO)
+                .map(e -> e.getPurchaseQuantity() != null ? e.getPurchaseQuantity() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             var contractAmount = contract.getAmount();
             this.totalAmountWithoutTax = contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
@@ -189,7 +189,7 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
     }
 
     /**
-     * 合同其他费用视图：领域实体 MaterialPurchaseContractFee 仅存 feeType 编码，
+     * 合同其他费用视图：领域实体 MaterialPurchaseFee 仅存 feeType 编码，
      * 模板需要 feeTypeLabel。此处做 <b>展示层补全</b>，将字典编码转为可读标签。
      */
     @Getter
@@ -199,11 +199,11 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         private final BigDecimal amount;
         private final String otherFeeDesc;
 
-        ItemFeeViewModel(MaterialPurchaseContractFee fee, DictionaryReader dictionaryReader) {
-            this.feeType = fee.getFeeType();
-            this.feeTypeLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_FEE_TYPE, fee.getFeeType());
-            this.amount = fee.getAmount();
-            this.otherFeeDesc = fee.getRemark();
+        ItemFeeViewModel(MaterialPurchaseFee purchaseFee, DictionaryReader dictionaryReader) {
+            this.feeType = purchaseFee.getFeeType();
+            this.feeTypeLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_FEE_TYPE, purchaseFee.getFeeType());
+            this.amount = purchaseFee.getAmount();
+            this.otherFeeDesc = purchaseFee.getRemark();
         }
     }
 

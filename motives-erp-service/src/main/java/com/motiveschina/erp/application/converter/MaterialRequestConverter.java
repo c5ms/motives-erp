@@ -30,17 +30,15 @@ public class MaterialRequestConverter {
         if (plan == null) return null;
         var qty = plan.getQuantity();
         return modelMapper.map(plan, MaterialRequestDto.class)
-            .setMaterial(Optional.ofNullable(plan.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
-            .setSupplier(Optional.ofNullable(plan.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setDemandQty(qty.getDemandQty())
             .setPurchaseQty(qty.getPurchaseQty())
             .setTransferQty(qty.getTransferQty())
             .setPendingQty(qty.getPendingQty())
             .setBulkMaterial(Optional.ofNullable(plan.getBulkMaterialId()).flatMap(bulkMaterialRepository::findById).map(m -> modelMapper.map(m, BulkMaterialVo.class)).orElse(null))
-            .setCustomer(Optional.ofNullable(plan.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(plan.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setPurchaseOrder(Optional.ofNullable(plan.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
-            .setItems(toItemDtos(plan.getItems()));
+            .setItems(toItemDtos(plan.getItems()))
+            ;
     }
 
 

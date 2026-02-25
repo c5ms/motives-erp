@@ -4,7 +4,7 @@
     <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
       <template #form>
         <app-grid-param label="分类">
-          <el-cascader v-model="materialGridParams.query.type"
+          <el-cascader v-model="materialGridParams.query.typeId"
                        :options="materialTypeCascaderOptions"
                        :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
                        class="w-full"
@@ -45,7 +45,7 @@
       <template #data>
         <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="90"/>
-          <el-table-column label="分类" prop="materialType.path" min-width="130"/>
+          <el-table-column label="分类" prop="type.path" min-width="130"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
           <el-table-column label="供应商品号" prop="supplierArticle" :formatter="appGridFormatter.link(handleEditMaterial)" min-width="100"/>
           <el-table-column label="客户品号" prop="customerArticle"/>
@@ -105,10 +105,10 @@
         <template #default>
           <el-form ref="materialForm" :model="materialEditor.data" class="px-4" label-width="7em" @submit.prevent>
             <div class="grid grid-cols-2">
-              <el-form-item :rules="[{required: true, message: '物料分类必须选择'}]" label="物料分类" prop="type">
-                <el-cascader v-model="materialEditor.data.type"
+              <el-form-item :rules="[{required: true, message: '物料分类必须选择'}]" label="物料分类" prop="typeId">
+                <el-cascader v-model="materialEditor.data.typeId"
                              :options="materialTypeCascaderOptions"
-                             :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
+                             :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
                              class="w-full"
                              clearable
                              filterable

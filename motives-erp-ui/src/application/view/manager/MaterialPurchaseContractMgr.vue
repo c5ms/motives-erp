@@ -138,8 +138,8 @@
           <el-form-item :rules="[{required:true,message:'采购原因必填'}]" label="采购原因" prop="purpose">
             <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.MaterialRequestPurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购原因"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="contractTerm">
-            <el-input v-model.trim="contractCreator.data.contractTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期"/>
+          <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="paymentTerm">
+            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'价格条款必填'}]" label="价格条款" prop="incoterms">
             <app-dict-select v-model="contractCreator.data.incoterms" :dictionary="BizDictionary.Incoterms" :disabled="contractCreator.isEdit" placeholder="请选择价格条款"/>
@@ -239,8 +239,8 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
   if (!supplier || contractCreator.data?.id) {
     return;
   }
-  if (supplier.paymentTerm && !contractCreator.data.contractTerm) {
-    contractCreator.data.contractTerm = supplier.paymentTerm;
+  if (supplier.paymentTerm && !contractCreator.data.paymentTerm) {
+    contractCreator.data.paymentTerm = supplier.paymentTerm;
   }
   if (supplier.paymentMethod && !contractCreator.data.paymentMethod) {
     contractCreator.data.paymentMethod = supplier.paymentMethod;
@@ -291,12 +291,12 @@ const handleCopyContract = (contract: MaterialPurchaseContractDto) => {
     materialCategory: contract.materialCategory,
     materialSource: contract.materialSource,
     purpose: contract.purpose,
-    contractTerm: contract.contractTerm,
     incoterms: contract.incoterms,
     lightSource: contract.lightSource,
     clauseId: contract.clauseId,
     clauseContent: contract.clauseContent,
     signingPlace: contract.signingPlace,
+    paymentTerm: contract.paymentTerm,
     paymentMethod: contract.paymentMethod,
     taxRate: contract.taxRate,
   };
@@ -326,7 +326,9 @@ onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contr
     currency: contractData.currency,
     purpose: contractData.purpose,
     materialCategory: contractData.materialCategory,
-    materialSource: contractData.materialSource
+    materialSource: contractData.materialSource,
+    paymentMethod: contractData.paymentMethod,
+    paymentTerm: contractData.paymentTerm,
   });
 })
 

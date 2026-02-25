@@ -7,16 +7,38 @@ description: 重命名、mv、Rename。重构类/文件/组件时用。
 
 ## 顺序
 
-先改文件名/路径，再改代码内符号（类名、组件名、引用、变量）。
+1. 先 `mv` 或 IDE 重命名文件/路径
+2. 再改代码内符号（类名、import、调用处）
 
-## 做法
+不做反序：避免大量 search-replace 时误伤，且 mv 后 IDE 可辅助定位 broken references。
 
-| 层级 | 做法 |
-|------|------|
-| 后端 | mv 或 IDE 重命名包/文件 → 改类名、import、所有调用处 |
-| 前端 | 重命名 .vue/.ts → 改 name、引用路径、变量名 |
+## 后端
 
-## Demo
+1. **mv 重命名**（按需）：
+   - 领域：`Xxx.java` → `Yyy.java`，`XxxStatus.java` → `YyyStatus.java`
+   - 仓储：`XxxRepository.java` → `YyyRepository.java`
+   - 应用层：`XxxService`、`XxxController`、`XxxConverter`、`XxxDto`、`XxxQuery`、`XxxVo`
 
-- **后端**：包 `application.service.Xxx` 改名为 `Yyy` → 重命名目录与类 → 全局替换 `XxxService`/`XxxController` 等及 import。
-- **前端**：`XxxMgr.vue` 改名为 `YyyMgr.vue` → 改组件 name 与路由/引用中的路径与组件名。
+2. **改代码内符号**：
+   - 类/接口/枚举名、import、泛型
+   - 若 Controller 改名：`@GetMapping` / `@PostMapping` 路径（如 `xxx.query` → `yyy.query`）
+   - 全局替换引用：Repository、Service、Converter、Dto、Status、Vo 等
+
+## 前端
+
+1. **mv 重命名**（按需）：
+   - `XxxDto.ts`、`XxxQuery.ts`、`XxxService.ts`、`xxxApi.ts`、`XxxStatus.ts`
+   - `XxxMgr.vue`、`XxxEditor.vue`
+
+2. **改代码内符号**：
+   - 接口/导出名、import 路径、变量类型
+   - API 调用路径（与后端 Controller 映射一致）
+   - 路由 path、组件引用、SysDictionary 等
+
+## 全栈联动示例
+
+实体 `MaterialPurchase` → `MaterialPurchaseItem` 时，同步重命名：
+
+- 后端：Entity、Repository、Service、Controller、Converter、Dto、Query、Status、Vo
+- 前端：Dto、Query、Service、Api、Status、Mgr、Editor
+- API 路径：`materialPurchase.xxx` → `materialPurchaseItem.xxx`

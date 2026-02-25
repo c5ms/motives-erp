@@ -26,6 +26,7 @@ public class MaterialPurchaseReturnItem extends AbstractDomainRoot {
     @Column(name = "receipt_item_id")
     private Long receiptItemId;
 
+    // todo 改成 purchaseScheduleId
     @Column(name = "purchase_id")
     private Long purchaseId;
 

@@ -1,5 +1,5 @@
 export interface InventoryQuery {
-  excludeInventoryIds?: number[];
+  excludeInventoryIds?: string;
   status?: string;
   source?: string;
   type?: string;

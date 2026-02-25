@@ -2,8 +2,6 @@ import type { ClauseDto } from '@/application/model/dto/ClauseDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto.ts';
-import type { MaterialPurchaseContractItemDto } from '@/application/model/dto/MaterialPurchaseContractItemDto.ts';
-import type { MaterialPurchaseContractSummaryDto } from '@/application/model/dto/MaterialPurchaseContractSummaryDto.ts';
 import type { MaterialPurchaseReceiverDto } from '@/application/model/dto/MaterialPurchaseReceiverDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
@@ -34,15 +32,13 @@ export interface MaterialPurchaseContractDto {
   materialCategory?: string;
   materialSource?: string;
   purpose?: string;
-  contractTerm?: string;
+  paymentTerm?: string;
   incoterms?: string;
   lightSource?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
-  items?: Array<MaterialPurchaseContractItemDto>;
   entries?: Array<MaterialPurchaseContractEntryDto>;
-  summaries?: Array<MaterialPurchaseContractSummaryDto>;
   receivers?: Array<MaterialPurchaseReceiverDto>;
 }

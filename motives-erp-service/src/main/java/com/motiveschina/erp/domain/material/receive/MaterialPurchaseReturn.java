@@ -48,6 +48,9 @@ public class MaterialPurchaseReturn extends AbstractDomainRoot {
     @Column(name = "receipt_id")
     private Long receiptId;
 
+    @Column(name = "contract_id")
+    private Long contractId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialPurchaseReturnStatus status = MaterialPurchaseReturnStatus.DRAFT;

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <app-panel :icon="List" title="采购条目">
-      <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
+      <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip native-scrollbar>
         <el-table-column v-slot="{row}" label="业务" min-width="200">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
           <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border/>

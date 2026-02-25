@@ -6,8 +6,8 @@ export interface MaterialDto {
   id?: number;
   code?: string;
   category?: string;
-  type?: string;
-  materialType?: Partial<MaterialTypeDto>;
+  typeId?: number;
+  type?: Partial<MaterialTypeDto>;
   nature?: string;
   supplierId?: number;
   customerId?: number;

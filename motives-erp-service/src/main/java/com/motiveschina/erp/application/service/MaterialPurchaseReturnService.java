@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReturnQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -36,8 +37,8 @@ public class MaterialPurchaseReturnService {
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
 
+    private final PurchaseManager purchaseManager;
     private final InventoryManager inventoryManager;
-    private final MaterialManager materialManager;
     private final MaterialPurchaseReturnConverter materialPurchaseReturnConverter;
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
 
@@ -65,6 +66,7 @@ public class MaterialPurchaseReturnService {
             AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "只能选择已生效的收料单");
             materialPurchaseReturn.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RETURN));
             materialPurchaseReturn.setReceiptId(receipt.getId());
+            materialPurchaseReturn.setContractId(receipt.getContractId());
             materialPurchaseReturn.setSupplier(receipt.getSupplier());
             materialPurchaseReturn.setMaterialCategory(receipt.getMaterialCategory());
         }
@@ -103,7 +105,7 @@ public class MaterialPurchaseReturnService {
         }
 
         inventoryManager.confirmMaterialPurchaseReturn(materialPurchaseReturn);
-        materialManager.returnMaterial(materialPurchaseReturn);
+        purchaseManager.materialPurchaseReturn(materialPurchaseReturn);
         return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }
 
@@ -119,7 +121,7 @@ public class MaterialPurchaseReturnService {
             materialPurchaseReceiptItemRepository.save(receiptItem);
         }
         inventoryManager.cancelMaterialPurchaseReturn(materialPurchaseReturn);
-        materialManager.returnMaterial(materialPurchaseReturn);
+        purchaseManager.materialPurchaseReturn(materialPurchaseReturn);
         return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }
 

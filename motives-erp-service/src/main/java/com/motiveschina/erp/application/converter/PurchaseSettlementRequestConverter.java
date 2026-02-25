@@ -7,9 +7,9 @@ import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractFee;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFee;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
@@ -78,7 +78,7 @@ public class PurchaseSettlementRequestConverter {
                     .orElse(null);
                 var dto = modelMapper.map(item, PurchaseSettlementItemDto.class)
                     .setSettlementId(settlement.getId())
-                    .setQuantity(entry != null ? entry.getQuantity() : null)
+                    .setQuantity(entry != null ? entry.getPurchaseQuantity() : null)
                     .setPrice(entry != null ? entry.getUnitPrice() : null)
                     .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
                     .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
@@ -127,16 +127,16 @@ public class PurchaseSettlementRequestConverter {
         return bulkOrders.stream().map(o -> modelMapper.map(o, BulkOrderVo.class)).toList();
     }
 
-    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseContractFee> otherFees, Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }
         return otherFees.stream()
-            .map(fee -> {
-                var bulkOrderVo = Optional.ofNullable(fee.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null);
-                return modelMapper.map(fee, PurchaseSettlementOtherFeeDto.class)
+            .map(purchaseFee -> {
+                var bulkOrderVo = Optional.ofNullable(purchaseFee.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null);
+                return modelMapper.map(purchaseFee, PurchaseSettlementOtherFeeDto.class)
                     .setSettlementId(settlementId)
-                    .setOtherFeeDesc(fee.getRemark())
+                    .setOtherFeeDesc(purchaseFee.getRemark())
                     .setBulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null);
             })
             .toList();

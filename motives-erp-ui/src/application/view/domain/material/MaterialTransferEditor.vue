@@ -116,7 +116,6 @@ import {computed, ref, watch} from "vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 import type { InventoryDto } from "@/application/model/dto/InventoryDto"
-import type { FactoryVo } from "@/application/model/vo/FactoryVo"
 import {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
@@ -126,6 +125,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InventorySelectWindow from "@/application/view/support/select/InventorySelectWindow.vue";
+import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
 
 const props = defineProps<{
   plan: MaterialRequestDto;
@@ -136,7 +136,7 @@ const emits = defineEmits<{
   saved: [];
 }>();
 
-const availableFactories = ref<FactoryVo[]>([]);
+const availableFactories = ref<FactoryDto[]>([]);
 const loadingFactories = ref(false);
 const inventoryWindowVisible = ref(false);
 const inventoryQuickId = ref<number | null>(null);

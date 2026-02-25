@@ -27,23 +27,11 @@ public class MaterialVo {
     @Schema(description = "物料类型")
     private MaterialCategory category;
 
-    @Schema(description = "物料分类")
-    private String type;
-
-    @Schema(description = "物料分类路径", accessMode = Schema.AccessMode.READ_ONLY)
-    private String path;
-
     @Schema(description = "物料性质")
     private MaterialNature nature;
 
     @Schema(description = "物料来源")
     private MaterialSource source;
-
-    @Schema(description = "供应商ID")
-    private Long supplierId;
-
-    @Schema(description = "客户ID")
-    private Long customerId;
 
     @NotBlank(message = "供应商品号不能为空")
     @Size(max = 100, message = "供应商品号长度不能超过100个字符")
