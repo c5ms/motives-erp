@@ -188,7 +188,7 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        AssertionUtils.must(Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
+        AssertionUtils.must(null==purchaseSchedule.getContract() || !Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
         purchaseManager.removeSchedule(contract, purchaseSchedule);
         return materialPurchaseContractConverter.toDto(contract);
     }

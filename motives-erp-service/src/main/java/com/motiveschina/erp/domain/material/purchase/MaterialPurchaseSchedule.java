@@ -111,7 +111,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
     // 是否已收货
     @Column(name = "is_received", columnDefinition = "boolean default false")
-    private boolean isReceived = false;
+    private Boolean isReceived = false;
 
     // 采购币种
     @Column(name = "currency", length = 10)

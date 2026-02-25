@@ -142,7 +142,7 @@ public class PurchaseManager {
         purchaseSchedule.setReturnedQty(totalReturnedQty);
         purchaseSchedule.setReceivedQty(totalReceivedQty);
         var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        purchaseSchedule.setReceived(hasFinalReceipt);
+        purchaseSchedule.setIsReceived(hasFinalReceipt);
         materialPurchaseScheduleRepository.save(purchaseSchedule);
     }
 }
