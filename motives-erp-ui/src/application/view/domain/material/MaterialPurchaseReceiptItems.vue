@@ -38,7 +38,7 @@
                   <span class="w-20">
                     <rich-cell-editor v-model="row.item.receiveQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
                   </span>
-                  <span v-if="row.item.material?.baseUnit">{{ unitLabel(row.item.material.purchaseUnit) }}</span>
+                  <span v-if="row.item.material?.purchaseUnit">{{ unitLabel(row.item.material.purchaseUnit) }}</span>
                 </div>
               </template>
               <template v-else>
@@ -130,7 +130,6 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import XEUtils from "xe-utils/ctor";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 
 const unitLabel = (code?: string | null) => {
@@ -142,25 +141,12 @@ const unitLabel = (code?: string | null) => {
 
 const isReceiptEffective = () => props.receipt?.status === MaterialPurchaseReceiptStatus.EFFECTIVE.name
 
-const toPurchaseUnit = (baseQty: number, item: MaterialPurchaseReceiptItemDto) => {
-  const rate = item.material?.conversionRate
-  if (!rate || rate <= 0) return 0
-  return baseQty / rate
-}
-
+/** 进度条当前值（采购单位）：已生效时=采购计划已收数量；草稿时=已收+本报单收料（避免提交后重复累计） */
 const getProgressValue = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
-  const rate = item.material?.conversionRate
-  if (!rate || rate <= 0) return received
-  if (isReceiptEffective()) {
-    return toPurchaseUnit(received, item)
-  }
-  return toPurchaseUnit(received + (item.receiveQty ?? 0), item)
-}
-
-const getReceivedDisplay = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
-  return toPurchaseUnit(received, item)
+  const received = Number(item.purchase?.receivedQty ?? 0)
+  const current = Number(item.receiveQty ?? 0)
+  if (isReceiptEffective()) return received
+  return received + current
 }
 
 const props = defineProps<{
@@ -200,18 +186,7 @@ const {
 } = useArrayEditor<MaterialPurchaseReceiptItemDto>(props.items || [])
 
 watch(() => props.items, (newItems) => {
-  const rows = (newItems || []).map(i => {
-    const scheduleQty = i?.purchase?.scheduleQty
-    const rate = i?.material?.conversionRate
-    if (scheduleQty != null && rate != null && XEUtils.isNumber(rate) && rate > 0) {
-      const expected = scheduleQty * rate
-      if (i.receiveQty == null || Math.abs(i.receiveQty - scheduleQty) < 1e-9) {
-        i.receiveQty = expected
-      }
-    }
-    return i
-  })
-  initial(rows)
+  initial(newItems || [])
 }, {deep: true})
 
 const handleRowDblClick = (row: EditableItem<MaterialPurchaseReceiptItemDto>) => {

@@ -47,10 +47,16 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="总数量">
-            <span class="font-semibold">{{ formatNumber(detail.data.totalQty) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
+            <span class="font-semibold">{{ formatNumber(detail.data.totalQty) }}{{ unitLabel(detail.data.material?.purchaseUnit) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="可用数量">
-            <span class="font-semibold text-orange-600">{{ formatNumber(detail.data.availableQty) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
+            <span class="font-semibold text-orange-600">{{ formatNumber(detail.data.availableQty) }}{{ unitLabel(detail.data.material?.purchaseUnit) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="总量">
+            <span>{{ formatNumber((detail.data.totalQty || 0) * (detail.data.material?.conversionRate ?? 1)) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="可用(基本)">
+            <span>{{ formatNumber((detail.data.availableQty || 0) * (detail.data.material?.conversionRate ?? 1)) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="单价">{{ formatMoney(detail.data.unitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="总价值">{{ formatMoney(detail.data.totalValue) }}</el-descriptions-item>
