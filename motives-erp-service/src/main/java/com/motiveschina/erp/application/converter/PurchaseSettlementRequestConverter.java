@@ -80,6 +80,8 @@ public class PurchaseSettlementRequestConverter {
                     .setSettlementId(settlement.getId())
                     .setQuantity(entry != null ? entry.getPurchaseQuantity() : null)
                     .setPrice(entry != null ? entry.getUnitPrice() : null)
+                    .setReceivedQty(entry != null ? entry.getReceivedQty() : null)
+                    .setReturnedQty(entry != null ? entry.getReturnedQty() : null)
                     .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
                     .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
