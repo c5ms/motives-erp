@@ -9,7 +9,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购条目</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无收料单条目" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" border empty-text="暂无收料单条目" :row-key="(row) => row.item?.id ?? `p-${row.item?.purchaseId ?? 'new'}`" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="center" label="ID" prop="item.id" width="80"/>
       <el-table-column v-slot="{row}" label="业务" min-width="260">
         <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
@@ -25,11 +25,11 @@
       </el-table-column>
       <el-table-column label="收料情况" v-slot="{row}" width="450">
         <div class="rich-cell-box">
-          <progress-line :total="row.item.purchaseSchedule?.quantity || 0" :value="getProgressValue(row.item)" warning-if-overflow/>
+          <progress-line :total="toNum(row.item.purchaseSchedule?.quantity)" :value="getProgressValue(row.item)" warning-if-overflow/>
           <div class="mt-0.5 p-0.5 px-1  flex justify-between  rounded bg-blue-100">
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">采购</span>
-              <span class=" text-gray-800 "> {{ utils.formatter.number(row.item.purchaseSchedule?.quantity, {digits: 2}) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }} </span>
+              <span class=" text-gray-800 "> {{ utils.formatter.number(toNum(row.item.purchaseSchedule?.quantity), {digits: 2}) }} {{ row.item.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) : '' }} </span>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">收料</span>
@@ -42,12 +42,12 @@
                 </div>
               </template>
               <template v-else>
-                <span class="text-orange-600 font-semibold">{{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}</span>
+                <span class="text-orange-600 font-semibold">{{ utils.formatter.number(toNum(row.item.receiveQty), {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}</span>
               </template>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">退料</span>
-              <span class=" "> {{ utils.formatter.number(row.item?.returnedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
+              <span class=" "> {{ utils.formatter.number(toNum(row.item?.returnedQty), {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) : '' }}</span>
             </div>
             <div class="flex items-center">
               <el-checkbox :disabled="!row.isEditing || !permissions.edit()" v-model="row.item.isFinal" @change="markChanged(row)">完成</el-checkbox>
@@ -139,22 +139,11 @@ const unitLabel = (code?: string | null) => {
   return BizDictionary.MaterialUnit.findLabel(code) || code
 }
 
-const isReceiptEffective = () => props.receipt?.status === MaterialPurchaseReceiptStatus.EFFECTIVE.name
-
-/** 进度条当前值（采购单位）：已生效时=采购计划已收数量；草稿时=已收+本报单收料（避免提交后重复累计） */
-const getProgressValue = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
-  const rate = item.material?.conversionRate
-  if (!rate || rate <= 0) return received
-  if (isReceiptEffective()) {
-    return toPurchaseUnit(received, item)
-  }
-  return toPurchaseUnit(received + (item.receiveQty ?? 0), item)
-}
-
-const getReceivedDisplay = (item: MaterialPurchaseReceiptItemDto) => {
-  const received = item.purchase?.receivedQty ?? 0
-  return toPurchaseUnit(received, item)
+/** 统一转为数字，避免 API 返回 string 导致进度条计算错误（如 "10" + 5 = "105"） */
+const toNum = (v: unknown): number => {
+  if (v == null || v === '') return 0
+  const n = Number(v)
+  return Number.isFinite(n) ? n : 0
 }
 
 const props = defineProps<{
@@ -180,6 +169,23 @@ const canAdd = computed(() => {
   return permissions.add();
 });
 
+const isReceiptEffective = () =>
+  props.receipt?.status === MaterialPurchaseReceiptStatus.EFFECTIVE.name
+
+/** 进度条当前值（采购单位）：已生效时=采购计划已收数量；草稿时=已收+本报单收料（避免提交后重复累计） */
+const getProgressValue = (item: MaterialPurchaseReceiptItemDto) => {
+  const received = toNum(item.purchaseSchedule?.receivedQty)
+  if (isReceiptEffective()) {
+    return received
+  }
+  return received + toNum(item.receiveQty)
+}
+
+/** 已收数量展示（采购单位） */
+const getReceivedDisplay = (item: MaterialPurchaseReceiptItemDto) => {
+  return item.purchaseSchedule?.receivedQty ?? 0
+}
+
 const {
   markChanged,
   restore,
@@ -195,13 +201,9 @@ const {
 
 watch(() => props.items, (newItems) => {
   const rows = (newItems || []).map(i => {
-    const scheduleQty = i?.purchase?.scheduleQty
-    const rate = i?.material?.conversionRate
-    if (scheduleQty != null && rate != null && XEUtils.isNumber(rate) && rate > 0) {
-      const expected = scheduleQty * rate
-      if (i.receiveQty == null || Math.abs(i.receiveQty - scheduleQty) < 1e-9) {
-        i.receiveQty = expected
-      }
+    const scheduleQty = i?.purchaseSchedule?.quantity
+    if (scheduleQty != null && i.receiveQty == null) {
+      i.receiveQty = scheduleQty
     }
     return i
   })
