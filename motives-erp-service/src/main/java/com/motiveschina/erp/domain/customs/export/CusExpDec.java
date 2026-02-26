@@ -77,6 +77,7 @@ public class CusExpDec extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == CusExpDecStatus.DRAFT, "仅草稿可提交");
+        AssertionUtils.must(!this.invoiceNos.isEmpty(), "报关委托数据不能为空，无法提交");
         this.status = CusExpDecStatus.EFFECTIVE;
     }
 

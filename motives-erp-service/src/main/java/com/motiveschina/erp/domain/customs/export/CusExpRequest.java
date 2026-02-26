@@ -83,6 +83,7 @@ public class CusExpRequest extends AbstractDomainRoot {
      */
     public void submit() {
         AssertionUtils.must(this.status == CusExpRequestStatus.DRAFT, "仅草稿可提交");
+        AssertionUtils.must(!this.goods.isEmpty() && !this.invoiceNos.isEmpty(), "走货计划和货物明细不能为空，无法提交");
         this.status = CusExpRequestStatus.EFFECTIVE;
     }
 
