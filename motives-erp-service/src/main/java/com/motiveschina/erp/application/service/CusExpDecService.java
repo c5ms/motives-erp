@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.dto.CusExpDecDto;
 import com.motiveschina.erp.application.model.dto.CusExpDecFeeDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.query.CusExpDecQuery;
+import com.motiveschina.erp.application.service.manager.CustomsManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.customs.export.*;
@@ -40,6 +41,7 @@ public class CusExpDecService {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final CompanyRepository companyRepository;
+    private final CustomsManager customsManager;
 
     @Transactional(rollbackFor = Exception.class)
     public CusExpDecDto create(Long companyId) {
@@ -88,9 +90,7 @@ public class CusExpDecService {
         var dec = cusExpDecRepository.require(id);
         AssertionUtils.must(dec.canDelete(), "只有草稿状态的报关单可以删除");
         onDecDetached(id);
-        var bulkShipments = bulkShipmentRepository.findByCusExpDecId(id);
-        bulkShipments.forEach(bulkShipment -> bulkShipment.setCusExpDecId(null));
-        bulkShipmentRepository.saveAll(bulkShipments);
+        customsManager.updateBulkShipmentsByCusExpDecId(id);
         cusExpDecRepository.delete(dec);
     }
 
@@ -137,19 +137,10 @@ public class CusExpDecService {
             .toList();
         if (!validRequests.isEmpty()) {
             cusExpRequestRepository.saveAll(validRequests);
-            updateBulkShipments(validRequests, decId);
+            customsManager.updateBulkShipmentsByCusExpRequests(validRequests, decId);
         }
         recalcDecAggregation(decId);
         return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
-    }
-
-    private void updateBulkShipments(List<CusExpRequest> requests, Long decId){
-        var bulkShipmentIds = requests.stream()
-            .flatMap(request -> request.getGoods().stream()).map(CusExpRequestGood::getBulkShipmentId)
-            .toList();
-        var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
-        bulkShipments.forEach(bulkShipment -> bulkShipment.setCusExpDecId(decId));
-        bulkShipmentRepository.saveAll(bulkShipments);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -166,7 +157,7 @@ public class CusExpDecService {
             .toList();
         if (!validRequests.isEmpty()) {
             cusExpRequestRepository.saveAll(validRequests);
-            updateBulkShipments(validRequests, null);
+            customsManager.updateBulkShipmentsByCusExpRequests(validRequests, null);
         }
         recalcDecAggregation(decId);
         return cusExpDecConverter.toDto(cusExpDecRepository.require(decId));
@@ -226,9 +217,10 @@ public class CusExpDecService {
     }
 
     private void onDecDetached(Long decId) {
-        for (var req : cusExpRequestRepository.findByCusExpDecId(decId)) {
-            req.setCusExpDecId(null);
-            cusExpRequestRepository.save(req);
+        List<CusExpRequest> requests = cusExpRequestRepository.findByCusExpDecId(decId);
+        if (CollectionUtils.isNotEmpty(requests)) {
+            requests.forEach(req -> req.setCusExpDecId(null));
+            cusExpRequestRepository.saveAll(requests);
         }
     }
 
