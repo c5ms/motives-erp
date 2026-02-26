@@ -9,6 +9,8 @@ export interface PurchaseSettlementItemDto {
   settledQuantity?: number;
   quantity?: number;
   price?: number;
+  receivedQty?: number;
+  returnedQty?: number;
   bulkOrder?: Partial<BulkOrderDto>;
   settlementOrderItemId?: number;
   adjustedPrice?: number;

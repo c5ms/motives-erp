@@ -126,6 +126,7 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 
 const props = defineProps<{
   contractId?: number;

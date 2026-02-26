@@ -7,20 +7,18 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum MaterialPurchaseContractStatus implements DomainEnum {
-    DRAFT(false),
-    /**
-     * 审批中
-     */
-    REVIEW(false),
-    /**
-     * 审批拒绝
-     */
-    REFUSE(false),
+    DRAFT(false,true),
 
-    EFFECTIVE(true),
+    REVIEW(false,false),
 
-    REVOKED(false);
+    REFUSE(false,true),
 
+    EFFECTIVE(true,true),
+
+    REVOKED(false,false);
+
+    private final boolean allowEdit;
     private final boolean allowReceive;
+
 }
 

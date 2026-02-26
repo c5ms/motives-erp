@@ -115,7 +115,7 @@ import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequest
 import type { MaterialRequestQuery } from "@/application/model/query/MaterialRequestQuery"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import MaterialSchedules from "@/application/view/domain/material/MaterialSchedules.vue";
+import MaterialSchedules from "@/application/view/domain/material/MaterialRequestSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";

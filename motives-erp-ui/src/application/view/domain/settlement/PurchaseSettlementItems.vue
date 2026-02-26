@@ -52,6 +52,12 @@
         <el-table-column v-slot="{row}" align="right" label="订单数量" prop="item.quantity" width="100">
           <span>{{ row.item.quantity ?? 0 }}</span>
         </el-table-column>
+        <el-table-column v-slot="{row}" align="right" label="已收货数量" prop="item.receivedQty" width="110">
+          <span>{{ row.item.receivedQty ?? 0 }}</span>
+        </el-table-column>
+        <el-table-column v-slot="{row}" align="right" label="已退货数量" prop="item.returnedQty" width="110">
+          <span>{{ row.item.returnedQty ?? 0 }}</span>
+        </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="订单单价" prop="item.price" width="100">
           <span>{{ utils.formatter.money(row.item.price || 0, {currency: settlement.currency}) }}</span>
         </el-table-column>
@@ -212,6 +218,12 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'item.quantity') {
       const total = data.reduce((sum, row) => sum + (row.item.quantity ?? 0), 0)
+      sums[index] = Number(total.toFixed(2))
+    } else if (column.property === 'item.receivedQty') {
+      const total = data.reduce((sum, row) => sum + (row.item.receivedQty ?? 0), 0)
+      sums[index] = Number(total.toFixed(2))
+    } else if (column.property === 'item.returnedQty') {
+      const total = data.reduce((sum, row) => sum + (row.item.returnedQty ?? 0), 0)
       sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'purchaseTotalAmount') {
       const totalAmount = data.reduce((sum, row) => {

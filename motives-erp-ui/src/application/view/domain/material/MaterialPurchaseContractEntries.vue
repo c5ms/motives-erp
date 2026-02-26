@@ -16,7 +16,7 @@
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">数量：</span>
                   <span class="text-gray-800 font-semibold">
-                  {{ utils.formatter.number(row.quantity, {digits: 2}) || '-' }}
+                  {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '-' }}
                   {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
                 </span>
                 </div>

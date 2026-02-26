@@ -32,6 +32,12 @@ public class PurchaseSettlementItemDto {
     @Schema(description = "订单单价")
     private BigDecimal price;
 
+    @Schema(description = "已收货数量")
+    private BigDecimal receivedQty;
+
+    @Schema(description = "已退货数量")
+    private BigDecimal returnedQty;
+
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 

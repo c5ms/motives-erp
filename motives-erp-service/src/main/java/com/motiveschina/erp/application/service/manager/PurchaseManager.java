@@ -109,10 +109,8 @@ public class PurchaseManager {
         }
 
         var contract = materialPurchaseContractRepository.require(receipt.getContractId());
-
-        // 重新刷新合同内容
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
+        contract.sync(purchaseSchedules);
     }
 
     public void materialPurchaseReturn(MaterialPurchaseReturn materialPurchaseReturn) {
@@ -129,10 +127,8 @@ public class PurchaseManager {
         }
 
         var contract = materialPurchaseContractRepository.require(materialPurchaseReturn.getContractId());
-
-        // 重新刷新合同内容
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
+        contract.sync(purchaseSchedules);
     }
 
     private void tidyMaterialPurchase(Long purchaseId) {
@@ -142,7 +138,7 @@ public class PurchaseManager {
         purchaseSchedule.setReturnedQty(totalReturnedQty);
         purchaseSchedule.setReceivedQty(totalReceivedQty);
         var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        purchaseSchedule.setReceived(hasFinalReceipt);
+        purchaseSchedule.setIsReceived(hasFinalReceipt);
         materialPurchaseScheduleRepository.save(purchaseSchedule);
     }
 }

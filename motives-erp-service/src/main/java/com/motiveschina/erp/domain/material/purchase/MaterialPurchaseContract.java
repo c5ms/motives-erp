@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
@@ -19,13 +20,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.lang3.Strings;
 import org.hibernate.annotations.Type;
 import org.springframework.lang.NonNull;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "material_purchase_contract")
@@ -134,7 +135,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     public boolean isCompleted() {
         return this.company != null
-                && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
+            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {
@@ -143,44 +144,73 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     public boolean canDelete() {
         return this.status == MaterialPurchaseContractStatus.DRAFT
-                || this.status == MaterialPurchaseContractStatus.REVOKED;
+            || this.status == MaterialPurchaseContractStatus.REVOKED;
     }
 
+    public void sync(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+            this.entries.stream()
+                .filter(e -> e.isMatch(purchaseSchedule))
+                .findFirst()
+                .ifPresent(entry -> entry.merge(purchaseSchedule));
+        }
+    }
+
+    /**
+     * 根据采购计划，生成合同明细
+     *
+     * @param purchaseSchedules 要签订到该合同的采购计划
+     */
     public void signup(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+            purchaseSchedule.setContract(this);
+        }
 
         // 汇总合同采购条目
         this.entries.clear();
         for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
             var entry = this.entries.stream()
-                    .filter(e -> e.isMatch(purchaseSchedule))
-                    .findFirst()
-                    .orElseGet(() -> {
-                        var newEntry = MaterialPurchaseContractEntry.create(this, purchaseSchedule);
-                        this.entries.add(newEntry);
-                        return newEntry;
-                    });
+                .filter(e -> e.isMatch(purchaseSchedule))
+                .findFirst()
+                .orElseGet(() -> {
+                    var newEntry = MaterialPurchaseContractEntry.create(this, purchaseSchedule);
+                    this.entries.add(newEntry);
+                    return newEntry;
+                });
             entry.merge(purchaseSchedule);
             entry.tidy();
         }
 
-        // todo 汇总合同收货工厂
-
+        // 汇总合同接收方
+        var existingReceivers = this.receivers.stream().map(MaterialPurchaseContractReceiver::getFactoryId).toList();
+        var currentReceivers = purchaseSchedules.stream()
+            .map(MaterialPurchaseSchedule::getReceiveFactory)
+            .filter(Objects::nonNull)
+            .map(AbstractDomainRoot::getId)
+            .toList();
+        this.receivers.removeIf(r -> !currentReceivers.contains(r.getFactoryId()));
+        purchaseSchedules.stream()
+            .map(MaterialPurchaseSchedule::getReceiveFactory)
+            .filter(Objects::nonNull)
+            .filter(r -> !existingReceivers.contains(r.getId()))
+            .map(MaterialPurchaseContractReceiver::create)
+            .forEach(r -> this.receivers.add(r));
 
         // 汇总合同金额
         var totalAmountWithTax = this.entries.stream()
-                .map(MaterialPurchaseContractEntry::getContractAmount)
-                .map(ContractAmount::getTotalAmountWithTax)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .map(MaterialPurchaseContractEntry::getContractAmount)
+            .map(ContractAmount::getTotalAmountWithTax)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.amount = ContractAmount.create(totalAmountWithTax, this.taxRate);
     }
 
     public boolean isMatch(MaterialPurchaseSchedule purchaseSchedule) {
         return this.supplier.hasTheSameId(purchaseSchedule.getSupplier())
-                && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
-                && this.purpose == purchaseSchedule.getPurpose()
-                && Strings.CS.equals(this.currency, purchaseSchedule.getCurrency())
-                && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
-                && this.materialSource == purchaseSchedule.getMaterial().getSource();
+            && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
+            && this.purpose == purchaseSchedule.getPurpose()
+            && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
+            && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
+            && this.materialSource == purchaseSchedule.getMaterial().getSource();
     }
 
 }
