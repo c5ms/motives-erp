@@ -40,8 +40,8 @@ public class ProductionScheduleService {
         var spec = Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.factory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrderId), query.getBulkOrderId()))
-            .and(Objects.nonNull(query.getContractStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contractStatus), query.getContractStatus()))
-            .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contractId), query.getContractId()))
+            .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contract).get("id"), query.getContractId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.status), query.getStatus()))
             .getSpec();
         var page = productionScheduleRepository.findAll(spec, pageable);
         return page.map(productionScheduleConverter::toDto);
@@ -65,19 +65,10 @@ public class ProductionScheduleService {
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
-            .orElseGet(() -> ProductionSchedule.create(request, factory));
-
-        schedule.withRequest(request)
-            .withFactory(factory)
-            .withDeliveryDate(dto.getDeliveryDate())
-            .withActualCuttingDate(dto.getActualCuttingDate())
-            .withMaterialReadyDate(dto.getMaterialReadyDate())
-            .withMaterialReleaseDate(dto.getMaterialReleaseDate())
-            .withProductionStartDate(dto.getProductionStartDate())
-            .withFirstWeekCapacity(dto.getFirstWeekCapacity())
-            .withSecondWeekCapacity(dto.getSecondWeekCapacity())
-            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
-            .withQuantity(dto.getQuantity());
+            .orElseGet(() -> ProductionSchedule.create(request, factory,dto.getQuantity()))
+            .setDeliveryDate(dto.getDeliveryDate())
+            .setUnitPrice(dto.getUnitPrice())
+            .setCurrency(dto.getCurrency());
         productionManager.createSchedule(schedule);
         return productionScheduleConverter.toDto(schedule);
     }
@@ -87,7 +78,7 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
-        AssertionUtils.must(schedule.getContractStatus() == CompleteStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
+        AssertionUtils.must(schedule.getContract() == null && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionManager.deleteSchedule(schedule);
     }
 
@@ -106,15 +97,15 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionScheduleDto updateScheduleProductionInfo(Long id, UpdateScheduleProductionInfoCommand command) {
         var schedule = productionScheduleRepository.require(id);
-        schedule.withActualCuttingDate(command.getActualCuttingDate());
-        schedule.withMaterialReadyDate(command.getMaterialReadyDate());
-        schedule.withMaterialReleaseDate(command.getMaterialReleaseDate());
-        schedule.withProductionStartDate(command.getProductionStartDate());
+        schedule.setActualCuttingDate(command.getActualCuttingDate());
+        schedule.setMaterialReadyDate(command.getMaterialReadyDate());
+        schedule.setMaterialReleaseDate(command.getMaterialReleaseDate());
+        schedule.setProductionStartDate(command.getProductionStartDate());
         if (command.getFirstWeekCapacity() != null) {
-            schedule.withFirstWeekCapacity(command.getFirstWeekCapacity());
+            schedule.setFirstWeekCapacity(command.getFirstWeekCapacity());
         }
         if (command.getSecondWeekCapacity() != null) {
-            schedule.withSecondWeekCapacity(command.getSecondWeekCapacity());
+            schedule.setSecondWeekCapacity(command.getSecondWeekCapacity());
         }
         return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
     }
@@ -123,7 +114,7 @@ public class ProductionScheduleService {
     public ProductionScheduleDto completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.completeProduction();
+        schedule.setCompleted( true);
         return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
     }
 
@@ -131,7 +122,7 @@ public class ProductionScheduleService {
     public ProductionScheduleDto pendingProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.pendingProduction();
+        schedule.setCompleted(false);
         return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
     }
 

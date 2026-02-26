@@ -4,16 +4,14 @@ import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Schema(description = "加工合同")
@@ -111,10 +109,5 @@ public class ProductionContractDto {
 
     @Schema(description = "总加工数量")
     private Integer totalQuantity;
-
-    @Valid
-    @Schema(description = "合同项列表")
-    private List<ProductionContractItemDto> items;
-
 
 }

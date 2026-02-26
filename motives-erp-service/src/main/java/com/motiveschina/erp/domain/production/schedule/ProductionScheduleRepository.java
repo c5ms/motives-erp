@@ -13,8 +13,8 @@ import java.util.List;
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
-    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus AND s.customer.id = :customerId")
-    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") CompleteStatus contractStatus, @Param("customerId") Long customerId);
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.customer.id = :customerId AND s.contract IS NULL")
+    List<ProductionSchedule> findAvailableForContract(@Param("factoryId") Long factoryId, @Param("customerId") Long customerId);
 
     List<ProductionSchedule> findByRequestId(@Param("planId") Long planId);
 

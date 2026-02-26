@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.production.contract;
+package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 

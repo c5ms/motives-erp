@@ -3,7 +3,6 @@
     <app-panel :isLoading="isLoading" class="flex-2" title="排产列表">
       <template #buttons>
         <el-button :disabled="!canSchedule" :icon="AddOne" type="primary" @click="handleNew">新建排产</el-button>
-        <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" type="warning" @click="handleRandomFill">随机排产</el-button>
         <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="querySchedules()">刷新</el-button>
       </template>
       <div class="space-y-2">
@@ -20,7 +19,7 @@
             <span class="text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '待定' }}</span>
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="总金额" width="150">
-            <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
+            <span class="font-bold text-orange-600">{{ row.productionAmount ? formatMoney(row.productionAmount, row.currency) : '-' }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="齐料日" prop="materialReadyDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="放料日" prop="materialReleaseDate" width="100"/>
@@ -42,7 +41,6 @@
 
 <script lang="ts" setup>
 import {AddOne, Delete, Edit, Refresh} from "@icon-park/vue-next";
-import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
@@ -67,12 +65,9 @@ const emits = defineEmits<{
 
 const schedules = ref<ProductionScheduleDto[]>([]);
 const isLoading = ref(false);
-const isRandomFilling = ref(false);
 const editDialogRef = useTemplateRef<InstanceType<typeof ProductionScheduleEditDialog>>('editDialogRef');
 const editDialogVisible = ref(false);
 const selectedSchedule = ref<ProductionScheduleDto | null>(null);
-
-const isDev = !import.meta.env.PROD;
 
 const canSchedule = computed(() => {
   return ProductionPlanService.canSchedule(props.plan);
@@ -164,18 +159,7 @@ const handleDialogDeleted = async () => {
   emits('changed');
 };
 
-const handleRandomFill = async () => {
-  try {
-    await Notifier.messageConfirm('确认随机排产吗？将生成4条随机排产记录，尽量分配给不同工厂。');
-    isRandomFilling.value = true;
-    await productionScheduleApi.randomFill(props.plan.id!);
-    Notifier.messageSuccess('随机排产完成');
-    await querySchedules();
-    emits('changed');
-  } finally {
-    isRandomFilling.value = false;
-  }
-};
+
 
 onMounted(async () => {
   await querySchedules();

@@ -73,6 +73,7 @@ import SampleOrderDeliveryStatus from "@/application/model/dict/SampleOrderDeliv
 import SampleProductionScheduleStatus from "@/application/model/dict/SampleProductionScheduleStatus.ts";
 import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/dict/SampleUsagePurpose.ts";
+import ProductionScheduleStatus from "@/application/model/dict/ProductionScheduleStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -149,5 +150,6 @@ export default {
   SampleProductionScheduleStatus: Dictionary.fromObject(SampleProductionScheduleStatus),
   SampleUsageStatus: Dictionary.fromObject(SampleUsageStatus),
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
+  ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
 };
 

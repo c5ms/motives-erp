@@ -2,16 +2,21 @@ package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Entity
@@ -19,11 +24,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @FieldNameConstants
-public class ProductionSchedule {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
      * 生产需求
@@ -120,29 +121,30 @@ public class ProductionSchedule {
     private String currency;
 
     /**
-     * 总成本
+     * 加工费金额
      */
-    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalAmount;
+    @Column(name = "production_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionAmount;
 
     /**
-     * 合同ID
+     * 附加费用
      */
-    @Column(name = "contract_id")
-    private Long contractId;
+    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraAmount = BigDecimal.ZERO;
 
     /**
-     * 合同编号
+     * 关联加工合同
      */
-    @Column(name = "contract_no", length = 50)
-    private String contractNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_id")
+    private ProductionContract contract;
 
     /**
-     * 合同状态
+     * 排产状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "contract_status")
-    private CompleteStatus contractStatus = CompleteStatus.PENDING;
+    @Column(name = "status")
+    private ProductionScheduleStatus status = ProductionScheduleStatus.CONTRACT_PENDING;
 
     /**
      * 核料状态
@@ -150,6 +152,18 @@ public class ProductionSchedule {
     @Enumerated(EnumType.STRING)
     @Column(name = "stock_status")
     private CompleteStatus stockStatus = CompleteStatus.PENDING;
+
+    /**
+     * 合同金额 含税总额/不含税总额/税额
+     */
+    @Embedded
+    private ContractAmount contractAmount = ContractAmount.empty();
+
+    /**
+     * 附加费用
+     */
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionContractFee> fees = new ArrayList<>();
 
     /**
      * 是否 生产完成
@@ -163,129 +177,67 @@ public class ProductionSchedule {
     @Column(name = "is_delivered", columnDefinition = "boolean default false")
     private boolean isDelivered = false;
 
-
     /**
      * 创建排产记录
      *
-     * @param plan    生产需求
-     * @param factory 工厂
+     * @param request  生产需求
+     * @param factory  工厂
+     * @param quantity 加工数量
      * @return 排产记录
      */
-    public static ProductionSchedule create(ProductionRequest plan, Factory factory) {
+    public static ProductionSchedule create(ProductionRequest request, Factory factory, Integer quantity) {
         var schedule = new ProductionSchedule();
-        schedule.request = plan;
-        schedule.bulkOrderId = plan.getBulkOrderId();
-        schedule.customer = plan.getCustomer();
-        schedule.factory = factory;
-        schedule.quantity = 0;
+        schedule.setRequest(request);
+        schedule.setBulkOrderId(request.getBulkOrderId());
+        schedule.setCustomer(request.getCustomer());
+        schedule.setFactory(factory);
+        schedule.setQuantity(quantity);
         return schedule;
     }
 
-    public ProductionSchedule withRequest(ProductionRequest plan) {
-        this.request = plan;
-        this.bulkOrderId = plan.getBulkOrderId();
-        this.customer = plan.getCustomer();
-        return this;
+    public void clearContract() {
+        this.contract = null;
+        this.fees.clear();
     }
 
-    public ProductionSchedule withFactory(Factory factory) {
-        this.factory = factory;
-        return this;
-    }
-
-    public ProductionSchedule withDeliveryDate(LocalDate deliveryDate) {
-        this.deliveryDate = deliveryDate;
-        return this;
-    }
-
-    public ProductionSchedule withUnitPrice(BigDecimal unitPrice, String currency) {
-        this.unitPrice = unitPrice;
-        this.currency = currency;
-        this.tidy();
-        return this;
-    }
-
-    public ProductionSchedule withActualCuttingDate(LocalDate actualCuttingDate) {
-        this.actualCuttingDate = actualCuttingDate;
-        return this;
-    }
-
-    public ProductionSchedule withFirstWeekCapacity(Integer firstWeekCapacity) {
-        this.firstWeekCapacity = firstWeekCapacity;
-        return this;
-    }
-
-    public ProductionSchedule withSecondWeekCapacity(Integer secondWeekCapacity) {
-        this.secondWeekCapacity = secondWeekCapacity;
-        return this;
-    }
-
-    public ProductionSchedule withMaterialReadyDate(LocalDate materialReadyDate) {
-        this.materialReadyDate = materialReadyDate;
-        return this;
-    }
-
-    public ProductionSchedule withMaterialReleaseDate(LocalDate materialReleaseDate) {
-        this.materialReleaseDate = materialReleaseDate;
-        return this;
-    }
-
-    public ProductionSchedule withProductionStartDate(LocalDate productionStartDate) {
-        this.productionStartDate = productionStartDate;
-        return this;
-    }
-
-    public ProductionSchedule withStockStatus(CompleteStatus stockStatus) {
-        this.stockStatus = stockStatus;
-        return this;
-    }
-
-    public void signupContract(Long contractId, String contractNo, CompleteStatus status) {
-        this.contractId = contractId;
-        this.contractNo = contractNo;
-        this.contractStatus = status;
-    }
-
-    public void releaseContract() {
-        this.contractId = null;
-        this.contractNo = null;
-        this.contractStatus = CompleteStatus.PENDING;
-    }
-
-    public void completeProduction() {
-        this.isCompleted = true;
-    }
-
-    public void pendingProduction() {
-        this.isCompleted = false;
-    }
-
-    public ProductionSchedule withQuantity(Integer quantity) {
-        this.quantity = quantity != null ? quantity : 0;
-        this.tidy();
-        return this;
-    }
-
-    public ProductionSchedule withDeliveredQty(Integer deliveredQty) {
-        this.deliveredQty = deliveredQty != null ? deliveredQty : 0;
-        this.isDelivered = this.quantity != null && this.quantity > 0 && this.deliveredQty >= this.quantity;
-        return this;
-    }
-
-    public void markDelivered() {
-        this.isDelivered = true;
-    }
-
-    public void markUnDelivered() {
-        this.isDelivered = false;
-    }
-
-    private void tidy() {
+    @PrePersist
+    @PreUpdate
+    public void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
-            this.totalAmount = BigDecimal.ZERO;
+            this.setProductionAmount(BigDecimal.ZERO);
+            this.setExtraAmount(BigDecimal.ZERO);
             return;
         }
-        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
+
+        var productionAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
             .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+        var extraAmount = this.fees != null ? this.fees.stream()
+            .map(ProductionContractFee::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO;
+
+        this.setProductionAmount(productionAmount);
+        this.setExtraAmount(extraAmount);
+
+        this.status = ProductionScheduleStatus.CONTRACT_PENDING;
+        this.contractAmount = ContractAmount.empty();
+
+        if (null != this.contract) {
+            var taxRate = this.getContract().getTaxRate();
+            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+            var contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+            var scheduleStatus = switch (this.contract.getStatus()) {
+                case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
+                case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
+            };
+
+            this.setContractAmount(contractAmount);
+            this.setStatus(scheduleStatus);
+        }
+    }
+
+    public void removeFee(Long feeId) {
+        this.fees.removeIf(fee -> fee.hasTheSameId(feeId));
+        this.tidy();
     }
 }

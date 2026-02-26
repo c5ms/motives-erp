@@ -16,9 +16,6 @@ const productionScheduleApi = {
   deleteSchedule(id: number) {
     return http.post(`productionSchedule.deleteSchedule?id=${id}`);
   },
-  randomFill(planId: number) {
-    return http.post(`dev.randomFillProductionSchedules?planId=${planId}`);
-  },
   getById(id: number) {
     return http.get<ProductionScheduleDto>(`productionSchedule.getById?id=${id}`);
   },

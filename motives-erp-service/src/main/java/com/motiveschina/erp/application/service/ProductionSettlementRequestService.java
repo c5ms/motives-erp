@@ -9,7 +9,8 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class ProductionSettlementRequestService {
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final ProductionContractRepository productionContractRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionSettlementRequestConverter productionSettlementRequestConverter;
 
     @Transactional(readOnly = true)
@@ -193,10 +195,9 @@ public class ProductionSettlementRequestService {
         if (purchaseContract.isPresent()) {
             return List.of();
         }
-        var otherFees = purchaseContract
-            .stream()
-            .flatMap(contract ->
-                Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))
+        var contract = purchaseContract.get();
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var otherFees = schedules.stream()
             .flatMap(item ->
                 Optional.ofNullable(item.getFees()).stream().flatMap(List::stream))
             .toList();

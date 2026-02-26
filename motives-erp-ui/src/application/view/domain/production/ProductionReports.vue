@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-cell :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
+    <bulk-order-cell :bulk-order="props.request.bulkOrder!" :customer="props.request.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -95,7 +95,7 @@ const emits = defineEmits<{
   changed: [];
 }>();
 
-const plan = ref<ProductionRequestDto>(props.plan);
+const plan = ref<ProductionRequestDto>(props.request);
 
 const reports = ref<ProductionReportDto[]>([]);
 const isLoading = ref(false);
@@ -115,9 +115,9 @@ const canSave = computed(() => {
 });
 
 const availableColors = computed(() => {
-  if (!props.plan.items) return [];
+  if (!props.request.items) return [];
   const colors = new Set<string>();
-  props.plan.items.forEach(item => {
+  props.request.items.forEach(item => {
     if (item.bulkOrderItem?.color) {
       colors.add(item.bulkOrderItem.color);
     }
@@ -128,7 +128,7 @@ const availableColors = computed(() => {
 const queryReports = async () => {
   try {
     isLoading.value = true;
-    reports.value = await productionReportApi.listByPlanId(props.plan.id!);
+    reports.value = await productionReportApi.listByPlanId(props.request.id!);
   } finally {
     isLoading.value = false;
   }
@@ -137,7 +137,7 @@ const queryReports = async () => {
 
 const loadAvailableFactories = async () => {
   try {
-    availableFactories.value = await productionReportApi.getAvailableFactories(props.plan.id!);
+    availableFactories.value = await productionReportApi.getAvailableFactories(props.request.id!);
   } catch (e) {
     console.error('加载可报工工厂列表失败:', e);
     Notifier.messageError('加载可报工工厂列表失败');
@@ -151,7 +151,7 @@ const handleNew = () => {
   }
   reportEditor.edit({
     reportDate: dayjs().format('YYYY-MM-DD'),
-    planId: props.plan.id,
+    planId: props.request.id,
     factoryId: availableFactories.value[0]?.id,
     color: undefined,
     remark: ''
@@ -225,7 +225,7 @@ const handleRandomFill = async () => {
   try {
     await Notifier.messageConfirm('确认随机填写日报吗？将生成最近7天的随机日报数据。');
     isRandomFilling.value = true;
-    await productionReportApi.randomFill(props.plan.id!);
+    await productionReportApi.randomFill(props.request.id!);
     Notifier.messageSuccess('随机填写完成');
     await queryReports();
     emits('changed');
@@ -234,7 +234,7 @@ const handleRandomFill = async () => {
   }
 };
 
-watch(() => props.plan, (newPlan) => {
+watch(() => props.request, (newPlan) => {
   Object.assign(plan.value, newPlan);
 }, {deep: true});
 

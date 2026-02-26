@@ -1,6 +1,5 @@
-package com.motiveschina.erp.domain.production.contract;
+package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -20,10 +19,8 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "production_contract")
@@ -56,9 +53,6 @@ public class ProductionContract extends AbstractDomainRoot {
 
     @Column(name = "product_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal productAmount = BigDecimal.ZERO;
-
-    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionContractItem> items = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
@@ -109,9 +103,8 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public boolean isCompleted() {
         return this.factory != null
-               && this.items != null && !this.items.isEmpty()
-               && this.company != null
-               && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
+            && this.company != null
+            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {
@@ -123,77 +116,45 @@ public class ProductionContract extends AbstractDomainRoot {
         return this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED;
     }
 
-    public void tidy() {
-        if (this.items == null || this.items.isEmpty()) {
+    public void tidy(List<ProductionSchedule> schedules) {
+        if (schedules == null || schedules.isEmpty()) {
             this.productAmount = BigDecimal.ZERO;
             this.extraAmount = BigDecimal.ZERO;
             this.amount = ContractAmount.empty();
             this.totalQuantity = 0;
             return;
         }
-        for (ProductionContractItem item : this.items) {
-            item.tidy();
-        }
 
-        this.productAmount = this.items.stream()
-            .map(ProductionContractItem::getTotalAmount)
-            .filter(Objects::nonNull)
+        this.productAmount = schedules.stream()
+            .map(ProductionSchedule::getProductionAmount)
+            .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
 
-        this.extraAmount = this.items.stream()
-            .map(ProductionContractItem::getExtraAmount)
-            .filter(Objects::nonNull)
+        this.extraAmount = schedules.stream()
+            .map(ProductionSchedule::getFees)
+            .filter(java.util.Objects::nonNull)
+            .flatMap(List::stream)
+            .map(ProductionContractFee::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
 
         this.amount = ContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
 
-        this.totalQuantity = this.items.stream()
-            .map(ProductionContractItem::getQuantity)
-            .filter(Objects::nonNull)
+        this.totalQuantity = schedules.stream()
+            .map(ProductionSchedule::getQuantity)
+            .filter(java.util.Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
     }
 
-    public void addItemsFromSchedules(List<ProductionSchedule> schedules) {
+    public void bindSchedules(List<ProductionSchedule> schedules) {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        var existingScheduleIds = this.items.stream()
-            .map(ProductionContractItem::getScheduleId)
-            .collect(Collectors.toSet());
-
-        var newItems = new ArrayList<ProductionContractItem>();
         for (ProductionSchedule schedule : schedules) {
-            if (existingScheduleIds.contains(schedule.getId())) {
-                continue;
-            }
             AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), "合同项必须属于指定的合同");
-            AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), this.paymentCurrency), "无法添加与当前合同付款币种不一致的排产");
-
-            var item = new ProductionContractItem();
-            item.setContract(this);
-            item.setScheduleId(schedule.getId());
-            item.setBulkOrderId(schedule.getBulkOrderId());
-            item.setQuantity(schedule.getQuantity());
-            item.setUnitPrice(schedule.getUnitPrice());
-            item.tidy();
-            newItems.add(item);
+            AssertionUtils.must(java.util.Objects.isNull(schedule.getCurrency()) || java.util.Objects.equals(schedule.getCurrency(), this.paymentCurrency), "无法添加与当前合同付款币种不一致的排产");
+            schedule.setContract(this);
         }
-
-        this.items.addAll(newItems);
-        this.tidy();
-    }
-
-    public void removeItem(Long itemId) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        this.items.stream()
-            .filter(i -> Objects.equals(i.getId(), itemId))
-            .findFirst()
-            .ifPresent(i -> {
-                this.items.remove(i);
-                this.tidy();
-            });
-
     }
 
 }

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.production.contract;
+package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -10,18 +10,18 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "production_contract_item_fee")
+@Table(name = "production_contract_fee")
 @Getter
 @Setter
 @FieldNameConstants
-public class ProductionContractItemFee extends AbstractDomainRoot {
+public class ProductionContractFee extends AbstractDomainRoot {
 
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_contract_item_id")
-    private ProductionContractItem productionContractItem;
+    @JoinColumn(name = "schedule_id")
+    private ProductionSchedule schedule;
 
     @Column(name = "fee_type", length = 50)
     private String feeType;

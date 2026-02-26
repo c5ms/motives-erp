@@ -4,21 +4,18 @@ import com.motiveschina.erp.application.converter.ProductionContractConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.ProductionContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
-import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
-import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
-import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
-import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -109,7 +106,8 @@ public class ProductionContractService {
             contract.setReceivingFactory(receivingFactory);
         }
 
-        contract.tidy();
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(schedules);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
@@ -117,11 +115,12 @@ public class ProductionContractService {
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
-        productionContractRepository.delete(contract);
 
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(ProductionSchedule::releaseContract);
+        schedules.forEach(ProductionSchedule::clearContract);
         productionScheduleRepository.saveAll(schedules);
+
+        productionContractRepository.delete(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -148,55 +147,77 @@ public class ProductionContractService {
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        return productionScheduleRepository.findByFactoryIdAndContractStatusAndCustomerId(
+        return productionScheduleRepository.findAvailableForContract(
             contract.getFactory().getId(),
-            CompleteStatus.PENDING,
             contract.getCustomer().getId()
         ).stream().map(productionScheduleConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listSchedules(Long contractId) {
+        var contract = productionContractRepository.require(contractId);
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        return schedules.stream().map(productionScheduleConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = productionContractRepository.require(contractId);
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
-        contract.addItemsFromSchedules(schedules);
+        contract.bindSchedules(schedules);
+        productionScheduleRepository.saveAll(schedules);
+
+        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(allSchedules);
+
         productionContractRepository.save(contract);
-        adjustContractForSchedules(contract);
         return productionContractConverter.toDto(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractDto removeItem(Long contractId, Long itemId) {
+    public ProductionContractDto removeItem(Long contractId, Long scheduleId) {
         var contract = productionContractRepository.require(contractId);
-        contract.removeItem(itemId);
+
+        var schedule = productionScheduleRepository.require(scheduleId);
+        AssertionUtils.must(schedule.getContract() != null, "排产必须绑定合同");
+        AssertionUtils.must(Objects.equals(schedule.getContract().getId(), contractId), "排产必须属于指定的合同");
+        schedule.clearContract();
+        productionScheduleRepository.save(schedule);
+
+        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(allSchedules);
+
         productionContractRepository.save(contract);
-        adjustContractForSchedules(contract);
         return productionContractConverter.toDto(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractDto updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
+    public ProductionContractDto updateItems(Long contractId, List<ProductionScheduleDto> itemDtos) {
         var contract = productionContractRepository.require(contractId);
         updateItems(contract, itemDtos);
         productionContractRepository.save(contract);
         return productionContractConverter.toDto(contract);
     }
 
-    public void updateItems(ProductionContract contract, List<ProductionContractItemDto> itemDtos) {
+    public void updateItems(ProductionContract contract, List<ProductionScheduleDto> itemDtos) {
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
         for (var itemDto : itemDtos) {
             if (itemDto.getId() == null) {
                 continue;
             }
-            contract.getItems().stream()
-                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
+            schedules.stream()
+                .filter(schedule -> Objects.equals(schedule.getId(), itemDto.getId()))
                 .findFirst()
-                .ifPresent(item -> {
+                .ifPresent(schedule -> {
                     if (itemDto.getUnitPrice() != null) {
-                        item.setUnitPrice(itemDto.getUnitPrice());
+                        schedule.setUnitPrice(itemDto.getUnitPrice());
                     }
-                    item.tidy();
+                    schedule.tidy();
+                    productionScheduleRepository.save(schedule);
                 });
         }
+        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(allSchedules);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -217,49 +238,32 @@ public class ProductionContractService {
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
-    private void applySchedule(ProductionSchedule schedule, ProductionContract contract) {
-        if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.COMPLETED);
-        }
-        if (contract.getStatus() == ProductionContractStatus.DRAFT) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.ONGOING);
-        }
-        if (contract.getStatus() == ProductionContractStatus.REVOKED) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), CompleteStatus.ONGOING);
-        }
-        productionScheduleRepository.save(schedule);
-    }
-
     private void adjustContractForSchedules(ProductionContract contract) {
-        // 撤销关联的所有计划，避免合同中已经删除掉某些生产计划
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(ProductionSchedule::releaseContract);
-
-        // 合同中所有剩下的计划签订到此合同中
-        if (contract.getItems() != null) {
-            for (var item : contract.getItems()) {
-                var scheduleId = item.getScheduleId();
-                var schedule = productionScheduleRepository.require(scheduleId);
-                applySchedule(schedule, contract);
-            }
+        for (var schedule : schedules) {
+            schedule.setContract(contract);
+            schedule.tidy();
+            productionScheduleRepository.save(schedule);
         }
+        contract.tidy(schedules);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractItemFeeDto saveItemFee(Long contractId, ProductionContractItemFeeDto dto) {
+    public ProductionContractFeeDto saveItemFee(Long contractId, ProductionContractFeeDto dto) {
         var contract = productionContractRepository.require(contractId);
-        var item = contract.getItems().stream()
-            .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedule = schedules.stream()
+            .filter(s -> Objects.equals(s.getId(), dto.getScheduleId()))
             .findFirst()
-            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "合同项必须属于指定的合同"));
+            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "排产必须属于指定的合同"));
 
         var fee = Optional.ofNullable(dto.getId())
-            .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
+            .flatMap(id -> schedule.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
             .orElseGet(() -> {
-                var newFee = new ProductionContractItemFee();
-                newFee.setProductionContractItem(item);
-                newFee.setBulkOrderId(item.getBulkOrderId());
-                item.getFees().add(newFee);
+                var newFee = new ProductionContractFee();
+                newFee.setSchedule(schedule);
+                newFee.setBulkOrderId(schedule.getBulkOrderId());
+                schedule.getFees().add(newFee);
                 return newFee;
             });
 
@@ -267,33 +271,38 @@ public class ProductionContractService {
         fee.setAmount(dto.getAmount());
         fee.setRemark(dto.getRemark());
 
-        contract.tidy();
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
+
+        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(allSchedules);
         productionContractRepository.save(contract);
-        return productionContractConverter.toItemFeeDto(fee);
+        return productionContractConverter.toDto(fee);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteItemFee(Long contractId, Long itemId, Long feeId) {
+    public void deleteItemFee(Long contractId, Long scheduleId, Long feeId) {
         var contract = productionContractRepository.require(contractId);
-        var item = contract.getItems().stream()
-            .filter(i -> Objects.equals(i.getId(), itemId))
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedule = schedules.stream()
+            .filter(s -> Objects.equals(s.getId(), scheduleId))
             .findFirst()
-            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "合同项必须属于指定的合同"));
+            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "排产必须属于指定的合同"));
 
-        if (item.getFees() != null) {
-            item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));
-        }
+        schedule.removeFee(feeId);
+        productionScheduleRepository.save(schedule);
 
-        contract.tidy();
+        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.tidy(allSchedules);
         productionContractRepository.save(contract);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionContractItemFeeDto> listItemFees(Long contractId) {
-        var contract = productionContractRepository.require(contractId);
-        return contract.getItems().stream()
-            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
-            .map(productionContractConverter::toItemFeeDto)
+    public List<ProductionContractFeeDto> listItemFees(Long contractId) {
+        var schedules = productionScheduleRepository.findByContractId(contractId);
+        return schedules.stream()
+            .flatMap(schedule -> schedule.getFees() != null ? schedule.getFees().stream() : Stream.empty())
+            .map(productionContractConverter::toDto)
             .collect(Collectors.toList());
     }
 

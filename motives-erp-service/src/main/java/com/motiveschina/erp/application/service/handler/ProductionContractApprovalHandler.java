@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service.handler;
 
 import com.motiveschina.erp.application.service.manager.ApprovalHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;

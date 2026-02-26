@@ -72,7 +72,7 @@ public class ProductionMaterialReturnService {
 
         productionMaterialReturnRepository.save(returnDoc);
 
-        schedule.withStockStatus(CompleteStatus.ONGOING);
+        schedule.setStockStatus(CompleteStatus.ONGOING);
         productionScheduleRepository.save(schedule);
 
         return productionMaterialReturnConverter.toDto(returnDoc);
@@ -96,7 +96,7 @@ public class ProductionMaterialReturnService {
         productionMaterialReturnRepository.delete(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.withStockStatus(CompleteStatus.PENDING);
+        schedule.setStockStatus(CompleteStatus.PENDING);
         productionScheduleRepository.save(schedule);
     }
 
@@ -140,7 +140,7 @@ public class ProductionMaterialReturnService {
         inventoryManager.confirmProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.withStockStatus(CompleteStatus.COMPLETED);
+        schedule.setStockStatus(CompleteStatus.COMPLETED);
         productionScheduleRepository.save(schedule);
 
         return productionMaterialReturnConverter.toDto(returnDoc);
@@ -155,7 +155,7 @@ public class ProductionMaterialReturnService {
         inventoryManager.cancelProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.withStockStatus(CompleteStatus.ONGOING);
+        schedule.setStockStatus(CompleteStatus.ONGOING);
         productionScheduleRepository.save(schedule);
 
         return productionMaterialReturnConverter.toDto(returnDoc);

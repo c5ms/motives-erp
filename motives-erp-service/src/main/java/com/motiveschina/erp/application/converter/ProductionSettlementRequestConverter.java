@@ -6,9 +6,10 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
-import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
@@ -30,6 +31,7 @@ public class ProductionSettlementRequestConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final ModelMapper modelMapper;
     private final ProductionContractRepository productionContractRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     public ProductionSettlementDto toDto(SettlementRequest settlement) {
         if (settlement == null) {
@@ -87,13 +89,14 @@ public class ProductionSettlementRequestConverter {
         }
 
         var productionContract = settlement.getProductionId() != null ? productionContractRepository.findById(settlement.getProductionId()).orElse(null) : null;
-        var itemsMap = productionContract != null && CollectionUtils.isNotEmpty(productionContract.getItems())
-            ? productionContract.getItems().stream().collect(Collectors.toMap(ProductionContractItem::getId, item -> item))
-            : Collections.<Long, ProductionContractItem>emptyMap();
+        var schedules = productionContract != null ? productionScheduleRepository.findByContractId(productionContract.getId()) : Collections.<ProductionSchedule>emptyList();
+        var itemsMap = !schedules.isEmpty()
+            ? schedules.stream().collect(Collectors.toMap(ProductionSchedule::getId, schedule -> schedule))
+            : Collections.<Long, ProductionSchedule>emptyMap();
 
         return settlement.getItems().stream()
             .map(item -> {
-                var productionItem = Optional.ofNullable(item.getProductionItemId())
+                var productionSchedule = Optional.ofNullable(item.getProductionItemId())
                     .map(itemsMap::get)
                     .orElse(null);
 
@@ -103,8 +106,8 @@ public class ProductionSettlementRequestConverter {
                     .setBulkOrderId(item.getBulkOrderId())
                     .setProductionItemId(item.getProductionItemId())
                     .setSettledQuantity(item.getSettledQuantity())
-                    .setQuantity(productionItem != null ? BigDecimal.valueOf(productionItem.getQuantity()) : null)
-                    .setPrice(productionItem != null ? productionItem.getUnitPrice() : null)
+                    .setQuantity(productionSchedule != null ? BigDecimal.valueOf(productionSchedule.getQuantity()) : null)
+                    .setPrice(productionSchedule != null ? productionSchedule.getUnitPrice() : null)
                     .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
 
                 if (settlementOrderId != null && item.getProductionItemId() != null) {
@@ -172,7 +175,7 @@ public class ProductionSettlementRequestConverter {
         return bulkOrders.stream().map(o -> modelMapper.map(o, BulkOrderVo.class)).toList();
     }
 
-    public List<ProductionSettlementOtherFeeDto> toOtherFeeDtos(List<ProductionContractItemFee> otherFees, Long settlementId) {
+    public List<ProductionSettlementOtherFeeDto> toOtherFeeDtos(List<ProductionContractFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }

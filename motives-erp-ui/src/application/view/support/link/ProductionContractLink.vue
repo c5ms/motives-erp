@@ -57,6 +57,7 @@
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
+import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

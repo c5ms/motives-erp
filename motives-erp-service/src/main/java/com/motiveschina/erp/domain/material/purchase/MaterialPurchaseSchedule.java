@@ -14,6 +14,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -109,10 +110,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "status")
     private MaterialPurchaseScheduleStatus status = MaterialPurchaseScheduleStatus.CONTRACT_PENDING;
 
-    // 是否已收货
-    @Column(name = "is_received", columnDefinition = "boolean default false")
-    private Boolean isReceived = false;
-
     // 采购币种
     @Column(name = "currency", length = 10)
     private String currency;
@@ -141,18 +138,23 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
+    // 是否已收货
+    @Column(name = "is_received", columnDefinition = "boolean default false")
+    private Boolean isReceived = false;
+
     // 根据采购申请创建采购项
-    public static MaterialPurchaseSchedule create(MaterialRequest request, LocalDate deliveryDate) {
+    public static MaterialPurchaseSchedule create(MaterialRequest request, Material material, BigDecimal quantity) {
         var purchaseSchedule = new MaterialPurchaseSchedule();
-        purchaseSchedule.request = request;
-        purchaseSchedule.bulkOrderId = request.getBulkOrderId();
-        purchaseSchedule.bulkMaterialId = request.getBulkMaterialId();
-        purchaseSchedule.purchaseOrderId = request.getPurchaseOrderId();
-        purchaseSchedule.customer = request.getCustomer();
-        purchaseSchedule.styleNo = request.getStyleNo();
-        purchaseSchedule.deliveryDate = deliveryDate;
-        purchaseSchedule.purpose = request.getPurpose();
-        purchaseSchedule.material = request.getMaterial();
+        purchaseSchedule.setRequest(request);
+        purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
+        purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
+        purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
+        purchaseSchedule.setCustomer(request.getCustomer());
+        purchaseSchedule.setStyleNo(request.getStyleNo());
+        purchaseSchedule.setPurpose(request.getPurpose());
+        purchaseSchedule.setMaterial(material);
+        purchaseSchedule.setQuantity(quantity);
+        purchaseSchedule.tidy();
         return purchaseSchedule;
     }
 
@@ -175,7 +177,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
             this.effectiveQty = this.quantity.multiply(this.material.getConversionRate());
         }
 
-
         this.purchaseAmount = this.unitPrice.multiply(this.quantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         this.extraAmount = this.purchaseFees.stream().map(MaterialPurchaseFee::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -183,17 +184,16 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
         this.contractAmount = ContractAmount.empty();
 
         if (null != this.contract) {
-
+            var taxRate = this.getContract().getTaxRate();
+            var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
+            var contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
             var scheduleStatus = switch (this.contract.getStatus()) {
                 case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialPurchaseScheduleStatus.CONTRACT_DRAFT;
                 case EFFECTIVE -> MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE;
             };
 
+            this.setContractAmount(contractAmount);
             this.setStatus(scheduleStatus);
-
-            var taxRate = this.getContract().getTaxRate();
-            var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
-            this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
         }
 
     }

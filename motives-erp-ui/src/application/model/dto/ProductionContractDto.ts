@@ -2,7 +2,6 @@ import type { ClauseDto } from '@/application/model/dto/ClauseDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { ProductionContractItemDto } from '@/application/model/dto/ProductionContractItemDto.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
 export interface ProductionContractDto {
@@ -37,5 +36,4 @@ export interface ProductionContractDto {
   paymentCurrency?: string;
   paymentTerm?: string;
   totalQuantity?: number;
-  items?: Array<ProductionContractItemDto>;
 }

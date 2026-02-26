@@ -58,15 +58,16 @@ public class MaterialPurchaseScheduleService {
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseScheduleDto save(Long planId, MaterialPurchaseScheduleDto dto) {
-        var plan = materialRequestRepository.require(planId);
-        AssertionUtils.must(plan.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
+        var request = materialRequestRepository.require(planId);
+        AssertionUtils.must(request.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
         var material = materialRepository.require(dto.getMaterialId());
 
         var purchaseSchedule = Optional.ofNullable(dto.getId())
             .flatMap(materialPurchaseScheduleRepository::findById)
-            .orElseGet(() -> MaterialPurchaseSchedule.create(plan, dto.getDeliveryDate()))
+            .orElseGet(() -> MaterialPurchaseSchedule.create(request, material,dto.getQuantity()))
             .setMaterial(material)
+            .setDeliveryDate(dto.getDeliveryDate())
             .setRemark(dto.getRemark())
             .setQuantity(dto.getQuantity())
             .setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));

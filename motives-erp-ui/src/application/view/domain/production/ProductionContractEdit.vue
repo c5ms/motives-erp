@@ -30,7 +30,7 @@
         </template>
         <el-form ref="contractForm" :model="contractDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
           <el-form-item label="往来帐户" prop="companyId">
-            <company-select  v-model="contractDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange"/>
+            <company-select v-model="contractDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange"/>
           </el-form-item>
           <el-form-item label="签约地点" prop="signingPlace">
             <el-input v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
@@ -58,17 +58,17 @@
         </el-form>
       </app-panel>
 
-        <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="contractDetail.data.items || []" :payment-currency="contractDetail.data.paymentCurrency" @saved="loadContract"/>
+      <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="scheduleItems" :payment-currency="contractDetail.data.paymentCurrency" @saved="handleItemsSaved"/>
       <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
   </hero-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, useTemplateRef} from "vue";
+import {computed, useTemplateRef, watch, ref} from "vue";
 import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
@@ -82,18 +82,23 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import ProductionContractService from "@/application/service/ProductionContractService.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
-import type { CompanyDto } from "@/application/model/dto/CompanyDto"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
-import ProductionContractItems from "@/application/view/domain/production/ProductionContractItems.vue";
+import type {CompanyDto} from "@/application/model/dto/CompanyDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto"
+import ProductionContractItems from "@/application/view/domain/production/ProductionContractSchedules.vue";
 import ProductionContractFile from "@/application/view/domain/production/ProductionContractFile.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
 
-const props = defineProps<{id: number}>()
+const props = defineProps<{ id: number }>()
 const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])
 
 const contractDetail = useDataDetail<ProductionContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
 const formDisabled = computed(() => !contractDetail.isEditing)
+const loading = useLoading()
+
+const scheduleItems = ref<ProductionScheduleDto[]>([])
 
 const formatTotalAmount = (d: ProductionContractDto) => {
   const amount = d.totalAmountWithTax ?? d.totalAmount;
@@ -101,11 +106,21 @@ const formatTotalAmount = (d: ProductionContractDto) => {
 }
 
 const permissions = {
-  canStartEdit() { return !contractDetail.isEditing && ProductionContractService.canEdit(contractDetail.data!); },
-  edit() { return ProductionContractService.canEdit(contractDetail.data!); },
-  delete() { return ProductionContractService.canDelete(contractDetail.data!); },
-  submit() { return ProductionContractService.canSubmit(contractDetail.data!); },
-  revoke() { return ProductionContractService.canRevoke(contractDetail.data!); },
+  canStartEdit() {
+    return !contractDetail.isEditing && ProductionContractService.canEdit(contractDetail.data!);
+  },
+  edit() {
+    return ProductionContractService.canEdit(contractDetail.data!);
+  },
+  delete() {
+    return ProductionContractService.canDelete(contractDetail.data!);
+  },
+  submit() {
+    return ProductionContractService.canSubmit(contractDetail.data!);
+  },
+  revoke() {
+    return ProductionContractService.canRevoke(contractDetail.data!);
+  },
 }
 
 const loadContract = async () => {
@@ -113,10 +128,27 @@ const loadContract = async () => {
     contractDetail.startLoading();
     const contract = await productionContractApi.getById(props.id);
     contractDetail.load(contract)
+    await loadSchedules();
   } finally {
     contractDetail.finishLoading();
   }
 };
+
+const loadSchedules = async () => {
+  try {
+    loading.startLoading();
+    const schedules = await productionContractApi.listSchedules(props.id);
+    scheduleItems.value = schedules || [];
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+watch(() => contractDetail.data?.version, () => {
+  if (contractDetail.data?.id) {
+    loadSchedules();
+  }
+});
 
 const handleCompanyChange = (profile: CompanyDto) => {
   contractDetail.data.companyId = profile.id;
@@ -190,6 +222,10 @@ const handleDelete = async () => {
   } finally {
     contractDetail.finishWriting();
   }
+};
+
+const handleItemsSaved = () => {
+  loadContract();
 };
 
 loadContract()

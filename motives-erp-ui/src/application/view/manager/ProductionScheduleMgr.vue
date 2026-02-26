@@ -29,7 +29,7 @@
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+          <el-table-column label="合同状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
             <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">{{ row.contractNo || '-' }}</production-contract-link>
           </el-table-column>

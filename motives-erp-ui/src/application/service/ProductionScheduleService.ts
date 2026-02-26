@@ -1,15 +1,16 @@
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import CompleteStatus from "@/application/model/dict/CompleteStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
+import ProductionScheduleStatus from "@/application/model/dict/ProductionScheduleStatus.ts";
 
 function canEdit(schedule: ProductionScheduleDto) {
-  return isStatusEqual(schedule?.contractStatus, CompleteStatus.PENDING);
+  return isStatusEqual(schedule?.status, ProductionScheduleStatus.CONTRACT_PENDING);
 }
 
 function canDelete(schedule: ProductionScheduleDto) {
   return allTrue([
     isExisting(schedule?.id),
-    isStatusEqual(schedule?.contractStatus, CompleteStatus.PENDING)
+    isStatusEqual(schedule?.status, ProductionScheduleStatus.CONTRACT_PENDING)
   ]);
 }
 

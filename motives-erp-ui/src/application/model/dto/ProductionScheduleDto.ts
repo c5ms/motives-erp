@@ -1,6 +1,7 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
 
 export interface ProductionScheduleDto {
   id?: number;
@@ -22,11 +23,13 @@ export interface ProductionScheduleDto {
   secondWeekCapacity?: number;
   unitPrice?: number;
   currency?: string;
-  totalAmount?: number;
+  productionAmount?: number;
   contractId?: number;
   contractNo?: string;
-  contractStatus?: string;
+  status?: string;
   stockStatus?: string;
   isCompleted?: boolean;
   isDelivered?: boolean;
+  fees?: Array<ProductionContractFeeDto>;
+  extraAmount?: number;
 }

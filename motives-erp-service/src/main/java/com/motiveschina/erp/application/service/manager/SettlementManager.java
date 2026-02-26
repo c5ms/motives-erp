@@ -6,8 +6,10 @@ import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SettlementManager {
 
-
     private final SettlementRequestRepository settlementRequestRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
 
     public void generatePurchaseSettlement(MaterialPurchaseContract contract) {
@@ -144,9 +146,10 @@ public class SettlementManager {
         settlement.setCurrency(contract.getPaymentCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
         settlement.setStatus(SettlementRequestStatus.PENDING);
-        if (CollectionUtils.isNotEmpty(contract.getItems())) {
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        if (CollectionUtils.isNotEmpty(schedules)) {
             List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
-            contract.getItems().forEach(item -> {
+            schedules.forEach(item -> {
                 allSettlementItems.add(buildProductionSettlementItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
@@ -198,11 +201,11 @@ public class SettlementManager {
         return settlementItem;
     }
 
-    private SettlementRequestItem buildProductionSettlementItem(SettlementRequest settlement, ProductionContractItem item) {
+    private SettlementRequestItem buildProductionSettlementItem(SettlementRequest settlement, ProductionSchedule schedule) {
         SettlementRequestItem settlementItem = new SettlementRequestItem();
-        settlementItem.setBulkOrderId(item.getBulkOrderId());
+        settlementItem.setBulkOrderId(schedule.getBulkOrderId());
         settlementItem.setSettlementRequest(settlement);
-        settlementItem.setProductionItemId(item.getId());
+        settlementItem.setProductionItemId(schedule.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);
         return settlementItem;
     }

@@ -6,17 +6,15 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -193,24 +191,12 @@ public class ProductionManager {
             var schedule = productionScheduleRepository.require(bulkShipment.getProductionScheduleId());
 
             var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
-            schedule.withDeliveredQty(totalDelivered);
+            schedule.setDeliveredQty(totalDelivered);
 
             var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
-            if (hasFinished) {
-                schedule.markDelivered();
-            } else {
-                schedule.markUnDelivered();
-            }
+            schedule.setDelivered(hasFinished);
             productionScheduleRepository.save(schedule);
         }
-    }
-
-    public void deleteMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var scheduleId = returnDoc.getProductionScheduleId();
-        productionMaterialReturnRepository.delete(returnDoc);
-        var schedule = productionScheduleRepository.require(scheduleId);
-        schedule.withStockStatus(CompleteStatus.ONGOING);
-        productionScheduleRepository.save(schedule);
     }
 
     public void generateContractFileIfPossible(ProductionContract contract) throws Exception {

@@ -118,7 +118,7 @@ import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseCon
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import PurchaseContractItemStatLine from "./MaterialPurchaseContractItemStatLine.vue";
+import PurchaseContractItemStatLine from "./MaterialPurchaseContractSchedulesStatLine.vue";
 import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

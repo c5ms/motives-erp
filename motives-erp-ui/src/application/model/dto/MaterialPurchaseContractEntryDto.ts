@@ -15,7 +15,10 @@ export interface MaterialPurchaseContractEntryDto {
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
   styleNo?: string;
-  quantity?: number;
+  purchaseQuantity?: number;
+  receivedQty?: number;
+  returnedQty?: number;
+  currency?: string;
   unitPrice?: number;
   totalAmountWithTax?: number;
   totalAmount?: number;

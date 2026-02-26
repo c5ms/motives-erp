@@ -23,9 +23,6 @@ const productionReportApi = {
   getAvailableFactories(planId: number) {
     return http.get<FactoryDto[]>(`productionReport.getAvailableFactories?planId=${planId}`);
   },
-  randomFill(planId: number) {
-    return http.post(`dev.randomFillProductionReports?planId=${planId}`);
-  }
 };
 
 export default productionReportApi;

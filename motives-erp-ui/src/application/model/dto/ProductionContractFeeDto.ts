@@ -1,13 +1,13 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
-export interface ProductionContractItemFeeDto {
+export interface ProductionContractFeeDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
   bulkOrderId?: number;
-  productionContractId?: number;
-  productionContractItemId?: number;
+  contractId?: number;
+  scheduleId?: number;
   feeType?: string;
   amount?: number;
   remark?: string;

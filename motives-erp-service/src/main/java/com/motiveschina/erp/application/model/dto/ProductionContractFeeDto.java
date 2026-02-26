@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "加工合同项附加费用")
-public class ProductionContractItemFeeDto {
+public class ProductionContractFeeDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -24,14 +24,15 @@ public class ProductionContractItemFeeDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "大货订单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "大货订单 ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bulkOrderId;
 
-    @Schema(description = "加工合同ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long productionContractId;
+    @Schema(description = "合同 ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long contractId;
 
-    @Schema(description = "加工合同项ID")
-    private Long productionContractItemId;
+    @NotNull(message = "排产 ID 不能为空")
+    @Schema(description = "排产 ID")
+    private Long scheduleId;
 
     @Schema(description = "费用类型")
     private String feeType;

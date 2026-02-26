@@ -1,5 +1,5 @@
-import type { CompanyDto } from "@/application/model/dto/CompanyDto.ts";
-import type { CusExpDecFeeDto } from "@/application/model/dto/CusExpDecFeeDto.ts";
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CusExpDecFeeDto } from '@/application/model/dto/CusExpDecFeeDto.ts';
 
 export interface CusExpDecDto {
   id?: number;
@@ -7,7 +7,7 @@ export interface CusExpDecDto {
   createAt?: string;
   updateAt?: string;
   no?: string;
-  invoiceNos?: string[];
+  invoiceNos?: Array<string>;
   companyId?: number;
   companyVo?: Partial<CompanyDto>;
   currency?: string;
@@ -19,6 +19,6 @@ export interface CusExpDecDto {
   totalNetWeight?: number;
   totalBoxes?: number;
   totalValue?: number;
-  fees?: CusExpDecFeeDto[];
+  fees?: Array<CusExpDecFeeDto>;
   status?: string;
 }

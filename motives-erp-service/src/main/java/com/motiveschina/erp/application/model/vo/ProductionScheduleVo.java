@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -59,8 +60,8 @@ public class ProductionScheduleVo {
     @Schema(description = "单价币种")
     private String currency;
 
-    @Schema(description = "总成本")
-    private BigDecimal totalAmount;
+    @Schema(description = "加工费金额")
+    private BigDecimal productionAmount;
 
     @Schema(description = "合同ID")
     private Long contractId;
@@ -70,6 +71,9 @@ public class ProductionScheduleVo {
 
     @Schema(description = "合同状态")
     private CompleteStatus contractStatus;
+
+    @Schema(description = "排产状态")
+    private ProductionScheduleStatus status;
 
     @Schema(description = "核料状态")
     private CompleteStatus stockStatus;

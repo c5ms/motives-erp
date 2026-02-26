@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 flex flex-col space-y-1">
-    <app-panel :isLoading="scheduleLoading.isLoading" class="flex-shrink-0" title="生产详情">
+    <app-panel :isLoading="scheduleLoading.isLoading"  title="生产详情">
       <template #buttons>
         <el-button v-if="canEdit" :icon="Check" :loading="scheduleEditor.isWriting" type="success" @click="handleSaveSchedule">保存</el-button>
       </template>
@@ -26,10 +26,13 @@
               {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
             </el-descriptions-item>
             <el-descriptions-item label="加工费合计">
-              {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
+              {{ schedule.productionAmount && schedule.currency ? utils.formatter.money(schedule.productionAmount, {currency: schedule.currency}) : '-' }}
             </el-descriptions-item>
             <el-descriptions-item label="合同状态">
               <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="schedule.contractStatus"/>
+            </el-descriptions-item>
+            <el-descriptions-item label="排产状态">
+              <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="schedule.status"/>
             </el-descriptions-item>
             <el-descriptions-item v-if="schedule.contractNo" label="合同编号">
               <production-contract-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
@@ -81,7 +84,6 @@
     <app-panel :isLoading="reportLoading.isLoading" title="日报列表">
       <template #buttons>
         <el-button :disabled="!canEdit" :icon="AddOne" size="small" type="primary" @click="handleNew">新建日报</el-button>
-        <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" size="small" type="warning" @click="handleRandomFill">随机填写</el-button>
         <el-button :icon="Refresh" :loading="reportLoading.isLoading" size="small" type="primary" @click="queryReports()">刷新</el-button>
       </template>
       <div class="space-y-2">
@@ -342,19 +344,6 @@ const handleDialogDeleted = async () => {
   } catch (error) {
     console.error('刷新日报列表失败:', error);
     Notifier.messageError('刷新日报列表失败');
-  }
-};
-
-const handleRandomFill = async () => {
-  if (!plan.value?.id) return;
-  try {
-    await Notifier.messageConfirm('确认随机填写日报吗？将生成最近7天的随机日报数据。');
-    isRandomFilling.value = true;
-    await productionReportApi.randomFill(plan.value.id);
-    Notifier.messageSuccess('随机填写完成');
-    await queryReports();
-  } finally {
-    isRandomFilling.value = false;
   }
 };
 

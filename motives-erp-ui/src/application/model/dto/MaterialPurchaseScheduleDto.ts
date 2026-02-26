@@ -15,6 +15,7 @@ export interface MaterialPurchaseScheduleDto {
   materialId?: number;
   supplier?: Partial<SupplierDto>;
   material?: Partial<MaterialDto>;
+  materialCategory?: string;
   materialSource?: string;
   bulkOrder?: Partial<BulkOrderDto>;
   purchaseOrder?: Partial<MaterialPurchaseOrderDto>;

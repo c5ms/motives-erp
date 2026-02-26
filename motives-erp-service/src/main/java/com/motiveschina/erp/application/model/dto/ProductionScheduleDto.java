@@ -3,12 +3,14 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Schema(description = "生产需求")
@@ -71,17 +73,17 @@ public class ProductionScheduleDto {
     @Schema(description = "单价币种")
     private String currency;
 
-    @Schema(description = "总成本")
-    private BigDecimal totalAmount;
+    @Schema(description = "加工费金额")
+    private BigDecimal productionAmount;
 
-    @Schema(description = "合同ID")
+    @Schema(description = "合同 ID")
     private Long contractId;
 
     @Schema(description = "合同编号")
     private String contractNo;
 
-    @Schema(description = "合同状态")
-    private CompleteStatus contractStatus;
+    @Schema(description = "排产状态")
+    private ProductionScheduleStatus status;
 
     @Schema(description = "核料状态")
     private CompleteStatus stockStatus;
@@ -91,4 +93,10 @@ public class ProductionScheduleDto {
 
     @Schema(description = "出运完成")
     private Boolean isDelivered;
+
+    @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
+    private java.util.List<ProductionContractFeeDto> fees;
+
+    @Schema(description = "附加费用总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraAmount;
 }

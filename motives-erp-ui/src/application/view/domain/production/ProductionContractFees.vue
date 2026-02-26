@@ -35,7 +35,7 @@
 import {computed, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { ProductionContractItemFeeDto } from "@/application/model/dto/ProductionContractItemFeeDto"
+import type { ProductionContractFeeDto } from "@/application/model/dto/ProductionContractFeeDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -51,7 +51,7 @@ import type { ProductionContractDto } from "@/application/model/dto/ProductionCo
 
 const props = defineProps<{
   contract: ProductionContractDto;
-  contractItemId: number;
+  scheduleId: number;
 }>()
 
 const loading = useLoading()
@@ -70,24 +70,24 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<ProductionContractItemFeeDto>([])
+} = useArrayEditor<ProductionContractFeeDto>([])
 
 const currency = computed(() => props.contract?.paymentCurrency || 'CNY')
 
 const loadExtraFees = async () => {
-  if (!props.contractItemId) {
+  if (!props.scheduleId) {
     initial([])
     return
   }
-  const item = props.contract?.items?.find(i => i.id === props.contractItemId)
-  if (item?.fees) {
-    initial(item.fees)
+  const schedule = props.contract?.items?.find(i => i.id === props.scheduleId)
+  if (schedule?.fees) {
+    initial(schedule.fees)
   } else {
     initial([])
   }
 }
 
-watch(() => props.contractItemId, () => {
+watch(() => props.scheduleId, () => {
   loadExtraFees()
 }, {immediate: true})
 
@@ -123,7 +123,7 @@ const saveAll = async () => {
     if (deleted && deleted.length > 0) {
       for (const item of deleted) {
         if (item && item.id && props.contract?.id) {
-          await productionContractApi.deleteItemFee(props.contract.id, props.contractItemId, item.id)
+          await productionContractApi.deleteItemFee(props.contract.id, props.scheduleId, item.id)
         }
       }
     }
@@ -131,7 +131,7 @@ const saveAll = async () => {
     if (changed && changed.length > 0) {
       if (props.contract?.id) {
         for (const item of changed) {
-          item.productionContractItemId = props.contractItemId
+          item.scheduleId = props.scheduleId
           await productionContractApi.saveItemFee(props.contract.id, item)
         }
       }
@@ -151,8 +151,8 @@ const saveAll = async () => {
 }
 
 const handleAdd = () => {
-  const newFee: ProductionContractItemFeeDto = {
-    productionContractItemId: props.contractItemId,
+  const newFee: ProductionContractFeeDto = {
+    scheduleId: props.scheduleId,
     feeType: undefined,
     amount: undefined,
     remark: undefined
@@ -164,17 +164,17 @@ const handleAdd = () => {
   }
 }
 
-const handleStartEdit = (row: EditableItem<ProductionContractItemFeeDto>) => {
+const handleStartEdit = (row: EditableItem<ProductionContractFeeDto>) => {
   startEdit(row)
 }
 
-const handleRowDblClick = (row: EditableItem<ProductionContractItemFeeDto>) => {
+const handleRowDblClick = (row: EditableItem<ProductionContractFeeDto>) => {
   if (!row.isEditing && canEdit.value) {
     handleStartEdit(row)
   }
 }
 
-const getRowClass = ({row}: { row: EditableItem<ProductionContractItemFeeDto> }) => {
+const getRowClass = ({row}: { row: EditableItem<ProductionContractFeeDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>

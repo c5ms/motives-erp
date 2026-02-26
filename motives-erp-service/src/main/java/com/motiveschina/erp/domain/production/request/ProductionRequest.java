@@ -115,7 +115,7 @@ public class ProductionRequest extends AbstractDomainRoot {
         );
 
         var totalAmount = schedules.stream()
-            .map(ProductionSchedule::getTotalAmount)
+            .map(ProductionSchedule::getProductionAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);

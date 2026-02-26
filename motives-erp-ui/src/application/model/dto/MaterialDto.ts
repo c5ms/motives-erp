@@ -1,6 +1,6 @@
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialTypeDto } from '@/application/model/dto/MaterialTypeDto.ts';
-import type {SupplierDto} from "@/application/model/dto/SupplierDto.ts";
-import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialDto {
   id?: number;

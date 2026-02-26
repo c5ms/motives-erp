@@ -12,10 +12,9 @@ import com.motiveschina.erp.domain.bulk.material.BulkBom;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -88,62 +87,47 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
 
-            Map<Long, ProductionSchedule> scheduleMap = new HashMap<>();
+            var schedules = productionScheduleRepository.findByContractId(contract.getId());
+
+            Map<Long, ProductionSchedule> scheduleMap = schedules.stream()
+                .collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
+            
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
-
-            if (contract.getItems() != null && !contract.getItems().isEmpty()) {
-                var scheduleIds = contract.getItems().stream()
-                    .map(ProductionContractItem::getScheduleId)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .toList();
-                if (!scheduleIds.isEmpty()) {
-                    var schedules = productionScheduleRepository.findAllById(scheduleIds);
-                    scheduleMap = schedules.stream().collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
-                }
-
-                var bulkOrderIds = contract.getItems().stream()
-                    .map(ProductionContractItem::getBulkOrderId)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .toList();
-                if (!bulkOrderIds.isEmpty()) {
-                    var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
-                    bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
-                }
+            var bulkOrderIds = schedules.stream()
+                .map(ProductionSchedule::getBulkOrderId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            if (!bulkOrderIds.isEmpty()) {
+                var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
+                bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
             }
 
             var itemViewList = new ArrayList<ItemViewModel>();
             BigDecimal totalAmountWithExtraSum = BigDecimal.ZERO;
             int totalQuantitySum = 0;
+            int rowIndex = 1;
 
-            if (contract.getItems() != null) {
-                int rowIndex = 1;
-                for (ProductionContractItem item : contract.getItems()) {
-                    var schedule = scheduleMap.get(item.getScheduleId());
-                    if (schedule == null) {
-                        continue;
-                    }
-                    var plan = schedule.getRequest();
-                    var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
+            for (ProductionSchedule schedule : schedules) {
+                var plan = schedule.getRequest();
+                var bulkOrder = bulkOrderMap.get(schedule.getBulkOrderId());
 
-                    BulkBom bulkBom = bulkOrder.getBom();
+                BulkBom bulkBom = bulkOrder != null ? bulkOrder.getBom() : null;
 
-                    var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
-                    var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
-                    var unitPriceWithoutTax = taxRate.compareTo(BigDecimal.ZERO) > 0
-                        ? unitPrice.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP)), 8, RoundingMode.HALF_UP)
-                        : unitPrice;
+                var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
+                var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
+                var unitPriceWithoutTax = taxRate.compareTo(BigDecimal.ZERO) > 0
+                    ? unitPrice.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP)), 8, RoundingMode.HALF_UP)
+                    : unitPrice;
 
-                    var totalAmount = item.getTotalAmount() != null ? item.getTotalAmount() : BigDecimal.ZERO;
-                    var extraAmount = item.getExtraAmount() != null ? item.getExtraAmount() : BigDecimal.ZERO;
-                    var totalAmountWithFee = totalAmount.add(extraAmount);
-                    totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
-                    totalQuantitySum += item.getQuantity() != null ? item.getQuantity() : 0;
+                var totalAmount = schedule.getProductionAmount() != null ? schedule.getProductionAmount() : BigDecimal.ZERO;
+                var extraAmount = schedule.getExtraAmount() != null ? schedule.getExtraAmount() : BigDecimal.ZERO;
+                var totalAmountWithFee = totalAmount.add(extraAmount);
+                totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
+                totalQuantitySum += schedule.getQuantity() != null ? schedule.getQuantity() : 0;
 
-                    itemViewList.add(new ItemViewModel(rowIndex++, item, schedule, plan, bulkOrder, bulkBom,
-                        unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
-                }
+                itemViewList.add(new ItemViewModel(rowIndex++, schedule, plan, bulkOrder, bulkBom,
+                    unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
             }
 
             this.items = itemViewList;
@@ -171,9 +155,8 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.taxAmount = taxAmountValue;
             this.totalAmountWithTax = totalAmountWithTaxValue;
 
-            this.itemFees = contract.getItems() != null
-                ? contract.getItems().stream()
-                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+            this.itemFees = schedules.stream()
+                .flatMap(schedule -> schedule.getFees() != null ? schedule.getFees().stream() : java.util.stream.Stream.empty())
                 .collect(Collectors.groupingBy(
                     fee -> fee.getFeeType() != null ? fee.getFeeType() : "",
                     Collectors.collectingAndThen(
@@ -184,7 +167,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                                 .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                             String remark = fees.stream()
-                                .map(ProductionContractItemFee::getRemark)
+                                .map(ProductionContractFee::getRemark)
                                 .filter(StringUtils::isNotBlank)
                                 .findFirst()
                                 .orElse(null);
@@ -197,8 +180,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 ))
                 .entrySet().stream()
                 .map(entry -> new ItemFeeViewModel(entry.getKey(), entry.getValue(), dictionaryReader))
-                .toList()
-                : java.util.Collections.emptyList();
+                .toList();
         }
 
         public String getCurrencyLabel() {
@@ -237,7 +219,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     @Getter
     private static class ItemViewModel {
         private final int rowNo;
-        private final ProductionContractItem item;
         private final ProductionSchedule schedule;
         private final ProductionRequest plan;
         private final BulkOrder bulkOrder;
@@ -257,13 +238,12 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String season;
         private final String productName;
 
-        public ItemViewModel(int rowNo, ProductionContractItem item, ProductionSchedule schedule,
+        public ItemViewModel(int rowNo, ProductionSchedule schedule,
                              ProductionRequest plan, BulkOrder bulkOrder,
                              BulkBom bulkBom,
                              BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
                              BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
             this.rowNo = rowNo;
-            this.item = item;
             this.schedule = schedule;
             this.plan = plan;
             this.bulkOrder = bulkOrder;
@@ -271,7 +251,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.styleNo = plan != null ? plan.getStyleNo() : null;
             this.customer = plan != null ? plan.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
-            this.quantity = item.getQuantity();
+            this.quantity = schedule.getQuantity();
             this.unitPrice = unitPrice;
             this.unitPriceWithoutTax = unitPriceWithoutTax;
             this.currency = currency;
