@@ -31,6 +31,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -116,6 +117,7 @@ public class MaterialPurchaseReceiptService {
         var receipt = materialPurchaseReceiptRepository.require(id);
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
         AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
+        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "收料数量必须大于0");
         receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
         inventoryManager.confirmMaterialPurchaseReceipt(receipt);
         purchaseManager.materialPurchaseReceive(receipt);

@@ -155,9 +155,7 @@ public class InventoryManager {
             var unitPrice = purchaseSchedule.getUnitPrice() != null ? purchaseSchedule.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
 
-            if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
+            AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于0");
 
             Long materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
             Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
