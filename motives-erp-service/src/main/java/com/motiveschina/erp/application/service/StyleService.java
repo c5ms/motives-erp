@@ -62,8 +62,8 @@ public class StyleService {
     @Transactional(rollbackFor = Exception.class)
     public StyleDto save(StyleDto dto) {
         var style = java.util.Optional.ofNullable(dto.getId()).map(styleRepository::require).orElseGet(Style::new);
-        style.setCustomer(customerRepository.require(dto.getCustomerId()));
         modelMapper.map(dto, style);
+        style.setCustomer(customerRepository.require(dto.getCustomerId()));
         if (style.isNew()) {
             style.setStatus(StyleStatus.DRAFT);
         }
