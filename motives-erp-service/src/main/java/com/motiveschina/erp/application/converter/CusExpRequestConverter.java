@@ -3,12 +3,10 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.CusExpRequestVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.customs.export.CusExpRequest;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -20,18 +18,11 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CusExpRequestConverter {
 
-    private final CusExpRequestGoodRepository cusExpRequestGoodRepository;
     private final ModelMapper modelMapper;
-
-
-    public CusExpRequestVo toVo(CusExpRequest request) {
-        if (request == null) return null;
-        return modelMapper.map(request, CusExpRequestVo.class);
-    }
 
     public CusExpRequestDto toDto(CusExpRequest request) {
         if (request == null) return null;
-        var goods = cusExpRequestGoodRepository.findByCusExpRequestId(request.getId());
+        var goods = request.getGoods();
         var invoiceNos = request.getInvoiceNos() != null && !request.getInvoiceNos().isEmpty() ? new ArrayList<>(request.getInvoiceNos()) : null;
         return new CusExpRequestDto()
             .setId(request.getId())
