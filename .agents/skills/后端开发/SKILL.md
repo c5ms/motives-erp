@@ -74,8 +74,12 @@ Service 内方法按「**写方法优先，读方法其次**」排列：save / d
 - **如果要** 跨聚合逻辑 **，就** 抽 Manager，Service 调 Manager 后 save；Manager 入参领域对象。
 - **如果要** 分页查询 **，就** `Specifications.query(Entity.class).and(...).getSpec()` → `findAll(spec, pageable)`。
 - **如果要** 避免魔法值 **，就** 单号用 `DomainConstants.BIZ_XXX`，状态用枚举比较，精度用 DomainConstants.DECIMAL_*。
-- **如果要** 暴露 REST **，就** 路径 资源名.动作；读 GetMapping、写 PostMapping；Service 返回 `Page<Dto>` 或 `List<Dto>`，Controller 用 `PageResult.of(result.getContent(), result.getTotalElements())` 透传（Service 已转 DTO）。
+- **如果要** 暴露 REST **，就** 路径 资源名。动作；读 GetMapping、写 PostMapping；Service 返回 `Page<Dto>` 或 `List<Dto>`，Controller 用 `PageResult.of(result.getContent(), result.getTotalElements())` 透传（Service 已转 DTO）。
 - **如果要** 定义 DTO **，就** 一个聚合根一个 DTO 类；子实体（Item、Fee 等）作为内部类；一个聚合根一个 Converter。
+- **如果要** 设计 listAvailable 场景的 Repository 方法（下游业务选择有效的上游单据） **，就** 遵循以下要求：
+  - 方法命名：`findAvailableXxxForYxx` 格式，如 `findAvailableOrdersForBudget`、`findAvailableForReceipt`。
+  - 状态列表：用 `List` 传入，`IN` 查询，如 `s.status IN :statuses`。
+  - Service 无需过滤：Repository 方法一次性查全，过滤逻辑下沉到数据库层。
 
 ### 4.2 列表查询
 

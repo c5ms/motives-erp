@@ -1,11 +1,26 @@
 <template>
-  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+  <hero-page :is-loading="detail.isLoading" :is-ready="detail.isReady" :title="detail.data?.no ?? '出运委托'">
+    <template #meta>
+      <div class="space-x-1">
+        <span>{{SysDictionary.DeliveryType.findLabel(detail.data?.deliveryType)}}</span>
+        <span>·</span>
+        <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
+      </div>
+    </template>
+    <template #stats>
+      <hero-stat label="状态">{{SysDictionary.DeliveryRequestStatus.findLabel(detail.data?.status)}}</hero-stat>
+      <hero-stat label="启运港">{{ BizDictionary.Port.findLabel(detail.data?.portOfLoading) }}</hero-stat>
+      <hero-stat label="目的港">{{ BizDictionary.Port.findLabel(detail.data?.portOfDestination) }}</hero-stat>
+      <hero-stat label="总数量">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
+      <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
+      <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
+      <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
+      <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
+      <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) ?? '-' }}</hero-stat>
+    </template>
+
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出运委托信息">
-        <template #title>
-          <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
-          <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.DeliveryRequestStatus" :value="detail.data.status" class="ml-2"/>
-        </template>
+      <app-panel :icon="FileText" title="出运委托信息">
         <template #buttons>
           <el-button-group>
             <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
@@ -18,20 +33,8 @@
         </template>
         <div class="px-2 py-2">
           <el-form ref="requestFormRef" :model="detail.data" :disabled="formDisabled" label-width="8em" class="grid grid-cols-4 pr-24">
-            <el-form-item label="出运委托号"><span>{{ detail.data?.no }}</span></el-form-item>
-            <el-form-item label="货物类型">
-              <app-dict-render v-if="detail.data?.deliveryType" :dictionary="SysDictionary.DeliveryType" :value="detail.data.deliveryType"/>
-              <span v-else>-</span>
-            </el-form-item>
-            <el-form-item label="客户"><span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? detail.data?.customerId }}</span></el-form-item>
             <el-form-item class="col-span-4" label="发票号汇总">
               <div>{{ invoiceNosList.join("/") }}</div>
-            </el-form-item>
-            <el-form-item label="启运港" prop="portOfLoading">
-              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="bizDictionary.Port" clearable/>
-            </el-form-item>
-            <el-form-item label="目的港" prop="portOfDestination">
-              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="bizDictionary.Port" clearable/>
             </el-form-item>
             <el-form-item label="船期" prop="shipDate">
               <el-date-picker v-model="detail.data!.shipDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"/>
@@ -64,7 +67,7 @@
               <el-input v-model="detail.data!.remark" type="textarea" :rows="2"/>
             </el-form-item>
 
-            <div class="col-span-4">
+<!--            <div class="col-span-4">
               <el-divider>汇总</el-divider>
               <div class="grid grid-cols-6">
                 <el-form-item label="总数量" prop="totalQuantity">
@@ -86,7 +89,7 @@
                   <el-input type="number" v-model="detail.data!.totalValue" :controls="false" :min="0" :precision="2" readonly/>
                 </el-form-item>
               </div>
-            </div>
+            </div>-->
           </el-form>
         </div>
       </app-panel>
@@ -96,7 +99,7 @@
                               :can-edit="canEdit"
                               @updated="(dto) => detail.merge(dto)"/>
     </div>
-  </app-page>
+  </hero-page>
 </template>
 
 <script lang="ts" setup>
@@ -104,18 +107,21 @@ import {computed, onMounted, ref, useTemplateRef} from "vue";
 import {Back, Check, Delete, Edit, FileText, Undo, Upload} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import HeroPage from "@/application/view/common/HeroPage.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";
 import DeliveryRequestBulks from "@/application/view/domain/delivery/DeliveryRequestBulks.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();

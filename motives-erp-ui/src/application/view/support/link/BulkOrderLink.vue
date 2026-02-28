@@ -75,7 +75,7 @@
             <el-descriptions-item label="订单备注" label-width="8em" :span="2">{{ bulkOrderDetail.data.remark }}</el-descriptions-item>
           </el-descriptions>
 
-          <el-descriptions :column="2" border title="关联信息">
+          <el-descriptions :column="5" border title="关联信息" direction="vertical">
             <el-descriptions-item label="报价单">
               <span v-if="bulkOrderDetail.data.quotation">
                 {{ bulkOrderDetail.data.quotation.no || '-' }}
@@ -105,7 +105,7 @@
 
       <div v-if="bulkOrderDetail.data.budgetItem" class="mt-4">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300 pb-1">预算明细</div>
-        <el-descriptions :column="4" border direction="vertical">
+        <el-descriptions :column="8" border direction="vertical">
           <el-descriptions-item label="加工费">
             <span v-if="bulkOrderDetail.data.budgetItem.processingFee != null">{{ utils.formatter.money(bulkOrderDetail.data.budgetItem.processingFee, {currency: bulkOrderDetail.data.currency}) }}</span>
             <span v-else>-</span>

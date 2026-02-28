@@ -147,9 +147,8 @@ public class BulkBomService {
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long bomId) {
         var plan = bulkBomRepository.require(bomId);
-        return bulkOrderRepository.findOrdersForCustomer(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+        return bulkOrderRepository.findAvailableOrdersForBom(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBom()))
             .map(bulkOrderConverter::toDto)
             .collect(Collectors.toList());
     }

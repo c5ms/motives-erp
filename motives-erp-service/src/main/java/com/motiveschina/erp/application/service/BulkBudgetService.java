@@ -171,9 +171,8 @@ public class BulkBudgetService {
     public List<BulkOrderDto> listAvailableOrders(Long budgetId) {
         var budget = bulkBudgetRepository.require(budgetId);
         var orderIdsWithBudget = bulkBudgetItemRepository.findOrderIdsWithBudget();
-        return bulkOrderRepository.findOrdersForCustomer(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE), orderIdsWithBudget)
             .stream()
-            .filter(o -> !orderIdsWithBudget.contains(o.getId()))
             .map(bulkOrderConverter::toDto)
             .toList();
     }

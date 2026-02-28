@@ -1,5 +1,5 @@
 <template>
-  <app-tag :type="entry.type" :plain="plain"   :text="text">
+  <app-tag :type="entry.type" :plain="plain" :text="text">
     <span v-if="showValue">{{ entry.code ? entry.code + '-': '' }}</span>
     <span>{{ entry.label||'-' }}</span>
   </app-tag>

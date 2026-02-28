@@ -84,7 +84,7 @@ export class Dictionary {
   }
 
   findLabel(value?: string): string | null {
-    const entry = this._store.get(value) || null
-    return entry ? entry.label : value
+    const entry = this._store.get(value!) || null
+    return entry ? entry.label : value!
   }
 }

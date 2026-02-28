@@ -250,7 +250,7 @@ public class CusExpDecService {
 
     @Transactional(readOnly = true)
     public List<CusExpRequestDto> listAvailableCusExpRequests(Long decId) {
-        return cusExpRequestRepository.findByCusExpDecIdIsNullAndStatus(CusExpRequestStatus.EFFECTIVE, Sort.by("id")).stream()
+        return cusExpRequestRepository.findAvailableForCusExpDec().stream()
             .map(cusExpRequestConverter::toDto)
             .toList();
     }
