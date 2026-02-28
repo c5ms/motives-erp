@@ -4,7 +4,7 @@
       <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
           <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
-          <app-dict-render v-if="shipmentDetail.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentDetail.data.status" class="ml-2"/>
+          <app-dict-render v-if="shipmentDetail.data?.deliveringStatus" :dictionary="SysDictionary.BulkShipmentDelivering" :value="shipmentDetail.data.deliveringStatus" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button-group>
@@ -116,7 +116,7 @@ import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
+import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
@@ -130,10 +130,10 @@ const shipmentForm = useTemplateRef<FormInstance>('shipmentForm');
 
 const permissions = {
   canStartEdit() {
-    return !shipmentDetail.isEditing && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
+    return !shipmentDetail.isEditing && shipmentDetail.data?.deliveringStatus === BulkShipmentDelivering.DRAFT.name;
   },
   delete() {
-    return !!shipmentDetail.data?.id && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
+    return !!shipmentDetail.data?.id && shipmentDetail.data?.deliveringStatus === BulkShipmentDelivering.DRAFT.name;
   },
 };
 

@@ -57,7 +57,7 @@
           <el-table-column v-slot="{row}" label="排产情况" min-width="280">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
-              <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
+              <app-tag v-if="!row.scheduleCompleted" type="warning">未完成</app-tag>
               <progress-line :total="row.demand || 0" :value="row.scheduled || 0" warning-if-overflow/>
               <el-button v-if="!row.scheduleCompleted" :icon="CheckOne" type="success" @click="handleCompleteSchedule(row)">完成</el-button>
               <el-button v-if="row.scheduleCompleted" :icon="Play" type="primary" @click="handlePendingSchedule(row)">继续</el-button>

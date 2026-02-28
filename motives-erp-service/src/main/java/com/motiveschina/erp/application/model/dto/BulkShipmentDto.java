@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -132,11 +132,14 @@ public class BulkShipmentDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkShipmentStatus status;
+    @Schema(description = "运输状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkShipmentDelivering deliveringStatus;
 
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;
+
+    @Schema(description = "到仓情况")
+    private Boolean isStocked;
 
     @Schema(description = "报关委托编号（仅 listBulkShipments 等场景填充）", accessMode = Schema.AccessMode.READ_ONLY)
     private String cusExpRequestNo;

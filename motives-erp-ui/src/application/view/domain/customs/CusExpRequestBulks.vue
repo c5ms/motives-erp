@@ -33,7 +33,7 @@
       <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="包装方式" prop="packing" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
       <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
+      <el-table-column label="运输状态" prop="deliveringStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
           <el-button :icon="Delete" type="danger" link @click="handleRemove(row)">移除</el-button>

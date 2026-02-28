@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
 import com.motiveschina.erp.domain.customs.export.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;

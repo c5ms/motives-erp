@@ -1,4 +1,4 @@
 export default {
-  DRAFT: {name: "DRAFT", label: "草稿", type: 'info'},
+  DRAFT: {name: "DRAFT", label: "草稿中", type: "warning"},
   EFFECTIVE: {name: "EFFECTIVE", label: "生效", type: "success"},
 }

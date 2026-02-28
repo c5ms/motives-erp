@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 
-public enum BulkShipmentStatus implements DomainEnum {
+public enum BulkShipmentDelivering implements DomainEnum {
     /**
      * 计划中
      */

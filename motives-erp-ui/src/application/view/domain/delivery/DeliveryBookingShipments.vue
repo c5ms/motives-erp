@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="Box" title="">
     <template #title>
-      <span>大货出运列表</span>
+      <span>出运货物明细</span>
       （<span>{{ shipments.length }} 条</span>）
     </template>
     <template #buttons>
@@ -26,7 +26,13 @@
       <el-table-column label="总体积" prop="totalVolume" width="80" align="right" :formatter="appGridFormatter.number(3)"/>
       <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
-      <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
+      <el-table-column label="到仓情况" width="120" align="center" v-slot="{row}">
+        <div class="flex items-center justify-between px-2">
+          <app-tag v-if="row.isStocked" type="success" size="small">已到仓</app-tag>
+          <app-tag v-else type="info" size="small">未到仓</app-tag>
+          <el-button :type="row.isStocked ? 'primary' : 'primary'" @click="handleToggleStocked(row)">{{ row.isStocked ? '未到仓' : '已到仓' }}</el-button>
+        </div>
+      </el-table-column>
     </el-table>
   </app-panel>
 </template>
@@ -36,13 +42,15 @@ import {ref, watch} from "vue";
 import {Box, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
+import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import notifier from "@/framework/util/Notifier.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
   booking: DeliveryBookingDto | null;
@@ -53,6 +61,19 @@ const shipments = ref<BulkShipmentDto[]>([]);
 const loadShipments = async () => {
   if (!props.booking?.id) return;
   shipments.value = await deliveryBookingApi.listBulkShipments(props.booking.id);
+};
+
+const handleToggleStocked = async (row: BulkShipmentDto) => {
+  if (!row.id) return;
+  const newStatus = !row.isStocked;
+  try {
+    await notifier.messageConfirm(newStatus ? '确认标记为已到仓？' : '确认标记为未到仓？');
+    await deliveryBookingApi.markStocked(row.id, newStatus);
+    notifier.messageSuccess('操作成功');
+    await loadShipments();
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '操作失败');
+  }
 };
 
 watch(() => props.booking?.version, () => {

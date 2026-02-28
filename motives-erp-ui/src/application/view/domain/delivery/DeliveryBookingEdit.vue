@@ -125,8 +125,6 @@ const handleSubmit = async () => {
     await deliveryBookingApi.submit(props.id);
     Notifier.messageSuccess("已提交");
     await loadDetail();
-  } catch (e) {
-    Notifier.messageError((e as Error)?.message ?? "提交失败");
   } finally {
     detail.finishWriting();
   }
@@ -139,9 +137,7 @@ const handleRevoke = async () => {
     await deliveryBookingApi.revoke(props.id);
     Notifier.messageSuccess("已撤销");
     await loadDetail();
-  } catch (e) {
-    Notifier.messageError((e as Error)?.message ?? "撤销失败");
-  } finally {
+  }finally {
     detail.finishWriting();
   }
 };
@@ -153,8 +149,6 @@ const handleDelete = async () => {
     await deliveryBookingApi.delete(props.id);
     Notifier.messageSuccess("已删除");
     emits("deleted");
-  } catch (e) {
-    Notifier.messageError((e as Error)?.message ?? "删除失败");
   } finally {
     detail.finishWriting();
   }

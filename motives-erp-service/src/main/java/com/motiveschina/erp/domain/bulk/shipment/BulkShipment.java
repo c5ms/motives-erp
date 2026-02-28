@@ -133,25 +133,30 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "remark", length = 1000)
     private String remark;
 
-    // 状态
+    // 运输状态
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
+    @Column(name = "delivering_status", length = 50)
+    private BulkShipmentDelivering deliveringStatus = BulkShipmentDelivering.DRAFT;
+
 
     // 是否最后一票走货（该产线最后一次走货）
     @Column(name = "is_final", columnDefinition = "boolean default false")
     private boolean isFinal = false;
 
+    // 是否已到仓（表示指定的仓库已收到货物）
+    @Column(name = "is_stocked", columnDefinition = "boolean default false")
+    private Boolean isStocked = false;
+
     public void requestDelivery(Long requestId) {
-        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿状态可申请出运");
+        AssertionUtils.must(this.deliveringStatus == BulkShipmentDelivering.DRAFT, "仅草稿状态可申请出运");
         this.deliveryRequestId = requestId;
-        this.status = BulkShipmentStatus.REQUESTED;
+        this.deliveringStatus = BulkShipmentDelivering.REQUESTED;
     }
 
     public void cancelDelivery() {
         this.deliveryRequestId = null;
         this.deliveryBookingId = null;
-        this.status = BulkShipmentStatus.DRAFT;
+        this.deliveringStatus = BulkShipmentDelivering.DRAFT;
     }
 
     public void tidy() {
