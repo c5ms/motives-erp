@@ -62,11 +62,7 @@
 
       <el-tabs v-model="activeDocTab" type="border-card" class="mt-4">
         <el-tab-pane label="箱单" name="packing">
-          <app-panel title="箱单">
-            <template #default>
-              <div class="py-8 text-center text-gray-400">暂无箱单内容</div>
-            </template>
-          </app-panel>
+          <cus-exp-dec-packing-list v-if="detail.data" :dec="detail.data"/>
         </el-tab-pane>
         <el-tab-pane label="发票" name="invoice">
           <cus-exp-dec-invoice v-if="detail.data" :dec="detail.data"/>
@@ -109,6 +105,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CusExpDecRequests from "@/application/view/domain/customs/CusExpDecRequests.vue";
 import CusExpDecShipments from "@/application/view/domain/customs/CusExpDecShipments.vue";
 import CusExpDecFees from "@/application/view/domain/customs/CusExpDecFees.vue";
+import CusExpDecPackingList from "@/application/view/domain/customs/CusExpDecPackingList.vue";
 import CusExpDecInvoice from "@/application/view/domain/customs/CusExpDecInvoice.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 
