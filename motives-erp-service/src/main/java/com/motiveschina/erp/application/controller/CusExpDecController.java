@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.CusExpDecSaveDocumentCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CusExpDecDto;
 import com.motiveschina.erp.application.model.dto.CusExpDecFeeDto;
@@ -109,5 +110,13 @@ public class CusExpDecController {
     @GetMapping("cusExpDec.listBulkShipments")
     public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "报关单ID") @RequestParam Long decId) {
         return cusExpDecService.listBulkShipments(decId);
+    }
+
+    @Operation(summary = "保存报关受理文档（生成后保存箱单/发票/合同/报关单文件记录）")
+    @PostMapping("cusExpDec.saveDocument")
+    public CusExpDecDto saveDocument(@Parameter(description = "报关受理ID") @RequestParam Long decId,
+                                    @Parameter(description = "文档类型：PACKING_LIST/INVOICE/CONTRACT/CUSTOMS_FORM") @RequestParam String docType,
+                                    @Valid @RequestBody CusExpDecSaveDocumentCommand command) {
+        return cusExpDecService.saveDocument(decId, docType, command.getContent() != null ? command.getContent() : "");
     }
 }

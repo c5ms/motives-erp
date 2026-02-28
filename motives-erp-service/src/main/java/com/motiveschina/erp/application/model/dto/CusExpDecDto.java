@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CompanyVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.customs.export.CusExpDecStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -70,4 +71,28 @@ public class CusExpDecDto {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private CusExpDecStatus status;
+
+    @Schema(description = "箱单文件ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long packingListFileId;
+
+    @Schema(description = "箱单文件", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileVo packingListFile;
+
+    @Schema(description = "发票文件ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long invoiceFileId;
+
+    @Schema(description = "发票文件", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileVo invoiceFile;
+
+    @Schema(description = "合同文件ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long contractFileId;
+
+    @Schema(description = "合同文件", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileVo contractFile;
+
+    @Schema(description = "报关单文件ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long customsFormFileId;
+
+    @Schema(description = "报关单文件", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileVo customsFormFile;
 }

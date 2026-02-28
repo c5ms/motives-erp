@@ -62,16 +62,16 @@
 
       <el-tabs v-model="activeDocTab" type="border-card" class="mt-4">
         <el-tab-pane label="箱单" name="packing">
-          <cus-exp-dec-packing-list v-if="detail.data" :dec="detail.data"/>
+          <cus-exp-dec-packing-list v-if="detail.data" :dec="detail.data" @saved="(d) => detail.merge(d)"/>
         </el-tab-pane>
         <el-tab-pane label="发票" name="invoice">
-          <cus-exp-dec-invoice v-if="detail.data" :dec="detail.data"/>
+          <cus-exp-dec-invoice v-if="detail.data" :dec="detail.data" @saved="(d) => detail.merge(d)"/>
         </el-tab-pane>
         <el-tab-pane label="合同" name="contract">
-          <cus-exp-dec-contract v-if="detail.data" :dec="detail.data"/>
+          <cus-exp-dec-contract v-if="detail.data" :dec="detail.data" @saved="(d) => detail.merge(d)"/>
         </el-tab-pane>
         <el-tab-pane label="报关单" name="customs">
-          <cus-exp-dec-customs-form v-if="detail.data" :dec="detail.data"/>
+          <cus-exp-dec-customs-form v-if="detail.data" :dec="detail.data" @saved="(d) => detail.merge(d)"/>
         </el-tab-pane>
       </el-tabs>
     </div>

@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.CusExpDecDto;
 import com.motiveschina.erp.application.model.dto.CusExpDecFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.customs.export.CusExpDec;
 import com.motiveschina.erp.domain.customs.export.CusExpDecFee;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,14 @@ public class CusExpDecConverter {
         dto.setStatus(dec.getStatus());
         dto.setCreateAt(dec.getCreateAt());
         dto.setUpdateAt(dec.getUpdateAt());
+        dto.setPackingListFileId(dec.getPackingListFile() != null ? dec.getPackingListFile().getId() : null);
+        dto.setPackingListFile(Optional.ofNullable(dec.getPackingListFile()).map(f -> modelMapper.map(f, SysFileVo.class)).orElse(null));
+        dto.setInvoiceFileId(dec.getInvoiceFile() != null ? dec.getInvoiceFile().getId() : null);
+        dto.setInvoiceFile(Optional.ofNullable(dec.getInvoiceFile()).map(f -> modelMapper.map(f, SysFileVo.class)).orElse(null));
+        dto.setContractFileId(dec.getContractFile() != null ? dec.getContractFile().getId() : null);
+        dto.setContractFile(Optional.ofNullable(dec.getContractFile()).map(f -> modelMapper.map(f, SysFileVo.class)).orElse(null));
+        dto.setCustomsFormFileId(dec.getCustomsFormFile() != null ? dec.getCustomsFormFile().getId() : null);
+        dto.setCustomsFormFile(Optional.ofNullable(dec.getCustomsFormFile()).map(f -> modelMapper.map(f, SysFileVo.class)).orElse(null));
         return dto;
     }
 

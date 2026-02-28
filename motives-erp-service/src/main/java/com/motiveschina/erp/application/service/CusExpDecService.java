@@ -8,12 +8,14 @@ import com.motiveschina.erp.application.model.dto.CusExpDecDto;
 import com.motiveschina.erp.application.model.dto.CusExpDecFeeDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.query.CusExpDecQuery;
+import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.CustomsManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.customs.export.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -21,11 +23,11 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,6 +44,7 @@ public class CusExpDecService {
     private final BulkShipmentConverter bulkShipmentConverter;
     private final CompanyRepository companyRepository;
     private final CustomsManager customsManager;
+    private final FileManager fileManager;
 
     @Transactional(rollbackFor = Exception.class)
     public CusExpDecDto create(Long companyId) {
@@ -221,6 +224,40 @@ public class CusExpDecService {
         if (CollectionUtils.isNotEmpty(requests)) {
             requests.forEach(req -> req.setCusExpDecId(null));
             cusExpRequestRepository.saveAll(requests);
+        }
+    }
+
+    /** 文档类型：箱单、发票、合同、报关单 */
+    public static final String DOC_TYPE_PACKING_LIST = "PACKING_LIST";
+    public static final String DOC_TYPE_INVOICE = "INVOICE";
+    public static final String DOC_TYPE_CONTRACT = "CONTRACT";
+    public static final String DOC_TYPE_CUSTOMS_FORM = "CUSTOMS_FORM";
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpDecDto saveDocument(Long decId, String docType, String htmlContent) {
+        var dec = cusExpDecRepository.require(decId);
+        var noStr = dec.getNo() != null ? dec.getNo().toString() : String.valueOf(dec.getId());
+        var directory = "/customs/export/dec";
+        String fileName;
+        switch (docType) {
+            case DOC_TYPE_PACKING_LIST -> fileName = "箱单-" + noStr + ".html";
+            case DOC_TYPE_INVOICE -> fileName = "发票-" + noStr + ".html";
+            case DOC_TYPE_CONTRACT -> fileName = "合同-" + noStr + ".html";
+            case DOC_TYPE_CUSTOMS_FORM -> fileName = "报关单-" + noStr + ".html";
+            default -> throw new IllegalArgumentException("不支持的文档类型: " + docType);
+        }
+        try {
+            var sysFile = fileManager.createFile(directory, fileName, htmlContent.getBytes(StandardCharsets.UTF_8));
+            switch (docType) {
+                case DOC_TYPE_PACKING_LIST -> dec.setPackingListFile(sysFile);
+                case DOC_TYPE_INVOICE -> dec.setInvoiceFile(sysFile);
+                case DOC_TYPE_CONTRACT -> dec.setContractFile(sysFile);
+                case DOC_TYPE_CUSTOMS_FORM -> dec.setCustomsFormFile(sysFile);
+                default -> { }
+            }
+            return cusExpDecConverter.toDto(cusExpDecRepository.save(dec));
+        } catch (Exception e) {
+            throw BusinessException.of("保存报关单文档失败: " + e.getMessage());
         }
     }
 

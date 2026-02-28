@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -63,6 +64,22 @@ public class CusExpDec extends AbstractDomainRoot {
 
     @Column(name = "total_value", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalValue;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "packing_list_file_id")
+    private SysFile packingListFile;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "invoice_file_id")
+    private SysFile invoiceFile;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_file_id")
+    private SysFile contractFile;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customs_form_file_id")
+    private SysFile customsFormFile;
 
     @OneToMany(mappedBy = "cusExpDec", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpDecFee> fees = new ArrayList<>();

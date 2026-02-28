@@ -21,4 +21,12 @@ export interface CusExpDecDto {
   totalValue?: number;
   fees?: Array<CusExpDecFeeDto>;
   status?: string;
+  /** 箱单文件ID */
+  packingListFileId?: number;
+  /** 发票文件ID */
+  invoiceFileId?: number;
+  /** 合同文件ID */
+  contractFileId?: number;
+  /** 报关单文件ID */
+  customsFormFileId?: number;
 }

@@ -59,6 +59,11 @@ const cusExpDecApi = {
   listBulkShipments(decId: number) {
     return http.get<BulkShipmentDto[]>(`cusExpDec.listBulkShipments?decId=${decId}`);
   },
+
+  /** 保存报关受理文档（箱单/发票/合同/报关单）生成后的 HTML 文件记录 */
+  saveDocument(decId: number, docType: "PACKING_LIST" | "INVOICE" | "CONTRACT" | "CUSTOMS_FORM", content: string) {
+    return http.post<CusExpDecDto>(`cusExpDec.saveDocument?decId=${decId}&docType=${docType}`, { content });
+  },
 };
 
 export default cusExpDecApi;
