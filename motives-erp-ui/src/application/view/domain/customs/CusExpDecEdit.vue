@@ -68,18 +68,10 @@
           <cus-exp-dec-invoice v-if="detail.data" :dec="detail.data"/>
         </el-tab-pane>
         <el-tab-pane label="合同" name="contract">
-          <app-panel title="合同">
-            <template #default>
-              <div class="py-8 text-center text-gray-400">暂无合同内容</div>
-            </template>
-          </app-panel>
+          <cus-exp-dec-contract v-if="detail.data" :dec="detail.data"/>
         </el-tab-pane>
         <el-tab-pane label="报关单" name="customs">
-          <app-panel title="报关单">
-            <template #default>
-              <div class="py-8 text-center text-gray-400">暂无报关单内容</div>
-            </template>
-          </app-panel>
+          <cus-exp-dec-customs-form v-if="detail.data" :dec="detail.data"/>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -107,6 +99,8 @@ import CusExpDecShipments from "@/application/view/domain/customs/CusExpDecShipm
 import CusExpDecFees from "@/application/view/domain/customs/CusExpDecFees.vue";
 import CusExpDecPackingList from "@/application/view/domain/customs/CusExpDecPackingList.vue";
 import CusExpDecInvoice from "@/application/view/domain/customs/CusExpDecInvoice.vue";
+import CusExpDecContract from "@/application/view/domain/customs/CusExpDecContract.vue";
+import CusExpDecCustomsForm from "@/application/view/domain/customs/CusExpDecCustomsForm.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 
 const props = defineProps<{ id: number }>();
