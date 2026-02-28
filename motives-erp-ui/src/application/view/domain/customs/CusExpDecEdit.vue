@@ -59,12 +59,39 @@
       <cus-exp-dec-requests :dec="detail.data!" @requests-changed="loadDetail"/>
       <cus-exp-dec-shipments :dec="detail.data!"/>
       <cus-exp-dec-fees :dec="detail.data!" @fees-changed="loadDetail"/>
+
+      <el-tabs v-model="activeDocTab" type="border-card" class="mt-4">
+        <el-tab-pane label="箱单" name="packing">
+          <app-panel title="箱单">
+            <template #default>
+              <div class="py-8 text-center text-gray-400">暂无箱单内容</div>
+            </template>
+          </app-panel>
+        </el-tab-pane>
+        <el-tab-pane label="发票" name="invoice">
+          <cus-exp-dec-invoice v-if="detail.data" :dec="detail.data"/>
+        </el-tab-pane>
+        <el-tab-pane label="合同" name="contract">
+          <app-panel title="合同">
+            <template #default>
+              <div class="py-8 text-center text-gray-400">暂无合同内容</div>
+            </template>
+          </app-panel>
+        </el-tab-pane>
+        <el-tab-pane label="报关单" name="customs">
+          <app-panel title="报关单">
+            <template #default>
+              <div class="py-8 text-center text-gray-400">暂无报关单内容</div>
+            </template>
+          </app-panel>
+        </el-tab-pane>
+      </el-tabs>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, useTemplateRef} from "vue";
+import {computed, ref, useTemplateRef} from "vue";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
@@ -82,11 +109,13 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CusExpDecRequests from "@/application/view/domain/customs/CusExpDecRequests.vue";
 import CusExpDecShipments from "@/application/view/domain/customs/CusExpDecShipments.vue";
 import CusExpDecFees from "@/application/view/domain/customs/CusExpDecFees.vue";
+import CusExpDecInvoice from "@/application/view/domain/customs/CusExpDecInvoice.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void }>();
 
+const activeDocTab = ref<string>("packing");
 const detail = useDataDetail<CusExpDecDto>();
 const decForm = useTemplateRef<FormInstance>("decForm");
 const formDisabled = computed(() => !detail.isEditing);
