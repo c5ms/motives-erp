@@ -160,7 +160,7 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableBulkShipments(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        return bulkShipmentRepository.findByCustomerAndStatus(request.getCustomer(), BulkShipmentStatus.DRAFT).stream()
+        return bulkShipmentRepository.findAvailableBulkShipmentsForDeliveryRequest(request.getCustomer().getId()).stream()
             .map(bulkShipmentConverter::toDto)
             .toList();
     }

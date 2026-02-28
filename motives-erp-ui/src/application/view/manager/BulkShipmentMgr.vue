@@ -32,21 +32,24 @@
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleEdit)" label="走货编号" prop="no" width="140"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
-          <el-table-column label="订单" width="130">
-            <template #default="{row}">
-              <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
-              <span v-else>-</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="出运委托号" width="130">
-            <template #default="{row}">
-              <el-link v-if="row.deliveryRequest?.id" type="primary" @click="handleOpenDeliveryRequest(row)">{{ row.deliveryRequest?.no ?? '-' }}</el-link>
-              <span v-else>-</span>
-            </template>
-          </el-table-column>
           <el-table-column label="工厂" prop="factory.shortName" width="100"/>
-          <el-table-column label="排产合同编号" prop="productionSchedule.contractNo" width="130"/>
-          <el-table-column label="发票号" prop="invoiceNo" width="110"/>
+          <el-table-column label="大货订单号" width="130" v-slot="{row}">
+            <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+          </el-table-column>
+          <el-table-column label="加工合同号" prop="productionSchedule.contractNo" width="130"/>
+          <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
+          <el-table-column label="出运委托号" width="130" v-slot="{row}">
+            <el-link v-if="row.deliveryRequest?.id" type="primary" @click="handleOpenDeliveryRequest(row)">{{ row.deliveryRequest?.no ?? '-' }}</el-link>
+          </el-table-column>
+          <el-table-column label="出运订舱号" width="130" v-slot="{row}">
+            <el-link v-if="row.deliveryBooking?.id" type="primary" @click="handleOpenDeliveryBooking(row)">{{ row.deliveryBooking?.no ?? '-' }}</el-link>
+          </el-table-column>
+          <el-table-column label="报关委托号" width="130" v-slot="{row}">
+            <el-link v-if="row.cusExpRequest?.id" type="primary" @click="handleOpenCusExpRequest(row)">{{ row.cusExpRequest?.no ?? '-' }}</el-link>
+          </el-table-column>
+          <el-table-column label="报关受理号" width="130" v-slot="{row}">
+            <el-link v-if="row.cusExpDec?.id" type="primary" @click="handleOpenCusExpDec(row)">{{ row.cusExpDec?.no ?? '-' }}</el-link>
+          </el-table-column>
           <el-table-column label="走货船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
           <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
@@ -60,7 +63,7 @@
           <el-table-column label="挂法" prop="hangingMethod" width="90"/>
           <el-table-column label="纸箱箱型" prop="cartonType" width="90"/>
           <el-table-column label="纸箱数量" prop="cartonQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.money(2)"/>
           <el-table-column label="包装方式" prop="packing" width="90"/>
           <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
@@ -211,9 +214,9 @@ import type {FormInstance} from "element-plus";
 import {Add, Delete, Refresh, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { BulkShipmentQuery } from "@/application/model/query/BulkShipmentQuery"
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
+import type {BulkShipmentQuery} from "@/application/model/query/BulkShipmentQuery"
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -280,6 +283,18 @@ function canDelete(row: BulkShipmentDto) {
 
 function handleOpenDeliveryRequest(row: BulkShipmentDto) {
   if (row.deliveryRequest?.id) router.push({path: "/DeliveryRequestMgr", query: {id: String(row.deliveryRequest.id)}});
+}
+
+function handleOpenDeliveryBooking(row: BulkShipmentDto) {
+  if (row.deliveryBooking?.id) router.push({path: "/DeliveryBookingMgr", query: {id: String(row.deliveryBooking.id)}});
+}
+
+function handleOpenCusExpRequest(row: BulkShipmentDto) {
+  if (row.cusExpRequest?.id) router.push({path: "/CusExpRequestMgr", query: {id: String(row.cusExpRequest.id)}});
+}
+
+function handleOpenCusExpDec(row: BulkShipmentDto) {
+  if (row.cusExpDec?.id) router.push({path: "/CusExpDecMgr", query: {id: String(row.cusExpDec.id)}});
 }
 
 const queryShipment = async (reset: boolean = false) => {

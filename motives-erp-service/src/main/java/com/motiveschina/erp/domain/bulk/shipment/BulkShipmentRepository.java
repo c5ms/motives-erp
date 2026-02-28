@@ -16,12 +16,15 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByDeliveryBookingId(Long deliveryBookingId);
 
-    List<BulkShipment> findByCustomerAndStatus(Customer customer, BulkShipmentStatus bulkShipmentStatus);
-
-    List<BulkShipment> findByStatus(BulkShipmentStatus status);
-
     List<BulkShipment> findByCusExpDecId(Long cusExpDecId);
 
+    // 找可用于报关委托的走货计划
+    @Query("SELECT s FROM BulkShipment s WHERE s.cusExpRequestId IS NULL")
+    List<BulkShipment> findAvailableBulkShipmentsForCusExpRequest();
+
+    // 找可用于订舱委托的走货计划（DRAFT 状态，指定客户的）
+    @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId")
+    List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId);
 
     @Modifying
     @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")

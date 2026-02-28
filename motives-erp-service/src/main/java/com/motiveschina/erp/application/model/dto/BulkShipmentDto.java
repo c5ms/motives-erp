@@ -72,7 +72,25 @@ public class BulkShipmentDto {
     @Schema(description = "出运委托", accessMode = Schema.AccessMode.READ_ONLY)
     private DeliveryRequestVo deliveryRequest;
 
-    @Schema(description = "货运单ID")
+    @Schema(description = "订舱 ID")
+    private Long deliveryBookingId;
+
+    @Schema(description = "订舱", accessMode = Schema.AccessMode.READ_ONLY)
+    private DeliveryBookingVo deliveryBooking;
+
+    @Schema(description = "报关委托 ID")
+    private Long cusExpRequestId;
+
+    @Schema(description = "报关委托", accessMode = Schema.AccessMode.READ_ONLY)
+    private CusExpRequestVo cusExpRequest;
+
+    @Schema(description = "报关受理 ID")
+    private Long cusExpDecId;
+
+    @Schema(description = "报关受理", accessMode = Schema.AccessMode.READ_ONLY)
+    private CusExpDecVo cusExpDec;
+
+    @Schema(description = "货运单 ID")
     private Long deliveryOrderId;
 
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)

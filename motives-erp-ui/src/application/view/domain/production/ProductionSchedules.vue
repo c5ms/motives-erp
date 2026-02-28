@@ -35,7 +35,7 @@
         </el-table>
       </div>
     </app-panel>
-    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :plan="plan" @deleted="handleDialogDeleted" @saved="handleDialogSaved"/>
+    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :plan="request" @deleted="handleDialogDeleted" @saved="handleDialogSaved"/>
   </div>
 </template>
 
@@ -56,7 +56,7 @@ import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleEditDialog from "./ProductionScheduleEditDialog.vue";
 
 const props = defineProps<{
-  plan: ProductionRequestDto;
+  request: ProductionRequestDto;
 }>();
 
 const emits = defineEmits<{
@@ -70,7 +70,7 @@ const editDialogVisible = ref(false);
 const selectedSchedule = ref<ProductionScheduleDto | null>(null);
 
 const canSchedule = computed(() => {
-  return ProductionPlanService.canSchedule(props.plan);
+  return ProductionPlanService.canSchedule(props.request);
 });
 
 const permissions = {
@@ -89,7 +89,7 @@ const formatMoney = (amount: number, currency?: string) => {
 const querySchedules = async () => {
   try {
     isLoading.value = true;
-    schedules.value = await productionScheduleApi.listByPlanId(props.plan.id!);
+    schedules.value = await productionScheduleApi.listByPlanId(props.request.id!);
   } finally {
     isLoading.value = false;
   }

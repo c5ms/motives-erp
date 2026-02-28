@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -20,5 +22,9 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
     boolean existsByBulkMaterialId(Long bulkMaterialId);
 
     List<MaterialPurchaseSchedule> findByContractId(Long contractId);
+
+    // 找可用于收料的采购计划（指定合同，未完全收货的）
+    @Query("SELECT s FROM MaterialPurchaseSchedule s WHERE s.contract.id = :contractId AND s.isReceived = false")
+    List<MaterialPurchaseSchedule> findAvailableForReceipt(@Param("contractId") Long contractId);
 
 }

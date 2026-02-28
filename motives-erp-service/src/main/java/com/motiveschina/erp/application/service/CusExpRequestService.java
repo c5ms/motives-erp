@@ -232,20 +232,9 @@ public class CusExpRequestService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableBulkShipments(Long requestId) {
-        var alreadyIds = cusExpRequestGoodRepository.findByCusExpRequestIdAndBulkShipmentIdNotNull(requestId).stream()
-            .map(CusExpRequestGood::getBulkShipmentId)
-            .filter(Objects::nonNull)
-            .distinct()
+        return bulkShipmentRepository.findAvailableBulkShipmentsForCusExpRequest().stream()
+            .map(bulkShipmentConverter::toDto)
             .toList();
-        var allRequested = bulkShipmentRepository.findByStatus(BulkShipmentStatus.REQUESTED);
-        // 走货计划只能被一个报关委托添加：仅展示未关联任何委托，或已关联本报关委托的
-        var available = allRequested.stream()
-            .filter(b -> b.getCusExpRequestId() == null || requestId.equals(b.getCusExpRequestId()));
-        if (alreadyIds.isEmpty()) {
-            return available.map(bulkShipmentConverter::toDto).toList();
-        }
-        var excludeSet = new HashSet<>(alreadyIds);
-        return available.filter(b -> !excludeSet.contains(b.getId())).map(bulkShipmentConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)

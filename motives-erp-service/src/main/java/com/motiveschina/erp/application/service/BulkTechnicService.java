@@ -122,9 +122,8 @@ public class BulkTechnicService {
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long bulkTechnicId) {
         var bulkTechnic = bulkTechnicRepository.require(bulkTechnicId);
-        return bulkOrderRepository.findOrdersForCustomer(bulkTechnic.getCustomer().getId(), bulkTechnic.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+        return bulkOrderRepository.findAvailableOrdersForTechnic(bulkTechnic.getCustomer().getId(), bulkTechnic.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getTechnicId()))
             .map(bulkOrderConverter::toDto)
             .collect(Collectors.toList());
     }

@@ -142,7 +142,7 @@ public class MaterialPurchaseReceiptService {
     public List<MaterialPurchaseScheduleDto> listAvailablePurchase(Long receiptId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractId = receipt.getContractId();
-        return materialPurchaseScheduleRepository.findByContractId(contractId).stream()
+        return materialPurchaseScheduleRepository.findAvailableForReceipt(contractId).stream()
             .map(materialPurchaseScheduleConverter::toDto)
             .toList();
     }

@@ -1,12 +1,25 @@
 <template>
-  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+  <hero-page :is-loading="detail.isLoading" :is-ready="detail.isReady" :title="detail.data?.no ?? '订舱'">
+    <template #meta>
+      <div class="space-x-1">
+        <span>{{SysDictionary.DeliveryType.findLabel(detail.data.goodType)}}</span>
+        <span>·</span>
+        <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
+      </div>
+    </template>
+    <template #stats>
+      <hero-stat label="状态"> {{SysDictionary.DeliveryBookingStatus.findLabel(detail.data.status)}}</hero-stat>
+      <hero-stat label="总数量">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
+      <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
+      <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
+      <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
+      <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
+      <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) || '0' }}</hero-stat>
+      <hero-stat label="总集装箱数">{{ detail.data?.totalContainerQuantity ?? 0 }}</hero-stat>
+    </template>
+
     <div class="space-y-1">
       <app-panel :icon="FileText" title="订舱基本信息">
-        <template #title>
-          <span>订舱</span>
-          <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
-          <app-dict-render :dictionary="SysDictionary.DeliveryBookingStatus" :value="detail.data?.status" class="ml-2"/>
-        </template>
         <template #buttons>
           <el-button-group>
             <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
@@ -18,44 +31,21 @@
           </el-button-group>
         </template>
 
-        <template #default>
-          <el-form ref="bookingForm" :model="detail.data" :disabled="formDisabled" class="pr-24 grid grid-cols-4 " label-width="7em">
-            <el-form-item label="订舱编号" prop="no">
-              {{ detail.data?.no ?? "-" }}
-            </el-form-item>
-            <el-form-item label="发票号汇总" prop="invoiceNos">
-              {{ detail.data?.invoiceNos?.join('/') }}
-            </el-form-item>
-            <el-form-item label="客户" prop="customerId">
-              {{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? "-" }}
-            </el-form-item>
-            <el-form-item label="货物类型" prop="goodType">
-              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.goodType"/>
-            </el-form-item>
-            <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
-              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
-            </el-form-item>
-            <el-form-item label="货代公司" prop="forwarderId">
-              <forwarder-select-v2 v-model="detail.data!.forwarderId"/>
-            </el-form-item>
+        <el-form ref="bookingForm" :model="detail.data" :disabled="formDisabled" class="pr-24 grid grid-cols-4 " label-width="7em">
+          <el-form-item label="发票号汇总" prop="invoiceNos" class="col-span-4">
+            {{ detail.data?.invoiceNos?.join('/') }}
+          </el-form-item>
+          <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
+            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
+          </el-form-item>
+          <el-form-item label="货代公司" prop="forwarderId">
+            <forwarder-select-v2 v-model="detail.data!.forwarderId"/>
+          </el-form-item>
 
-            <el-form-item class="col-span-4" label="备注" prop="remark">
-              <el-input v-model="detail.data!.remark" :rows="1" clearable maxlength="1000"/>
-            </el-form-item>
-
-            <el-form-item class="col-span-4">
-              <div class="grid grid-cols-7 text-center bg-blue-50 p-1 w-full">
-                <el-statistic title="总数量" :value="detail.data?.totalQuantity"/>
-                <el-statistic title="总毛重" :value="detail.data?.totalGrossWeight"/>
-                <el-statistic title="总净重" :value="detail.data?.totalNetWeight"/>
-                <el-statistic title="总纸箱" :value="detail.data?.totalCarton"/>
-                <el-statistic title="总体积" :value="detail.data?.totalVolume"/>
-                <el-statistic title="总价值" :value="detail.data?.totalValue" :precision="2"/>
-                <el-statistic title="总集装箱数" :value="detail.data?.totalContainerQuantity"/>
-              </div>
-            </el-form-item>
-          </el-form>
-        </template>
+          <el-form-item class="col-span-4" label="备注" prop="remark">
+            <el-input v-model="detail.data!.remark" :rows="1" clearable maxlength="1000"/>
+          </el-form-item>
+        </el-form>
       </app-panel>
 
       <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
@@ -63,7 +53,7 @@
       <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail"/>
       <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail"/>
     </div>
-  </app-page>
+  </hero-page>
 </template>
 
 <script lang="ts" setup>
@@ -71,7 +61,8 @@ import {computed, useTemplateRef} from "vue";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import AppPage from "@/framework/component/AppPage.vue";
+import HeroPage from "@/application/view/common/HeroPage.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
@@ -86,6 +77,7 @@ import DeliveryBookingShipments from "@/application/view/domain/delivery/Deliver
 import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void }>();
