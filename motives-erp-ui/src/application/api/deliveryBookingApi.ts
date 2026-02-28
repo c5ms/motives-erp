@@ -88,6 +88,9 @@ const deliveryBookingApi = {
   cancelDelivered(id: number) {
     return http.post<DeliveryBookingDto>(`deliveryBooking.cancelDelivered?id=${id}`);
   },
+  markStocked(bulkShipmentId: number, isStocked: boolean) {
+    return http.post(`deliveryBooking.markStocked?bulkShipmentId=${bulkShipmentId}&isStocked=${isStocked}`);
+  },
 };
 
 export default deliveryBookingApi;

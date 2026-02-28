@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -59,7 +59,7 @@ public class BulkShipmentService {
             shipment.setFactory(schedule.getFactory());
             shipment.setProductionScheduleId(schedule.getId());
         } else {
-            AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.DRAFT, "仅计划中的走货计划可修改");
+            AssertionUtils.must(shipment.getDeliveringStatus() == BulkShipmentDelivering.DRAFT, "仅计划中的走货计划可修改");
         }
 
         shipment.setInvoiceNo(dto.getInvoiceNo());
@@ -87,7 +87,7 @@ public class BulkShipmentService {
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> b.like(root.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"))
-            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("deliveringStatus"), query.getStatus()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
@@ -112,7 +112,7 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
-        AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.DRAFT, "仅计划中的走货计划可删除");
+        AssertionUtils.must(shipment.getDeliveringStatus() == BulkShipmentDelivering.DRAFT, "仅计划中的走货计划可删除");
         bulkShipmentRepository.delete(shipment);
     }
 }

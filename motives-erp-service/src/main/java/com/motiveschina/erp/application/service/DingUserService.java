@@ -49,7 +49,7 @@ public class DingUserService {
     private final DingUserConvertor dingUserConvertor;
 
     @Transactional(rollbackFor = Exception.class)
-    public DingUserDto loginByAuthCode(String authCode) throws Exception {
+    public Authentication authorize(String authCode) throws Exception {
         var token = dingClient.getUserTokenForSso(authCode);
         var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
         var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
@@ -57,7 +57,9 @@ public class DingUserService {
         var dingUser = syncUser(getUserResponse);
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
         dingUserRepository.save(dingUser);
-        return dingUserConvertor.toDto(dingUser);
+        var principal = new Principal(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
+        var authenticationToken = new PrincipalAuthenticationToken(principal, authCode);
+        return authenticationProvider.authenticate(authenticationToken);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -208,7 +210,7 @@ public class DingUserService {
         dingUser.setDeptId(resp.getDeptIdList().get(0));
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
-
+        dingUserRepository.save(dingUser);
         return dingUser;
     }
 
@@ -239,15 +241,5 @@ public class DingUserService {
             });
     }
 
-    public Authentication authorize(String authCode) throws Exception {
-        var token = dingClient.getUserTokenForSso(authCode);
-        var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
-        var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
-        var getUserResponse = dingClient.getUserByUserId(unionIdResponse.getUserid());
-        var dingUser = syncUser(getUserResponse);
-        var principal = new Principal(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
-        var authenticationToken = new PrincipalAuthenticationToken(principal, authCode);
-        return authenticationProvider.authenticate(authenticationToken);
-    }
 
 }

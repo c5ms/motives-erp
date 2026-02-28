@@ -47,7 +47,8 @@ export interface BulkShipmentDto {
   totalAmount?: number;
   packing?: string;
   remark?: string;
-  status?: string;
+  deliveringStatus?: string;
   isFinal?: boolean;
+  isStocked?: boolean;
   cusExpRequestNo?: string;
 }

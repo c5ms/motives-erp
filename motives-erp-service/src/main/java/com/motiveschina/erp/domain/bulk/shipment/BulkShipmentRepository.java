@@ -18,7 +18,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByCusExpDecId(Long cusExpDecId);
 
-    // 找可用于报关委托的走货计划
+    List<BulkShipment> findByDeliveringStatus(BulkShipmentDelivering status);
+
+    // 找可用于报关委托的走货计划（REQUESTED 状态，未关联报关委托）
     @Query("SELECT s FROM BulkShipment s WHERE s.cusExpRequestId IS NULL")
     List<BulkShipment> findAvailableBulkShipmentsForCusExpRequest();
 
@@ -27,13 +29,13 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId);
 
     @Modifying
-    @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")
-    void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentStatus status);
+    @Query("update BulkShipment b set b.deliveringStatus = ?2 where b.deliveryBookingId = ?1")
+    void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentDelivering status);
 
-    @Query("select coalesce(sum(b.quantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.status = :status")
-    Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
+    @Query("select coalesce(sum(b.quantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.deliveringStatus = :status")
+    Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentDelivering status);
 
-    @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.status = ?2 and b.isFinal = true")
-    boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
+    @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.deliveringStatus = ?2 and b.isFinal = true")
+    boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentDelivering status);
 
 }

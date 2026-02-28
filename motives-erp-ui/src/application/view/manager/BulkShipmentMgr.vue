@@ -12,7 +12,7 @@
           <el-input v-model.trim="shipmentGridParams.query.invoiceNo" clearable placeholder="请输入发票号"/>
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="shipmentGridParams.query.status" :dictionary="SysDictionary.BulkShipmentStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="shipmentGridParams.query.status" :dictionary="SysDictionary.BulkShipmentDelivering" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="创建时间">
           <el-date-picker v-model="shipmentGridParams.query.createAtStart" clearable placeholder="开始日期" type="date" value-format="YYYY-MM-DD"/>
@@ -31,28 +31,29 @@
       <template #data>
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleEdit)" label="走货编号" prop="no" width="140"/>
-          <el-table-column label="客户" prop="customer.shortName" width="100"/>
-          <el-table-column label="工厂" prop="factory.shortName" width="100"/>
+          <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
+          <el-table-column label="订单客户" prop="customer.shortName" width="100"/>
+          <el-table-column label="生产工厂" prop="factory.shortName" width="100"/>
           <el-table-column label="大货订单号" width="130" v-slot="{row}">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="加工合同号" prop="productionSchedule.contractNo" width="130"/>
-          <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
+          <el-table-column label="运输状态" prop="deliveringStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)"/>
           <el-table-column label="出运委托号" width="130" v-slot="{row}">
             <el-link v-if="row.deliveryRequest?.id" type="primary" @click="handleOpenDeliveryRequest(row)">{{ row.deliveryRequest?.no ?? '-' }}</el-link>
           </el-table-column>
-          <el-table-column label="出运订舱号" width="130" v-slot="{row}">
-            <el-link v-if="row.deliveryBooking?.id" type="primary" @click="handleOpenDeliveryBooking(row)">{{ row.deliveryBooking?.no ?? '-' }}</el-link>
-          </el-table-column>
+<!--          <el-table-column label="出运订舱号" width="130" v-slot="{row}">-->
+<!--            <el-link v-if="row.deliveryBooking?.id" type="primary" @click="handleOpenDeliveryBooking(row)">{{ row.deliveryBooking?.no ?? '-' }}</el-link>-->
+<!--          </el-table-column>-->
           <el-table-column label="报关委托号" width="130" v-slot="{row}">
             <el-link v-if="row.cusExpRequest?.id" type="primary" @click="handleOpenCusExpRequest(row)">{{ row.cusExpRequest?.no ?? '-' }}</el-link>
           </el-table-column>
-          <el-table-column label="报关受理号" width="130" v-slot="{row}">
-            <el-link v-if="row.cusExpDec?.id" type="primary" @click="handleOpenCusExpDec(row)">{{ row.cusExpDec?.no ?? '-' }}</el-link>
-          </el-table-column>
+<!--          <el-table-column label="报关受理号" width="130" v-slot="{row}">-->
+<!--            <el-link v-if="row.cusExpDec?.id" type="primary" @click="handleOpenCusExpDec(row)">{{ row.cusExpDec?.no ?? '-' }}</el-link>-->
+<!--          </el-table-column>-->
           <el-table-column label="走货船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-          <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
+          <el-table-column label="运输方式" prop="transportType" width="90"  :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
           <el-table-column label="价格条款" prop="incoterms" width="90" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
           <el-table-column label="走货数量" prop="quantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="单件毛重" prop="grossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
@@ -63,10 +64,9 @@
           <el-table-column label="挂法" prop="hangingMethod" width="90"/>
           <el-table-column label="纸箱箱型" prop="cartonType" width="90"/>
           <el-table-column label="纸箱数量" prop="cartonQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.money(2)"/>
+          <el-table-column label="总价" prop="totalAmount" width="95" align="right" />
           <el-table-column label="包装方式" prop="packing" width="90"/>
           <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
           <el-table-column label="走货完成" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('是', 'success')"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
@@ -125,8 +125,8 @@
               <el-descriptions-item label="走货完成">
                 <app-tag v-if="shipmentEditor.data?.isFinal" type="success">是</app-tag>
               </el-descriptions-item>
-              <el-descriptions-item label="状态">
-                <app-dict-render v-if="shipmentEditor.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentEditor.data.status"/>
+              <el-descriptions-item label="运输状态">
+                <app-dict-render v-if="shipmentEditor.data?.deliveringStatus" :dictionary="SysDictionary.BulkShipmentDelivering" :value="shipmentEditor.data.deliveringStatus"/>
                 <span v-else>-</span>
               </el-descriptions-item>
               <el-descriptions-item label="订单" :span="2">
@@ -235,7 +235,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
+import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {useRouter} from "vue-router";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -278,7 +278,7 @@ function onScheduleRowSelect(row: ProductionScheduleDto | null) {
 }
 
 function canDelete(row: BulkShipmentDto) {
-  return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
+  return row?.id && row?.deliveringStatus === BulkShipmentDelivering.DRAFT.name;
 }
 
 function handleOpenDeliveryRequest(row: BulkShipmentDto) {
@@ -310,7 +310,7 @@ const queryShipment = async (reset: boolean = false) => {
 
 function handleCreate() {
   shipmentEditor.edit({
-    status: BulkShipmentStatus.DRAFT.name,
+    status: BulkShipmentDelivering.DRAFT.name,
     isFinal: false,
     customerId: undefined,
     bulkOrderId: undefined,

@@ -1,8 +1,8 @@
 export default {
-  DRAFT: {name: 'DRAFT', label: '草稿中', type: 'info'},
-  REVIEW: {name: 'REVIEW', label: '审批中', type: 'warning'},
-  REFUSE: {name: 'REFUSE', label: '审批拒绝', type: 'error'},
-  EFFECTIVE: {name: 'EFFECTIVE', label: '已生效', type: 'success'},
-  REVOKED: {name: 'REVOKED', label: '已撤销', type: 'warning'}
+  DRAFT: {name: "DRAFT", label: "草稿中", type: "warning"},
+  REVIEW: {name: "REVIEW", label: "审批中", type: "primary"},
+  REFUSE: {name: "REFUSE", label: "审批拒绝", type: "error"},
+  EFFECTIVE: {name: "EFFECTIVE", label: "已生效", type: "success"},
+  REVOKED: {name: "REVOKED", label: "已撤销", type: "primary"}
 }
 

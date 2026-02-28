@@ -11,8 +11,9 @@ import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
@@ -31,7 +32,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -250,7 +250,7 @@ public class DeliveryBookingService {
         booking.setBookingRemark(remark);
         booking.setStatus(DeliveryBookingStatus.BOOKED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -258,6 +258,11 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto markCargoReady(Long id, DeliveryBookingMarkCargoReadyCommand command) {
         var booking = deliveryBookingRepository.require(id);
+        // 检查货物明细，必须所有关联的走货计划，都已到仓
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
+        for (BulkShipment shipment : shipments) {
+            AssertionUtils.must(shipment.getIsStocked(), "有货物未到仓");
+        }
         LocalDate cargoReadyAt = command != null ? command.getCargoReadyAt() : null;
         String remark = command != null ? command.getRemark() : null;
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.BOOKED, "货运单状态无效，仅已订舱可标记已齐货");
@@ -265,7 +270,7 @@ public class DeliveryBookingService {
         booking.setCargoReadyRemark(remark);
         booking.setStatus(DeliveryBookingStatus.CARGO_READY);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -280,7 +285,7 @@ public class DeliveryBookingService {
         booking.setShippedRemark(remark);
         booking.setStatus(DeliveryBookingStatus.SHIPPED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -295,7 +300,7 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(remark);
         booking.setStatus(DeliveryBookingStatus.DELIVERED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.COMPLETED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.COMPLETED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.DELIVERED);
         productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
@@ -310,7 +315,7 @@ public class DeliveryBookingService {
         booking.setBookingRemark(null);
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.REQUESTED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.REQUESTED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.ONGOING);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -327,7 +332,7 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.BOOKED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -342,7 +347,7 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.CARGO_READY);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -355,9 +360,16 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.SHIPPED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
+        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentDelivering.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
         productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void markStocked(Long bulkShipmentId, Boolean isStocked) {
+        var shipment = bulkShipmentRepository.require(bulkShipmentId);
+        shipment.setIsStocked(isStocked);
+        bulkShipmentRepository.save(shipment);
     }
 }

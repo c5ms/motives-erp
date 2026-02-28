@@ -21,7 +21,7 @@ import PurchaseSettlementBizType from "@/application/model/dict/PurchaseSettleme
 import SettlementRequestBizType from "@/application/model/dict/SettlementRequestBizType.ts";
 import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
-import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
+import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
 import BulkShipmentDeliveryStatus from "@/application/model/dict/BulkShipmentDeliveryStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/dict/BulkShipmentMaterialRemainStatus.ts";
 import DeliveryBookingStatus from "@/application/model/dict/DeliveryBookingStatus.ts";
@@ -101,7 +101,7 @@ export default {
   SettlementBizType: Dictionary.fromObject(SettlementRequestBizType),
   SettlementRequestStatus: Dictionary.fromObject(SettlementRequestStatus),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
-  BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
+  BulkShipmentDelivering: Dictionary.fromObject(BulkShipmentDelivering),
   BulkShipmentDeliveryStatus: Dictionary.fromObject(BulkShipmentDeliveryStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),

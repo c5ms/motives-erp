@@ -1,5 +1,5 @@
 export default {
   CUTTING: {name: "CUTTING", label: "裁剪类", type: "primary"},
   PRODUCTION: {name: "PRODUCTION", label: "生产类", type: "success"},
-  PACKAGING: {name: "PACKAGING", label: "包装类", type: "warning"},
+  PACKAGING: {name: "PACKAGING", label: "包装类", type: "primary"},
 }

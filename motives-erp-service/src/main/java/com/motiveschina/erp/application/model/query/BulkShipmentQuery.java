@@ -18,8 +18,8 @@ public class BulkShipmentQuery {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "状态")
-    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus status;
+    @Schema(description = "运输状态")
+    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering status;
 
     @Schema(description = "创建时间开始")
     private LocalDate createAtStart;
