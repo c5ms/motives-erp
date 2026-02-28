@@ -1,6 +1,6 @@
 <template>
   <div v-if="dec" class="space-y-2">
-    <app-panel title="箱单" allow-collapse collapsed>
+    <app-panel title="箱单">
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!dec.id" :loading="generating" type="primary" @click="handleGenerate">生成</el-button>
