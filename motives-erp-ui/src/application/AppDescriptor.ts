@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck, Ship, Warehousing, Material} from "@icon-park/vue-next";
+import {Audit, BankCard, ChartLine, ManualGear, Home, Label,  Order, Setting, Ship, ShoppingCart, Warehousing,Tool} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -64,6 +64,7 @@ import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTrans
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
+import {DevEnvironment} from "vite";
 
 
 export default createApplication({
@@ -106,7 +107,7 @@ export default createApplication({
 
     {
       label: "开发",
-      icon: markRaw(Material),
+      icon: markRaw(Tool),
       children: [
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
@@ -128,7 +129,7 @@ export default createApplication({
     },
     {
       label: "生产",
-      icon: markRaw(FactoryBuilding),
+      icon: markRaw(ManualGear),
       children: [
         {label: "大货排产", name: SystemPages.production_plan_mgr, path: "/ProductionRequestMgr", component: ProductionRequestMgr},
         {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
@@ -178,7 +179,7 @@ export default createApplication({
         // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset", component: Todo, isDeveloping: true},
         {label: "库存调拨", name: SystemPages.inventory_transfer_order, path: "/InventoryTransferOrder", component: InventoryTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.inventory_collate_order_mgr, path: "/InventoryCollateOrder", component: InventoryCollateOrderMgr},
-       // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting", component: Todo, isDeveloping: true},
+        // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting", component: Todo, isDeveloping: true},
       ]
     },
 
