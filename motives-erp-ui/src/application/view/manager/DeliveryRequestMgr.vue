@@ -64,7 +64,7 @@
   <app-editor-window :editor="requestCreator" height="420px" title="新建出运委托" width="560px">
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
-        <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
+        <div class="gap-x-4 p-4 pr-8">
           <el-form-item label="启运港" prop="portOfLoading">
             <app-dict-select v-model="requestCreator.data.portOfLoading" :dictionary="bizDictionary.Port" clearable placeholder="请选择启运港"/>
           </el-form-item>
