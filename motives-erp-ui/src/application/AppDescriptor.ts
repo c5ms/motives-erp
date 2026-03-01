@@ -64,7 +64,6 @@ import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTrans
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
-import {DevEnvironment} from "vite";
 
 
 export default createApplication({

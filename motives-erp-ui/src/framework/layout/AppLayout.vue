@@ -57,7 +57,7 @@
           <div class="absolute h-full w-full" v-loading="isRefreshing">
             <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
               <keep-alive>
-                <div class="h-full w-full p-1 animate__animated animate__fadeIn animate__faster">
+                <div class="h-full w-full p-1">
                   <component :is="Component"/>
                 </div>
               </keep-alive>
@@ -177,7 +177,6 @@ const handleRefresh = () => {
 
 <style>
 @reference "tailwindcss";
-@import "animate.css";
 
 .top-menu-bar-layout {
   @apply h-full w-full flex flex-col;
