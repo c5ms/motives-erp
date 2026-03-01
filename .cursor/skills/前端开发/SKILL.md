@@ -73,6 +73,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **如果要** 复制一条 **，就** XEUtils.clone 去掉 id、version、no，status 设为草稿，子项按需过滤。
 - **如果要** 输入数字 **，就** 用 `<el-input type="number" v-model="row.quantity" />`，禁止用 el-input-number 或普通 input。
 - **如果要** 设计或新增 DTO **，就** 参考 MaterialPurchaseContractDto：一个聚合根一个文件；主 DTO 与子项（ItemDto、EntryDto 等）可同文件或子项单独文件；全部 `export interface XxxDto` 命名导出，禁止 default；字段全部可选 `?`；外键与嵌套成对 `xxxId?: number` + `xxx?: Partial<XxxDto>`，关联对象用 Partial 包裹表示可能部分回填；子列表 `items?: Array<XxxItemDto>`；用 `import type` 引入关联 DTO。禁止在关联 DTO 上写完整类型，统一用 Partial。
+- **如果要** 注册新菜单 **，就** 在 `application/AppDescriptor.ts` 的 `menus` 数组中找到对应菜单组，在 `children` 中添加一项：`{label: "菜单名", name: "xxx_mgr", path: "/XxxMgr", component: XxxMgr}`；图标在文件顶部从 `@icon-park/vue-next` 导入，用 `markRaw(Icon)` 包裹；开发中功能加 `isDeveloping: true`。
 
 ---
 
