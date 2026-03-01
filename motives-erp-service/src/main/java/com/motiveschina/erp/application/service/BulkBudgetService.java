@@ -171,8 +171,7 @@ public class BulkBudgetService {
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long budgetId) {
         var budget = bulkBudgetRepository.require(budgetId);
-        var orderIdsWithBudget = bulkBudgetItemRepository.findOrderIdsWithBudget();
-        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyle().getId(), List.of(BulkOrderStatus.EFFECTIVE), orderIdsWithBudget)
+        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyle().getId())
             .stream()
             .map(bulkOrderConverter::toDto)
             .toList();

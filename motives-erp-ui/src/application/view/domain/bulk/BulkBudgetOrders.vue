@@ -32,7 +32,6 @@
       <el-table-column label="颜色" prop="item.bulkOrder.color"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="来单日期" prop="item.bulkOrder.orderDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="大货交期" prop="item.bulkOrder.deliveryDate" width="100"/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" align="center" label="预算状态" prop="item.bulkOrder.budgetStatus" width="80"/>
       <el-table-column label="预算" align="center">
         <template #header>
           <span>预算明细</span>

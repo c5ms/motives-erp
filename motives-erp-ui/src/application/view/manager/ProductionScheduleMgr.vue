@@ -45,7 +45,7 @@
           <el-table-column label="生产情况" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
-              <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
+              <app-tag v-if="!row.isCompleted" type="warning">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
               <el-button v-if="!row.isCompleted && canOperateProgress(row)" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
               <el-button v-if="row.isCompleted && canOperateProgress(row)" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
@@ -54,7 +54,7 @@
           <el-table-column label="走货情况" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isDelivered" type="success">已完成</app-tag>
-              <app-tag v-if="!row.isDelivered" type="info">未完成</app-tag>
+              <app-tag v-if="!row.isDelivered" type="warning">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
             </div>
           </el-table-column>

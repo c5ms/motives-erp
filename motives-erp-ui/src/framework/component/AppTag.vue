@@ -37,8 +37,7 @@ withDefaults(defineProps<{
 .app-tag.is-info:not(.is-text) { @apply bg-gray-100 text-gray-600 border-gray-200; }
 .app-tag.is-plain:not(.is-text) { @apply bg-blue-100 text-gray-800 border-gray-300; }
 
-/* text 模式：仅粗体 + 颜色 */
-.app-tag.is-text { @apply font-semibold; }
+.app-tag.is-text { /*@apply font-semibold;*/ }
 .app-tag.is-text.is-primary { @apply text-sky-600; }
 .app-tag.is-text.is-success { @apply text-green-600; }
 .app-tag.is-text.is-warning { @apply text-yellow-600; }

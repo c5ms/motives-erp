@@ -44,7 +44,7 @@ public class ProductionMaterialReturnService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto create(CreateProductionMaterialReturnCommand command) {
         var schedule = productionScheduleRepository.require(command.getProductionScheduleId());
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已和料，不可再次发起");
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已核料，不可再次发起");
 
         var bulkOrderId = schedule.getBulkOrderId();
         var factory = schedule.getFactory();
@@ -58,7 +58,7 @@ public class ProductionMaterialReturnService {
 
         var inventories = inventoryRepository.findBulkMaterial(bulkOrderId, factory.getId(), InventoryStatus.NORMAL);
 
-        AssertionUtils.mustNot(inventories.isEmpty(), "该排产未登记任何收料，无法做和料");
+        AssertionUtils.mustNot(inventories.isEmpty(), "该排产未登记任何收料，无法做核料");
 
         for (Inventory inventory : inventories) {
             var item = new ProductionMaterialReturnItem();

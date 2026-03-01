@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Schema(description = "生产和料单")
+@Schema(description = "生产核料单")
 public class ProductionMaterialReturnDto {
 
     @Schema(description = "ID")
@@ -28,7 +28,7 @@ public class ProductionMaterialReturnDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "和料单号")
+    @Schema(description = "核料单号")
     private OrderNo no;
 
     @Schema(description = "工厂ID")
@@ -58,6 +58,6 @@ public class ProductionMaterialReturnDto {
     @Schema(description = "状态")
     private ProductionMaterialReturnStatus status;
 
-    @Schema(description = "和料明细")
+    @Schema(description = "核料明细")
     private List<ProductionMaterialReturnItemDto> items;
 }

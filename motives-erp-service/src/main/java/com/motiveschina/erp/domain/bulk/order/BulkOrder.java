@@ -154,7 +154,7 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "main_composition", length = 200)
     private String mainComposition;
 
-    // 对外工厂
+    // 接单工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;

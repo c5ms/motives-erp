@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "创建生产和料单")
+@Schema(description = "创建生产核料单")
 public class CreateProductionMaterialReturnCommand {
 
     @Schema(description = "排产ID", requiredMode = Schema.RequiredMode.REQUIRED)

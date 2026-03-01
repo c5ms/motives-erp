@@ -6,41 +6,7 @@
   <app-window v-model="showDialog" height="90%" title="加工合同详情" width="1200px" @close="showDialog = false">
     <div v-if="contractDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="contractDetail.isReady && contractDetail.data" class="space-y-4 p-4">
-      <el-descriptions :column="2" border>
-        <el-descriptions-item :span="2" label="合同编号">{{ contractDetail.data.no || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="工厂">{{ contractDetail.data.factory?.shortName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="往来帐户">{{ contractDetail.data.company?.name || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="签约日期">{{ contractDetail.data.signingDate || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="总数量">{{ contractDetail.data.totalQuantity || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="总金额">{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.paymentCurrency}) : '-' }}</el-descriptions-item>
-        <el-descriptions-item label="付款方式">
-          <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="付款币种">
-          <app-dict-render :dictionary="bizDictionary.Currency" :value="contractDetail.data.paymentCurrency"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="付款账期">{{ contractDetail.data.paymentTerm || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="税率">{{ contractDetail.data.taxRate ? (contractDetail.data.taxRate).toFixed(2) + '%' : '-' }}</el-descriptions-item>
-      </el-descriptions>
-      <div v-if="contractDetail.data.items && contractDetail.data.items.length > 0">
-        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
-        <el-table :data="contractDetail.data.items" border>
-          <el-table-column label="订单编号" prop="bulkOrder.no" width="130"/>
-          <el-table-column v-slot="{row}" label="客户订单号" width="150">
-            {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
-          </el-table-column>
-          <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
-          <el-table-column align="right" label="生产数量" prop="quantity" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="unitPrice" width="130"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="130"/>
-        </el-table>
-      </div>
       <div v-if="hasContractFile">
-        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同文件</div>
         <div class="border border-gray-200 rounded bg-gray-50 overflow-auto p-4">
           <app-html-render v-if="contractContent" :content="contractContent" container-class="overflow-auto"/>
           <div v-else class="text-center py-8 text-gray-400">加载中...</div>
@@ -56,17 +22,11 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";
-import utils from "@/framework/util/Utils.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 
 const props = defineProps<{

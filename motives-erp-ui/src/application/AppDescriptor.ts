@@ -151,17 +151,11 @@ export default createApplication({
       ]
     },
     {
-      label: "出运",
-      icon: markRaw(Truck),
+      label: "船务",
+      icon: markRaw(Ship),
       children: [
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
-      ]
-    },
-    {
-      label: "关务",
-      icon: markRaw(Ship),
-      children: [
         {label: "报关委托", name: SystemPages.cus_exp_request_mgr, path: "/CusExpRequestMgr", component: CusExpRequestMgr},
         {label: "报关受理", name: SystemPages.cus_exp_dec_mgr, path: "/CusExpDecMgr", component: CusExpDecMgr},
         {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
