@@ -39,14 +39,15 @@ export interface MaterialPurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
+  permission?: {
+    edit: boolean;
+    submit: boolean;
+    delete: boolean;
+    review: boolean;
+    revoke: boolean;
+    receive: boolean;
+    regenerateContract: boolean;
+  };
   entries?: Array<MaterialPurchaseContractEntryDto>;
   receivers?: Array<MaterialPurchaseReceiverDto>;
-  permission?: {
-    edit?: boolean;
-    submit?: boolean;
-    delete?: boolean;
-    review?: boolean;
-    revoke?: boolean;
-    regenerateContract?: boolean;
-  };
 }

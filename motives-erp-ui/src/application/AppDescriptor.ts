@@ -64,6 +64,7 @@ import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTrans
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
+import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
 
 
 export default createApplication({
@@ -89,6 +90,7 @@ export default createApplication({
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
+        {label: "运维开发", name: "frontend_model_generate_mgr", path: "/FrontendModelGenerateMgr", component: FrontendModelGenerateMgr},
       ]
     },
     {
