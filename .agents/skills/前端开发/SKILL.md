@@ -80,9 +80,36 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 
 **系统字典（SysDictionary）**：与后端枚举一一对应，用于状态、类型等固定选项的展示与筛选。
 
-- **定义**：在 `application/model/dict/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 可选用于标签颜色）。
+- **定义**：在 `application/model/dict/` 下新增枚举文件，如 `XxxStatus.ts`，格式为 `export default { DRAFT: { name: "DRAFT", label: "草稿", type: "info" }, ... }`（name 与后端枚举值一致，label 为展示文案，type 用于标签颜色）。
 - **注册**：在 `application/model/dictionary/SysDictionary.ts` 中 import 该枚举，并写入 `XxxStatus: Dictionary.fromObject(XxxStatus)`。
 - **使用**：模板或表格用 `SysDictionary.XxxStatus`、`appGridFormatter.dict(SysDictionary.XxxStatus)`、`<app-dict-render :dictionary="SysDictionary.XxxStatus" :value="row.status"/>`、`<app-dict-select :dictionary="SysDictionary.XxxStatus" v-model="..."/>`。禁止手写「草稿」「已启用」等文案。
+
+**状态颜色规范**：定义字典时必须遵守以下颜色规则，确保语义一致。
+
+| 状态类型 | 颜色 | 说明 | 典型值 |
+|----------|------|------|--------|
+| **待处理/需关注** | `warning` | 需要用户处理或待办 | 草稿中、待办、待生产、待结算、待排产、未完成 |
+| **进行中/中性** | `primary` | 正常进行中的状态 | 进行中、开发中、执行中、审批中、合同草稿、盘点中 |
+| **已完成/成功** | `success` | 已完成或生效 | 已完成、已生效、已启用、正常、已排产、已结算、合同生效 |
+| **终止/重要** | `danger` | 已取消/撤销/禁用/作废/拒绝 | 已取消、已撤销、已禁用、已作废、审批拒绝、已结束、已终止 |
+
+**示例**：
+```typescript
+// 正确：草稿用 warning
+DRAFT: {name: "DRAFT", label: "草稿中", type: "warning"}
+
+// 正确：待办用 warning
+PENDING: {name: "PENDING", label: "待办", type: "warning"}
+
+// 正确：已完成用 success
+COMPLETED: {name: "COMPLETED", label: "已完成", type: "success"}
+
+// 正确：已取消用 danger
+CANCELED: {name: "CANCELED", label: "已取消", type: "danger"}
+
+// 错误：已禁用不应该是 primary
+DISABLED: {name: "DISABLED", label: "已禁用", type: "danger"} // ✅ 应该是 danger
+```
 
 **业务字典（BizDictionary）**：来自后端字典表或配置，用于币种、支付方式、国家、单位等可配置选项。
 
