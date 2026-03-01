@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.converter.BulkBudgetConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
@@ -171,7 +172,7 @@ public class BulkBudgetService {
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long budgetId) {
         var budget = bulkBudgetRepository.require(budgetId);
-        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyle().getId())
+        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyle().getId(), Lists.newArrayList(BulkOrderStatus.EFFECTIVE))
             .stream()
             .map(bulkOrderConverter::toDto)
             .toList();

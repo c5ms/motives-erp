@@ -34,8 +34,8 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     Optional<BulkOrder> findByNo(@Param("no") OrderNo no);
 
     // 找可用于预算的有效订单
-    @Query("SELECT s FROM BulkOrder s WHERE s.customer.id = :customerId AND s.status IN :statuses AND (:styleId IS NULL OR s.style.id = :styleId) AND s.id NOT IN :excludeOrderIds")
-    List<BulkOrder> findAvailableOrdersForBudget(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("statuses") List<BulkOrderStatus> statuses, @Param("excludeOrderIds") List<Long> excludeOrderIds);
+    @Query("SELECT s FROM BulkOrder s WHERE s.customer.id = :customerId AND s.status IN :statuses AND (:styleId IS NULL OR s.style.id = :styleId) ")
+    List<BulkOrder> findAvailableOrdersForBudget(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("statuses") List<BulkOrderStatus> statuses);
 
     // 找可用于 BOM 的有效订单
     @Query("SELECT s FROM BulkOrder s WHERE s.customer.id = :customerId AND s.status IN :statuses AND (:styleId IS NULL OR s.style.id = :styleId) AND s.bom IS NULL")
