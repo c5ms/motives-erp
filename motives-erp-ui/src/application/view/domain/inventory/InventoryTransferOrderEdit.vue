@@ -22,8 +22,11 @@
               <el-form-item label="调拨单号" prop="no">
                 <span>{{ detail.data.no || '-' }}</span>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo">
-                <span>{{ detail.data.styleNo || '-' }}</span>
+              <el-form-item label="款名" prop="style.styleName">
+                <span>{{ detail.data.style?.styleName || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="款号" prop="style.styleNo">
+                <span>{{ detail.data.style?.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="创建时间" prop="createAt">
                 <span>{{ detail.data.createAt ? utils.formatter.date(detail.data.createAt, SystemFormats.datetime) : '-' }}</span>
@@ -72,6 +75,7 @@ import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import InventoryTransferOrderItems from "@/application/view/domain/inventory/InventoryTransferOrderItems.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

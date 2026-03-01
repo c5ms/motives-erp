@@ -62,7 +62,6 @@
         <el-table-column v-slot="{row}" label="PO 号" width="140">
           <span>{{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
         </el-table-column>
-        <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
         <el-table-column v-slot="{row}" label="加工工厂" min-width="100">
           <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
         </el-table-column>

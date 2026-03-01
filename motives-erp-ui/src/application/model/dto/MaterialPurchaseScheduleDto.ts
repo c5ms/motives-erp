@@ -5,6 +5,7 @@ import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
 import type { MaterialPurchaseFeeDto } from '@/application/model/dto/MaterialPurchaseFeeDto.ts';
 import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialPurchaseScheduleDto {
@@ -20,6 +21,8 @@ export interface MaterialPurchaseScheduleDto {
   bulkOrder?: Partial<BulkOrderDto>;
   purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   customer?: Partial<CustomerDto>;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   quantity?: number;
   effectiveQty?: number;
   receivedQty?: number;

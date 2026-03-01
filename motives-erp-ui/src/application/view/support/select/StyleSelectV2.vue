@@ -13,8 +13,8 @@
                    @select="select">
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.styleName || item.customerStyleNo || '-' }}</span>
-        <span v-if="item.customerStyleNo" class="text-gray-400 text-sm ml-1">({{ item.customerStyleNo }})</span>
+        <span class="grow">{{ item.styleNo + ' - ' + item.styleSeason + ' - ' + item.styleYear }}</span>
+        <span class="text-gray-400 text-sm ml-1">{{ item.styleName || '-' }}</span>
       </div>
     </template>
     <template #suffix>
@@ -30,7 +30,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
 import styleApi from "@/application/api/styleApi.ts";
-import type { StyleDto } from "@/application/model/dto/StyleDto";
+import type {StyleDto} from "@/application/model/dto/StyleDto";
 import {useDebounceFn} from "@vueuse/core";
 
 defineProps<{
@@ -98,7 +98,7 @@ const select = (style: StyleDto | null) => {
   }
   modelValue.value = style.id
   selected.value = style
-  display.value = style.styleName ? (style.customerStyleNo ? `${style.styleName} (${style.customerStyleNo})` : style.styleName) : (style.customerStyleNo || '-')
+  display.value = ` ${style.styleNo + '/' + style.styleYear + '/' + style.styleSeason} (${style.styleName}) `
   emits('select', style)
 }
 

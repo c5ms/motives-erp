@@ -6,8 +6,8 @@
         <app-grid-param label="调拨单号">
           <el-input v-model.trim="transferGridParams.query.no" clearable placeholder="请输入调拨单号"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="transferGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="transferGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
         <app-grid-param label="业务类型">
           <app-dict-select v-model="transferGridParams.query.type" :dictionary="SysDictionary.InventoryTransferOrderType" clearable placeholder="全部"/>
@@ -42,7 +42,8 @@
         >
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="调拨单号" prop="no" width="140"/>
-          <el-table-column label="款号" prop="styleNo" width="130" show-overflow-tooltip/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
+          <el-table-column label="款号" prop="style.styleNo" width="130" show-overflow-tooltip/>
           <el-table-column label="业务类型" v-slot="{row}" width="130" align="center">
             <app-dict-render :dictionary="SysDictionary.InventoryTransferOrderType" :value="row.type"/>
           </el-table-column>
@@ -81,8 +82,8 @@
           <el-form-item :rules="[{required:true,message:'请选择业务类型'}]" label="业务类型" prop="type">
             <app-dict-select v-model="editor.data.type" :dictionary="SysDictionary.InventoryTransferOrderType" placeholder="请选择业务类型"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'款号不能为空'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="editor.data.styleNo" clearable placeholder="请输入款号"/>
+          <el-form-item :rules="[{required:true,message:'款号不能为空'}]" label="款号" prop="styleId">
+            <style-select-v2 v-model.trim="editor.data.styleId" clearable placeholder="请选择款号"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择调出位置'}]" label="调出位置" prop="sourceLocationType">
             <app-dict-select v-model="editor.data.sourceLocationType" :dictionary="SysDictionary.InventoryLocationType" placeholder="请选择调出位置"/>
@@ -136,6 +137,7 @@ import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const transferGrid = useDataGrid<InventoryTransferOrderDto>();
 const transferGridParams = useDataGridParams<InventoryTransferOrderQuery>({});

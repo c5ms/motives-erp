@@ -11,6 +11,9 @@
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
+          <el-form-item label="款名" prop="styleName">
+            <span>{{ plan.style?.styleName || '-' }}</span>
+          </el-form-item>
           <el-form-item label="颜色" prop="color">
             <el-input v-model="reportEditor.data.color" :disabled="!canEdit" class="report-form-input" maxlength="50" placeholder="请输入颜色"/>
           </el-form-item>

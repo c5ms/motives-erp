@@ -41,7 +41,7 @@ public class MaterialManager {
     private final MaterialTransferRepository materialTransferRepository;
     public void requestFor(MaterialPurchaseOrder order) {
         var customer = order.getCustomer();
-        var styleNo = order.getStyleNo();
+        var style = order.getStyle();
         var items = order.getItems();
 
         if (items == null || items.isEmpty()) {
@@ -73,7 +73,7 @@ public class MaterialManager {
                 .findFirst()
                 .orElseGet(() -> MaterialRequest.create(material))
                 .forPurchaseOrder(order.getId(), purpose)
-                .setStyle(styleNo)
+                .setStyle(style)
                 .setCustomer(customer)
                 .setItems(requestItems);
 
@@ -89,7 +89,7 @@ public class MaterialManager {
     public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
         var bulkBom = bulkMaterial.getGroup().getBom();
         var customer = bulkBom.getCustomer();
-        var styleNo = bulkBom.getStyleNo();
+        var style = bulkBom.getStyle();
 
         var allItems = order.getItems()
             .stream()
@@ -121,7 +121,7 @@ public class MaterialManager {
                 .findFirst()
                 .orElseGet(() -> MaterialRequest.create(bomMaterial))
                 .forBulkOrder(order.getId(), bulkMaterial.getBom().getId(), bulkMaterial.getId())
-                .setStyle(styleNo)
+                .setStyle(style)
                 .setCustomer(customer)
                 .setItems(items);
 

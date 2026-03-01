@@ -5,8 +5,8 @@
       <app-grid-param label="客户">
         <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
       </app-grid-param>
-      <app-grid-param label="款号">
-        <el-input v-model.trim="planGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+      <app-grid-param label="款式">
+        <style-select-v2 v-model="planGridQuery.query.styleId" clearable placeholder="请选择款式"/>
       </app-grid-param>
       <app-grid-param label="状态">
         <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>
@@ -27,7 +27,8 @@
         <el-table-column label="清单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenPlan)"/>
         <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
-        <el-table-column label="款号" prop="styleNo" width="100"/>
+        <el-table-column label="款号" prop="style.styleNo" width="100"/>
+        <el-table-column label="款名" prop="style.styleName" width="150"/>
         <el-table-column label="PO" prop="pos" v-slot="{row}">
           <div class="flex flex-wrap gap-1">
             <app-tag v-for="(no) in row.pos" :key="no.po">{{ no.po }}</app-tag>
@@ -52,15 +53,15 @@
     </template>
   </app-grid-view>
 
-  <app-editor-window :editor="planCreator" height="500px" title="创建订单计划" width="600px">
+  <app-editor-window :editor="planCreator" height="500px" title="创建大货用料表" width="600px">
     <app-editor-view :editor="planCreator" show-logs @save="savePlan">
       <el-form ref="PlanCreateForm" :model="planCreator.data" label-width="8em" @submit.prevent>
-        <div class="grid grid-cols-2 p-4 pr-8">
+        <div class="p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="planCreator.data.customerId" :disabled="planCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="planCreator.data.styleNo" :disabled="planCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
+          <el-form-item :rules="[{required:true,message:'请选择款式'}]" label="订单款式" prop="styleId">
+            <style-select-v2 v-model="planCreator.data.styleId" :disabled="planCreator.isEdit" @select="handleStyleSelect"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">
             <el-input v-model.trim="planCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
@@ -104,6 +105,8 @@ import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const planGrid = useDataGrid<BulkBomDto>();
 const planGridQuery = useDataGridParams<BulkBomQuery>()
@@ -124,11 +127,11 @@ const queryPlan = async (reset: boolean = false) => {
 };
 
 const deletePlan = async (plan: BulkBomDto) => {
-  await Notifier.messageConfirm('请注意，该操作不可逆,您确定要删除该订单计划么? ')
+  await Notifier.messageConfirm('请注意，该操作不可逆,您确定要删除该大货用料表么? ')
   try {
     planCreator.startWriting();
     await bulkBomApi.delete(plan.id!);
-    planCreator.addWarning("订单计划已删除");
+    planCreator.addWarning("大货用料表已删除");
     planCreator.close();
     await queryPlan();
   } catch (e) {
@@ -150,7 +153,7 @@ const savePlan = async () => {
     const saveData = {...planCreator.data} as BulkBomDto;
     planCreator.startWriting();
     const newPlan = await bulkBomApi.save(saveData);
-    Notifier.messageSuccess("订单计划已保存")
+    Notifier.messageSuccess("大货用料表已保存")
     planCreator.close();
     handleOpenPlan(newPlan);
   } catch (e) {
@@ -177,6 +180,16 @@ const handleCopyPlan = (plan: BulkBomDto) => {
     planCreator.addError(e as Error);
   }
 };
+
+const handleStyleSelect = (style: StyleDto | null) => {
+  if (!style) {
+    planCreator.data!.style = undefined
+    
+    return
+  }
+  planCreator.data!.style = {...style}
+  
+}
 
 onBackToList(() => queryPlan())
 </script>

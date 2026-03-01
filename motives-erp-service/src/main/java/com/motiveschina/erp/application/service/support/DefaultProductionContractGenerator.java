@@ -235,7 +235,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final BigDecimal totalAmountWithFee;
         private final String orderNo;
         private final String po;
-        private final String season;
         private final String productName;
 
         public ItemViewModel(int rowNo, ProductionSchedule schedule,
@@ -248,7 +247,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.plan = plan;
             this.bulkOrder = bulkOrder;
             this.bulkBom = bulkBom;
-            this.styleNo = plan != null ? plan.getStyleNo() : null;
+            this.styleNo = bulkOrder != null && bulkOrder.getStyle() != null ? bulkOrder.getStyle().getStyleNo() : null;
             this.customer = plan != null ? plan.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
             this.quantity = schedule.getQuantity();
@@ -260,7 +259,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.totalAmountWithFee = totalAmountWithFee;
             this.orderNo = bulkOrder != null && bulkOrder.getNo() != null ? bulkOrder.getNo().toString() : null;
             this.po = bulkOrder != null ? bulkOrder.getPo() : null;
-            this.season = bulkOrder != null ? bulkOrder.getSeason() : null;
             this.productName = bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null;
         }
     }

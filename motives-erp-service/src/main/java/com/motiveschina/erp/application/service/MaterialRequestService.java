@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -29,6 +30,7 @@ public class MaterialRequestService {
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialManager materialManager;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final StyleRepository styleRepository;
     private final MaterialRequestConverter materialRequestConverter;
     private final FactoryConverter factoryConverter;
 
@@ -41,7 +43,6 @@ public class MaterialRequestService {
     public Page<MaterialRequestDto> query(MaterialRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialRequest.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.material).get("code"), "%" + query.getMaterialName() + "%"))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getBulkMaterialId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkMaterialId), query.getBulkMaterialId()))

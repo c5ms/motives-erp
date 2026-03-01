@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderItemDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
@@ -26,6 +27,8 @@ public class MaterialPurchaseOrderConverter {
         return modelMapper.map(order, MaterialPurchaseOrderDto.class)
             .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setStyleId(order.getStyle() != null ? order.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(order.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setItems(toItemDtos(order.getItems()));
     }
 

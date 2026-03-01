@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -33,6 +34,7 @@ public class MaterialDevOrderService {
 
     private final CustomerRepository customerRepository;
     private final SupplierRepository supplierRepository;
+    private final StyleRepository styleRepository;
     private final MaterialDevOrderRepository materialDevOrderRepository;
 
     private final MaterialDevOrderConverter materialDevOrderConverter;
@@ -45,7 +47,9 @@ public class MaterialDevOrderService {
         AssertionUtils.must(order.getStatus() == null || order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可编辑");
 
         order.setCategory(dto.getCategory());
-        order.setStyleNo(dto.getStyleNo());
+        order.setStyle(Optional.ofNullable(dto.getStyleId()).map(styleRepository::require).orElse(null));
+        if (order.getStyle() != null) {
+        }
         order.setSeason(dto.getSeason());
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         order.setRemark(dto.getRemark());
@@ -75,7 +79,6 @@ public class MaterialDevOrderService {
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.category), query.getCategory()))
             .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialDevOrder.Fields.status).in(query.getStatusIn()))
             .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getStyleNo()) && !query.getStyleNo().isBlank(), (root, q, b) -> b.like(root.get(MaterialDevOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .getSpec();
         return materialDevOrderRepository.findAll(spec, pageable).map(materialDevOrderConverter::toDto);
     }

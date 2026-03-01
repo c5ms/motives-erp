@@ -1,7 +1,7 @@
 <template>
   <hero-page :is-loading="detail.isLoading" :is-ready="detail.isReady" :title="detail.data?.no ?? '样衣领用单'">
     <template #meta>
-      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.customerStyleNo ?? '-' }}
+      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo ?? '-' }}
     </template>
     <template #stats>
       <hero-stat label="数量">{{ detail.data?.quantity ?? 0 }}</hero-stat>

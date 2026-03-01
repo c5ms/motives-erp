@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -13,7 +14,7 @@ public class MaterialRequestItemDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "物料需求ID")
+    @Schema(description = "物料需求 ID")
     private Long planId;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
@@ -22,19 +23,25 @@ public class MaterialRequestItemDto {
     @Schema(description = "订料单耗", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal materialConsumption;
 
-    @Schema(description = "大货订单ID")
+    @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
-    @Schema(description = "大货物料ID")
+    @Schema(description = "大货物料 ID")
     private Long bulkMaterialId;
 
-    @Schema(description = "大货订单明细ID")
+    @Schema(description = "大货订单明细 ID")
     private Long bulkOrderItemId;
 
     @Schema(description = "大货订单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderItemVo bulkOrderItem;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
+
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
 }

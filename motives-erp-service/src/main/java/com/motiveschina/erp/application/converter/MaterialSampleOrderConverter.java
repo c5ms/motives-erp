@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrder;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderItem;
@@ -25,6 +26,8 @@ public class MaterialSampleOrderConverter {
         return modelMapper.map(order, MaterialSampleOrderDto.class)
             .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setStyleId(order.getStyle() != null ? order.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(order.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setItems(toItemDtos(order.getItems()));
     }
 

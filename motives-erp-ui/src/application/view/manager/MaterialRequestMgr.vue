@@ -6,20 +6,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="materialPlanGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="materialPlanGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-param>
         <app-grid-param label="物料名称">
           <el-input v-model.trim="materialPlanGridParams.query.materialName" clearable placeholder="请输入物料名称"/>
-        </app-grid-param>
-        <app-grid-param label="订单编号">
-          <el-input v-model.trim="materialPlanGridParams.query.bulkOrderId" clearable placeholder="请输入订单ID"/>
-        </app-grid-param>
-        <app-grid-param label="完成">
-          <el-select v-model="materialPlanGridParams.query.isCompleted" clearable placeholder="全部">
-            <el-option :value="true" label="是"/>
-            <el-option :value="false" label="否"/>
-          </el-select>
         </app-grid-param>
       </template>
 
@@ -49,6 +37,9 @@
           </el-table-column>
           <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
+          </el-table-column>
+          <el-table-column label="款式" v-slot="{row}" width="200">
+            <style-cell :style="row.style" border/>
           </el-table-column>
           <el-table-column label="供应商" v-slot="{row}" min-width="200">
             <supplier-cell :supplier="row.supplier" border/>
@@ -122,6 +113,7 @@ import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
+import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
@@ -131,6 +123,7 @@ import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
 import MaterialTransferEditor from "@/application/view/domain/material/MaterialTransferEditor.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});

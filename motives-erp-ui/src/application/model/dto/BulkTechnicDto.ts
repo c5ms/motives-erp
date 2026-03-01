@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkTechnicDto {
   id?: number;
@@ -8,7 +9,8 @@ export interface BulkTechnicDto {
   no?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   remark?: string;
   description?: string;
   fileIds?: Array<number>;

@@ -80,7 +80,6 @@ export default createApplication({
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
-        {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
         {label: "货代公司", name: SystemPages.forwarder_mgr, path: "/ForwarderMgr", component: ForwarderMgr},
@@ -109,6 +108,7 @@ export default createApplication({
       label: "开发",
       icon: markRaw(Material),
       children: [
+        {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
         {label: "打样排产", name: SystemPages.sample_schedule_mgr, path: "/SampleProductionScheduleMgr", component: SampleProductionScheduleMgr},
         {label: "样衣领用", name: SystemPages.sample_usage_mgr, path: "/SampleUsageMgr", component: SampleUsageMgr},

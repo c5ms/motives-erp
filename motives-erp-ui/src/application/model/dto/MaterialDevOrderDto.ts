@@ -1,6 +1,7 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialDevRecordDto } from '@/application/model/dto/MaterialDevRecordDto.ts';
 import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface MaterialDevOrderDto {
   id?: number;
@@ -11,7 +12,8 @@ export interface MaterialDevOrderDto {
   category?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   season?: string;
   remark?: string;
   status?: string;

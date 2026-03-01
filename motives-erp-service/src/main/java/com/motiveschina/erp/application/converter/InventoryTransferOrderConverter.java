@@ -35,7 +35,9 @@ public class InventoryTransferOrderConverter {
             .setId(transfer.getId())
             .setNo(transfer.getNo() != null ? transfer.getNo().toString() : null)
             .setType(transfer.getType())
-            .setStyleNo(transfer.getStyleNo())
+            
+            .setStyleId(transfer.getStyle() != null ? transfer.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(transfer.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setSourceFactoryId(sourceFactory != null ? sourceFactory.getId() : null)
             .setSourceFactory(Optional.ofNullable(sourceFactory).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setTargetFactoryId(targetFactory != null ? targetFactory.getId() : null)
@@ -66,7 +68,9 @@ public class InventoryTransferOrderConverter {
             .setPurchaseOrder(Optional.ofNullable(item.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
             .setMaterialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
             .setMaterial(Optional.ofNullable(item.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
-            .setStyleNo(item.getStyleNo())
+            .setStyleId(item.getStyle() != null ? item.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(item.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
+            
             .setQuantity(item.getQuantity());
     }
 }

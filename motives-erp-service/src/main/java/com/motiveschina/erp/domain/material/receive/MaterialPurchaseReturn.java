@@ -73,8 +73,8 @@ public class MaterialPurchaseReturn extends AbstractDomainRoot {
 
     public boolean isCompleted() {
         return this.returnDate != null && this.reason != null && !this.reason.isBlank()
-               && this.supplier != null && this.materialCategory != null
-               && this.items != null && !this.items.isEmpty();
+            && this.supplier != null && this.materialCategory != null
+            && this.items != null && !this.items.isEmpty();
     }
 
     public void revoke() {

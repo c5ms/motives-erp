@@ -7,14 +7,14 @@
       <app-grid-param label="客户">
         <customer-select-v2 v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
       </app-grid-param>
-      <app-grid-param label="款号">
-        <el-input v-model="bulkOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+      <app-grid-param label="款式">
+        <style-select-v2 v-model="bulkOrderGridParams.query.styleId" clearable placeholder="请选择款式"/>
       </app-grid-param>
       <app-grid-param label="状态">
         <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
       </app-grid-param>
-      <app-grid-param label="PO号">
-        <el-input v-model="bulkOrderGridParams.query.po" clearable placeholder="请输入PO号"/>
+      <app-grid-param label="客户订单号">
+        <el-input v-model="bulkOrderGridParams.query.po" clearable placeholder="请输入客户订单号"/>
       </app-grid-param>
     </template>
 
@@ -35,10 +35,11 @@
         <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
         <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="130"/>
-        <el-table-column label="PO号" prop="po" v-slot="{row}" width="140">
+        <el-table-column label="PO 号" prop="po" v-slot="{row}" width="140">
           <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
         </el-table-column>
-        <el-table-column label="款号" prop="styleNo" width="100"/>
+        <el-table-column label="款号" prop="style.styleNo" width="120"/>
+        <el-table-column label="款名" prop="style.styleName" width="150"/>
         <el-table-column label="品名" prop="productName" width="100"/>
         <el-table-column label="主面料" prop="mainFabric" width="150"/>
         <el-table-column label="颜色" prop="color"/>
@@ -74,7 +75,7 @@
           <el-button-group>
             <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
             <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-            <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
+            <el-button :disabled="row.permission.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -85,27 +86,23 @@
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
       <el-form ref="bulkOrderCreateForm" :model="bulkOrderCreator.data" label-width="10em" @submit.prevent>
         <div class="grid grid-cols-2 p-8 pr-12">
-          <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户名称" prop="customerId">
+          <el-form-item :rules="[{required: true, message: '客户必填'}]" label="来单客户" prop="customerId">
             <customer-select-v2 v-model="bulkOrderCreator.data.customerId"/>
           </el-form-item>
-          <el-form-item :rules="[{required: true, message: '款号必填'}]" label="订单款号" prop="styleNo">
-            <el-input v-model.trim="bulkOrderCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
+          <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
+            <style-select-v2 v-model="bulkOrderCreator.data.styleId" />
           </el-form-item>
-          <el-form-item label="订单款季" prop="season">
-            <el-input v-model.trim="bulkOrderCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
-          </el-form-item>
-          <br>
           <el-form-item :rules="[{required: true, message: '订单日期必填'}]" label="来单日期" prop="orderDate">
             <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
             <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
-          <el-form-item :rules="[{required: true, message: 'PO号必填'}]" label="PO号" prop="po">
-            <el-input v-model.trim="bulkOrderCreator.data.po" clearable maxlength="50" placeholder="请输入PO号"/>
+          <el-form-item :rules="[{required: true, message: '客户订单号必填'}]" label="客户订单号" prop="po">
+            <el-input v-model.trim="bulkOrderCreator.data.po" clearable maxlength="50" placeholder="请输入客户订单号"/>
           </el-form-item>
-          <el-form-item label="PO子单号" prop="poItem">
-            <el-input v-model.trim="bulkOrderCreator.data.poItem" clearable maxlength="50" placeholder="请输入PO子单号"/>
+          <el-form-item label="客户子单号" prop="poItem">
+            <el-input v-model.trim="bulkOrderCreator.data.poItem" clearable maxlength="50" placeholder="请输入客户子单号"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
             <el-input type="number" v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
@@ -155,7 +152,6 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import type { BulkOrderQuery } from "@/application/model/query/BulkOrderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
@@ -168,10 +164,12 @@ import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
 import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
-
+import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();

@@ -24,10 +24,10 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="PO号" v-slot="{row}" width="150">
+          <el-table-column label="客户订单号" v-slot="{row}" width="150">
             {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
+          <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="合同状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">

@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,12 +29,13 @@ public class InventoryUnit {
     @JoinColumn(name = "unit_supplier_id")
     private Supplier supplier;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "unit_style_id")
+    private Style style;
+
     // 单件价值
     @Column(name = "unit_price")
     private BigDecimal unitPrice;
-
-    @Column(name = "unit_style_no", length = 200)
-    private String styleNo;
 
     @Column(name = "unit_color", length = 100)
     private String color;
@@ -50,11 +52,11 @@ public class InventoryUnit {
         return inventoryUnit;
     }
 
-    public static InventoryUnit sampleGarment(String styleNo) {
+    public static InventoryUnit sampleGarment(Style style) {
         var u = new InventoryUnit();
         u.setType(InventoryUnitType.SAMPLE_GARMENT);
-        u.setStyleNo(styleNo);
         u.setUnitPrice(BigDecimal.ZERO);
+        u.setStyle(style);
         return u;
     }
 

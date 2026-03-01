@@ -6,7 +6,6 @@ export interface BulkBudgetMaterialDto {
   createAt?: string;
   updateAt?: string;
   category?: string;
-  styleNo?: string;
   part?: string;
   materialId?: number;
   material?: Partial<MaterialDto>;

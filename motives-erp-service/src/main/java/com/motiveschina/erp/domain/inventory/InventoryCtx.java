@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.inventory;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,6 +29,11 @@ public class InventoryCtx {
     @JoinColumn(name = "rel_customer_id")
     private Customer customer;
 
+    // todo 库存上下文需要款吗？
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
+
     // 关联采购计划
     @Column(name = "rel_material_purchase_id")
     private Long materialPurchaseId;
@@ -44,10 +50,6 @@ public class InventoryCtx {
     @Column(name = "rel_purchase_order_id")
     private Long purchaseOrderId;
 
-    // 大货款号
-    @Column(name = "style_no")
-    private String styleNo;
-
     @Column(name = "rel_sample_receipt_id")
     private Long sampleReceiptId;
 
@@ -60,24 +62,22 @@ public class InventoryCtx {
     @Column(name = "rel_sample_order_receipt_id")
     private Long sampleOrderReceiptId;
 
-    public static InventoryCtx forSampleReceipt(Long sampleReceiptId, Long sampleReceiptItemId, String styleNo, Customer customer) {
+    public static InventoryCtx forSampleReceipt(Long sampleReceiptId, Long sampleReceiptItemId, Customer customer) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.SAMPLE_RECEIPT);
         ctx.setType(InventoryType.SAMPLE_GARMENT);
         ctx.setSampleReceiptId(sampleReceiptId);
         ctx.setSampleReceiptItemId(sampleReceiptItemId);
-        ctx.setStyleNo(styleNo);
         ctx.setCustomer(customer);
         return ctx;
     }
 
-    public static InventoryCtx forSampleOrderReceipt(Long sampleOrderId, Long sampleOrderReceiptId, String styleNo, Customer customer) {
+    public static InventoryCtx forSampleOrderReceipt(Long sampleOrderId, Long sampleOrderReceiptId, Customer customer) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.SAMPLE_ORDER);
         ctx.setType(InventoryType.SAMPLE_GARMENT);
         ctx.setSampleOrderId(sampleOrderId);
         ctx.setSampleOrderReceiptId(sampleOrderReceiptId);
-        ctx.setStyleNo(styleNo);
         ctx.setCustomer(customer);
         return ctx;
     }
@@ -89,7 +89,6 @@ public class InventoryCtx {
         ctx.setBulkOrderId(purchaseSchedule.getBulkOrderId());
         ctx.setPurchaseOrderId(purchaseSchedule.getPurchaseOrderId());
         ctx.setMaterialPurchaseId(purchaseSchedule.getId());
-        ctx.setStyleNo(purchaseSchedule.getStyleNo());
         ctx.setCustomer(purchaseSchedule.getCustomer());
         return ctx;
     }
@@ -108,7 +107,6 @@ public class InventoryCtx {
         newCtx.setSource(InventorySource.FORWARD);
         newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
-        newCtx.setStyleNo(ctx.getStyleNo());
         newCtx.setMaterialPurchaseId(ctx.getMaterialPurchaseId());
         newCtx.setPurchaseOrderId(ctx.getPurchaseOrderId());
         return newCtx;
@@ -119,7 +117,6 @@ public class InventoryCtx {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.TRANSFER);
         ctx.setType(InventoryType.BULK_MATERIAL);
-        ctx.setStyleNo(receiptItem.getStyleNo());
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
         ctx.setPurchaseOrderId(receiptItem.getPurchaseOrderId());
         ctx.setTransferOrderId(receiptItem.getTransfer().getId());

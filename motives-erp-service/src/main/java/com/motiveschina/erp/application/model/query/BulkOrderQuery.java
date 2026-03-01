@@ -11,9 +11,6 @@ public class BulkOrderQuery {
     @Schema(description = "订单编号")
     private String no;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "PO号")
     private String po;
 
@@ -22,5 +19,8 @@ public class BulkOrderQuery {
 
     @Schema(description = "订单状态")
     private BulkOrderStatus status;
+
+    @Schema(description = "款式 ID")
+    private Long styleId;
 }
 

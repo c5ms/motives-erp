@@ -7,7 +7,7 @@
     size="480px"
     @close="handleClose"
   >
-    <div v-if="businessType && businessId != null" class="flex h-full flex-col overflow-hidden">
+    <div v-if="businessType && businessId != null" class="flex h-full flex-col overflow-hidden p-2">
       <div class=" border-b border-gray-100 pb-5 pt-1">
         <div class="comment-input-card">
           <div class="comment-input-label">发表评论</div>

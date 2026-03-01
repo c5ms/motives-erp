@@ -31,9 +31,9 @@
                 <customer-select-v2 v-if="technicManualDetail.isEditing" v-model="technicManualDetail.data.customerId"/>
                 <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
-                <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.styleNo" clearable maxlength="50"/>
-                <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.styleNo || '-' }}</span>
+              <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
+                <style-select-v2 v-if="technicManualDetail.isEditing" v-model="technicManualDetail.data.styleId" :disabled="!!technicManualDetail.data.id"/>
+                <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
               <el-form-item class="col-span-4" label="备注" prop="remark">
                 <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
@@ -91,6 +91,7 @@ import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

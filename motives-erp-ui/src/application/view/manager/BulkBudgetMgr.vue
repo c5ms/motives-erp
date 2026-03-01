@@ -6,8 +6,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="budgetGridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="budgetGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="budgetGridQuery.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="budgetGridQuery.query.status" :dictionary="SysDictionary.BulkBudgetStatus" clearable placeholder="全部"/>
@@ -28,7 +28,8 @@
           <el-table-column label="预算编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBudget)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBudgetStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="面料费" prop="fabricFee" align="right" width="100">
             <template #default="{row}">
               {{ row.fabricFee != null ? row.fabricFee.toFixed(2) : '-' }}
@@ -61,13 +62,13 @@
 
   <app-editor-window :editor="budgetCreator" height="500px" title="创建大货预算" width="600px">
     <app-editor-view :editor="budgetCreator" show-logs @save="saveBudget">
-      <el-form ref="BudgetCreateForm" :model="budgetCreator.data" label-width="5em" @submit.prevent>
+      <el-form ref="BudgetCreateForm" :model="budgetCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="budgetCreator.data.customerId" :disabled="budgetCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="budgetCreator.data.styleNo" :disabled="budgetCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
+          <el-form-item :rules="[{required:true,message:'请选择款式'}]" label="订单款式" prop="styleId">
+            <style-select-v2 v-model="budgetCreator.data.styleId" :disabled="budgetCreator.isEdit"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
             <el-input type="number" v-model="budgetCreator.data.exchangeRate" placeholder="请输入汇率"/>
@@ -113,6 +114,8 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();
 const budgetGridQuery = useDataGridParams<BulkBudgetQuery>()

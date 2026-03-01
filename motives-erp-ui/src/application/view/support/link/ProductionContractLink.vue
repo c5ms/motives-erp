@@ -30,10 +30,10 @@
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
         <el-table :data="contractDetail.data.items" border>
           <el-table-column label="订单编号" prop="bulkOrder.no" width="130"/>
-          <el-table-column v-slot="{row}" label="PO号" width="150">
+          <el-table-column v-slot="{row}" label="客户订单号" width="150">
             {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
+          <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
           <el-table-column align="right" label="生产数量" prop="quantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="unitPrice" width="130"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="130"/>

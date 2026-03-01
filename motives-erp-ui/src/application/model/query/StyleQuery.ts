@@ -1,6 +1,6 @@
 export interface StyleQuery {
   customerId?: number;
-  customerStyleNo?: string;
+  styleNo?: string;
   styleName?: string;
   styleSeason?: string;
   styleYear?: number;

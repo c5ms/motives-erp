@@ -15,8 +15,11 @@ public class BulkBomVo {
     @Schema(description = "物料清单编号")
     private OrderNo no;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息")
+    private StyleVo style;
 
     @Schema(description = "状态")
     private BulkBomStatus status;

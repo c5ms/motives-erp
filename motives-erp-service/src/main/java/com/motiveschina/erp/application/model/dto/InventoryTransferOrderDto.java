@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderBizType;
 import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
@@ -26,21 +27,22 @@ public class InventoryTransferOrderDto {
     @Schema(description = "业务类型")
     private InventoryTransferOrderBizType type;
 
-    @NotBlank(message = "款号不能为空")
-    @Size(max = 100, message = "款号长度不能超过100个字符")
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "位置类型")
     private InventoryLocationType sourceLocationType;
 
-    @Schema(description = "源工厂ID")
+    @Schema(description = "源工厂 ID")
     private Long sourceFactoryId;
 
     @Schema(description = "源工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo sourceFactory;
 
-    @Schema(description = "目标工厂ID")
+    @Schema(description = "目标工厂 ID")
     private Long targetFactoryId;
 
     @Schema(description = "目标工厂信息", accessMode = Schema.AccessMode.READ_ONLY)

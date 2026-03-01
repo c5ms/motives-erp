@@ -37,6 +37,8 @@ public class MaterialRequestConverter {
             .setBulkMaterial(Optional.ofNullable(plan.getBulkMaterialId()).flatMap(bulkMaterialRepository::findById).map(m -> modelMapper.map(m, BulkMaterialVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(plan.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setPurchaseOrder(Optional.ofNullable(plan.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
+            .setStyleId(plan.getStyle() != null ? plan.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(plan.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setItems(toItemDtos(plan.getItems()))
             ;
     }
@@ -54,7 +56,9 @@ public class MaterialRequestConverter {
         return modelMapper.map(item, MaterialRequestItemDto.class)
             .setBulkOrderItem(Optional.ofNullable(item.getBulkOrderItemId()).flatMap(bulkOrderItemRepository::findById).map(o -> modelMapper.map(o, BulkOrderItemVo.class)).orElse(null))
             .setPlanId(item.getPlan() != null ? item.getPlan().getId() : null)
-            .setCustomerId(item.getCustomer() != null ? item.getCustomer().getId() : null);
+            .setCustomerId(item.getCustomer() != null ? item.getCustomer().getId() : null)
+            .setStyleId(item.getStyle() != null ? item.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(item.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null));
     }
 
 }

@@ -6,8 +6,8 @@
           <app-grid-param label="客户">
             <customer-select-v2 v-model="styleGridParams.query.customerId" clearable placeholder="全部"/>
           </app-grid-param>
-          <app-grid-param label="客户款号">
-            <el-input v-model="styleGridParams.query.customerStyleNo" clearable placeholder="包含"/>
+          <app-grid-param label="款号">
+            <el-input v-model="styleGridParams.query.styleNo" clearable placeholder="包含"/>
           </app-grid-param>
           <app-grid-param label="款式名称">
             <el-input v-model="styleGridParams.query.styleName" clearable placeholder="包含"/>
@@ -32,7 +32,7 @@
           <el-table :data="styleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelectStyle">
             <el-table-column label="#" prop="id" width="60"/>
             <el-table-column label="客户" width="120" prop="customer.shortName"/>
-            <el-table-column label="客户款号" prop="customerStyleNo" width="120" :formatter="appGridFormatter.link(handleSelectStyle)"/>
+            <el-table-column label="款号" prop="styleNo" width="120" :formatter="appGridFormatter.link(handleSelectStyle)"/>
             <el-table-column label="款式名称" prop="styleName" width="180"/>
             <el-table-column label="款式季节" prop="styleSeason" width="100"/>
             <el-table-column label="款式年份" prop="styleYear" align="center" width="90"/>

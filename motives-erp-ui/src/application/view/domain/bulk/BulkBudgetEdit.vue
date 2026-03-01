@@ -25,9 +25,9 @@
               <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户" prop="customerId">
                 <span>{{ budgetDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
-                <el-input v-if="budgetDetail.isEditing" v-model.trim="budgetDetail.data.styleNo" clearable maxlength="50"/>
-                <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.styleNo || '-' }}</span>
+              <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
+                <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id" />
+                <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.BulkBudgetStatus" :value="budgetDetail.data.status"/>
@@ -84,6 +84,8 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
 import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const props = defineProps<{
   id: number;
@@ -171,6 +173,7 @@ const handleDelete = async () => {
     budgetDetail.finishWriting();
   }
 };
+
 
 loadBudget()
 </script>

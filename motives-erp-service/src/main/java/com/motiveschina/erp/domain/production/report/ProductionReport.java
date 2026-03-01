@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -65,18 +66,16 @@ public class ProductionReport extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
+
     /**
      * 工厂（用于统计查询）
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
-
-    /**
-     * 款号
-     */
-    @Column(name = "style_no", length = 50)
-    private String styleNo;
 
     /**
      * 颜色
@@ -167,7 +166,7 @@ public class ProductionReport extends AbstractDomainRoot {
         report.customer = plan.getCustomer();
         report.factory = factory;
         report.schedule = schedule;
-        report.styleNo = plan.getStyleNo();
+
         return report;
     }
 
@@ -179,6 +178,14 @@ public class ProductionReport extends AbstractDomainRoot {
      */
     public ProductionReport withReportDate(LocalDate reportDate) {
         this.reportDate = reportDate;
+        return this;
+    }
+
+    /**
+     * 款号
+     */
+    public ProductionReport withStyle(Style style) {
+        this.style = style;
         return this;
     }
 

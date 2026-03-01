@@ -119,7 +119,7 @@ public class Material extends AbstractDomainRoot {
     private String colorEn;
 
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal price=BigDecimal.ZERO;
+    private BigDecimal price = BigDecimal.ZERO;
 
     @Column(name = "special_price")
     private Boolean specialPrice = false;

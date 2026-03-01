@@ -7,7 +7,7 @@ export interface StyleDto {
   updateAt?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
-  customerStyleNo?: string;
+  styleNo?: string;
   styleSeason?: string;
   styleYear?: number;
   styleName?: string;

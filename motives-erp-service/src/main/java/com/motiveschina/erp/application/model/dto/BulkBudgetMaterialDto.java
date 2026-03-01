@@ -27,17 +27,14 @@ public class BulkBudgetMaterialDto {
     @Schema(description = "类型")
     private MaterialCategory category;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "部位")
     private String part;
 
-    @Schema(description = "物料ID")
-    private Long materialId;
-
-    @Schema(description = "物料信息")
-    private MaterialVo material;
+//    @Schema(description = "物料ID")
+//    private Long materialId;
+//
+//    @Schema(description = "物料信息")
+//    private MaterialVo material;
 
     @Schema(description = "规格说明")
     private String specification;

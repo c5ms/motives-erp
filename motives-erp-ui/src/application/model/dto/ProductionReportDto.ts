@@ -3,6 +3,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionRequestDto } from '@/application/model/dto/ProductionRequestDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface ProductionReportDto {
   id?: number;
@@ -18,7 +19,8 @@ export interface ProductionReportDto {
   customer?: Partial<CustomerDto>;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   color?: string;
   remark?: string;
   materialReleaseDate?: string;

@@ -25,18 +25,18 @@
               <el-form-item label="客户" prop="customerId">
                 <span>{{ detail.data.customer?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo">
-                <span>{{ detail.data.styleNo || '-' }}</span>
+              <el-form-item label="款名" prop="style.styleName">
+                <span v-if="!detail.isEditing">{{ detail.data.style?.styleName || '-' }}</span>
+                <style-select-v2 v-if="detail.isEditing" v-model="detail.data.styleId" class="w-full" clearable placeholder="请选择款式"/>
+              </el-form-item>
+              <el-form-item label="款号" prop="style.styleNo">
+                <span>{{ detail.data.style.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="物料类型" prop="category">
                 <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data.category"/>
               </el-form-item>
               <el-form-item label="采购目的" prop="purpose">
                 <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" :value="detail.data.purpose"/>
-              </el-form-item>
-              <el-form-item label="季节" prop="season">
-                <el-input v-if="detail.isEditing" v-model.trim="detail.data.season" clearable maxlength="50"/>
-                <span v-if="!detail.isEditing">{{ detail.data.season || '-' }}</span>
               </el-form-item>
             </div>
             <el-form-item class="col-span-4" label="备注" prop="remark">
@@ -67,6 +67,7 @@ import MaterialPurchaseOrderService from "@/application/service/MaterialPurchase
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import MaterialPurchaseOrderItems from "@/application/view/domain/material/MaterialPurchaseOrderItems.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

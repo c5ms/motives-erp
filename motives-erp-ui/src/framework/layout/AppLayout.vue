@@ -52,7 +52,7 @@
     </div>
     <div class="top-menu-bar-body">
       <div class="top-menu-bar-view-container">
-        <AppNativeBar/>
+        <AppNativeBar @refresh="handleRefresh"/>
         <div class="top-menu-bar-view-content">
           <div class="absolute h-full w-full" v-loading="isRefreshing">
             <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
@@ -166,6 +166,13 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   }
 };
 
+const handleRefresh = () => {
+  isRefreshing.value=true
+  nextTick(()=>{
+      isRefreshing.value=false
+  })
+}
+
 </script>
 
 <style>
@@ -177,7 +184,7 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
 }
 
 .top-menu-bar {
-  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2 flex-shrink-0;
+  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2 ;
 }
 
 .top-menu-bar-content {

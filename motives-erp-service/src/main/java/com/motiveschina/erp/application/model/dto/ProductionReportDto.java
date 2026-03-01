@@ -18,43 +18,46 @@ public class ProductionReportDto {
     @NotNull(message = "日报日期不能为空")
     private LocalDate reportDate;
 
-    @Schema(description = "生产需求ID")
-    @NotNull(message = "生产需求ID不能为空")
+    @Schema(description = "生产需求 ID")
+    @NotNull(message = "生产需求 ID 不能为空")
     private Long planId;
 
     @Schema(description = "生产需求信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionRequestVo plan;
 
-    @Schema(description = "排产ID")
+    @Schema(description = "排产 ID")
     private Long scheduleId;
 
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo schedule;
 
-    @Schema(description = "大货订单ID")
+    @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "合同ID")
+    @Schema(description = "合同 ID")
     private Long contractId;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "工厂ID")
-    @NotNull(message = "工厂ID不能为空")
+    @Schema(description = "工厂 ID")
+    @NotNull(message = "工厂 ID 不能为空")
     private Long factoryId;
 
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "颜色")
     private String color;

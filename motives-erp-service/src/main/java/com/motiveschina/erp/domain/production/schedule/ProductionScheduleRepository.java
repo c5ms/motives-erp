@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.DomainRepository;

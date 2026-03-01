@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -35,8 +36,9 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no", length = 100)
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     @Column(name = "season", length = 50)
     private String season;

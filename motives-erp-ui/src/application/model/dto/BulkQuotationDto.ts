@@ -1,11 +1,15 @@
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+
 export interface BulkQuotationDto {
   id?: number;
   version?: number;
   no?: string;
   customerId?: number;
-  customerName?: string;
+  customer?: Partial<CustomerDto>;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   season?: string;
-  styleNo?: string;
   productName?: string;
   attachment?: string;
   remark?: string;

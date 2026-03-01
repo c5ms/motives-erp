@@ -32,7 +32,7 @@
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SampleOrderStatus)" align="center" label="状态" prop="status" width="90"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SampleOrderResult)" align="center" label="结果" prop="result" width="90"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="120"/>
-        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户款号" prop="style.customerStyleNo" width="120"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款号" prop="style.styleNo" width="120"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款式名称" prop="style.styleName" width="150"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款式季节" prop="style.styleSeason" width="90"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" align="center" label="款式年份" prop="style.styleYear" width="90"/>

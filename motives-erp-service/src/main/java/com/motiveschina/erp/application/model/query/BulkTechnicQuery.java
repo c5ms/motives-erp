@@ -11,9 +11,6 @@ public class BulkTechnicQuery {
     @Schema(description = "编号")
     private String no;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "客户ID")
     private Long customerId;
 

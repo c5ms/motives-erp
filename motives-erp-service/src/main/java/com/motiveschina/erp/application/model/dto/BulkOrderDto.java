@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.application.permission.BulkOrderPermission;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -24,14 +27,21 @@ public class BulkOrderDto {
     @Schema(description = "ID")
     private Long id;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderPermission permission;
 
     @Schema(description = "订单编号")
     private OrderNo no;
@@ -40,12 +50,14 @@ public class BulkOrderDto {
     @Schema(description = "订单日期")
     private LocalDate orderDate;
 
-    @NotBlank(message = "款号不能为空")
-    @Size(max = 50, message = "款号长度不能超过50个字符")
-    @Schema(description = "款号")
-    private String styleNo;
+    @NotNull(message = "款式 ID 不能为空")
+    @Schema(description = "款式 ID")
+    private Long styleId;
 
-    @Size(max = 500, message = "款描述长度不能超过500个字符")
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
+    @Size(max = 500, message = "款描述长度不能超过 500 个字符")
     @Schema(description = "款描述")
     private String styleDescription;
 
@@ -127,11 +139,7 @@ public class BulkOrderDto {
     @Schema(description = "大货件数总数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer totalQuantity;
 
-    @Size(max = 50, message = "季节长度不能超过50个字符")
-    @Schema(description = "季节")
-    private String season;
-
-    @Size(max = 50, message = "价格条款长度不能超过50个字符")
+    @Size(max = 50, message = "价格条款长度不能超过 50 个字符")
     @Schema(description = "价格条款")
     private String incoterms;
 

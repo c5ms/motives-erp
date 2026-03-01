@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -22,14 +23,17 @@ public class BulkBomGroupDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "物料清单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "物料清单 ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bomId;
 
-    @Schema(description = "客户ID", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "客户 ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long customerId;
 
-    @Schema(description = "款号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "按订单配置")
     private Boolean configByOrder;

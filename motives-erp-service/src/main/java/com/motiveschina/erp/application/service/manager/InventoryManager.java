@@ -352,14 +352,14 @@ public class InventoryManager {
     public void confirmSampleReceipt(SampleOrderReceipt receipt) {
         if (receipt == null || receipt.getQuantity() == null || receipt.getQuantity() <= 0) return;
         var order = receipt.getSampleOrder();
-        var styleNo = order.getStyle().getCustomerStyleNo();
         var customer = order.getCustomer();
+        var style=order.getStyle();
         var businessTime = receipt.getReceiptDate() != null ? receipt.getReceiptDate().atStartOfDay() : null;
         var qty = BigDecimal.valueOf(receipt.getQuantity());
-        var ctx = InventoryCtx.forSampleOrderReceipt(order.getId(), receipt.getId(), styleNo, customer);
-        var unit = InventoryUnit.sampleGarment(styleNo);
+        var ctx = InventoryCtx.forSampleOrderReceipt(order.getId(), receipt.getId(),  customer);
+        var unit = InventoryUnit.sampleGarment(style);
         var location = InventoryLocation.factory(null);
-        var existing = inventoryRepository.findSampleGarmentByStyleNoAndCustomer(styleNo, customer.getId());
+        var existing = inventoryRepository.findSampleGarmentByStyleIdAndCustomerId(style.getId(), customer.getId());
         InventoryLog ctxLog = new InventoryLog();
         ctxLog.setSampleOrderId(order.getId());
         ctxLog.setSampleOrderReceiptId(receipt.getId());
@@ -393,10 +393,10 @@ public class InventoryManager {
      */
     public void deductForSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getQuantity() == null || usage.getQuantity() <= 0) return;
-        var styleNo = usage.getStyle() != null ? usage.getStyle().getCustomerStyleNo() : null;
-        AssertionUtils.must(styleNo != null, "款式不能为空");
+        var style=usage.getStyle();
+        AssertionUtils.must(style != null, "款式不能为空");
         var qty = BigDecimal.valueOf(usage.getQuantity());
-        var inventories = inventoryRepository.findSampleGarmentByStyleNo(styleNo);
+        var inventories = inventoryRepository.findSampleGarmentByStyleId(style.getId());
         AssertionUtils.mustNot(CollectionUtils.isEmpty(inventories), "未找到对应的样衣库存");
         var totalAvailable = inventories.stream()
             .map(i -> i.getQuantity().getAvailableQty())
@@ -435,10 +435,10 @@ public class InventoryManager {
     public void confirmSampleDelivery(SampleOrderDelivery delivery) {
         if (delivery == null || delivery.getQuantity() == null || delivery.getQuantity() <= 0) return;
         var order = delivery.getSampleOrder();
-        var styleNo = order.getStyle().getCustomerStyleNo();
+        var style = order.getStyle();
         var qty = BigDecimal.valueOf(delivery.getQuantity());
         var businessTime = delivery.getDeliveryDate() != null ? delivery.getDeliveryDate().atStartOfDay() : null;
-        var inventories = inventoryRepository.findSampleGarmentByStyleNo(styleNo);
+        var inventories = inventoryRepository.findSampleGarmentByStyleId(style.getId());
         AssertionUtils.mustNot(CollectionUtils.isEmpty(inventories), "未找到对应的样衣库存");
         var totalAvailable = inventories.stream()
             .map(i -> i.getQuantity().getAvailableQty())

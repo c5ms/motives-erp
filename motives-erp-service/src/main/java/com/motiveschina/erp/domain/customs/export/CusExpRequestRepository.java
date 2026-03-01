@@ -13,7 +13,7 @@ public interface CusExpRequestRepository extends DomainRepository<CusExpRequest,
 
     List<CusExpRequest> findByCusExpDecId(Long cusExpDecId);
 
-    // 找可用于报关委托的报关申请（EFFECTIVE 状态，未关联委托的）
+    // 找可用于报关委托的报关申请
     @Query("SELECT r FROM CusExpRequest r WHERE r.cusExpDecId IS NULL AND r.status = 'EFFECTIVE' ORDER BY r.id ASC")
     List<CusExpRequest> findAvailableForCusExpDec();
 }

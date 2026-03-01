@@ -8,8 +8,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="params.query.customerId"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model="params.query.styleNo" clearable placeholder="款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="params.query.styleId"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
@@ -26,10 +26,11 @@
         <el-table :data="grid.rows" border height="100%" row-key="id">
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
-          <el-table-column label="客户" prop="customerName"/>
+          <el-table-column label="客户" prop="customer.name"/>
+          <el-table-column label="款号" prop="style.styleNo" width="110"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="报价轮次" prop="quotationRound"/>
           <el-table-column label="款季" prop="season" width="80"/>
-          <el-table-column label="款号" prop="styleNo" width="110"/>
           <el-table-column label="颜色" prop="color" width="80"/>
           <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()"/>
           <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()"/>
@@ -60,11 +61,11 @@
               <el-form-item :rules="[{required:true,message:'客户必选'}]" label="客户" prop="customerId">
                 <customer-select-v2 v-model="editor.data!.customerId"/>
               </el-form-item>
+              <el-form-item :rules="[{required:true,message:'款式必填'}]" label="订单款式" prop="styleId">
+                <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect"/>
+              </el-form-item>
               <el-form-item label="款季" prop="season">
                 <el-input v-model.trim="editor.data!.season" clearable maxlength="50"/>
-              </el-form-item>
-              <el-form-item :rules="[{required:true,message:'款号必填'}]" label="款号" prop="styleNo">
-                <el-input v-model.trim="editor.data!.styleNo" clearable maxlength="50"/>
               </el-form-item>
               <el-form-item label="品名" prop="productName">
                 <el-input v-model.trim="editor.data!.productName" clearable maxlength="100"/>
@@ -129,6 +130,8 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import XEUtils from "xe-utils/ctor";
 
 const formRef = useTemplateRef<FormInstance>('formRef');
@@ -140,6 +143,16 @@ const calculateGp = () => {
   const d = editor.data;
   if (!d?.unitPrice || !d?.unitCost || d.unitPrice <= 0) return;
   d.gp = Number((((d.unitPrice - d.unitCost) / d.unitPrice) * 100).toFixed(2));
+};
+
+const handleStyleSelect = (style: StyleDto | null) => {
+  if (!style) {
+    editor.data!.style = undefined
+
+    return
+  }
+  editor.data!.style = {...style}
+
 };
 
 const query = async (reset = false) => {

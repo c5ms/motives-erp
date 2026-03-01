@@ -29,10 +29,7 @@
         <el-table-column v-slot="{row}" fixed="left" label="订单编号" prop="item.bulkOrder.no" width="130">
           <span>{{ row.item.bulkOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="款号" prop="item.bulkOrder.styleNo" width="130">
-          <span>{{ row.item.bulkOrder?.styleNo || '-' }}</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="PO号" prop="item.bulkOrder.po" width="160">
+        <el-table-column v-slot="{row}" fixed="left" label="客户订单号" prop="item.bulkOrder.po" width="160">
           <span>
             {{ row.item.bulkOrder.po + (row.item.bulkOrder.poItem ? '-' + row.item.bulkOrder.poItem : '') }}
           </span>

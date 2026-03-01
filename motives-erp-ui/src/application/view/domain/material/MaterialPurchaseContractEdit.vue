@@ -14,7 +14,7 @@
       <hero-stat label="采购类型">{{ SysDictionary.MaterialSource.findLabel(contractDetail.data!.materialSource ?? '') ?? '-' }}</hero-stat>
       <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
       <hero-stat label="状态">{{ SysDictionary.MaterialPurchaseContractStatus.findLabel(contractDetail.data!.status ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="结算"><app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data!.settlementStatus" text/> </hero-stat>
+      <hero-stat label="结算">{{ SysDictionary.SettlementStatus.findLabel(contractDetail.data!.settlementStatus ?? '') ?? '-' }}</hero-stat>
       <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
     </template>
 
@@ -90,7 +90,6 @@ import type {CompanyDto} from "@/application/model/dto/CompanyDto"
 import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractSchedules.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   id: number;
@@ -118,9 +117,6 @@ const permissions = {
   revoke() {
     return true;
     return PurchaseContractService.canRevoke(contractDetail.data!);
-  },
-  isReviewStatus() {
-    return contractDetail.data?.status === PurchaseContractStatus.REVIEW.name;
   }
 }
 

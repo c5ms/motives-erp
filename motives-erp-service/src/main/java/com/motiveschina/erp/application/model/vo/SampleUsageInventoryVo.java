@@ -12,8 +12,6 @@ public class SampleUsageInventoryVo {
     @Schema(description = "库存ID")
     private Long inventoryId;
 
-    @Schema(description = "款号")
-    private String styleNo;
 
     @Schema(description = "颜色")
     private String color;

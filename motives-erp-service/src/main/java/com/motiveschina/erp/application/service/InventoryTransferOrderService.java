@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class InventoryTransferOrderService {
     private final InventoryTransferOrderRepository inventoryTransferOrderRepository;
     private final InventoryRepository inventoryRepository;
     private final FactoryRepository factoryRepository;
+    private final StyleRepository styleRepository;
     private final MaterialTransferRepository materialTransferRepository;
     private final InventoryManager inventoryManager;
 
@@ -37,7 +39,6 @@ public class InventoryTransferOrderService {
     public Page<InventoryTransferOrder> query(InventoryTransferOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(InventoryTransferOrder.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(InventoryTransferOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(InventoryTransferOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.type), query.getType()))
             .and(Objects.nonNull(query.getSourceFactoryId()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.sourceLocation).get("factory").get("id"), query.getSourceFactoryId()))
             .and(Objects.nonNull(query.getTargetFactoryId()), (root, q, b) -> b.equal(root.get(InventoryTransferOrder.Fields.targetLocation).get("factory").get("id"), query.getTargetFactoryId()))
@@ -56,8 +57,11 @@ public class InventoryTransferOrderService {
         var transfer = Optional.ofNullable(dto.getId()).map(inventoryTransferOrderRepository::require).orElseGet(() -> InventoryTransferOrder.create(ServiceUtils.nextNo(DomainConstants.BIZ_INVENTORY_TRANSFER_ORDER)));
 
         transfer.setType(dto.getType());
-        transfer.setStyleNo(dto.getStyleNo());
         transfer.setRemark(dto.getRemark());
+        if (dto.getStyleId() != null) {
+            var style = styleRepository.require(dto.getStyleId());
+            transfer.setStyle(style);
+        }
 
         if (InventoryLocationType.FACTORY == dto.getSourceLocationType()) {
             var sourceFactory = factoryRepository.require(dto.getSourceFactoryId());
@@ -127,7 +131,7 @@ public class InventoryTransferOrderService {
             item.setBulkMaterialId(materialTransfer.getBulkMaterialId());
             item.setPurchaseOrderId(materialTransfer.getPurchaseOrderId());
             item.setCustomer(materialTransfer.getCustomer());
-            item.setStyleNo(materialTransfer.getStyleNo());
+            item.setStyle(materialTransfer.getStyle());
             item.setSourceInventoryId(materialTransfer.getInventoryId());
             item.setQuantity(materialTransfer.getTransferQty());
 
@@ -135,7 +139,7 @@ public class InventoryTransferOrderService {
             saved.add(item);
         }
         inventoryTransferOrderRepository.save(transfer);
-        //调拨单ID绑定到物料调拨计划
+        //调拨单 ID 绑定到物料调拨计划
         materialTransferRepository.saveAll(materialTransfers);
         return saved;
     }

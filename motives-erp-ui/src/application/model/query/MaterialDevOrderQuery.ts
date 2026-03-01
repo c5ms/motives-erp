@@ -3,5 +3,4 @@ export interface MaterialDevOrderQuery {
   category?: string;
   status?: string;
   statusIn?: Array<string>;
-  styleNo?: string;
 }

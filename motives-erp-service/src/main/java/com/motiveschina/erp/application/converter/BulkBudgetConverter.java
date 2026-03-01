@@ -43,10 +43,7 @@ public class BulkBudgetConverter {
 
     public BulkBudgetMaterialDto toBulkBudgetMaterialDto(BulkBudgetMaterial material) {
         if (material == null) return null;
-        var dto = BeanUtil.copyProperties(material, BulkBudgetMaterialDto.class);
-        dto.setMaterialId(Optional.ofNullable(material.getMaterial()).map(DomainRoot::getId).orElse(null));
-        dto.setMaterial(Optional.ofNullable(material.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
-        return dto;
+        return BeanUtil.copyProperties(material, BulkBudgetMaterialDto.class);
     }
 
     public BulkBudgetItemDto toDto(BulkBudgetItem item) {
@@ -60,10 +57,12 @@ public class BulkBudgetConverter {
 
     private void enrichIds(BulkBudget budget, BulkBudgetDto dto) {
         dto.setCustomerId(Optional.ofNullable(budget.getCustomer()).map(DomainRoot::getId).orElse(null));
+        dto.setStyleId(Optional.ofNullable(budget.getStyle()).map(DomainRoot::getId).orElse(null));
     }
 
     private void enrichDetail(BulkBudget budget, BulkBudgetDto dto) {
         dto.setCustomer(Optional.ofNullable(budget.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        dto.setStyle(Optional.ofNullable(budget.getStyle()).map(s -> BeanUtil.copyProperties(s, com.motiveschina.erp.application.model.vo.StyleVo.class)).orElse(null));
         dto.setMaterials(CollectionUtils.emptyIfNull(budget.getMaterials()).stream().map(this::toBulkBudgetMaterialDto).toList());
         dto.setItems(CollectionUtils.emptyIfNull(budget.getItems()).stream().map(this::toDto).toList());
     }

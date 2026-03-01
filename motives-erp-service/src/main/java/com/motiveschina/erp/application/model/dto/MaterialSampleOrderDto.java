@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -38,10 +39,13 @@ public class MaterialSampleOrderDto {
     @Schema(description = "申请类别")
     private String applyCategory;
 
-    @Schema(description = "开发款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)

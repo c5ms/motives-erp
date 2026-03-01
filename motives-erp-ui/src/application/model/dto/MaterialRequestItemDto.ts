@@ -1,4 +1,5 @@
 import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface MaterialRequestItemDto {
   id?: number;
@@ -10,4 +11,6 @@ export interface MaterialRequestItemDto {
   bulkOrderItemId?: number;
   bulkOrderItem?: Partial<BulkOrderItemDto>;
   customerId?: number;
+  styleId?: number;
+  style?: Partial<StyleDto>;
 }

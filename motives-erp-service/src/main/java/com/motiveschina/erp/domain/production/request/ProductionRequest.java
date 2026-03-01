@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -44,10 +45,11 @@ public class ProductionRequest extends AbstractDomainRoot {
     private Customer customer;
 
     /**
-     * 款号
+     * 款式
      */
-    @Column(name = "style_no", length = 50)
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     /**
      * 是否排产完成
@@ -74,10 +76,10 @@ public class ProductionRequest extends AbstractDomainRoot {
         return plan;
     }
 
-    public ProductionRequest forBulkOrder(Customer customer, String styleNo, Long bulkOrderId) {
+    public ProductionRequest forBulkOrder(Customer customer, Style style, Long bulkOrderId) {
         this.bulkOrderId = bulkOrderId;
         this.customer = customer;
-        this.styleNo = styleNo;
+        this.style = style;
         return this;
     }
 

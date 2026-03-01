@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.framework.core.permission.PermissionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,9 +13,12 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class BulkOrderConverter {
 
+    private final PermissionManager permissionManager;
+
     public BulkOrderDto toQueryResult(BulkOrder bulkOrder) {
         if (bulkOrder == null) return null;
         var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class, BulkOrder.Fields.items);
+        dto.setPermission(permissionManager.getPermission(bulkOrder));
         this.enrichId(bulkOrder, dto);
         return dto;
     }
@@ -22,6 +26,7 @@ public class BulkOrderConverter {
     public BulkOrderDto toDto(BulkOrder bulkOrder) {
         if (bulkOrder == null) return null;
         var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class);
+        dto.setPermission(permissionManager.getPermission(bulkOrder));
         this.enrichId(bulkOrder, dto);
         return dto;
     }
@@ -37,6 +42,7 @@ public class BulkOrderConverter {
         dto.setBomId(bulkOrder.getBom() != null ? bulkOrder.getBom().getId() : null);
         dto.setFactoryId(bulkOrder.getFactory() != null ? bulkOrder.getFactory().getId() : null);
         dto.setQuotationId(bulkOrder.getQuotation() != null ? bulkOrder.getQuotation().getId() : null);
+        dto.setStyleId(bulkOrder.getStyle() != null ? bulkOrder.getStyle().getId() : null);
     }
 
 }

@@ -6,6 +6,9 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="scheduleGridParams.query.styleId" clearable placeholder="请选择款式"/>
+        </app-grid-param>
         <app-grid-param label="订单编号">
           <el-input v-model.trim="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
         </app-grid-param>
@@ -56,8 +59,11 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" min-width="150">
+          <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
+          </el-table-column>
+          <el-table-column label="款式" v-slot="{row}" width="200">
+            <style-cell :style="row.style" border/>
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
@@ -167,6 +173,8 @@ import {useRouter} from "vue-router";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 
 const scheduleGrid = useDataGrid<MaterialPurchaseScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseScheduleQuery>({});

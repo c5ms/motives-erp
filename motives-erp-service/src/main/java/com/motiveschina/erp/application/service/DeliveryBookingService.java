@@ -226,7 +226,7 @@ public class DeliveryBookingService {
     public List<DeliveryRequestDto> listAvailableDeliveryRequests(Long bookingId) {
         var booking = deliveryBookingRepository.findById(bookingId).orElse(null);
         if (booking == null || booking.getCustomer() == null) return List.of();
-        return deliveryRequestRepository.findAvailableDeliveryRequestsForBooking(booking.getCustomer().getId()).stream()
+        return deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId()).stream()
             .map(deliveryRequestConverter::toDto)
             .toList();
     }

@@ -41,4 +41,12 @@ export interface MaterialPurchaseContractDto {
   extraAmount?: number;
   entries?: Array<MaterialPurchaseContractEntryDto>;
   receivers?: Array<MaterialPurchaseReceiverDto>;
+  permission?: {
+    edit?: boolean;
+    submit?: boolean;
+    delete?: boolean;
+    review?: boolean;
+    revoke?: boolean;
+    regenerateContract?: boolean;
+  };
 }

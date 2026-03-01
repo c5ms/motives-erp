@@ -6,8 +6,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="reportGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="reportGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="reportGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
         <app-grid-param label="日期" label-width="2em">
           <app-date-range v-model:end="reportGridParams.query.reportDateTo" v-model:start="reportGridParams.query.reportDateFrom" picker-type="daterange"/>
@@ -26,16 +26,17 @@
       <template #data>
         <el-table :data="reportGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
           <el-table-column label="工厂" prop="factory.shortName"/>
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="PO号" v-slot="{row}" width="150">
+          <el-table-column label="客户订单号" v-slot="{row}" width="150">
             {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="颜色" prop="color" show-overflow-tooltip width="100"/>
           <el-table-column label="生产班组" prop="productionTeam" show-overflow-tooltip width="100"/>
           <el-table-column label="下单数量" prop="bulkOrder.totalQuantity" v-slot="{row}" align="right" width="100">
@@ -91,6 +92,7 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import utils from "@/framework/util/Utils.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const reportGrid = useDataGrid<ProductionReportDto>();
 const reportGridParams = useDataGridParams<ProductionReportQuery>({})

@@ -28,11 +28,11 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button v-if="bulkOrderDetail.isEditing" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
-            <el-button v-if="!bulkOrderDetail.isEditing && BulkOrderService.canEdit(bulkOrderDetail.data!)" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
-            <el-button v-if="bulkOrderDetail.isEditing" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
-            <el-button :disabled="!BulkOrderService.canSubmit(bulkOrderDetail.data!)" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button :disabled="!BulkOrderService.canDelete(bulkOrderDetail.data!)" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+            <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="bulkOrderDetail.isEditing" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()" :icon="Check">保存</el-button>
+            <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="!bulkOrderDetail.isEditing " :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()" :icon="Edit">编辑</el-button>
+            <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="bulkOrderDetail.isEditing" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()" :icon="Back">取消</el-button>
+            <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()" :icon="Check">提交</el-button>
+            <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()" :icon="Delete">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="bulkOrderDetail.isReady">
@@ -42,20 +42,18 @@
                 {{ bulkOrderDetail.data.customer?.shortName }}
               </el-form-item>
               <el-form-item label="报价单" prop="quotationId">
-                <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId"
-                                         :customer-id="bulkOrderDetail.data.customerId"
-                                         @select="handleQuotationSelect"/>
+                <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId" :customer-id="bulkOrderDetail.data.customerId" @select="handleQuotationSelect"/>
               </el-form-item>
               <el-form-item class="col-span-1" label="对外工厂">
                 <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">
-                <el-input v-model.trim="bulkOrderDetail.data.styleNo" clearable maxlength="50"/>
+              <el-form-item :rules="[{required: true, message: '订单款式必填'}]" label="订单款式" prop="styleId">
+                <style-select-v2 v-model="bulkOrderDetail.data.styleId" :disabled="!bulkOrderDetail.isEditing || !bulkOrderDetail.data.id" />
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '来单日期必填'}]" label="来单日期" prop="orderDate">
                 <el-date-picker v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: 'PO号必填'}]" label="PO号" prop="po">
+              <el-form-item :rules="[{required: true, message: '客户订单号必填'}]" label="客户订单号" prop="po">
                 <div class="grid grid-cols-2 gap-1 w-full">
                   <el-input v-model.trim="bulkOrderDetail.data.po" clearable maxlength="50"/>
                   <el-input v-model.trim="bulkOrderDetail.data.poItem" clearable maxlength="50" placeholder="子单号"/>
@@ -63,9 +61,6 @@
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
                 <el-input v-model.trim="bulkOrderDetail.data.productName" clearable maxlength="50"/>
-              </el-form-item>
-              <el-form-item label="产品款季" prop="season">
-                <el-input v-model.trim="bulkOrderDetail.data.season" clearable maxlength="50"/>
               </el-form-item>
               <el-form-item label="成衣单位" prop="unit">
                 <app-dict-select v-model="bulkOrderDetail.data.unit" :dictionary="bizDictionary.GarmentUnit" clearable placeholder="全部"/>
@@ -125,7 +120,6 @@ import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
-import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -138,7 +132,9 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
+import type {StyleDto} from "@/application/model/dto/StyleDto";
 
 const props = defineProps<{
   id: number;
@@ -230,6 +226,7 @@ const handleQuotationSelect = (quotation: BulkQuotationDto | null) => {
   bulkOrderDetail.data!.currency = quotation.currency ?? bulkOrderDetail.data!.currency
   bulkOrderDetail.data!.color = quotation.color ?? bulkOrderDetail.data!.color
 }
+
 
 loadBulkOrder()
 </script>

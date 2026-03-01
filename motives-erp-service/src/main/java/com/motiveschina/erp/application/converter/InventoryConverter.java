@@ -74,7 +74,7 @@ public class InventoryConverter {
             .setSampleOrder(Optional.ofNullable(ctx.getSampleOrderId()).flatMap(sampleOrderRepository::findById).map(o -> modelMapper.map(o, SampleOrderVo.class)).orElse(null))
 
             // 成衣/样衣信息
-            .setStyleNo(unit.getStyleNo())
+            
             .setColor(unit.getColor())
             .setSize(unit.getSize());
     }

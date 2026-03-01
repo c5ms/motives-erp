@@ -17,11 +17,11 @@ public class BulkQuotationQuery {
     @Schema(description = "季节")
     private String season;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "品名")
     private String productName;
+
+    @Schema(description = "款式 ID")
+    private Long styleId;
 
     @Schema(description = "状态")
     private BulkQuotationStatus status;

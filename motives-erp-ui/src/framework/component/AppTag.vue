@@ -44,7 +44,7 @@ withDefaults(defineProps<{
 .app-tag.is-text.is-warning { @apply text-yellow-600; }
 .app-tag.is-text.is-danger { @apply text-red-600; }
 .app-tag.is-text.is-info { @apply text-gray-600; }
-.app-tag.is-text.is-plain { @apply text-gray-800; }
+.app-tag.is-text.is-plain { @apply text-gray-800;  }
 
 /* disabled */
 .app-tag.is-disabled:not(.is-text) { @apply line-through bg-gray-100 text-gray-600; }

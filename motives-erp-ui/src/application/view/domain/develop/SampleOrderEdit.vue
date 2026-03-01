@@ -4,7 +4,7 @@
       <span>{{ detail.data?.no ?? '打样单' }}</span>
     </template>
     <template #meta>
-      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.customerStyleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
+      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
     </template>
     <template #stats>
       <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>

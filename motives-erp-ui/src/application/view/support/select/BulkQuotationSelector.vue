@@ -14,7 +14,7 @@
     <template #default="{ item }">
       <div class="flex items-center gap-2">
         <span>{{ item.no ?? '-' }}</span>
-        <span v-if="item.styleNo" class="text-gray-400 text-sm">({{ item.styleNo }})</span>
+        <span v-if="item.style?.styleNo" class="text-gray-400 text-sm">({{ item.style?.styleNo }})</span>
         <span class="text-gray-500 text-sm">{{ utils.formatter.money(item.unitPrice ?? 0, {currency: item.currency}) }}</span>
       </div>
     </template>

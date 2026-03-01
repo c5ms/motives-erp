@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -39,11 +40,11 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // 客户款号
-    @Column(name = "style_no")
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
-    // 物料供方
+    // 客户款号// 物料供方
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
@@ -108,7 +109,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
         entry.setContract(contract);
         entry.setRequest(schedule.getRequest());
         entry.setCustomer(schedule.getCustomer());
-        entry.setStyleNo(schedule.getStyleNo());
+
         entry.setSupplier(schedule.getSupplier());
         entry.setMaterial(schedule.getMaterial());
         entry.setDeliveryDate(schedule.getDeliveryDate());
@@ -124,9 +125,9 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     // 按照物料、供应商、收料工厂、单价聚合
     public boolean isMatch(MaterialPurchaseSchedule schedule) {
         return this.supplier.hasTheSameId(schedule.getSupplier())
-                && this.customer.hasTheSameId(schedule.getCustomer())
-                && this.material.hasTheSameId(schedule.getMaterial())
-                && this.unitPrice.equals(schedule.getUnitPrice());
+            && this.customer.hasTheSameId(schedule.getCustomer())
+            && this.material.hasTheSameId(schedule.getMaterial())
+            && this.unitPrice.equals(schedule.getUnitPrice());
     }
 
     // 增加采购数量

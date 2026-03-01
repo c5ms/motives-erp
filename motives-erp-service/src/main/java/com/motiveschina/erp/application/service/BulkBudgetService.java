@@ -17,10 +17,10 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,6 +36,7 @@ import java.util.Optional;
 public class BulkBudgetService {
 
     private final CustomerRepository customerRepository;
+    private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
@@ -53,7 +54,7 @@ public class BulkBudgetService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         budget.setCustomer(customer);
-        budget.setStyleNo(dto.getStyleNo());
+        budget.setStyle(styleRepository.require(dto.getStyleId()));
         budget.setRemark(dto.getRemark());
         budget.setExchangeRate(dto.getExchangeRate());
         budget.setTaxRate(dto.getTaxRate());
@@ -171,7 +172,7 @@ public class BulkBudgetService {
     public List<BulkOrderDto> listAvailableOrders(Long budgetId) {
         var budget = bulkBudgetRepository.require(budgetId);
         var orderIdsWithBudget = bulkBudgetItemRepository.findOrderIdsWithBudget();
-        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE), orderIdsWithBudget)
+        return bulkOrderRepository.findAvailableOrdersForBudget(budget.getCustomer().getId(), budget.getStyle().getId(), List.of(BulkOrderStatus.EFFECTIVE), orderIdsWithBudget)
             .stream()
             .map(bulkOrderConverter::toDto)
             .toList();
@@ -196,7 +197,6 @@ public class BulkBudgetService {
     public Page<BulkBudgetDto> query(BulkBudgetQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBudget.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBudget.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
             .getSpec();
         return bulkBudgetRepository.findAll(spec, pageable).map(bulkBudgetConverter::toQueryResult);
@@ -212,13 +212,13 @@ public class BulkBudgetService {
                 .flatMap(budget::findMaterial)
                 .orElseGet(budget::createNewMaterial);
 
-            Optional.ofNullable(dto.getMaterialId())
-                .map(materialRepository::require)
-                .ifPresent(material -> {
-                    bulkBudgetMaterial.setMaterial(material);
-                    bulkBudgetMaterial.setCategory(material.getCategory());
-                });
-
+//            Optional.ofNullable(dto.getMaterialId())
+//                .map(materialRepository::require)
+//                .ifPresent(material -> {
+//                    bulkBudgetMaterial.setMaterial(material);
+//                    bulkBudgetMaterial.setCategory(material.getCategory());
+//                });
+            bulkBudgetMaterial.setCategory(dto.getCategory());
             bulkBudgetMaterial.setPart(dto.getPart());
             bulkBudgetMaterial.setName(dto.getName());
             bulkBudgetMaterial.setRemark(dto.getRemark());

@@ -9,12 +9,12 @@ import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -39,9 +39,9 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // 客户款号
-    @Column(name = "style_no")
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     // 物料供方
     @ManyToOne(fetch = FetchType.LAZY)
@@ -116,7 +116,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
     // 采购单价
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice;
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     // 采购金额 = 单价 x 数量
     @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -143,17 +143,15 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     private Boolean isReceived = false;
 
     // 根据采购申请创建采购项
-    public static MaterialPurchaseSchedule create(MaterialRequest request, Material material, BigDecimal quantity) {
+    public static MaterialPurchaseSchedule create(MaterialRequest request) {
         var purchaseSchedule = new MaterialPurchaseSchedule();
         purchaseSchedule.setRequest(request);
         purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
         purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
         purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
         purchaseSchedule.setCustomer(request.getCustomer());
-        purchaseSchedule.setStyleNo(request.getStyleNo());
         purchaseSchedule.setPurpose(request.getPurpose());
-        purchaseSchedule.setMaterial(material);
-        purchaseSchedule.setQuantity(quantity);
+        purchaseSchedule.setStyle(request.getStyle());
         purchaseSchedule.tidy();
         return purchaseSchedule;
     }

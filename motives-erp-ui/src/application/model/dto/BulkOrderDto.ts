@@ -6,15 +6,22 @@ import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkOrderDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
+  permission?: {
+    edit: boolean;
+    submit: boolean;
+    delete: boolean;
+  };
   no?: string;
   orderDate?: string;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   styleDescription?: string;
   po?: string;
   poItem?: string;
@@ -38,7 +45,6 @@ export interface BulkOrderDto {
   sizes?: Array<string>;
   color?: string;
   totalQuantity?: number;
-  season?: string;
   incoterms?: string;
   paymentMethod?: string;
   mainFabric?: string;

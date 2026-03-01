@@ -52,7 +52,6 @@ public class BulkOrderController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-
     @Operation(summary = "删除")
     @PostMapping("bulkOrder.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {

@@ -33,6 +33,8 @@ public class BulkBomConverter {
         if (bom == null) return null;
         var dto = BeanUtil.copyProperties(bom, BulkBomDto.class);
         dto.setCustomer(Optional.ofNullable(bom.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        dto.setStyleId(bom.getStyle() != null ? bom.getStyle().getId() : null);
+        dto.setStyle(Optional.ofNullable(bom.getStyle()).map(s -> BeanUtil.copyProperties(s, com.motiveschina.erp.application.model.vo.StyleVo.class)).orElse(null));
         dto.setGroups(CollectionUtils.emptyIfNull(bom.getGroups()).stream().map(this::toDto).toList());
         return dto;
     }
@@ -42,6 +44,8 @@ public class BulkBomConverter {
         var dto = BeanUtil.copyProperties(group, BulkBomGroupDto.class, BulkBomGroup.Fields.skus, BulkBomGroup.Fields.materials);
         dto.setBomId(Optional.ofNullable(group.getBom()).map(DomainRoot::getId).orElse(null));
         dto.setCustomerId(Optional.ofNullable(group.getCustomer()).map(DomainRoot::getId).orElse(null));
+        dto.setStyleId(group.getStyle() != null ? group.getStyle().getId() : null);
+        dto.setStyle(Optional.ofNullable(group.getStyle()).map(s -> BeanUtil.copyProperties(s, com.motiveschina.erp.application.model.vo.StyleVo.class)).orElse(null));
         dto.setSkus(CollectionUtils.emptyIfNull(group.getSkus()).stream().map(sku -> {
                 var skuDto = BeanUtil.copyProperties(sku, BulkBomSkuDto.class);
                 skuDto.setCode(sku.getCode());
@@ -55,6 +59,7 @@ public class BulkBomConverter {
 
     private void fillupIds(BulkBom bom, BulkBomDto dto) {
         dto.setCustomerId(Optional.ofNullable(bom.getCustomer()).map(DomainRoot::getId).orElse(null));
+        dto.setStyleId(Optional.ofNullable(bom.getStyle()).map(DomainRoot::getId).orElse(null));
     }
 
 

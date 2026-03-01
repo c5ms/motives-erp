@@ -22,9 +22,11 @@
             <el-form-item label="申请单号" prop="no">
               <span>{{ orderDetail.data.no || '-' }}</span>
             </el-form-item>
-            <el-form-item label="开发款号" prop="styleNo">
-              <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" clearable maxlength="100" placeholder="请输入开发款号"/>
-              <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
+            <el-form-item label="款式" prop="styleId">
+              <div v-if="orderDetail.isEditing" class="w-full">
+                <style-select-v2 v-model="orderDetail.data.styleId" clearable placeholder="请选择款式"/>
+              </div>
+              <span v-if="!orderDetail.isEditing">{{ orderDetail.data.style?.styleName || '-' }}</span>
             </el-form-item>
             <el-form-item label="物料类别" prop="category">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="orderDetail.data.category"/>
@@ -86,6 +88,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialDevOrderItems from "@/application/view/domain/material/MaterialSampleOrderItems.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import Utils from "@/framework/util/Utils.ts";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

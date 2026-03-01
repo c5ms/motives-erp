@@ -16,6 +16,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ public class MaterialPurchaseOrderService {
 
     private final CustomerRepository customerRepository;
     private final MaterialRepository materialRepository;
+    private final StyleRepository styleRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseOrderItemRepository materialPurchaseOrderItemRepository;
     private final MaterialManager materialManager;
@@ -45,8 +47,7 @@ public class MaterialPurchaseOrderService {
         AssertionUtils.must(order.getStatus() == null || order.getStatus() == MaterialPurchaseOrderStatus.DRAFT, "非草稿不可编辑");
 
         order.setCustomer(customerRepository.require(dto.getCustomerId()));
-        order.setStyleNo(dto.getStyleNo());
-        order.setSeason(dto.getSeason());
+        order.setStyle(Optional.ofNullable(dto.getStyleId()).map(styleRepository::require).orElse(null));
         order.setCategory(dto.getCategory());
         order.setRemark(dto.getRemark());
 
@@ -70,7 +71,6 @@ public class MaterialPurchaseOrderService {
     public Page<MaterialPurchaseOrderDto> query(MaterialPurchaseOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchaseOrder.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.customer).get("id"), query.getCustomerId()))
-            .and(Objects.nonNull(query.getStyleNo()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.styleNo), query.getStyleNo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.status), query.getStatus()))
             .getSpec();
         return materialPurchaseOrderRepository.findAll(spec, pageable).map(materialPurchaseOrderConverter::toDto);

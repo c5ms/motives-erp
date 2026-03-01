@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -55,8 +56,9 @@ public class MaterialRequestItem {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no")
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     public static MaterialRequestItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialRequestItem();
@@ -81,7 +83,6 @@ public class MaterialRequestItem {
         this.bulkMaterialId = plan.getBulkMaterialId();
         this.bulkOrderId = plan.getBulkOrderId();
         this.customer = plan.getCustomer();
-        this.styleNo = plan.getStyleNo();
         return this;
     }
 

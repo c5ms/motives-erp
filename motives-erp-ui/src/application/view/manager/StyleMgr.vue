@@ -5,8 +5,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="styleGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="客户款号">
-          <el-input v-model="styleGridParams.query.customerStyleNo" clearable>
+        <app-grid-param label="款号">
+          <el-input v-model="styleGridParams.query.styleNo" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
@@ -37,10 +37,10 @@
         <el-button :icon="Undo" type="primary" @click="queryStyle(true)">重置</el-button>
       </template>
       <template #data>
-        <div class="grid grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-1 p-1">
-          <app-panel v-for="style in styleGrid.rows" :key="style.id" interactive @click="() => handleEditStyle(style)">
+        <div class="flex flex-wrap gap-2">
+          <app-panel class="w-90" v-for="style in styleGrid.rows" :key="style.id" interactive @click="() => handleEditStyle(style)">
             <template #title>
-              <span class="truncate">{{ style.styleName || style.customerStyleNo || '未命名款式' }}</span>
+              <span class="truncate">{{ style.styleName || style.styleNo || '未命名款式' }}</span>
             </template>
             <template #buttons>
               <el-button v-if="StyleService.canSubmit(style)" :icon="CheckOne" circle type="success" @click.stop="() => handleSubmit(style)"/>
@@ -56,8 +56,8 @@
                   <span class="font-medium text-gray-800 truncate">{{ style.customer?.shortName || style.customer?.name || '-' }}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <span class="text-gray-500 w-18 shrink-0">客户款号：</span>
-                  <span class="font-medium text-gray-800 truncate">{{ style.customerStyleNo || '-' }}</span>
+                  <span class="text-gray-500 w-18 shrink-0">款号：</span>
+                  <span class="font-medium text-gray-800 truncate">{{ style.styleNo || '-' }}</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">季节/年份：</span>
@@ -95,38 +95,34 @@
         </template>
         <template #default>
           <div class="px-1">
-            <el-form ref="styleForm" :model="styleEditor.data" label-width="10em" @submit.prevent>
-              <div class="space-y-1 pr-24">
-                <div class="grid grid-cols-2">
-                  <el-form-item label="客户" prop="customerId">
-                    <customer-select-v2 v-model="styleEditor.data.customerId" placeholder="请选择客户"/>
-                  </el-form-item>
-                  <el-form-item label="客户款号" prop="customerStyleNo">
-                    <el-input v-model.trim="styleEditor.data.customerStyleNo" clearable maxlength="100"/>
-                  </el-form-item>
-                  <el-form-item :rules="[{required:true,message:'款式季节必填'}]" label="款式季节" prop="styleSeason">
-                    <el-input v-model.trim="styleEditor.data.styleSeason" clearable maxlength="50"/>
-                  </el-form-item>
-                  <el-form-item :rules="[{required:true,message:'款式年份必填'}]" label="款式年份" prop="styleYear">
-                    <el-input type="number" v-model="styleEditor.data.styleYear" :controls="false" :min="2000" :max="2100" placeholder="如2025"/>
-                  </el-form-item>
-                  <el-form-item :rules="[{required:true,message:'款式名称必填'}]" label="款式名称" prop="styleName" class="col-span-2">
-                    <el-input v-model.trim="styleEditor.data.styleName" clearable maxlength="200"/>
-                  </el-form-item>
-                  <el-form-item label="款式描述" prop="styleDescription" class="col-span-2">
-                    <el-input v-model.trim="styleEditor.data.styleDescription" :rows="3" clearable maxlength="500" type="textarea"/>
-                  </el-form-item>
-                  <el-form-item label="备注说明" prop="remark" class="col-span-2">
-                    <el-input v-model.trim="styleEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
-                  </el-form-item>
-                  <el-form-item label="款式图" prop="styleImageUrl" class="col-span-2">
-                    <el-input v-model.trim="styleEditor.data.styleImageUrl" clearable maxlength="500" placeholder="图片URL，暂支持粘贴链接；未填时显示随机占位图"/>
-                    <div class="mt-2">
-                      <img :src="styleEditor.data.styleImageUrl || `https://picsum.photos/seed/${styleEditor.data.id ?? 'new'}/200/200`" alt="款式图" class="w-32 h-32 object-cover rounded border border-gray-200"/>
-                    </div>
-                  </el-form-item>
+            <el-form ref="styleForm" :model="styleEditor.data" label-width="10em" @submit.prevent class="space-y-1 pr-24 grid grid-cols-2">
+              <el-form-item label="客户" prop="customerId">
+                <customer-select-v2 v-model="styleEditor.data.customerId" placeholder="请选择客户"/>
+              </el-form-item>
+              <el-form-item label="款号" prop="styleNo">
+                <el-input v-model.trim="styleEditor.data.styleNo" clearable maxlength="100"/>
+              </el-form-item>
+              <el-form-item :rules="[{required:true,message:'款式季节必填'}]" label="款式季节" prop="styleSeason">
+                <el-input v-model.trim="styleEditor.data.styleSeason" clearable maxlength="50"/>
+              </el-form-item>
+              <el-form-item :rules="[{required:true,message:'款式年份必填'}]" label="款式年份" prop="styleYear">
+                <el-input type="number" v-model="styleEditor.data.styleYear" :controls="false" :min="2000" :max="2100" placeholder="如2025"/>
+              </el-form-item>
+              <el-form-item :rules="[{required:true,message:'款式名称必填'}]" label="款式名称" prop="styleName" class="col-span-2">
+                <el-input v-model.trim="styleEditor.data.styleName" clearable maxlength="200"/>
+              </el-form-item>
+              <el-form-item label="款式描述" prop="styleDescription" class="col-span-2">
+                <el-input v-model.trim="styleEditor.data.styleDescription" :rows="3" clearable maxlength="500" type="textarea"/>
+              </el-form-item>
+              <el-form-item label="备注说明" prop="remark" class="col-span-2">
+                <el-input v-model.trim="styleEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
+              </el-form-item>
+              <el-form-item label="款式图" prop="styleImageUrl" class="col-span-2">
+                <el-input v-model.trim="styleEditor.data.styleImageUrl" clearable maxlength="500" placeholder="图片URL，暂支持粘贴链接；未填时显示随机占位图"/>
+                <div class="mt-2">
+                  <img :src="styleEditor.data.styleImageUrl || `https://picsum.photos/seed/${styleEditor.data.id ?? 'new'}/200/200`" alt="款式图" class="w-32 h-32 object-cover rounded border border-gray-200"/>
                 </div>
-              </div>
+              </el-form-item>
             </el-form>
           </div>
         </template>
@@ -142,8 +138,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import styleApi from '@/application/api/styleApi.ts';
-import type { StyleDto } from '@/application/model/dto/StyleDto';
-import type { StyleQuery } from '@/application/model/query/StyleQuery';
+import type {StyleDto} from '@/application/model/dto/StyleDto';
+import type {StyleQuery} from '@/application/model/query/StyleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

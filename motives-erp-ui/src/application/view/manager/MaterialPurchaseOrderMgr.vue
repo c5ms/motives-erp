@@ -5,8 +5,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="gridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="gridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="gridQuery.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="gridQuery.query.status" :dictionary="SysDictionary.MaterialPurchaseOrderStatus" clearable placeholder="全部"/>
@@ -25,11 +25,11 @@
       <template #data>
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="单号" prop="no" width="130"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="款号" prop="styleNo" width="130"/>
+          <el-table-column label="款号" prop="style.styleNo" width="130"/>
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购原因" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderPurpose)"/>
-          <el-table-column label="季节" prop="season" width="130"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
@@ -45,21 +45,18 @@
   <app-editor-window :editor="editor" height="400px" title="创建物料采购单" width="600px">
     <app-editor-view :editor="editor" @save="save">
       <el-form ref="FormRef" :model="editor.data" label-width="6em" @submit.prevent>
-        <div class="grid grid-cols-2 p-4">
+        <div class="p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="editor.data.customerId" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="editor.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
+          <el-form-item :rules="[{required:true,message:'请选择款式'}]" label="款式" prop="styleId">
+            <style-select-v2 v-model="editor.data.styleId" clearable placeholder="请选择款号"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择物料类型'}]" label="物料类型" prop="category">
             <app-dict-select v-model="editor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择采购原因'}]" label="采购原因" prop="purpose">
             <app-dict-select v-model="editor.data.purpose" :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" placeholder="请选择采购目的"/>
-          </el-form-item>
-          <el-form-item class="col-span-2" label="季节" prop="season">
-            <el-input v-model.trim="editor.data.season" clearable maxlength="50" placeholder="请输入季节"/>
           </el-form-item>
         </div>
       </el-form>
@@ -96,6 +93,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const grid = useDataGrid<materialPurchaseOrderDto>();
 const gridQuery = useDataGridParams<MaterialPurchaseOrderQuery>();

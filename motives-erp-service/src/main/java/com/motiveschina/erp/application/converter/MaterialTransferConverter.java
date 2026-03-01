@@ -34,6 +34,8 @@ public class MaterialTransferConverter {
             .setCustomer(Optional.ofNullable(transfer.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(transfer.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setPurchaseOrder(Optional.ofNullable(transfer.getPurchaseOrderId()).flatMap(materialPurchaseOrderRepository::findById).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
+            .setStyleId(transfer.getStyle() != null ? transfer.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(transfer.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setInventoryTransferOrderNo(inventoryTransfer != null && inventoryTransfer.getNo() != null ? inventoryTransfer.getNo().toString() : null)
             .setInventoryTransferOrderStatus(inventoryTransfer != null ? inventoryTransfer.getStatus() : null)
             .setInventorySourceFactory(Optional.ofNullable(srcFactory).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))

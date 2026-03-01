@@ -109,8 +109,6 @@ public class InventoryDto {
     @Schema(description = "打样单ID")
     private Long sampleOrderId;
 
-    @Schema(description = "款号（样衣）")
-    private String styleNo;
 
     @Schema(description = "颜色（样衣）")
     private String color;

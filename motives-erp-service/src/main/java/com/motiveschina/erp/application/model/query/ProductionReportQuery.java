@@ -21,9 +21,6 @@ public class ProductionReportQuery {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "日报日期起")
     private LocalDate reportDateFrom;
 

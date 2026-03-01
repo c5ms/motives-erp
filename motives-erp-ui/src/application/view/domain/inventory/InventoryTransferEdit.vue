@@ -22,8 +22,8 @@
               <el-form-item label="调拨单号" prop="no">
                 <span>{{ detail.data.no || '-' }}</span>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo">
-                <span>{{ detail.data.styleNo || '-' }}</span>
+              <el-form-item label="款号" prop="style.styleNo">
+                <span>{{ detail.data.style?.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="创建时间" prop="createAt">
                 <span>{{ detail.data.createAt ? utils.formatter.date(detail.data.createAt, SystemFormats.datetime) : '-' }}</span>
