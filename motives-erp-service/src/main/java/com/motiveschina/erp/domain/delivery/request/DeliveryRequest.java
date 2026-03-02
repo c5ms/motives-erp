@@ -117,6 +117,23 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "packing_description", length = 100)
     private String packingDescription;
 
+    // 装箱顺序
+    @Column(name = "packing_sequence")
+    private Integer packingSequence;
+
+    // 订舱箱型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "container_mode", length = 20)
+    private ContainerMode containerMode = ContainerMode.LCL;
+
+    // 预排箱号
+    @Column(name = "pre_packing_no", length = 100)
+    private String prePackingNo;
+
+    // 实际箱号
+    @Column(name = "actual_packing_no", length = 100)
+    private String actualPackingNo;
+
     // 备注
     @Column(name = "remark", length = 1000)
     private String remark;
