@@ -64,9 +64,7 @@ public class BulkOrderService {
         bulkOrder.setDeliveryDate(dto.getDeliveryDate());
         bulkOrder.setDeliveryAddress(dto.getDeliveryAddress());
         bulkOrder.setImage(dto.getImage());
-        bulkOrder.setProductName(dto.getProductName());
         bulkOrder.setCurrency(dto.getCurrency());
-        bulkOrder.setUnit(dto.getUnit());
         bulkOrder.setSizes(dto.getSizes());
         bulkOrder.setColor(dto.getColor());
         bulkOrder.setIncoterms(dto.getIncoterms());

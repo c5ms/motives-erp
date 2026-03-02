@@ -39,9 +39,7 @@ export interface BulkOrderDto {
   budgetItem?: Partial<BulkBudgetItemDto>;
   technicId?: number;
   technic?: Partial<BulkTechnicDto>;
-  productName?: string;
   currency?: string;
-  unit?: string;
   sizes?: Array<string>;
   color?: string;
   totalQuantity?: number;

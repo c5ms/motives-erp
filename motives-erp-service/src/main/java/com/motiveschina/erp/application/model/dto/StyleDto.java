@@ -50,6 +50,10 @@ public class StyleDto {
     @Schema(description = "款式名称")
     private String styleName;
 
+    @Size(max = 20)
+    @Schema(description = "成衣单位")
+    private String garmentUnit;
+
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleStatus status;
 

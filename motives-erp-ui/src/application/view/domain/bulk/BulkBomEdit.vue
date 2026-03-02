@@ -88,7 +88,6 @@
                     <span class="text-green-600">{{ item.bulkOrderItem.size || '-' }}</span>
                     <span class="text-gray-400">×</span>
                     <span class="font-semibold">{{ item.bulkOrderItem.totalQuantity || 0 }}</span>
-                    <app-dict-render v-if="row.bulkOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.bulkOrder.unit" class="ml-1" plain/>
                   </div>
                 </el-table-column>
                 <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrderItem.totalQuantity" width="100"/>

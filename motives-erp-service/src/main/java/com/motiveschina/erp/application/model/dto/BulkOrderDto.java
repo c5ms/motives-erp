@@ -116,18 +116,10 @@ public class BulkOrderDto {
     @Schema(description = "大货工艺书信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkTechnicVo technic;
 
-    @Size(max = 50, message = "品名长度不能超过50个字符")
-    @Schema(description = "品名")
-    private String productName;
-
     @NotBlank(message = "币种不能为空")
     @Size(max = 20, message = "币种长度不能超过20个字符")
     @Schema(description = "币种")
     private String currency;
-
-    @Size(max = 20, message = "单位长度不能超过20个字符")
-    @Schema(description = "单位")
-    private String unit;
 
     @Schema(description = "尺码")
     private List<String> sizes;

@@ -23,7 +23,6 @@
         <span>{{ row.item.bulkOrder?.po + '' + (row.item.bulkOrder?.poItem ? '-' + row.item.bulkOrder.poItem : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.style.styleNo" width="100"/>
-      <el-table-column label="品名" prop="item.bulkOrder.productName" width="100"/>
       <el-table-column label="主面料" prop="item.bulkOrder.mainFabric" width="150"/>
       <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="item.bulkOrder.totalQuantity" width="60"/>
       <el-table-column v-slot="{row}" align="right" label="单价" prop="item.unitPrice" width="80">
@@ -109,7 +108,6 @@
           <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
         </el-table-column>
         <el-table-column label="款号" prop="style.styleNo" width="100"/>
-        <el-table-column label="品名" prop="productName" width="100"/>
         <el-table-column label="颜色" prop="color" width="150"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>

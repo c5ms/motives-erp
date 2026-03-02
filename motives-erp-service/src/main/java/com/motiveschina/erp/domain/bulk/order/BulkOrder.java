@@ -113,17 +113,9 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "technic_id")
     private Long technicId;
 
-    // 品名
-    @Column(name = "product_name", length = 50)
-    private String productName;
-
     // 币种 (人民币、美元等)
     @Column(name = "currency", length = 20)
     private String currency;
-
-    // 单位（如 件、套）
-    @Column(name = "unit")
-    private String unit;
 
     // 尺码
     @Type(JsonType.class)

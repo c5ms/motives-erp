@@ -17,6 +17,9 @@ public class StyleVo {
     @Schema(description = "款式名称")
     private String styleName;
 
+    @Schema(description = "成衣单位")
+    private String garmentUnit;
+
     @Schema(description = "款式季节")
     private String styleSeason;
 

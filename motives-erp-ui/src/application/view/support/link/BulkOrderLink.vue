@@ -36,14 +36,10 @@
             <el-descriptions-item label="接单工厂">{{ bulkOrderDetail.data.factory?.shortName || bulkOrderDetail.data.factory?.name || '-' }}</el-descriptions-item>
             <el-descriptions-item label="订单款号">{{ bulkOrderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
             <el-descriptions-item label="客户订单号">{{ [bulkOrderDetail.data.po, bulkOrderDetail.data.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="产品品名">{{ bulkOrderDetail.data.productName || '-' }}</el-descriptions-item>
             <el-descriptions-item label="成衣颜色">{{ bulkOrderDetail.data.color || '-' }}</el-descriptions-item>
             <el-descriptions-item label="大货件数">{{ bulkOrderDetail.data.totalQuantity ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate || '-' }}</el-descriptions-item>
             <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="成衣单位">
-              <app-dict-render :dictionary="bizDictionary.GarmentUnit" :value="bulkOrderDetail.data.unit"/>
-            </el-descriptions-item>
             <el-descriptions-item label="成衣尺码">
               <div v-if="bulkOrderDetail.data.sizes?.length" class="flex flex-wrap gap-1">
                 <app-tag v-for="(size, index) in bulkOrderDetail.data.sizes" :key="index">{{ size }}</app-tag>

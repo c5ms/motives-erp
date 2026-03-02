@@ -40,7 +40,6 @@
         </el-table-column>
         <el-table-column label="款号" prop="style.styleNo" width="120"/>
         <el-table-column label="款名" prop="style.styleName" width="150"/>
-        <el-table-column label="品名" prop="productName" width="100"/>
         <el-table-column label="主面料" prop="mainFabric" width="150"/>
         <el-table-column label="颜色" prop="color"/>
         <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
@@ -110,6 +109,9 @@
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
           </el-form-item>
+          <el-form-item label="接单工厂" prop="factoryId">
+            <factory-select-v2 v-model="bulkOrderCreator.data.factoryId" clearable placeholder="请选择接单工厂"/>
+          </el-form-item>
           <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
             <el-input v-model.trim="bulkOrderCreator.data.styleDescription" :rows="3" clearable maxlength="500" placeholder="请输入款描述" type="textarea"/>
           </el-form-item>
@@ -164,6 +166,7 @@ import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
 import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
