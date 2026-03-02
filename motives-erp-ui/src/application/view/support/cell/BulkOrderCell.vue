@@ -15,9 +15,7 @@
         <span>{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemFormats.date) : '' }}</span>
       </div>
       <div class="text-xs text-gray-500">
-        <span>款号：</span>
-        <span>{{ props.bulkOrder?.styleNo }}</span>
-        <span>/</span>
+        <span>颜色：</span>
         <span>{{ props.bulkOrder?.color }}</span>
       </div>
 

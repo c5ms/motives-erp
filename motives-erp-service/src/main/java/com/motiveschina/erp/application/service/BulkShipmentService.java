@@ -47,15 +47,17 @@ public class BulkShipmentService {
 
         if (shipment.isNew()) {
             AssertionUtils.must(dto.getProductionScheduleId() != null, "请选择排产");
-            var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId())
-                .orElseThrow(() -> BusinessException.of("排产不存在"));
+            var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId()).orElseThrow(() -> BusinessException.of("排产不存在"));
             AssertionUtils.must(!schedule.isCompleted(), "该排产已完成，不可创建走货计划");
             AssertionUtils.must(schedule.getBulkOrderId() != null, "排产未关联大货订单");
             AssertionUtils.must(schedule.getCustomer() != null, "排产未关联客户");
 
+            var bulkOrder = bulkOrderRepository.require(schedule.getBulkOrderId());
+
+            shipment.setStyle(bulkOrder.getStyle());
             shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setCustomer(schedule.getCustomer());
-            shipment.setBulkOrder(bulkOrderRepository.require(schedule.getBulkOrderId()));
+            shipment.setBulkOrder(bulkOrder);
             shipment.setFactory(schedule.getFactory());
             shipment.setProductionScheduleId(schedule.getId());
         } else {

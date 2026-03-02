@@ -83,11 +83,6 @@ public class InventoryService {
                     b.lower(root.get("unit").get("material").get("invoiceName")),
                     "%" + query.getMaterialName().toLowerCase() + "%"
                 ))
-            .and(StringUtils.isNotBlank(query.getStyleNo()),
-                (root, q,b) -> b.like(
-                    b.lower(root.get("ctx").get("styleNo")),
-                    "%" + query.getStyleNo().toLowerCase() + "%"
-                ))
             .getSpec();
         var page =  inventoryRepository.findAll(spec, pageable);
         return page.map(inventoryConverter::toDto);
@@ -126,7 +121,6 @@ public class InventoryService {
             .and(Objects.nonNull(query.getShared()), (root, q, b) -> b.equal(root.get("shared"), query.getShared()))
             .and(Objects.nonNull(locked), (root, q, b) -> b.equal(root.get("locked"), locked))
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(b.lower(root.get("unit").get("material").get("invoiceName")), "%" + query.getMaterialName().toLowerCase() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(b.lower(root.get("ctx").get("styleNo")), "%" + query.getStyleNo().toLowerCase() + "%"))
             .getSpec();
     }
 
@@ -142,7 +136,6 @@ public class InventoryService {
             .and(Objects.nonNull(query.getShared()), (root, q, b) -> b.equal(root.get("shared"), query.getShared()))
             .and(Objects.nonNull(locked), (root, q, b) -> b.equal(root.get("locked"), locked))
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(b.lower(root.get("unit").get("material").get("invoiceName")), "%" + query.getMaterialName().toLowerCase() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(b.lower(root.get("ctx").get("styleNo")), "%" + query.getStyleNo().toLowerCase() + "%"))
             .getSpec();
     }
 

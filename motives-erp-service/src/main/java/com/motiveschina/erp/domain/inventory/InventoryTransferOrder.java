@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -36,8 +37,9 @@ public class InventoryTransferOrder extends AbstractDomainRoot {
     @Column(name = "biz_type", length = 30)
     private InventoryTransferOrderBizType type;
 
-    @Column(name = "style_no", nullable = false, length = 100)
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     /**
      * 所在位置

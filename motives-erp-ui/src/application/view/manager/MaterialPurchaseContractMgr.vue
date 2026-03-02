@@ -46,9 +46,9 @@
           <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
             <template #title>{{ contract.no }}</template>
             <template #buttons>
-              <el-button :disabled="!PurchaseContractService.canReview(contract)" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
+              <el-button :disabled="!contract.permission?.review" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
               <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
-              <el-button :disabled="!PurchaseContractService.canDelete(contract)" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
+              <el-button :disabled="!contract.permission?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
             </template>
             <div class="space-y-1 text-xs">
               <div class="flex items-center gap-1">
@@ -186,7 +186,6 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ClauseType from "@/application/model/dict/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
@@ -216,7 +215,7 @@ const queryContract = async (reset: boolean = false) => {
 };
 
 const handleDeleteContract = async (contract: MaterialPurchaseContractDto) => {
-  if (!PurchaseContractService.canDelete(contract)) {
+  if (!contract.permission?.delete) {
     Notifier.messageWarning('只有草稿或撤销状态的采购合同可以删除');
     return;
   }
@@ -304,7 +303,7 @@ const handleCopyContract = (contract: MaterialPurchaseContractDto) => {
 };
 
 const handleReviewContract = async (contract: MaterialPurchaseContractDto) => {
-  if (!PurchaseContractService.canReview(contract)) {
+  if (!contract.permission?.review) {
     Notifier.messageWarning('只有草稿或撤销状态的采购合同可以审批');
     return;
   }

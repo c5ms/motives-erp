@@ -14,10 +14,9 @@
               <bulk-order-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
               <span v-else>-</span>
             </el-descriptions-item>
-            <el-descriptions-item label="PO号">
+            <el-descriptions-item label="客户订单号">
               {{ schedule.bulkOrder?.po }}{{ schedule.bulkOrder?.poItem ? '-' + schedule.bulkOrder.poItem : '' }}
             </el-descriptions-item>
-            <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
             <el-descriptions-item label="工厂交期">
               {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
             </el-descriptions-item>

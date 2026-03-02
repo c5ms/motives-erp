@@ -52,12 +52,12 @@
     </div>
     <div class="top-menu-bar-body">
       <div class="top-menu-bar-view-container">
-        <AppNativeBar/>
+        <AppNativeBar @refresh="handleRefresh"/>
         <div class="top-menu-bar-view-content">
           <div class="absolute h-full w-full" v-loading="isRefreshing">
             <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
               <keep-alive>
-                <div class="h-full w-full p-1 animate__animated animate__fadeIn animate__faster">
+                <div class="h-full w-full p-1">
                   <component :is="Component"/>
                 </div>
               </keep-alive>
@@ -166,18 +166,24 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   }
 };
 
+const handleRefresh = () => {
+  isRefreshing.value=true
+  nextTick(()=>{
+      isRefreshing.value=false
+  })
+}
+
 </script>
 
 <style>
 @reference "tailwindcss";
-@import "animate.css";
 
 .top-menu-bar-layout {
   @apply h-full w-full flex flex-col;
 }
 
 .top-menu-bar {
-  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2 flex-shrink-0;
+  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2 ;
 }
 
 .top-menu-bar-content {

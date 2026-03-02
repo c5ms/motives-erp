@@ -2,6 +2,7 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialPurchaseContractEntryDto {
@@ -14,7 +15,8 @@ export interface MaterialPurchaseContractEntryDto {
   material?: Partial<MaterialDto>;
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   purchaseQuantity?: number;
   receivedQty?: number;
   returnedQty?: number;

@@ -23,7 +23,7 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
 
     List<MaterialPurchaseSchedule> findByContractId(Long contractId);
 
-    // 找可用于收料的采购计划（指定合同，未完全收货的）
+    // 找可用于收料的采购计划
     @Query("SELECT s FROM MaterialPurchaseSchedule s WHERE s.contract.id = :contractId AND s.isReceived = false")
     List<MaterialPurchaseSchedule> findAvailableForReceipt(@Param("contractId") Long contractId);
 

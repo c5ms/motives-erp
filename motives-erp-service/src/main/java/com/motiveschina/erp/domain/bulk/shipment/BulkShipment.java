@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -33,6 +34,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    // 款式信息
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     // 订单
     @ManyToOne(fetch = FetchType.LAZY)

@@ -26,23 +26,26 @@ public class MaterialPurchaseContractEntryDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "采购合同ID")
+    @Schema(description = "采购合同 ID")
     private Long purchaseContractId;
 
-    @Schema(description = "物料ID")
+    @Schema(description = "物料 ID")
     private Long materialId;
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    @Schema(description = "供应商ID")
+    @Schema(description = "供应商 ID")
     private Long supplierId;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "客户款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "采购数量")
     private BigDecimal purchaseQuantity = BigDecimal.ZERO;

@@ -12,6 +12,10 @@
         />
       </el-form-item>
 
+      <el-form-item label="款式">
+        <style-select-v2 v-model="editor.data.styleId" clearable placeholder="请选择款式"/>
+      </el-form-item>
+
       <el-form-item label="调拨物料" required>
         <div class="w-full rounded bg-blue-50 p-2 space-y-2">
           <material-cell
@@ -126,6 +130,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InventorySelectWindow from "@/application/view/support/select/InventorySelectWindow.vue";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   plan: MaterialRequestDto;

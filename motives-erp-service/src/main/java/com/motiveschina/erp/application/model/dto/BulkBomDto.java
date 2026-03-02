@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.material.BulkBomColor;
 import com.motiveschina.erp.domain.bulk.material.BulkBomPo;
 import com.motiveschina.erp.domain.bulk.material.BulkBomSize;
@@ -32,14 +33,17 @@ public class BulkBomDto {
     @Schema(description = "物料清单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo no;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息")
     private CustomerVo customer;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息")
+    private StyleVo style;
 
     @Schema(description = "订单状态")
     private BulkBomStatus status;

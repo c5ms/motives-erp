@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
@@ -47,7 +48,9 @@ public class MaterialPurchaseScheduleConverter {
             .setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrderId())
                 .flatMap(materialPurchaseOrderRepository::findById)
                 .map((element) -> modelMapper.map(element, MaterialPurchaseOrderVo.class))
-                .orElse(null));
+                .orElse(null))
+            .setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null)
+            .setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null));
     }
 
 }

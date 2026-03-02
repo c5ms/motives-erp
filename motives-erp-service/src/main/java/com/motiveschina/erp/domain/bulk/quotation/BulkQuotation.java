@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -29,11 +30,12 @@ public class BulkQuotation extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
+
     @Column(name = "season", length = 50)
     private String season;
-
-    @Column(name = "style_no", length = 50)
-    private String styleNo;
 
     @Column(name = "product_name", length = 100)
     private String productName;

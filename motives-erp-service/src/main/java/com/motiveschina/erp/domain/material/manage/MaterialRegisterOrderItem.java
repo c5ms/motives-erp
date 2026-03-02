@@ -50,8 +50,8 @@ public class MaterialRegisterOrderItem extends AbstractDomainRoot {
      */
     public boolean isEffective() {
         return StringUtils.isNotBlank(specification)
-               && StringUtils.isNotBlank(color)
-               && price != null;
+            && StringUtils.isNotBlank(color)
+            && price != null;
     }
 
 }

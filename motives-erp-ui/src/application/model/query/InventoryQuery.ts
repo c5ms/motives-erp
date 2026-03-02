@@ -10,5 +10,4 @@ export interface InventoryQuery {
   shared?: boolean;
   locked?: boolean;
   materialName?: string;
-  styleNo?: string;
 }

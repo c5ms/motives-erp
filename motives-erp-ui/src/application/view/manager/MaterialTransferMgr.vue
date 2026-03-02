@@ -6,6 +6,9 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="transferGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="transferGridParams.query.styleId" clearable placeholder="请选择款式"/>
+        </app-grid-param>
         <app-grid-param label="订单编号">
           <el-input v-model.trim="transferGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
         </app-grid-param>
@@ -39,6 +42,7 @@
           @current-change="(selection:MaterialTransferDto)=>current=selection"
         >
           <el-table-column label="ID" prop="id" align="center" width="60"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="单据" v-slot="{row}" min-width="200">
             <div class="rich-cell-box h-17">
               <div v-if="row.inventoryTransferOrderNo" class="font-semibold space-x-2">
@@ -169,6 +173,7 @@ import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const transferGrid = useDataGrid<MaterialTransferDto>();
 const transferGridParams = useDataGridParams<MaterialTransferQuery>({});

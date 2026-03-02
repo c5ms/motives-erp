@@ -3,9 +3,6 @@
     <app-grid-view :grid="inventoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryInventory">
 
       <template #form>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="inventoryGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-param>
         <app-grid-param label="库存类型">
           <app-dict-select v-model="inventoryGridParams.query.type" :dictionary="SysDictionary.InventoryType" clearable placeholder="全部"/>
         </app-grid-param>

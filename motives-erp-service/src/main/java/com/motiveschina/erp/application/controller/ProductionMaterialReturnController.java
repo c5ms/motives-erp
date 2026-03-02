@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@Tag(name = "生产和料单管理", description = "生产和料单的管理接口")
+@Tag(name = "生产核料单管理", description = "生产核料单的管理接口")
 @RequiredArgsConstructor
 public class ProductionMaterialReturnController {
 
@@ -42,39 +42,39 @@ public class ProductionMaterialReturnController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "创建和料单")
+    @Operation(summary = "创建核料单")
     @PostMapping("productionMaterialReturn.create")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto create(@Valid @RequestBody CreateProductionMaterialReturnCommand command) {
         return productionMaterialReturnService.create(command);
     }
 
-    @Operation(summary = "删除和料单")
+    @Operation(summary = "删除核料单")
     @PostMapping("productionMaterialReturn.delete")
     @Transactional(rollbackFor = Exception.class)
-    public void delete(@Parameter(description = "和料单ID") @RequestParam Long id) {
+    public void delete(@Parameter(description = "核料单ID") @RequestParam Long id) {
         productionMaterialReturnService.delete(id);
     }
 
-    @Operation(summary = "更新和料单明细（实际余量、备注）")
+    @Operation(summary = "更新核料单明细（实际余量、备注）")
     @PostMapping("productionMaterialReturn.updateItems")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionMaterialReturnDto updateItems(@Parameter(description = "和料单ID") @RequestParam Long id,
+    public ProductionMaterialReturnDto updateItems(@Parameter(description = "核料单ID") @RequestParam Long id,
                                                    @Valid @RequestBody List<ProductionMaterialReturnItemDto> itemDtos) {
         return productionMaterialReturnService.updateItems(id, itemDtos);
     }
 
-    @Operation(summary = "提交和料单（按实际余量计算消耗并扣减库存）")
+    @Operation(summary = "提交核料单（按实际余量计算消耗并扣减库存）")
     @PostMapping("productionMaterialReturn.submit")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionMaterialReturnDto submit(@Parameter(description = "和料单ID") @RequestParam Long id) {
+    public ProductionMaterialReturnDto submit(@Parameter(description = "核料单ID") @RequestParam Long id) {
         return productionMaterialReturnService.submit(id);
     }
 
-    @Operation(summary = "撤销和料单")
+    @Operation(summary = "撤销核料单")
     @PostMapping("productionMaterialReturn.revoke")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionMaterialReturnDto revoke(@Parameter(description = "和料单ID") @RequestParam Long id) {
+    public ProductionMaterialReturnDto revoke(@Parameter(description = "核料单ID") @RequestParam Long id) {
         return productionMaterialReturnService.revoke(id);
     }
 }

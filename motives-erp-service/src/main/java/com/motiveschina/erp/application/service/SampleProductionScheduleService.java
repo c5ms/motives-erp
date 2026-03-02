@@ -47,10 +47,6 @@ public class SampleProductionScheduleService {
             .and(Objects.nonNull(query.getFactoryId()), (r, q, b) -> b.equal(r.get("factory").get("id"), query.getFactoryId()))
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get("sampleOrder").get("no").as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get("sampleOrder").get("customer").get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.or(
-                b.like(r.get("sampleOrder").get("style").get("customerStyleNo").as(String.class), "%" + query.getStyleNo() + "%"),
-                b.like(r.get("sampleOrder").get("style").get("styleName").as(String.class), "%" + query.getStyleNo() + "%")
-            ))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(SampleProductionSchedule.Fields.status), query.getStatus()))
             .getSpec();
         return sampleProductionScheduleRepository.findAll(spec, pageable).map(sampleProductionScheduleConverter::toDto);

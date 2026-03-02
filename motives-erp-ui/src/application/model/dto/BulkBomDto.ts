@@ -3,6 +3,7 @@ import type { BulkBomGroupDto } from '@/application/model/dto/BulkBomGroupDto.ts
 import type { BulkBomPoDto } from '@/application/model/dto/BulkBomPoDto.ts';
 import type { BulkBomSizeDto } from '@/application/model/dto/BulkBomSizeDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkBomDto {
   id?: number;
@@ -12,7 +13,8 @@ export interface BulkBomDto {
   no?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   status?: string;
   remark?: string;
   demandQty?: number;

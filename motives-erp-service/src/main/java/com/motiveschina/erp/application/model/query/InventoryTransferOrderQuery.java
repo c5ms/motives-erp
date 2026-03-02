@@ -11,9 +11,6 @@ public class InventoryTransferOrderQuery {
     @Schema(description = "调拨单号")
     private String no;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
     @Schema(description = "业务类型")
     private InventoryTransferOrderBizType type;
 

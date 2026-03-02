@@ -1,5 +1,6 @@
 import type { BulkBomSkuDto } from '@/application/model/dto/BulkBomSkuDto.ts';
 import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkBomGroupDto {
   id?: number;
@@ -8,7 +9,8 @@ export interface BulkBomGroupDto {
   updateAt?: string;
   bomId?: number;
   customerId?: number;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   configByOrder?: boolean;
   configByColor?: boolean;
   configBySize?: boolean;

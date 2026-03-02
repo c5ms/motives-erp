@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -33,14 +34,17 @@ public class MaterialDevOrderDto {
     @Schema(description = "物料类别")
     private MaterialCategory category;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "款季")
     private String season;

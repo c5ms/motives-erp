@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "生产和料单查询条件")
+@Schema(description = "生产核料单查询条件")
 public class ProductionMaterialReturnQuery {
 
     @Schema(description = "排产ID")

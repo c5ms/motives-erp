@@ -26,8 +26,11 @@
               <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户" prop="customerId">
                 {{ planDetail.data.customer!.name }}
               </el-form-item>
-              <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="款号" prop="styleNo">
-                <span>{{ planDetail.data.styleNo || '-' }}</span>
+              <el-form-item label="款号" prop="style.styleNo">
+                <span>{{ planDetail.data.style?.styleNo || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="款名" prop="style.styleName">
+                <span>{{ planDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
             </div>
             <div class="grid grid-cols-4">
@@ -98,7 +101,7 @@
           <el-table-column v-slot="{row}" label="订单编号" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="PO号" prop="bulkOrder.po" width="130">
+          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.po" width="130">
             <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>

@@ -18,6 +18,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRep
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ import java.util.stream.Collectors;
 public class BulkBomService {
 
     private final CustomerRepository customerRepository;
+    private final StyleRepository styleRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkBomGroupRepository bulkBomGroupRepository;
@@ -57,11 +59,11 @@ public class BulkBomService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         plan.setCustomer(customer);
+        plan.setStyle(styleRepository.require(dto.getStyleId()));
         plan.setRemark(dto.getRemark());
 
         if (plan.isNew()) {
             plan.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_BOM));
-            plan.setStyleNo(dto.getStyleNo());
             plan.setStatus(BulkBomStatus.DRAFT);
             plan.createBom(true);
         }
@@ -111,7 +113,6 @@ public class BulkBomService {
     public Page<BulkBomDto> query(BulkBomQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBom.class)
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkBom.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.status), query.getStatus()))
             .getSpec();
         return bulkBomRepository.findAll(spec, pageable).map(bulkBomConverter::toQueryResult);
@@ -146,8 +147,8 @@ public class BulkBomService {
 
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long bomId) {
-        var plan = bulkBomRepository.require(bomId);
-        return bulkOrderRepository.findAvailableOrdersForBom(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+        var bom = bulkBomRepository.require(bomId);
+        return bulkOrderRepository.findAvailableOrdersForBom(bom.getCustomer().getId(), bom.getStyle().getId(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
             .map(bulkOrderConverter::toDto)
             .collect(Collectors.toList());

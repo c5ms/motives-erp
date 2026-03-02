@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
@@ -33,8 +34,9 @@ public class BulkBom extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no", length = 50)
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -202,7 +204,6 @@ public class BulkBom extends AbstractDomainRoot {
         var bom = new BulkBomGroup();
         bom.setBom(this);
         bom.setCustomer(this.customer);
-        bom.setStyleNo(this.styleNo);
         bom.setConfigByOrder(false);
         bom.setConfigByColor(false);
         bom.setConfigBySize(false);

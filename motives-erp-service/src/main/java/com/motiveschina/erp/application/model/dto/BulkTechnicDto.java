@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,19 +32,21 @@ public class BulkTechnicDto {
     @Schema(description = "编号")
     private OrderNo no;
 
-    @NotNull(message = "客户ID不能为空")
-    @Schema(description = "客户ID")
+    @NotNull(message = "客户 ID 不能为空")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @NotBlank(message = "款号不能为空")
-    @Size(max = 50, message = "款号长度不能超过50个字符")
-    @Schema(description = "款号")
-    private String styleNo;
+    @NotNull(message = "款式 ID 不能为空")
+    @Schema(description = "款式 ID")
+    private Long styleId;
 
-    @Size(max = 500, message = "备注长度不能超过500个字符")
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
+    @Size(max = 500, message = "备注长度不能超过 500 个字符")
     @Schema(description = "备注")
     private String remark;
 

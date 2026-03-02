@@ -33,8 +33,8 @@ public class StyleDto {
     private CustomerVo customer;
 
     @Size(max = 100)
-    @Schema(description = "客户款号")
-    private String customerStyleNo;
+    @Schema(description = "款号")
+    private String styleNo;
 
     @NotBlank(message = "款式季节不能为空")
     @Size(max = 50)

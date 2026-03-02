@@ -55,7 +55,7 @@ public class ProductionManager {
         //todo 样品订单 是否也要计算进去？
         var plan = productionRequestRepository.findByBulkOrderId(order.getId())
             .orElseGet(ProductionRequest::create)
-            .forBulkOrder(order.getCustomer(), order.getStyleNo(), order.getId())
+            .forBulkOrder(order.getCustomer(), order.getStyle(), order.getId())
             .pendingSchedule();
 
         var allSchedules = productionScheduleRepository.findByRequestId(plan.getId());

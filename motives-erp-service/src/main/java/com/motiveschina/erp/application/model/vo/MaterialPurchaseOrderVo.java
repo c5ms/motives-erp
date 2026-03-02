@@ -17,12 +17,6 @@ public class MaterialPurchaseOrderVo {
     @Schema(description = "采购单号")
     private OrderNo no;
 
-    @Schema(description = "款号")
-    private String styleNo;
-
-    @Schema(description = "季节")
-    private String season;
-
     @Schema(description = "物料类型")
     private MaterialCategory category;
 

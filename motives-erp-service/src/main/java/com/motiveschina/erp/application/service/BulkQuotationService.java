@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,19 +27,16 @@ import java.util.Optional;
 public class BulkQuotationService {
 
     private final CustomerRepository customerRepository;
+    private final StyleRepository styleRepository;
     private final BulkQuotationRepository quotationRepository;
     private final BulkQuotationConverter quotationConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkQuotationDto save(BulkQuotationDto dto) {
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
-        if (entity.isNew()) {
-            entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_QUOTATION));
-            entity.setStatus(BulkQuotationStatus.DRAFT);
-        }
         entity.setCustomer(customerRepository.require(dto.getCustomerId()));
+        entity.setStyle(styleRepository.require(dto.getStyleId()));
         entity.setSeason(dto.getSeason());
-        entity.setStyleNo(dto.getStyleNo());
         entity.setProductName(dto.getProductName());
         entity.setAttachment(dto.getAttachment());
         entity.setRemark(dto.getRemark());
@@ -50,9 +48,13 @@ public class BulkQuotationService {
         entity.setCurrency(dto.getCurrency());
         entity.setIsReturn(dto.getIsReturn());
         entity.setIncoterms(dto.getIncoterms());
+        if (entity.isNew()) {
+            entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_QUOTATION));
+            entity.setStatus(BulkQuotationStatus.DRAFT);
+        }
         entity.calculateGp();
-
-        return quotationConverter.toDto(quotationRepository.save(entity));
+        quotationRepository.save(entity);
+        return quotationConverter.toDto(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -67,7 +69,8 @@ public class BulkQuotationService {
         var entity = quotationRepository.require(id);
         AssertionUtils.must(entity.getStatus() == BulkQuotationStatus.DRAFT, "只有草稿可提交");
         entity.submit();
-        return quotationConverter.toDto(quotationRepository.save(entity));
+        quotationRepository.save(entity);
+        return quotationConverter.toDto(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -75,7 +78,8 @@ public class BulkQuotationService {
         var entity = quotationRepository.require(id);
         AssertionUtils.must(entity.getStatus() == BulkQuotationStatus.EFFECTIVE, "只有已生效可撤销");
         entity.setStatus(BulkQuotationStatus.DRAFT);
-        return quotationConverter.toDto(quotationRepository.save(entity));
+        quotationRepository.save(entity);
+        return quotationConverter.toDto(entity);
     }
 
     @Transactional(readOnly = true)
@@ -99,7 +103,6 @@ public class BulkQuotationService {
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
             .getSpec();

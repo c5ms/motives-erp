@@ -13,8 +13,12 @@
       <hero-stat label="服务客户">{{ contractDetail.data!.customer?.shortName }}</hero-stat>
       <hero-stat label="采购类型">{{ SysDictionary.MaterialSource.findLabel(contractDetail.data!.materialSource ?? '') ?? '-' }}</hero-stat>
       <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="状态">{{ SysDictionary.MaterialPurchaseContractStatus.findLabel(contractDetail.data!.status ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="结算"><app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data!.settlementStatus" text/> </hero-stat>
+      <hero-stat label="状态">
+        <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>
+      </hero-stat>
+      <hero-stat label="结算">
+        {{ SysDictionary.SettlementStatus.findLabel(contractDetail.data!.settlementStatus ?? '') ?? '-' }}
+      </hero-stat>
       <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
     </template>
 
@@ -54,7 +58,7 @@
           </el-form-item>
         </el-form>
       </app-panel>
-      <el-tabs  type="border-card">
+      <el-tabs type="border-card">
         <el-tab-pane label="采购明细">
           <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
@@ -90,7 +94,6 @@ import type {CompanyDto} from "@/application/model/dto/CompanyDto"
 import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractSchedules.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   id: number;
@@ -118,9 +121,6 @@ const permissions = {
   revoke() {
     return true;
     return PurchaseContractService.canRevoke(contractDetail.data!);
-  },
-  isReviewStatus() {
-    return contractDetail.data?.status === PurchaseContractStatus.REVIEW.name;
   }
 }
 

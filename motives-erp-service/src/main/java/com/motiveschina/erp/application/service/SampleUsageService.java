@@ -101,18 +101,16 @@ public class SampleUsageService {
     public List<Inventory> listAvailableInventory(Long usageId) {
         var usage = sampleUsageRepository.require(usageId);
         AssertionUtils.must(usage.getStatus() == SampleUsageStatus.DRAFT || usage.getStatus() == SampleUsageStatus.CANCELED, "只有草稿或已撤销状态可查询可用库存");
-        return inventoryRepository.findAvailableSampleGarment(usage.getCustomer().getId(), usage.getStyle().getCustomerStyleNo());
+        return inventoryRepository.findAvailableSampleGarment(usage.getCustomer().getId(), usage.getStyle().getId());
     }
 
     @Transactional(readOnly = true)
     public List<SampleUsageInventoryVo> listAvailableInventory(Long customerId, Long styleId) {
-        var style = styleId != null ? styleRepository.require(styleId) : null;
-        var styleNo = style != null ? style.getCustomerStyleNo() : null;
-        return inventoryRepository.findAvailableSampleGarment(customerId, styleNo).stream()
+        var style = styleRepository.require(styleId);
+        return inventoryRepository.findAvailableSampleGarment(customerId, style.getId()).stream()
             .map(inv -> {
                 if (inv == null) return null;
                 var vo = modelMapper.map(inv, SampleUsageInventoryVo.class);
-                vo.setStyleNo(inv.getUnit().getStyleNo());
                 vo.setAvailableQty(inv.getQuantity().getAvailableQty());
                 return vo;
             })

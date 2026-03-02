@@ -16,40 +16,46 @@ public class MaterialTransferDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "物料需求ID")
+    @Schema(description = "物料需求 ID")
     private Long requestId;
 
-    @Schema(description = "物料ID")
+    @Schema(description = "物料 ID")
     private Long materialId;
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    @Schema(description = "供应商ID")
+    @Schema(description = "供应商 ID")
     private Long supplierId;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "大货订单ID")
+    @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "物料采购单ID")
+    @Schema(description = "物料采购单 ID")
     private Long purchaseOrderId;
 
     @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseOrderVo purchaseOrder;
 
-    @Schema(description = "库存ID")
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
+    @Schema(description = "库存 ID")
     private Long inventoryId;
 
     @Schema(description = "调拨数量")

@@ -16,8 +16,11 @@ public class BulkQuotationVo {
     @Schema(description = "报价编号")
     private OrderNo no;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息")
+    private StyleVo style;
 
     @Schema(description = "品名")
     private String productName;

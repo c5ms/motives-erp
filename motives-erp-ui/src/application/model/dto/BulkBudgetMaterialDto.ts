@@ -1,15 +1,10 @@
-import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
-
 export interface BulkBudgetMaterialDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
   category?: string;
-  styleNo?: string;
   part?: string;
-  materialId?: number;
-  material?: Partial<MaterialDto>;
   specification?: string;
   composition?: string;
   width?: string;

@@ -15,10 +15,10 @@
         <bulk-order-link v-if="row.no" :no="row.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="PO号" prop="po" width="130">
+      <el-table-column v-slot="{row}" label="客户订单号" prop="po" width="130">
         <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
       </el-table-column>
-      <el-table-column label="款号" prop="styleNo" width="100"/>
+      <el-table-column label="款号" prop="style.styleNo" width="100"/>
       <el-table-column label="品名" prop="productName" width="100"/>
       <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
       <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
@@ -47,10 +47,10 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="no" width="140">
           <bulk-order-link v-if="row.no" :no="row.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="PO号" width="130">
+        <el-table-column v-slot="{row}" label="客户订单号" width="130">
           <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
         </el-table-column>
-        <el-table-column label="款号" prop="styleNo" width="100"/>
+        <el-table-column label="款号" prop="style.styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
         <el-table-column label="颜色" prop="color"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>

@@ -10,12 +10,11 @@
       </div>
     </template>
     <template #stats>
-      <hero-stat label="加工厂">{{ contractDetail.data!.factory?.shortName ?? '-' }}</hero-stat>
+      <hero-stat label="状态"> <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" text/> </hero-stat>
       <hero-stat label="客户">{{ contractDetail.data!.customer?.shortName ?? '-' }}</hero-stat>
-      <hero-stat label="总金额">{{ formatTotalAmount(contractDetail.data!) }}</hero-stat>
-      <hero-stat label="状态">{{ SysDictionary.ProductionContractStatus.findLabel(contractDetail.data!.status ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="付款币种">{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</hero-stat>
       <hero-stat label="总加工数量">{{ contractDetail.data!.totalQuantity != null ? utils.formatter.number(contractDetail.data!.totalQuantity) : '-' }}</hero-stat>
+      <hero-stat label="总金额">{{ formatTotalAmount(contractDetail.data!) }}</hero-stat>
+      <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</hero-stat>
     </template>
 
     <div class="space-y-1">
@@ -71,7 +70,7 @@ import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, DocDetail, Edit, Undo, Upload} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -89,6 +88,8 @@ import ProductionContractFile from "@/application/view/domain/production/Product
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
+import AppToolbar from "@/framework/component/AppToolbar.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{ id: number }>()
 const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])

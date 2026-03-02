@@ -1,14 +1,12 @@
 <script setup lang="ts">
 
-import {ApplicationOne, Back, Home, Refresh, Right, Share} from "@icon-park/vue-next";
-import {BrowserChrome as openInNewTab} from "@icon-park/vue-next/lib/map";
+import {ApplicationOne, Home, Refresh, Right, Share} from "@icon-park/vue-next";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import {nextTick, ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 
 const router = useRouter();
 const route = useRoute();
-const isRefreshing = ref(false);
+const emits = defineEmits(['refresh']);
 
 const handleOpenInNewTab = () => {
   window.open(window.location.href, route.name?.toString());
@@ -16,6 +14,10 @@ const handleOpenInNewTab = () => {
 
 const handleBack = () => {
   router.back();
+};
+
+const handleRefresh = () => {
+  emits('refresh');
 };
 
 </script>
@@ -35,6 +37,7 @@ const handleBack = () => {
         </el-button>
       </div>
       <div>
+        <el-button @click="handleRefresh" title="刷新" link :icon="Refresh" type="primary"/>
         <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" link :icon="Share" type="primary"/>
       </div>
     </div>

@@ -3,6 +3,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { InventoryDto } from '@/application/model/dto/InventoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface InventoryTransferOrderItemDto {
   id?: number;
@@ -18,6 +19,7 @@ export interface InventoryTransferOrderItemDto {
   purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   materialId?: number;
   material?: Partial<MaterialDto>;
-  styleNo?: string;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   quantity?: number;
 }

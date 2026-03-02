@@ -1,10 +1,9 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import lombok.Data;
 
 import java.io.Serializable;
-
-import com.motiveschina.erp.domain.sys.partner.Factory;
 
 @Data
 public class MaterialPurchaseContractReceiver implements Serializable {

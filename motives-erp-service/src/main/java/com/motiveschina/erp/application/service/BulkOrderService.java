@@ -4,6 +4,7 @@ import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
+import com.motiveschina.erp.application.permission.BulkOrderPermission;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
@@ -14,7 +15,10 @@ import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.core.permission.PermissionManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,21 +41,23 @@ public class BulkOrderService {
     private final BulkBomRepository bulkBomRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
+    private final StyleRepository styleRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
 
     private final ProductionManager productionManager;
     private final BulkOrderConverter bulkOrderConverter;
+    private final PermissionManager permissionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto save(BulkOrderDto dto) {
         var bulkOrder = Optional.ofNullable(dto.getId()).map(bulkOrderRepository::require).orElseGet(BulkOrder::new);
 
         bulkOrder.setCustomer(customerRepository.require(dto.getCustomerId()));
+        bulkOrder.setStyle(styleRepository.require(dto.getStyleId()));
         bulkOrder.setOrderDate(dto.getOrderDate());
-        bulkOrder.setStyleNo(dto.getStyleNo());
-        bulkOrder.setStyleDescription(dto.getStyleDescription());
+        bulkOrder.setStyleDescription(bulkOrder.getStyle().getStyleDescription());
         bulkOrder.setPo(dto.getPo());
         bulkOrder.setPoItem(dto.getPoItem());
         bulkOrder.setUnitPrice(dto.getUnitPrice());
@@ -63,22 +69,24 @@ public class BulkOrderService {
         bulkOrder.setUnit(dto.getUnit());
         bulkOrder.setSizes(dto.getSizes());
         bulkOrder.setColor(dto.getColor());
-        bulkOrder.setSeason(dto.getSeason());
         bulkOrder.setIncoterms(dto.getIncoterms());
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
         bulkOrder.setMainFabric(dto.getMainFabric());
         bulkOrder.setMainComposition(dto.getMainComposition());
         bulkOrder.setFactory(dto.getFactoryId() != null ? factoryRepository.findById(dto.getFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(dto.getRemark());
+        if (dto.getQuotationId() != null) {
+            bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
+        }
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
             bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
             bulkOrder.setScheduleStatus(CompleteStatus.PENDING);
         }
-        if (dto.getQuotationId() != null) {
-            bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
-        }
+
+        var permission = permissionManager.getPermission(bulkOrder, BulkOrderPermission.class);
+        permission.getEdit().mustAllow();
 
         bulkOrder.tidy();
         bulkOrderRepository.save(bulkOrder);
@@ -152,9 +160,9 @@ public class BulkOrderService {
     public Page<BulkOrderDto> query(BulkOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkOrder.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.po), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.status), query.getStatus()))
             .getSpec();
         return bulkOrderRepository.findAll(spec, pageable).map(bulkOrderConverter::toQueryResult);
@@ -184,7 +192,6 @@ public class BulkOrderService {
             bulkOrder.getBom().tidy();
             bulkBomRepository.save(bulkOrder.getBom());
         }
-
     }
 
 }

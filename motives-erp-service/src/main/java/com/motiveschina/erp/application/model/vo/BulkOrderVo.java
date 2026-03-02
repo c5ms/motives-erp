@@ -37,12 +37,10 @@ public class BulkOrderVo {
     @Schema(description = "订单日期")
     private LocalDate orderDate;
 
-    @NotBlank(message = "款号不能为空")
-    @Size(max = 50, message = "款号长度不能超过50个字符")
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
 
-    @Size(max = 500, message = "款描述长度不能超过500个字符")
+    @Size(max = 500, message = "款描述长度不能超过 500 个字符")
     @Schema(description = "款描述")
     private String styleDescription;
 
@@ -96,11 +94,7 @@ public class BulkOrderVo {
     @Schema(description = "大货件数总数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer totalQuantity;
 
-    @Size(max = 50, message = "季节长度不能超过50个字符")
-    @Schema(description = "季节")
-    private String season;
-
-    @Size(max = 50, message = "价格条款长度不能超过50个字符")
+    @Size(max = 50, message = "价格条款长度不能超过 50 个字符")
     @Schema(description = "价格条款")
     private String incoterms;
 

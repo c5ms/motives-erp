@@ -24,10 +24,10 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="PO号" v-slot="{row}" width="150">
+          <el-table-column label="客户订单号" v-slot="{row}" width="150">
             {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
+          <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="合同状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
@@ -45,7 +45,7 @@
           <el-table-column label="生产情况" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
-              <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
+              <app-tag v-if="!row.isCompleted" type="warning">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
               <el-button v-if="!row.isCompleted && canOperateProgress(row)" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
               <el-button v-if="row.isCompleted && canOperateProgress(row)" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
@@ -54,7 +54,7 @@
           <el-table-column label="走货情况" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isDelivered" type="success">已完成</app-tag>
-              <app-tag v-if="!row.isDelivered" type="info">未完成</app-tag>
+              <app-tag v-if="!row.isDelivered" type="warning">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
             </div>
           </el-table-column>

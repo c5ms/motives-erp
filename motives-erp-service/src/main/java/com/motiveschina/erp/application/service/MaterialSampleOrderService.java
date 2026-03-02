@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -34,6 +35,7 @@ public class MaterialSampleOrderService {
 
     private final CustomerRepository customerRepository;
     private final SupplierRepository supplierRepository;
+    private final StyleRepository styleRepository;
     private final MaterialSampleOrderRepository materialSampleOrderRepository;
 
     private final MaterialSampleOrderConverter materialSampleOrderConverter;
@@ -47,7 +49,9 @@ public class MaterialSampleOrderService {
 
         order.setCategory(dto.getCategory());
         order.setApplyCategory(dto.getApplyCategory());
-        order.setStyleNo(dto.getStyleNo());
+        order.setStyle(Optional.ofNullable(dto.getStyleId()).map(styleRepository::require).orElse(null));
+        if (order.getStyle() != null) {
+        }
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         order.setCustomerDesignatedMaterial(dto.getCustomerDesignatedMaterial());
         order.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());

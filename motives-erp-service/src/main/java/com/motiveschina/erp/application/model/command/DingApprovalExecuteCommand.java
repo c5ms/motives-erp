@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.command;
 
-import com.motiveschina.erp.application.service.support.DingApprovalResultType;
+import com.motiveschina.erp.framework.core.DomainEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,9 +16,21 @@ public class DingApprovalExecuteCommand {
 
     @NotNull(message = "审批结果不能为空")
     @Schema(description = "审批结果", requiredMode = Schema.RequiredMode.REQUIRED)
-    private DingApprovalResultType result;
+    private DingApprovalResult result;
 
     @Schema(description = "备注")
     private String remark;
+
+    public enum DingApprovalResult implements DomainEnum {
+        /**
+         * 同意
+         */
+        agree,
+        /**
+         * 拒绝
+         */
+        refuse,
+
+    }
 }
 

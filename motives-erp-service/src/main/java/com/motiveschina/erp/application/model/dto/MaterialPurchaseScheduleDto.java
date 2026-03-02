@@ -22,16 +22,16 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "物料需求ID")
+    @Schema(description = "物料需求 ID")
     private Long requestId;
 
-    @Schema(description = "大货订单ID")
+    @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
-    @Schema(description = "供应商ID")
+    @Schema(description = "供应商 ID")
     private Long supplierId;
 
-    @Schema(description = "物料ID")
+    @Schema(description = "物料 ID")
     private Long materialId;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
@@ -54,6 +54,12 @@ public class MaterialPurchaseScheduleDto {
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
+
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "采购数量")
     private BigDecimal quantity;

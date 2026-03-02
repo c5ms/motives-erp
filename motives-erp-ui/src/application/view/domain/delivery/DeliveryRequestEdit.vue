@@ -19,6 +19,7 @@
       <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) ?? '-' }}</hero-stat>
     </template>
 
+
     <div class="space-y-1">
       <app-panel :icon="FileText" title="出运委托信息">
         <template #buttons>
@@ -122,6 +123,7 @@ import notifier from "@/framework/util/Notifier.ts";
 import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";
 import DeliveryRequestBulks from "@/application/view/domain/delivery/DeliveryRequestBulks.vue";
 import utils from "@/framework/util/Utils.ts";
+import AppToolbar from "@/framework/component/AppToolbar.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();

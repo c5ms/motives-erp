@@ -23,7 +23,7 @@ public class MaterialRequestDto {
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    @Schema(description = "供应商ID", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "供应商 ID", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
@@ -44,8 +44,11 @@ public class MaterialRequestDto {
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;

@@ -35,7 +35,7 @@ export default {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
         if (empty) {
-          return <AppTag type="warning">{empty}</AppTag>
+          return <AppTag type="warning" text>{empty}</AppTag>
         }
         return <span class="text-gray-300">{empty}</span>
       }

@@ -9,9 +9,6 @@
         <app-grid-param label="库存来源">
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model.trim="inventoryGridParams.query.styleNo" clearable placeholder="包含"/>
-        </app-grid-param>
         <app-grid-param label="是否为空">
           <el-select v-model="inventoryGridParams.query.empty" clearable placeholder="全部">
             <el-option :value="false" label="否"/>
@@ -44,7 +41,7 @@
           <el-table-column label="库存类型" v-slot="{row}" width="100">
             <app-dict-render :dictionary="SysDictionary.InventoryUnitType" :value="row.type"/>
           </el-table-column>
-          <el-table-column label="款号" prop="styleNo" width="120" show-overflow-tooltip/>
+          <el-table-column label="款号" prop="style.styleNo" width="120" show-overflow-tooltip/>
           <el-table-column label="颜色" prop="color" width="80"/>
           <el-table-column label="尺码" prop="size" width="70"/>
           <el-table-column label="客户" prop="customerShortName" width="100" show-overflow-tooltip/>

@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -42,9 +43,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "order_date")
     private LocalDate orderDate;
 
-    // 款号
-    @Column(name = "style_no", length = 50)
-    private String styleNo;
+    // 款式信息
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     // 款描述
     @Column(name = "style_description", length = 500)
@@ -136,11 +138,7 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "total_quantity")
     private Integer totalQuantity;
 
-    // 季节（如“春”“秋”）
-    @Column(name = "season", length = 50)
-    private String season;
-
-    // 价格条款（如FOB、CIF）
+    // 价格条款（如 FOB、CIF）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
@@ -156,7 +154,7 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "main_composition", length = 200)
     private String mainComposition;
 
-    // 对外工厂
+    // 接单工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;

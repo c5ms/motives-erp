@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.Arrays;
 
 @Service
 public class FrontendModelGenerateService {
@@ -165,9 +166,33 @@ public class FrontendModelGenerateService {
             }
         }
         if (type instanceof Class<?> c) {
+            if (c.getInterfaces().length > 0 &&
+                Arrays.stream(c.getInterfaces()).anyMatch(i -> i.getName().equals("com.motiveschina.erp.framework.core.permission.Permission"))) {
+                return generatePermissionTsType(c);
+            }
             return resolveSimpleTsType(c, importMap, allClasses, false);
         }
         return "any";
+    }
+
+    /**
+     * 为 Permission 实现类生成 TypeScript 类型
+     * 将 Permit 字段转换为 {canXxx: boolean} 形式
+     */
+    private String generatePermissionTsType(Class<?> permissionClass) {
+        var fields = new ArrayList<String>();
+        for (Field f : permissionClass.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+            if (f.getType().getName().equals("com.motiveschina.erp.framework.core.permission.Permit")) {
+                // 将字段名从驼峰转为 canXxx 形式（如果还不是以 can 开头）
+                var fieldName = f.getName();
+                fields.add(fieldName + ": boolean");
+            }
+        }
+        if (fields.isEmpty()) {
+            return "Record<string, any>";
+        }
+        return "{\n    " + String.join(";\n    ", fields) + ";\n  }";
     }
 
     private String resolveSimpleTsType(Class<?> c, Map<String, String> importMap, Map<Class<?>, String> allClasses, boolean inCollection) {

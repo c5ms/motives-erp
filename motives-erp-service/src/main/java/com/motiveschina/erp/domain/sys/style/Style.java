@@ -10,7 +10,9 @@ import lombok.experimental.FieldNameConstants;
 import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
-@Table(name = "sys_style")
+@Table(name = "sys_style", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_customer_style_season_year", columnNames = {"customer_id", "style_no", "style_season", "style_year"})
+})
 @Getter
 @Setter
 @FieldNameConstants
@@ -20,8 +22,8 @@ public class Style extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "customer_style_no", length = 100)
-    private String customerStyleNo;
+    @Column(name = "style_no", length = 100)
+    private String styleNo;
 
     @Column(name = "style_season", length = 50)
     private String styleSeason;

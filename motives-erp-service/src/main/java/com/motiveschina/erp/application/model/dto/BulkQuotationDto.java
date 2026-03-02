@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,22 +26,24 @@ public class BulkQuotationDto {
     private OrderNo no;
 
     @NotNull(message = "客户不能为空")
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
-    @Schema(description = "客户名称", accessMode = Schema.AccessMode.READ_ONLY)
-    private String customerName;
+    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
-    @Size(max = 50, message = "季节长度不能超过50个字符")
+    @NotNull(message = "款式 ID 不能为空")
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
+    @Size(max = 50, message = "季节长度不能超过 50 个字符")
     @Schema(description = "季节")
     private String season;
 
-    @NotBlank(message = "款号不能为空")
-    @Size(max = 50, message = "款号长度不能超过50个字符")
-    @Schema(description = "款号")
-    private String styleNo;
-
-    @Size(max = 100, message = "品名长度不能超过100个字符")
+    @Size(max = 100, message = "品名长度不能超过 100 个字符")
     @Schema(description = "品名")
     private String productName;
 

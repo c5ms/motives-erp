@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class MaterialTransferService {
     private final FactoryRepository factoryRepository;
     private final InventoryManager inventoryManager;
     private final InventoryRepository inventoryRepository;
+    private final StyleRepository styleRepository;
 
     private final MaterialTransferConverter materialTransferConverter;
 
@@ -67,13 +69,13 @@ public class MaterialTransferService {
             .setRemark(dto.getRemark())
             .setTransferQty(dto.getTransferQty())
             .setInventoryId(dto.getInventoryId())
-            .setOriginalFactory(inventory.getLocation().getFactory());
-        transfer.setReceivedQty(transfer.getEffectiveQty());
-
-        if (null != dto.getReceiveFactoryId()) {
-            var factory = factoryRepository.require(dto.getReceiveFactoryId());
-            transfer.setReceiveFactory(factory);
+            .setOriginalFactory(inventory.getLocation().getFactory())
+            .setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
+        if (dto.getStyleId() != null) {
+            var styleObj = styleRepository.require(dto.getStyleId());
+            transfer.setStyle(styleObj);
         }
+        transfer.setReceivedQty(transfer.getEffectiveQty());
 
         materialManager.createTransfer(transfer);
 

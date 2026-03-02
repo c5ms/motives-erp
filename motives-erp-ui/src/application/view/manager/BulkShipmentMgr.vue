@@ -106,9 +106,9 @@
                     <span v-else>-</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
+                <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
                 <el-table-column label="客户" prop="customer.shortName" width="100"/>
-                <el-table-column label="PO号" width="130">
+                <el-table-column label="客户订单号" width="130">
                   <template #default="{row}">
                     {{ row.bulkOrder?.po ?? '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
                   </template>
@@ -132,8 +132,8 @@
               <el-descriptions-item label="订单" :span="2">
                 <bulk-order-link v-if="shipmentEditor.data?.bulkOrder?.no" :no="shipmentEditor.data.bulkOrder.no"/>
                 <span v-else>-</span>
-                <span v-if="shipmentEditor.data?.bulkOrder?.styleNo" class="ml-2">款号：{{ shipmentEditor.data.bulkOrder.styleNo }}</span>
-                <span v-if="shipmentEditor.data?.bulkOrder?.po" class="ml-2">PO号：{{ shipmentEditor.data.bulkOrder.po }}{{ shipmentEditor.data?.bulkOrder?.poItem ? '-' + shipmentEditor.data.bulkOrder.poItem : '' }}</span>
+                <span v-if="shipmentEditor.data?.bulkOrder?.style?.styleNo" class="ml-2">款号：{{ shipmentEditor.data.bulkOrder.style.styleNo }}</span>
+                <span v-if="shipmentEditor.data?.bulkOrder?.po" class="ml-2">客户订单号：{{ shipmentEditor.data.bulkOrder.po }}{{ shipmentEditor.data?.bulkOrder?.poItem ? '-' + shipmentEditor.data.bulkOrder.poItem : '' }}</span>
               </el-descriptions-item>
               <el-descriptions-item label="客户" :span="2">{{ shipmentEditor.data?.customer?.shortName ?? shipmentEditor.data?.customer?.name ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="工厂" :span="2">{{ shipmentEditor.data?.factory?.shortName ?? shipmentEditor.data?.factory?.name ?? '-' }}</el-descriptions-item>

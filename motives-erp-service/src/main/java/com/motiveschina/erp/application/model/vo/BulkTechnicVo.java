@@ -15,8 +15,11 @@ public class BulkTechnicVo {
     @Schema(description = "编号")
     private OrderNo no;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "款式 ID")
+    private Long styleId;
+
+    @Schema(description = "款式信息")
+    private StyleVo style;
 
     @Schema(description = "备注")
     private String remark;
@@ -27,7 +30,7 @@ public class BulkTechnicVo {
     @Schema(description = "描述")
     private String description;
 
-    @Schema(description = "文件ID列表")
+    @Schema(description = "文件 ID 列表")
     private java.util.List<Long> files;
 
 }

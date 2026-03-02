@@ -57,10 +57,6 @@ public class BulkFinalAccount extends AbstractDomainRoot {
     //其他杂费说明：包括费用项目和产生原因 【其他杂费】为验货费和验厂费中无发票那部分
 
 
-
-
-
-
     //出口报关日期
 
     //手册号
@@ -87,11 +83,6 @@ public class BulkFinalAccount extends AbstractDomainRoot {
     //拉取出加工费数据 存ID
 
     //船务费用
-
-
-
-
-
 
 
 }

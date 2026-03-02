@@ -9,8 +9,8 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="bulkTechnicGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model="bulkTechnicGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="bulkTechnicGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="bulkTechnicGridParams.query.status" :dictionary="SysDictionary.BulkTechnicStatus" clearable placeholder="全部"/>
@@ -31,7 +31,8 @@
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBulkTechnic)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkTechnicStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -52,8 +53,8 @@
           <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户名称" prop="customerId">
             <customer-select-v2 v-model="bulkTechnicCreator.data.customerId"/>
           </el-form-item>
-          <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
-            <el-input v-model.trim="bulkTechnicCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
+          <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
+            <style-select-v2 v-model="bulkTechnicCreator.data.styleId" @select="handleStyleSelect"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">
             <el-input v-model.trim="bulkTechnicCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
@@ -95,6 +96,8 @@ import {get} from "@vueuse/core";
 import BulkTechnicStatus from "@/application/model/dict/BulkTechnicStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const bulkTechnicCreateForm = useTemplateRef<FormInstance>("bulkTechnicCreateForm");
 const bulkTechnicCreator = useDataEditor<BulkTechnicDto>();
@@ -157,6 +160,16 @@ const saveBulkTechnic = async () => {
     bulkTechnicCreator.finishWriting();
   }
 };
+
+const handleStyleSelect = (style: StyleDto | null) => {
+  if (!style) {
+    bulkTechnicCreator.data!.style = undefined
+    
+    return
+  }
+  bulkTechnicCreator.data!.style = {...style}
+  
+}
 
 onBackToList(() => queryBulkTechnic())
 onMounted(queryBulkTechnic);

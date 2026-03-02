@@ -38,7 +38,6 @@ export interface InventoryDto {
   purchaseOrderId?: number;
   sampleOrder?: Partial<SampleOrderDto>;
   sampleOrderId?: number;
-  styleNo?: string;
   color?: string;
   size?: string;
   customerShortName?: string;

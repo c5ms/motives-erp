@@ -23,8 +23,6 @@ public class MaterialPurchaseScheduleVo {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户款号")
-    private String styleNo;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;

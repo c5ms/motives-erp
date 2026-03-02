@@ -7,7 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "生产和料单明细")
+@Schema(description = "生产核料单明细")
 public class ProductionMaterialReturnItemDto {
 
     @Schema(description = "ID")

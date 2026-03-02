@@ -55,10 +55,10 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="130">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="PO号" width="140">
+        <el-table-column v-slot="{row}" label="客户订单号" width="140">
           <span>{{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
         </el-table-column>
-        <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
+        <el-table-column label="订单款号" prop="bulkOrder.style.styleNo" width="100"/>
         <el-table-column v-slot="{row}" label="供应商" min-width="100">
           <span class="font-semibold text-blue-500">{{ row.supplier?.shortName || '-' }}</span>
         </el-table-column>

@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.bulk.material;
 
 import lombok.Data;
 
-import java.io.Serial;
 import java.io.Serializable;
 
 @Data

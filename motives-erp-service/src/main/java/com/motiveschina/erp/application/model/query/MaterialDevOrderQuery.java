@@ -22,7 +22,4 @@ public class MaterialDevOrderQuery {
 
     @Schema(description = "状态列表（多选）")
     private List<MaterialDevOrderStatus> statusIn;
-
-    @Schema(description = "款号")
-    private String styleNo;
 }

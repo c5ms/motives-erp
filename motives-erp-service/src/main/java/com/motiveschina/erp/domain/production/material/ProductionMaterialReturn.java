@@ -13,7 +13,7 @@ import lombok.experimental.FieldNameConstants;
 import java.util.ArrayList;
 import java.util.List;
 
-// 生产和料单，用于生产之后核算余料
+// 生产核料单，用于生产之后核算余料
 @Entity
 @Table(name = "production_material_return")
 @Getter
@@ -21,7 +21,7 @@ import java.util.List;
 @FieldNameConstants
 public class ProductionMaterialReturn extends AbstractDomainRoot {
 
-    // 和料单号
+    // 核料单号
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
@@ -49,7 +49,7 @@ public class ProductionMaterialReturn extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private ProductionMaterialReturnStatus status = ProductionMaterialReturnStatus.PENDING;
 
-    // 和料项目
+    // 核料项目
     @OneToMany(mappedBy = "productionMaterialReturn", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionMaterialReturnItem> items = new ArrayList<>();
 

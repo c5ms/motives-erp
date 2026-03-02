@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -23,7 +24,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "material_request")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class MaterialRequest extends AbstractDomainRoot {
     /**
@@ -60,8 +61,9 @@ public class MaterialRequest extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no")
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -102,15 +104,6 @@ public class MaterialRequest extends AbstractDomainRoot {
         return this;
     }
 
-    public MaterialRequest setCustomer(Customer customer) {
-        this.customer = customer;
-        return this;
-    }
-
-    public MaterialRequest setStyle(String styleNo) {
-        this.styleNo = styleNo;
-        return this;
-    }
 
     public MaterialRequest setItems(List<MaterialRequestItem> items) {
         this.items.clear();

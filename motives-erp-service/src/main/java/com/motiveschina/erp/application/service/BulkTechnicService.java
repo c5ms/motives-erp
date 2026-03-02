@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.bulk.technic.BulkTechnicRepository;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ public class BulkTechnicService {
 
     private final BulkTechnicRepository bulkTechnicRepository;
     private final CustomerRepository customerRepository;
+    private final StyleRepository styleRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkTechnicConverter bulkTechnicConverter;
     private final BulkOrderConverter bulkOrderConverter;
@@ -46,7 +48,7 @@ public class BulkTechnicService {
         var bulkTechnic = Optional.ofNullable(dto.getId()).map(bulkTechnicRepository::require).orElseGet(BulkTechnic::new);
 
         bulkTechnic.setCustomer(customerRepository.require(dto.getCustomerId()));
-        bulkTechnic.setStyleNo(dto.getStyleNo());
+        bulkTechnic.setStyle(styleRepository.require(dto.getStyleId()));
         bulkTechnic.setRemark(dto.getRemark());
         bulkTechnic.setDescription(dto.getDescription());
         bulkTechnic.setFiles(dto.getFileIds() != null ? dto.getFileIds() : new ArrayList<>());
@@ -78,7 +80,6 @@ public class BulkTechnicService {
     public Page<BulkTechnicDto> query(BulkTechnicQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkTechnic.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.like(root.get("styleNo"), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
@@ -122,7 +123,7 @@ public class BulkTechnicService {
     @Transactional(readOnly = true)
     public List<BulkOrderDto> listAvailableOrders(Long bulkTechnicId) {
         var bulkTechnic = bulkTechnicRepository.require(bulkTechnicId);
-        return bulkOrderRepository.findAvailableOrdersForTechnic(bulkTechnic.getCustomer().getId(), bulkTechnic.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+        return bulkOrderRepository.findAvailableOrdersForTechnic(bulkTechnic.getCustomer().getId(), bulkTechnic.getStyle().getId(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
             .map(bulkOrderConverter::toDto)
             .collect(Collectors.toList());

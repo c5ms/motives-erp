@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleSta
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class MaterialPurchaseScheduleService {
 
     private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
+    private final StyleRepository styleRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
@@ -62,15 +64,15 @@ public class MaterialPurchaseScheduleService {
         AssertionUtils.must(request.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
         var material = materialRepository.require(dto.getMaterialId());
-
         var purchaseSchedule = Optional.ofNullable(dto.getId())
             .flatMap(materialPurchaseScheduleRepository::findById)
-            .orElseGet(() -> MaterialPurchaseSchedule.create(request, material,dto.getQuantity()))
-            .setMaterial(material)
-            .setDeliveryDate(dto.getDeliveryDate())
-            .setRemark(dto.getRemark())
-            .setQuantity(dto.getQuantity())
-            .setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
+            .orElseGet(() -> MaterialPurchaseSchedule.create(request));
+
+        purchaseSchedule.setMaterial(material);
+        purchaseSchedule.setQuantity(dto.getQuantity());
+        purchaseSchedule.setDeliveryDate(dto.getDeliveryDate());
+        purchaseSchedule.setRemark(dto.getRemark());
+        purchaseSchedule.setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
 
         purchaseSchedule.tidy();
         materialManager.createSchedule(purchaseSchedule);

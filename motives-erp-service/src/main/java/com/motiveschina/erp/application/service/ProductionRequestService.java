@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.query.ProductionRequestQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -24,13 +25,13 @@ public class ProductionRequestService {
     private final ProductionRequestRepository productionRequestRepository;
     private final ProductionManager productionManager;
     private final ProductionRequestConverter productionRequestConverter;
+    private final StyleRepository styleRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductionRequestDto> query(ProductionRequestQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionRequest.class)
             .and(Objects.nonNull(query.getBulkOrderId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, qr, builder) -> builder.like(root.get(ProductionRequest.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(Objects.nonNull(query.getScheduleCompleted()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.scheduleCompleted), query.getScheduleCompleted()))
             .and(Objects.nonNull(query.getProductionCompleted()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.productionCompleted), query.getProductionCompleted()))
             .getSpec();

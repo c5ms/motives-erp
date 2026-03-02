@@ -11,11 +11,7 @@
       </div>
       <div class="text-xs text-gray-500">
         <span>款号：</span>
-        <span>{{ props.order?.styleNo || '-' }}</span>
-      </div>
-      <div class="text-xs text-gray-500">
-        <span>季节：</span>
-        <span>{{ props.order?.season || '-' }}</span>
+        <span>{{ props.order?.style?.styleNo || '-' }}</span>
       </div>
     </div>
   </div>

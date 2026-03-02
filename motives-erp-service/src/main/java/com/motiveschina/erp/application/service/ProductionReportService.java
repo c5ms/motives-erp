@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ public class ProductionReportService {
     private final ProductionRequestRepository productionRequestRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
+    private final StyleRepository styleRepository;
     private final ProductionManager productionManager;
     private final ProductionReportConverter productionReportConverter;
     private final FactoryConverter factoryConverter;
@@ -56,7 +58,6 @@ public class ProductionReportService {
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.contractId), query.getContractId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.styleNo), query.getStyleNo()))
             .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
             .and(Objects.nonNull(query.getReportDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateTo()))
             .getSpec();
@@ -86,6 +87,10 @@ public class ProductionReportService {
             );
             AssertionUtils.mustNot(existingReport.isPresent(), "当前日期日报数据已存在，请调整日报日期");
             report = ProductionReport.create(dto.getReportDate(), plan, factory, schedule);
+            report.withStyle(plan.getStyle());
+            if (plan.getStyle() != null) {
+                report.withStyle(plan.getStyle());
+            }
         }
 
         report.withReportDate(dto.getReportDate())

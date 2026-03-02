@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -23,7 +24,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "material_transfer")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class MaterialTransfer extends AbstractDomainRoot {
 
@@ -58,8 +59,9 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no")
-    private String styleNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     @Column(name = "currency", length = 20)
     private String currency;
@@ -117,7 +119,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
         transfer.bulkMaterialId = plan.getBulkMaterialId();
         transfer.purchaseOrderId = plan.getPurchaseOrderId();
         transfer.customer = plan.getCustomer();
-        transfer.styleNo = plan.getStyleNo();
+
         transfer.deliveryDate = deliveryDate;
         transfer.purpose = plan.getPurpose();
         return transfer;
@@ -134,43 +136,6 @@ public class MaterialTransfer extends AbstractDomainRoot {
         this.tidy();
         return this;
     }
-
-    public MaterialTransfer setTransferQty(BigDecimal quantity) {
-        this.transferQty = quantity != null ? quantity : BigDecimal.ZERO;
-        this.tidy();
-        return this;
-    }
-
-    public MaterialTransfer setReceivedQty(BigDecimal receivedQty) {
-        this.receivedQty = receivedQty != null ? receivedQty : BigDecimal.ZERO;
-        return this;
-    }
-
-    public MaterialTransfer setRemark(String remark) {
-        this.remark = remark;
-        return this;
-    }
-
-    public MaterialTransfer setReceiveFactory(Factory receiveFactory) {
-        this.receiveFactory = receiveFactory;
-        return this;
-    }
-
-    public MaterialTransfer setOriginalFactory(Factory originalFactory) {
-        this.originalFactory = originalFactory;
-        return this;
-    }
-
-    public MaterialTransfer setInventoryTransferOrderId(Long inventoryTransferOrderId) {
-        this.inventoryTransferOrderId = inventoryTransferOrderId;
-        return this;
-    }
-
-    public MaterialTransfer setInventoryId(Long inventoryId) {
-        this.inventoryId = inventoryId;
-        return this;
-    }
-
 
     private void tidy() {
         if (null != this.transferQty && null != this.material) {

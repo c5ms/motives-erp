@@ -39,7 +39,7 @@ public class StyleService {
     public Page<StyleDto> query(StyleQuery query, Pageable pageable) {
         var spec = Specifications.query(Style.class)
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getCustomerStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.customerStyleNo), "%" + query.getCustomerStyleNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
             .and(StringUtils.isNotBlank(query.getStyleName()), (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
             .and(StringUtils.isNotBlank(query.getStyleSeason()), (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
             .and(Objects.nonNull(query.getStyleYear()), (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
@@ -52,7 +52,7 @@ public class StyleService {
     public Page<StyleDto> search(@NonNull String keyword, Pageable pageable) {
         var kw = "%" + keyword + "%";
         var spec = Specifications.query(Style.class)
-            .or((root, q, b) -> b.like(root.get(Style.Fields.customerStyleNo), kw))
+            .or((root, q, b) -> b.like(root.get(Style.Fields.styleNo), kw))
             .or((root, q, b) -> b.like(root.get(Style.Fields.styleName), kw))
             .or((root, q, b) -> b.like(root.get(Style.Fields.styleSeason), kw))
             .getSpec();
@@ -66,6 +66,11 @@ public class StyleService {
         style.setCustomer(customerRepository.require(dto.getCustomerId()));
         if (style.isNew()) {
             style.setStatus(StyleStatus.DRAFT);
+            styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(
+                dto.getCustomerId(), dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()
+            ).ifPresent(existing -> {
+                throw new IllegalArgumentException("该客户、款号、季节、年份的组合已存在，不能重复创建");
+            });
         }
         styleRepository.save(style);
         return styleConverter.toDto(style);
