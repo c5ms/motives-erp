@@ -71,18 +71,10 @@ public class BulkOrderVo {
     @Schema(description = "工艺书ID")
     private Long technicId;
 
-    @Size(max = 50, message = "品名长度不能超过50个字符")
-    @Schema(description = "品名")
-    private String productName;
-
     @NotBlank(message = "款号不能为空")
     @Size(max = 20, message = "币种长度不能超过20个字符")
     @Schema(description = "币种")
     private String currency;
-
-    @Size(max = 20, message = "单位长度不能超过20个字符")
-    @Schema(description = "单位")
-    private String unit;
 
     @Schema(description = "尺码")
     private List<String> sizes;

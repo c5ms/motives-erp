@@ -11,6 +11,7 @@ export interface StyleDto {
   styleSeason?: string;
   styleYear?: number;
   styleName?: string;
+  garmentUnit?: string;
   status?: string;
   styleDescription?: string;
   remark?: string;

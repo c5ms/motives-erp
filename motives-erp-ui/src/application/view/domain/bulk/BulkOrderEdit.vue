@@ -29,8 +29,8 @@
         </template>
 
         <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
-          <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId">
-            {{ bulkOrderDetail.data.customer?.shortName }}
+          <el-form-item label="物料清单" prop="bulkPlanId">
+            <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
           </el-form-item>
           <el-form-item label="报价单" prop="quotationId">
             <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId"
@@ -46,17 +46,11 @@
           <el-form-item :rules="[{required: true, message: '来单日期必填'}]" label="来单日期" prop="orderDate">
             <el-date-picker v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
-          <el-form-item :rules="[{required: true, message: '客户订单 号必填'}]" label="客户订单 号" prop="po">
+          <el-form-item :rules="[{required: true, message: '客户订单号必填'}]" label="客户订单号" prop="po">
             <div class="grid grid-cols-2 gap-1 w-full">
               <el-input v-model.trim="bulkOrderDetail.data.po" clearable maxlength="50"/>
               <el-input v-model.trim="bulkOrderDetail.data.poItem" clearable maxlength="50" placeholder="子单号"/>
             </div>
-          </el-form-item>
-          <el-form-item label="产品品名" prop="productName">
-            <el-input v-model.trim="bulkOrderDetail.data.productName"  clearable maxlength="50"/>
-          </el-form-item>
-          <el-form-item label="成衣单位" prop="unit">
-            <app-dict-select v-model="bulkOrderDetail.data.unit" :dictionary="bizDictionary.GarmentUnit" clearable placeholder="全部"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
             <el-date-picker v-model="bulkOrderDetail.data.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
@@ -76,27 +70,27 @@
           <el-form-item label="主面料" prop="mainFabric">
             <el-input v-model.trim="bulkOrderDetail.data.mainFabric" clearable maxlength="200"/>
           </el-form-item>
-          <el-form-item :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
-            <el-input v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
-          </el-form-item>
-          <el-form-item class="col-span-2" label="交货地址" prop="deliveryAddress">
-            <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
-          </el-form-item>
           <el-form-item label="主面料成分" prop="mainComposition">
             <el-input v-model.trim="bulkOrderDetail.data.mainComposition" clearable maxlength="200"/>
+          </el-form-item>
+          <el-form-item :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
+            <el-input v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
           </el-form-item>
           <el-form-item class="col-span-1" label="成衣尺码" prop="sizes">
             <el-input disabled :value="bulkOrderDetail.data.sizes?.join(', ') ?? ''"/>
           </el-form-item>
-          <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
-            <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
-          </el-form-item>
-          <el-form-item class="col-span-2" label="订单备注" prop="remark">
-            <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
-          </el-form-item>
-          <el-form-item label="物料清单" prop="bulkPlanId">
-            <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
-          </el-form-item>
+
+          <div class="col-span-4 grid grid-cols-2">
+            <el-form-item class="col-span-4" label="交货地址" prop="deliveryAddress">
+              <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
+            </el-form-item>
+            <el-form-item  label="款式描述" prop="styleDescription">
+              <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
+            </el-form-item>
+            <el-form-item  label="订单备注" prop="remark">
+              <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
+            </el-form-item>
+          </div>
         </el-form>
       </app-panel>
       <bulk-order-items :key="bulkOrderDetail.data!.id + '-' + bulkOrderDetail.data!.version" :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>

@@ -34,6 +34,9 @@ public class Style extends AbstractDomainRoot {
     @Column(name = "style_name", length = 200)
     private String styleName;
 
+    @Column(name = "garment_unit", length = 20)
+    private String garmentUnit;
+
     @Column(name = "style_description", length = 500)
     private String styleDescription;
 

@@ -259,7 +259,8 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.totalAmountWithFee = totalAmountWithFee;
             this.orderNo = bulkOrder != null && bulkOrder.getNo() != null ? bulkOrder.getNo().toString() : null;
             this.po = bulkOrder != null ? bulkOrder.getPo() : null;
-            this.productName = bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null;
+            var style = bulkOrder != null ? bulkOrder.getStyle() : null;
+            this.productName = style != null ? (StringUtils.isNotBlank(style.getStyleName()) ? style.getStyleName() : style.getStyleNo()) : null;
         }
     }
 

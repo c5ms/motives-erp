@@ -63,6 +63,10 @@
                   <span class="text-gray-500 w-18 shrink-0">季节/年份：</span>
                   <span class="font-medium text-gray-800 truncate">{{ style.styleSeason || '-' }} / {{ style.styleYear || '-' }}</span>
                 </div>
+                <div v-if="style.garmentUnit" class="flex items-center gap-1">
+                  <span class="text-gray-500 w-18 shrink-0">成衣单位：</span>
+                  <span class="font-medium text-gray-800 truncate">{{ bizDictionary.GarmentUnit.findLabel(style.garmentUnit) ?? style.garmentUnit }}</span>
+                </div>
                 <div v-if="style.styleDescription" class="flex items-start gap-1">
                   <span class="text-gray-500 w-18 shrink-0">款式描述：</span>
                   <span class="text-gray-800 line-clamp-2">{{ style.styleDescription }}</span>
@@ -111,6 +115,9 @@
               <el-form-item :rules="[{required:true,message:'款式名称必填'}]" label="款式名称" prop="styleName" class="col-span-2">
                 <el-input v-model.trim="styleEditor.data.styleName" clearable maxlength="200"/>
               </el-form-item>
+              <el-form-item label="成衣单位" prop="garmentUnit">
+                <app-dict-select v-model="styleEditor.data.garmentUnit" :dictionary="bizDictionary.GarmentUnit" clearable placeholder="请选择成衣单位"/>
+              </el-form-item>
               <el-form-item label="款式描述" prop="styleDescription" class="col-span-2">
                 <el-input v-model.trim="styleEditor.data.styleDescription" :rows="3" clearable maxlength="500" type="textarea"/>
               </el-form-item>
@@ -151,6 +158,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import StyleService from "@/application/service/StyleService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import StyleStatus from "@/application/model/dict/StyleStatus.ts";

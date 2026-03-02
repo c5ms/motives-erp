@@ -179,8 +179,8 @@ public class CusExpRequestService {
             good.setPackingMethod(ship.getPacking());
             good.setPaymentMethod(ship.getPaymentMethod());
             good.setExportTotalAmount(ship.getTotalAmount());
-            good.setUnit(order != null ? order.getUnit() : null);
-            good.setCustomsProductName(order != null ? order.getProductName() : null);
+            good.setUnit(order != null ? order.getStyle().getGarmentUnit() : null);
+            good.setCustomsProductName(order != null ? order.getStyle() .getStyleName(): null);
             good.setExportUnitPrice(order != null ? order.getUnitPrice() : null);
             ship.setCusExpRequestId(requestId);
             request.getGoods().add(good);
