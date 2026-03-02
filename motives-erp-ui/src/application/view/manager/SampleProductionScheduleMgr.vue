@@ -64,7 +64,7 @@
 
 <script lang="ts" setup>
 import {Calendar, Edit, Search, Undo} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -72,8 +72,8 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sampleProductionScheduleApi from "@/application/api/sampleProductionScheduleApi.ts";
-import type { SampleProductionScheduleDto } from "@/application/model/dto/SampleProductionScheduleDto"
-import type { SampleProductionScheduleQuery } from "@/application/model/query/SampleProductionScheduleQuery.ts";
+import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
+import type {SampleProductionScheduleQuery} from "@/application/model/query/SampleProductionScheduleQuery.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";

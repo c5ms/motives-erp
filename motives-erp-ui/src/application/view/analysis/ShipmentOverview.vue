@@ -64,7 +64,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue';
 import {useRouter} from 'vue-router';
-import AppPage from '@/framework/component/AppPage.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 
 const router = useRouter();
 

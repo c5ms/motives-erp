@@ -1,79 +1,79 @@
 <template>
   <app-panel title="订舱追踪">
     <div v-if="booking" class="tracking">
-      <div class="tracking-row" :class="{ editing: canEditBooked }">
+      <div :class="{ editing: canEditBooked }" class="tracking-row">
         <div class="tracking-step">1</div>
         <div class="tracking-label">订舱</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="bookedCmd.bookedAt" :disabled="!canEditBooked" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="日期" size="small" class="tracking-field"/>
-            <el-input v-model="bookedCmd.bookingNo" :disabled="!canEditBooked" placeholder="订舱编号" size="small" clearable class="tracking-field"/>
-            <el-input v-model="bookedCmd.remark" :disabled="!canEditBooked" placeholder="备注" size="small" clearable class="tracking-field"/>
+            <el-date-picker v-model="bookedCmd.bookedAt" :disabled="!canEditBooked" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
+            <el-input v-model="bookedCmd.bookingNo" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="订舱编号" size="small"/>
+            <el-input v-model="bookedCmd.remark" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="备注" size="small"/>
           </div>
         </div>
         <div class="tracking-actions">
           <template v-if="booking.bookedAt && booking.status === 'BOOKED'">
-            <el-button :loading="writing" size="small" type="danger" @click="cancel('booked', '订舱')" :icon="ReduceOne">取消</el-button>
+            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('booked', '订舱')">取消</el-button>
           </template>
           <template v-else-if="canEditBooked">
-            <el-button :loading="writing" size="small" type="primary" @click="submitBooked" :icon="CheckCorrect">已订舱</el-button>
+            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitBooked">已订舱</el-button>
           </template>
         </div>
       </div>
 
-      <div class="tracking-row" :class="{ editing: canEditCargoReady }">
+      <div :class="{ editing: canEditCargoReady }" class="tracking-row">
         <div class="tracking-step">2</div>
         <div class="tracking-label">齐货</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="cargoReadyCmd.cargoReadyAt" :disabled="!canEditCargoReady" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="日期" size="small" class="tracking-field"/>
-            <el-input v-model="cargoReadyCmd.remark" :disabled="!canEditCargoReady" placeholder="备注" size="small" clearable class="tracking-field"/>
+            <el-date-picker v-model="cargoReadyCmd.cargoReadyAt" :disabled="!canEditCargoReady" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
+            <el-input v-model="cargoReadyCmd.remark" :disabled="!canEditCargoReady" class="tracking-field" clearable placeholder="备注" size="small"/>
           </div>
         </div>
         <div class="tracking-actions">
           <template v-if="booking.cargoReadyAt && booking.status === 'CARGO_READY'">
-            <el-button :loading="writing" size="small" type="danger" @click="cancel('cargoReady', '齐货')"  :icon="ReduceOne">取消</el-button>
+            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('cargoReady', '齐货')">取消</el-button>
           </template>
           <template v-else-if="canEditCargoReady">
-            <el-button :loading="writing" size="small" type="primary" @click="submitCargoReady" :icon="CheckCorrect">已齐货</el-button>
+            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitCargoReady">已齐货</el-button>
           </template>
         </div>
       </div>
 
-      <div class="tracking-row" :class="{ editing: canEditShipped }">
+      <div :class="{ editing: canEditShipped }" class="tracking-row">
         <div class="tracking-step">3</div>
         <div class="tracking-label">出运</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="shippedCmd.shippedAt" :disabled="!canEditShipped" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="日期" size="small" class="tracking-field"/>
-            <el-input v-model="shippedCmd.remark" :disabled="!canEditShipped" placeholder="备注" size="small" clearable class="tracking-field"/>
+            <el-date-picker v-model="shippedCmd.shippedAt" :disabled="!canEditShipped" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
+            <el-input v-model="shippedCmd.remark" :disabled="!canEditShipped" class="tracking-field" clearable placeholder="备注" size="small"/>
           </div>
         </div>
         <div class="tracking-actions">
           <template v-if="booking.shippedAt && booking.status === 'SHIPPED'">
-            <el-button :loading="writing" size="small" type="danger" @click="cancel('shipped', '出运')"  :icon="ReduceOne">取消</el-button>
+            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('shipped', '出运')">取消</el-button>
           </template>
           <template v-else-if="canEditShipped">
-            <el-button :loading="writing" size="small" type="primary" @click="submitShipped" :icon="CheckCorrect">已出运</el-button>
+            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitShipped">已出运</el-button>
           </template>
         </div>
       </div>
 
-      <div class="tracking-row" :class="{ editing: canEditDelivered }">
+      <div :class="{ editing: canEditDelivered }" class="tracking-row">
         <div class="tracking-step">4</div>
         <div class="tracking-label">送达</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="deliveredCmd.deliveredAt" :disabled="!canEditDelivered" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="日期" size="small" class="tracking-field"/>
-            <el-input v-model="deliveredCmd.remark" :disabled="!canEditDelivered" placeholder="备注" size="small" clearable class="tracking-field"/>
+            <el-date-picker v-model="deliveredCmd.deliveredAt" :disabled="!canEditDelivered" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
+            <el-input v-model="deliveredCmd.remark" :disabled="!canEditDelivered" class="tracking-field" clearable placeholder="备注" size="small"/>
           </div>
         </div>
         <div class="tracking-actions">
           <template v-if="booking.deliveredAt && booking.status === 'DELIVERED'">
-            <el-button :loading="writing" size="small" type="danger" @click="cancel('delivered', '送达')"  :icon="ReduceOne">取消</el-button>
+            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('delivered', '送达')">取消</el-button>
           </template>
           <template v-else-if="canEditDelivered">
-            <el-button :loading="writing" size="small" type="primary" @click="submitDelivered" :icon="CheckCorrect">已送达</el-button>
+            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitDelivered">已送达</el-button>
           </template>
         </div>
       </div>
@@ -84,7 +84,7 @@
 <script lang="ts" setup>
 import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
+import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {CheckCorrect, ReduceOne} from "@icon-park/vue-next";
@@ -162,7 +162,7 @@ async function submitBooked() {
     });
     Notifier.messageSuccess("已更新");
     emits("saved");
-  }finally {
+  } finally {
     writing.value = false;
   }
 }
@@ -174,7 +174,7 @@ async function submitCargoReady() {
     await deliveryBookingApi.markCargoReady(props.bookingId, {cargoReadyAt: cargoReadyCmd.cargoReadyAt || undefined, remark: cargoReadyCmd.remark || undefined});
     Notifier.messageSuccess("已更新");
     emits("saved");
-  }finally {
+  } finally {
     writing.value = false;
   }
 }

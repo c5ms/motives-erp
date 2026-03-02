@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="budgetDetail.isLoading" :is-ready="budgetDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="BulkBudgetService.canSubmit(budgetDetail.data!)" :icon="Upload" :loading="budgetDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="BulkBudgetService.canRevoke(budgetDetail.data!)" :icon="Download" :loading="budgetDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="BulkBudgetService.canDelete(budgetDetail.data!)" :icon="Delete" :loading="budgetDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="budgetDetail.isLoading" title="预算信息">
         <template #title>
@@ -7,14 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.BulkBudgetStatus" :value="budgetDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="budgetDetail.isEditing" :icon="Document" :loading="budgetDetail.isWriting" type="success" @click="handleSaveBudget()">保存</el-button>
-            <el-button v-if="!budgetDetail.isEditing && BulkBudgetService.canEdit(budgetDetail.data!)" :icon="Edit" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.startEdit()">修改</el-button>
-            <el-button v-if="budgetDetail.isEditing" :icon="CircleClose" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="BulkBudgetService.canSubmit(budgetDetail.data!)" :icon="Check" :loading="budgetDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="BulkBudgetService.canRevoke(budgetDetail.data!)" :icon="VideoPlay" :loading="budgetDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-            <el-button v-if="BulkBudgetService.canDelete(budgetDetail.data!)" :icon="Delete" :loading="budgetDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="budgetDetail.isEditing" :icon="Document" :loading="budgetDetail.isWriting" type="success" @click="handleSaveBudget()">保存</el-button>
+          <el-button v-if="!budgetDetail.isEditing && BulkBudgetService.canEdit(budgetDetail.data!)" :icon="Edit" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.startEdit()">修改</el-button>
+          <el-button v-if="budgetDetail.isEditing" :icon="CircleClose" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="budgetDetail.isReady">
           <el-form ref="budgetForm" :model="budgetDetail.data" class="pr-8" label-width="6em">
@@ -26,7 +28,7 @@
                 <span>{{ budgetDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
-                <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id" />
+                <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
@@ -40,18 +42,18 @@
               </el-form-item>
               <el-form-item label="美元汇率" prop="exchangeRate">
                 <el-input v-if="budgetDetail.isEditing"
-                          type="number"
                           v-model="budgetDetail.data.exchangeRate"
                           :precision="8"
-                          class="w-full"/>
+                          class="w-full"
+                          type="number"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.exchangeRate != null ? budgetDetail.data.exchangeRate.toFixed(2) : '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
                 <el-input v-if="budgetDetail.isEditing"
-                          type="number"
                           v-model="budgetDetail.data.taxRate"
                           :precision="8"
-                          class="w-full"/>
+                          class="w-full"
+                          type="number"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.taxRate != null ? budgetDetail.data.taxRate.toFixed(2) : '-' }}</span>
               </el-form-item>
             </div>
@@ -71,8 +73,8 @@
 <script lang="ts" setup>
 import {useTemplateRef, watch} from "vue";
 import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -85,7 +87,8 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
 import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
+import {Download, Upload} from "@icon-park/vue-next";
+import {Cancel} from "axios";
 
 const props = defineProps<{
   id: number;

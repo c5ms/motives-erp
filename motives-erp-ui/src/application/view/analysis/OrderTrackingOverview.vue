@@ -41,14 +41,14 @@
           <div class="filter-item">
             <span class="filter-label">客户</span>
             <el-select v-model="filters.customerId" placeholder="全部客户" clearable style="width: 180px">
-              <el-option label="ABC Apparel" :value="1" />
-              <el-option label="Global Textiles" :value="2" />
-              <el-option label="Style Co." :value="3" />
+              <el-option label="ABC Apparel" :value="1"/>
+              <el-option label="Global Textiles" :value="2"/>
+              <el-option label="Style Co." :value="3"/>
             </el-select>
           </div>
           <div class="filter-item">
             <span class="filter-label">款号</span>
-            <el-input v-model="filters.styleNo" placeholder="输入款号" clearable style="width: 150px" />
+            <el-input v-model="filters.styleNo" placeholder="输入款号" clearable style="width: 150px"/>
           </div>
           <div class="filter-item">
             <span class="filter-label">交期</span>
@@ -64,9 +64,9 @@
           <div class="filter-item">
             <span class="filter-label">状态</span>
             <el-select v-model="filters.riskLevel" placeholder="全部状态" clearable style="width: 120px">
-              <el-option label="🔴 高风险" value="HIGH" />
-              <el-option label="🟡 中风险" value="MEDIUM" />
-              <el-option label="🟢 正常" value="LOW" />
+              <el-option label="🔴 高风险" value="HIGH"/>
+              <el-option label="🟡 中风险" value="MEDIUM"/>
+              <el-option label="🟢 正常" value="LOW"/>
             </el-select>
           </div>
           <div class="filter-actions">
@@ -91,8 +91,8 @@
               <span class="order-no-link">{{ row.orderNo }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="customer.name" width="150" sortable />
-          <el-table-column label="款号" prop="styleNo" width="100" sortable />
+          <el-table-column label="客户" prop="customer.name" width="150" sortable/>
+          <el-table-column label="款号" prop="styleNo" width="100" sortable/>
           <el-table-column label="交期" prop="deliveryDate" width="110" sortable>
             <template #default="{ row }">
               <span :class="{ 'date-warning': row.daysUntilDelivery <= 7 }">
@@ -212,7 +212,7 @@
                 />
               </div>
               <el-table :data="procurementData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="物料" prop="material" min-width="120" />
+                <el-table-column label="物料" prop="material" min-width="120"/>
                 <el-table-column label="需求" prop="requiredQty" width="80" align="right">
                   <template #default="{ row }">{{ (row.requiredQty / 1000).toFixed(1) }}k</template>
                 </el-table-column>
@@ -249,7 +249,7 @@
                 />
               </div>
               <el-table :data="productionData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="工厂" prop="factory" min-width="140" />
+                <el-table-column label="工厂" prop="factory" min-width="140"/>
                 <el-table-column label="排产" prop="qty" width="80" align="right">
                   <template #default="{ row }">{{ (row.qty / 1000).toFixed(1) }}k</template>
                 </el-table-column>
@@ -306,7 +306,7 @@
                 />
               </div>
               <el-table :data="costData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="费用项" prop="name" min-width="100" />
+                <el-table-column label="费用项" prop="name" min-width="100"/>
                 <el-table-column label="预算" prop="budget" width="90" align="right">
                   <template #default="{ row }">¥{{ row.budget }}万</template>
                 </el-table-column>
@@ -344,13 +344,10 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
-import {
-  Search,
-  RefreshLeft
-} from '@element-plus/icons-vue';
-import AppPage from '@/framework/component/AppPage.vue';
+import {computed, onMounted, onUnmounted, ref} from 'vue';
+import {useRouter} from 'vue-router';
+import {RefreshLeft, Search} from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 
 const router = useRouter();
 
@@ -382,80 +379,80 @@ const allOrders = ref<OrderTrackingDto[]>([
   {
     id: 1,
     orderNo: 'BO-2025-0130',
-    customer: { id: 1, name: 'ABC Apparel' },
+    customer: {id: 1, name: 'ABC Apparel'},
     styleNo: 'ST-8801',
     deliveryDate: '2025-03-15',
     daysUntilDelivery: 5,
     orderQty: 12000,
     orderAmount: '128.50',
-    procurementProgress: { total: 3, ready: 2, percent: 67 },
-    productionProgress: { totalQty: 12000, doneQty: 9360, percent: 78 },
-    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
-    costExecution: { budget: 82, actual: 58, percent: 71 },
+    procurementProgress: {total: 3, ready: 2, percent: 67},
+    productionProgress: {totalQty: 12000, doneQty: 9360, percent: 78},
+    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
+    costExecution: {budget: 82, actual: 58, percent: 71},
     riskLevel: 'HIGH',
     riskReasons: ['交期临近但生产进度不足', '物料未齐料']
   },
   {
     id: 2,
     orderNo: 'BO-2025-0128',
-    customer: { id: 2, name: 'Global Textiles' },
+    customer: {id: 2, name: 'Global Textiles'},
     styleNo: 'ST-8802',
     deliveryDate: '2025-03-20',
     daysUntilDelivery: 10,
     orderQty: 8000,
     orderAmount: '86.00',
-    procurementProgress: { total: 2, ready: 2, percent: 100 },
-    productionProgress: { totalQty: 8000, doneQty: 4000, percent: 50 },
-    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
-    costExecution: { budget: 54, actual: 52, percent: 96 },
+    procurementProgress: {total: 2, ready: 2, percent: 100},
+    productionProgress: {totalQty: 8000, doneQty: 4000, percent: 50},
+    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
+    costExecution: {budget: 54, actual: 52, percent: 96},
     riskLevel: 'MEDIUM',
     riskReasons: ['生产进度滞后']
   },
   {
     id: 3,
     orderNo: 'BO-2025-0125',
-    customer: { id: 3, name: 'Style Co.' },
+    customer: {id: 3, name: 'Style Co.'},
     styleNo: 'ST-8803',
     deliveryDate: '2025-03-25',
     daysUntilDelivery: 15,
     orderQty: 15000,
     orderAmount: '165.20',
-    procurementProgress: { total: 2, ready: 1, percent: 50 },
-    productionProgress: { totalQty: 15000, doneQty: 3000, percent: 20 },
-    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
-    costExecution: { budget: 87, actual: 12, percent: 14 },
+    procurementProgress: {total: 2, ready: 1, percent: 50},
+    productionProgress: {totalQty: 15000, doneQty: 3000, percent: 20},
+    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
+    costExecution: {budget: 87, actual: 12, percent: 14},
     riskLevel: 'MEDIUM',
     riskReasons: ['物料未齐料']
   },
   {
     id: 4,
     orderNo: 'BO-2025-0120',
-    customer: { id: 1, name: 'ABC Apparel' },
+    customer: {id: 1, name: 'ABC Apparel'},
     styleNo: 'ST-8804',
     deliveryDate: '2025-03-10',
     daysUntilDelivery: 0,
     orderQty: 10000,
     orderAmount: '95.00',
-    procurementProgress: { total: 3, ready: 3, percent: 100 },
-    productionProgress: { totalQty: 10000, doneQty: 10000, percent: 100 },
-    shipmentStatus: { status: 'BOOKED', shipmentNo: 'SH-2025-0085', shipmentQty: 10000 },
-    costExecution: { budget: 65, actual: 63, percent: 97 },
+    procurementProgress: {total: 3, ready: 3, percent: 100},
+    productionProgress: {totalQty: 10000, doneQty: 10000, percent: 100},
+    shipmentStatus: {status: 'BOOKED', shipmentNo: 'SH-2025-0085', shipmentQty: 10000},
+    costExecution: {budget: 65, actual: 63, percent: 97},
     riskLevel: 'LOW',
     riskReasons: []
   },
   {
     id: 5,
     orderNo: 'BO-2025-0118',
-    customer: { id: 2, name: 'Global Textiles' },
+    customer: {id: 2, name: 'Global Textiles'},
     styleNo: 'ST-8805',
     deliveryDate: '2025-03-08',
     daysUntilDelivery: -2,
     orderQty: 6000,
     orderAmount: '72.00',
-    procurementProgress: { total: 2, ready: 2, percent: 100 },
-    productionProgress: { totalQty: 6000, doneQty: 2400, percent: 40 },
-    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
-    costExecution: { budget: 48, actual: 35, percent: 73 },
+    procurementProgress: {total: 2, ready: 2, percent: 100},
+    productionProgress: {totalQty: 6000, doneQty: 2400, percent: 40},
+    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
+    costExecution: {budget: 48, actual: 35, percent: 73},
     riskLevel: 'HIGH',
     riskReasons: ['已超期且生产进度严重滞后']
   }
@@ -463,23 +460,23 @@ const allOrders = ref<OrderTrackingDto[]>([
 
 // 采购明细数据
 const procurementData = ref([
-  { material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-  { material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-  { material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中' }
+  {material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+  {material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+  {material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中'}
 ]);
 
 // 生产明细数据
 const productionData = ref([
-  { factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80 },
-  { factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75 }
+  {factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80},
+  {factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75}
 ]);
 
 // 费用明细数据
 const costData = ref([
-  { name: '面料', budget: '42', actual: '38', percent: 90 },
-  { name: '加工费', budget: '28', actual: '18', percent: 64 },
-  { name: '辅料', budget: '6', actual: '2', percent: 33 },
-  { name: '物流', budget: '6', actual: '0', percent: 0 }
+  {name: '面料', budget: '42', actual: '38', percent: 90},
+  {name: '加工费', budget: '28', actual: '18', percent: 64},
+  {name: '辅料', budget: '6', actual: '2', percent: 33},
+  {name: '物流', budget: '6', actual: '0', percent: 0}
 ]);
 
 // 表格数据（带筛选）
@@ -541,21 +538,21 @@ function onRowClick(row: OrderTrackingDto) {
 
   // 更新明细数据（Mock）
   procurementData.value = [
-    { material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-    { material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
-    { material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中' }
+    {material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+    {material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
+    {material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中'}
   ];
 
   productionData.value = [
-    { factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80 },
-    { factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75 }
+    {factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80},
+    {factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75}
   ];
 
   costData.value = [
-    { name: '面料', budget: '42', actual: '38', percent: 90 },
-    { name: '加工费', budget: '28', actual: '18', percent: 64 },
-    { name: '辅料', budget: '6', actual: '2', percent: 33 },
-    { name: '物流', budget: '6', actual: '0', percent: 0 }
+    {name: '面料', budget: '42', actual: '38', percent: 90},
+    {name: '加工费', budget: '28', actual: '18', percent: 64},
+    {name: '辅料', budget: '6', actual: '2', percent: 33},
+    {name: '物流', budget: '6', actual: '0', percent: 0}
   ];
 }
 

@@ -213,7 +213,7 @@
 import {computed, onMounted, ref, watch} from "vue";
 import {Check, Checklist, List, Search, Send, Share, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
@@ -221,12 +221,12 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import dingApprovalApi from "@/application/api/dingApprovalApi.ts";
-import type { DingApprovalDto } from "@/application/model/dto/DingApprovalDto";
-import type { DingApprovalQuery } from "@/application/model/query/DingApprovalQuery";
-import type { DingApprovalCommentCommand } from "@/application/model/command/DingApprovalCommentCommand"
-import type { DingApprovalExecuteCommand } from "@/application/model/command/DingApprovalExecuteCommand"
-import type { DingApprovalForwardCommand } from "@/application/model/command/DingApprovalForwardCommand"
-import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
+import type {DingApprovalDto} from "@/application/model/dto/DingApprovalDto";
+import type {DingApprovalQuery} from "@/application/model/query/DingApprovalQuery";
+import type {DingApprovalCommentCommand} from "@/application/model/command/DingApprovalCommentCommand"
+import type {DingApprovalExecuteCommand} from "@/application/model/command/DingApprovalExecuteCommand"
+import type {DingApprovalForwardCommand} from "@/application/model/command/DingApprovalForwardCommand"
+import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

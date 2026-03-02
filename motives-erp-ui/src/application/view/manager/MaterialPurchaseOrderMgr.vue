@@ -80,13 +80,13 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
-import type { MaterialPurchaseOrderQuery } from "@/application/model/query/MaterialPurchaseOrderQuery"
+import type {materialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto"
+import type {MaterialPurchaseOrderQuery} from "@/application/model/query/MaterialPurchaseOrderQuery"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

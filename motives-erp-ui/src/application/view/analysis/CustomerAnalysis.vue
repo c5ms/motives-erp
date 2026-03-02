@@ -136,7 +136,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="订单数" width="90" align="center" sortable prop="orderCount" />
+          <el-table-column label="订单数" width="90" align="center" sortable prop="orderCount"/>
           <el-table-column label="平均账期" width="100" align="center">
             <template #default="{ row }">{{ row.paymentTerm }}天</template>
           </el-table-column>
@@ -193,7 +193,7 @@
               <el-button type="primary" link size="small">查看全部</el-button>
             </div>
             <el-table :data="orderHistory" size="small" :cell-style="{ padding: '8px 0' }">
-              <el-table-column label="订单编号" prop="orderNo" min-width="120" />
+              <el-table-column label="订单编号" prop="orderNo" min-width="120"/>
               <el-table-column label="金额" prop="amount" width="90" align="right">
                 <template #default="{ row }">¥{{ row.amount }}万</template>
               </el-table-column>
@@ -204,7 +204,7 @@
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="日期" prop="date" width="100" />
+              <el-table-column label="日期" prop="date" width="100"/>
             </el-table>
           </div>
         </div>
@@ -214,9 +214,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import {ref} from 'vue';
 import * as echarts from 'echarts';
-import AppPage from '@/framework/component/AppPage.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 
 // KPI 数据
 const kpi = ref({
@@ -230,32 +230,32 @@ const kpi = ref({
 // 客户价值矩阵
 const customers = ref({
   highValue: [
-    { id: 1, name: 'ABC Apparel', amount: 850, margin: 28 },
-    { id: 2, name: 'Global Textiles', amount: 620, margin: 26 },
-    { id: 3, name: 'Fashion Corp', amount: 580, margin: 27 }
+    {id: 1, name: 'ABC Apparel', amount: 850, margin: 28},
+    {id: 2, name: 'Global Textiles', amount: 620, margin: 26},
+    {id: 3, name: 'Fashion Corp', amount: 580, margin: 27}
   ],
   potential: [
-    { id: 4, name: 'Style Co.', amount: 320, margin: 22 },
-    { id: 5, name: 'Trend Ltd.', amount: 280, margin: 24 }
+    {id: 4, name: 'Style Co.', amount: 320, margin: 22},
+    {id: 5, name: 'Trend Ltd.', amount: 280, margin: 24}
   ],
   lowValue: [
-    { id: 6, name: 'Small Shop', amount: 120, margin: 18 },
-    { id: 7, name: 'Local Store', amount: 95, margin: 15 }
+    {id: 6, name: 'Small Shop', amount: 120, margin: 18},
+    {id: 7, name: 'Local Store', amount: 95, margin: 15}
   ],
   risk: [
-    { id: 8, name: 'Problem Inc.', amount: 150, margin: 8 },
-    { id: 9, name: 'Loss Co.', amount: 80, margin: -5 }
+    {id: 8, name: 'Problem Inc.', amount: 150, margin: 8},
+    {id: 9, name: 'Loss Co.', amount: 80, margin: -5}
   ]
 });
 
 // 排行数据
 const rankingSort = ref('amount');
 const rankingList = ref([
-  { id: 1, name: 'ABC Apparel', code: 'CUST-001', amount: 850, margin: 28, orderCount: 12, paymentTerm: 45, lastOrderDate: '2025-02-25', level: '高价值' },
-  { id: 2, name: 'Global Textiles', code: 'CUST-002', amount: 620, margin: 26, orderCount: 8, paymentTerm: 60, lastOrderDate: '2025-02-20', level: '高价值' },
-  { id: 3, name: 'Fashion Corp', code: 'CUST-003', amount: 580, margin: 27, orderCount: 10, paymentTerm: 45, lastOrderDate: '2025-02-22', level: '高价值' },
-  { id: 4, name: 'Style Co.', code: 'CUST-004', amount: 320, margin: 22, orderCount: 6, paymentTerm: 30, lastOrderDate: '2025-02-18', level: '潜力' },
-  { id: 5, name: 'Trend Ltd.', code: 'CUST-005', amount: 280, margin: 24, orderCount: 5, paymentTerm: 45, lastOrderDate: '2025-02-15', level: '潜力' },
+  {id: 1, name: 'ABC Apparel', code: 'CUST-001', amount: 850, margin: 28, orderCount: 12, paymentTerm: 45, lastOrderDate: '2025-02-25', level: '高价值'},
+  {id: 2, name: 'Global Textiles', code: 'CUST-002', amount: 620, margin: 26, orderCount: 8, paymentTerm: 60, lastOrderDate: '2025-02-20', level: '高价值'},
+  {id: 3, name: 'Fashion Corp', code: 'CUST-003', amount: 580, margin: 27, orderCount: 10, paymentTerm: 45, lastOrderDate: '2025-02-22', level: '高价值'},
+  {id: 4, name: 'Style Co.', code: 'CUST-004', amount: 320, margin: 22, orderCount: 6, paymentTerm: 30, lastOrderDate: '2025-02-18', level: '潜力'},
+  {id: 5, name: 'Trend Ltd.', code: 'CUST-005', amount: 280, margin: 24, orderCount: 5, paymentTerm: 45, lastOrderDate: '2025-02-15', level: '潜力'},
 ]);
 
 // 抽屉
@@ -264,9 +264,9 @@ const selectedCustomer = ref<any>(null);
 
 // 订单历史
 const orderHistory = ref([
-  { orderNo: 'BO-2025-0130', amount: '128.5', margin: 28, date: '2025-02-25' },
-  { orderNo: 'BO-2025-0125', amount: '95.0', margin: 26, date: '2025-02-18' },
-  { orderNo: 'BO-2025-0118', amount: '72.0', margin: 30, date: '2025-02-10' }
+  {orderNo: 'BO-2025-0130', amount: '128.5', margin: 28, date: '2025-02-25'},
+  {orderNo: 'BO-2025-0125', amount: '95.0', margin: 26, date: '2025-02-18'},
+  {orderNo: 'BO-2025-0118', amount: '72.0', margin: 30, date: '2025-02-10'}
 ]);
 
 // 图表
@@ -300,7 +300,7 @@ function selectCustomer(customer: any) {
     level: customer.amount >= 500 ? '高价值' : customer.amount >= 200 ? '潜力' : customer.amount >= 100 ? '低价值' : '风险'
   };
   drawerVisible.value = true;
-  
+
   setTimeout(() => {
     initCharts();
   }, 100);
@@ -318,38 +318,38 @@ function initCharts() {
   if (orderTrendChartRef.value) {
     const chart = echarts.init(orderTrendChartRef.value);
     chart.setOption({
-      tooltip: { trigger: 'axis' },
-      grid: { left: 50, right: 20, top: 20, bottom: 30 },
+      tooltip: {trigger: 'axis'},
+      grid: {left: 50, right: 20, top: 20, bottom: 30},
       xAxis: {
         type: 'category',
         data: ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02']
       },
-      yAxis: { type: 'value', name: '万元' },
+      yAxis: {type: 'value', name: '万元'},
       series: [{
         type: 'line',
         data: [65, 72, 68, 85, 92, 88, 95, 102, 98, 105, 110, 115],
         smooth: true,
-        areaStyle: { color: 'rgba(59, 130, 246, 0.1)' },
-        itemStyle: { color: '#3b82f6' }
+        areaStyle: {color: 'rgba(59, 130, 246, 0.1)'},
+        itemStyle: {color: '#3b82f6'}
       }]
     });
   }
-  
+
   if (marginTrendChartRef.value) {
     const chart = echarts.init(marginTrendChartRef.value);
     chart.setOption({
-      tooltip: { trigger: 'axis' },
-      grid: { left: 50, right: 20, top: 20, bottom: 30 },
+      tooltip: {trigger: 'axis'},
+      grid: {left: 50, right: 20, top: 20, bottom: 30},
       xAxis: {
         type: 'category',
         data: ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02']
       },
-      yAxis: { type: 'value', name: '%', min: 20, max: 35 },
+      yAxis: {type: 'value', name: '%', min: 20, max: 35},
       series: [{
         type: 'line',
         data: [25, 26, 24, 27, 28, 27, 29, 28, 27, 29, 28, 28],
         smooth: true,
-        itemStyle: { color: '#10b981' }
+        itemStyle: {color: '#10b981'}
       }]
     });
   }
@@ -473,10 +473,21 @@ function initCharts() {
   @apply text-sm font-semibold mb-1;
 }
 
-.high-value .quadrant-title { color: #16a34a; }
-.potential .quadrant-title { color: #2563eb; }
-.low-value .quadrant-title { color: #d97706; }
-.risk .quadrant-title { color: #dc2626; }
+.high-value .quadrant-title {
+  color: #16a34a;
+}
+
+.potential .quadrant-title {
+  color: #2563eb;
+}
+
+.low-value .quadrant-title {
+  color: #d97706;
+}
+
+.risk .quadrant-title {
+  color: #dc2626;
+}
 
 .quadrant-desc {
   @apply text-xs text-gray-500 mb-3;

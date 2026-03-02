@@ -2,18 +2,18 @@
   <div v-loading="loading" :class="{'rich-cell-box':border}">
     <div class="flex flex-col h-full">
       <div v-if="material" class="w-full">
-          <div class="font-semibold gap-1 w-full flex items-center">
-            <div>#{{ material?.id }}</div>
-            <div class="truncate text-ellipsis ">
-              <span>{{ material?.supplierArticle }}</span>
-            </div>
-            <div class="text-orange-500 space-x-0.5 text-xs">
-              <span>{{ material.price }}</span>
-              <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-<!--              <span>/</span>-->
-<!--              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>-->
-            </div>
+        <div class="font-semibold gap-1 w-full flex items-center">
+          <div>#{{ material?.id }}</div>
+          <div class="truncate text-ellipsis ">
+            <span>{{ material?.supplierArticle }}</span>
           </div>
+          <div class="text-orange-500 space-x-0.5 text-xs">
+            <span>{{ material.price }}</span>
+            <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
+            <!--              <span>/</span>-->
+            <!--              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>-->
+          </div>
+        </div>
         <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
           <div v-if="showMain" class="text-nowrap" title="品名">
             <span class="text-gray-400">品名：</span>

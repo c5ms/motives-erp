@@ -96,14 +96,14 @@
 <script lang="ts" setup>
 import {CheckOne, Play, Search, ShoppingCart, Switch, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
-import type { MaterialRequestQuery } from "@/application/model/query/MaterialRequestQuery"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
+import type {MaterialRequestQuery} from "@/application/model/query/MaterialRequestQuery"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import MaterialSchedules from "@/application/view/domain/material/MaterialRequestSchedules.vue";
@@ -116,14 +116,13 @@ import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialP
 import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
 import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
 import MaterialTransferEditor from "@/application/view/domain/material/MaterialTransferEditor.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});

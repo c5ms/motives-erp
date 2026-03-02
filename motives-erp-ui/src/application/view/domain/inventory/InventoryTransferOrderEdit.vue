@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="InventoryTransferOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="success" @click="handleCompleted()">完成</el-button>
+        <el-button v-if="InventoryTransferOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Truck" :is-loading="detail.isLoading" title="调拨单信息">
         <template #title>
@@ -7,14 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.InventoryTransferOrderStatus" :value="detail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="detail.isEditing" :icon="Save" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
-            <el-button v-if="!detail.isEditing && InventoryTransferOrderService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
-            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
-            <el-button v-if="InventoryTransferOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="success" @click="handleCompleted()">完成</el-button>
-            <el-button v-if="InventoryTransferOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="detail.isEditing" :icon="Save" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+          <el-button v-if="!detail.isEditing && InventoryTransferOrderService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
+          <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="detail.isReady">
           <el-form ref="formRef" :model="detail.data" class="pr-8" label-width="6em">
@@ -61,8 +63,8 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Back, Check, CheckOne, Delete, Edit, Save, Truck} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -75,7 +77,6 @@ import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import InventoryTransferOrderItems from "@/application/view/domain/inventory/InventoryTransferOrderItems.vue";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

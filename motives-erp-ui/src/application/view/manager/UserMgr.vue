@@ -180,7 +180,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
 import {Refresh, Search, Undo} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

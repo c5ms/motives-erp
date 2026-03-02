@@ -61,9 +61,9 @@ import {Delete, Save} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
-import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
-import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
+import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
+import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import dayjs from "dayjs";

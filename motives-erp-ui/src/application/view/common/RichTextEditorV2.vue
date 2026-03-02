@@ -36,9 +36,9 @@ const editorOptions = {
   <QuillEditor
     ref="quillEditor"
     v-model:content="model"
-    content-type="html"
     :options="editorOptions"
     class="grow overflow-auto custom-quill-editor"
+    content-type="html"
   />
 </template>
 

@@ -11,11 +11,11 @@
 
     <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip>
       <el-table-column label="委托编号" prop="no" width="130"/>
-      <el-table-column label="币种" prop="currency" width="80" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
-      <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
-      <el-table-column label="发票号" prop="invoiceNos" min-width="140" :formatter="appGridFormatter.array('/')"/>
-      <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
-      <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+      <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" label="币种" prop="currency" width="80"/>
+      <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="汇率" prop="exchangeRate" width="90"/>
+      <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)" align="center" label="状态" prop="status" width="85"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
       <el-table-column v-if="CusExpDecService.canAddRequests(dec)" align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">
           <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
@@ -32,13 +32,13 @@
                 row-key="id"
                 show-overflow-tooltip
                 @selection-change="(sel: CusExpRequestDto[]) => availableGrid.select(sel)">
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="委托编号" prop="no" width="130"/>
-        <el-table-column label="币种" prop="currency" width="80" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
-        <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
-        <el-table-column label="发票号" prop="invoiceNos" min-width="140" :formatter="appGridFormatter.array('/')"/>
-        <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
-        <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" label="币种" prop="currency" width="80"/>
+        <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="汇率" prop="exchangeRate" width="90"/>
+        <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)" align="center" label="状态" prop="status" width="85"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -58,8 +58,8 @@ import {ref, watch} from "vue";
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { CusExpDecDto } from "@/application/model/dto/CusExpDecDto.ts"
-import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto.ts"
+import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
+import type {CusExpRequestDto} from "@/application/model/dto/CusExpRequestDto.ts"
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

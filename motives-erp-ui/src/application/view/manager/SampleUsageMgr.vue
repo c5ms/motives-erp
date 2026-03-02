@@ -77,9 +77,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, useTemplateRef } from "vue";
-import { Add, Delete, Save, Search, Undo } from "@icon-park/vue-next";
-import type { FormInstance } from "element-plus";
+import {onMounted, useTemplateRef} from "vue";
+import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -91,23 +91,23 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sampleUsageApi from "@/application/api/sampleUsageApi.ts";
-import type { SampleUsageDto } from "@/application/model/dto/SampleUsageDto"
-import type { SampleUsageQuery } from "@/application/model/query/SampleUsageQuery"
+import type {SampleUsageDto} from "@/application/model/dto/SampleUsageDto"
+import type {SampleUsageQuery} from "@/application/model/query/SampleUsageQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SampleUsageService from "@/application/service/SampleUsageService.ts";
-import { useOpenById } from "@/framework/util/useOpenById.ts";
+import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleUsageEdit from "@/application/view/domain/develop/SampleUsageEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemFormats } from "@/application/common/const.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
-import { get } from "@vueuse/core";
+import {get} from "@vueuse/core";
 
 const createForm = useTemplateRef<FormInstance>("createForm");
 const creator = useDataEditor<SampleUsageDto>();
 const grid = useDataGrid<SampleUsageDto>();
 const gridParams = useDataGridParams<SampleUsageQuery>({});
-const { id, backToList, openById, onBackToList } = useOpenById();
+const {id, backToList, openById, onBackToList} = useOpenById();
 
 const query = async (reset = false) => {
   try {

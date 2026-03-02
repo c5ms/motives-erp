@@ -142,7 +142,7 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import styleApi from '@/application/api/styleApi.ts';
 import type {StyleDto} from '@/application/model/dto/StyleDto';

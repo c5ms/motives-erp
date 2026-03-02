@@ -26,10 +26,14 @@
           >
             <span class="material-name">{{ m.name }}</span>
             <span class="material-spec">{{ m.spec }}</span>
-            <el-icon class="tab-close" @click.stop="removeMaterial(m.id)"><Close /></el-icon>
+            <el-icon class="tab-close" @click.stop="removeMaterial(m.id)">
+              <Close/>
+            </el-icon>
           </div>
           <div class="material-tab add-tab" @click="addMaterial">
-            <el-icon><Plus /></el-icon>
+            <el-icon>
+              <Plus/>
+            </el-icon>
             <span>添加物料</span>
           </div>
         </div>
@@ -51,7 +55,11 @@
           <div class="section-actions">
             <el-button size="small" @click="toggleCompare">对比模式</el-button>
             <el-dropdown size="small">
-              <el-button>导出 <el-icon><ArrowDown /></el-icon></el-button>
+              <el-button>导出
+                <el-icon>
+                  <ArrowDown/>
+                </el-icon>
+              </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item @click="exportData('png')">导出图片</el-dropdown-item>
@@ -96,7 +104,9 @@
           <el-table-column label="趋势" width="120" align="center">
             <template #default="{ row }">
               <div class="trend-indicator" :class="row.trend">
-                <el-icon><Top /></el-icon>
+                <el-icon>
+                  <Top/>
+                </el-icon>
                 <span>{{ getTrendText(row.trend) }}</span>
               </div>
             </template>
@@ -121,18 +131,24 @@
         <div class="section-header">
           <div class="section-header-left">
             <span class="section-title">价格异常预警</span>
-            <el-badge :value="alerts.length" :hidden="alerts.length === 0" type="danger" />
+            <el-badge :value="alerts.length" :hidden="alerts.length === 0" type="danger"/>
           </div>
         </div>
         <div v-if="alerts.length === 0" class="empty-alert">
-          <el-icon class="empty-icon"><CircleCheck /></el-icon>
+          <el-icon class="empty-icon">
+            <CircleCheck/>
+          </el-icon>
           <p>暂无价格异常</p>
         </div>
         <div v-else class="alert-list">
           <div v-for="alert in alerts" :key="alert.id" class="alert-item" :class="alert.level">
             <div class="alert-icon">
-              <el-icon v-if="alert.level === 'error'"><Warning /></el-icon>
-              <el-icon v-else><InfoFilled /></el-icon>
+              <el-icon v-if="alert.level === 'error'">
+                <Warning/>
+              </el-icon>
+              <el-icon v-else>
+                <InfoFilled/>
+              </el-icon>
             </div>
             <div class="alert-content">
               <div class="alert-title">{{ alert.title }}</div>
@@ -170,17 +186,17 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import {onMounted, ref} from 'vue';
 import * as echarts from 'echarts';
-import { Close, Plus, ArrowDown, Top, CircleCheck, Warning, InfoFilled } from '@element-plus/icons-vue';
-import AppPage from '@/framework/component/AppPage.vue';
+import {ArrowDown, CircleCheck, Close, InfoFilled, Plus, Top, Warning} from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 
 // 关注物料
 const materials = ref([
-  { id: 1, name: '面料 A', spec: '210D 涤纶' },
-  { id: 2, name: '里料 B', spec: '190T 涤丝纺' },
-  { id: 3, name: '拉链 C', spec: '#5 尼龙' },
-  { id: 4, name: '纽扣 D', spec: '树脂 4 孔' }
+  {id: 1, name: '面料 A', spec: '210D 涤纶'},
+  {id: 2, name: '里料 B', spec: '190T 涤丝纺'},
+  {id: 3, name: '拉链 C', spec: '#5 尼龙'},
+  {id: 4, name: '纽扣 D', spec: '树脂 4 孔'}
 ]);
 
 const selectedMaterial = ref(materials.value[0]);
@@ -194,23 +210,23 @@ let trendChart: echarts.ECharts | null = null;
 
 // 波动数据
 const fluctuationData = ref([
-  { id: 1, name: '面料 A', spec: '210D 涤纶', currentPrice: '¥ 25/米', lastPrice: '¥ 23/米', change: 8.7, trend: 'up', volatility: 12 },
-  { id: 2, name: '里料 B', spec: '190T 涤丝纺', currentPrice: '¥ 12/米', lastPrice: '¥ 12.5/米', change: -4.0, trend: 'down', volatility: 5 },
-  { id: 3, name: '拉链 C', spec: '#5 尼龙', currentPrice: '¥ 3.5/条', lastPrice: '¥ 3.5/条', change: 0, trend: 'stable', volatility: 2 },
-  { id: 4, name: '纽扣 D', spec: '树脂 4 孔', currentPrice: '¥ 0.8/粒', lastPrice: '¥ 0.75/粒', change: 6.7, trend: 'up', volatility: 8 }
+  {id: 1, name: '面料 A', spec: '210D 涤纶', currentPrice: '¥ 25/米', lastPrice: '¥ 23/米', change: 8.7, trend: 'up', volatility: 12},
+  {id: 2, name: '里料 B', spec: '190T 涤丝纺', currentPrice: '¥ 12/米', lastPrice: '¥ 12.5/米', change: -4.0, trend: 'down', volatility: 5},
+  {id: 3, name: '拉链 C', spec: '#5 尼龙', currentPrice: '¥ 3.5/条', lastPrice: '¥ 3.5/条', change: 0, trend: 'stable', volatility: 2},
+  {id: 4, name: '纽扣 D', spec: '树脂 4 孔', currentPrice: '¥ 0.8/粒', lastPrice: '¥ 0.75/粒', change: 6.7, trend: 'up', volatility: 8}
 ]);
 
 // 预警
 const alerts = ref([
-  { id: 1, level: 'error', title: '面料 A 价格上涨 8.7%', desc: '连续 3 周上涨，超过阈值 5%', time: '2 小时前' },
-  { id: 2, level: 'warning', title: '纽扣 D 供应紧张', desc: '多家供应商反馈交期延长', time: '1 天前' }
+  {id: 1, level: 'error', title: '面料 A 价格上涨 8.7%', desc: '连续 3 周上涨，超过阈值 5%', time: '2 小时前'},
+  {id: 2, level: 'warning', title: '纽扣 D 供应紧张', desc: '多家供应商反馈交期延长', time: '1 天前'}
 ]);
 
 // 采购建议
 const suggestions = ref([
-  { id: 1, material: '面料 A', action: 'buy', content: '价格持续上涨，建议提前锁定采购，锁定未来 3 个月用量', reason: '原材料 PET 价格上涨，预计继续走高' },
-  { id: 2, material: '里料 B', action: 'hold', content: '价格小幅下跌，可按需采购，无需囤货', reason: '市场供应充足，价格趋于稳定' },
-  { id: 3, material: '拉链 C', action: 'hold', content: '价格稳定，保持正常库存', reason: '供需平衡，无明显波动' }
+  {id: 1, material: '面料 A', action: 'buy', content: '价格持续上涨，建议提前锁定采购，锁定未来 3 个月用量', reason: '原材料 PET 价格上涨，预计继续走高'},
+  {id: 2, material: '里料 B', action: 'hold', content: '价格小幅下跌，可按需采购，无需囤货', reason: '市场供应充足，价格趋于稳定'},
+  {id: 3, material: '拉链 C', action: 'hold', content: '价格稳定，保持正常库存', reason: '供需平衡，无明显波动'}
 ]);
 
 function getTrendText(trend: string): string {
@@ -256,39 +272,39 @@ function toggleCompare() {
 
 function loadTrendData() {
   if (!trendChartRef.value) return;
-  
+
   if (!trendChart) {
     trendChart = echarts.init(trendChartRef.value);
   }
-  
+
   const periodMap: Record<string, string[]> = {
     '3m': ['2024-12', '2025-01', '2025-02'],
     '6m': ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02'],
     '12m': ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02']
   };
-  
+
   const dataMap: Record<string, number[]> = {
     '3m': [23, 24, 25],
     '6m': [21, 22, 23, 23, 24, 25],
     '12m': [20, 20.5, 21, 21.5, 22, 22.5, 23, 23, 23.5, 24, 24.5, 25]
   };
-  
+
   trendChart.setOption({
-    tooltip: { trigger: 'axis', formatter: '{b}: ¥{c}/米' },
-    grid: { left: 60, right: 40, top: 30, bottom: 40 },
+    tooltip: {trigger: 'axis', formatter: '{b}: ¥{c}/米'},
+    grid: {left: 60, right: 40, top: 30, bottom: 40},
     xAxis: {
       type: 'category',
       data: periodMap[trendPeriod.value],
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
-      axisLabel: { color: '#6b7280' }
+      axisLine: {lineStyle: {color: '#e5e7eb'}},
+      axisLabel: {color: '#6b7280'}
     },
     yAxis: {
       type: 'value',
       name: '元/米',
-      nameTextStyle: { color: '#6b7280' },
-      axisLine: { show: false },
-      splitLine: { lineStyle: { color: '#f3f4f6' } },
-      axisLabel: { color: '#6b7280' }
+      nameTextStyle: {color: '#6b7280'},
+      axisLine: {show: false},
+      splitLine: {lineStyle: {color: '#f3f4f6'}},
+      axisLabel: {color: '#6b7280'}
     },
     series: [{
       type: 'line',
@@ -296,13 +312,13 @@ function loadTrendData() {
       smooth: true,
       symbol: 'circle',
       symbolSize: 8,
-      lineStyle: { width: 3, color: '#3b82f6' },
-      itemStyle: { color: '#3b82f6', borderWidth: 2, borderColor: '#fff' },
+      lineStyle: {width: 3, color: '#3b82f6'},
+      itemStyle: {color: '#3b82f6', borderWidth: 2, borderColor: '#fff'},
       areaStyle: {
         color: {
           type: 'linear',
           x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [{ offset: 0, color: 'rgba(59, 130, 246, 0.2)' }, { offset: 1, color: 'rgba(59, 130, 246, 0.02)' }]
+          colorStops: [{offset: 0, color: 'rgba(59, 130, 246, 0.2)'}, {offset: 1, color: 'rgba(59, 130, 246, 0.02)'}]
         }
       }
     }]
@@ -321,7 +337,7 @@ onMounted(() => {
   setTimeout(() => {
     loadTrendData();
   }, 100);
-  
+
   window.addEventListener('resize', () => {
     trendChart?.resize();
   });

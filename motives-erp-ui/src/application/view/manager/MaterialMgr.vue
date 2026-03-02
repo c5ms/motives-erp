@@ -73,7 +73,7 @@
           <el-table-column label="起订量" prop="minimumOrderQuantity" width="80" align="right"/>
           <el-table-column label="生产周期-天" prop="productionCycleDays" align="right"/>
           <el-table-column label="加工方式" prop="technique" min-width="100"/>
-<!--          <el-table-column label="编码" prop="code" min-width="180"/>-->
+          <!--          <el-table-column label="编码" prop="code" min-width="180"/>-->
           <el-table-column label="备注" prop="remark" min-width="130"/>
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
@@ -241,7 +241,7 @@
 import {onMounted, ref, useTemplateRef} from "vue";
 import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -251,8 +251,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
-import type { MaterialQuery } from "@/application/model/query/MaterialQuery";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -262,7 +262,7 @@ import XEUtils from "xe-utils/ctor";
 import MaterialService from "@/application/service/MaterialService.ts";
 import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
-import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
+import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 

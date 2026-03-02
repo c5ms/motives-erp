@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 flex flex-col space-y-1">
-    <app-panel :isLoading="scheduleLoading.isLoading"  title="生产详情">
+    <app-panel :isLoading="scheduleLoading.isLoading" title="生产详情">
       <template #buttons>
         <el-button v-if="canEdit" :icon="Check" :loading="scheduleEditor.isWriting" type="success" @click="handleSaveSchedule">保存</el-button>
       </template>
@@ -143,12 +143,11 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import {AddOne, Check, Refresh} from "@icon-park/vue-next";
-import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
 import productionRequestApi from "@/application/api/productionRequestApi.ts";
-import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
+import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -158,8 +157,8 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
-import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
+import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import ProductionReportChart from "./ProductionReportChart.vue";
 import ProductionReportEditDialog from "./ProductionReportEditDialog.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

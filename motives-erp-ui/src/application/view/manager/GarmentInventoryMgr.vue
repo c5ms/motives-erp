@@ -58,10 +58,10 @@
                 <factory-cell v-if="row.factory" :factory="row.factory"/>
                 <span v-else class="text-gray-400">-</span>
               </div>
-<!--              <div v-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">-->
-<!--                <span class="text-gray-500">仓库:</span>-->
-<!--                <supplier-cell :supplier="row.locationSupplier"/>-->
-<!--              </div>-->
+              <!--              <div v-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">-->
+              <!--                <span class="text-gray-500">仓库:</span>-->
+              <!--                <supplier-cell :supplier="row.locationSupplier"/>-->
+              <!--              </div>-->
               <div v-if="!row.locationType && !row.locationSupplier" class="text-gray-400">-</div>
             </div>
           </el-table-column>
@@ -119,14 +119,14 @@
 <script lang="ts" setup>
 import {Search, Undo, Warehousing} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
-import type { InventoryDto } from "@/application/model/dto/InventoryDto"
-import type { InventoryQuery } from "@/application/model/query/InventoryQuery"
+import type {InventoryDto} from "@/application/model/dto/InventoryDto"
+import type {InventoryQuery} from "@/application/model/query/InventoryQuery"
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

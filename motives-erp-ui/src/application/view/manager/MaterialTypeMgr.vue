@@ -63,7 +63,7 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, Copy, Delete, Save} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
@@ -74,7 +74,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
-import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
+import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 

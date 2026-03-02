@@ -95,10 +95,10 @@
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import {Add, Book, Check, CheckOne, CloseOne, Delete, Save, Undo, Upload} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bizDictApi from '@/application/api/bizDictApi.ts';
-import type { BizDictDto } from '@/application/model/dto/BizDictDto';
+import type {BizDictDto} from '@/application/model/dto/BizDictDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

@@ -7,60 +7,60 @@
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
       <el-button v-if="bulkOrder.permission?.edit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew()">添加</el-button>
     </template>
-      <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
 
-<!--        <el-table-column label="#" prop="item.id" width="80"/>-->
-        <el-table-column  label="尺码" prop="item.size" width="100" v-slot="{row}">
-          <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onItemChanged(row)"/>
-        </el-table-column>
-        <el-table-column  align="right" label="数量" prop="item.originalQuantity" width="100" v-slot="{row}">
-          <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && bulkOrder.permission?.edit" :precision="0" type="number" @change="() => onItemChanged(row)"/>
-        </el-table-column>
-        <el-table-column  align="right" label="加裁数量" prop="item.additionalQuantity" width="100" v-slot="{row}">
-          <template v-if="!row.item.isSample">
-            <rich-cell-editor v-model="row.item.additionalQuantity" :is-editing="row.isEditing && bulkOrder.permission?.edit" :precision="0" type="number" @change="() => onItemChanged(row)"/>
-          </template>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column  align="right" label="总数量" prop="item.totalQuantity" width="80"/>
-        <el-table-column  align="right" label="加裁率 (%)" prop="item.additionalRate" width="90" :formatter="appGridFormatter.suffix('%')"/>
-        <el-table-column  align="center" label="样品" width="80" v-slot="{row}">
-          <rich-cell-checkbox v-model="row.item.isSample" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onIsSampleChange(row)"/>
-        </el-table-column>
-        <el-table-column  label="样品类型" prop="item.sampleType" width="120" v-slot="{row}">
-          <rich-cell-editor :options="bizDictionary.SampleType.entries" type="select" v-if="row.item.isSample" v-model="row.item.sampleType" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="markChanged(row)"/>
-          <span v-else></span>
-        </el-table-column>
-        <el-table-column  label="交付日期" prop="item.deliveryDate" width="120" v-slot="{row}">
-          <template v-if="row.item.isSample">
-            <el-date-picker v-if="row.isEditing && bulkOrder.permission?.edit" v-model="row.item.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
-            <span v-else>{{ row.item.deliveryDate }}</span>
-          </template>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column  align="center" label="是否收费" prop="item.isCharge" width="90" v-slot="{row}">
-          <template v-if="row.item.isSample">
-            <el-select v-if="row.isEditing && bulkOrder.permission?.edit" v-model="row.item.isCharge" clearable @change="markChanged(row)">
-              <el-option :value="false" label="免费"/>
-              <el-option :value="true" label="收费"/>
-            </el-select>
-            <span v-else>{{ row.item.isCharge ? '收费' : '免费' }}</span>
-          </template>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column  label="备注" prop="item.remark" min-width="120" v-slot="{row}">
-          <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onItemChanged(row)"/>
-        </el-table-column>
-        <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
-          <app-array-editor-state :item="row"/>
-          <el-button-group>
-            <el-button :disabled="row.isEditing || !bulkOrder.permission?.edit" :icon="Edit" type="primary" @click="startEdit(row)"/>
-            <el-button :disabled="!bulkOrder.permission?.edit" :icon="Copy" type="primary" @click="copyOne($index,row.item)"/>
-            <el-button :disabled="!bulkOrder.permission?.edit" :icon="Delete" type="warning" @click="markDeleted(row)"/>
-          </el-button-group>
-        </el-table-column>
-      </el-table>
-      <bulk-order-item-stat-line :currency="bulkOrder.currency" :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="bulkOrder.unitPrice"/>
+      <!--        <el-table-column label="#" prop="item.id" width="80"/>-->
+      <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="100">
+        <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onItemChanged(row)"/>
+      </el-table-column>
+      <el-table-column v-slot="{row}" align="right" label="数量" prop="item.originalQuantity" width="100">
+        <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && bulkOrder.permission?.edit" :precision="0" type="number" @change="() => onItemChanged(row)"/>
+      </el-table-column>
+      <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.additionalQuantity" width="100">
+        <template v-if="!row.item.isSample">
+          <rich-cell-editor v-model="row.item.additionalQuantity" :is-editing="row.isEditing && bulkOrder.permission?.edit" :precision="0" type="number" @change="() => onItemChanged(row)"/>
+        </template>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column align="right" label="总数量" prop="item.totalQuantity" width="80"/>
+      <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率 (%)" prop="item.additionalRate" width="90"/>
+      <el-table-column v-slot="{row}" align="center" label="样品" width="80">
+        <rich-cell-checkbox v-model="row.item.isSample" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onIsSampleChange(row)"/>
+      </el-table-column>
+      <el-table-column v-slot="{row}" label="样品类型" prop="item.sampleType" width="120">
+        <rich-cell-editor v-if="row.item.isSample" v-model="row.item.sampleType" :is-editing="row.isEditing && bulkOrder.permission?.edit" :options="bizDictionary.SampleType.entries" type="select" @change="markChanged(row)"/>
+        <span v-else></span>
+      </el-table-column>
+      <el-table-column v-slot="{row}" label="交付日期" prop="item.deliveryDate" width="120">
+        <template v-if="row.item.isSample">
+          <el-date-picker v-if="row.isEditing && bulkOrder.permission?.edit" v-model="row.item.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
+          <span v-else>{{ row.item.deliveryDate }}</span>
+        </template>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column v-slot="{row}" align="center" label="是否收费" prop="item.isCharge" width="90">
+        <template v-if="row.item.isSample">
+          <el-select v-if="row.isEditing && bulkOrder.permission?.edit" v-model="row.item.isCharge" clearable @change="markChanged(row)">
+            <el-option :value="false" label="免费"/>
+            <el-option :value="true" label="收费"/>
+          </el-select>
+          <span v-else>{{ row.item.isCharge ? '收费' : '免费' }}</span>
+        </template>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column v-slot="{row}" label="备注" min-width="120" prop="item.remark">
+        <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && bulkOrder.permission?.edit" @change="() => onItemChanged(row)"/>
+      </el-table-column>
+      <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
+        <app-array-editor-state :item="row"/>
+        <el-button-group>
+          <el-button :disabled="row.isEditing || !bulkOrder.permission?.edit" :icon="Edit" type="primary" @click="startEdit(row)"/>
+          <el-button :disabled="!bulkOrder.permission?.edit" :icon="Copy" type="primary" @click="copyOne($index,row.item)"/>
+          <el-button :disabled="!bulkOrder.permission?.edit" :icon="Delete" type="warning" @click="markDeleted(row)"/>
+        </el-button-group>
+      </el-table-column>
+    </el-table>
+    <bulk-order-item-stat-line :currency="bulkOrder.currency" :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="bulkOrder.unitPrice"/>
     <bulk-order-item-cartesian-dialog v-model="showCartesianDialog" @confirm="handleCartesianConfirm"/>
   </app-panel>
 </template>

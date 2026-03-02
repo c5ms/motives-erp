@@ -12,23 +12,23 @@
     <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip>
       <el-table-column label="出运委托号" prop="no" width="130"/>
       <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
-      <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)"/>
-      <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
-      <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
-      <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="发票号" prop="invoiceNos" min-width="140" :formatter="appGridFormatter.array('/')"/>
-      <el-table-column label="总数量" prop="totalQuantity" width="80" align="right"/>
-      <el-table-column label="总毛重" prop="totalGrossWeight" width="85" align="right"/>
-      <el-table-column label="总净重" prop="totalNetWeight" width="85" align="right"/>
-      <el-table-column label="总纸箱" prop="totalCarton" width="75" align="right"/>
-      <el-table-column label="总体积" prop="totalVolume" width="80" align="right"/>
-      <el-table-column label="总价值" prop="totalValue" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
-      <el-table-column label="集装箱规格" prop="containerType" width="95" show-overflow-tooltip/>
-      <el-table-column label="箱数" prop="containerQuantity" width="65" align="right"/>
-      <el-table-column label="装箱方式" prop="packingDescription" width="90" show-overflow-tooltip/>
-      <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip/>
-      <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
+      <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
+      <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
+      <el-table-column align="right" label="总数量" prop="totalQuantity" width="80"/>
+      <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
+      <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
+      <el-table-column align="right" label="总纸箱" prop="totalCarton" width="75"/>
+      <el-table-column align="right" label="总体积" prop="totalVolume" width="80"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalValue" width="95"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
+      <el-table-column label="集装箱规格" prop="containerType" show-overflow-tooltip width="95"/>
+      <el-table-column align="right" label="箱数" prop="containerQuantity" width="65"/>
+      <el-table-column label="装箱方式" prop="packingDescription" show-overflow-tooltip width="90"/>
+      <el-table-column label="备注" min-width="90" prop="remark" show-overflow-tooltip/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" align="center" label="状态" prop="status" width="85"/>
       <el-table-column v-if="DeliveryBookingService.canAddRequests(booking)" align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">
           <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
@@ -45,20 +45,20 @@
                 row-key="id"
                 show-overflow-tooltip
                 @selection-change="(sel: DeliveryRequestDto[]) => availableGrid.select(sel)">
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="出运委托号" prop="no" width="130"/>
         <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
-        <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)"/>
-        <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
-        <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
-        <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="发票号" prop="invoiceNos" min-width="140" :formatter="appGridFormatter.array('/')"/>
-        <el-table-column label="总数量" prop="totalQuantity" width="80" align="right"/>
-        <el-table-column label="总毛重" prop="totalGrossWeight" width="85" align="right"/>
-        <el-table-column label="总净重" prop="totalNetWeight" width="85" align="right"/>
-        <el-table-column label="总体积" prop="totalVolume" width="80" align="right"/>
-        <el-table-column label="总价值" prop="totalValue" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
-        <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
+        <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
+        <el-table-column align="right" label="总数量" prop="totalQuantity" width="80"/>
+        <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
+        <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
+        <el-table-column align="right" label="总体积" prop="totalVolume" width="80"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalValue" width="95"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" align="center" label="状态" prop="status" width="85"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -78,8 +78,8 @@ import {ref, watch} from "vue";
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
-import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
+import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
+import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";

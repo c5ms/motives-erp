@@ -12,24 +12,24 @@
       <el-table-column label="出运委托号" prop="deliveryRequest.no" width="140"/>
       <el-table-column label="走货编号" prop="no" width="140"/>
       <el-table-column label="客户" prop="customer.shortName" width="100"/>
-      <el-table-column label="订单" width="130" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="订单" width="130">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
       <el-table-column label="工厂" prop="factory.shortName" width="100"/>
       <el-table-column label="发票号" prop="invoiceNo" width="110"/>
-      <el-table-column label="走货船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-      <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
-      <el-table-column label="走货数量" prop="quantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="总毛重" prop="totalGrossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="总净重" prop="totalNetWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="总体积" prop="totalVolume" width="80" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
-      <el-table-column label="到仓情况" width="120" align="center" v-slot="{row}">
+      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="走货船期" prop="shipDate" width="105"/>
+      <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="quantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="80"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95"/>
+      <el-table-column label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
+      <el-table-column v-slot="{row}" align="center" label="到仓情况" width="120">
         <div class="flex items-center justify-between px-2">
-          <app-tag v-if="row.isStocked" type="success" size="small">已到仓</app-tag>
-          <app-tag v-else type="info" size="small">未到仓</app-tag>
+          <app-tag v-if="row.isStocked" size="small" type="success">已到仓</app-tag>
+          <app-tag v-else size="small" type="info">未到仓</app-tag>
           <el-button :type="row.isStocked ? 'primary' : 'primary'" @click="handleToggleStocked(row)">{{ row.isStocked ? '未到仓' : '已到仓' }}</el-button>
         </div>
       </el-table-column>

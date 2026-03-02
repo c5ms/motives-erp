@@ -58,45 +58,45 @@
         </template>
         <template #default>
           <el-form ref="formRef" :model="editor.data" :disabled="!BulkQuotationService.canEdit(editor.data)" label-width="9em" class="grid grid-cols-2 p-6">
-              <el-form-item :rules="[{required:true,message:'客户必选'}]" label="客户" prop="customerId">
-                <customer-select-v2 v-model="editor.data!.customerId"/>
-              </el-form-item>
-              <el-form-item :rules="[{required:true,message:'款式必填'}]" label="订单款式" prop="styleId">
-                <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect"/>
-              </el-form-item>
-              <el-form-item label="款季" prop="season">
-                <el-input v-model.trim="editor.data!.season" clearable maxlength="50"/>
-              </el-form-item>
-              <el-form-item label="品名" prop="productName">
-                <el-input v-model.trim="editor.data!.productName" clearable maxlength="100"/>
-              </el-form-item>
-              <el-form-item label="颜色" prop="color">
-                <el-input v-model.trim="editor.data!.color" clearable maxlength="100"/>
-              </el-form-item>
-              <el-form-item label="数量" prop="qty">
-                <el-input type="number" v-model="editor.data!.qty" :controls="false"/>
-              </el-form-item>
-              <el-form-item label="单件成本" prop="unitCost">
-                <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp"/>
-              </el-form-item>
-              <el-form-item label="单件报价" prop="unitPrice">
-                <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp"/>
-              </el-form-item>
-              <el-form-item label="GP%" prop="gp">
-                <el-input :model-value="editor.data!.gp" disabled/>
-              </el-form-item>
-              <el-form-item label="币种" prop="currency">
-                <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable/>
-              </el-form-item>
-              <el-form-item label="返单" prop="isReturn">
-                <el-checkbox v-model="editor.data!.isReturn"/>
-              </el-form-item>
-              <el-form-item label="价格条款" prop="incoterms">
-                <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable/>
-              </el-form-item>
-              <el-form-item label="报价轮次" prop="quotationRound">
-                <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1"/>
-              </el-form-item>
+            <el-form-item :rules="[{required:true,message:'客户必选'}]" label="客户" prop="customerId">
+              <customer-select-v2 v-model="editor.data!.customerId"/>
+            </el-form-item>
+            <el-form-item :rules="[{required:true,message:'款式必填'}]" label="订单款式" prop="styleId">
+              <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect"/>
+            </el-form-item>
+            <el-form-item label="款季" prop="season">
+              <el-input v-model.trim="editor.data!.season" clearable maxlength="50"/>
+            </el-form-item>
+            <el-form-item label="品名" prop="productName">
+              <el-input v-model.trim="editor.data!.productName" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="颜色" prop="color">
+              <el-input v-model.trim="editor.data!.color" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="数量" prop="qty">
+              <el-input type="number" v-model="editor.data!.qty" :controls="false"/>
+            </el-form-item>
+            <el-form-item label="单件成本" prop="unitCost">
+              <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp"/>
+            </el-form-item>
+            <el-form-item label="单件报价" prop="unitPrice">
+              <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp"/>
+            </el-form-item>
+            <el-form-item label="GP%" prop="gp">
+              <el-input :model-value="editor.data!.gp" disabled/>
+            </el-form-item>
+            <el-form-item label="币种" prop="currency">
+              <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable/>
+            </el-form-item>
+            <el-form-item label="返单" prop="isReturn">
+              <el-checkbox v-model="editor.data!.isReturn"/>
+            </el-form-item>
+            <el-form-item label="价格条款" prop="incoterms">
+              <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable/>
+            </el-form-item>
+            <el-form-item label="报价轮次" prop="quotationRound">
+              <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1"/>
+            </el-form-item>
             <el-form-item label="备注" prop="remark" class="col-span-2">
               <el-input v-model.trim="editor.data!.remark" :rows="3" clearable maxlength="500" type="textarea"/>
             </el-form-item>
@@ -111,7 +111,7 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts';
 import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto';

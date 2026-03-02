@@ -229,11 +229,11 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import factoryApi from '@/application/api/factoryApi.ts';
-import type { FactoryDto } from '@/application/model/dto/FactoryDto';
-import type { FactoryQuery } from '@/application/model/query/FactoryQuery';
+import type {FactoryDto} from '@/application/model/dto/FactoryDto';
+import type {FactoryQuery} from '@/application/model/query/FactoryQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

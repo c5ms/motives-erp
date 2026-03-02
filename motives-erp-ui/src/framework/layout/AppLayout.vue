@@ -51,31 +51,17 @@
       </div>
     </div>
     <div class="top-menu-bar-body">
-      <div class="top-menu-bar-view-container">
-        <AppNativeBar @refresh="handleRefresh"/>
-        <div class="top-menu-bar-view-content">
-          <div class="absolute h-full w-full" v-loading="isRefreshing">
-            <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
-              <keep-alive>
-                <div class="h-full w-full p-1">
-                  <component :is="Component"/>
-                </div>
-              </keep-alive>
-            </router-view>
-          </div>
-        </div>
-      </div>
+      <router-view />
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {nextTick, ref} from "vue";
+import {ref} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Dot, Share} from '@icon-park/vue-next';
 import type Menu from "@/framework/util/Menu.ts";
-import AppNativeBar from "@/framework/layout/AppNativeBar.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -86,7 +72,7 @@ withDefaults(defineProps<{
 }>(), {});
 
 const hoveredGroupIndex = ref<number | null>(null);
-const isRefreshing = ref(false);
+
 const closeTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
 const handleGroupEnter = (index: number) => {
@@ -166,12 +152,6 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   }
 };
 
-const handleRefresh = () => {
-  isRefreshing.value=true
-  nextTick(()=>{
-      isRefreshing.value=false
-  })
-}
 
 </script>
 
@@ -236,21 +216,6 @@ const handleRefresh = () => {
   @apply h-full box-border grow flex flex-col relative overflow-auto;
 }
 
-.top-menu-bar-view-container {
-  @apply flex flex-col h-full overflow-hidden bg-white;
-
-}
-
-@keyframes top-menu-bar-view-zoomIn {
-  from {
-    transform: scale3d(0.98, 0.98, 0.98);
-  }
-}
-
-
-.top-menu-bar-view-content {
-  @apply grow relative overflow-auto;
-}
 
 
 </style>

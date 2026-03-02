@@ -47,13 +47,13 @@
 <script lang="ts" setup>
 import {FileText, List, Search, Undo} from "@icon-park/vue-next";
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
-import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto'
+import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto'
 import type {ProductionMaterialReturnQuery} from '@/application/model/query/ProductionMaterialReturnQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";

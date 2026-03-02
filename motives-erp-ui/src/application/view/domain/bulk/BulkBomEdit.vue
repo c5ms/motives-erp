@@ -1,5 +1,13 @@
 <template>
   <app-page :is-loading="planDetail.isLoading" :is-ready="planDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="BulkPlanService.canClose(planDetail.data!)" :icon="CircleCheck" :loading="planDetail.isWriting" type="warning" @click="handleClose()">完成</el-button>
+        <el-button v-if="BulkPlanService.canReopen(planDetail.data!)" :icon="VideoPlay" :loading="planDetail.isWriting" type="primary" @click="handleReopen()">继续执行</el-button>
+        <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息">
         <template #title>
@@ -7,15 +15,9 @@
           <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
-            <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
-            <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="BulkPlanService.canClose(planDetail.data!)" :icon="CircleCheck" :loading="planDetail.isWriting" type="warning" @click="handleClose()">完成</el-button>
-            <el-button v-if="BulkPlanService.canReopen(planDetail.data!)" :icon="VideoPlay" :loading="planDetail.isWriting" type="primary" @click="handleReopen()">继续执行</el-button>
-            <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
+          <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
+          <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
         </template>
         <template #default>
           <el-form ref="planForm" :model="planDetail.data" class="pr-8" label-width="6em">
@@ -55,7 +57,7 @@
             </div>
             <el-form-item class="col-span-4" label="清单备注" prop="remark">
               <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark  }}</span>
+              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark }}</span>
             </el-form-item>
           </el-form>
         </template>
@@ -67,8 +69,8 @@
                       :key="group.id || index"
                       :group="group"
                       :plan="planDetail.data!"
-                      @deleted="loadPlan()"
                       @created="loadPlan()"
+                      @deleted="loadPlan()"
                       @saved="loadPlan()"/>
 
       <app-panel :icon="List">
@@ -133,14 +135,14 @@
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
 import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkBomOrders from "@/application/view/domain/bulk/BulkBomOrders.vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import BulkBomGroup from "@/application/view/domain/bulk/BulkBomGroup.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -148,7 +150,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

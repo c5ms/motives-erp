@@ -108,8 +108,8 @@ import {List, Warehousing} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import type { InventoryDto } from "@/application/model/dto/InventoryDto"
-import type { InventoryLogDto } from "@/application/model/dto/InventoryLogDto"
+import type {InventoryDto} from "@/application/model/dto/InventoryDto"
+import type {InventoryLogDto} from "@/application/model/dto/InventoryLogDto"
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

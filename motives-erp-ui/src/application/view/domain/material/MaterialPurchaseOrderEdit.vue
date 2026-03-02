@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="MaterialPurchaseOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="MaterialPurchaseOrderService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="MaterialPurchaseOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="detail.isLoading" title="物料采购单信息">
         <template #title>
@@ -7,14 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="detail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="detail.isEditing" :icon="Document" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
-            <el-button v-if="!detail.isEditing && MaterialPurchaseOrderService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
-            <el-button v-if="detail.isEditing" :icon="CircleClose" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
-            <el-button v-if="MaterialPurchaseOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="MaterialPurchaseOrderService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-            <el-button v-if="MaterialPurchaseOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="detail.isEditing" :icon="Document" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+          <el-button v-if="!detail.isEditing && MaterialPurchaseOrderService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
+          <el-button v-if="detail.isEditing" :icon="CircleClose" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="detail.isReady">
           <el-form ref="formRef" :model="detail.data" class="pr-8" label-width="6em">
@@ -55,8 +57,8 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Check, CircleClose, Close, Delete, Document, Edit, Odometer} from "@element-plus/icons-vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {materialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

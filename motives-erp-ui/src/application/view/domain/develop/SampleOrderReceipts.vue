@@ -5,7 +5,7 @@
     </template>
     <div class="space-y-1">
       <el-empty v-if="receipts.length === 0" description="暂无签收记录"/>
-      <app-panel v-else v-for="r in receipts" :key="r.id" :allow-collapse="true">
+      <app-panel v-for="r in receipts" v-else :key="r.id" :allow-collapse="true">
         <template #title>
           <span class="text-sm font-medium">{{ r.receiptDate ?? '-' }} · {{ r.quantity ?? 0 }}件</span>
           <app-dict-render :dictionary="SysDictionary.SampleOrderReceiptStatus" :value="r.status" class="ml-2"/>
@@ -24,7 +24,7 @@
           </template>
           <el-button v-else-if="SampleOrderReceiptService.canRevoke(r)" :icon="Back" :loading="writingId === r.id" type="warning" @click.stop="handleRevoke(r)">撤销</el-button>
         </template>
-        <el-form label-width="6em" class="grid grid-cols-3">
+        <el-form class="grid grid-cols-3" label-width="6em">
           <el-form-item label="签收日期" label-width="6em">
             <el-date-picker v-model="r.receiptDate" :disabled="!isEditing(r)" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
@@ -49,8 +49,8 @@ import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
-import type { SampleOrderReceiptDto } from "@/application/model/dto/SampleOrderReceiptDto"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderReceiptDto} from "@/application/model/dto/SampleOrderReceiptDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {SystemFormats} from "@/application/common/const.ts";

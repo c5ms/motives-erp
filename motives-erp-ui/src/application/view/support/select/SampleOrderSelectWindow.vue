@@ -45,14 +45,14 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
-import type { SampleOrderQuery } from "@/application/model/query/SampleOrderQuery"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderQuery} from "@/application/model/query/SampleOrderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 
-const emits = defineEmits<{change: [order: SampleOrderDto | null]}>()
+const emits = defineEmits<{ change: [order: SampleOrderDto | null] }>()
 
 const visible = defineModel<boolean>()
 

@@ -32,7 +32,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import MaterialPurchaseReceiptSelectWindow from "@/application/view/support/select/MaterialPurchaseReceiptSelectWindow.vue";
 import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi.ts";
-import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto";
+import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
 import {useDebounceFn} from "@vueuse/core";
 
 const props = withDefaults(defineProps<{

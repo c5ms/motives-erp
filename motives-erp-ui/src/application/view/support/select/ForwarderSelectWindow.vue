@@ -54,8 +54,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import forwarderApi from "@/application/api/forwarderApi.ts";
-import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
-import type { ForwarderQuery } from "@/application/model/query/ForwarderQuery"
+import type {ForwarderDto} from "@/application/model/dto/ForwarderDto"
+import type {ForwarderQuery} from "@/application/model/query/ForwarderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";

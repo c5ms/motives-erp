@@ -1,51 +1,50 @@
 <template>
-  <app-grid-view v-show="!id" :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
-    <template #form>
-      <app-grid-param label="客户">
-        <customer-select-v2 v-model="orderGridParams.query.customerId" clearable placeholder="全部"/>
-      </app-grid-param>
-      <app-grid-param label="款式">
-        <style-select-v2 v-model="orderGridParams.query.styleId" clearable placeholder="请选择款式"/>
-      </app-grid-param>
-      <app-grid-param label="物料类别">
-        <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
-      </app-grid-param>
-      <app-grid-param label="状态">
-        <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialDevOrderStatus" clearable placeholder="全部"/>
-      </app-grid-param>
-    </template>
+  <app-page v-show="!id">
+    <app-grid-view  :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
+      <template #form>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="orderGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="物料类别">
+          <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialDevOrderStatus" clearable placeholder="全部"/>
+        </app-grid-param>
+      </template>
 
-    <template #title>
-      <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
-    </template>
+      <template #title>
+        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+      </template>
 
-    <template #buttons>
-      <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
-      <el-button :icon="Undo" type="primary" @click="queryOrder(true)">重置</el-button>
-    </template>
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryOrder(true)">重置</el-button>
+      </template>
 
-    <template #data>
-      <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-        <el-table-column :formatter="appGridFormatter.link(handleOpenOrder)" label="单号" prop="no" width="130"/>
-        <el-table-column label="款名" prop="style.styleName" width="150"/>
-        <el-table-column label="款号" prop="style.styleNo" width="100"/>
-        <el-table-column label="款季" prop="season" width="80"/>
-        <el-table-column label="客户" prop="customer.shortName" width="130"/>
-        <el-table-column label="物料类别" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-        <el-table-column label="受理时间" prop="acceptedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-        <el-table-column label="办结时间" prop="completedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-        <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialDevOrderStatus)"/>
-        <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
-          <el-button-group>
-            <el-button :disabled="!MaterialDevOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canStart(row)" :icon="Play" @click="handleStart(row)">开始</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canComplete(row)" :icon="Check" @click="handleComplete(row)">完成</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
-          </el-button-group>
-        </el-table-column>
-      </el-table>
-    </template>
-  </app-grid-view>
+      <template #data>
+        <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleOpenOrder)" label="单号" prop="no" width="130"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
+          <el-table-column label="款季" prop="season" width="80"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
+          <el-table-column label="物料类别" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="受理时间" prop="acceptedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="办结时间" prop="completedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialDevOrderStatus)"/>
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
+            <el-button-group>
+              <el-button :disabled="!MaterialDevOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
+              <el-button :disabled="!MaterialDevOrderService.canStart(row)" :icon="Play" @click="handleStart(row)">开始</el-button>
+              <el-button :disabled="!MaterialDevOrderService.canComplete(row)" :icon="Check" @click="handleComplete(row)">完成</el-button>
+              <el-button :disabled="!MaterialDevOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
+            </el-button-group>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+  </app-page>
 
   <app-editor-window :editor="orderCreator" height="420px" title="新建物料开发单" width="560px">
     <app-editor-view :editor="orderCreator" show-logs @save="saveCreate">
@@ -95,8 +94,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
-import type { MaterialDevOrderQuery } from "@/application/model/query/MaterialDevOrderQuery"
+import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
+import type {MaterialDevOrderQuery} from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import MaterialDevOrderStatus from "@/application/model/dict/MaterialDevOrderStatus.ts";
@@ -104,6 +103,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialDevOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 
 const orderCreateFormRef = useTemplateRef<FormInstance>("orderCreateFormRef");
 const orderCreator = useDataEditor<MaterialDevOrderDto>();

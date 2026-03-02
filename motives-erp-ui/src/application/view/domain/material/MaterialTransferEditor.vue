@@ -3,12 +3,12 @@
     <el-form :model="editor.data" class="p-4" label-width="80px">
       <el-form-item label="采购物料">
         <material-cell
-          :material="plan.material"
           :columns="2"
+          :material="plan.material"
           border
+          class="w-full rounded bg-blue-50 p-2"
           showMain
           showOthers
-          class="w-full rounded bg-blue-50 p-2"
         />
       </el-form-item>
 
@@ -19,8 +19,8 @@
       <el-form-item label="调拨物料" required>
         <div class="w-full rounded bg-blue-50 p-2 space-y-2">
           <material-cell
-            :material="currentInventory?.material || null"
             :columns="2"
+            :material="currentInventory?.material || null"
             border
             showMain
             showOthers
@@ -29,8 +29,8 @@
             v-model.number="inventoryQuickId"
             class="mt-1"
             placeholder="请输入物料ID"
-            @keyup.enter="handleQuickSetInventory"
             @blur="handleQuickSetInventory"
+            @keyup.enter="handleQuickSetInventory"
           >
             <template #prefix>
               <span class="text-gray-400 text-xs">#</span>
@@ -59,7 +59,7 @@
       </el-form-item>
 
       <el-form-item label="调拨数量" required>
-        <el-input v-model="editor.data.transferQty" :min="0" :max="currentInventory?.availableQty || undefined" :precision="2" placeholder="请输入调拨数量" type="number">
+        <el-input v-model="editor.data.transferQty" :max="currentInventory?.availableQty || undefined" :min="0" :precision="2" placeholder="请输入调拨数量" type="number">
           <template #suffix>
             {{ plan.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(plan.material.baseUnit) : '' }}
           </template>
@@ -118,13 +118,13 @@
 import {Check, Clear, Close, Search} from "@icon-park/vue-next";
 import {computed, ref, watch} from "vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
-import type { InventoryDto } from "@/application/model/dto/InventoryDto"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
+import type {InventoryDto} from "@/application/model/dto/InventoryDto"
 import {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
+import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";

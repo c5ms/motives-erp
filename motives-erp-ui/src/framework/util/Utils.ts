@@ -338,7 +338,7 @@ class FormatterUtils {
    * @param config 配置
    */
   static money(amount?: number, config: CurrencyConfig = {}): string {
-    if (!amount) {
+    if (!amount && amount !==0) {
       return '';
     }
     const {currency = 'CNY', digits = 2, locale = navigator.language} = config;

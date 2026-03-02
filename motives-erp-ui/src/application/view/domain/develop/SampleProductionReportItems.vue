@@ -8,15 +8,15 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无报产" @row-dblclick="handleRowDblClick">
-        <el-table-column label="#" width="50" type="index"/>
+        <el-table-column label="#" type="index" width="50"/>
         <el-table-column v-slot="{ row }" label="日期" width="160">
-          <el-date-picker v-if="row.isEditing && SampleProductionScheduleService.canReport(schedule)" v-model="row.item.reportDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" type="date" style="width:100%"/>
+          <el-date-picker v-if="row.isEditing && SampleProductionScheduleService.canReport(schedule)" v-model="row.item.reportDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" style="width:100%" type="date"/>
           <span v-else>{{ row.item.reportDate ? utils.formatter.date(row.item.reportDate, SystemFormats.date) : '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{ row }" align="right" label="数量" prop="item.quantity" width="120">
           <rich-cell-editor v-model="row.item.quantity" :is-editing="row.isEditing && SampleProductionScheduleService.canReport(schedule)" :precision="0" type="number" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{ row }" label="备注" prop="item.remark" min-width="200">
+        <el-table-column v-slot="{ row }" label="备注" min-width="200" prop="item.remark">
           <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && SampleProductionScheduleService.canReport(schedule)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{ row, $index }" align="center" fixed="right" label="操作" width="160">
@@ -37,7 +37,7 @@ import {watch} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleProductionReportApi from "@/application/api/sampleProductionReportApi.ts";
-import type { SampleProductionReportDto } from "@/application/model/dto/SampleProductionReportDto"
+import type {SampleProductionReportDto} from "@/application/model/dto/SampleProductionReportDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -47,7 +47,7 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
-import type { SampleProductionScheduleDto } from "@/application/model/dto/SampleProductionScheduleDto"
+import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 
 const props = defineProps<{ schedule: SampleProductionScheduleDto; scheduleId: number; items?: SampleProductionReportDto[] }>();
 const loading = useLoading();
@@ -95,5 +95,5 @@ const handleRowDblClick = (row: EditableItem<SampleProductionReportDto>) => {
   if (SampleProductionScheduleService.canReport(props.schedule) && !row.isEditing) startEdit(row);
 };
 
-const getRowClass = ({row}: {row: EditableItem<SampleProductionReportDto>}) => (row.isDeleted ? "text-gray-300 line-through" : "");
+const getRowClass = ({row}: { row: EditableItem<SampleProductionReportDto> }) => (row.isDeleted ? "text-gray-300 line-through" : "");
 </script>

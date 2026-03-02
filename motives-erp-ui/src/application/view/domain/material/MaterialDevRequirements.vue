@@ -59,8 +59,8 @@ import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, List, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
-import type { MaterialDevRequirementDto } from "@/application/model/dto/MaterialDevRequirementDto"
+import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
+import type {MaterialDevRequirementDto} from "@/application/model/dto/MaterialDevRequirementDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";

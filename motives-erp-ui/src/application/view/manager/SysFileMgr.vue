@@ -93,7 +93,7 @@
 import {onMounted, ref, useTemplateRef} from "vue";
 import {Delete, Download, Search, Undo, Upload, UploadWeb} from "@icon-park/vue-next";
 import type {FormInstance, UploadFile, UploadInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -101,8 +101,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import type { SysFileDto } from "@/application/model/dto/SysFileDto";
-import type { SysFileQuery } from "@/application/model/query/SysFileQuery";
+import type {SysFileDto} from "@/application/model/dto/SysFileDto";
+import type {SysFileQuery} from "@/application/model/query/SysFileQuery";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 

@@ -1,5 +1,5 @@
 <template>
-  <app-panel class="w-full" :icon="List">
+  <app-panel :icon="List" class="w-full">
     <template #title>
       <span>{{ title }}</span>
     </template>
@@ -64,7 +64,7 @@
             <span v-else class="text-gray-400 text-sm">等待上传</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right" width="180">
+        <el-table-column align="center" fixed="right" label="操作" width="180">
           <template #default="{row}">
             <el-button-group>
               <el-button

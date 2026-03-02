@@ -77,8 +77,8 @@ import {ref, useTemplateRef, watch} from 'vue'
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
-import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
+import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";

@@ -43,6 +43,7 @@ export interface BulkOrderDto {
   sizes?: Array<string>;
   color?: string;
   totalQuantity?: number;
+  totalAmount?: number;
   incoterms?: string;
   paymentMethod?: string;
   mainFabric?: string;

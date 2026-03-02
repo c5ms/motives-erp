@@ -53,8 +53,8 @@
         <el-table-column label="颜色" prop="color"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
-        <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="来单日期" prop="orderDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交货日期" prop="deliveryDate" width="100"/>
         <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="100">
           <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
         </el-table-column>
@@ -78,8 +78,8 @@ import {ref, useTemplateRef, watch} from 'vue'
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
-import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
+import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";

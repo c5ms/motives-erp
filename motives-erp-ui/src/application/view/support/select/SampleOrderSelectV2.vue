@@ -30,14 +30,14 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import SampleOrderSelectWindow from "@/application/view/support/select/SampleOrderSelectWindow.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import {useDebounceFn} from "@vueuse/core";
 
-defineProps<{disabled?: boolean}>()
+defineProps<{ disabled?: boolean }>()
 
 const body = window.document.body;
 
-const emits = defineEmits<{select: [order: SampleOrderDto | null]}>()
+const emits = defineEmits<{ select: [order: SampleOrderDto | null] }>()
 
 const display = ref('')
 const loading = ref(false)

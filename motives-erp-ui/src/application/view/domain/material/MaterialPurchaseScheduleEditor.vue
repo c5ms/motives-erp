@@ -64,8 +64,8 @@
 import {Check, Close} from "@icon-park/vue-next";
 import {ref, watch} from "vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import materialPurchaseScheduleApi from "@/application/api/materialPurchaseScheduleApi.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";

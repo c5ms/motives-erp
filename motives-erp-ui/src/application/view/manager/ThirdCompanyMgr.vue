@@ -156,11 +156,11 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import thirdCompanyApi from '@/application/api/thirdCompanyApi.ts';
-import type { ThirdCompanyDto } from '@/application/model/dto/ThirdCompanyDto';
-import type { ThirdCompanyQuery } from '@/application/model/query/ThirdCompanyQuery';
+import type {ThirdCompanyDto} from '@/application/model/dto/ThirdCompanyDto';
+import type {ThirdCompanyQuery} from '@/application/model/query/ThirdCompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

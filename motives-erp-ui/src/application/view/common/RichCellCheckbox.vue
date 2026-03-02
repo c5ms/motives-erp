@@ -64,7 +64,7 @@ const iconSize = computed(() => {
       :style="{ width: boxSize, height: boxSize }"
       @click="handleClick">
       <div v-if="modelValue" class="checkbox-icon animate-checkmark">
-        <Check :size="iconSize" :theme="'filled'" :fill="'#fff'"/>
+        <Check :fill="'#fff'" :size="iconSize" :theme="'filled'"/>
       </div>
     </div>
     <span v-if="label"

@@ -143,11 +143,11 @@ const formattedDisplay = computed(() => {
   </div>
 
   <div v-if="!showInput" class="size-full " @dblclick="handleDblCLick">
-    <pre :title="formattedDisplay"
-         v-if="props.type==='textarea'"
-         class="h-full text-wrap text-ellipsis overflow-hidden leading-4">{{ formattedDisplay  }}</pre>
+    <pre v-if="props.type==='textarea'"
+         :title="formattedDisplay"
+         class="h-full text-wrap text-ellipsis overflow-hidden leading-4">{{ formattedDisplay }}</pre>
     <div v-else>
-      <div v-if="!$slots.display">{{ formattedDisplay  }} {{ suffix }}</div>
+      <div v-if="!$slots.display">{{ formattedDisplay }} {{ suffix }}</div>
       <slot v-if="$slots.display" name="display"/>
       <slot name="suffix"></slot>
     </div>

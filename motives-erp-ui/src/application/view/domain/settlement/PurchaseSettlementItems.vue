@@ -102,8 +102,8 @@
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
 import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
-import type { PurchaseSettlementItemDto } from "@/application/model/dto/PurchaseSettlementItemDto"
+import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto"
+import type {PurchaseSettlementItemDto} from "@/application/model/dto/PurchaseSettlementItemDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -111,7 +111,7 @@ import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand"
+import type {SettlementRequestOrderItemsCommand} from "@/application/model/command/SettlementRequestOrderItemsCommand"
 import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import PurchaseSettlementItemFeeDetails from "@/application/view/domain/settlement/PurchaseSettlementItemFeeDetails.vue";

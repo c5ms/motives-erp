@@ -109,7 +109,7 @@
               <span class="category-count">{{ cat.count }}家</span>
             </div>
             <div class="category-amount">¥ {{ cat.amount }}万</div>
-            <el-progress :percentage="cat.percent" :stroke-width="6" :color="getCategoryColor(cat.percent)" />
+            <el-progress :percentage="cat.percent" :stroke-width="6" :color="getCategoryColor(cat.percent)"/>
           </div>
         </div>
       </section>
@@ -211,12 +211,12 @@
               <div class="metric-card">
                 <div class="metric-value">{{ selectedSupplier.onTimeRate }}%</div>
                 <div class="metric-label">交期准时率</div>
-                <el-progress :percentage="selectedSupplier.onTimeRate" :stroke-width="6" :color="selectedSupplier.onTimeRate >= 95 ? '#10b981' : '#f59e0b'" />
+                <el-progress :percentage="selectedSupplier.onTimeRate" :stroke-width="6" :color="selectedSupplier.onTimeRate >= 95 ? '#10b981' : '#f59e0b'"/>
               </div>
               <div class="metric-card">
                 <div class="metric-value">{{ selectedSupplier.qualityRate }}%</div>
                 <div class="metric-label">质量合格率</div>
-                <el-progress :percentage="selectedSupplier.qualityRate" :stroke-width="6" :color="selectedSupplier.qualityRate >= 99 ? '#10b981' : '#f59e0b'" />
+                <el-progress :percentage="selectedSupplier.qualityRate" :stroke-width="6" :color="selectedSupplier.qualityRate >= 99 ? '#10b981' : '#f59e0b'"/>
               </div>
             </div>
           </div>
@@ -228,7 +228,7 @@
               <el-button type="primary" link size="small">查看全部</el-button>
             </div>
             <el-table :data="orderHistory" size="small" :cell-style="{ padding: '8px 0' }">
-              <el-table-column label="订单编号" prop="orderNo" min-width="120" />
+              <el-table-column label="订单编号" prop="orderNo" min-width="120"/>
               <el-table-column label="金额" prop="amount" width="90" align="right">
                 <template #default="{ row }">¥{{ row.amount }}万</template>
               </el-table-column>
@@ -237,7 +237,7 @@
                   <el-tag :type="row.status === '准时' ? 'success' : 'warning'" size="small">{{ row.delivery }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="日期" prop="date" width="100" />
+              <el-table-column label="日期" prop="date" width="100"/>
             </el-table>
           </div>
         </div>
@@ -247,9 +247,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import {ref} from 'vue';
 import * as echarts from 'echarts';
-import AppPage from '@/framework/component/AppPage.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 
 // KPI 数据
 const kpi = ref({
@@ -263,39 +263,39 @@ const kpi = ref({
 // 供应商矩阵
 const suppliers = ref({
   core: [
-    { id: 1, name: 'XX 纺织', amount: 420, onTime: 98 },
-    { id: 2, name: 'YY 面料厂', amount: 380, onTime: 96 }
+    {id: 1, name: 'XX 纺织', amount: 420, onTime: 98},
+    {id: 2, name: 'YY 面料厂', amount: 380, onTime: 96}
   ],
   potential: [
-    { id: 3, name: 'ZZ 辅料', amount: 180, onTime: 94 },
-    { id: 4, name: 'AA 拉链', amount: 150, onTime: 95 }
+    {id: 3, name: 'ZZ 辅料', amount: 180, onTime: 94},
+    {id: 4, name: 'AA 拉链', amount: 150, onTime: 95}
   ],
   general: [
-    { id: 5, name: 'BB 纽扣', amount: 85, onTime: 88 },
-    { id: 6, name: 'CC 包装', amount: 65, onTime: 90 }
+    {id: 5, name: 'BB 纽扣', amount: 85, onTime: 88},
+    {id: 6, name: 'CC 包装', amount: 65, onTime: 90}
   ],
   eliminate: [
-    { id: 7, name: 'DD 加工', amount: 45, onTime: 75 },
-    { id: 8, name: 'EE 物流', amount: 30, onTime: 70 }
+    {id: 7, name: 'DD 加工', amount: 45, onTime: 75},
+    {id: 8, name: 'EE 物流', amount: 30, onTime: 70}
   ]
 });
 
 // 品类分布
 const categories = ref([
-  { name: '面料类', count: 35, amount: 1280, percent: 45 },
-  { name: '辅料类', count: 28, amount: 680, percent: 24 },
-  { name: '加工厂', count: 18, amount: 620, percent: 22 },
-  { name: '其他', count: 8, amount: 260, percent: 9 }
+  {name: '面料类', count: 35, amount: 1280, percent: 45},
+  {name: '辅料类', count: 28, amount: 680, percent: 24},
+  {name: '加工厂', count: 18, amount: 620, percent: 22},
+  {name: '其他', count: 8, amount: 260, percent: 9}
 ]);
 
 // 排行数据
 const rankingSort = ref('amount');
 const rankingList = ref([
-  { id: 1, name: 'XX 纺织', code: 'SUP-001', category: '面料', amount: 420, onTimeRate: 98, qualityRate: 99.5, cooperationYears: 5, level: '核心' },
-  { id: 2, name: 'YY 面料厂', code: 'SUP-002', category: '面料', amount: 380, onTimeRate: 96, qualityRate: 99.2, cooperationYears: 4, level: '核心' },
-  { id: 3, name: 'ZZ 辅料', code: 'SUP-003', category: '辅料', amount: 180, onTimeRate: 94, qualityRate: 98.5, cooperationYears: 3, level: '潜力' },
-  { id: 4, name: 'AA 拉链', code: 'SUP-004', category: '辅料', amount: 150, onTimeRate: 95, qualityRate: 98.8, cooperationYears: 2, level: '潜力' },
-  { id: 5, name: 'BB 纽扣', code: 'SUP-005', category: '辅料', amount: 85, onTimeRate: 88, qualityRate: 97.5, cooperationYears: 3, level: '一般' },
+  {id: 1, name: 'XX 纺织', code: 'SUP-001', category: '面料', amount: 420, onTimeRate: 98, qualityRate: 99.5, cooperationYears: 5, level: '核心'},
+  {id: 2, name: 'YY 面料厂', code: 'SUP-002', category: '面料', amount: 380, onTimeRate: 96, qualityRate: 99.2, cooperationYears: 4, level: '核心'},
+  {id: 3, name: 'ZZ 辅料', code: 'SUP-003', category: '辅料', amount: 180, onTimeRate: 94, qualityRate: 98.5, cooperationYears: 3, level: '潜力'},
+  {id: 4, name: 'AA 拉链', code: 'SUP-004', category: '辅料', amount: 150, onTimeRate: 95, qualityRate: 98.8, cooperationYears: 2, level: '潜力'},
+  {id: 5, name: 'BB 纽扣', code: 'SUP-005', category: '辅料', amount: 85, onTimeRate: 88, qualityRate: 97.5, cooperationYears: 3, level: '一般'},
 ]);
 
 // 抽屉
@@ -304,9 +304,9 @@ const selectedSupplier = ref<any>(null);
 
 // 订单历史
 const orderHistory = ref([
-  { orderNo: 'PO-2025-0088', amount: '45.0', delivery: '2025-03-10', status: '准时', date: '2025-02-25' },
-  { orderNo: 'PO-2025-0082', amount: '38.0', delivery: '2025-03-05', status: '准时', date: '2025-02-18' },
-  { orderNo: 'PO-2025-0075', amount: '52.0', delivery: '2025-02-28', status: '延迟', date: '2025-02-10' }
+  {orderNo: 'PO-2025-0088', amount: '45.0', delivery: '2025-03-10', status: '准时', date: '2025-02-25'},
+  {orderNo: 'PO-2025-0082', amount: '38.0', delivery: '2025-03-05', status: '准时', date: '2025-02-18'},
+  {orderNo: 'PO-2025-0075', amount: '52.0', delivery: '2025-02-28', status: '延迟', date: '2025-02-10'}
 ]);
 
 // 图表
@@ -345,7 +345,7 @@ function selectSupplier(supplier: any) {
     level: supplier.amount >= 300 ? '核心' : supplier.amount >= 100 ? '潜力' : supplier.amount >= 50 ? '一般' : '淘汰'
   };
   drawerVisible.value = true;
-  
+
   setTimeout(() => {
     initCharts();
   }, 100);
@@ -363,13 +363,13 @@ function initCharts() {
   if (purchaseTrendChartRef.value) {
     const chart = echarts.init(purchaseTrendChartRef.value);
     chart.setOption({
-      tooltip: { trigger: 'axis' },
-      grid: { left: 50, right: 20, top: 20, bottom: 30 },
+      tooltip: {trigger: 'axis'},
+      grid: {left: 50, right: 20, top: 20, bottom: 30},
       xAxis: {
         type: 'category',
         data: ['2024-03', '2024-04', '2024-05', '2024-06', '2024-07', '2024-08', '2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02']
       },
-      yAxis: { type: 'value', name: '万元' },
+      yAxis: {type: 'value', name: '万元'},
       series: [{
         type: 'bar',
         data: [32, 35, 38, 42, 38, 45, 48, 52, 45, 50, 55, 58],
@@ -377,7 +377,7 @@ function initCharts() {
           color: {
             type: 'linear',
             x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [{ offset: 0, color: '#3b82f6' }, { offset: 1, color: '#60a5fa' }]
+            colorStops: [{offset: 0, color: '#3b82f6'}, {offset: 1, color: '#60a5fa'}]
           }
         }
       }]
@@ -503,10 +503,21 @@ function initCharts() {
   @apply text-sm font-semibold mb-1;
 }
 
-.core .quadrant-title { color: #16a34a; }
-.potential .quadrant-title { color: #2563eb; }
-.general .quadrant-title { color: #d97706; }
-.eliminate .quadrant-title { color: #dc2626; }
+.core .quadrant-title {
+  color: #16a34a;
+}
+
+.potential .quadrant-title {
+  color: #2563eb;
+}
+
+.general .quadrant-title {
+  color: #d97706;
+}
+
+.eliminate .quadrant-title {
+  color: #dc2626;
+}
 
 .quadrant-desc {
   @apply text-xs text-gray-500 mb-3;
@@ -532,8 +543,13 @@ function initCharts() {
   @apply text-xs font-medium;
 }
 
-.metric:first-child { color: #3b82f6; }
-.metric:last-child { color: #10b981; }
+.metric:first-child {
+  color: #3b82f6;
+}
+
+.metric:last-child {
+  color: #10b981;
+}
 
 /* 品类分布 */
 .category-section {

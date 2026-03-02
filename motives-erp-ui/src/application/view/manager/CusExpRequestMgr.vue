@@ -64,8 +64,8 @@
 import {onMounted, ref} from "vue";
 import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import cusExpRequestApi from '@/application/api/cusExpRequestApi.ts';
-import type { CusExpRequestDto } from '@/application/model/dto/CusExpRequestDto'
-import type { CusExpRequestQuery } from '@/application/model/query/CusExpRequestQuery';
+import type {CusExpRequestDto} from '@/application/model/dto/CusExpRequestDto'
+import type {CusExpRequestQuery} from '@/application/model/query/CusExpRequestQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -74,7 +74,7 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

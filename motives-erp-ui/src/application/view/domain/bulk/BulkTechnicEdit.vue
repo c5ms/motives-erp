@@ -1,29 +1,22 @@
 <template>
   <app-page :is-loading="technicManualDetail.isLoading" :is-ready="technicManualDetail.isReady" use-scrollbar>
-    <app-toolbar class="  shadow mb-1 ">
+    <template #buttons>
       <el-button-group>
-        <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
-        <el-button v-if="!technicManualDetail.isEditing && BulkTechnicService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
-        <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
-        <el-button :disabled="!BulkTechnicService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!BulkTechnicService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button v-if="BulkTechnicService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="BulkTechnicService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
-    </app-toolbar>
+    </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="大货工艺书信息" allow-collapse>
+      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" allow-collapse title="大货工艺书信息">
         <template #title>
           <span>大货工艺书</span>
           <span v-if="technicManualDetail.data!.no" class="ml-2">{{ technicManualDetail.data!.no }}</span>
         </template>
-        <!--        <template #buttons>
-                  <el-button-group>
-                    <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
-                    <el-button v-if="!technicManualDetail.isEditing && BulkTechnicService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
-                    <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
-                    <el-button :disabled="!BulkTechnicService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-                    <el-button :disabled="!BulkTechnicService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-                  </el-button-group>
-                </template>-->
+        <template #buttons>
+          <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
+          <el-button v-if="!technicManualDetail.isEditing && BulkTechnicService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
+          <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
+        </template>
         <div v-if="technicManualDetail.isReady">
           <el-form ref="technicManualForm" :model="technicManualDetail.data" class="pr-24" label-width="10em">
             <div class="grid grid-cols-4">
@@ -51,10 +44,10 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="工艺文件">
-          <file-list-panel title="工艺文件"
-                           v-model:fileIds="technicManualDetail.data.fileIds"
+          <file-list-panel v-model:fileIds="technicManualDetail.data.fileIds"
                            :directory="'/technic-manual/'+technicManualDetail.data.id"
                            :editable="technicManualDetail.isEditing"
+                           title="工艺文件"
                            @change="handleFilesChange"/>
         </el-tab-pane>
         <el-tab-pane label="工艺说明">
@@ -73,8 +66,8 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
@@ -89,7 +82,6 @@ import BulkTechnicOrders from "@/application/view/domain/bulk/BulkTechnicOrders.
 import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import AppToolbar from "@/framework/component/AppToolbar.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 

@@ -137,8 +137,8 @@
 import {nextTick, ref, useTemplateRef, watch} from "vue";
 import {Back, Delete, List, Plus, Refresh, Save, Search} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
-import type { InventoryTransferOrderItemDto } from "@/application/model/dto/InventoryTransferOrderItemDto";
+import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
+import type {InventoryTransferOrderItemDto} from "@/application/model/dto/InventoryTransferOrderItemDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -156,10 +156,10 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
-import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery"
+import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto";
+import type {MaterialTransferQuery} from "@/application/model/query/MaterialTransferQuery"
 import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto"
+import type {MaterialDto} from "@/application/model/dto/MaterialDto"
 
 const props = defineProps<{
   transfer: InventoryTransferOrderDto

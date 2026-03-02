@@ -93,10 +93,10 @@
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
 import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

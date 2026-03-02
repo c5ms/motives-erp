@@ -9,42 +9,42 @@
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
       <el-table-column label="走货编号" prop="no" width="140"/>
-      <el-table-column label="客户" prop="customer.shortName" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100"/>
       <el-table-column label="订单" width="130">
         <template #default="{ row }">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="工厂" prop="factory.shortName" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="发票号" prop="invoiceNo" width="110" :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="走货船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-      <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
-      <el-table-column label="价格条款" prop="incoterms" width="90" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
-      <el-table-column label="走货数量" prop="quantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="单件毛重" prop="grossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="单件净重" prop="netWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="总毛重" prop="totalGrossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="总净重" prop="totalNetWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
-      <el-table-column label="挂法" prop="hangingMethod" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="纸箱箱型" prop="cartonType" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="纸箱数量" prop="cartonQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="总价" prop="totalAmount" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="包装方式" prop="packing" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip :formatter="appGridFormatter.onEmpty('-')"/>
-      <el-table-column label="运输状态" prop="deliveringStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="工厂" prop="factory.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" prop="invoiceNo" width="110"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
+      <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Incoterms)" label="价格条款" prop="incoterms" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="quantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件毛重" prop="grossWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件净重" prop="netWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="挂法" prop="hangingMethod" width="90"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="纸箱箱型" prop="cartonType" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量" prop="cartonQuantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)" align="center" label="运输状态" prop="deliveringStatus" width="90"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
-          <el-button :icon="Delete" type="danger" link @click="handleRemove(row)">移除</el-button>
+          <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showBulkSelector" title="选择走货计划" width="880px" :close-on-click-modal="false">
+    <el-dialog v-model="showBulkSelector" :close-on-click-modal="false" title="选择走货计划" width="880px">
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
       <el-table ref="bulkShipmentTableRef" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => selectedBulks = rows">
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="编号" prop="no" width="130"/>
         <el-table-column label="发票号" prop="invoiceNo" width="130"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
@@ -54,9 +54,9 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="船期" prop="shipDate" width="110" :formatter="(row: BulkShipmentDto) => row.shipDate ? utils.formatter.date(row.shipDate, SystemFormats.date) : ''"/>
-        <el-table-column label="数量" prop="quantity" width="90" align="right"/>
-        <el-table-column label="运输方式" prop="transportType" width="110" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center"/>
+        <el-table-column :formatter="(row: BulkShipmentDto) => row.shipDate ? utils.formatter.date(row.shipDate, SystemFormats.date) : ''" label="船期" prop="shipDate" width="110"/>
+        <el-table-column align="right" label="数量" prop="quantity" width="90"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="110"/>
       </el-table>
       <template #footer>
         <div class="flex justify-end gap-2">
@@ -74,8 +74,8 @@ import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";
-import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type {CusExpRequestDto} from "@/application/model/dto/CusExpRequestDto"
+import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import notifier from "@/framework/util/Notifier.ts";

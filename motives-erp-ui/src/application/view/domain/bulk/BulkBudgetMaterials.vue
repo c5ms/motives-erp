@@ -88,8 +88,8 @@
       <el-table-column v-slot="{row}" label="采购币种" width="100">
         <rich-cell-editor v-model="row.item.purchaseCurrency"
                           :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                          type="select"
                           :options="BizDictionary.Currency.entries"
+                          type="select"
                           @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="去税金额（人民币）" width="130">
@@ -117,8 +117,8 @@
 <script lang="ts" setup>
 import {Back, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
-import type { BulkBudgetMaterialDto } from "@/application/model/dto/BulkBudgetMaterialDto"
+import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
+import type {BulkBudgetMaterialDto} from "@/application/model/dto/BulkBudgetMaterialDto"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import Utils from "@/framework/util/Utils.ts";

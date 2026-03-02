@@ -1,57 +1,56 @@
 <template>
-  <app-grid-view v-show="!id" :grid="planGrid" pagination show-query-form @query="queryPlan">
+  <app-page-v2 v-show="!id">
+    <app-grid-view :grid="planGrid" pagination show-query-form @query="queryPlan">
 
-    <template #form>
-      <app-grid-param label="客户">
-        <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
-      </app-grid-param>
-      <app-grid-param label="款式">
-        <style-select-v2 v-model="planGridQuery.query.styleId" clearable placeholder="请选择款式"/>
-      </app-grid-param>
-      <app-grid-param label="状态">
-        <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>
-      </app-grid-param>
-    </template>
+      <template #form>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>
+        </app-grid-param>
+      </template>
 
-    <template #title>
-      <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
-    </template>
+      <template #title>
+        <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
+      </template>
 
-    <template #buttons>
-      <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
-      <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
-    </template>
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
+      </template>
 
-    <template #data>
-      <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-        <el-table-column label="清单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenPlan)"/>
-        <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
-        <el-table-column label="客户" prop="customer.shortName" width="100"/>
-        <el-table-column label="款号" prop="style.styleNo" width="100"/>
-        <el-table-column label="款名" prop="style.styleName" width="150"/>
-        <el-table-column label="PO" prop="pos" v-slot="{row}">
-          <div class="flex flex-wrap gap-1">
-            <app-tag v-for="(no) in row.pos" :key="no.po">{{ no.po }}</app-tag>
-          </div>
-        </el-table-column>
-        <el-table-column label="颜色" prop="color" v-slot="{row}">
-          <div class="flex gap-1">
-            <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
-          </div>
-        </el-table-column>
-        <el-table-column label="采购进度" v-slot="{row}" width="100">
-          <progress-line :total="row.demandQty ?? 0" :value="row.completedQty ?? 0"/>
-        </el-table-column>
-        <el-table-column label="备注" prop="remark"/>
-        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
-          <el-button-group>
-            <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
-            <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
-          </el-button-group>
-        </el-table-column>
-      </el-table>
-    </template>
-  </app-grid-view>
+      <template #data>
+        <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="清单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenPlan)"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
+          <el-table-column label="客户" prop="customer.shortName" width="100"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
+          <el-table-column label="款名" prop="style.styleName" width="150"/>
+          <el-table-column label="PO" prop="pos" v-slot="{row}">
+            <div class="flex flex-wrap gap-1">
+              <app-tag v-for="(no) in row.pos" :key="no.po">{{ no.po }}</app-tag>
+            </div>
+          </el-table-column>
+          <el-table-column label="颜色" prop="color" v-slot="{row}">
+            <div class="flex gap-1">
+              <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
+            </div>
+          </el-table-column>
+          <el-table-column label="采购进度" v-slot="{row}" width="100">
+            <progress-line :total="row.demandQty ?? 0" :value="row.completedQty ?? 0"/>
+          </el-table-column>
+          <el-table-column label="备注" prop="remark"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+            <el-button-group>
+              <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
+              <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
+            </el-button-group>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+  </app-page-v2>
 
   <app-editor-window :editor="planCreator" height="500px" title="创建大货用料表" width="600px">
     <app-editor-view :editor="planCreator" show-logs @save="savePlan">
@@ -84,8 +83,8 @@ import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import XEUtils from "xe-utils/ctor";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBomApi from '@/application/api/bulkBomApi.ts';
-import type { BulkBomDto } from '@/application/model/dto/BulkBomDto'
-import type { BulkBomQuery } from '@/application/model/query/BulkBomQuery';
+import type {BulkBomDto} from '@/application/model/dto/BulkBomDto'
+import type {BulkBomQuery} from '@/application/model/query/BulkBomQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -101,12 +100,12 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import BulkPlanStatus from "@/application/model/dict/BulkBomStatus.ts";
-import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
+import AppPageV2 from "@/framework/layout/AppPage.vue";
 
 const planGrid = useDataGrid<BulkBomDto>();
 const planGridQuery = useDataGridParams<BulkBomQuery>()
@@ -184,11 +183,11 @@ const handleCopyPlan = (plan: BulkBomDto) => {
 const handleStyleSelect = (style: StyleDto | null) => {
   if (!style) {
     planCreator.data!.style = undefined
-    
+
     return
   }
   planCreator.data!.style = {...style}
-  
+
 }
 
 onBackToList(() => queryPlan())

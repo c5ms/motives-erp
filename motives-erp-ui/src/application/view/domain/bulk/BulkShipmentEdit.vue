@@ -1,5 +1,10 @@
 <template>
   <app-page :is-loading="shipmentDetail.isLoading">
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="shipmentDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
@@ -7,13 +12,10 @@
           <app-dict-render v-if="shipmentDetail.data?.deliveringStatus" :dictionary="SysDictionary.BulkShipmentDelivering" :value="shipmentDetail.data.deliveringStatus" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button :icon="Back" type="primary" @click="handleBack()">返回</el-button>
-            <el-button v-if="shipmentDetail.isEditing" :icon="Check" :loading="shipmentDetail.isWriting" type="primary" @click="handleSaveShipment()">保存</el-button>
-            <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.startEdit()">修改</el-button>
-            <el-button v-if="shipmentDetail.isEditing" :icon="Back" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="permissions.delete()" :icon="Delete" :loading="shipmentDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button :icon="Back" type="primary" @click="handleBack()">返回</el-button>
+          <el-button v-if="shipmentDetail.isEditing" :icon="Check" :loading="shipmentDetail.isWriting" type="primary" @click="handleSaveShipment()">保存</el-button>
+          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.startEdit()">修改</el-button>
+          <el-button v-if="shipmentDetail.isEditing" :icon="Back" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="shipmentDetail.isReady" class="px-2 py-2 compact-form">
           <el-form ref="shipmentForm" :model="shipmentDetail.data" label-width="8em" @submit.prevent>
@@ -65,19 +67,19 @@
                   <span v-else>-</span>
                 </el-form-item>
                 <el-form-item label="走货数量" prop="quantity">
-                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.quantity" :min="0" :precision="0"/>
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.quantity" :min="0" :precision="0" type="number"/>
                   <span v-else>{{ shipmentDetail.data.quantity != null ? shipmentDetail.data.quantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="毛重" prop="grossWeight">
-                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.grossWeight" :min="0" :precision="3"/>
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.grossWeight" :min="0" :precision="3" type="number"/>
                   <span v-else>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="净重" prop="netWeight">
-                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.netWeight" :min="0" :precision="3"/>
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.netWeight" :min="0" :precision="3" type="number"/>
                   <span v-else>{{ shipmentDetail.data.netWeight != null ? utils.formatter.number(shipmentDetail.data.netWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="纸箱数量" prop="cartonQuantity">
-                  <el-input type="number" v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.cartonQuantity" :min="0" :precision="0"/>
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.cartonQuantity" :min="0" :precision="0" type="number"/>
                   <span v-else>{{ shipmentDetail.data.cartonQuantity != null ? shipmentDetail.data.cartonQuantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="包装方式" prop="packing">
@@ -104,7 +106,7 @@ import {useTemplateRef} from "vue";
 import {get} from "@vueuse/core";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -114,7 +116,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

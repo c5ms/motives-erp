@@ -30,7 +30,7 @@ import {onMounted, ref} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import companyApi from "@/application/api/companyApi.ts";
-import type { CompanyDto } from "@/application/model/dto/CompanyDto"
+import type {CompanyDto} from "@/application/model/dto/CompanyDto"
 import CompanyStatus from "@/application/model/dict/CompanyStatus.ts";
 
 defineProps<{

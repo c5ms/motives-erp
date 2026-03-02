@@ -32,8 +32,8 @@
 import {ref, toRefs, watch} from "vue";
 import {TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
-import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
+import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettlementDto";
+import type {SettlementRequestOrderFeeDetailDto} from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
