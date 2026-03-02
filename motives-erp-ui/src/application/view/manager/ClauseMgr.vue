@@ -42,7 +42,6 @@
         </el-table>
       </template>
     </app-grid-view>
-
     <app-editor-window :editor="clauseEditor" height="800px" title="条款" width="1000px">
       <app-editor-view :editor="clauseEditor" show-logs @save="saveClause">
 
@@ -84,7 +83,7 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, Check, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import clauseApi from '@/application/api/clauseApi.ts';
 import type {ClauseDto} from '@/application/model/dto/ClauseDto';

@@ -72,7 +72,7 @@
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="部位" width="240">
         <div class="rich-cell-box h-32">
-          <rich-cell-editor type="textarea" v-model="row.item.part" :is-editing="row.isEditing" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.part" :is-editing="row.isEditing" type="textarea" @change="markChanged(row)"/>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="描述" width="240">
@@ -86,7 +86,7 @@
           <div class="flex space-x-1">
             <div class="w-12 text-gray-500">获取</div>
             <div class="grow">
-              <el-select v-if="row.isEditing" v-model="row.item.acquireType" size="small" class="w-full" @change="markChanged(row)">
+              <el-select v-if="row.isEditing" v-model="row.item.acquireType" class="w-full" size="small" @change="markChanged(row)">
                 <el-option v-for="(value, key) in BulkMaterialAcquireType" :key="key" :label="value.label" :value="value.name"/>
               </el-select>
               <app-dict-render v-else :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>
@@ -147,8 +147,8 @@
                        :use-quick-select="row.isEditing"
                        border
                        class="h-32 bg-sky-50!"
-                       show-main
                        show-id
+                       show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
       <el-table-column v-for="(sku) in props.group.skus" :key="sku.code" :label="sku.code" width="180">
@@ -168,8 +168,8 @@
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
                          border
                          class="h-32 bg-sky-50!"
-                         show-main
                          show-id
+                         show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
@@ -209,9 +209,9 @@
 <script lang="ts" setup>
 import {computed, watch} from "vue";
 import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
-import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
-import type { BulkBomGroupDto } from "@/application/model/dto/BulkBomGroupDto"
-import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
+import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
+import type {BulkBomGroupDto} from "@/application/model/dto/BulkBomGroupDto"
+import type {BulkMaterialDto} from "@/application/model/dto/BulkMaterialDto"
 import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -219,7 +219,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto"
+import type {MaterialDto} from "@/application/model/dto/MaterialDto"
 import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
@@ -231,7 +231,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
-import type { BulkBomSkuDto } from "@/application/model/dto/BulkBomSkuDto"
+import type {BulkBomSkuDto} from "@/application/model/dto/BulkBomSkuDto"
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 
 const props = defineProps<{

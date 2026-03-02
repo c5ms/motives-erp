@@ -111,15 +111,15 @@
 <script lang="ts" setup>
 import {Add, CheckOne, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import {ref, useTemplateRef, watch} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
-import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
-import type { InventoryTransferOrderQuery } from "@/application/model/query/InventoryTransferOrderQuery";
+import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
+import type {InventoryTransferOrderQuery} from "@/application/model/query/InventoryTransferOrderQuery";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

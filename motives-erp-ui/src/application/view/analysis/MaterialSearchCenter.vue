@@ -195,9 +195,9 @@
 <script lang="ts" setup>
 import {ref} from 'vue';
 import {Box, Loading, Search} from '@element-plus/icons-vue';
-import AppPage from '@/framework/component/AppPage.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
 import materialApi from '@/application/api/materialApi';
-import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import type {MaterialDto} from '@/application/model/dto/MaterialDto';
 import type {PageResult} from '@/framework/util/useApiClient';
 
 const keyword = ref('');

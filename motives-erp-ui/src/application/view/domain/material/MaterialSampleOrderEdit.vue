@@ -77,7 +77,7 @@
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
+import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";

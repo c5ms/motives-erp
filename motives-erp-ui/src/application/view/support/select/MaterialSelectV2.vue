@@ -30,7 +30,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {useDebounceFn} from "@vueuse/core";
 
 const props = defineProps<{
@@ -120,5 +120,5 @@ const debouncedLoad = useDebounceFn(load, 300)
 
 watch(modelValue, (newId) => {
   if (newId !== selected.value?.id) debouncedLoad(newId!)
-}, { immediate: true })
+}, {immediate: true})
 </script>

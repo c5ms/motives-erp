@@ -1,6 +1,6 @@
 <template>
   <el-descriptions :column="2" border class="mb-4">
-    <el-descriptions-item label="审批标题" :span="2">{{ detail.title || '-' }}</el-descriptions-item>
+    <el-descriptions-item :span="2" label="审批标题">{{ detail.title || '-' }}</el-descriptions-item>
     <el-descriptions-item label="发起人">{{ detail.originatorUserName || '-' }}</el-descriptions-item>
     <el-descriptions-item label="当前审批状态">{{ statusLabel }}</el-descriptions-item>
     <el-descriptions-item label="钉钉审批号">{{ detail.businessId || '-' }}</el-descriptions-item>
@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
+import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import DingApprovalStatus from "@/application/model/dict/DingApprovalStatus.ts";
 import {computed} from "vue";
 

@@ -7,7 +7,7 @@
       <el-button v-if="SampleOrderService.canEdit(sampleOrder)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew()">添加</el-button>
     </template>
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无收费明细" @row-dblclick="handleRowDblClick">
-      <el-table-column label="#" width="50" type="index"/>
+      <el-table-column label="#" type="index" width="50"/>
       <el-table-column v-slot="{row}" label="费用类型" prop="item.feeType" width="120">
         <app-dict-select v-if="row.isEditing && SampleOrderService.canEdit(sampleOrder)" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
@@ -15,7 +15,7 @@
       <el-table-column v-slot="{row}" align="right" label="金额" prop="item.amount" width="120">
         <rich-cell-editor v-model="row.item.amount" :is-editing="row.isEditing && SampleOrderService.canEdit(sampleOrder)" :precision="2" type="number" @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="备注" prop="item.remark" min-width="120">
+      <el-table-column v-slot="{row}" label="备注" min-width="120" prop="item.remark">
         <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && SampleOrderService.canEdit(sampleOrder)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="150">
@@ -34,7 +34,7 @@
 import {Back, Check, Copy, Delete, Edit, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
+import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import type {SampleOrderChargeDto} from "@/application/model/dto/SampleOrderDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -47,7 +47,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
-const props = defineProps<{sampleOrder: SampleOrderDto}>();
+const props = defineProps<{ sampleOrder: SampleOrderDto }>();
 
 const loading = useLoading();
 const emits = defineEmits(["saved"]);
@@ -94,5 +94,5 @@ const handleRowDblClick = (row: EditableItem<SampleOrderChargeDto>) => {
   if (SampleOrderService.canEdit(props.sampleOrder) && !row.isEditing) startEdit(row);
 };
 
-const getRowClass = ({row}: {row: EditableItem<SampleOrderChargeDto>}) => (row.isDeleted ? "text-gray-300 line-through" : "");
+const getRowClass = ({row}: { row: EditableItem<SampleOrderChargeDto> }) => (row.isDeleted ? "text-gray-300 line-through" : "");
 </script>

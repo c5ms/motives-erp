@@ -108,14 +108,14 @@ import type {FormInstance} from "element-plus";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionContractApi from '@/application/api/productionContractApi.ts';
-import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
+import type {ProductionContractDto} from '@/application/model/dto/ProductionContractDto';
 import type {ProductionContractQuery} from '@/application/model/query/ProductionContractQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import ProductionContractEdit from "@/application/view/domain/production/ProductionContractEdit.vue";
@@ -123,7 +123,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import type { ClauseDto } from "@/application/model/dto/ClauseDto"
+import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

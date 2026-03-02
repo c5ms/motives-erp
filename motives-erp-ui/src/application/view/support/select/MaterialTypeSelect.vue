@@ -4,7 +4,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import XEUtils from "xe-utils/ctor";
-import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
+import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 
 const props = withDefaults(
   defineProps<{

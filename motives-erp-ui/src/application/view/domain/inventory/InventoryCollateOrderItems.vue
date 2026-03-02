@@ -101,8 +101,8 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, computed, watch} from "vue";
-import {Check, Back, Delete, Edit, List, Plus} from "@icon-park/vue-next";
+import {computed, ref, watch} from "vue";
+import {Back, Check, Delete, Edit, List, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {InventoryCollateOrderDto} from "@/application/model/dto/InventoryCollateOrderDto";
 import type {InventoryCollateOrderItemDto} from "@/application/model/dto/InventoryCollateOrderItemDto";
@@ -147,7 +147,7 @@ const {
 
 watch(() => props.order.items, (newItems) => {
   initial(newItems || []);
-}, { deep: true });
+}, {deep: true});
 
 type LocalAddedRow = { item: { inventoryId: number; inventory: InventoryDto; quantity?: number }; isEditing: boolean; isDeleted: boolean; isLocalAdded: true };
 const localAdded = ref<LocalAddedRow['item'][]>([]);
@@ -177,7 +177,7 @@ const excludeInventoryIds = computed(() => {
 
 const formatNumber = (value?: number | null) => {
   if (value == null) return "-";
-  return utils.formatter.number(value, { digits: 2 });
+  return utils.formatter.number(value, {digits: 2});
 };
 
 const unitLabel = (code?: string | null) => {
@@ -194,7 +194,7 @@ const handleInventorySelected = (inventories: InventoryDto[]) => {
   const existingIds = new Set(displayRows.value.map((row) => row.item.inventoryId).filter((id): id is number => id != null));
   const toAdd = inventories.filter((inv) => inv.id != null && !existingIds.has(inv.id));
   toAdd.forEach((inv) => {
-    localAdded.value.push({ inventoryId: inv.id!, inventory: inv, quantity: undefined });
+    localAdded.value.push({inventoryId: inv.id!, inventory: inv, quantity: undefined});
     existingIds.add(inv.id!);
   });
   if (toAdd.length < inventories.length) {
@@ -224,7 +224,7 @@ const cancelEdit = async () => {
 const saveAll = async () => {
   try {
     loading.startLoading();
-    const { deleted } = getChangedItems();
+    const {deleted} = getChangedItems();
     if (deleted.length > 0) {
       const ids = deleted.map((item) => item!.id!).filter((id) => id != null);
       await inventoryCollateOrderApi.deleteItems(props.order.id!, ids);
@@ -233,8 +233,8 @@ const saveAll = async () => {
     const body = [
       ...serverRows
         .filter((r) => !r.isDeleted && r.item.id != null)
-        .map((r) => ({ itemId: r.item.id!, quantity: r.item.quantity })),
-      ...localAdded.value.map((item) => ({ inventoryId: item.inventoryId, quantity: item.quantity }))
+        .map((r) => ({itemId: r.item.id!, quantity: r.item.quantity})),
+      ...localAdded.value.map((item) => ({inventoryId: item.inventoryId, quantity: item.quantity}))
     ];
     if (body.length > 0) {
       await inventoryCollateOrderApi.saveItems(props.order.id!, body);
@@ -250,7 +250,7 @@ const saveAll = async () => {
   }
 };
 
-const getRowClass = ({ row }: { row: EditableItem<InventoryCollateOrderItemDto> | LocalAddedRow }) => {
+const getRowClass = ({row}: { row: EditableItem<InventoryCollateOrderItemDto> | LocalAddedRow }) => {
   const r = row as { isDeleted?: boolean };
   return r.isDeleted ? "text-gray-300 line-through" : "";
 };

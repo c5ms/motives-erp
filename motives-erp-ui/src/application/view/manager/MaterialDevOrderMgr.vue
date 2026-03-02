@@ -95,8 +95,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
-import type { MaterialDevOrderQuery } from "@/application/model/query/MaterialDevOrderQuery"
+import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
+import type {MaterialDevOrderQuery} from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import MaterialDevOrderStatus from "@/application/model/dict/MaterialDevOrderStatus.ts";

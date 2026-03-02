@@ -45,8 +45,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
-import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
+import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -158,7 +158,6 @@ const handleDialogDeleted = async () => {
   selectedSchedule.value = null;
   emits('changed');
 };
-
 
 
 onMounted(async () => {

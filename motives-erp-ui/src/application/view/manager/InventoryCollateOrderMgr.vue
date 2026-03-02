@@ -81,8 +81,8 @@
 
 <script lang="ts" setup>
 import {Add, CheckOne, Delete, Save, Search, Undo} from "@icon-park/vue-next";
-import {ref, useTemplateRef} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import {ref, useTemplateRef, watch} from "vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -102,7 +102,6 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import {watch} from "vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 

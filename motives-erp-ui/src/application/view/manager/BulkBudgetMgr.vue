@@ -103,7 +103,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkBudgetEdit from "@/application/view/domain/bulk/BulkBudgetEdit.vue";
@@ -115,7 +115,6 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();
 const budgetGridQuery = useDataGridParams<BulkBudgetQuery>()

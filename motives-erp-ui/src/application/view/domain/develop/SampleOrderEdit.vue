@@ -1,27 +1,32 @@
 <template>
-  <hero-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-    <template #title>
-      <span>{{ detail.data?.no ?? '打样单' }}</span>
-    </template>
-    <template #meta>
-      {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
-    </template>
-    <template #stats>
-      <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
-      <hero-stat label="收费">{{ utils.formatter.money(detail.data?.totalChargeAmount, {currency: detail.data?.chargeCurrency}) || '-' }}</hero-stat>
-    </template>
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
+   <hero-header >
+     <template #title>
+       <span>{{ detail.data?.no ?? '打样单' }}</span>
+     </template>
+     <template #meta>
+       {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
+     </template>
+     <template #stats>
+       <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
+       <hero-stat label="收费">{{ utils.formatter.money(detail.data?.totalChargeAmount, {currency: detail.data?.chargeCurrency}) || '-' }}</hero-stat>
+     </template>
+     <template #buttons>
+       <el-button-group>
+         <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+         <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+         <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+       </el-button-group>
+     </template>
+   </hero-header>
+
 
     <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="detail.isLoading" title="打样单">
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
-            <el-button v-if="!detail.isEditing && canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
-            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-            <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-            <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
-            <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-          </el-button-group>
+          <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
+          <el-button v-if="!detail.isEditing && canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+          <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4 " label-width="7em">
           <el-form-item label="打样轮次" prop="roundNo">
@@ -56,13 +61,12 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-  </hero-page>
+  </app-page>
 </template>
 
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
-import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
@@ -78,6 +82,8 @@ import SampleOrderItems from "@/application/view/domain/develop/SampleOrderItems
 import SampleOrderCharges from "@/application/view/domain/develop/SampleOrderCharges.vue";
 import SampleOrderReceipts from "@/application/view/domain/develop/SampleOrderReceipts.vue";
 import SampleOrderDeliveries from "@/application/view/domain/develop/SampleOrderDeliveries.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(["deleted"]);

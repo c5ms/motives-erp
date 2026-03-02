@@ -40,8 +40,8 @@
 <script lang="ts" setup>
 import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto"
-import type { ClauseDto } from "@/application/model/dto/ClauseDto"
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
+import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";

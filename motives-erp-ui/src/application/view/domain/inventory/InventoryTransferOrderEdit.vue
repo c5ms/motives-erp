@@ -61,8 +61,8 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Back, Check, CheckOne, Delete, Edit, Save, Truck} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { InventoryTransferOrderDto } from "@/application/model/dto/InventoryTransferOrderDto";
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -75,7 +75,6 @@ import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import InventoryTransferOrderItems from "@/application/view/domain/inventory/InventoryTransferOrderItems.vue";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{
   id: number;

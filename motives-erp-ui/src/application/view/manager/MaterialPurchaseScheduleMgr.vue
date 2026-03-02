@@ -55,7 +55,7 @@
               </div>
               <div class="text-xs text-orange-500 ">
                 <span>共计</span>
-                {{formatMoney(row.purchaseAmount+row.extraAmount, row.currency)}}
+                {{ formatMoney(row.purchaseAmount + row.extraAmount, row.currency) }}
               </div>
             </div>
           </el-table-column>
@@ -141,13 +141,13 @@
 import {Delete, Edit, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
 import materialRequestApi from '@/application/api/materialRequestApi.ts';
-import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto'
-import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto'
+import type {MaterialPurchaseScheduleDto} from '@/application/model/dto/MaterialPurchaseScheduleDto'
+import type {MaterialRequestDto} from '@/application/model/dto/MaterialRequestDto'
 import type {MaterialPurchaseScheduleQuery} from '@/application/model/query/MaterialPurchaseScheduleQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

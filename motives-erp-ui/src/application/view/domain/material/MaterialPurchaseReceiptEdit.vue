@@ -54,8 +54,8 @@
 
 <script setup lang="ts">
 import {computed, useTemplateRef} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto"
 import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";

@@ -7,7 +7,7 @@
           <el-table-column label="处理人" width="200">
             <template #default="{row}">
               <div class="flex items-center gap-2">
-                <el-avatar v-if="row.avatar" :src="row.avatar" :size="32"/>
+                <el-avatar v-if="row.avatar" :size="32" :src="row.avatar"/>
                 <el-avatar v-else :size="32">
                   <span>{{ row.userName?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -47,7 +47,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
+import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import DingApprovalTaskStatus from "@/application/model/dict/DingApprovalTaskStatus.ts";
 import DingApprovalTaskResult from "@/application/model/dict/DingApprovalTaskResult.ts";
 

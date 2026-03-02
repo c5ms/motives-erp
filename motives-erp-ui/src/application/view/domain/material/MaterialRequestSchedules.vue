@@ -23,7 +23,7 @@
               </div>
               <div class="text-xs text-orange-500 ">
                 <span>共计</span>
-                {{formatMoney(row.purchaseAmount+row.extraAmount, row.currency)}}
+                {{ formatMoney(row.purchaseAmount + row.extraAmount, row.currency) }}
               </div>
             </div>
           </el-table-column>
@@ -173,7 +173,7 @@
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
           <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
-              <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted"  :icon="Delete" type="danger" @click="handleDeleteTransfer(row)"/>
+              <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted" :icon="Delete" type="danger" @click="handleDeleteTransfer(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -188,8 +188,8 @@
 import {Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialPurchaseScheduleApi from "@/application/api/materialPurchaseScheduleApi.ts";
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import {computed, onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -204,7 +204,7 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto"
+import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";

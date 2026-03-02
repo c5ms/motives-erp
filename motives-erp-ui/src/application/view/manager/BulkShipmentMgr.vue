@@ -42,18 +42,18 @@
           <el-table-column label="出运委托号" width="130" v-slot="{row}">
             <el-link v-if="row.deliveryRequest?.id" type="primary" @click="handleOpenDeliveryRequest(row)">{{ row.deliveryRequest?.no ?? '-' }}</el-link>
           </el-table-column>
-<!--          <el-table-column label="出运订舱号" width="130" v-slot="{row}">-->
-<!--            <el-link v-if="row.deliveryBooking?.id" type="primary" @click="handleOpenDeliveryBooking(row)">{{ row.deliveryBooking?.no ?? '-' }}</el-link>-->
-<!--          </el-table-column>-->
+          <!--          <el-table-column label="出运订舱号" width="130" v-slot="{row}">-->
+          <!--            <el-link v-if="row.deliveryBooking?.id" type="primary" @click="handleOpenDeliveryBooking(row)">{{ row.deliveryBooking?.no ?? '-' }}</el-link>-->
+          <!--          </el-table-column>-->
           <el-table-column label="报关委托号" width="130" v-slot="{row}">
             <el-link v-if="row.cusExpRequest?.id" type="primary" @click="handleOpenCusExpRequest(row)">{{ row.cusExpRequest?.no ?? '-' }}</el-link>
           </el-table-column>
-<!--          <el-table-column label="报关受理号" width="130" v-slot="{row}">-->
-<!--            <el-link v-if="row.cusExpDec?.id" type="primary" @click="handleOpenCusExpDec(row)">{{ row.cusExpDec?.no ?? '-' }}</el-link>-->
-<!--          </el-table-column>-->
+          <!--          <el-table-column label="报关受理号" width="130" v-slot="{row}">-->
+          <!--            <el-link v-if="row.cusExpDec?.id" type="primary" @click="handleOpenCusExpDec(row)">{{ row.cusExpDec?.no ?? '-' }}</el-link>-->
+          <!--          </el-table-column>-->
           <el-table-column label="走货船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-          <el-table-column label="运输方式" prop="transportType" width="90"  :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
+          <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
           <el-table-column label="价格条款" prop="incoterms" width="90" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
           <el-table-column label="走货数量" prop="quantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="单件毛重" prop="grossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
@@ -64,7 +64,7 @@
           <el-table-column label="挂法" prop="hangingMethod" width="90"/>
           <el-table-column label="纸箱箱型" prop="cartonType" width="90"/>
           <el-table-column label="纸箱数量" prop="cartonQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="总价" prop="totalAmount" width="95" align="right" />
+          <el-table-column label="总价" prop="totalAmount" width="95" align="right"/>
           <el-table-column label="包装方式" prop="packing" width="90"/>
           <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip/>
           <el-table-column label="走货完成" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('是', 'success')"/>
@@ -222,7 +222,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

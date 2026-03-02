@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type {StyleDto} from '@/application/model/dto/StyleDto.ts';
 
 const props = defineProps<{
   style?: Partial<StyleDto>;

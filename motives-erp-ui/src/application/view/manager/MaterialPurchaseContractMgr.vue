@@ -173,7 +173,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import PurchaseContractEdit from "@/application/view/domain/material/MaterialPurchaseContractEdit.vue";
@@ -181,7 +181,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import type { ClauseDto } from "@/application/model/dto/ClauseDto";
+import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
@@ -192,7 +192,7 @@ import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import type { SupplierDto } from "@/application/model/dto/SupplierDto"
+import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 

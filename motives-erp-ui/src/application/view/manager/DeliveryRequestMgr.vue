@@ -95,14 +95,14 @@
 import {onMounted, ref} from "vue";
 import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
-import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto'
-import type { DeliveryRequestQuery } from '@/application/model/query/DeliveryRequestQuery'
+import type {DeliveryRequestDto} from '@/application/model/dto/DeliveryRequestDto'
+import type {DeliveryRequestQuery} from '@/application/model/query/DeliveryRequestQuery'
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

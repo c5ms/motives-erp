@@ -7,7 +7,7 @@
           <el-table-column label="操作人" width="200">
             <template #default="{row}">
               <div class="flex items-center gap-2">
-                <el-avatar v-if="row.avatar" :src="row.avatar" :size="32"/>
+                <el-avatar v-if="row.avatar" :size="32" :src="row.avatar"/>
                 <el-avatar v-else :size="32">
                   <span>{{ row.userName?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -29,7 +29,7 @@
               {{ formatTimestamp(row.date) }}
             </template>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
         </el-table>
       </div>
       <div v-else class="text-gray-500">暂无操作记录</div>
@@ -38,7 +38,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
+import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import DingApprovalOperationType from "@/application/model/dict/DingApprovalOperationType.ts";
 
 const props = defineProps<{

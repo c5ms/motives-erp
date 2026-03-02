@@ -134,10 +134,10 @@
 import {computed, nextTick, ref} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto"
-import type { PurchaseSettlementItemDto } from "@/application/model/dto/PurchaseSettlementItemDto"
-import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto"
+import type {PurchaseSettlementItemDto} from "@/application/model/dto/PurchaseSettlementItemDto"
+import type {PurchaseSettlementOtherFeeDto} from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";

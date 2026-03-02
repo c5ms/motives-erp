@@ -7,17 +7,17 @@
       <el-button v-if="MaterialDevOrderService.canHandle(order)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew">添加</el-button>
     </template>
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无采购记录" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="供应商" prop="item.supplier" width="140" v-slot="{ row }">
+      <el-table-column v-slot="{ row }" label="供应商" prop="item.supplier" width="140">
         <supplier-select-v2 v-if="row.isEditing && canHandle" v-model="row.item.supplierId" class="w-full" @select="onSupplierSelect(row, $event)"/>
         <span v-else>{{ row.item.supplier?.shortName || '-' }}</span>
       </el-table-column>
-      <el-table-column label="开发类别" prop="item.devCategory" min-width="100" v-slot="{ row }">
+      <el-table-column v-slot="{ row }" label="开发类别" min-width="100" prop="item.devCategory">
         <rich-cell-editor v-model="row.item.devCategory" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column label="情况说明" prop="item.situationRemark" min-width="180" v-slot="{ row }">
+      <el-table-column v-slot="{ row }" label="情况说明" min-width="180" prop="item.situationRemark">
         <rich-cell-editor v-model="row.item.situationRemark" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="130" v-slot="{ row }">
+      <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>
@@ -33,8 +33,8 @@ import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
-import type { MaterialDevRecordDto } from "@/application/model/dto/MaterialDevRecordDto"
+import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
+import type {MaterialDevRecordDto} from "@/application/model/dto/MaterialDevRecordDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -43,7 +43,7 @@ import MaterialDevOrderService from "@/application/service/MaterialDevOrderServi
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import type { SupplierDto } from "@/application/model/dto/SupplierDto"
+import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 
 const props = defineProps<{
   order: MaterialDevOrderDto;

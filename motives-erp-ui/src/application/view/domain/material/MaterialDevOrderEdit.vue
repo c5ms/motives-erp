@@ -48,7 +48,7 @@
               <span>{{ orderDetail.data.completedAt ? Utils.formatter.date(orderDetail.data.completedAt, SystemFormats.datetime) : '-' }}</span>
             </el-form-item>
             <el-form-item class="col-span-4" label="备注" prop="remark">
-              <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" :rows="3" maxlength="1000" show-word-limit type="textarea" placeholder="请输入备注"/>
+              <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" :rows="3" maxlength="1000" placeholder="请输入备注" show-word-limit type="textarea"/>
               <pre v-if="!orderDetail.isEditing" class="whitespace-pre-wrap">{{ orderDetail.data.remark || '-' }}</pre>
             </el-form-item>
           </div>
@@ -64,7 +64,7 @@
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
+import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";

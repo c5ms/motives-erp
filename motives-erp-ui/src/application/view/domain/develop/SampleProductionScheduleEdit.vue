@@ -1,8 +1,7 @@
 <template>
-  <hero-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-    <template #actions>
-      <el-button :icon="Back" @click="emits('back')">返回</el-button>
-    </template>
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
+
+  <hero-header>
     <template #title>
       <span>{{ detail.data?.sampleOrder?.no ?? '打样排产' }}</span>
     </template>
@@ -14,6 +13,12 @@
       <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
       <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, {currency: detail.data?.sampleOrder?.chargeCurrency}) ?? '-' }}</hero-stat>
     </template>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+      </el-button-group>
+    </template>
+  </hero-header>
 
     <div class="space-y-1">
       <app-panel title="打样单信息">
@@ -46,7 +51,6 @@
           <el-button v-if="detail.isEditing" :icon="Calendar" :loading="detail.isWriting" type="success" @click="handleSchedule">排产</el-button>
           <el-button v-if="!detail.isEditing && SampleProductionScheduleService.canEdit(detail.data!)" :icon="Edit" type="primary" @click="detail.startEdit()">修改</el-button>
           <el-button v-if="detail.isEditing" :icon="Back" type="primary" @click="handleCancelEdit">取消</el-button>
-          <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
         </template>
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-2 gap-x-8" label-width="8em">
           <el-form-item :rules="[{ required: true, message: '请选择加工厂' }]" label="加工厂" prop="factoryId">
@@ -60,13 +64,12 @@
 
       <sample-production-report-items v-if="detail.data?.id && SampleProductionScheduleService.showReportPanel(detail.data)" :items="detail.data.reports" :schedule="detail.data" :schedule-id="detail.data.id" @saved="load"/>
     </div>
-  </hero-page>
+  </app-page>
 </template>
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Calendar, CheckOne, Edit} from "@icon-park/vue-next";
-import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -83,8 +86,9 @@ import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.v
 import SampleProductionReportItems from "@/application/view/domain/develop/SampleProductionReportItems.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
-import type {SampleOrderItemVo} from "@/application/model/vo/SampleOrderVo.ts";
 import type {SampleOrderItemDto} from "@/application/model/dto/SampleOrderItemDto.ts";
+import AppPage from "@/framework/layout/AppPage.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(["back", "deleted"]);

@@ -55,7 +55,7 @@
             </div>
             <el-form-item class="col-span-4" label="清单备注" prop="remark">
               <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark  }}</span>
+              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark }}</span>
             </el-form-item>
           </el-form>
         </template>
@@ -67,8 +67,8 @@
                       :key="group.id || index"
                       :group="group"
                       :plan="planDetail.data!"
-                      @deleted="loadPlan()"
                       @created="loadPlan()"
+                      @deleted="loadPlan()"
                       @saved="loadPlan()"/>
 
       <app-panel :icon="List">
@@ -133,14 +133,14 @@
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
 import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkBomOrders from "@/application/view/domain/bulk/BulkBomOrders.vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import BulkBomGroup from "@/application/view/domain/bulk/BulkBomGroup.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -148,7 +148,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
-import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

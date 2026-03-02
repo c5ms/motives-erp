@@ -19,7 +19,7 @@
         </template>
 
         <template #default>
-          <el-form ref="decForm" :model="detail.data" :disabled="formDisabled" class="pr-24 grid grid-cols-4 " label-width="7em">
+          <el-form ref="decForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4 " label-width="7em">
             <el-form-item label="报关受理编号" prop="no">
               {{ detail.data?.no ?? "-" }}
             </el-form-item>
@@ -27,16 +27,16 @@
               {{ detail.data?.invoiceNos?.join?.("/") ?? "-" }}
             </el-form-item>
             <el-form-item label="往来帐户" prop="companyId">
-              <company-select v-model="detail.data!.companyId" clearable placeholder="请选择往来帐户" class="w-full"/>
+              <company-select v-model="detail.data!.companyId" class="w-full" clearable placeholder="请选择往来帐户"/>
             </el-form-item>
             <el-form-item label="币种" prop="currency">
-              <app-dict-select v-model="detail.data!.currency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择币种" class="w-full"/>
+              <app-dict-select v-model="detail.data!.currency" :dictionary="bizDictionary.Currency" class="w-full" clearable placeholder="请选择币种"/>
             </el-form-item>
             <el-form-item label="汇率" prop="exchangeRate">
-              <el-input v-model.number="detail.data!.exchangeRate" type="number" clearable placeholder="汇率"/>
+              <el-input v-model.number="detail.data!.exchangeRate" clearable placeholder="汇率" type="number"/>
             </el-form-item>
             <el-form-item label="总金额" prop="totalAmount">
-              <el-input v-model.number="detail.data!.totalAmount" type="number" clearable placeholder="总金额"/>
+              <el-input v-model.number="detail.data!.totalAmount" clearable placeholder="总金额" type="number"/>
             </el-form-item>
 
             <el-form-item class="col-span-4" label="备注" prop="remark">
@@ -45,11 +45,11 @@
 
             <el-form-item class="col-span-4">
               <div class="grid grid-cols-5 text-center bg-blue-50 p-1 w-full">
-                <el-statistic title="总数量" :value="detail.data?.totalQuantity"/>
-                <el-statistic title="总毛重" :value="detail.data?.totalGrossWeight"/>
-                <el-statistic title="总净重" :value="detail.data?.totalNetWeight"/>
-                <el-statistic title="总箱数" :value="detail.data?.totalBoxes"/>
-                <el-statistic title="总货值" :value="detail.data?.totalValue" :precision="2"/>
+                <el-statistic :value="detail.data?.totalQuantity" title="总数量"/>
+                <el-statistic :value="detail.data?.totalGrossWeight" title="总毛重"/>
+                <el-statistic :value="detail.data?.totalNetWeight" title="总净重"/>
+                <el-statistic :value="detail.data?.totalBoxes" title="总箱数"/>
+                <el-statistic :precision="2" :value="detail.data?.totalValue" title="总货值"/>
               </div>
             </el-form-item>
           </el-form>
@@ -68,12 +68,12 @@ import {computed, useTemplateRef} from "vue";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import type { CusExpDecDto } from "@/application/model/dto/CusExpDecDto.ts"
+import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import CusExpDecService from "@/application/service/CusExpDecService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

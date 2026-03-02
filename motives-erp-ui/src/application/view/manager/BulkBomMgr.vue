@@ -1,5 +1,5 @@
 <template>
-  <app-page-v2 v-show="!id" >
+  <app-page-v2 v-show="!id">
     <app-grid-view :grid="planGrid" pagination show-query-form @query="queryPlan">
 
       <template #form>
@@ -83,8 +83,8 @@ import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import XEUtils from "xe-utils/ctor";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBomApi from '@/application/api/bulkBomApi.ts';
-import type { BulkBomDto } from '@/application/model/dto/BulkBomDto'
-import type { BulkBomQuery } from '@/application/model/query/BulkBomQuery';
+import type {BulkBomDto} from '@/application/model/dto/BulkBomDto'
+import type {BulkBomQuery} from '@/application/model/query/BulkBomQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -100,13 +100,12 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import BulkPlanStatus from "@/application/model/dict/BulkBomStatus.ts";
-import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
-import AppPageV2 from "@/framework/layout/AppPageV2.vue";
+import AppPageV2 from "@/framework/layout/AppPage.vue";
 
 const planGrid = useDataGrid<BulkBomDto>();
 const planGridQuery = useDataGridParams<BulkBomQuery>()
@@ -184,11 +183,11 @@ const handleCopyPlan = (plan: BulkBomDto) => {
 const handleStyleSelect = (style: StyleDto | null) => {
   if (!style) {
     planCreator.data!.style = undefined
-    
+
     return
   }
   planCreator.data!.style = {...style}
-  
+
 }
 
 onBackToList(() => queryPlan())

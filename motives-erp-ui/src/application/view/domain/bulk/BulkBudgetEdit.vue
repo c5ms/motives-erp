@@ -26,7 +26,7 @@
                 <span>{{ budgetDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
-                <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id" />
+                <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
@@ -40,18 +40,18 @@
               </el-form-item>
               <el-form-item label="美元汇率" prop="exchangeRate">
                 <el-input v-if="budgetDetail.isEditing"
-                          type="number"
                           v-model="budgetDetail.data.exchangeRate"
                           :precision="8"
-                          class="w-full"/>
+                          class="w-full"
+                          type="number"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.exchangeRate != null ? budgetDetail.data.exchangeRate.toFixed(2) : '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
                 <el-input v-if="budgetDetail.isEditing"
-                          type="number"
                           v-model="budgetDetail.data.taxRate"
                           :precision="8"
-                          class="w-full"/>
+                          class="w-full"
+                          type="number"/>
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.taxRate != null ? budgetDetail.data.taxRate.toFixed(2) : '-' }}</span>
               </el-form-item>
             </div>
@@ -71,8 +71,8 @@
 <script lang="ts" setup>
 import {useTemplateRef, watch} from "vue";
 import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkBudgetDto } from "@/application/model/dto/BulkBudgetDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -85,7 +85,6 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
 import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 const props = defineProps<{
   id: number;

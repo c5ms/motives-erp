@@ -76,13 +76,13 @@ import {Calendar, CheckOne, FileText, Play, Search, Undo} from "@icon-park/vue-n
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import {useRouter} from "vue-router";
-import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto'
+import type {ProductionScheduleDto} from '@/application/model/dto/ProductionScheduleDto'
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats, SystemPages} from "@/application/common/const.ts";

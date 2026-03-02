@@ -1,11 +1,11 @@
 <template>
-  <app-panel title="审批内容" :allow-maximize="true">
-    <div class="approval-content-container" @wheel.prevent="handleWheel" ref="containerRef">
-      <div class="approval-content-wrapper" :style="{transform: `scale(${scale})`, transformOrigin: 'top left'}">
+  <app-panel :allow-maximize="true" title="审批内容">
+    <div ref="containerRef" class="approval-content-container" @wheel.prevent="handleWheel">
+      <div :style="{transform: `scale(${scale})`, transformOrigin: 'top left'}" class="approval-content-wrapper">
         <div v-if="detail.formComponentValues && Object.keys(detail.formComponentValues).length > 0">
           <el-table :data="Object.entries(detail.formComponentValues).map(([key, value]) => ({key, value}))" border>
             <el-table-column label="字段名称" prop="key" width="200"/>
-            <el-table-column label="字段内容" prop="value" min-width="300">
+            <el-table-column label="字段内容" min-width="300" prop="value">
               <template #default="{row}">
                 <div v-if="isMultiLineText(row.value) && parseTableData(row.value).length > 0">
                   <el-table :data="parseTableData(row.value)" border size="small">
@@ -33,7 +33,7 @@
 <script lang="ts" setup>
 import {ref} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { DingApprovalDetailDto } from "@/application/model/dto/DingApprovalDetailDto"
+import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 
 const props = defineProps<{
   detail: DingApprovalDetailDto;

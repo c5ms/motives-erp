@@ -36,7 +36,7 @@
 <script lang="ts" setup>
 import {Check, Delete, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto"
+import type {SettlementRequestOrderDto} from "@/application/model/dto/SettlementRequestOrderDto"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

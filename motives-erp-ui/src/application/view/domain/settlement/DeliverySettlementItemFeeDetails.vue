@@ -44,7 +44,7 @@
 import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
+import type {SettlementRequestOrderFeeDetailDto} from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -56,11 +56,11 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
+import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettlementDto";
 import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
 import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
-import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
+import type {SettlementRequestOrderFeeDetailsCommand} from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
 const props = defineProps<{

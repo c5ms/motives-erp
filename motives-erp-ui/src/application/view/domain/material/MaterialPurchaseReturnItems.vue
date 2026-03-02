@@ -104,10 +104,10 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan} from "@icon-park/vue-next";
-import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
+import type {MaterialPurchaseReturnDto} from "@/application/model/dto/MaterialPurchaseReturnDto"
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type { MaterialPurchaseReturnItemDto } from "@/application/model/dto/MaterialPurchaseReturnItemDto"
+import type {MaterialPurchaseReturnItemDto} from "@/application/model/dto/MaterialPurchaseReturnItemDto"
 import materialPurchaseReturnApi from "@/application/api/materialPurchaseReturnApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

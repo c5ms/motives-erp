@@ -82,15 +82,15 @@
 <script lang="ts" setup>
 import {Calendar, CheckOne, Play, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionRequestApi from "@/application/api/productionRequestApi.ts";
-import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
-import type { ProductionRequestQuery } from "@/application/model/query/ProductionRequestQuery"
+import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {ProductionRequestQuery} from "@/application/model/query/ProductionRequestQuery"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/domain/production/ProductionSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";

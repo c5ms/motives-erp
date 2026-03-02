@@ -41,7 +41,7 @@
 import {computed, reactive, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
-import type { ClauseDto } from "@/application/model/dto/ClauseDto"
+import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";

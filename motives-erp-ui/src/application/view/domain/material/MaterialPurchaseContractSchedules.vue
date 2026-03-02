@@ -111,7 +111,7 @@ import materialPurchaseContractApi from "@/application/api/materialPurchaseContr
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
@@ -126,7 +126,6 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
 
 const props = defineProps<{
   contractId?: number;

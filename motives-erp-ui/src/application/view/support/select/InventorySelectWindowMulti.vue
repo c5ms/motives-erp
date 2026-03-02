@@ -36,25 +36,25 @@
             @selection-change="(selection: InventoryDto[]) => (selectedRows = selection)"
           >
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="ID" prop="id" width="70" align="center" />
+            <el-table-column label="ID" prop="id" width="70" align="center"/>
             <el-table-column label="物料" min-width="260">
               <template #default="{row}">
-                <material-cell v-if="row.material" :columns="2" :material="row.material" show-main border />
+                <material-cell v-if="row.material" :columns="2" :material="row.material" show-main border/>
               </template>
             </el-table-column>
             <el-table-column label="供应商" min-width="160">
               <template #default="{row}">
-                <supplier-cell v-if="row.supplier" :supplier="row.supplier" border />
+                <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
               </template>
             </el-table-column>
             <el-table-column label="位置" min-width="160">
               <template #default="{row}">
                 <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
-                  <factory-cell :factory="row.factory" show-biz-type border />
+                  <factory-cell :factory="row.factory" show-biz-type border/>
                 </div>
                 <div v-else-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">
                   <span class="text-gray-500">供应商:</span>
-                  <supplier-cell :supplier="row.locationSupplier" border />
+                  <supplier-cell :supplier="row.locationSupplier" border/>
                 </div>
                 <div v-else class="text-gray-400">-</div>
               </template>
@@ -221,6 +221,6 @@ watch(
       queryInventories(true);
     }
   },
-  { deep: true }
+  {deep: true}
 );
 </script>

@@ -26,7 +26,7 @@
 
     <template #data>
       <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-      <el-table-column :formatter="appGridFormatter.link(handleOpenOrder)" label="单号" prop="no" width="130"/>
+        <el-table-column :formatter="appGridFormatter.link(handleOpenOrder)" label="单号" prop="no" width="130"/>
         <el-table-column label="款名" prop="style.styleName" width="150"/>
         <el-table-column label="开发款号" prop="style.styleNo" width="100"/>
         <el-table-column label="客户" prop="customer.shortName" width="130"/>
@@ -103,8 +103,8 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
-import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
+import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"
+import type {MaterialSampleOrderQuery} from "@/application/model/query/MaterialSampleOrderQuery"
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import MaterialSampleOrderService from "@/application/service/MaterialSampleOrderService.ts";
 import MaterialSampleOrderStatus from "@/application/model/dict/MaterialSampleOrderStatus.ts";

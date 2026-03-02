@@ -82,8 +82,8 @@
 <script lang="ts" setup>
 import {watch} from "vue";
 import {Search, Undo} from "@icon-park/vue-next";
-import type { InventoryDto } from "@/application/model/dto/InventoryDto"
-import type { InventoryQuery } from "@/application/model/query/InventoryQuery"
+import type {InventoryDto} from "@/application/model/dto/InventoryDto"
+import type {InventoryQuery} from "@/application/model/query/InventoryQuery"
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

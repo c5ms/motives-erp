@@ -17,7 +17,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{

@@ -30,7 +30,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import FactorySelectWindow from "@/application/view/support/select/FactorySelectWindow.vue";
 import factoryApi from "@/application/api/factoryApi.ts";
-import type { FactoryDto } from "@/application/model/dto/FactoryDto";
+import type {FactoryDto} from "@/application/model/dto/FactoryDto";
 import {useDebounceFn} from "@vueuse/core";
 
 defineProps<{

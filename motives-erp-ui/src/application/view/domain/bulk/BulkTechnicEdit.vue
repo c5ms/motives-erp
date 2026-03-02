@@ -10,7 +10,7 @@
       </el-button-group>
     </app-toolbar>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="大货工艺书信息" allow-collapse>
+      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" allow-collapse title="大货工艺书信息">
         <template #title>
           <span>大货工艺书</span>
           <span v-if="technicManualDetail.data!.no" class="ml-2">{{ technicManualDetail.data!.no }}</span>
@@ -51,10 +51,10 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="工艺文件">
-          <file-list-panel title="工艺文件"
-                           v-model:fileIds="technicManualDetail.data.fileIds"
+          <file-list-panel v-model:fileIds="technicManualDetail.data.fileIds"
                            :directory="'/technic-manual/'+technicManualDetail.data.id"
                            :editable="technicManualDetail.isEditing"
+                           title="工艺文件"
                            @change="handleFilesChange"/>
         </el-tab-pane>
         <el-tab-pane label="工艺说明">
@@ -73,8 +73,8 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";

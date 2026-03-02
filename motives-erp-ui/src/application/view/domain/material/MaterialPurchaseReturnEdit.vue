@@ -77,8 +77,8 @@
 <script setup lang="ts">
 import {useRouter} from "vue-router";
 import {computed, useTemplateRef} from "vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {MaterialPurchaseReturnDto} from "@/application/model/dto/MaterialPurchaseReturnDto"
 import materialPurchaseReturnApi from '@/application/api/materialPurchaseReturnApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";

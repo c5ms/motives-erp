@@ -65,8 +65,8 @@ import type {FormInstance} from "element-plus";
 import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
-import type { CusExpDecDto } from "@/application/model/dto/CusExpDecDto.ts"
-import type { CusExpDecQuery } from "@/application/model/query/CusExpDecQuery.ts"
+import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
+import type {CusExpDecQuery} from "@/application/model/query/CusExpDecQuery.ts"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -102,7 +102,7 @@ const queryDec = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  decCreator.edit({ companyId: undefined });
+  decCreator.edit({companyId: undefined});
 };
 
 const saveCreate = async () => {

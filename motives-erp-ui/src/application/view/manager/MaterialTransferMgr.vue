@@ -146,13 +146,13 @@
 import {Delete, Search, ShoppingCart, Switch, Undo} from "@icon-park/vue-next";
 import {ref} from "vue";
 import {useRouter} from "vue-router";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
-import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery";
+import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto";
+import type {MaterialTransferQuery} from "@/application/model/query/MaterialTransferQuery";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

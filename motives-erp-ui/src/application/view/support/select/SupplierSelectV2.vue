@@ -30,7 +30,7 @@ import {ref, watch} from "vue";
 import {Search} from "@icon-park/vue-next";
 import SupplierSelectWindow from "@/application/view/support/select/SupplierSelectWindow.vue";
 import supplierApi from "@/application/api/supplierApi.ts";
-import type { SupplierDto } from "@/application/model/dto/SupplierDto";
+import type {SupplierDto} from "@/application/model/dto/SupplierDto";
 import {useDebounceFn} from "@vueuse/core";
 
 defineProps<{

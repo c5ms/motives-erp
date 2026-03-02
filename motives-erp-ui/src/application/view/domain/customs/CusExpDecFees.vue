@@ -12,16 +12,16 @@
           <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="预计金额" min-width="120" align="right">
+      <el-table-column align="right" label="预计金额" min-width="120">
         <template #default="{ row }">
-          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.expectedAmount" type="number" class="w-full" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, { currency: dec?.currency }) : '-' }}</span>
+          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.expectedAmount" class="w-full" type="number" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, {currency: dec?.currency}) : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际金额" min-width="120" align="right">
+      <el-table-column align="right" label="实际金额" min-width="120">
         <template #default="{ row }">
-          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.actualAmount" type="number" class="w-full" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, { currency: dec?.currency }) : '-' }}</span>
+          <el-input v-if="row.isEditing && canEdit" v-model.number="row.item.actualAmount" class="w-full" type="number" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, {currency: dec?.currency}) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="160">

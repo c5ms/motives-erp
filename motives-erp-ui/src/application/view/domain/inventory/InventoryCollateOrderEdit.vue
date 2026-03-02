@@ -58,7 +58,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Back, Check, CheckOne, Delete, Edit, List, Save} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import type InventoryCollateOrderDto from "@/application/model/dto/InventoryCollateOrderDto";
 import inventoryCollateOrderApi from "@/application/api/inventoryCollateOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";

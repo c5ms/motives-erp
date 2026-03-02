@@ -15,13 +15,13 @@
           <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
         </template>
       </el-table-column>
-      <el-table-column label="预计金额" min-width="120" align="right">
+      <el-table-column align="right" label="预计金额" min-width="120">
         <template #default="{ row }">
-          <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" controls-position="right" class="w-full" @change="markChanged(row)"/>
+          <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
           <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount) : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际金额" min-width="120" align="right">
+      <el-table-column align="right" label="实际金额" min-width="120">
         <template #default="{ row }">
           <span>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount) : '-' }}</span>
         </template>
@@ -48,8 +48,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
-import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto"
+import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
+import type {DeliveryBookingFeeDto} from "@/application/model/dto/DeliveryBookingFeeDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";

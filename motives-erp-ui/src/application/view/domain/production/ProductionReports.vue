@@ -71,10 +71,10 @@ import {AddOne, Check, Delete, Play, Refresh, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
-import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
+import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
 import {SystemFormats} from "@/application/common/const.ts";
-import type { ProductionRequestDto } from "@/application/model/dto/ProductionRequestDto"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
+import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import Notifier from "@/framework/util/Notifier.ts";

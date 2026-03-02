@@ -55,8 +55,8 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Check, CircleClose, Close, Delete, Document, Edit, Odometer} from "@element-plus/icons-vue";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {materialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto"
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

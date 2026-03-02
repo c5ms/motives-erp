@@ -237,7 +237,7 @@
 import {onMounted, ref, useTemplateRef} from "vue";
 import {Add, CheckOne, Copy, Delete, DocDetail, Edit, Save, Search, Setting, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

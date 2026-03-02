@@ -76,17 +76,17 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialApi from "@/application/api/materialApi.ts";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
-import type { MaterialQuery } from "@/application/model/query/MaterialQuery";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/dict/MaterialStatus.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
-import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
+import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 import XEUtils from "xe-utils/ctor";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   category?: string;

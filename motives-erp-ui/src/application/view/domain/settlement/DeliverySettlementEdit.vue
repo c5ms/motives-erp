@@ -118,9 +118,9 @@
 import {computed, nextTick, ref} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { DeliverySettlementDto } from "@/application/model/dto/DeliverySettlementDto";
-import type { DeliverySettlementItemDto } from "@/application/model/dto/DeliverySettlementItemDto";
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettlementDto";
+import type {DeliverySettlementItemDto} from "@/application/model/dto/DeliverySettlementItemDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";

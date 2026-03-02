@@ -128,7 +128,7 @@
 <script lang="ts" setup>
 import {nextTick, onMounted, ref, useTemplateRef} from "vue";
 import {Folder, Refresh, Search, Undo} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";

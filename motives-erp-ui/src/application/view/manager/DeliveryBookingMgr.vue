@@ -70,9 +70,9 @@ import type {FormInstance} from "element-plus";
 import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
-import type { DeliveryBookingQuery } from "@/application/model/query/DeliveryBookingQuery"
-import type { DeliveryBookingCreateCommand } from "@/application/model/command/DeliveryBookingCreateCommand"
+import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
+import type {DeliveryBookingQuery} from "@/application/model/query/DeliveryBookingQuery"
+import type {DeliveryBookingCreateCommand} from "@/application/model/command/DeliveryBookingCreateCommand"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

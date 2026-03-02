@@ -78,13 +78,13 @@
 <script lang="ts" setup>
 import {List, Search, Undo} from "@icon-park/vue-next";
 import productionReportApi from '@/application/api/productionReportApi.ts';
-import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
-import type { ProductionReportQuery } from '@/application/model/query/ProductionReportQuery';
+import type {ProductionReportDto} from '@/application/model/dto/ProductionReportDto';
+import type {ProductionReportQuery} from '@/application/model/query/ProductionReportQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";

@@ -1,5 +1,5 @@
 <template>
-  <app-page-v2  v-show="!id">
+  <app-page-v2 v-show="!id">
     <app-grid-view :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
       <template #form>
         <app-grid-param label="订单编号">
@@ -91,7 +91,7 @@
             <customer-select-v2 v-model="bulkOrderCreator.data.customerId"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '款式必填'}]" label="订单款式" prop="styleId">
-            <style-select-v2 v-model="bulkOrderCreator.data.styleId" />
+            <style-select-v2 v-model="bulkOrderCreator.data.styleId"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '订单日期必填'}]" label="来单日期" prop="orderDate">
             <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
@@ -153,7 +153,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import type { BulkOrderQuery } from "@/application/model/query/BulkOrderQuery"
+import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
@@ -173,8 +173,8 @@ import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue"
 import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
-import AppPageV2 from "@/framework/layout/AppPageV2.vue";
+import AppPageV2 from "@/framework/layout/AppPage.vue";
+
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();

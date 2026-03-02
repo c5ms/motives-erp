@@ -74,7 +74,7 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -86,8 +86,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import technicManualApi from "@/application/api/technicManualApi.ts";
-import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
-import type { BulkTechnicQuery } from "@/application/model/query/BulkTechnicQuery"
+import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
+import type {BulkTechnicQuery} from "@/application/model/query/BulkTechnicQuery"
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
@@ -164,11 +164,11 @@ const saveBulkTechnic = async () => {
 const handleStyleSelect = (style: StyleDto | null) => {
   if (!style) {
     bulkTechnicCreator.data!.style = undefined
-    
+
     return
   }
   bulkTechnicCreator.data!.style = {...style}
-  
+
 }
 
 onBackToList(() => queryBulkTechnic())

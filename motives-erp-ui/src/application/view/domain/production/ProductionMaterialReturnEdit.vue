@@ -77,8 +77,8 @@
 <script lang="ts" setup>
 import {computed} from "vue";
 import {ChartStock, Check, Close, Delete, List} from "@icon-park/vue-next";
-import AppPage from "@/framework/component/AppPage.vue";
-import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto"
+import AppPage from "@/framework/layout/AppPage.vue";
+import type {ProductionMaterialReturnDto} from "@/application/model/dto/ProductionMaterialReturnDto"
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

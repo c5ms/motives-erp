@@ -130,7 +130,7 @@ const props = withDefaults(
     businessId: number | null;
     title?: string;
   }>(),
-  { title: "评论" }
+  {title: "评论"}
 );
 
 const emits = defineEmits<{
@@ -199,8 +199,8 @@ async function loadPage(isMore: boolean) {
   }
   try {
     const res = await commentApi.query(
-      { businessType: props.businessType, businessId: props.businessId },
-      { page: nextPage, size: PAGE_SIZE }
+      {businessType: props.businessType, businessId: props.businessId},
+      {page: nextPage, size: PAGE_SIZE}
     );
     total.value = res.total;
     const list = res.items || [];
@@ -222,7 +222,7 @@ async function loadPage(isMore: boolean) {
 function onListScroll() {
   const el = listRef.value;
   if (!el || !hasMore.value || loadingMore.value) return;
-  const { scrollTop, clientHeight, scrollHeight } = el;
+  const {scrollTop, clientHeight, scrollHeight} = el;
   if (scrollTop + clientHeight >= scrollHeight - 80) {
     loadPage(true);
   }

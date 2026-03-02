@@ -1,33 +1,37 @@
 <template>
-  <app-page-v2 :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '采购合同'">
-    <template #meta>
-      <div class="space-x-1">
-        <span>{{ contractDetail.data!.supplier?.shortName }}</span>
-        <span>·</span>
-        <span>{{ SysDictionary.MaterialCategory.findLabel(contractDetail.data!.materialCategory) }}</span>
-        <span>·</span>
-        <span>{{ bizDictionary.Currency.findLabel(contractDetail.data!.currency ?? '') }}</span>
-      </div>
-    </template>
-    <template #stats>
-      <hero-stat label="服务客户">{{ contractDetail.data!.customer?.shortName }}</hero-stat>
-      <hero-stat label="采购类型">{{ SysDictionary.MaterialSource.findLabel(contractDetail.data!.materialSource ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
-      <hero-stat label="状态">
-        <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>
-      </hero-stat>
-      <hero-stat label="结算">
-        {{ SysDictionary.SettlementStatus.findLabel(contractDetail.data!.settlementStatus ?? '') ?? '-' }}
-      </hero-stat>
-      <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
-    </template>
-    <template #buttons>
-      <el-button-group>
-        <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
-        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-      </el-button-group>
-    </template>
+  <app-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" >
+
+    <hero-header :title="contractDetail.data!.no ?? '采购合同'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ contractDetail.data!.supplier?.shortName }}</span>
+          <span>·</span>
+          <span>{{ SysDictionary.MaterialCategory.findLabel(contractDetail.data!.materialCategory) }}</span>
+          <span>·</span>
+          <span>{{ bizDictionary.Currency.findLabel(contractDetail.data!.currency ?? '') }}</span>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="服务客户">{{ contractDetail.data!.customer?.shortName }}</hero-stat>
+        <hero-stat label="采购类型">{{ SysDictionary.MaterialSource.findLabel(contractDetail.data!.materialSource ?? '') ?? '-' }}</hero-stat>
+        <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>
+        </hero-stat>
+        <hero-stat label="结算">
+          {{ SysDictionary.SettlementStatus.findLabel(contractDetail.data!.settlementStatus ?? '') ?? '-' }}
+        </hero-stat>
+        <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
+      </template>
+      <template #buttons>
+        <el-button-group>
+          <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+          <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+          <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        </el-button-group>
+      </template>
+    </hero-header>
+
     <div class="space-y-1">
       <app-panel :icon="DocDetail" title="基本信息">
         <template #buttons>
@@ -71,12 +75,11 @@
       </el-tabs>
       <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
-  </app-page-v2>
+  </app-page>
 </template>
 
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
-import HeroPage from "@/application/view/common/HeroPage.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
@@ -98,7 +101,8 @@ import PurchaseContractItems from "@/application/view/domain/material/MaterialPu
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppPageV2 from "@/framework/layout/AppPageV2.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
 
 const props = defineProps<{
   id: number;

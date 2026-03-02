@@ -1,31 +1,44 @@
 <template>
-  <app-page-v2 :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '加工合同'">
-    <template #meta>
-      <div class="space-x-1">
-        <span>{{ contractDetail.data!.factory?.shortName ?? '-' }}</span>
-        <span>·</span>
-        <span>{{ contractDetail.data!.customer?.shortName ?? '-' }}</span>
-        <span>·</span>
-        <span>{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</span>
-      </div>
-    </template>
-    <template #stats>
-      <hero-stat label="状态"> <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" text/> </hero-stat>
-      <hero-stat label="客户">{{ contractDetail.data!.customer?.shortName ?? '-' }}</hero-stat>
-      <hero-stat label="总加工数量">{{ contractDetail.data!.totalQuantity != null ? utils.formatter.number(contractDetail.data!.totalQuantity) : '-' }}</hero-stat>
-      <hero-stat label="总金额">{{ formatTotalAmount(contractDetail.data!) }}</hero-stat>
-      <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</hero-stat>
+  <app-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady">
+
+    <!--  顶部放单据头信息，左边是核心编号和关联方信息  -->
+    <hero-header :title="contractDetail.data!.no ?? '加工合同'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ contractDetail.data!.factory?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ contractDetail.data!.customer?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</span>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" text/>
+        </hero-stat>
+        <hero-stat label="客户">{{ contractDetail.data!.customer?.shortName ?? '-' }}</hero-stat>
+        <hero-stat label="总加工数量">{{ contractDetail.data!.totalQuantity != null ? utils.formatter.number(contractDetail.data!.totalQuantity) : '-' }}</hero-stat>
+        <hero-stat label="总金额">{{ formatTotalAmount(contractDetail.data!) }}</hero-stat>
+        <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</hero-stat>
+      </template>
+    </hero-header>
+
+    <!--   页面顶部按钮组用来控制单据的生命周期，比如提交，删除，撤销   -->
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.submit()" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
     </template>
 
     <div class="space-y-1">
       <app-panel title="基本信息" :icon="DocDetail">
+        <!--   对基本信息控制按钮     -->
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
           <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-          <el-button v-if="permissions.submit()" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-          <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-          <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
         </template>
         <el-form ref="contractForm" :model="contractDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
           <el-form-item label="往来帐户" prop="companyId">
@@ -60,17 +73,16 @@
       <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="scheduleItems" :payment-currency="contractDetail.data.paymentCurrency" @saved="handleItemsSaved"/>
       <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
-  </app-page-v2>
+  </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, useTemplateRef, watch, ref} from "vue";
-import HeroPage from "@/application/view/common/HeroPage.vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, DocDetail, Edit, Undo, Upload} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -88,9 +100,9 @@ import ProductionContractFile from "@/application/view/domain/production/Product
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
-import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppPageV2 from "@/framework/layout/AppPageV2.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
 
 const props = defineProps<{ id: number }>()
 const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])
