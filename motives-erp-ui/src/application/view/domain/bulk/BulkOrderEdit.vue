@@ -4,7 +4,7 @@
       <div class="space-x-1">
         <span>{{ bulkOrderDetail.data!.customer?.shortName ?? '-' }}</span>
         <span>·</span>
-        <span>{{ bulkOrderDetail.data!.styleNo ?? '-' }}</span>
+        <span>{{ bulkOrderDetail.data!.style?.styleNo ?? '-' }}</span>
         <span>·</span>
         <span>{{ bulkOrderDetail.data!.totalQuantity ?? '-' }}</span>
       </div>
@@ -13,7 +13,7 @@
       <hero-stat label="状态">
         <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data.status" text/>
       </hero-stat>
-      <hero-stat label="总金额">{{ formatTotalAmount(bulkOrderDetail.data!) }}</hero-stat>
+      <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalAmount, {currency: bulkOrderDetail.data!.currency!}) }}</hero-stat>
       <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(bulkOrderDetail.data!.currency ?? '') ?? '-' }}</hero-stat>
     </template>
 
@@ -61,10 +61,10 @@
           <el-form-item :rules="[{required: true, message: '结算币种必填'}]" label="结算币种" prop="currency">
             <app-dict-select v-model="bulkOrderDetail.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
           </el-form-item>
-          <el-form-item label="支付方式" prop="paymentMethod">
+          <el-form-item label="支付方式" prop="paymentMethod" :rules="[{required: true, message: '支付方式必填'}]">
             <app-dict-select v-model="bulkOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="全部"/>
           </el-form-item>
-          <el-form-item label="价格条款" prop="incoterms">
+          <el-form-item label="价格条款" prop="incoterms" :rules="[{required: true, message: '价格条款必填'}]">
             <app-dict-select v-model="bulkOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择"/>
           </el-form-item>
           <el-form-item label="主面料" prop="mainFabric">
@@ -84,10 +84,10 @@
             <el-form-item class="col-span-4" label="交货地址" prop="deliveryAddress">
               <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
             </el-form-item>
-            <el-form-item  label="款式描述" prop="styleDescription">
+            <el-form-item label="款式描述" prop="styleDescription">
               <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
             </el-form-item>
-            <el-form-item  label="订单备注" prop="remark">
+            <el-form-item label="订单备注" prop="remark">
               <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" resize="none"/>
             </el-form-item>
           </div>
@@ -120,7 +120,6 @@ import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
-import type {StyleDto} from "@/application/model/dto/StyleDto";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
@@ -133,11 +132,6 @@ const bulkOrderDetail = useDataDetail<BulkOrderDto>()
 const bulkOrderForm = useTemplateRef<FormInstance>('bulkOrderForm')
 
 const formDisabled = computed(() => !bulkOrderDetail.isEditing)
-
-const formatTotalAmount = (d: BulkOrderDto) => {
-  const amount = d.unitPrice && d.totalQuantity ? d.unitPrice * d.totalQuantity : undefined;
-  return amount != null ? utils.formatter.money(amount, {currency: d.currency}) : '-';
-}
 
 const loadBulkOrder = async () => {
   try {

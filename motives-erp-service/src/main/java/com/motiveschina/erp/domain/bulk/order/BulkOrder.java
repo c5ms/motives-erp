@@ -130,6 +130,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "total_quantity")
     private Integer totalQuantity;
 
+    // 订单总金额（自动计算）
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
+
     // 价格条款（如 FOB、CIF）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
@@ -175,6 +179,7 @@ public class BulkOrder extends AbstractDomainRoot {
         this.totalQuantity = this.items.stream()
             .mapToInt(BulkOrderItem::getTotalQuantity)
             .sum();
+        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.totalQuantity));
         this.sizes = this.items.stream()
             .map(BulkOrderItem::getSize)
             .distinct()

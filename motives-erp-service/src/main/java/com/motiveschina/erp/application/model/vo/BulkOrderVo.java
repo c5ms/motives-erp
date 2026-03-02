@@ -83,8 +83,11 @@ public class BulkOrderVo {
     @Schema(description = "颜色")
     private String color;
 
-    @Schema(description = "大货件数总数", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "总件数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer totalQuantity;
+
+    @Schema(description = "总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmount;
 
     @Size(max = 50, message = "价格条款长度不能超过 50 个字符")
     @Schema(description = "价格条款")
