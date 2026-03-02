@@ -1,5 +1,5 @@
 <template>
-  <hero-page :is-loading="bulkOrderDetail.isLoading" :is-ready="bulkOrderDetail.isReady" :title="bulkOrderDetail.data!.no ?? '大货订单'">
+  <app-page-v2 showHeader :is-loading="bulkOrderDetail.isLoading" :is-ready="bulkOrderDetail.isReady" :title="bulkOrderDetail.data!.no ?? '大货订单'">
     <template #meta>
       <div class="space-x-1">
         <span>{{ bulkOrderDetail.data!.customer?.shortName ?? '-' }}</span>
@@ -16,7 +16,12 @@
       <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalAmount, {currency: bulkOrderDetail.data!.currency!}) }}</hero-stat>
       <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(bulkOrderDetail.data!.currency ?? '') ?? '-' }}</hero-stat>
     </template>
-
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()" :icon="Check">提交</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()" :icon="Delete">删除</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-1">
       <app-panel title="基本信息" :icon="FileText">
@@ -24,8 +29,7 @@
           <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="bulkOrderDetail.isEditing" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()" :icon="Check">保存</el-button>
           <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="!bulkOrderDetail.isEditing " :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()" :icon="Edit">编辑</el-button>
           <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" v-if="bulkOrderDetail.isEditing" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()" :icon="Back">取消</el-button>
-          <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()" :icon="Check">提交</el-button>
-          <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()" :icon="Delete">删除</el-button>
+
         </template>
 
         <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
@@ -95,7 +99,7 @@
       </app-panel>
       <bulk-order-items :key="bulkOrderDetail.data!.id + '-' + bulkOrderDetail.data!.version" :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>
     </div>
-  </hero-page>
+  </app-page-v2>
 </template>
 
 <script lang="ts" setup>
@@ -121,6 +125,7 @@ import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.v
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
 import utils from "@/framework/util/Utils.ts";
+import AppPageV2 from "@/framework/layout/AppPageV2.vue";
 
 const props = defineProps<{
   id: number;

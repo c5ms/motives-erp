@@ -1,12 +1,10 @@
 <template>
   <div class="app-grid">
-
     <div v-if="$slots.form && props.showQueryForm" class="app-grid__params">
       <form @keydown.enter.prevent.stop="handleQuery">
         <slot name="form"/>
       </form>
     </div>
-
     <div class="app-grid__body">
 
       <div class="app-grid__toolbar">
@@ -42,7 +40,6 @@
       </div>
 
     </div>
-
   </div>
 </template>
 
@@ -81,7 +78,7 @@ const handleQuery = () => {
 @reference "tailwindcss";
 
 .app-grid {
-  @apply space-y-1  h-full flex flex-col ;
+  @apply space-y-1 h-full flex flex-col ;
 
   .app-grid__body {
     @apply flex flex-col;

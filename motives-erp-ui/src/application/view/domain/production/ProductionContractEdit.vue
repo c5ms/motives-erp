@@ -1,5 +1,5 @@
 <template>
-  <hero-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '加工合同'">
+  <app-page-v2 :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '加工合同'">
     <template #meta>
       <div class="space-x-1">
         <span>{{ contractDetail.data!.factory?.shortName ?? '-' }}</span>
@@ -60,7 +60,7 @@
       <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="scheduleItems" :payment-currency="contractDetail.data.paymentCurrency" @saved="handleItemsSaved"/>
       <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
-  </hero-page>
+  </app-page-v2>
 </template>
 
 <script lang="ts" setup>
@@ -90,6 +90,7 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppPageV2 from "@/framework/layout/AppPageV2.vue";
 
 const props = defineProps<{ id: number }>()
 const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])

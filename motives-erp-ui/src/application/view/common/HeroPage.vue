@@ -1,5 +1,10 @@
 <template>
-  <app-page :is-loading="isLoading" :is-ready="isReady" use-scrollbar class="border border-gray-200 rounded overflow-auto ">
+  <app-page-v2 :is-loading="isLoading" :is-ready="isReady" use-scrollbar class="border border-gray-200 rounded overflow-auto ">
+
+    <template #buttons>
+      <slot name="buttons"/>
+    </template>
+
     <header class="shrink-0 text-gray-50 bg-gray-700">
       <div class="flex flex-wrap items-center justify-between  p-3">
         <div class="flex items-center  min-w-0 flex-1">
@@ -26,11 +31,11 @@
     <div class="p-1">
       <slot/>
     </div>
-  </app-page>
+  </app-page-v2>
 </template>
 
 <script lang="ts" setup>
-import AppPage from "@/framework/component/AppPage.vue";
+import AppPageV2 from "@/framework/layout/AppPageV2.vue";
 
 defineProps({
   isLoading: {type: Boolean, default: false},

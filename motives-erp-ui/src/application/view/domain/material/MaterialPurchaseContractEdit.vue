@@ -1,5 +1,5 @@
 <template>
-  <hero-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '采购合同'">
+  <app-page-v2 :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" :title="contractDetail.data!.no ?? '采购合同'">
     <template #meta>
       <div class="space-x-1">
         <span>{{ contractDetail.data!.supplier?.shortName }}</span>
@@ -21,16 +21,19 @@
       </hero-stat>
       <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
     </template>
-
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="DocDetail" title="基本信息">
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
           <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-          <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
-          <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-          <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
         </template>
         <el-form ref="contractForm" :disabled="formDisabled" :model="contractDetail.data" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
           <el-form-item label="往来帐户" prop="companyId">
@@ -68,7 +71,7 @@
       </el-tabs>
       <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
-  </hero-page>
+  </app-page-v2>
 </template>
 
 <script lang="ts" setup>
@@ -94,6 +97,8 @@ import type {CompanyDto} from "@/application/model/dto/CompanyDto"
 import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractSchedules.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppPageV2 from "@/framework/layout/AppPageV2.vue";
 
 const props = defineProps<{
   id: number;
