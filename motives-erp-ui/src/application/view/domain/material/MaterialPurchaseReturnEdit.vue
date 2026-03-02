@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="returnDetail.isLoading" :is-ready="returnDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.submit()" :icon="Check" :loading="returnDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="returnDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="returnDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel title="采购退料单信息" :icon="FileText" :is-loading="returnDetail.isLoading">
         <template #title>
@@ -17,14 +24,9 @@
           </div>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button type="primary" :icon="Check" @click="handleSaveReturn()" v-if="returnDetail.isEditing" :loading="returnDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="returnDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="returnDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="handleCancelEdit()" v-if="returnDetail.isEditing" :loading="returnDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="returnDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="returnDetail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="returnDetail.isWriting">删除</el-button>
-          </el-button-group>
+          <el-button v-if="returnDetail.isEditing" :icon="Check" :loading="returnDetail.isWriting" type="primary" @click="handleSaveReturn()">保存</el-button>
+          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="returnDetail.isWriting" type="primary" @click="returnDetail.startEdit()">修改</el-button>
+          <el-button v-if="returnDetail.isEditing" :icon="Back" :loading="returnDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
         </template>
         <div v-if="returnDetail.isReady">
           <el-form ref="returnForm" :model="returnDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">

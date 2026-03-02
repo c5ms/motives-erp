@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="CusExpDecService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="CusExpDecService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="CusExpDecService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="FileText" title="报关受理基本信息">
         <template #title>
@@ -8,14 +15,9 @@
           <app-dict-render :dictionary="SysDictionary.CusExpDecStatus" :value="detail.data?.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
-            <el-button v-if="!detail.isEditing && CusExpDecService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
-            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
-            <el-button v-if="CusExpDecService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="CusExpDecService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-            <el-button v-if="CusExpDecService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+          <el-button v-if="!detail.isEditing && CusExpDecService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+          <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
         </template>
 
         <template #default>

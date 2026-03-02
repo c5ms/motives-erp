@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="orderDetail.isLoading" :is-ready="orderDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="canEditAndSubmit" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button v-if="isCompleted" :icon="Close" :loading="orderDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="canEditAndSubmit" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="ChartStock" :is-loading="orderDetail.isLoading" title="核料单信息">
         <template #title>
@@ -7,12 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button v-if="canEditAndSubmit" :loading="orderDetail.isWriting" :icon="Check" type="success" @click="handleSaveItems">保存明细</el-button>
-          <el-button v-if="canEditAndSubmit" :loading="orderDetail.isWriting" :icon="Check" type="primary" @click="handleSubmit">提交</el-button>
-          <el-button v-if="isCompleted" :loading="orderDetail.isWriting" :icon="Close" type="warning" @click="handleRevoke">撤销</el-button>
-          <el-button v-if="canEditAndSubmit" :icon="Delete" type="danger" @click="handleDelete">删除</el-button>
+          <el-button v-if="canEditAndSubmit" :icon="Check" :loading="orderDetail.isWriting" type="success" @click="handleSaveItems">保存明细</el-button>
         </template>
-        <div v-if="orderDetail.isReady" class="grid grid-cols-4 gap-x-8 gap-y-2">
+        <div class="grid grid-cols-4 gap-x-8 gap-y-2">
           <el-form-item label="加工厂">
             <span>{{ orderDetail.data!.factory?.shortName }}</span>
           </el-form-item>

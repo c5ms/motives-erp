@@ -18,13 +18,14 @@
         <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalAmount, {currency: bulkOrderDetail.data!.currency!}) }}</hero-stat>
         <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(bulkOrderDetail.data!.currency ?? '') ?? '-' }}</hero-stat>
       </template>
-      <template #buttons>
-        <el-button-group>
-          <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-          <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-        </el-button-group>
-      </template>
     </hero-header>
+
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-1">
       <app-panel :icon="FileText" title="基本信息">

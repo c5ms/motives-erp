@@ -1,5 +1,10 @@
 <template>
   <app-page :is-loading="shipmentDetail.isLoading">
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="shipmentDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
@@ -7,13 +12,10 @@
           <app-dict-render v-if="shipmentDetail.data?.deliveringStatus" :dictionary="SysDictionary.BulkShipmentDelivering" :value="shipmentDetail.data.deliveringStatus" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button :icon="Back" type="primary" @click="handleBack()">返回</el-button>
-            <el-button v-if="shipmentDetail.isEditing" :icon="Check" :loading="shipmentDetail.isWriting" type="primary" @click="handleSaveShipment()">保存</el-button>
-            <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.startEdit()">修改</el-button>
-            <el-button v-if="shipmentDetail.isEditing" :icon="Back" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="permissions.delete()" :icon="Delete" :loading="shipmentDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button :icon="Back" type="primary" @click="handleBack()">返回</el-button>
+          <el-button v-if="shipmentDetail.isEditing" :icon="Check" :loading="shipmentDetail.isWriting" type="primary" @click="handleSaveShipment()">保存</el-button>
+          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.startEdit()">修改</el-button>
+          <el-button v-if="shipmentDetail.isEditing" :icon="Back" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="shipmentDetail.isReady" class="px-2 py-2 compact-form">
           <el-form ref="shipmentForm" :model="shipmentDetail.data" label-width="8em" @submit.prevent>

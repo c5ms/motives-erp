@@ -1,5 +1,5 @@
 <template>
-  <app-page-v2 v-show="!id">
+  <app-page v-show="!id">
     <app-grid-view :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
       <template #form>
         <app-grid-param label="订单编号">
@@ -81,7 +81,7 @@
         </el-table>
       </template>
     </app-grid-view>
-  </app-page-v2>
+  </app-page>
 
   <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
@@ -173,7 +173,7 @@ import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue"
 import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
-import AppPageV2 from "@/framework/layout/AppPage.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();

@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="receiptDetail.isLoading" :is-ready="receiptDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.submit()" :icon="Check" :loading="receiptDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="receiptDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="receiptDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel title="采购收料单信息" :icon="FileText" :is-loading="receiptDetail.isLoading">
         <template #title>
@@ -10,14 +17,9 @@
           </div>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button type="primary" :icon="Check" @click="handleSaveReceipt()" v-if="receiptDetail.isEditing" :loading="receiptDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="receiptDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="receiptDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="handleCancelEdit()" v-if="receiptDetail.isEditing" :loading="receiptDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="receiptDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="receiptDetail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="receiptDetail.isWriting">删除</el-button>
-          </el-button-group>
+          <el-button v-if="receiptDetail.isEditing" :icon="Check" :loading="receiptDetail.isWriting" type="primary" @click="handleSaveReceipt()">保存</el-button>
+          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="receiptDetail.isWriting" type="primary" @click="receiptDetail.startEdit()">修改</el-button>
+          <el-button v-if="receiptDetail.isEditing" :icon="Back" :loading="receiptDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
         </template>
         <div v-if="receiptDetail.isReady">
           <el-form ref="receiptForm" :model="receiptDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">

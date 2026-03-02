@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="canSubmit" :disabled="detail.isEditing" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button v-if="canRevoke" :disabled="detail.isEditing" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出口报关申请信息">
         <template #title>
@@ -7,15 +14,10 @@
           <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.CusExpRequestStatus" :value="detail.data.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button :icon="Back" type="primary" @click="handleBack">返回</el-button>
-            <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
-            <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
-            <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-            <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-            <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
-            <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-          </el-button-group>
+          <el-button :icon="Back" type="primary" @click="handleBack">返回</el-button>
+          <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
+          <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+          <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <div class="px-2 py-2">
           <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24" label-width="8em">

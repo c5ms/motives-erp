@@ -1,14 +1,16 @@
 <template>
   <app-page :is-loading="isLoading" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!canSubmit" :icon="Check" :loading="submitLoading.isLoading" type="success" @click="handleSubmit">提交</el-button>
+      </el-button-group>
+    </template>
     <div v-if="productionSettlementDetail" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="isLoading" title="结算信息">
         <template #title>
           <span>结算单</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
           <app-dict-render :dictionary="SysDictionary.SettlementRequestOrderStatus" :value="currentOrder?.status" class="ml-2"/>
-        </template>
-        <template #buttons>
-          <el-button :disabled="!canSubmit" :icon="Check" :loading="submitLoading.isLoading" type="success" @click="handleSubmit">提交</el-button>
         </template>
         <div>
           <el-form class="pr-24" label-width="10em">

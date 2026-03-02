@@ -1,5 +1,12 @@
 <template>
   <app-page :is-loading="budgetDetail.isLoading" :is-ready="budgetDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="BulkBudgetService.canSubmit(budgetDetail.data!)" :icon="Upload" :loading="budgetDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="BulkBudgetService.canRevoke(budgetDetail.data!)" :icon="Download" :loading="budgetDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="BulkBudgetService.canDelete(budgetDetail.data!)" :icon="Delete" :loading="budgetDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="budgetDetail.isLoading" title="预算信息">
         <template #title>
@@ -7,14 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.BulkBudgetStatus" :value="budgetDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="budgetDetail.isEditing" :icon="Document" :loading="budgetDetail.isWriting" type="success" @click="handleSaveBudget()">保存</el-button>
-            <el-button v-if="!budgetDetail.isEditing && BulkBudgetService.canEdit(budgetDetail.data!)" :icon="Edit" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.startEdit()">修改</el-button>
-            <el-button v-if="budgetDetail.isEditing" :icon="CircleClose" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="BulkBudgetService.canSubmit(budgetDetail.data!)" :icon="Check" :loading="budgetDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="BulkBudgetService.canRevoke(budgetDetail.data!)" :icon="VideoPlay" :loading="budgetDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-            <el-button v-if="BulkBudgetService.canDelete(budgetDetail.data!)" :icon="Delete" :loading="budgetDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="budgetDetail.isEditing" :icon="Document" :loading="budgetDetail.isWriting" type="success" @click="handleSaveBudget()">保存</el-button>
+          <el-button v-if="!budgetDetail.isEditing && BulkBudgetService.canEdit(budgetDetail.data!)" :icon="Edit" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.startEdit()">修改</el-button>
+          <el-button v-if="budgetDetail.isEditing" :icon="CircleClose" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="budgetDetail.isReady">
           <el-form ref="budgetForm" :model="budgetDetail.data" class="pr-8" label-width="6em">
@@ -85,6 +87,8 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
 import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import {Download, Upload} from "@icon-park/vue-next";
+import {Cancel} from "axios";
 
 const props = defineProps<{
   id: number;

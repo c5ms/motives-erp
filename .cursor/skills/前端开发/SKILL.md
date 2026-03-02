@@ -1,6 +1,6 @@
 ---
 name: 前端开发
-description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDetail、简单/高级两种模式、XxxEdit、hero-page。列表与详情开发时用。
+description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDetail、简单/高级两种模式、XxxEdit、app-page、hero-header。列表与详情开发时用。
 ---
 
 # 前端开发
@@ -16,13 +16,15 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **application.view.manager**（列表入口）：每个业务一个 XxxMgr.vue，如 CustomerMgr.vue、BulkOrderMgr.vue、SampleUsageMgr.vue。负责列表、查询、新建入口、打开详情、删除；简单模式时也在此文件内用 AppEditorWindow 做弹窗编辑。
 - **application.view.domain.\***（详情与子组件）：按业务分子目录，如 `domain/bulk`、`domain/develop`、`domain/material`。详情页为 XxxEdit.vue（如 BulkOrderEdit.vue、SampleUsageEdit.vue）；同目录下放该业务的子面板（如 BulkOrderItems.vue、SampleOrderCharges.vue），通过 props 接主数据、emit('saved'/'deleted') 通知父组件刷新。
 - **application.view.support**：选择器（select）、链接（link）、单元格（cell）等可复用组件，被 Mgr/Edit 引用。
-- **application.view.common**：通用布局或区块，如 HeroPage.vue，供详情页使用。
+- **application.view.common**：通用布局或区块，如 HeroHeader.vue、HeroStat.vue，供详情页标题区使用。
 - **application.api**：按资源一个文件，如 bulkOrderApi.ts、sampleUsageApi.ts，封装后端 资源名.动作 的请求。
 - **application.model**：**dto**、**query**、**vo**、**enums**（状态等枚举）、**dictionary**（SysDictionary、BizDictionary）。与后端 DTO/枚举一致。**DTO 一个聚合根一个文件**，主 DTO 与子项可同文件或子项单独文件（典型见 MaterialPurchaseContractDto）；**全部命名导出**（`export interface XxxDto`），禁止 default；关联对象用 `Partial<XxxDto>`，外键与嵌套成对（xxxId + xxx）。
 - **application.service**：前端业务规则，如 XxxService.canEdit、canSubmit、canDelete，供模板里按钮禁用与展示逻辑使用，不请求接口。
-- **framework**：**component**（AppPage、AppGridView、AppPanel、AppEditorWindow、AppDictSelect 等）、**util**（useDataGrid、useDataEditor、useDataDetail、useOpenById、Notifier、appGridFormatter 等）、**page**（Main、Todo 等）。业务代码只依赖 framework，不反向依赖。AppPanel 有 `interactive` 属性，为 true 时呈可点击卡片样式（hover 阴影、边框高亮、@click）。
+- **framework**：**layout**（AppLayout、AppPage）、**component**（AppGridView、AppPanel、AppEditorWindow、AppDictSelect 等）、**util**（useDataGrid、useDataEditor、useDataDetail、useOpenById、Notifier、appGridFormatter 等）。业务代码只依赖 framework，不反向依赖。AppLayout 为顶层布局（菜单 + router-view），AppPage 为页面级容器（导航条 + #buttons + main slot）；AppPanel 有 `interactive` 属性，为 true 时呈可点击卡片样式（hover 阴影、边框高亮、@click）。
 
 单业务一条线：Mgr 调 api 与 useDataGrid/useOpenById；详情 Edit 调 api 与 useDataDetail；子面板接收 props、emit saved/deleted。
+
+**Layout 层级**（`framework/layout`）：AppLayout（顶层，菜单 + router-view）→ AppPage（页面级，导航条 + #buttons + main slot）。高级模式 Mgr 入口用 `<app-page v-show="!id">` 包裹 `<app-grid-view>`；详情页用 `<app-page>` 作根，`<template #buttons>` 放流程控制，`<hero-header>` 显示单据头信息，编辑按钮在 app-panel #buttons。
 
 ---
 
@@ -31,8 +33,8 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 | 模式 | 参考 | 形态说明 |
 |------|------|----------|
 | **简单模式** | Customer、Factory | 单文件 XxxMgr.vue：列表 + AppEditorWindow 弹窗编辑；useDataGrid + useDataEditor；新建 `editor.edit({ status: XxxStatus.DRAFT.name })`，编辑 getById → editor.edit。 |
-| **高级模式** | BulkOrder、合同 | Mgr 列表 + domain/XxxEdit 详情；useOpenById 切换列表/详情；详情用 **hero-page** + app-panel；子面板 @saved 刷新、@deleted → backToList；可选卡片入口。 |
-| **卡片模式** | 款式、采购合同 | Mgr 列表用 app-panel（interactive）替代表格；grid 布局，每项一个 app-panel；#title、#buttons、默认 slot、#footer；左信息右图用 flex。 |
+| **高级模式** | BulkOrder、采购合同 | Mgr 入口：`<app-page v-show="!id">` 包裹 `<app-grid-view>`，`<XxxEdit v-if="id" />` 展示详情；详情页：`<app-page>` 根 + `<template #buttons>` 流程控制 + `<hero-header>` 单据头 + app-panel 多区块；编辑按钮在 app-panel #buttons；子面板 @saved 刷新、@deleted → backToList。 |
+| **卡片模式** | 采购合同 | Mgr 列表用 app-panel（interactive）替代表格；grid 布局，每项一个 app-panel；#title、#buttons、默认 slot、#footer；左信息右图用 flex。 |
 
 目录：view/manager/ 列表入口；view/domain/<domain>/ 详情与子组件（XxxEdit、XxxItems）。
 
@@ -60,8 +62,7 @@ description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDeta
 - **如果要** 做列表页 **，就** useDataGrid + useDataGridParams，查询 form + 表格 #data，`query-form-label-width="5em"`，表格 border、row-key="id"，操作列 fixed="right"、el-button-group。
 - **如果要** 做列表页卡片模式 **，就** 用 `app-panel` + `interactive` 属性，在 Mgr 的 #data 内 `grid` 布局，每个 item 一个 `app-panel`；`interactive` 为 true 时具备 hover 阴影、边框高亮、cursor-pointer 及 @click；`#title` 放主标识，`#buttons` 放操作按钮（@click.stop），默认 slot 放内容，`#footer` 放状态/摘要；左信息右图时 body 用 `flex gap-2`，左 `flex-1 min-w-0 space-y-1 text-xs`，右 `shrink-0` 图片；key-value 行用 `flex items-center gap-1`，标签 `text-gray-500 w-18 shrink-0`，值 `font-medium text-gray-800 truncate`。参考 StyleMgr、MaterialPurchaseContractMgr。
 - **如果要** 做弹窗新建/编辑（简单模式） **，就** AppEditorWindow + useDataEditor，新建 `editor.edit({ status: XxxStatus.DRAFT.name, ... })`，编辑 getById → editor.edit；保存前 validate，api.save → editor.close 或 openById。
-- **如果要** 做详情页（高级模式） **，就** props { id }、useDataDetail、onMounted load(getById)、主信息表单 + 子面板；保存 validate → api.save（及 saveItems）→ load；@deleted → backToList。
-- **如果要** 做详情页标题区 **，就** 用 hero-page，slot title/meta/stats；按钮组根据 detail.isEditing、XxxService.canXxx 控制保存/修改/提交/撤销/删除。
+- **如果要** 做详情页（高级模式） **，就** props { id }、useDataDetail、onMounted load(getById)；**布局**：`<app-page>` 作根，`<template #buttons>` 放流程控制（提交、撤销、删除等），`<hero-header>` 放 title/meta/stats 显示单据头信息，app-panel #buttons 放编辑控制（保存、修改、取消），主信息表单 + 子面板放在 app-panel 内或下方；保存 validate → api.save → load；@deleted → backToList。参考 BulkOrderEdit、MaterialPurchaseContractEdit。
 - **如果要** 做子面板（明细表） **，就** 子组件接收主数据，保存/删除后 emit('saved')，父组件在 @saved 里重新 load。
 - **如果要** 发现主数据变更时刷新子数据 **，就** 用 `watch(() => detail.data?.version, ...)`（或主数据的 version 所在路径），在回调里重新 load 或刷新子面板依赖的数据，避免主表保存后子区域仍为旧数据。
 - **如果要** 状态比较/按钮是否可用 **，就** 用 XxxService.canEdit、canSubmit、canDelete 等，禁止在页面写 `status === 'DRAFT'`。
@@ -139,6 +140,6 @@ DISABLED: {name: "DISABLED", label: "已禁用", type: "danger"} // ✅ 应该�
 | 模式 | 示例文件 |
 |------|----------|
 | 简单模式（列表 + 弹窗编辑、useDataGrid、useDataEditor） | 同目录 **`examples/简单模式-基础模块.md`** |
-| 高级模式（Mgr + Edit、useOpenById、hero-page、子面板） | 同目录 **`examples/高级模式-大货模块.md`** |
+| 高级模式（Mgr + Edit、useOpenById、app-page、hero-header、子面板） | 同目录 **`examples/高级模式-大货模块.md`** |
 
 需要抄写或对照时再打开对应示例文件。

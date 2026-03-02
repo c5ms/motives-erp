@@ -1,5 +1,13 @@
 <template>
   <app-page :is-loading="planDetail.isLoading" :is-ready="planDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="BulkPlanService.canClose(planDetail.data!)" :icon="CircleCheck" :loading="planDetail.isWriting" type="warning" @click="handleClose()">完成</el-button>
+        <el-button v-if="BulkPlanService.canReopen(planDetail.data!)" :icon="VideoPlay" :loading="planDetail.isWriting" type="primary" @click="handleReopen()">继续执行</el-button>
+        <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     <div class="space-y-1">
       <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息">
         <template #title>
@@ -7,15 +15,9 @@
           <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button-group>
-            <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
-            <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
-            <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
-            <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-            <el-button v-if="BulkPlanService.canClose(planDetail.data!)" :icon="CircleCheck" :loading="planDetail.isWriting" type="warning" @click="handleClose()">完成</el-button>
-            <el-button v-if="BulkPlanService.canReopen(planDetail.data!)" :icon="VideoPlay" :loading="planDetail.isWriting" type="primary" @click="handleReopen()">继续执行</el-button>
-            <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-          </el-button-group>
+          <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
+          <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
+          <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
         </template>
         <template #default>
           <el-form ref="planForm" :model="planDetail.data" class="pr-8" label-width="6em">

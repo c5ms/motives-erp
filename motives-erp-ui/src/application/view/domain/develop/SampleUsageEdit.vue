@@ -11,14 +11,15 @@
           <app-dict-render :dictionary="SysDictionary.SampleUsageStatus" :value="detail.data?.status"/>
         </hero-stat>
       </template>
-      <template #buttons>
-        <el-button-group>
-          <el-button :disabled="!SampleUsageService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-          <el-button :disabled="!SampleUsageService.canRevoke(detail.data!)" :icon="Back" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-          <el-button :disabled="!SampleUsageService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-        </el-button-group>
-      </template>
     </hero-header>
+
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!SampleUsageService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!SampleUsageService.canRevoke(detail.data!)" :icon="Back" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!SampleUsageService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-2 p-2">
       <app-panel title="主信息">

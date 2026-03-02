@@ -23,14 +23,15 @@
         </hero-stat>
         <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
       </template>
-      <template #buttons>
-        <el-button-group>
-          <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
-          <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-          <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-        </el-button-group>
-      </template>
     </hero-header>
+
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-1">
       <app-panel :icon="DocDetail" title="基本信息">

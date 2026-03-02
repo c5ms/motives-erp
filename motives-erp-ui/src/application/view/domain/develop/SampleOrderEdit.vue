@@ -11,14 +11,15 @@
        <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
        <hero-stat label="收费">{{ utils.formatter.money(detail.data?.totalChargeAmount, {currency: detail.data?.chargeCurrency}) || '-' }}</hero-stat>
      </template>
-     <template #buttons>
-       <el-button-group>
-         <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-         <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
-         <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-       </el-button-group>
-     </template>
    </hero-header>
+
+   <template #buttons>
+     <el-button-group>
+       <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+       <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+       <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+     </el-button-group>
+   </template>
 
 
     <div class="space-y-1">

@@ -20,14 +20,15 @@
         <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
         <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) ?? '-' }}</hero-stat>
       </template>
-      <template #buttons>
-        <el-button-group>
-          <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-          <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
-          <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        </el-button-group>
-      </template>
     </hero-header>
+
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-1">
       <app-panel :icon="FileText" title="出运委托信息">

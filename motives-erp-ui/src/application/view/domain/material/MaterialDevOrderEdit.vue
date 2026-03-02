@@ -1,21 +1,24 @@
 <template>
-  <div v-if="orderDetail.isReady" class="space-y-1">
-    <app-panel :icon="FileText" :is-loading="orderDetail.isLoading" title="开发单信息">
-      <template #title>
-        <span>物料开发单</span>
-        <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
-      </template>
-      <template #buttons>
-        <el-button-group>
+  <app-page :is-loading="orderDetail.isLoading" :is-ready="orderDetail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CheckOne" :loading="orderDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="MaterialDevOrderService.canStart(orderDetail.data!)" :icon="Play" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
+        <el-button v-if="MaterialDevOrderService.canComplete(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
+        <el-button v-if="MaterialDevOrderService.canDelete(orderDetail.data!)" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
+    <div class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="orderDetail.isLoading" title="开发单信息">
+        <template #title>
+          <span>物料开发单</span>
+          <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
+        </template>
+        <template #buttons>
           <el-button v-if="orderDetail.isEditing" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveOrder">保存</el-button>
           <el-button v-if="!orderDetail.isEditing && MaterialDevOrderService.canEdit(orderDetail.data!)" :icon="Edit" :loading="orderDetail.isWriting" type="primary" @click="orderDetail.startEdit()">编辑</el-button>
           <el-button v-if="orderDetail.isEditing" :icon="Back" :loading="orderDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CheckOne" :loading="orderDetail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canStart(orderDetail.data!)" :icon="Play" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canComplete(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canDelete(orderDetail.data!)" :icon="Delete" :loading="orderDetail.isWriting" type="primary" @click="handleDelete">删除</el-button>
-        </el-button-group>
-      </template>
+        </template>
       <div v-if="orderDetail.isReady">
         <el-form ref="orderForm" :model="orderDetail.data" class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
@@ -57,7 +60,8 @@
     </app-panel>
     <material-dev-requirements :order="orderDetail.data!" @saved="loadOrder"/>
     <material-dev-records :order="orderDetail.data!" @saved="loadOrder"/>
-  </div>
+    </div>
+  </app-page>
 </template>
 
 <script lang="ts" setup>
@@ -72,6 +76,7 @@ import MaterialDevOrderService from "@/application/service/MaterialDevOrderServi
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppPage from "@/framework/layout/AppPage.vue";
 import MaterialDevRequirements from "@/application/view/domain/material/MaterialDevRequirements.vue";
 import MaterialDevRecords from "@/application/view/domain/material/MaterialDevRecords.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

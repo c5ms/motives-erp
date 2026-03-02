@@ -13,12 +13,13 @@
       <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
       <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, {currency: detail.data?.sampleOrder?.chargeCurrency}) ?? '-' }}</hero-stat>
     </template>
-    <template #buttons>
-      <el-button-group>
-        <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
-      </el-button-group>
-    </template>
   </hero-header>
+
+  <template #buttons>
+    <el-button-group>
+      <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+    </el-button-group>
+  </template>
 
     <div class="space-y-1">
       <app-panel title="打样单信息">
