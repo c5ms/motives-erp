@@ -50,12 +50,12 @@
         <el-table-column
           align="right"
           header-align="center"
-          label="走货数量"
-          prop="quantity"
+          label="计划数量"
+          prop="planQuantity"
           width="120"
         >
           <template #default="{ row }">
-            <span>{{ row.quantity }}</span>
+            <span>{{ row.planQuantity }}</span>
           </template>
         </el-table-column>
         <el-table-column

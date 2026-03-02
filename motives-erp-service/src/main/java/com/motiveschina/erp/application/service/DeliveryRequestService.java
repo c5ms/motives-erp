@@ -87,7 +87,8 @@ public class DeliveryRequestService {
         request.setConsignee(dto.getConsignee());
         request.setNotifier(dto.getNotifier());
         request.setLoadingContact(dto.getLoadingContact());
-        request.setTotalQuantity(dto.getTotalQuantity());
+        request.setTotalPlanQuantity(dto.getTotalPlanQuantity());
+        request.setTotalStockedQuantity(dto.getTotalStockedQuantity());
         request.setTotalGrossWeight(dto.getTotalGrossWeight());
         request.setTotalNetWeight(dto.getTotalNetWeight());
         request.setTotalCarton(dto.getTotalCarton());
@@ -136,7 +137,7 @@ public class DeliveryRequestService {
         }
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
-        return deliveryRequestConverter.toDto(request);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -147,7 +148,7 @@ public class DeliveryRequestService {
         bulkShipmentRepository.save(bulkShipment);
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
-        return deliveryRequestConverter.toDto(request);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(readOnly = true)

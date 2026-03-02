@@ -27,7 +27,8 @@
         <el-table-column label="货物类型" prop="goodType" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)"/>
         <el-table-column label="费用分摊方式" prop="feeAllocationMethod" width="100" :formatter="appGridFormatter.dict(SysDictionary.FeeAllocationMethod)"/>
         <el-table-column label="货代公司" prop="forwarderVo.shortName" width="120" show-overflow-tooltip/>
-        <el-table-column label="总数量" prop="totalQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
+        <el-table-column label="总计划数量" prop="totalPlanQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+        <el-table-column label="总到仓数量" prop="totalStockedQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="总毛重" prop="totalGrossWeight" width="95" align="right" :formatter="appGridFormatter.number(3)"/>
         <el-table-column label="总净重" prop="totalNetWeight" width="95" align="right" :formatter="appGridFormatter.number(3)"/>
         <el-table-column label="总纸箱" prop="totalCarton" width="85" align="right" :formatter="appGridFormatter.number(0)"/>

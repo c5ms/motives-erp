@@ -30,7 +30,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("update BulkShipment b set b.deliveringStatus = ?2 where b.deliveryBookingId = ?1")
     void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentDelivering status);
 
-    @Query("select coalesce(sum(b.quantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.deliveringStatus = :status")
+    @Query("select coalesce(sum(b.planQuantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.deliveringStatus = :status")
     Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentDelivering status);
 
     @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.deliveringStatus = ?2 and b.isFinal = true")

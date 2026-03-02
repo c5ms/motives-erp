@@ -171,7 +171,7 @@ public class CusExpRequestService {
             good.setElementSeq(nextSeq.getAndIncrement());
             good.setCustomer(ship.getCustomer());
             good.setFactory(ship.getFactory());
-            good.setCustomsQuantity(ship.getQuantity() != null ? BigDecimal.valueOf(ship.getQuantity()) : null);
+            good.setCustomsQuantity(ship.getPlanQuantity() != null ? BigDecimal.valueOf(ship.getPlanQuantity()) : null);
             good.setNetWeight(ship.getTotalNetWeight());
             good.setGrossWeight(ship.getTotalGrossWeight());
             good.setTotalVolume(ship.getTotalVolume());

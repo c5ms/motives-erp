@@ -15,7 +15,8 @@ export interface DeliveryBookingDto {
   forwarderId?: number;
   forwarderVo?: Partial<ForwarderDto>;
   remark?: string;
-  totalQuantity?: number;
+  totalPlanQuantity?: number;
+  totalStockedQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalCarton?: number;

@@ -96,8 +96,11 @@ public class BulkShipmentDto {
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo productionSchedule;
 
-    @Schema(description = "走货数量")
-    private Integer quantity;
+    @Schema(description = "计划数量")
+    private Integer planQuantity;
+
+    @Schema(description = "实际到仓数量")
+    private Integer stockedQuantity;
 
     @Schema(description = "单件毛重")
     private BigDecimal grossWeight;
