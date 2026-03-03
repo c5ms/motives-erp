@@ -35,7 +35,8 @@ export interface BulkShipmentDto {
   cusExpDec?: Partial<CusExpDecDto>;
   deliveryOrderId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
-  quantity?: number;
+  planQuantity?: number;
+  stockedQuantity?: number;
   grossWeight?: number;
   netWeight?: number;
   totalGrossWeight?: number;

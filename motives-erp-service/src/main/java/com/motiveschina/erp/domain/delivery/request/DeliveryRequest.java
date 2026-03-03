@@ -76,9 +76,13 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "port_of_destination", length = 100)
     private String portOfDestination;
 
-    // 总数量
-    @Column(name = "total_quantity")
-    private Integer totalQuantity;
+    // 总计划数量
+    @Column(name = "total_plan_quantity")
+    private Integer totalPlanQuantity;
+
+    // 总到仓数量
+    @Column(name = "total_stocked_quantity")
+    private Integer totalStockedQuantity;
 
     // 总毛重
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -149,7 +153,8 @@ public class DeliveryRequest extends AbstractDomainRoot {
 
     public void update(Collection<BulkShipment> bulkShipments) {
         if (bulkShipments == null || bulkShipments.isEmpty()) {
-            this.totalQuantity = null;
+            this.totalPlanQuantity = null;
+            this.totalStockedQuantity = null;
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = null;
@@ -157,8 +162,11 @@ public class DeliveryRequest extends AbstractDomainRoot {
             this.totalValue = BigDecimal.ZERO;
             return;
         }
-        this.totalQuantity = bulkShipments.stream()
-            .mapToInt(s -> s.getQuantity() != null ? s.getQuantity() : 0)
+        this.totalPlanQuantity = bulkShipments.stream()
+            .mapToInt(s -> s.getPlanQuantity() != null ? s.getPlanQuantity() : 0)
+            .sum();
+        this.totalStockedQuantity = bulkShipments.stream()
+            .mapToInt(s -> s.getStockedQuantity() != null ? s.getStockedQuantity() : 0)
             .sum();
         this.totalGrossWeight = bulkShipments.stream()
             .map(BulkShipment::getTotalGrossWeight)

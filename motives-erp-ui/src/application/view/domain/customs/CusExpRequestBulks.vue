@@ -22,7 +22,7 @@
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Incoterms)" label="价格条款" prop="incoterms" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="quantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="计划数量" prop="planQuantity" width="85"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件毛重" prop="grossWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件净重" prop="netWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
@@ -55,7 +55,7 @@
           </template>
         </el-table-column>
         <el-table-column :formatter="(row: BulkShipmentDto) => row.shipDate ? utils.formatter.date(row.shipDate, SystemFormats.date) : ''" label="船期" prop="shipDate" width="110"/>
-        <el-table-column align="right" label="数量" prop="quantity" width="90"/>
+        <el-table-column align="right" label="计划数量" prop="planQuantity" width="90"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="110"/>
       </el-table>
       <template #footer>

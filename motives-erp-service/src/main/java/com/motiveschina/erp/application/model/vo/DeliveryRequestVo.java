@@ -48,8 +48,11 @@ public class DeliveryRequestVo {
     @Schema(description = "目的港")
     private String portOfDestination;
 
-    @Schema(description = "总数量")
-    private Integer totalQuantity;
+    @Schema(description = "总计划数量")
+    private Integer totalPlanQuantity;
+
+    @Schema(description = "总到仓数量")
+    private Integer totalStockedQuantity;
 
     @Schema(description = "总毛重")
     private BigDecimal totalGrossWeight;

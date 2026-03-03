@@ -18,9 +18,5 @@ public enum PartnerType implements DomainEnum {
     /**
      * 客户
      */
-    CUSTOMER,
-    /**
-     * 银行
-     */
-    BANK
+    CUSTOMER
 }

@@ -95,7 +95,7 @@ public class DeliverySettlementRequestConverter {
                 BigDecimal quantity = null;
                 BigDecimal price = null;
                 if (shipment != null && item.getBulkOrderId() != null && item.getBulkOrderId().equals(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)) {
-                    quantity = shipment.getQuantity() != null ? BigDecimal.valueOf(shipment.getQuantity()) : null;
+                    quantity = shipment.getStockedQuantity() != null ? BigDecimal.valueOf(shipment.getStockedQuantity()) : null;
                     price = shipment.getBulkOrder().getUnitPrice() != null ? shipment.getBulkOrder().getUnitPrice() : null;
                 }
                 AtomicReference<String> feeType = new AtomicReference<>();
