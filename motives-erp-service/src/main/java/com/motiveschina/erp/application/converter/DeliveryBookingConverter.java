@@ -69,7 +69,10 @@ public class DeliveryBookingConverter {
             .setId(fee.getId())
             .setVersion(fee.getVersion())
             .setDeliveryBookingId(fee.getDeliveryBooking() != null ? fee.getDeliveryBooking().getId() : null)
+            .setForwarderId(fee.getForwarder() != null ? fee.getForwarder().getId() : null)
+            .setForwarderVo(Optional.ofNullable(fee.getForwarder()).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null))
             .setFeeType(fee.getFeeType())
+            .setCurrency(fee.getCurrency())
             .setExpectedAmount(fee.getExpectedAmount())
             .setActualAmount(fee.getActualAmount())
             .setRemark(fee.getRemark());

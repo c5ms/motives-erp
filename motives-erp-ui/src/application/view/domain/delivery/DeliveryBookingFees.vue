@@ -9,21 +9,33 @@
       <el-table-column v-slot="{ row }" align="center" label="操作" width="60">
         <app-array-editor-state :item="row"/>
       </el-table-column>
+      <el-table-column label="货代公司" min-width="140" align="center">
+        <template #default="{ row }">
+          <forwarder-select-v2 v-if="row.isEditing && canEdit" v-model="row.item.forwarderId" clearable placeholder="请选择货代" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.forwarderVo?.shortName ?? row.item.forwarderVo?.name ?? '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="费用类型" min-width="120">
         <template #default="{ row }">
           <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
         </template>
       </el-table-column>
+      <el-table-column label="币种" width="90" align="center">
+        <template #default="{ row }">
+          <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.currency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择" @change="markChanged(row)"/>
+          <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
+        </template>
+      </el-table-column>
       <el-table-column align="right" label="预计金额" min-width="120">
         <template #default="{ row }">
           <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount) : '-' }}</span>
+          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, { currency: row.item.currency }) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="实际金额" min-width="120">
         <template #default="{ row }">
-          <span>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount) : '-' }}</span>
+          <span>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, { currency: row.item.currency }) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="160">
@@ -57,6 +69,7 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 
 const props = defineProps<{
   booking: DeliveryBookingDto | null;
@@ -98,7 +111,9 @@ async function cancelEdit() {
 
 function handleAdd() {
   addItem({
+    forwarderId: undefined,
     feeType: undefined,
+    currency: undefined,
     expectedAmount: undefined,
     remark: undefined,
   });

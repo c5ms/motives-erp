@@ -202,7 +202,9 @@ public class DeliveryBookingService {
                 fee = new DeliveryBookingFee();
                 fee.setDeliveryBooking(booking);
             }
+            fee.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
             fee.setFeeType(dto.getFeeType());
+            fee.setCurrency(dto.getCurrency());
             fee.setExpectedAmount(dto.getExpectedAmount());
             fee.setRemark(dto.getRemark());
             booking.getFees().add(fee);

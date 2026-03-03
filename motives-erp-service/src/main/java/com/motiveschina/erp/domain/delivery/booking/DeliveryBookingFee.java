@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,8 +21,15 @@ public class DeliveryBookingFee extends AbstractDomainRoot {
     @JoinColumn(name = "delivery_booking_id")
     private DeliveryBooking deliveryBooking;
 
+    @ManyToOne
+    @JoinColumn(name = "forwarder_id")
+    private Forwarder forwarder;
+
     @Column(name = "fee_type")
     private String feeType;
+
+    @Column(name = "currency")
+    private String currency;
 
     @Column(name = "expected_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal expectedAmount;
