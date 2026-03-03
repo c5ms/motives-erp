@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAuthorizer;
+import com.motiveschina.erp.application.permission.MaterialPurchaseContractActionChecker;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
@@ -49,7 +49,7 @@ public class MaterialPurchaseContractService {
     private final PurchaseManager purchaseManager;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
-    private final MaterialPurchaseContractAuthorizer contractAuthorizer;
+    private final MaterialPurchaseContractActionChecker contractAuthorizer;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {

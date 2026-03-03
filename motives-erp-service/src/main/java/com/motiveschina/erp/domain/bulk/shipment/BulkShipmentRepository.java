@@ -22,18 +22,18 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT s FROM BulkShipment s WHERE s.cusExpRequestId IS NULL")
     List<BulkShipment> findAvailableBulkShipmentsForCusExpRequest();
 
-    // 找可用于订舱委托的走货计划
-    @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId")
+    // 找可用于出运委托的走货计划：同客户、未提出运委托（无 deliveryRequestId）、草稿
+    @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId AND s.deliveryRequestId IS NULL AND s.status = 'DRAFT'")
     List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId);
 
     @Modifying
-    @Query("update BulkShipment b set b.deliveringStatus = ?2 where b.deliveryBookingId = ?1")
-    void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentDelivering status);
+    @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")
+    void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentStatus status);
 
-    @Query("select coalesce(sum(b.planQuantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.deliveringStatus = :status")
-    Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentDelivering status);
+    @Query("select coalesce(sum(b.planQuantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.status = :status")
+    Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
 
-    @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.deliveringStatus = ?2 and b.isFinal = true")
-    boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentDelivering status);
+    @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.status = ?2 and b.isFinal = true")
+    boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
 
 }

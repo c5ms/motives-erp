@@ -132,7 +132,7 @@
       ref="reportDialogRef"
       v-model="reportDialogVisible"
       :available-factories="availableFactories"
-      :plan="plan"
+      :order="plan"
       :schedule-id="schedule?.id"
       @deleted="handleDialogDeleted"
       @saved="handleDialogSaved"
@@ -146,8 +146,8 @@ import {AddOne, Check, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
-import productionRequestApi from "@/application/api/productionRequestApi.ts";
-import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -173,20 +173,17 @@ const emits = defineEmits<{
 }>();
 
 const schedule = ref<ProductionScheduleDto | null>(null);
-const plan = ref<ProductionRequestDto | null>(null);
+const plan = ref<BulkOrderDto | null>(null);
 const scheduleLoading = useLoading();
 const scheduleEditor = useDataEditor<ProductionScheduleDto & { actualCuttingDate?: string; materialReadyDate?: string; materialReleaseDate?: string; productionStartDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number }>();
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
-const isRandomFilling = ref(false);
 const availableFactories = ref<FactoryDto[]>([]);
 const reportDialogVisible = ref(false);
 const reportDialogRef = useTemplateRef<InstanceType<typeof ProductionReportEditDialog>>('reportDialogRef');
 
-const isDev = !import.meta.env.PROD;
-
 const canEdit = computed(() => {
-  return plan.value && !plan.value.productionCompleted;
+  return plan.value && plan.value.productionStatus !== 'COMPLETED';
 });
 
 const loadSchedule = async () => {
@@ -204,10 +201,10 @@ const loadSchedule = async () => {
         firstWeekCapacity: scheduleData.firstWeekCapacity,
         secondWeekCapacity: scheduleData.secondWeekCapacity
       });
-      if (scheduleData.requestId) {
-        const planData = await productionRequestApi.getById(scheduleData.requestId);
-        if (planData) {
-          plan.value = planData;
+      if (scheduleData.bulkOrderId) {
+        const orderData = await bulkOrderApi.getById(scheduleData.bulkOrderId);
+        if (orderData) {
+          plan.value = orderData;
         }
       }
     }
@@ -259,7 +256,7 @@ const queryReports = async () => {
   }
   try {
     reportLoading.startLoading();
-    const result = await productionReportApi.listByPlanId(plan.value.id);
+    const result = await productionReportApi.listByBulkOrderId(plan.value.id);
     reports.value = (result || []).filter(report => report.scheduleId === props.scheduleId);
   } catch (error) {
     console.error('查询日报列表失败:', error);
@@ -272,7 +269,7 @@ const queryReports = async () => {
 const loadAvailableFactories = async () => {
   if (!plan.value?.id) return;
   try {
-    availableFactories.value = await productionReportApi.getAvailableFactories(plan.value.id);
+    availableFactories.value = await productionReportApi.getAvailableFactories(plan.value.id!);
   } catch (e) {
     console.error('加载可报工工厂列表失败:', e);
     Notifier.messageError('加载可报工工厂列表失败');

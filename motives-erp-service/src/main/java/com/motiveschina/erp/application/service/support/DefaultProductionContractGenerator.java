@@ -15,7 +15,6 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
-import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -94,7 +93,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
             var bulkOrderIds = schedules.stream()
-                .map(ProductionSchedule::getBulkOrderId)
+                .map(schedule -> schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
@@ -109,8 +108,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             int rowIndex = 1;
 
             for (ProductionSchedule schedule : schedules) {
-                var plan = schedule.getRequest();
-                var bulkOrder = bulkOrderMap.get(schedule.getBulkOrderId());
+                var bulkOrder = bulkOrderMap.get(schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null);
 
                 BulkBom bulkBom = bulkOrder != null ? bulkOrder.getBom() : null;
 
@@ -126,7 +124,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
                 totalQuantitySum += schedule.getQuantity() != null ? schedule.getQuantity() : 0;
 
-                itemViewList.add(new ItemViewModel(rowIndex++, schedule, plan, bulkOrder, bulkBom,
+                itemViewList.add(new ItemViewModel(rowIndex++, schedule, bulkOrder, bulkBom,
                     unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
             }
 
@@ -220,7 +218,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     private static class ItemViewModel {
         private final int rowNo;
         private final ProductionSchedule schedule;
-        private final ProductionRequest plan;
         private final BulkOrder bulkOrder;
         private final BulkBom bulkBom;
         private final String styleNo;
@@ -238,17 +235,16 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String productName;
 
         public ItemViewModel(int rowNo, ProductionSchedule schedule,
-                             ProductionRequest plan, BulkOrder bulkOrder,
+                             BulkOrder bulkOrder,
                              BulkBom bulkBom,
                              BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
                              BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
             this.rowNo = rowNo;
             this.schedule = schedule;
-            this.plan = plan;
             this.bulkOrder = bulkOrder;
             this.bulkBom = bulkBom;
             this.styleNo = bulkOrder != null && bulkOrder.getStyle() != null ? bulkOrder.getStyle().getStyleNo() : null;
-            this.customer = plan != null ? plan.getCustomer() : null;
+            this.customer = bulkOrder != null ? bulkOrder.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
             this.quantity = schedule.getQuantity();
             this.unitPrice = unitPrice;

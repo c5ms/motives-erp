@@ -12,7 +12,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="款名" prop="styleName">
-            <span>{{ plan.style?.styleName || '-' }}</span>
+            <span>{{ order?.style?.styleName || '-' }}</span>
           </el-form-item>
           <el-form-item label="颜色" prop="color">
             <el-input v-model="reportEditor.data.color" :disabled="!canEdit" class="report-form-input" maxlength="50" placeholder="请输入颜色"/>
@@ -62,14 +62,14 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
 import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
-import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import dayjs from "dayjs";
 
 const props = defineProps<{
-  plan: ProductionRequestDto;
+  order: BulkOrderDto;
   availableFactories: FactoryDto[];
   scheduleId?: number;
   modelValue: boolean;
@@ -90,7 +90,7 @@ const reportEditor = useDataEditor<ProductionReportDto>();
 const reportFormRef = useTemplateRef<FormInstance>('reportFormRef');
 
 const canEdit = computed(() => {
-  return props.plan && !props.plan.productionCompleted;
+  return props.order && props.order.productionStatus !== 'COMPLETED';
 });
 
 const canSave = computed(() => {
@@ -153,7 +153,7 @@ const handleDelete = async () => {
 const openNew = () => {
   reportEditor.edit({
     reportDate: dayjs().format('YYYY-MM-DD'),
-    planId: props.plan.id,
+    bulkOrderId: props.order.id,
     scheduleId: props.scheduleId,
     factoryId: props.availableFactories[0]?.id,
     color: undefined,

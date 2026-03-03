@@ -83,11 +83,14 @@ public class BulkOrderVo {
     @Schema(description = "颜色")
     private String color;
 
-    @Schema(description = "总件数", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalQuantity;
+    @Schema(description = "订单总件数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalOrderQuantity;
 
-    @Schema(description = "总金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal totalAmount;
+    @Schema(description = "订单总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalOrderAmount;
+
+    @Schema(description = "排产预计金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal scheduledAmount;
 
     @Size(max = 50, message = "价格条款长度不能超过 50 个字符")
     @Schema(description = "价格条款")
@@ -118,7 +121,10 @@ public class BulkOrderVo {
     @Schema(description = "预算状态")
     private CompleteStatus budgetStatus;
 
-    @Schema(description = "排产状态")
+    @Schema(description = "排产完成状态")
     private CompleteStatus scheduleStatus;
+
+    @Schema(description = "生产完成状态")
+    private CompleteStatus productionStatus;
 
 }

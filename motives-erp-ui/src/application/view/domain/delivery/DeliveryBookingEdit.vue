@@ -24,9 +24,9 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="DeliveryBookingService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button v-if="DeliveryBookingService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-        <el-button v-if="DeliveryBookingService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button :disabled="!DeliveryBookingService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!DeliveryBookingService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button :disabled="!DeliveryBookingService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </template>
 

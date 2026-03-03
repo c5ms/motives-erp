@@ -192,7 +192,7 @@ public class BulkBom extends AbstractDomainRoot {
     private BulkBomPo summaryOrders(BulkOrder order) {
         var po = new BulkBomPo();
         po.setPo(order.getPo());
-        po.setQuantity(order.getTotalQuantity() != null ? order.getTotalQuantity() : 0);
+        po.setQuantity(order.getTotalOrderQuantity() != null ? order.getTotalOrderQuantity() : 0);
         return po;
     }
 

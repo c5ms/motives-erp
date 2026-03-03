@@ -26,7 +26,7 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
@@ -34,9 +34,11 @@
     <div class="space-y-1">
       <app-panel :icon="FileText" title="出运委托信息">
         <template #buttons>
-          <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
-          <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
-          <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+          <el-button-group>
+            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
+            <el-button v-if="!detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+          </el-button-group>
         </template>
         <div class="px-2 py-2">
           <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">

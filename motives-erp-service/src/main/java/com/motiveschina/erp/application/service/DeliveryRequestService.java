@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
@@ -132,6 +132,7 @@ public class DeliveryRequestService {
         var request = deliveryRequestRepository.require(requestId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
         for (var ship : bulkShipments) {
+            AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提出运委托的走货计划");
             ship.requestDelivery(requestId);
             bulkShipmentRepository.save(ship);
         }

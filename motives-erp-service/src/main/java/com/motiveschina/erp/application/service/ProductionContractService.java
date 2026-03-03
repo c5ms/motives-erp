@@ -262,7 +262,7 @@ public class ProductionContractService {
             .orElseGet(() -> {
                 var newFee = new ProductionContractFee();
                 newFee.setSchedule(schedule);
-                newFee.setBulkOrderId(schedule.getBulkOrderId());
+                newFee.setBulkOrderId(schedule.getBulkOrder().getId());
                 schedule.getFees().add(newFee);
                 return newFee;
             });

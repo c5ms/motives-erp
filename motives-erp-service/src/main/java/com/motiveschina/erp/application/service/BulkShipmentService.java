@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
@@ -9,7 +10,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -48,20 +49,21 @@ public class BulkShipmentService {
         if (shipment.isNew()) {
             AssertionUtils.must(dto.getProductionScheduleId() != null, "请选择排产");
             var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId()).orElseThrow(() -> BusinessException.of("排产不存在"));
-            AssertionUtils.must(!schedule.isCompleted(), "该排产已完成，不可创建走货计划");
-            AssertionUtils.must(schedule.getBulkOrderId() != null, "排产未关联大货订单");
+            AssertionUtils.must(!schedule.getIsCompleted(), "该排产已完成，不可创建走货计划");
+            AssertionUtils.must(schedule.getBulkOrder() != null, "排产未关联大货订单");
             AssertionUtils.must(schedule.getCustomer() != null, "排产未关联客户");
 
-            var bulkOrder = bulkOrderRepository.require(schedule.getBulkOrderId());
+            var bulkOrder = schedule.getBulkOrder();
 
             shipment.setStyle(bulkOrder.getStyle());
             shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setCustomer(schedule.getCustomer());
             shipment.setBulkOrder(bulkOrder);
-            shipment.setFactory(schedule.getFactory());
+            shipment.setOutboundFactory(schedule.getFactory());
+            shipment.setTakingFactory(bulkOrder.getTakingFactory());
             shipment.setProductionScheduleId(schedule.getId());
         } else {
-            AssertionUtils.must(shipment.getDeliveringStatus() == BulkShipmentDelivering.DRAFT, "仅计划中的走货计划可修改");
+            AssertionUtils.must(shipment.getStatus().ordinal() <= BulkShipmentStatus.ACCEPTED.ordinal(), "计划已受理，不可更改");
         }
 
         shipment.setInvoiceNo(dto.getInvoiceNo());
@@ -79,7 +81,7 @@ public class BulkShipmentService {
         shipment.setCartonQuantity(dto.getCartonQuantity());
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
-        shipment.setFinal(dto.getIsFinal() != null && dto.getIsFinal());
+        shipment.setIsFinal(BooleanUtil.isTrue(dto.getIsFinal()));
         shipment.tidy();
         return bulkShipmentConverter.toDto(bulkShipmentRepository.save(shipment));
     }
@@ -90,12 +92,19 @@ public class BulkShipmentService {
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> b.like(root.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"))
-            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("deliveringStatus"), query.getStatus()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(Objects.nonNull(query.getProductionScheduleId()), (root, q, b) -> b.equal(root.get("productionScheduleId"), query.getProductionScheduleId()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
         var page = bulkShipmentRepository.findAll(spec, pageable);
         return page.map(bulkShipmentConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listAllSchedulesForTree() {
+        var schedules = productionScheduleRepository.findByIsDeliveredFalse();
+        return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -115,7 +124,7 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
-        AssertionUtils.must(shipment.getDeliveringStatus() == BulkShipmentDelivering.DRAFT, "仅计划中的走货计划可删除");
+        AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.DRAFT, "仅计划中的走货计划可删除");
         bulkShipmentRepository.delete(shipment);
     }
 }

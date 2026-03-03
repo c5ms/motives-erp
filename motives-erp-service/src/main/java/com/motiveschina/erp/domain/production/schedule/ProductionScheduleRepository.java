@@ -15,17 +15,13 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.customer.id = :customerId AND s.contract IS NULL")
     List<ProductionSchedule> findAvailableForContract(@Param("factoryId") Long factoryId, @Param("customerId") Long customerId);
 
-    List<ProductionSchedule> findByRequestId(@Param("planId") Long planId);
+    List<ProductionSchedule> findByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
 
     List<ProductionSchedule> findByContractId(@Param("contractId") Long contractId);
 
-    @Query("SELECT DISTINCT s.factory FROM ProductionSchedule s WHERE s.request.id = :requestId")
-    List<Factory> findFactoryIdsByRequestId(@Param("requestId") Long requestId);
-
-    List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
-
-    @Query("SELECT s FROM ProductionSchedule s WHERE s.request.id = :planId AND s.factory.id = :factoryId")
-    List<ProductionSchedule> findByPlanIdAndFactoryId(@Param("planId") Long planId, @Param("factoryId") Long factoryId);
+    List<ProductionSchedule> findByBulkOrderIdAndFactoryId(@Param("bulkOrderId") Long bulkOrderId, @Param("factoryId") Long factoryId);
 
     List<ProductionSchedule> findByCustomerAndIsDelivered(Customer customer, boolean isDelivered);
+
+    List<ProductionSchedule> findByIsDeliveredFalse();
 }

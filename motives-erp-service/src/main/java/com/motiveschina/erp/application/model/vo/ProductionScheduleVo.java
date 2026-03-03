@@ -27,6 +27,9 @@ public class ProductionScheduleVo {
     @Schema(description = "客户ID")
     private Long customerId;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
+
     @Schema(description = "总排产数量")
     private Integer quantity;
 

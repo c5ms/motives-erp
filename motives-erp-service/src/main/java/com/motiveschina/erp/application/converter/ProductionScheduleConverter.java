@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,9 @@ public class ProductionScheduleConverter {
     public ProductionScheduleDto toDto(ProductionSchedule schedule) {
         if (schedule == null) return null;
         var dto = modelMapper.map(schedule, ProductionScheduleDto.class)
-            .setBulkOrder(Optional.ofNullable(schedule.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setBulkOrder(Optional.ofNullable(schedule.getBulkOrder()).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setStyleId(Optional.ofNullable(schedule.getStyle()).map(s -> s.getId()).orElse(null))
+            .setStyle(Optional.ofNullable(schedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setFees(schedule.getFees() != null ? schedule.getFees().stream().map(productionContractConverter::toDto).toList() : null);
         
         var extraAmount = schedule.getFees() != null ? schedule.getFees().stream()

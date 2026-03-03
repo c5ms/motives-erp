@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -42,11 +42,17 @@ public class BulkShipmentDto {
     @Schema(description = "订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "工厂ID")
-    private Long factoryId;
+    @Schema(description = "出货工厂ID")
+    private Long outboundFactoryId;
 
-    @Schema(description = "工厂", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "出货工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo outboundFactory;
+
+    @Schema(description = "结单工厂ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long takingFactoryId;
+
+    @Schema(description = "结单工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo takingFactory;
 
     @Schema(description = "发票号")
     private String invoiceNo;
@@ -136,7 +142,7 @@ public class BulkShipmentDto {
     private String remark;
 
     @Schema(description = "运输状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkShipmentDelivering deliveringStatus;
+    private BulkShipmentStatus status;
 
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;

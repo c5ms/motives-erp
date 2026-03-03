@@ -17,7 +17,8 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="工厂" prop="factory.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="出货工厂" prop="outboundFactory.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="接单工厂" prop="takingFactory.shortName" width="100"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
@@ -34,7 +35,7 @@
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)" align="center" label="运输状态" prop="deliveringStatus" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
           <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
@@ -42,17 +43,24 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showBulkSelector" :close-on-click-modal="false" title="选择走货计划" width="880px">
-      <p class="mb-3 text-gray-600">根据委托客户筛选，仅展示已生效且未加入本委托的走货计划。</p>
+    <el-dialog v-model="showBulkSelector" :close-on-click-modal="false" title="选择走货计划" width="960px">
+      <p class="mb-3 text-gray-600">仅展示与当前委托客户一致、且<strong>未提出运委托</strong>的走货计划（草稿状态），便于识别与勾选。</p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
       <el-table ref="bulkShipmentTable" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => selectedBulks = rows">
         <el-table-column align="center" type="selection" width="55"/>
-        <el-table-column label="编号" prop="no" width="130"/>
-        <el-table-column label="发票号" prop="invoiceNo" width="130"/>
-        <el-table-column label="客户" prop="customer.shortName" width="100"/>
-        <el-table-column :formatter="(row: BulkShipmentDto) => row.shipDate ? utils.formatter.date(row.shipDate, SystemFormats.date) : ''" label="船期" prop="shipDate" width="110"/>
-        <el-table-column align="right" label="计划数量" prop="planQuantity" width="80"/>
-        <el-table-column label="运输方式" prop="transportType" width="90"/>
+        <el-table-column label="走货编号" prop="no" min-width="130"/>
+        <el-table-column label="发票号" prop="invoiceNo" min-width="110"/>
+        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="95"/>
+        <el-table-column label="大货订单" width="130">
+          <template #default="{ row }">
+            <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="计划数量" prop="planQuantity" width="90"/>
+        <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
       </el-table>
       <template #footer>
         <div class="flex justify-end gap-2">

@@ -5,13 +5,14 @@ import type { ProductionContractFeeDto } from '@/application/model/dto/Productio
 
 export interface ProductionScheduleDto {
   id?: number;
-  requestId?: number;
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;
+  styleId?: number;
+  style?: { styleNo?: string };
   quantity?: number;
   deliveredQty?: number;
   deliveryDate?: string;

@@ -27,7 +27,13 @@ public class BulkShipmentConverter {
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
         if (shipment == null) return null;
+        var outbound = shipment.getOutboundFactory();
+        var taking = shipment.getTakingFactory();
         return modelMapper.map(shipment, BulkShipmentDto.class)
+            .setOutboundFactoryId(outbound != null ? outbound.getId() : null)
+            .setOutboundFactory(Optional.ofNullable(outbound).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setTakingFactoryId(taking != null ? taking.getId() : null)
+            .setTakingFactory(Optional.ofNullable(taking).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
             .setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> modelMapper.map(d, DeliveryBookingVo.class)).orElse(null))
             .setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> modelMapper.map(c, CusExpRequestVo.class)).orElse(null))

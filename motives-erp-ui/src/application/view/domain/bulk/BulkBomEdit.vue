@@ -105,7 +105,7 @@
           <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.po" width="130">
             <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>
+          <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90"/>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
             <div class="flex items-center space-x-2">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>

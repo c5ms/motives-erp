@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.customs.export.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -170,7 +170,7 @@ public class CusExpRequestService {
             good.setBulkShipmentId(ship.getId());
             good.setElementSeq(nextSeq.getAndIncrement());
             good.setCustomer(ship.getCustomer());
-            good.setFactory(ship.getFactory());
+            good.setFactory(ship.getOutboundFactory());
             good.setCustomsQuantity(ship.getPlanQuantity() != null ? BigDecimal.valueOf(ship.getPlanQuantity()) : null);
             good.setNetWeight(ship.getTotalNetWeight());
             good.setGrossWeight(ship.getTotalGrossWeight());

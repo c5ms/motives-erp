@@ -19,11 +19,14 @@ public class BulkShipmentQuery {
     private String invoiceNo;
 
     @Schema(description = "运输状态")
-    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering status;
+    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus status;
 
     @Schema(description = "创建时间开始")
     private LocalDate createAtStart;
 
     @Schema(description = "创建时间结束")
     private LocalDate createAtEnd;
+
+    @Schema(description = "排产ID")
+    private Long productionScheduleId;
 }

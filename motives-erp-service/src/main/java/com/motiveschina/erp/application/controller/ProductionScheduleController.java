@@ -39,9 +39,9 @@ public class ProductionScheduleController {
     @Operation(summary = "保存排产记录")
     @PostMapping("productionSchedule.saveSchedule")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(@Parameter(description = "生产需求ID") @RequestParam Long planId,
+    public ProductionScheduleDto saveSchedule(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId,
                                               @Valid @RequestBody ProductionScheduleDto dto) {
-        return productionScheduleService.saveSchedule(planId, dto);
+        return productionScheduleService.saveSchedule(bulkOrderId, dto);
     }
 
     @Operation(summary = "删除排产记录")
@@ -51,10 +51,10 @@ public class ProductionScheduleController {
         productionScheduleService.deleteSchedule(id);
     }
 
-    @Operation(summary = "根据生产需求ID查询排产列表")
-    @GetMapping("productionSchedule.listByPlanId")
-    public List<ProductionScheduleDto> listByPlanId(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        return productionScheduleService.listByPlanId(planId);
+    @Operation(summary = "根据大货订单 ID 查询排产列表")
+    @GetMapping("productionSchedule.listByBulkOrderId")
+    public List<ProductionScheduleDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
+        return productionScheduleService.listByBulkOrderId(bulkOrderId);
     }
 
     @Operation(summary = "根据ID获取排产记录")

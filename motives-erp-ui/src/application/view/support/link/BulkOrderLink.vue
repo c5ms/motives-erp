@@ -37,7 +37,7 @@
             <el-descriptions-item label="订单款号">{{ bulkOrderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
             <el-descriptions-item label="客户订单号">{{ [bulkOrderDetail.data.po, bulkOrderDetail.data.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
             <el-descriptions-item label="成衣颜色">{{ bulkOrderDetail.data.color || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="大货件数">{{ bulkOrderDetail.data.totalQuantity ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="大货件数">{{ bulkOrderDetail.data.totalOrderQuantity ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate || '-' }}</el-descriptions-item>
             <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate || '-' }}</el-descriptions-item>
             <el-descriptions-item label="成衣尺码">

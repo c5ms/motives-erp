@@ -6,9 +6,9 @@ import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -31,7 +31,7 @@ import java.util.Optional;
 public class ProductionReportService {
 
     private final ProductionReportRepository productionReportRepository;
-    private final ProductionRequestRepository productionRequestRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
     private final StyleRepository styleRepository;
@@ -54,8 +54,7 @@ public class ProductionReportService {
 
     private org.springframework.data.jpa.domain.Specification<ProductionReport> buildReportSpec(ProductionReportQuery query) {
         return Specifications.query(ProductionReport.class)
-            .and(Objects.nonNull(query.getPlanId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.plan).get("id"), query.getPlanId()))
-            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.contractId), query.getContractId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
@@ -64,32 +63,31 @@ public class ProductionReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<FactoryDto> getAvailableFactories(Long planId) {
-        return productionScheduleRepository.findFactoryIdsByRequestId(planId).stream()
-            .map(factoryConverter::toDto)
+    public List<FactoryDto> getAvailableFactories(Long bulkOrderId) {
+        return productionScheduleRepository.findByBulkOrderId(bulkOrderId).stream()
+            .map(schedule -> factoryConverter.toDto(schedule.getFactory()))
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionReportDto save(ProductionReportDto dto) {
-        var plan = productionRequestRepository.require(dto.getPlanId());
+        var order = bulkOrderRepository.require(dto.getBulkOrderId());
         var factory = factoryRepository.require(dto.getFactoryId());
         var schedule = productionScheduleRepository.require(dto.getScheduleId());
         ProductionReport report;
         if (dto.getId() != null) {
             report = productionReportRepository.require(dto.getId());
         } else {
-            var existingReport = productionReportRepository.findByPlanIdAndReportDateAndFactoryIdAndScheduleId(
-                dto.getPlanId(),
+            var existingReport = productionReportRepository.findByBulkOrderIdAndReportDateAndFactoryIdAndScheduleId(
+                dto.getBulkOrderId(),
                 dto.getReportDate(),
                 dto.getFactoryId(),
                 dto.getScheduleId()
             );
             AssertionUtils.mustNot(existingReport.isPresent(), "当前日期日报数据已存在，请调整日报日期");
-            report = ProductionReport.create(dto.getReportDate(), plan, factory, schedule);
-            report.withStyle(plan.getStyle());
-            if (plan.getStyle() != null) {
-                report.withStyle(plan.getStyle());
+            report = ProductionReport.create(dto.getReportDate(), order, factory, schedule);
+            if (order.getStyle() != null) {
+                report.withStyle(order.getStyle());
             }
         }
 
@@ -124,8 +122,8 @@ public class ProductionReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionReportDto> listByPlanId(Long planId) {
-        return productionReportRepository.findByPlanId(planId).stream()
+    public List<ProductionReportDto> listByBulkOrderId(Long bulkOrderId) {
+        return productionReportRepository.findByBulkOrderId(bulkOrderId).stream()
             .map(productionReportConverter::toDto)
             .toList();
     }

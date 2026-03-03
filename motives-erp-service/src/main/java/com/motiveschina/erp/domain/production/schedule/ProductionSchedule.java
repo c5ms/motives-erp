@@ -1,11 +1,12 @@
 package com.motiveschina.erp.domain.production.schedule;
 
-import com.motiveschina.erp.domain.production.request.ProductionRequest;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,17 +27,11 @@ import java.util.List;
 public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
-     * 生产需求
+     * 大货订单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "request_id")
-    private ProductionRequest request;
-
-    /**
-     * 大货订单ID
-     */
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
     /**
      * 排产工厂
@@ -51,6 +46,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    /**
+     * 款式（从大货订单带出并持久化）
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     /**
      * 总排产数量
@@ -168,27 +170,27 @@ public class ProductionSchedule extends AbstractDomainRoot {
      * 是否 生产完成
      */
     @Column(name = "is_completed", columnDefinition = "boolean default false")
-    private boolean isCompleted = false;
+    private Boolean isCompleted = false;
 
     /**
      * 是否 出运完成
      */
     @Column(name = "is_delivered", columnDefinition = "boolean default false")
-    private boolean isDelivered = false;
+    private Boolean isDelivered = false;
 
     /**
      * 创建排产记录
      *
-     * @param request  生产需求
-     * @param factory  工厂
-     * @param quantity 加工数量
+     * @param bulkOrder 大货订单
+     * @param factory   工厂
+     * @param quantity  加工数量
      * @return 排产记录
      */
-    public static ProductionSchedule create(ProductionRequest request, Factory factory, Integer quantity) {
+    public static ProductionSchedule create(BulkOrder bulkOrder, Factory factory, Integer quantity) {
         var schedule = new ProductionSchedule();
-        schedule.setRequest(request);
-        schedule.setBulkOrderId(request.getBulkOrderId());
-        schedule.setCustomer(request.getCustomer());
+        schedule.setBulkOrder(bulkOrder);
+        schedule.setCustomer(bulkOrder.getCustomer());
+        schedule.setStyle(bulkOrder.getStyle());
         schedule.setFactory(factory);
         schedule.setQuantity(quantity);
         return schedule;

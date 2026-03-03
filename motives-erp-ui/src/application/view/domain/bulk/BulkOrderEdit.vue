@@ -8,22 +8,22 @@
           <span>·</span>
           <span>{{ bulkOrderDetail.data!.style?.styleNo ?? '-' }}</span>
           <span>·</span>
-          <span>{{ bulkOrderDetail.data!.totalQuantity ?? '-' }}</span>
+          <span>{{ bulkOrderDetail.data!.totalOrderQuantity ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data.status" text/>
         </hero-stat>
-        <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalAmount, {currency: bulkOrderDetail.data!.currency!}) }}</hero-stat>
+        <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalOrderAmount, {currency: bulkOrderDetail.data!.currency!}) }}</hero-stat>
         <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(bulkOrderDetail.data!.currency ?? '') ?? '-' }}</hero-stat>
       </template>
     </hero-header>
 
     <template #buttons>
       <el-button-group>
-        <el-button :disabled="!bulkOrderDetail.data?.permission?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!bulkOrderDetail.data?.permission?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </template>
 
@@ -32,7 +32,7 @@
         <app-panel :icon="Info" title="款式" class="w-55">
           <template #buttons>
             <el-button-group>
-              <el-button :disabled="!bulkOrderDetail.data?.permission?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
+              <el-button :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
             </el-button-group>
           </template>
 
@@ -75,9 +75,9 @@
         <app-panel :icon="FileText" title="订单信息" class="grow">
           <template #buttons>
             <el-button-group>
-              <el-button v-if="!bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.permission?.edit" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
-              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.permission?.edit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
-              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.permission?.edit" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
+              <el-button v-if="!bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
+              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
+              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
             </el-button-group>
           </template>
           <el-form ref="bulkOrderForm" :disabled="!bulkOrderDetail.isEditing" :model="bulkOrderDetail.data" class=" grid grid-cols-4" label-width="7em">

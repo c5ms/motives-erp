@@ -38,6 +38,26 @@ const bulkOrderApi = {
 
   deleteItems(orderId: number, itemIds: number[]) {
     return http.post(`bulkOrder.deleteItems?orderId=${orderId}`, itemIds);
+  },
+
+  queryForProduction(params: BulkOrderQuery, page: PageQuery) {
+    return http.get<PageResult<BulkOrderDto>>("bulkOrder.queryForProduction", {...params, ...page});
+  },
+
+  completeSchedule(orderId: number) {
+    return http.post<BulkOrderDto>(`bulkOrder.completeSchedule?orderId=${orderId}`);
+  },
+
+  pendingSchedule(orderId: number) {
+    return http.post<BulkOrderDto>(`bulkOrder.pendingSchedule?orderId=${orderId}`);
+  },
+
+  completeProduction(orderId: number) {
+    return http.post<BulkOrderDto>(`bulkOrder.completeProduction?orderId=${orderId}`);
+  },
+
+  pendingProduction(orderId: number) {
+    return http.post<BulkOrderDto>(`bulkOrder.pendingProduction?orderId=${orderId}`);
   }
 };
 

@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractPermission;
+import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -19,7 +19,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnReposi
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.core.permission.PermissionManager;
+import com.motiveschina.erp.framework.core.permission.ActionManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class MaterialPurchaseReceiptService {
 
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
-    private final PermissionManager permissionManager;
+    private final ActionManager actionManager;
 
 
     @Transactional(readOnly = true)
@@ -92,7 +92,7 @@ public class MaterialPurchaseReceiptService {
 
             // 检查合同状态权限
             var contract = materialPurchaseContractRepository.require(dto.getContractId(), "采购合同不存在: " + dto.getContractNo());
-            var contractPermission = permissionManager.getPermission(contract, MaterialPurchaseContractPermission.class);
+            var contractPermission = actionManager.getPermission(contract, MaterialPurchaseContractAction.class);
             contractPermission.getReceive().mustAllow();
 
             receipt.setContractId(contract.getId());
