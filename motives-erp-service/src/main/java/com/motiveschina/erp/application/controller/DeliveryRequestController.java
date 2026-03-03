@@ -88,4 +88,11 @@ public class DeliveryRequestController {
     public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
         return deliveryRequestService.listAvailableBulkShipments(requestId);
     }
+
+    @Operation(summary = "仅更新实际箱号（不受出运委托状态限制）")
+    @PostMapping("deliveryRequest.updateActualPackingNo")
+    public DeliveryRequestDto updateActualPackingNo(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
+                                                    @Parameter(description = "实际箱号") @RequestParam(required = false) String actualPackingNo) {
+        return deliveryRequestService.updateActualPackingNo(requestId, actualPackingNo);
+    }
 }

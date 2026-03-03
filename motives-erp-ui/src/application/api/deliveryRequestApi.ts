@@ -44,6 +44,11 @@ const deliveryRequestApi = {
   revoke(requestId: number) {
     return http.post<DeliveryRequestDto>(`deliveryRequest.revoke?requestId=${requestId}`);
   },
+
+  updateActualPackingNo(requestId: number, actualPackingNo?: string) {
+    const value = actualPackingNo ?? '';
+    return http.post<DeliveryRequestDto>(`deliveryRequest.updateActualPackingNo?requestId=${requestId}&actualPackingNo=${encodeURIComponent(value)}`);
+  },
 };
 
 export default deliveryRequestApi;

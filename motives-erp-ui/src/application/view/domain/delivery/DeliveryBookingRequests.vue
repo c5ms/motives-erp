@@ -28,11 +28,68 @@
       <el-table-column label="集装箱规格" prop="containerType" show-overflow-tooltip width="95"/>
       <el-table-column align="right" label="箱数" prop="containerQuantity" width="65"/>
       <el-table-column label="装箱方式" prop="packingDescription" show-overflow-tooltip width="90"/>
+      <el-table-column align="right" label="装箱顺序" prop="packingSequence" width="85"/>
+      <el-table-column align="center" label="订舱箱型" width="85">
+        <template #default="{ row }">{{ row.containerMode === 'LCL' ? '拼箱' : row.containerMode === 'FCL' ? '整箱' : (row.containerMode ?? '') }}</template>
+      </el-table-column>
+      <el-table-column label="预排箱号" prop="prePackingNo" show-overflow-tooltip width="95"/>
+      <el-table-column label="实际箱号" min-width="100" width="110">
+        <template #default="{ row }">
+          <template v-if="editingPackingRowId === row.id">
+            <el-input
+              v-model="editingPackingValue"
+              clearable
+              maxlength="100"
+              size="small"
+            />
+          </template>
+          <template v-else>
+            <span>{{ row.actualPackingNo || '-' }}</span>
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column label="备注" min-width="90" prop="remark" show-overflow-tooltip/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" align="center" label="状态" prop="status" width="85"/>
-      <el-table-column v-if="DeliveryBookingService.canAddRequests(booking)" align="center" fixed="right" label="操作" width="90">
+      <el-table-column align="center" fixed="right" label="操作" width="170">
         <template #default="{ row }">
-          <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
+          <template v-if="editingPackingRowId === row.id">
+            <el-button-group>
+              <el-button
+                :icon="Check"
+                :loading="savingActualPackingId === row.id"
+                size="small"
+                type="success"
+                @click="handleSaveActualPacking(row)"
+              >
+                保存
+              </el-button>
+              <el-button
+                :icon="Back"
+                size="small"
+                @click="handleCancelActualPacking(row)"
+              >
+                取消
+              </el-button>
+            </el-button-group>
+          </template>
+          <template v-else>
+            <el-button
+              :icon="Edit"
+              size="small"
+              @click="handleEditActualPacking(row)"
+            >
+              编辑
+            </el-button>
+            <el-button
+              v-if="DeliveryBookingService.canAddRequests(booking)"
+              :icon="Delete"
+              size="small"
+              type="danger"
+              @click="handleRemove(row)"
+            >
+              移除
+            </el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
@@ -77,12 +134,13 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
+import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -101,6 +159,11 @@ const loading = useLoading();
 const showSelector = ref(false);
 const availableGrid = useDataGrid<DeliveryRequestDto>();
 const requests = ref<DeliveryRequestDto[]>([]);
+
+// 实际箱号行内编辑状态
+const editingPackingRowId = ref<number | null>(null);
+const editingPackingValue = ref<string>("");
+const savingActualPackingId = ref<number | null>(null);
 
 const loadRequests = async () => {
   if (!props.booking?.id) return;
@@ -147,6 +210,50 @@ const handleRemove = async (row: DeliveryRequestDto) => {
   Notifier.messageSuccess("已移除");
   await loadRequests();
   emits("requests-changed");
+};
+
+const handleEditActualPacking = (row: DeliveryRequestDto) => {
+  if (row.id == null) return;
+  editingPackingRowId.value = row.id;
+  editingPackingValue.value = (row.actualPackingNo ?? "").trim();
+};
+
+const handleCancelActualPacking = (row: DeliveryRequestDto) => {
+  // 取消时只退出编辑态，不调用后端，行数据保持为最后一次已保存的值
+  editingPackingRowId.value = null;
+  editingPackingValue.value = "";
+};
+
+const handleSaveActualPacking = async (row: DeliveryRequestDto) => {
+  if (row.id == null) return;
+  const original = (row.actualPackingNo ?? "").trim();
+  const next = editingPackingValue.value.trim();
+
+  // 避免无变化也发请求
+  if (original === next) {
+    editingPackingRowId.value = null;
+    editingPackingValue.value = "";
+    return;
+  }
+
+  try {
+    savingActualPackingId.value = row.id;
+    const updated = await deliveryRequestApi.updateActualPackingNo(row.id, next || undefined);
+
+    const idx = requests.value.findIndex((r) => r.id === row.id);
+    if (idx >= 0) {
+      requests.value[idx] = { ...requests.value[idx], ...updated };
+    }
+
+    editingPackingRowId.value = null;
+    editingPackingValue.value = "";
+    Notifier.messageSuccess("已保存");
+    emits("requests-changed");
+  } catch (e) {
+    Notifier.messageError((e as Error)?.message ?? "保存失败");
+  } finally {
+    savingActualPackingId.value = null;
+  }
 };
 
 watch(() => props.booking?.version, () => {

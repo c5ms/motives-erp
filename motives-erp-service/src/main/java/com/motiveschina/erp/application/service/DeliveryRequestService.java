@@ -174,4 +174,11 @@ public class DeliveryRequestService {
     public Optional<DeliveryRequestDto> getById(Long id) {
         return deliveryRequestRepository.findById(id).map(deliveryRequestConverter::toDto);
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto updateActualPackingNo(Long requestId, String actualPackingNo) {
+        var request = deliveryRequestRepository.require(requestId);
+        request.setActualPackingNo(actualPackingNo);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
 }
