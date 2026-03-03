@@ -89,7 +89,7 @@
           <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
             <el-table-column :formatter="appGridFormatter.link(handleEdit)" label="走货编号" prop="no" width="140"/>
             <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
-            <el-table-column label="走货完成" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('是', 'success')"/>
+            <el-table-column label="最后一次" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('最后一次走货', 'success')"/>
             <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
             <el-table-column label="订单客户" prop="customer.shortName" width="100"/>
             <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
@@ -138,7 +138,7 @@
           <el-button v-if="shipmentEditor.data?.id && canDelete(shipmentEditor.data)" :icon="Delete" :loading="shipmentEditor.isLoading" type="danger" @click="handleDelete(shipmentEditor.data)">删除</el-button>
         </template>
         <template #default>
-          <div class="pl-10">
+          <div class="pl-10 space-y-1">
             <el-descriptions v-if="selectedScheduleDto" :column="3" border>
               <el-descriptions-item label="大货订单号">
                 <bulk-order-link v-if="selectedScheduleDto.bulkOrder?.no" :no="selectedScheduleDto.bulkOrder.no"/>
@@ -190,26 +190,31 @@
               <el-descriptions-item label="总体积">{{ shipmentEditor.data?.totalVolume != null ? utils.formatter.number(shipmentEditor.data.totalVolume, {digits: 3}) : '-' }}</el-descriptions-item>
               <el-descriptions-item label="总价">{{ shipmentEditor.data?.totalAmount != null ? utils.formatter.number(shipmentEditor.data.totalAmount, {digits: 2}) : '-' }}</el-descriptions-item>
             </el-descriptions>
+
+            <el-alert type="warning" class="mt-2" :closable="false">
+             <span>如果选择用纸箱装箱的话，要在毛重净重包含纸箱的重量</span>
+            </el-alert>
+
           </div>
           <div>
             <el-form ref="shipmentFormRef" :model="shipmentEditor.data" label-width="8em" @submit.prevent class="mt-2">
               <div class="grid grid-cols-2 gap-x-4">
-                <el-form-item label="发票号" prop="invoiceNo">
+                <el-form-item label="发票号" prop="invoiceNo" :rules="[{ required: true, message: '请输入发票号' }]">
                   <el-input v-model.trim="shipmentEditor.data.invoiceNo" clearable maxlength="50" placeholder="走货发票号"/>
                 </el-form-item>
-                <el-form-item label="走货船期" prop="shipDate">
+                <el-form-item label="走货船期" prop="shipDate" :rules="[{ required: true, message: '请选择走货船期' }]">
                   <el-date-picker v-model="shipmentEditor.data.shipDate" type="date" value-format="YYYY-MM-DD" clearable/>
                 </el-form-item>
-                <el-form-item label="付款方式" prop="paymentMethod">
+                <el-form-item label="付款方式" prop="paymentMethod" :rules="[{ required: true, message: '请选择付款方式' }]">
                   <app-dict-select v-model="shipmentEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable placeholder="请选择"/>
                 </el-form-item>
-                <el-form-item label="运输类型" prop="transportType">
+                <el-form-item label="运输类型" prop="transportType" :rules="[{ required: true, message: '请选择运输类型' }]">
                   <app-dict-select v-model="shipmentEditor.data.transportType" :dictionary="SysDictionary.TransportType" clearable placeholder="请选择"/>
                 </el-form-item>
-                <el-form-item label="价格条款" prop="incoterms">
+                <el-form-item label="价格条款" prop="incoterms" :rules="[{ required: true, message: '请选择价格条款' }]">
                   <app-dict-select v-model="shipmentEditor.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
                 </el-form-item>
-                <el-form-item label="计划数量" prop="planQuantity">
+                <el-form-item label="计划数量" prop="planQuantity" :rules="[{ required: true, message: '请输入计划数量' }]">
                   <el-input type="number" v-model="shipmentEditor.data.planQuantity" :min="0" :precision="0" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="走货完成" prop="isFinal">
@@ -407,9 +412,9 @@ const saveShipment = async () => {
     Notifier.messageWarning("请在上方表格中选择一条排产");
     return;
   }
-  await get(shipmentFormRef)?.validate().catch(() => {
-  });
+
   try {
+    await get(shipmentFormRef)?.validate()
     shipmentEditor.startWriting();
     const saved = await bulkShipmentApi.save(shipmentEditor.data);
     shipmentEditor.merge(saved);
