@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.request.ContainerMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -80,6 +81,18 @@ public class DeliveryRequestVo {
 
     @Schema(description = "装箱方式")
     private String packingDescription;
+
+    @Schema(description = "装箱顺序")
+    private Integer packingSequence;
+
+    @Schema(description = "订舱箱型（LCL拼箱/FCL整箱）")
+    private ContainerMode containerMode;
+
+    @Schema(description = "预排箱号")
+    private String prePackingNo;
+
+    @Schema(description = "实际箱号")
+    private String actualPackingNo;
 
     @Schema(description = "备注")
     private String remark;

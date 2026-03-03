@@ -28,6 +28,14 @@ export interface DeliveryRequestDto {
   containerType?: string;
   containerQuantity?: number;
   packingDescription?: string;
+  /** 装箱顺序 */
+  packingSequence?: number;
+  /** 订舱箱型：LCL拼箱 / FCL整箱 */
+  containerMode?: string;
+  /** 预排箱号 */
+  prePackingNo?: string;
+  /** 实际箱号 */
+  actualPackingNo?: string;
   remark?: string;
   invoiceNos?: Array<string>;
   bulkShipmentId?: number;

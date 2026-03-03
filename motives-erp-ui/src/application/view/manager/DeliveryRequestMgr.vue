@@ -55,6 +55,10 @@
           <el-table-column label="集装箱规格" prop="containerType" width="95" show-overflow-tooltip/>
           <el-table-column label="集装箱数量" prop="containerQuantity" width="95" align="right"/>
           <el-table-column label="装箱方式" prop="packingDescription" width="90" show-overflow-tooltip/>
+          <el-table-column label="装箱顺序" prop="packingSequence" width="85" align="right"/>
+          <el-table-column label="订舱箱型" prop="containerMode" width="85" align="center" :formatter="(_: DeliveryRequestDto, __: unknown, cell: string) => cell === 'LCL' ? '拼箱' : cell === 'FCL' ? '整箱' : (cell ?? '')"/>
+          <el-table-column label="预排箱号" prop="prePackingNo" width="95" show-overflow-tooltip/>
+          <el-table-column label="实际箱号" prop="actualPackingNo" width="95" show-overflow-tooltip/>
           <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)"/>
         </el-table>

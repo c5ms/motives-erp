@@ -70,6 +70,21 @@
             <el-form-item label="装箱方式" prop="packingDescription">
               <el-input v-model="detail.data!.packingDescription" clearable maxlength="100"/>
             </el-form-item>
+            <el-form-item label="装箱顺序" prop="packingSequence">
+              <el-input v-model="detail.data!.packingSequence" :controls="false" :min="0" type="number"/>
+            </el-form-item>
+            <el-form-item label="订舱箱型" prop="containerMode">
+              <el-select v-model="detail.data!.containerMode" clearable placeholder="请选择" class="w-full">
+                <el-option label="拼箱" value="LCL"/>
+                <el-option label="整箱" value="FCL"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="预排箱号" prop="prePackingNo">
+              <el-input v-model="detail.data!.prePackingNo" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="实际箱号" prop="actualPackingNo">
+              <el-input v-model="detail.data!.actualPackingNo" clearable maxlength="100"/>
+            </el-form-item>
             <el-form-item class="col-span-4" label="备注" prop="remark">
               <el-input v-model="detail.data!.remark" :rows="2" type="textarea"/>
             </el-form-item>

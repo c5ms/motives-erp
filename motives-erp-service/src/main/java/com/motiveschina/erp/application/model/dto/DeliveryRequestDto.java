@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.request.ContainerMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -94,6 +95,18 @@ public class DeliveryRequestDto {
 
     @Schema(description = "装箱方式")
     private String packingDescription;
+
+    @Schema(description = "装箱顺序")
+    private Integer packingSequence;
+
+    @Schema(description = "订舱箱型（LCL拼箱/FCL整箱）")
+    private ContainerMode containerMode;
+
+    @Schema(description = "预排箱号")
+    private String prePackingNo;
+
+    @Schema(description = "实际箱号")
+    private String actualPackingNo;
 
     @Schema(description = "备注")
     private String remark;

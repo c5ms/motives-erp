@@ -97,6 +97,10 @@ public class DeliveryRequestService {
         request.setContainerType(dto.getContainerType());
         request.setContainerQuantity(dto.getContainerQuantity());
         request.setPackingDescription(dto.getPackingDescription());
+        request.setPackingSequence(dto.getPackingSequence());
+        request.setContainerMode(dto.getContainerMode());
+        request.setPrePackingNo(dto.getPrePackingNo());
+        request.setActualPackingNo(dto.getActualPackingNo());
         request.setRemark(dto.getRemark());
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
