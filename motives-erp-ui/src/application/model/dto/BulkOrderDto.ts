@@ -48,8 +48,8 @@ export interface BulkOrderDto {
   paymentMethod?: string;
   mainFabric?: string;
   mainComposition?: string;
-  factoryId?: number;
-  factory?: Partial<FactoryDto>;
+  takingFactoryId?: number;
+  takingFactory?: Partial<FactoryDto>;
   status?: string;
   remark?: string;
   items?: Array<BulkOrderItemDto>;

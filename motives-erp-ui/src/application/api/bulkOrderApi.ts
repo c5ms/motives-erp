@@ -28,6 +28,10 @@ const bulkOrderApi = {
     return http.post<BulkOrderDto>(`bulkOrder.submit?id=${id}`);
   },
 
+  changeStyle(bulkOrderId: number, styleId: number) {
+    return http.post<BulkOrderDto>("bulkOrder.changeStyle", { bulkOrderId, styleId });
+  },
+
   saveItems(orderId: number, items: BulkOrderItemDto[]) {
     return http.post<BulkOrderItemDto[]>(`bulkOrder.saveItems?orderId=${orderId}`, items);
   },

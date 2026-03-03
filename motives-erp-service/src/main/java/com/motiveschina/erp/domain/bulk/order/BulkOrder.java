@@ -153,7 +153,7 @@ public class BulkOrder extends AbstractDomainRoot {
     // 接单工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
-    private Factory factory;
+    private Factory takingFactory;
 
     // 订单状态
     @Enumerated(EnumType.STRING)

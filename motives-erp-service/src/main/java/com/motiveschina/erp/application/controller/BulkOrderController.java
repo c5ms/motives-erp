@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.BulkOrderService;
@@ -62,6 +63,12 @@ public class BulkOrderController {
     @PostMapping("bulkOrder.submit")
     public BulkOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         return bulkOrderService.submit(id);
+    }
+
+    @Operation(summary = "变更款式")
+    @PostMapping("bulkOrder.changeStyle")
+    public BulkOrderDto changeStyle(@Validated @RequestBody BulkOrderChangeStyleCommand command) {
+        return bulkOrderService.changeStyle(command);
     }
 
     @Operation(summary = "保存订单明细")

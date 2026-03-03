@@ -150,11 +150,11 @@ public class BulkOrderDto {
     @Schema(description = "主面料成分")
     private String mainComposition;
 
-    @Schema(description = "对外工厂ID")
-    private Long factoryId;
+    @Schema(description = "接单工厂ID")
+    private Long takingFactoryId;
 
-    @Schema(description = "对外工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "接单工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo takingFactory;
 
     @Schema(description = "订单状态")
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;

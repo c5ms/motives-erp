@@ -39,18 +39,15 @@
         </template>
 
         <el-form ref="bookingForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4 " label-width="7em">
-          <el-form-item class="col-span-4" label="发票号汇总" prop="invoiceNos">
+          <el-form-item class="col-span-2" label="发票号汇总" prop="invoiceNos">
             {{ detail.data?.invoiceNos?.join('/') }}
           </el-form-item>
           <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
             <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
           </el-form-item>
-          <el-form-item label="货代公司" prop="forwarderId">
-            <forwarder-select-v2 v-model="detail.data!.forwarderId"/>
-          </el-form-item>
 
           <el-form-item class="col-span-4" label="备注" prop="remark">
-            <el-input v-model="detail.data!.remark" :rows="1" clearable maxlength="1000"/>
+            <el-input v-model="detail.data!.remark" :rows="2" clearable maxlength="1000" type="textarea"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -81,7 +78,6 @@ import DeliveryBookingRequests from "@/application/view/domain/delivery/Delivery
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";
 import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";

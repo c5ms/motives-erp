@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
+import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.permission.BulkOrderPermission;
@@ -71,7 +72,7 @@ public class BulkOrderService {
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
         bulkOrder.setMainFabric(dto.getMainFabric());
         bulkOrder.setMainComposition(dto.getMainComposition());
-        bulkOrder.setFactory(dto.getFactoryId() != null ? factoryRepository.findById(dto.getFactoryId()).orElse(null) : null);
+        bulkOrder.setTakingFactory(dto.getTakingFactoryId() != null ? factoryRepository.findById(dto.getTakingFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(dto.getRemark());
         if (dto.getQuotationId() != null) {
             bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
@@ -96,6 +97,24 @@ public class BulkOrderService {
         var bulkOrder = bulkOrderRepository.require(id);
         AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.DRAFT, "只有草稿状态可删除");
         bulkOrderRepository.delete(bulkOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto changeStyle(BulkOrderChangeStyleCommand command) {
+        var bulkOrder = bulkOrderRepository.require(command.getBulkOrderId());
+        var permission = permissionManager.getPermission(bulkOrder, BulkOrderPermission.class);
+        permission.getEdit().mustAllow();
+
+        var style = styleRepository.require(command.getStyleId());
+        AssertionUtils.must(!style.hasTheSameId(bulkOrder.getStyle()), "新款式不能与当前款式相同");
+        bulkOrder.setStyle(style);
+        bulkOrder.setStyleDescription(style.getStyleDescription());
+        bulkOrder.setQuotation(null);
+        bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
+        bulkOrder.setBom(null);
+        bulkOrder.tidy();
+        bulkOrderRepository.save(bulkOrder);
+        return bulkOrderConverter.toDto(bulkOrder);
     }
 
     @Transactional(rollbackFor = Exception.class)

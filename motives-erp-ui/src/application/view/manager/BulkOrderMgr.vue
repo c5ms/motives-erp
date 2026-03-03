@@ -111,8 +111,8 @@
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
           </el-form-item>
-          <el-form-item label="接单工厂" prop="factoryId">
-            <factory-select-v2 v-model="bulkOrderCreator.data.factoryId" clearable placeholder="请选择接单工厂"/>
+          <el-form-item label="接单工厂" prop="takingFactoryId">
+            <factory-select-v2 v-model="bulkOrderCreator.data.takingFactoryId" clearable placeholder="请选择接单工厂"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
             <el-input v-model.trim="bulkOrderCreator.data.styleDescription" :rows="3" clearable maxlength="500" placeholder="请输入款描述" type="textarea"/>

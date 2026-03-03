@@ -24,7 +24,6 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +45,6 @@ public class DeliveryBookingService {
 
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final CustomerRepository customerRepository;
-    private final ForwarderRepository forwarderRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionManager productionManager;
@@ -75,7 +73,6 @@ public class DeliveryBookingService {
         booking.setCustomer(customerRepository.require(dto.getCustomerId()));
         booking.setGoodType(dto.getGoodType());
         booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
-        booking.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
         booking.setRemark(dto.getRemark());
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }

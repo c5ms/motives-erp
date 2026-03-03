@@ -33,7 +33,7 @@
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="客户">{{ bulkOrderDetail.data.customer?.shortName || bulkOrderDetail.data.customer?.name || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="接单工厂">{{ bulkOrderDetail.data.factory?.shortName || bulkOrderDetail.data.factory?.name || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="接单工厂">{{ bulkOrderDetail.data.takingFactory?.shortName || bulkOrderDetail.data.takingFactory?.name || '-' }}</el-descriptions-item>
             <el-descriptions-item label="订单款号">{{ bulkOrderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
             <el-descriptions-item label="客户订单号">{{ [bulkOrderDetail.data.po, bulkOrderDetail.data.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
             <el-descriptions-item label="成衣颜色">{{ bulkOrderDetail.data.color || '-' }}</el-descriptions-item>

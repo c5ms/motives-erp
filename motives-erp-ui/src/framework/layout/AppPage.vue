@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col h-full  overflow-y-scroll">
+  <div class="flex flex-col h-full overflow-y-scroll">
 
     <!-- 导航条 -->
     <nav class="bg-gray-200 border-b border-b-gray-300 shadow px-1 py-1.5 sticky top-0 z-20">
@@ -16,17 +16,17 @@
         <div class="space-x-1 ">
           <slot name="buttons"/>
           <el-button-group>
-            <el-button @click="handleRefresh" title="刷新" :icon="Refresh" type="primary" />
-            <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" :icon="Share" type="primary" />
+            <el-button @click="handleRefresh" title="刷新" :icon="Refresh" type="primary"/>
+            <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" :icon="Share" type="primary"/>
           </el-button-group>
         </div>
       </div>
     </nav>
 
     <!-- body  -->
-    <main class="grow p-1" v-loading="props.isLoading || isRefreshing" element-loading-text="服务器连接中...">
-      <div class="size-full rounded overflow-auto" v-if="!isRefreshing" >
-          <slot v-if="props.isReady"/>
+    <main class="grow p-1 border-r border-r-gray-300" v-loading="props.isLoading " element-loading-text="服务器连接中...">
+      <div class="size-full rounded overflow-auto">
+        <slot v-if="props.isReady"/>
       </div>
     </main>
 
@@ -40,7 +40,7 @@
 import {ApplicationOne, Home, Refresh, Right, Share} from "@icon-park/vue-next";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute} from "vue-router";
-import {nextTick, ref} from "vue";
+import {inject} from "vue";
 
 const props = defineProps({
   isLoading: {type: Boolean, default: false},
@@ -51,20 +51,15 @@ const props = defineProps({
   meta: {type: String, default: ''},
 });
 
-
 const route = useRoute();
-const emits = defineEmits(['refresh']);
-const isRefreshing = ref(false);
+const layout= inject('layout') as any;
 
 const handleOpenInNewTab = () => {
   window.open(window.location.href, route.name?.toString());
 };
 
 const handleRefresh = () => {
-  isRefreshing.value = true
-  nextTick(() => {
-    isRefreshing.value = false
-  })
+  layout.refresh();
 }
 
 

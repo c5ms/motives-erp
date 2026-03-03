@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
@@ -45,12 +44,6 @@ public class DeliveryBookingDto {
 
     @Schema(description = "费用分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
-
-    @Schema(description = "货代公司ID")
-    private Long forwarderId;
-
-    @Schema(description = "货代公司", accessMode = Schema.AccessMode.READ_ONLY)
-    private ForwarderVo forwarderVo;
 
     @Schema(description = "备注")
     private String remark;
