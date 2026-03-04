@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.customs.manual;
+package com.motiveschina.erp.domain.customs.sas;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
@@ -15,16 +15,16 @@ import java.math.BigDecimal;
 /**
  * 电子手册料件表体
  */
-@Table(name = "npts_eml_img")
+@Table(name = "sas_npts_eml_img")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class NptsEmlImg extends AbstractDomainRoot {
+public class SasNptsEmlImg extends AbstractDomainRoot {
 
     @ManyToOne
-    @JoinColumn(name = "npts_eml_head_id")
-    private NptsEmlHead nptsEmlHead;
+    @JoinColumn(name = "sas_npts_eml_head_id")
+    private SasNptsEmlHead sasNptsEmlHead;
 
     /**
      * 预录入统一编号

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.customs.manual;
+package com.motiveschina.erp.domain.customs.sas;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -12,15 +12,15 @@ import java.math.BigDecimal;
  * 电子手册单耗表体
  */
 @Entity
-@Table(name = "npts_eml_map")
+@Table(name = "sas_npts_eml_map")
 @Getter
 @Setter
 @FieldNameConstants
-public class NptsEmlConsume extends AbstractDomainRoot {
+public class SasNptsEmlConsume extends AbstractDomainRoot {
 
     @ManyToOne
-    @JoinColumn(name = "npts_eml_head_id")
-    private NptsEmlHead nptsEmlHead;
+    @JoinColumn(name = "sas_npts_eml_head_id")
+    private SasNptsEmlHead sasNptsEmlHead;
 
     /** 预录入统一编号 */
     @Column(name = "seq_no")

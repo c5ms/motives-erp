@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.customs.manual;
+package com.motiveschina.erp.domain.customs.sas;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -14,12 +14,12 @@ import java.util.List;
 /**
  * 电子手册表头
  */
-@Table(name = "npts_eml_head")
+@Table(name = "sas_npts_eml_head")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class NptsEmlHead extends AbstractDomainRoot {
+public class SasNptsEmlHead extends AbstractDomainRoot {
 
     /** 预录入统一编号 */
     @Column(name = "seq_no")
@@ -185,13 +185,16 @@ public class NptsEmlHead extends AbstractDomainRoot {
     @Column(name = "col1")
     private String col1;
 
-    @OneToMany(mappedBy = "nptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NptsEmlImg> nptsEmlImgs = new ArrayList<>();
+    /** 电子手册料件表体 */
+    @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SasNptsEmlImg> sasNptsEmlImgs = new ArrayList<>();
 
-    @OneToMany(mappedBy = "nptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NptsEmlExg> nptsEmlExgs = new ArrayList<>();
+    /** 电子手册成品表体 */
+    @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SasNptsEmlExg> sasNptsEmlExgs = new ArrayList<>();
 
-    @OneToMany(mappedBy = "nptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NptsEmlConsume> nptsEmlConsumes = new ArrayList<>();
+    /** 电子手册单耗表体 */
+    @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SasNptsEmlConsume> sasNptsEmlConsumes = new ArrayList<>();
 
 }
