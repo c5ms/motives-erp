@@ -72,6 +72,10 @@ import SampleProductionScheduleStatus from "@/application/model/dict/SampleProdu
 import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/dict/SampleUsagePurpose.ts";
 import ProductionScheduleStatus from "@/application/model/dict/ProductionScheduleStatus.ts";
+import ShareBillRequestFeeType from "@/application/model/dict/ShareBillRequestFeeType.ts";
+import ShareBillRequestPayeeType from "@/application/model/dict/ShareBillRequestPayeeType.ts";
+import ShareBillRequestStatus from "@/application/model/dict/ShareBillRequestStatus.ts";
+import ShareLogisticsBillStatus from "@/application/model/dict/ShareLogisticsBillStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -147,5 +151,9 @@ export default {
   SampleUsageStatus: Dictionary.fromObject(SampleUsageStatus),
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
+  ShareBillRequestFeeType: Dictionary.fromObject(ShareBillRequestFeeType),
+  ShareBillRequestPayeeType: Dictionary.fromObject(ShareBillRequestPayeeType),
+  ShareBillRequestStatus: Dictionary.fromObject(ShareBillRequestStatus),
+  ShareLogisticsBillStatus: Dictionary.fromObject(ShareLogisticsBillStatus),
 };
 
