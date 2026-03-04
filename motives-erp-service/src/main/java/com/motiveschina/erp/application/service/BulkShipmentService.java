@@ -71,7 +71,7 @@ public class BulkShipmentService {
         shipment.setPaymentMethod(dto.getPaymentMethod());
         shipment.setTransportType(dto.getTransportType());
         shipment.setIncoterms(dto.getIncoterms());
-        shipment.setPlanQuantity(dto.getPlanQuantity());
+        shipment.setShipQuantity(dto.getShipQuantity());
         shipment.setStockedQuantity(dto.getStockedQuantity());
         shipment.setGrossWeight(dto.getGrossWeight());
         shipment.setNetWeight(dto.getNetWeight());

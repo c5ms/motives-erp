@@ -35,42 +35,7 @@
               <el-button :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
             </el-button-group>
           </template>
-
-          <div class="size-full space-y-2 rounded  flex flex-col justify-between">
-            <div class="flex-1 min-w-0 space-y-1 text-sm ">
-              <div class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">客户：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bulkOrderDetail.data?.customer?.shortName || bulkOrderDetail.data?.customer?.name || '-' }}</span>
-              </div>
-              <div class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">款号：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bulkOrderDetail.data?.style?.styleNo || '-' }}</span>
-              </div>
-              <div class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">款名：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bulkOrderDetail.data?.style?.styleName || '-' }}</span>
-              </div>
-              <div class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">季节：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bulkOrderDetail.data?.style?.styleSeason || '-' }} </span>
-              </div>
-              <div class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">年份：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bulkOrderDetail.data?.style?.styleYear || '-' }}</span>
-              </div>
-              <div v-if="bulkOrderDetail.data?.style?.garmentUnit" class="flex items-center ">
-                <span class="text-gray-500 w-18 shrink-0">成衣单位：</span>
-                <span class="font-medium text-gray-800 truncate">{{ bizDictionary.GarmentUnit.findLabel(bulkOrderDetail.data?.style?.garmentUnit) }}</span>
-              </div>
-              <div v-if="bulkOrderDetail.data?.style?.styleDescription" class="flex items-start ">
-                <span class="text-gray-500 w-18 shrink-0">款式描述：</span>
-                <span class="text-gray-800 line-clamp-2">{{ bulkOrderDetail.data?.style?.styleDescription }}</span>
-              </div>
-            </div>
-            <div class="w-50 text-center border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden rounded">
-              <el-image fit="cover" src="https://pica.zhimg.com/v2-65f40967151b99f8e303b6a91b026104_r.jpg" />
-            </div>
-          </div>
+          <style-card  :style="bulkOrderDetail.data?.style"/>
         </app-panel>
         <app-panel :icon="FileText" title="订单信息" class="grow">
           <template #buttons>
@@ -123,6 +88,9 @@
             <el-form-item class="col-span-2" label="成衣尺码" prop="sizes">
               <el-input :value="bulkOrderDetail.data.sizes?.join(', ') ?? ''" disabled/>
             </el-form-item>
+            <el-form-item label="物料清单" prop="bulkPlanId">
+              <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
+            </el-form-item>
             <div class="col-span-4 grid grid-cols-2">
               <el-form-item class="col-span-4" label="交货地址" prop="deliveryAddress">
                 <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
@@ -134,9 +102,7 @@
                 <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" resize="none" show-word-limit type="textarea"/>
               </el-form-item>
             </div>
-            <el-form-item label="物料清单" prop="bulkPlanId">
-              <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
-            </el-form-item>
+
           </el-form>
         </app-panel>
       </div>
@@ -167,6 +133,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
+import StyleCard from "@/application/view/domain/style/StyleCard.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto";
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
 import utils from "@/framework/util/Utils.ts";

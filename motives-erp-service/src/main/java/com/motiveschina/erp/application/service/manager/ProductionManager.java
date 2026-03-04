@@ -108,7 +108,7 @@ public class ProductionManager {
         for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
             var schedule = productionScheduleRepository.require(bulkShipment.getProductionScheduleId());
 
-            var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
+            var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.SHIPPED);
             schedule.setDeliveredQty(totalDelivered);
 
             var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);

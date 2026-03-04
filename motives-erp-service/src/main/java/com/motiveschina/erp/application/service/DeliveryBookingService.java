@@ -154,6 +154,7 @@ public class DeliveryBookingService {
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
                 ship.setDeliveryBookingId(null);
                 ship.setStatus(BulkShipmentStatus.REQUESTED);
+                ship.setIsStocked(false);
                 bulkShipmentRepository.save(ship);
             }
             request.unassign();
@@ -293,6 +294,7 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
+        productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 
@@ -308,7 +310,6 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.COMPLETED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.DELIVERED);
-        productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 
@@ -355,6 +356,7 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
+        productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 
@@ -368,7 +370,6 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
-        productionManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 

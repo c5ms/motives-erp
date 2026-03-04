@@ -42,7 +42,6 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import utils from "@/framework/util/Utils.ts";
-import purchaseContractUtils from "@/application/service/MaterialPurchaseContractService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -58,7 +57,7 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const canEdit = computed(() => purchaseContractUtils.canEdit(props.contract))
+const canEdit = computed(() => props.contract?.action?.edit === true)
 
 const {
   markChanged,

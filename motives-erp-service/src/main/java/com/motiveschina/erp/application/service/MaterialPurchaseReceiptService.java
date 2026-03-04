@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
@@ -92,8 +93,7 @@ public class MaterialPurchaseReceiptService {
 
             // 检查合同状态权限
             var contract = materialPurchaseContractRepository.require(dto.getContractId(), "采购合同不存在: " + dto.getContractNo());
-            var contractPermission = actionManager.getPermission(contract, MaterialPurchaseContractAction.class);
-            contractPermission.getReceive().mustAllow();
+            AssertionUtils.must(contract.getStatus()== MaterialPurchaseContractStatus.EFFECTIVE,"只有已生效状态的合同可收料");
 
             receipt.setContractId(contract.getId());
             receipt.setSupplier(contract.getSupplier());

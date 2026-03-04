@@ -29,7 +29,7 @@
                 'is-active': route.name === menu.name
               }"
               @click="handleMenuClick(menu)"
-              @click.ctrl.stop="handleOpenMenuInNewTab(menu)"
+              @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)"
             >
               <app-icon :icon="Dot" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>

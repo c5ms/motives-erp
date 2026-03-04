@@ -96,13 +96,13 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
 
-    // 计划数量
-    @Column(name = "plan_quantity")
-    private Integer planQuantity;
+    // 走货数量
+    @Column(name = "ship_quantity")
+    private Integer shipQuantity = 0;
 
     // 实际到仓数量
     @Column(name = "stocked_quantity")
-    private Integer stockedQuantity;
+    private Integer stockedQuantity = 0;
 
     // 单件毛重
     @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -175,8 +175,8 @@ public class BulkShipment extends AbstractDomainRoot {
     }
 
     public void tidy() {
-        if (planQuantity != null && planQuantity > 0) {
-            var qty = BigDecimal.valueOf(planQuantity);
+        if (shipQuantity != null && shipQuantity > 0) {
+            var qty = BigDecimal.valueOf(shipQuantity);
             if (grossWeight != null) {
                 totalGrossWeight = grossWeight.multiply(qty);
             }
@@ -184,8 +184,8 @@ public class BulkShipment extends AbstractDomainRoot {
                 totalNetWeight = netWeight.multiply(qty);
             }
         }
-        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && planQuantity != null && planQuantity > 0) {
-            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(planQuantity));
+        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
+            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
         }
     }
 

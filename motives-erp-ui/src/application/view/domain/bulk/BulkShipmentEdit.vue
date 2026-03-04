@@ -72,9 +72,9 @@
                   <app-dict-render v-if="shipmentDetail.data?.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.bulkOrder.currency"/>
                   <span v-else>-</span>
                 </el-form-item>
-                <el-form-item label="计划数量" prop="planQuantity">
-                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.planQuantity" :min="0" :precision="0" type="number"/>
-                  <span v-else>{{ shipmentDetail.data.planQuantity != null ? shipmentDetail.data.planQuantity : '-' }}</span>
+                <el-form-item label="走货数量" prop="shipQuantity">
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.shipQuantity" :min="0" :precision="0" type="number"/>
+                  <span v-else>{{ shipmentDetail.data.shipQuantity != null ? shipmentDetail.data.shipQuantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="到仓数量" prop="stockedQuantity">
                   <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.stockedQuantity" :min="0" :precision="0" type="number"/>

@@ -92,6 +92,8 @@
             <el-table-column label="最后一次" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('最后一次走货', 'success')"/>
             <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
             <el-table-column label="订单客户" prop="customer.shortName" width="100"/>
+            <el-table-column label="订单款号" prop="style.styleNo" width="100"/>
+            <el-table-column label="订单款描" prop="bulkOrder.styleDescription" width="100"/>
             <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
             <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
             <el-table-column label="大货订单号" width="130" v-slot="{row}">
@@ -108,7 +110,7 @@
             <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
             <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
             <el-table-column label="价格条款" prop="incoterms" width="90" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
-            <el-table-column label="计划出运数量" prop="planQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
+            <el-table-column label="走货数量" prop="shipQuantity" width="85" align="right" :formatter="appGridFormatter.number(0)"/>
             <el-table-column label="实际到仓数量" prop="stockedQuantity" width="95" align="right" :formatter="appGridFormatter.number(0)"/>
             <el-table-column label="单件毛重" prop="grossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
             <el-table-column label="单件净重" prop="netWeight" width="90" align="right" :formatter="appGridFormatter.number(3)"/>
@@ -214,8 +216,8 @@
                 <el-form-item label="价格条款" prop="incoterms" :rules="[{ required: true, message: '请选择价格条款' }]">
                   <app-dict-select v-model="shipmentEditor.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
                 </el-form-item>
-                <el-form-item label="计划数量" prop="planQuantity" :rules="[{ required: true, message: '请输入计划数量' }]">
-                  <el-input type="number" v-model="shipmentEditor.data.planQuantity" :min="0" :precision="0" controls-position="right"/>
+                <el-form-item label="走货数量" prop="shipQuantity" :rules="[{ required: true, message: '请输入走货数量' }]" :rules="[{ required: true, message: '请输入计划数量' }]">
+                  <el-input type="number" v-model="shipmentEditor.data.shipQuantity" :min="0" :precision="0" controls-position="right"/>
                 </el-form-item>
                 <el-form-item label="走货完成" prop="isFinal">
                   <el-checkbox v-model="shipmentEditor.data.isFinal">是（该产线最后一次走货）</el-checkbox>
@@ -359,7 +361,7 @@ function fillEditorFromSchedule(dto: BulkShipmentDto, row: ProductionScheduleDto
   dto.shipDate = row.bulkOrder?.deliveryDate;
   const qty = row.quantity ?? 0;
   const delivered = row.deliveredQty ?? 0;
-  dto.planQuantity = Math.max(0, qty - delivered);
+  dto.shipQuantity = Math.max(0, qty - delivered);
   dto.bulkOrder = row.bulkOrder;
   dto.customer = row.customer;
   dto.outboundFactory = row.factory;
@@ -384,7 +386,7 @@ function handleCreate() {
     paymentMethod: undefined,
     transportType: undefined,
     incoterms: undefined,
-    planQuantity: undefined,
+    shipQuantity: undefined,
     stockedQuantity: undefined,
     grossWeight: undefined,
     netWeight: undefined,

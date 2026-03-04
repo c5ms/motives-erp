@@ -27,9 +27,9 @@
           <el-table-column label="客户订单号" v-slot="{row}" width="150">
             {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="bulkOrder.style.styleNo" width="100"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="合同状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
+          <el-table-column label="排产状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
             <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">{{ row.contractNo || '-' }}</production-contract-link>
           </el-table-column>
@@ -42,7 +42,7 @@
               <el-button :disabled="row.stockStatus !== 'PENDING'" :icon="Play" type="primary" @click="handleCreateMaterialReturn(row)">发起核料</el-button>
             </div>
           </el-table-column>
-          <el-table-column label="生产情况" v-slot="{row}" min-width="180">
+          <el-table-column label="生产状态" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.isCompleted" type="warning">未完成</app-tag>
@@ -51,7 +51,7 @@
               <el-button v-if="row.isCompleted && canOperateProgress(row)" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
             </div>
           </el-table-column>
-          <el-table-column label="走货情况" v-slot="{row}" min-width="180">
+          <el-table-column label="走货状态" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isDelivered" type="success">已完成</app-tag>
               <app-tag v-if="!row.isDelivered" type="warning">未完成</app-tag>

@@ -36,6 +36,12 @@ public class BulkShipmentDto {
     @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "款式", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
     @Schema(description = "订单ID")
     private Long bulkOrderId;
 
@@ -102,8 +108,8 @@ public class BulkShipmentDto {
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo productionSchedule;
 
-    @Schema(description = "计划数量")
-    private Integer planQuantity;
+    @Schema(description = "走货数量")
+    private Integer shipQuantity;
 
     @Schema(description = "实际到仓数量")
     private Integer stockedQuantity;

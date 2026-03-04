@@ -5,41 +5,63 @@
     </template>
     <template #buttons>
       <el-button :disabled="!permissions.add()" :icon="Plan" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加排产计划</el-button>
+      <template v-if="!isEditingItems">
+        <el-button :disabled="!permissions.add()" :icon="Edit" @click="isEditingItems = true">编辑</el-button>
+      </template>
+      <template v-else>
+        <el-button :icon="Check" :loading="loading.isLoading" type="primary" @click="handleSaveItems">保存</el-button>
+        <el-button @click="handleCancelEditItems">取消</el-button>
+      </template>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column align="right" label="排产编号" prop="id" width="80"/>
-      <el-table-column v-slot="{row}" label="业务" min-width="260">
-        <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+      <el-table-column v-slot="{row}" label="大货订单" min-width="260">
+        <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="数量·交期·金额" min-width="180">
-        <div class="rich-cell-box text-xs flex flex-col space-y-0.5">
+      <el-table-column v-slot="{row}" label="款式" min-width="100">
+        <style-cell :style="row.style" border/>
+      </el-table-column>
+      <el-table-column v-slot="{row}" align="right" label="数量·单价" width="120">
+        <div class="rich-cell-box  flex flex-col space-y-1">
+          <div class="flex items-center justify-end gap-1">
+            <span class="text-gray-500 shrink-0">数量</span>
+            <template v-if="isEditingItems">
+              <el-input v-model.number="row.quantity" type="number" style="width: 72px"/>
+            </template>
+            <span v-else class="text-gray-800">{{ utils.formatter.number(row.quantity, {digits: 0}) || '-' }} 件</span>
+          </div>
+          <div class="flex items-center justify-end gap-1">
+            <span class="text-gray-500 shrink-0">单价</span>
+            <template v-if="isEditingItems">
+              <el-input v-model.number="row.unitPrice" placeholder="待定" type="number" style="width: 72px"/>
+            </template>
+            <span v-else class="text-gray-800">{{ row.unitPrice != null && row.unitPrice !== '' ? utils.formatter.money(Number(row.unitPrice), {currency: row.currency ?? props.paymentCurrency}) : '待定' }}</span>
+          </div>
+        </div>
+      </el-table-column>
+      <el-table-column v-slot="{row}" label="金额" min-width="140">
+        <div class="rich-cell-box  flex flex-col space-y-0.5">
           <div class="flex items-center space-x-1">
-            <span class="text-gray-500">数量</span>
-            <span class="text-gray-800">{{ utils.formatter.number(row.quantity, {digits: 0}) || '-' }} 件</span>
+            <span class="text-gray-500">加工费</span>
+            <span class="font-bold text-orange-600">{{ utils.formatter.money(row.productionAmount ?? 0, {currency: props.paymentCurrency}) }}</span>
           </div>
           <div class="flex items-center space-x-1">
-            <span class="text-gray-500">交期</span>
-            <span class="text-gray-800">{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
-          </div>
-          <div class="flex items-center space-x-1">
-            <span class="text-gray-500">金额</span>
-            <span class="font-bold text-orange-600">
-              {{ utils.formatter.money(row.productionAmount ?? 0, {currency: props.paymentCurrency}) }} + {{ utils.formatter.money(row.extraAmount ?? 0, {currency: props.paymentCurrency}) }}
-            </span>
+            <span class="text-gray-500">附加费</span>
+            <span class="font-bold text-orange-600">{{ utils.formatter.money(row.extraAmount ?? 0, {currency: props.paymentCurrency}) }}</span>
             <el-button link :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="加工工厂" min-width="130">
-        <div class="rich-cell-box">
-          <factory-cell v-if="row.factory" :factory="row.factory"/>
-        </div>
+      <el-table-column v-slot="{row}" label="交期要求" width="120">
+        <template v-if="isEditingItems">
+          <el-date-picker v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
+        </template>
+        <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
         <el-button :disabled="!permissions.delete(row)" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteItem(row)">删除</el-button>
       </el-table-column>
     </el-table>
-    <production-contract-item-stat-line :currency="paymentCurrency" :items="items"/>
 
     <el-dialog v-model="showFeesWindow.visible" :title="`附加费用管理 - ${showFeesWindow.item?.bulkOrder?.no || ''}`">
       <production-contract-fees v-if="showFeesWindow.item?.id && contract"
@@ -92,7 +114,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
+import {Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -109,8 +131,7 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractFees from "@/application/view/domain/production/ProductionContractFees.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import ProductionContractItemStatLine from "./ProductionContractSchedulesStatLine.vue";
+import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 
 const props = defineProps<{
   contractId?: number;
@@ -132,6 +153,7 @@ const emits = defineEmits(['saved'])
 
 const loading = useLoading()
 const items = ref<ProductionScheduleDto[]>([])
+const isEditingItems = ref(false)
 
 const loadItems = async () => {
   if (!props.contractId) {
@@ -251,5 +273,30 @@ const handleFeesWindowSaved = async () => {
     showFeesWindow.value = {visible: true, item: updated ?? showFeesWindow.value.item}
   }
   emits('saved')
+}
+
+const handleSaveItems = async () => {
+  if (!props.contractId) return
+  const payload = items.value.filter(row => row.id != null).map(row => ({
+    id: row.id,
+    quantity: row.quantity != null && row.quantity !== '' ? Number(row.quantity) : null,
+    unitPrice: row.unitPrice != null && row.unitPrice !== '' ? Number(row.unitPrice) : null,
+    deliveryDate: row.deliveryDate || null
+  }))
+  try {
+    loading.startLoading()
+    await productionContractApi.updateItems(props.contractId, payload)
+    Notifier.messageSuccess('保存成功')
+    await loadItems()
+    isEditingItems.value = false
+    emits('saved')
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleCancelEditItems = () => {
+  isEditingItems.value = false
+  loadItems()
 }
 </script>

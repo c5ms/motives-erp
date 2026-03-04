@@ -52,10 +52,11 @@ public class StyleService {
     public Page<StyleDto> search(@NonNull String keyword, Pageable pageable) {
         var kw = "%" + keyword + "%";
         var spec = Specifications.query(Style.class)
-            .or((root, q, b) -> b.like(root.get(Style.Fields.styleNo), kw))
-            .or((root, q, b) -> b.like(root.get(Style.Fields.styleName), kw))
-            .or((root, q, b) -> b.like(root.get(Style.Fields.styleSeason), kw))
-            .getSpec();
+            .and((root, q, b) -> b.or(
+                b.like(root.get(Style.Fields.styleNo), kw),
+                b.like(root.get(Style.Fields.styleName), kw),
+                b.like(root.get(Style.Fields.styleSeason), kw)
+            )).getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
     }
 

@@ -27,7 +27,6 @@ public class MaterialPurchaseContractActionChecker extends AbstractActionChecker
             .setDelete(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可删除"))
             .setReview(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可审核"))
             .setRevoke(Allow.allowWhen(isEffective, "只有已生效状态的合同可撤销"))
-            .setReceive(Allow.allowWhen(isEffective, "只有已生效状态的合同可收料"))
             .setRegenerateContract(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可重新生成"));
     }
 }
