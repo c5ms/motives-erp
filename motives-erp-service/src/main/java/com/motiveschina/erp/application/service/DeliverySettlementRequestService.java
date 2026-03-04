@@ -141,6 +141,7 @@ public class DeliverySettlementRequestService {
             .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<DeliverySettlementItemDto> toItemDtos(DeliverySettlementDto settlement, Long settlementOrderId) {
         return deliverySettlementRequestConverter.toItemDtos(settlementRequestRepository.require(settlement.getId()), settlementOrderId);
     }

@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
@@ -22,7 +23,6 @@ import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -49,6 +49,7 @@ public class DeliveryBookingService {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionManager productionManager;
+    private final SettlementManager settlementManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
@@ -95,6 +96,7 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
+        settlementManager.generateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
@@ -103,6 +105,7 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.DRAFT);
+        settlementManager.invalidateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 

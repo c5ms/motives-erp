@@ -32,7 +32,7 @@ public class DefaultCurrentUser implements CurrentUser {
         return purchaseResponsible.contains(type);
     }
 
-    void allowPurchase(String identity){
+    void allowPurchase(String identity) {
         purchaseResponsible.add(identity);
     }
 
