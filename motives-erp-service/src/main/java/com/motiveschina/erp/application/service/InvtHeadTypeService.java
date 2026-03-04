@@ -2,9 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.InvtHeadTypeConverter;
 import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
+import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
 import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
+import com.motiveschina.erp.application.service.support.InvtHeadTypePdfParser;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadTypeRepository;
+import com.motiveschina.erp.domain.customs.sas.InvtListType;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -22,6 +25,7 @@ public class InvtHeadTypeService {
 
     private final InvtHeadTypeRepository invtHeadTypeRepository;
     private final InvtHeadTypeConverter invtHeadTypeConverter;
+    private final InvtHeadTypePdfParser invtHeadTypePdfParser;
 
     @Transactional(readOnly = true)
     public Page<InvtHeadTypeDto> query(InvtHeadTypeQuery query, Pageable pageable) {
@@ -44,12 +48,39 @@ public class InvtHeadTypeService {
     }
 
     /**
-     * 预留 Excel 导入核注清单功能。
-     * TODO: 参考 SasNptsEmlService#importExcel，实现核注清单表头/表体从 Excel 解析与落库。
+     * 核注清单导入功能，占位兼容 Excel / PDF：
+     * <p>
+     * - 调用方可传入 Excel（.xls/.xlsx）或 PDF（.pdf）文件；
+     * - 当前优先实现 PDF 解析，Excel 导入仍保留 TODO 以便后续扩展；
+     * - 控制器层仅暴露一个导入入口，避免接口数量膨胀。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void importExcel(InputStream inputStream) {
-        // TODO 实现核注清单 Excel 导入逻辑
+    public InvtHeadTypeImportResult importFile(InputStream inputStream, String originalFilename) {
+        String lowerName = originalFilename != null ? originalFilename.toLowerCase() : "";
+        try {
+            if (lowerName.endsWith(".pdf")) {
+                InvtHeadType head = invtHeadTypePdfParser.parse(inputStream);
+                if (StringUtils.isBlank(head.getBondInvtNo())) {
+                    return InvtHeadTypeImportResult.fail("PDF 中未解析到清单编号");
+                }
+                if (invtHeadTypeRepository.findByBondInvtNo(head.getBondInvtNo()).isPresent()) {
+                    return InvtHeadTypeImportResult.fail("清单编号已存在，不允许重复导入: " + head.getBondInvtNo());
+                }
+                if (head.getInvtListTypes() != null) {
+                    for (InvtListType item : head.getInvtListTypes()) {
+                        item.setInvtHeadType(head);
+                    }
+                }
+                head = invtHeadTypeRepository.save(head);
+                int itemCount = head.getInvtListTypes() != null ? head.getInvtListTypes().size() : 0;
+                return InvtHeadTypeImportResult.ok(head.getId(), itemCount);
+            }
+
+            // TODO Excel 导入实现：参考 SasNptsEmlService#importExcel，解析 Excel 表头/表体后组装 InvtHeadType + InvtListType 并落库
+            return InvtHeadTypeImportResult.fail("Excel 导入暂未实现");
+        } catch (Exception e) {
+            return InvtHeadTypeImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+        }
     }
 }
 

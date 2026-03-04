@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
+import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
 import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
 import com.motiveschina.erp.application.service.InvtHeadTypeService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -42,19 +43,34 @@ public class InvtHeadTypeController {
         return invtHeadTypeService.getById(id);
     }
 
-    @Operation(summary = "Excel 导入核注清单类型（预留功能）")
+    /**
+     * 导入核注清单（兼容 Excel / PDF），当前优先支持 PDF 核注清单。
+     * <p>
+     * - 支持 .xls / .xlsx / .pdf 后缀文件；
+     * - Service 层根据文件类型分支到不同解析逻辑；
+     * - 为避免接口膨胀，仅保留一个导入入口，后续扩展 Excel 时复用该接口。
+     */
+    @Operation(summary = "导入核注清单（Excel / PDF）")
     @PostMapping("invtHeadType.importExcel")
-    public String importExcel(@Parameter(description = "Excel 文件（.xls 或 .xlsx）") @RequestParam("file") MultipartFile file) {
+    public String importExcel(
+        @Parameter(description = "核注清单文件（.xls / .xlsx / .pdf）") @RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            return "请选择要上传的 Excel 文件";
+            return "请选择要上传的文件";
         }
         String name = file.getOriginalFilename();
-        if (name == null || (!name.endsWith(".xls") && !name.endsWith(".xlsx"))) {
-            return "仅支持 .xls 或 .xlsx 格式";
+        if (name == null) {
+            return "文件名不能为空";
+        }
+        String lower = name.toLowerCase();
+        if (!lower.endsWith(".xls") && !lower.endsWith(".xlsx") && !lower.endsWith(".pdf")) {
+            return "仅支持 .xls、.xlsx 或 .pdf 格式";
         }
         try {
-            invtHeadTypeService.importExcel(file.getInputStream());
-            return "导入请求已接收";
+            InvtHeadTypeImportResult result = invtHeadTypeService.importFile(file.getInputStream(), name);
+            if (result.isSuccess()) {
+                return "导入成功：1 条清单，明细 " + result.getItemCount() + " 条";
+            }
+            return "导入失败：" + result.getMessage();
         } catch (Exception e) {
             return "上传失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
         }

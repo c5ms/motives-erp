@@ -5,4 +5,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InvtHeadTypeRepository extends DomainRepository<InvtHeadType, Long> {
+
+    /**
+     * 根据清单编号查找表头
+     */
+    java.util.Optional<InvtHeadType> findByBondInvtNo(String bondInvtNo);
 }
