@@ -27,7 +27,6 @@
       <app-panel title="料件表体">
         <el-table :data="detail.data?.sasNptsEmlImgs ?? []" border empty-text="暂无料件" row-key="id" show-overflow-tooltip>
           <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right"/>
-          <el-table-column label="料件成品类型" prop="mtpckEndprdType" width="100"/>
           <el-table-column label="商品料号" prop="gdsMtno" width="120"/>
           <el-table-column label="商品编码" prop="gdeCd" width="100"/>
           <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
@@ -43,7 +42,6 @@
       <app-panel title="成品表体">
         <el-table :data="detail.data?.sasNptsEmlExgs ?? []" border empty-text="暂无成品" row-key="id" show-overflow-tooltip>
           <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right"/>
-          <el-table-column label="料件成品类型" prop="mtpckEndprdType" width="100"/>
           <el-table-column label="商品料号" prop="gdsMtno" width="120"/>
           <el-table-column label="商品编码" prop="gdeCd" width="100"/>
           <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
@@ -52,21 +50,6 @@
           <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="币制" prop="dclCurr" width="70"/>
-        </el-table>
-      </app-panel>
-
-      <app-panel title="单耗表体">
-        <el-table :data="detail.data?.sasNptsEmlConsumes ?? []" border empty-text="暂无单耗" row-key="id" show-overflow-tooltip>
-          <el-table-column label="序号" prop="gseqNo" width="70" align="right"/>
-          <el-table-column label="成品序号" prop="endprdSeqNo" width="90" align="right"/>
-          <el-table-column label="成品料号" prop="endprdGdsMtno" width="120"/>
-          <el-table-column label="成品商品名称" prop="endprdGdsNm" min-width="120"/>
-          <el-table-column label="料件序号" prop="mtpckSeqNo" width="90" align="right"/>
-          <el-table-column label="料件料号" prop="mtpckGdsMtno" width="120"/>
-          <el-table-column label="料件商品名称" prop="mtpckGdsNm" min-width="120"/>
-          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
-          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
-          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
         </el-table>
       </app-panel>
     </div>
@@ -82,6 +65,7 @@ import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import Notifier from '@/framework/util/Notifier.ts';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();
@@ -93,7 +77,15 @@ const loadDetail = async () => {
   detail.startLoading();
   try {
     const data = await sasNptsEmlApi.getById(props.id);
+    if (data == null) {
+      Notifier.messageWarning('手册不存在');
+      emit('back');
+      return;
+    }
     detail.load(data);
+  } catch {
+    Notifier.messageWarning('手册不存在或加载失败');
+    emit('back');
   } finally {
     detail.finishLoading();
   }

@@ -61,6 +61,7 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemFormats } from '@/application/common/const.ts';
+import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 
 const grid = useDataGrid<SasNptsEmlHeadDto>();
 const gridParams = useDataGridParams<SasNptsEmlQuery>({});
