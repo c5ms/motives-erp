@@ -74,6 +74,7 @@ export const SystemPages = {
   cus_exp_request_mgr:         'cus.exp.request.manager',
   cus_exp_dec_mgr:             'cus.exp.dec.manager',
   sas_npts_eml_mgr:            'sas.npts.eml.manager',
+  invt_head_type_mgr:          'invt.head.type.manager',
 
   // 物料库存
   material_inventory_mgr:       'material.inventory',
