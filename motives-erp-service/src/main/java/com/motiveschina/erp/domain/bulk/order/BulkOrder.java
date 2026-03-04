@@ -14,7 +14,6 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,6 +40,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
+
+    // 所属部门
+    @Column(name = "dept_id")
+    private Long deptId;
 
     // 订单日期
     @Column(name = "order_date")

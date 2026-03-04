@@ -53,6 +53,7 @@ public class BulkOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto save(BulkOrderDto dto) {
+        var currentUser= ServiceUtils.getCurrentUser();
         var bulkOrder = Optional.ofNullable(dto.getId()).map(bulkOrderRepository::require).orElseGet(BulkOrder::new);
 
         bulkOrder.setCustomer(customerRepository.require(dto.getCustomerId()));
@@ -74,6 +75,7 @@ public class BulkOrderService {
         bulkOrder.setMainComposition(dto.getMainComposition());
         bulkOrder.setTakingFactory(dto.getTakingFactoryId() != null ? factoryRepository.findById(dto.getTakingFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(dto.getRemark());
+        bulkOrder.setDeptId(currentUser.getDeptId());
 
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));

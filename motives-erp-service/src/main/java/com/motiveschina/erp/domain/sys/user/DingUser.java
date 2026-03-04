@@ -16,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 @FieldNameConstants
-public class DingUser implements CurrentUser {
+public class DingUser{
 
     @Id
     @Column(name = "id", unique = true)
@@ -102,15 +102,5 @@ public class DingUser implements CurrentUser {
     @Convert(converter = StringListConverter.class)
     @Column(name = "roles", columnDefinition = "TEXT")
     private List<String> roles = new ArrayList<>();
-
-    public static DingUser system() {
-        DingUser system = new DingUser();
-        system.setActive(true);
-        system.setName("系统");
-        system.setRoles(List.of("ROLE_ADMIN"));
-        system.setId(-1L);
-        system.setUserId("-1");
-        return system;
-    }
 
 }

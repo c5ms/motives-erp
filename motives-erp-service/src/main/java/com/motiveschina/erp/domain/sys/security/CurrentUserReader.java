@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.user;
+package com.motiveschina.erp.domain.sys.security;
 
 public interface CurrentUserReader {
 
