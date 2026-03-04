@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.customs.filing;
+package com.motiveschina.erp.domain.customs.manual;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
