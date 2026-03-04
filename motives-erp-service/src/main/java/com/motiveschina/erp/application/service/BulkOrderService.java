@@ -1,10 +1,12 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.BooleanUtil;
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
+import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
-import com.motiveschina.erp.application.permission.BulkOrderPermission;
+import com.motiveschina.erp.application.permission.BulkOrderAction;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
@@ -15,10 +17,9 @@ import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
-import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.core.permission.PermissionManager;
+import com.motiveschina.erp.framework.core.permission.ActionManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,7 +49,7 @@ public class BulkOrderService {
 
     private final ProductionManager productionManager;
     private final BulkOrderConverter bulkOrderConverter;
-    private final PermissionManager permissionManager;
+    private final ActionManager actionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto save(BulkOrderDto dto) {
@@ -71,11 +72,9 @@ public class BulkOrderService {
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
         bulkOrder.setMainFabric(dto.getMainFabric());
         bulkOrder.setMainComposition(dto.getMainComposition());
-        bulkOrder.setFactory(dto.getFactoryId() != null ? factoryRepository.findById(dto.getFactoryId()).orElse(null) : null);
+        bulkOrder.setTakingFactory(dto.getTakingFactoryId() != null ? factoryRepository.findById(dto.getTakingFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(dto.getRemark());
-        if (dto.getQuotationId() != null) {
-            bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
-        }
+
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
@@ -83,7 +82,11 @@ public class BulkOrderService {
             bulkOrder.setScheduleStatus(CompleteStatus.PENDING);
         }
 
-        var permission = permissionManager.getPermission(bulkOrder, BulkOrderPermission.class);
+        if (dto.getQuotationId() != null) {
+            bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
+        }
+
+        var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
         permission.getEdit().mustAllow();
 
         bulkOrder.tidy();
@@ -99,10 +102,31 @@ public class BulkOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto changeStyle(BulkOrderChangeStyleCommand command) {
+        var bulkOrder = bulkOrderRepository.require(command.getBulkOrderId());
+        var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
+        permission.getEdit().mustAllow();
+
+        var style = styleRepository.require(command.getStyleId());
+        AssertionUtils.must(!style.hasTheSameId(bulkOrder.getStyle()), "新款式不能与当前款式相同");
+        bulkOrder.setStyle(style);
+        bulkOrder.setStyleDescription(style.getStyleDescription());
+        bulkOrder.setQuotation(null);
+        bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
+        bulkOrder.setBom(null);
+        bulkOrder.tidy();
+        bulkOrderRepository.save(bulkOrder);
+        return bulkOrderConverter.toDto(bulkOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto submit(Long id) {
         var bulkOrder = bulkOrderRepository.require(id);
-        bulkOrder.submit();
-        productionManager.planFor(bulkOrder);
+
+        AssertionUtils.must(bulkOrder.getQuotation() != null, "订单需要绑定报价才能提交");
+        bulkOrder.setStatus(BulkOrderStatus.EFFECTIVE);
+
+        productionManager.request(bulkOrder);
         bulkOrderRepository.save(bulkOrder);
         return bulkOrderConverter.toDto(bulkOrder);
     }
@@ -176,14 +200,56 @@ public class BulkOrderService {
         return bulkOrderRepository.findByNo(no).map(bulkOrderConverter::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public Page<BulkOrderDto> queryForProduction(BulkOrderQuery query, Pageable pageable) {
+        var spec = Specifications.query(BulkOrder.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getScheduleStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.scheduleStatus), query.getScheduleStatus()))
+            .and(Objects.nonNull(query.getProductionStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.productionStatus), query.getProductionStatus()))
+            .getSpec();
+        return bulkOrderRepository.findAll(spec, pageable).map(bulkOrderConverter::toQueryResult);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto completeSchedule(Long orderId) {
+        var order = bulkOrderRepository.require(orderId);
+        order.setScheduleStatus(CompleteStatus.COMPLETED);
+        bulkOrderRepository.save(order);
+        return bulkOrderConverter.toDto(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto pendingSchedule(Long orderId) {
+        var order = bulkOrderRepository.require(orderId);
+        order.setScheduleStatus(CompleteStatus.ONGOING);
+        bulkOrderRepository.save(order);
+        return bulkOrderConverter.toDto(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto completeProduction(Long orderId) {
+        var order = bulkOrderRepository.require(orderId);
+        order.setProductionStatus(CompleteStatus.COMPLETED);
+        bulkOrderRepository.save(order);
+        return bulkOrderConverter.toDto(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto pendingProduction(Long orderId) {
+        var order = bulkOrderRepository.require(orderId);
+        order.setProductionStatus(CompleteStatus.ONGOING);
+        bulkOrderRepository.save(order);
+        return bulkOrderConverter.toDto(order);
+    }
+
     private void adjustPlan(BulkOrder bulkOrder) {
         if (bulkOrder.isNew()) {
             return;
         }
 
-        if (bulkOrder.getScheduleStatus() != CompleteStatus.PENDING) {
+        if (bulkOrder.getTotalOrderQuantity() > bulkOrder.getScheduledQuantity()) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
-            productionManager.planFor(bulkOrder);
+            productionManager.request(bulkOrder);
         }
 
         if (null != bulkOrder.getBom()) {

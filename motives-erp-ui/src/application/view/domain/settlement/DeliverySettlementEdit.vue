@@ -56,7 +56,7 @@
               <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
               <div class="grid grid-cols-4">
                 <el-form-item label="结算总金额">
-                  <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: deliverySettlementDetail!.currency}) }}</span>
+                  <span>{{ utils.formatter.money(currentOrder?.totalOrderAmount || 0, {currency: deliverySettlementDetail!.currency}) }}</span>
                 </el-form-item>
                 <el-form-item label="出运费金额">
                   <span>{{ utils.formatter.money(currentOrder?.amount || 0, {currency: deliverySettlementDetail!.currency}) }}</span>

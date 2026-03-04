@@ -46,17 +46,19 @@ public class ProductionMaterialReturnService {
         var schedule = productionScheduleRepository.require(command.getProductionScheduleId());
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已核料，不可再次发起");
 
-        var bulkOrderId = schedule.getBulkOrderId();
+        var bulkOrder = schedule.getBulkOrder();
+        AssertionUtils.must(bulkOrder != null, "排产未关联大货订单");
+        
         var factory = schedule.getFactory();
 
         var returnDoc = new ProductionMaterialReturn();
         returnDoc.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_FACTORY_MATERIAL_RETURN));
         returnDoc.setFactory(schedule.getFactory());
         returnDoc.setCustomer(schedule.getCustomer());
-        returnDoc.setBulkOrderId(bulkOrderId);
+        returnDoc.setBulkOrderId(bulkOrder.getId());
         returnDoc.setProductionScheduleId(schedule.getId());
 
-        var inventories = inventoryRepository.findBulkMaterial(bulkOrderId, factory.getId(), InventoryStatus.NORMAL);
+        var inventories = inventoryRepository.findBulkMaterial(bulkOrder.getId(), factory.getId(), InventoryStatus.NORMAL);
 
         AssertionUtils.mustNot(inventories.isEmpty(), "该排产未登记任何收料，无法做核料");
 

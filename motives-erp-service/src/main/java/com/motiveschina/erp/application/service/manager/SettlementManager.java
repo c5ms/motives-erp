@@ -203,7 +203,7 @@ public class SettlementManager {
 
     private SettlementRequestItem buildProductionSettlementItem(SettlementRequest settlement, ProductionSchedule schedule) {
         SettlementRequestItem settlementItem = new SettlementRequestItem();
-        settlementItem.setBulkOrderId(schedule.getBulkOrderId());
+        settlementItem.setBulkOrderId(schedule.getBulkOrder().getId());
         settlementItem.setSettlementRequest(settlement);
         settlementItem.setProductionItemId(schedule.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);

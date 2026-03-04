@@ -39,8 +39,8 @@
           <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="颜色" prop="color" show-overflow-tooltip width="100"/>
           <el-table-column label="生产班组" prop="productionTeam" show-overflow-tooltip width="100"/>
-          <el-table-column label="下单数量" prop="bulkOrder.totalQuantity" v-slot="{row}" align="right" width="100">
-            <span class="font-semibold text-gray-700">{{ utils.formatter.number(row.bulkOrder?.totalQuantity || 0) }}</span>
+          <el-table-column label="下单数量" prop="bulkOrder.totalOrderQuantity" v-slot="{row}" align="right" width="100">
+            <span class="font-semibold text-gray-700">{{ utils.formatter.number(row.bulkOrder?.totalOrderQuantity || 0) }}</span>
           </el-table-column>
           <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="在册人数" prop="registeredCount" v-slot="{row}" align="right" width="90">

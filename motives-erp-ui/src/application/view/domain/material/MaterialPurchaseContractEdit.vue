@@ -27,9 +27,9 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="permissions.review()" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
-        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button v-if="contractDetail.data!.action?.review" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+        <el-button v-if="contractDetail.data!.action?.revoke" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="contractDetail.data!.action?.delete" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
@@ -37,7 +37,7 @@
       <app-panel :icon="DocDetail" title="基本信息">
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
-          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
+          <el-button v-if="!contractDetail.isEditing && contractDetail.data!.action?.edit" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <el-form ref="contractForm" :disabled="formDisabled" :model="contractDetail.data" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
@@ -71,7 +71,7 @@
           <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receiver-list="contractDetail.data.receivers || []" @saved="loadContract"/>
+          <purchase-contract-entries v-if="contractDetail.data" :can-edit="!!contractDetail.data.action?.edit" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receiver-list="contractDetail.data.receivers || []" @saved="loadContract"/>
         </el-tab-pane>
       </el-tabs>
       <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -93,7 +93,6 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
@@ -114,25 +113,6 @@ const emits = defineEmits(['saved', 'deleted', 'revoked'])
 const contractDetail = useDataDetail<MaterialPurchaseContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
 const formDisabled = computed(() => !contractDetail.isEditing)
-
-const permissions = {
-  canStartEdit() {
-    return !contractDetail.isEditing && PurchaseContractService.canEdit(contractDetail.data!);
-  },
-  edit() {
-    return PurchaseContractService.canEdit(contractDetail.data!);
-  },
-  delete() {
-    return PurchaseContractService.canDelete(contractDetail.data!);
-  },
-  review() {
-    return PurchaseContractService.canReview(contractDetail.data!);
-  },
-  revoke() {
-    return true;
-    return PurchaseContractService.canRevoke(contractDetail.data!);
-  }
-}
 
 const loadContract = async () => {
   try {

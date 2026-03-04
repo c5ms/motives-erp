@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractPermission;
+import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
@@ -118,8 +119,9 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseContractPermission permission;
+    private MaterialPurchaseContractAction action;
 
     // 一对多关系，如果是 NULL，表示是列表查询，不输出
     @Valid

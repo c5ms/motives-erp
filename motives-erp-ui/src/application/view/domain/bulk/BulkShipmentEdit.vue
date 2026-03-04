@@ -9,7 +9,7 @@
       <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
           <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
-          <app-dict-render v-if="shipmentDetail.data?.deliveringStatus" :dictionary="SysDictionary.BulkShipmentDelivering" :value="shipmentDetail.data.deliveringStatus" class="ml-2"/>
+          <app-dict-render v-if="shipmentDetail.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentDetail.data.status" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button :icon="Back" type="primary" @click="handleBack()">返回</el-button>
@@ -33,6 +33,12 @@
                   <bulk-order-link v-if="!shipmentDetail.isEditing && shipmentDetail.data.bulkOrder?.no" :no="shipmentDetail.data.bulkOrder.no"/>
                   <el-select v-else-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.bulkOrderId" disabled placeholder="关联订单"/>
                   <span v-else>-</span>
+                </el-form-item>
+                <el-form-item label="出货工厂">
+                  <span>{{ shipmentDetail.data?.outboundFactory?.shortName ?? shipmentDetail.data?.outboundFactory?.name ?? '-' }}</span>
+                </el-form-item>
+                <el-form-item label="接单工厂">
+                  <span>{{ shipmentDetail.data?.takingFactory?.shortName ?? shipmentDetail.data?.takingFactory?.name ?? '-' }}</span>
                 </el-form-item>
                 <el-form-item label="发票号" prop="invoiceNo">
                   <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.invoiceNo" clearable maxlength="100"/>
@@ -66,9 +72,9 @@
                   <app-dict-render v-if="shipmentDetail.data?.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.bulkOrder.currency"/>
                   <span v-else>-</span>
                 </el-form-item>
-                <el-form-item label="计划数量" prop="planQuantity">
-                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.planQuantity" :min="0" :precision="0" type="number"/>
-                  <span v-else>{{ shipmentDetail.data.planQuantity != null ? shipmentDetail.data.planQuantity : '-' }}</span>
+                <el-form-item label="走货数量" prop="shipQuantity">
+                  <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.shipQuantity" :min="0" :precision="0" type="number"/>
+                  <span v-else>{{ shipmentDetail.data.shipQuantity != null ? shipmentDetail.data.shipQuantity : '-' }}</span>
                 </el-form-item>
                 <el-form-item label="到仓数量" prop="stockedQuantity">
                   <el-input v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.stockedQuantity" :min="0" :precision="0" type="number"/>
@@ -122,7 +128,7 @@ import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
+import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
@@ -136,10 +142,10 @@ const shipmentForm = useTemplateRef<FormInstance>('shipmentForm');
 
 const permissions = {
   canStartEdit() {
-    return !shipmentDetail.isEditing && shipmentDetail.data?.deliveringStatus === BulkShipmentDelivering.DRAFT.name;
+    return !shipmentDetail.isEditing && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
   },
   delete() {
-    return !!shipmentDetail.data?.id && shipmentDetail.data?.deliveringStatus === BulkShipmentDelivering.DRAFT.name;
+    return !!shipmentDetail.data?.id && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
   },
 };
 

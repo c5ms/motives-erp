@@ -5,9 +5,9 @@ import com.motiveschina.erp.application.model.command.UpdateScheduleProductionIn
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
@@ -29,7 +29,7 @@ import java.util.Optional;
 public class ProductionScheduleService {
 
     private final FactoryRepository factoryRepository;
-    private final ProductionRequestRepository productionRequestRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionManager productionManager;
@@ -39,7 +39,7 @@ public class ProductionScheduleService {
     public Page<ProductionScheduleDto> query(ProductionScheduleQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.factory).get("id"), query.getFactoryId()))
-            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contract).get("id"), query.getContractId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.status), query.getStatus()))
             .getSpec();
@@ -49,8 +49,8 @@ public class ProductionScheduleService {
 
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(Long planId, ProductionScheduleDto dto) {
-        var request = productionRequestRepository.require(planId);
+    public ProductionScheduleDto saveSchedule(Long bulkOrderId, ProductionScheduleDto dto) {
+        var order = bulkOrderRepository.require(bulkOrderId);
         var factory = factoryRepository.require(dto.getFactoryId());
 
         var isNew = dto.getId() == null;
@@ -59,13 +59,13 @@ public class ProductionScheduleService {
             AssertionUtils.must(existing.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
         }
         if (isNew) {
-            var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
-            AssertionUtils.must(existingSchedules.isEmpty(), "该生产需求下已存在该工厂的排产记录，不能重复创建");
+            var existingSchedules = productionScheduleRepository.findByBulkOrderIdAndFactoryId(bulkOrderId, factory.getId());
+            AssertionUtils.must(existingSchedules.isEmpty(), "该大货订单下已存在该工厂的排产记录，不能重复创建");
         }
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
-            .orElseGet(() -> ProductionSchedule.create(request, factory,dto.getQuantity()))
+            .orElseGet(() -> ProductionSchedule.create(order, factory,dto.getQuantity()))
             .setDeliveryDate(dto.getDeliveryDate())
             .setUnitPrice(dto.getUnitPrice())
             .setCurrency(dto.getCurrency());
@@ -83,8 +83,8 @@ public class ProductionScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionScheduleDto> listByPlanId(Long planId) {
-        return productionScheduleRepository.findByRequestId(planId).stream()
+    public List<ProductionScheduleDto> listByBulkOrderId(Long bulkOrderId) {
+        return productionScheduleRepository.findByBulkOrderId(bulkOrderId).stream()
             .map(productionScheduleConverter::toDto)
             .toList();
     }
@@ -114,7 +114,7 @@ public class ProductionScheduleService {
     public ProductionScheduleDto completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.setCompleted( true);
+        schedule.setIsCompleted( true);
         return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
     }
 
@@ -122,7 +122,7 @@ public class ProductionScheduleService {
     public ProductionScheduleDto pendingProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.setCompleted(false);
+        schedule.setIsCompleted(false);
         return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
     }
 

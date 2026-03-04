@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -42,11 +41,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
-
-    // 货代公司（从哪家货代订舱）
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "forwarder_id")
-    private Forwarder forwarder;
 
     @Column(name = "currency", length = 20)
     private String currency;

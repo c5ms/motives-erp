@@ -3,8 +3,8 @@
     <app-panel :icon="DocDetail" title="合同文件" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
-          <el-button :disabled="!contract.id || !permissions.editClause()" @click="clauseDialogVisible = true">修改条款</el-button>
-          <el-button :disabled="!contract.id || !permissions.regenerate()" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
+          <el-button :disabled="!contract.id || !contract.action?.edit || contract.status === PurchaseContractStatus.REVIEW.name" @click="clauseDialogVisible = true">修改条款</el-button>
+          <el-button :disabled="!contract.id || !contract.action?.regenerateContract || contract.status === PurchaseContractStatus.REVIEW.name" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
           <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
       </template>
@@ -48,7 +48,6 @@ import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import PurchaseContractService from "@/application/service/MaterialPurchaseContractService.ts";
 import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import ClauseType from "@/application/model/dict/ClauseType.ts";
@@ -68,16 +67,6 @@ const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 const clauseDialogVisible = ref(false);
 const clauseSaving = ref(false);
 const clauseForm = reactive({clauseId: undefined as number | undefined, clauseContent: ''});
-
-const permissions = {
-  editClause() {
-    return PurchaseContractService.canEdit(contractDetail.data!) && contractDetail.data?.status !== PurchaseContractStatus.REVIEW.name;
-  },
-  regenerate() {
-    return PurchaseContractService.canRegenerateContract(contractDetail.data!)
-      && contractDetail.data?.status !== PurchaseContractStatus.REVIEW.name;
-  }
-}
 
 const initClauseForm = () => {
   const data = contractDetail.data;

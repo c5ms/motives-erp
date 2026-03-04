@@ -5,20 +5,17 @@ import lombok.Data;
 
 import java.time.LocalDate;
 
-@Data
 @Schema(description = "生产日报查询条件")
+@Data
 public class ProductionReportQuery {
 
-    @Schema(description = "生产需求ID")
-    private Long planId;
-
-    @Schema(description = "大货订单ID")
+    @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
-    @Schema(description = "合同ID")
+    @Schema(description = "合同 ID")
     private Long contractId;
 
-    @Schema(description = "客户ID")
+    @Schema(description = "客户 ID")
     private Long customerId;
 
     @Schema(description = "日报日期起")

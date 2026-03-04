@@ -5,4 +5,5 @@ export interface BulkShipmentQuery {
   status?: string;
   createAtStart?: string;
   createAtEnd?: string;
+  productionScheduleId?: number;
 }

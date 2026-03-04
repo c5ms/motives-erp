@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.BulkOrderService;
@@ -52,6 +53,38 @@ public class BulkOrderController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
+    @Operation(summary = "排产视角查询")
+    @GetMapping("bulkOrder.queryForProduction")
+    public PageResult<BulkOrderDto> queryForProduction(@ParameterObject BulkOrderQuery query,
+                                                      @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = bulkOrderService.queryForProduction(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "完成排产")
+    @PostMapping("bulkOrder.completeSchedule")
+    public BulkOrderDto completeSchedule(@Parameter(description = "订单ID") @RequestParam Long orderId) {
+        return bulkOrderService.completeSchedule(orderId);
+    }
+
+    @Operation(summary = "继续排产")
+    @PostMapping("bulkOrder.pendingSchedule")
+    public BulkOrderDto pendingSchedule(@Parameter(description = "订单ID") @RequestParam Long orderId) {
+        return bulkOrderService.pendingSchedule(orderId);
+    }
+
+    @Operation(summary = "完成生产")
+    @PostMapping("bulkOrder.completeProduction")
+    public BulkOrderDto completeProduction(@Parameter(description = "订单ID") @RequestParam Long orderId) {
+        return bulkOrderService.completeProduction(orderId);
+    }
+
+    @Operation(summary = "继续生产")
+    @PostMapping("bulkOrder.pendingProduction")
+    public BulkOrderDto pendingProduction(@Parameter(description = "订单ID") @RequestParam Long orderId) {
+        return bulkOrderService.pendingProduction(orderId);
+    }
+
     @Operation(summary = "删除")
     @PostMapping("bulkOrder.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
@@ -62,6 +95,12 @@ public class BulkOrderController {
     @PostMapping("bulkOrder.submit")
     public BulkOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         return bulkOrderService.submit(id);
+    }
+
+    @Operation(summary = "变更款式")
+    @PostMapping("bulkOrder.changeStyle")
+    public BulkOrderDto changeStyle(@Validated @RequestBody BulkOrderChangeStyleCommand command) {
+        return bulkOrderService.changeStyle(command);
     }
 
     @Operation(summary = "保存订单明细")

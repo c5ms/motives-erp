@@ -15,13 +15,11 @@ import BulkMaterialStatus from "@/application/model/dict/BulkMaterialStatus.ts";
 import CompleteStatus from "@/application/model/dict/CompleteStatus.ts";
 import BulkMaterialAcquireType from "@/application/model/dict/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/dict/BulkMaterialProgress.ts";
-import ProductionRequestStatus from "@/application/model/dict/ProductionRequestStatus.ts";
-import ProductionRequestType from "@/application/model/dict/ProductionRequestType.ts";
 import PurchaseSettlementBizType from "@/application/model/dict/PurchaseSettlementBizType.ts";
 import SettlementRequestBizType from "@/application/model/dict/SettlementRequestBizType.ts";
 import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
 import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
-import BulkShipmentDelivering from "@/application/model/dict/BulkShipmentDelivering.ts";
+import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
 import BulkShipmentDeliveryStatus from "@/application/model/dict/BulkShipmentDeliveryStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/dict/BulkShipmentMaterialRemainStatus.ts";
 import DeliveryBookingStatus from "@/application/model/dict/DeliveryBookingStatus.ts";
@@ -95,13 +93,11 @@ export default {
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),
-  ProductionRequestType: Dictionary.fromObject(ProductionRequestType),
-  ProductionRequestStatus: Dictionary.fromObject(ProductionRequestStatus),
   PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
   SettlementBizType: Dictionary.fromObject(SettlementRequestBizType),
   SettlementRequestStatus: Dictionary.fromObject(SettlementRequestStatus),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
-  BulkShipmentDelivering: Dictionary.fromObject(BulkShipmentDelivering),
+  BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentDeliveryStatus: Dictionary.fromObject(BulkShipmentDeliveryStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),

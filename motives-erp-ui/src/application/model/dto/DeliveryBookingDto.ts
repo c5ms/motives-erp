@@ -1,6 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto.ts';
-import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 
 export interface DeliveryBookingDto {
   id?: number;
@@ -12,8 +11,6 @@ export interface DeliveryBookingDto {
   customer?: Partial<CustomerDto>;
   goodType?: string;
   feeAllocationMethod?: string;
-  forwarderId?: number;
-  forwarderVo?: Partial<ForwarderDto>;
   remark?: string;
   totalPlanQuantity?: number;
   totalStockedQuantity?: number;

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.framework.utils;
 
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.core.permission.Permit;
+import com.motiveschina.erp.framework.core.permission.Allow;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.BooleanUtils;
 
@@ -19,7 +19,7 @@ public class AssertionUtils {
         }
     }
 
-    public static void must(Permit permit) throws BusinessException {
-        must(permit.isAllow(), permit.getDenyReason());
+    public static void must(Allow allow) throws BusinessException {
+        must(allow.isAllow(), allow.getDenyReason());
     }
 }

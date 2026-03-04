@@ -35,7 +35,7 @@
         </el-table>
       </div>
     </app-panel>
-    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :plan="request" @deleted="handleDialogDeleted" @saved="handleDialogSaved"/>
+    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :order="order" @deleted="handleDialogDeleted" @saved="handleDialogSaved"/>
   </div>
 </template>
 
@@ -46,17 +46,17 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
-import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
-import ProductionPlanService from "@/application/service/ProductionRequestService.ts";
+import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleEditDialog from "./ProductionScheduleEditDialog.vue";
 
 const props = defineProps<{
-  request: ProductionRequestDto;
+  order: BulkOrderDto;
 }>();
 
 const emits = defineEmits<{
@@ -70,7 +70,7 @@ const editDialogVisible = ref(false);
 const selectedSchedule = ref<ProductionScheduleDto | null>(null);
 
 const canSchedule = computed(() => {
-  return ProductionPlanService.canSchedule(props.request);
+  return BulkOrderService.canSchedule(props.order);
 });
 
 const permissions = {
@@ -89,7 +89,7 @@ const formatMoney = (amount: number, currency?: string) => {
 const querySchedules = async () => {
   try {
     isLoading.value = true;
-    schedules.value = await productionScheduleApi.listByPlanId(props.request.id!);
+    schedules.value = await productionScheduleApi.listByBulkOrderId(props.order.id!);
   } finally {
     isLoading.value = false;
   }

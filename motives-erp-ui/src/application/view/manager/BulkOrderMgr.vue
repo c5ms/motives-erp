@@ -34,16 +34,17 @@
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
-          <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+          <el-table-column label="排产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="PO 号" prop="po" v-slot="{row}" width="140">
+          <el-table-column label="客户订单号" prop="po" v-slot="{row}" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
           </el-table-column>
           <el-table-column label="款号" prop="style.styleNo" width="120"/>
-          <el-table-column label="款名" prop="style.styleName" width="150"/>
-          <el-table-column label="主面料" prop="mainFabric" width="150"/>
+          <el-table-column label="款名" prop="style.styleName" width="100"/>
+          <el-table-column label="款描" prop="styleDescription"/>
+          <el-table-column label="主面料" prop="mainFabric" width="100"/>
           <el-table-column label="颜色" prop="color"/>
-          <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="件数" prop="totalOrderQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
           <el-table-column label="成交单价" prop="unitPrice" v-slot="{row}" align="right" width="100">
             <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
           </el-table-column>
@@ -59,7 +60,6 @@
           <el-table-column label="预算GP" v-slot="{row}" align="right" width="80">
             <span v-if="row.budgetItem?.gp != null">{{ Utils.formatter.number(row.budgetItem.gp, {digits: 2}) }}%</span>
           </el-table-column>
-          <el-table-column label="款描" prop="styleDescription"/>
           <el-table-column label="物料清单" prop="bom.no" width="130" v-slot="{row}">
             <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
           </el-table-column>
@@ -75,7 +75,7 @@
             <el-button-group>
               <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-              <el-button :disabled="row.permission.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
+              <el-button :disabled="row.action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -111,8 +111,8 @@
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
           </el-form-item>
-          <el-form-item label="接单工厂" prop="factoryId">
-            <factory-select-v2 v-model="bulkOrderCreator.data.factoryId" clearable placeholder="请选择接单工厂"/>
+          <el-form-item label="接单工厂" prop="takingFactoryId">
+            <factory-select-v2 v-model="bulkOrderCreator.data.takingFactoryId" clearable placeholder="请选择接单工厂"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
             <el-input v-model.trim="bulkOrderCreator.data.styleDescription" :rows="3" clearable maxlength="500" placeholder="请输入款描述" type="textarea"/>

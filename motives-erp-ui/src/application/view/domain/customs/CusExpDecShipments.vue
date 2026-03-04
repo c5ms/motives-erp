@@ -15,18 +15,19 @@
       <el-table-column v-slot="{row}" label="订单" width="130">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column label="工厂" prop="factory.shortName" width="100"/>
+      <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
+      <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
       <el-table-column label="发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="走货船期" prop="shipDate" width="105"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="计划数量" prop="planQuantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="85"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="80"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95"/>
       <el-table-column label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)" align="center" label="运输状态" prop="deliveringStatus" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90"/>
     </el-table>
   </app-panel>
 </template>

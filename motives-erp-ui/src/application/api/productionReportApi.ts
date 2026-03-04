@@ -11,8 +11,8 @@ const productionReportApi = {
   query(params: ProductionReportQuery, page: PageQuery) {
     return http.get<PageResult<ProductionReportDto>>("productionReport.query", {...params, ...page});
   },
-  listByPlanId(planId: number) {
-    return http.get<ProductionReportDto[]>(`productionReport.listByPlanId?planId=${planId}`);
+  listByBulkOrderId(bulkOrderId: number) {
+    return http.get<ProductionReportDto[]>(`productionReport.listByBulkOrderId?bulkOrderId=${bulkOrderId}`);
   },
   save(dto: ProductionReportDto) {
     return http.post<ProductionReportDto>("productionReport.save", dto);
@@ -20,8 +20,8 @@ const productionReportApi = {
   delete(id: number) {
     return http.post(`productionReport.delete?id=${id}`);
   },
-  getAvailableFactories(planId: number) {
-    return http.get<FactoryDto[]>(`productionReport.getAvailableFactories?planId=${planId}`);
+  getAvailableFactories(bulkOrderId: number) {
+    return http.get<FactoryDto[]>(`productionReport.getAvailableFactories?bulkOrderId=${bulkOrderId}`);
   },
 };
 

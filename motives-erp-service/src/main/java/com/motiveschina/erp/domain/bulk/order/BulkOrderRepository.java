@@ -22,7 +22,7 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @EntityGraph(attributePaths = {
         BulkOrder.Fields.quotation,
         BulkOrder.Fields.customer,
-        BulkOrder.Fields.factory,
+        BulkOrder.Fields.takingFactory,
         BulkOrder.Fields.budget,
         BulkOrder.Fields.budgetItem,
         BulkOrder.Fields.bom,

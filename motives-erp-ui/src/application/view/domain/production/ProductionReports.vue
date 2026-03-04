@@ -1,23 +1,22 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-cell :bulk-order="props.request.bulkOrder!" :customer="props.request.customer"/>
+    <bulk-order-cell :bulk-order="orderData" :customer="props.order.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
-        <app-tag v-if="plan.productionCompleted" type="success">已完成</app-tag>
-        <app-tag v-if="!plan.productionCompleted" type="primary">未完成</app-tag>
+        <app-tag v-if="orderData.productionStatus === 'COMPLETED'" type="success">已完成</app-tag>
+        <app-tag v-if="orderData.productionStatus !== 'COMPLETED'" type="primary">未完成</app-tag>
       </div>
       <div class="grow">
-        <progress-line :total="plan.demand || 0" :value="plan.produced || 0" warning-if-overflow/>
+        <progress-line :total="orderData.totalOrderQuantity || 0" :value="orderData.producedQuantity || 0" warning-if-overflow/>
       </div>
-      <el-button v-if="!plan.productionCompleted" :disabled="plan.productionCompleted" :icon="Check" type="primary" @click="handleCompleteProduction">完成生产</el-button>
-      <el-button v-if="plan.productionCompleted" :disabled="!plan.productionCompleted" :icon="Play" type="primary" @click="handlePendingProduction">继续生产</el-button>
+      <el-button v-if="orderData.productionStatus !== 'COMPLETED'" :disabled="orderData.productionStatus === 'COMPLETED'" :icon="Check" type="primary" @click="handleCompleteProduction">完成生产</el-button>
+      <el-button v-if="orderData.productionStatus === 'COMPLETED'" :icon="Play" type="primary" @click="handlePendingProduction">继续生产</el-button>
     </div>
 
     <div class="flex-1 flex gap-1 grow">
       <app-panel :isLoading="isLoading" class="flex-3" title="日报列表">
         <template #buttons>
-          <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" type="warning" @click="handleRandomFill">随机填写</el-button>
           <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="queryReports()">刷新</el-button>
         </template>
         <div class="space-y-2">
@@ -73,7 +72,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
 import {SystemFormats} from "@/application/common/const.ts";
-import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -82,32 +81,28 @@ import type {FormInstance} from "element-plus";
 import ProductionReportChart from "./ProductionReportChart.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import productionRequestApi from "@/application/api/productionRequestApi.ts";
+import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import dayjs from "dayjs";
-import {MagicStick} from "@element-plus/icons-vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 
 const props = defineProps<{
-  plan: ProductionRequestDto;
+  order: BulkOrderDto;
 }>();
 
 const emits = defineEmits<{
   changed: [];
 }>();
 
-const plan = ref<ProductionRequestDto>(props.request);
+const orderData = ref<BulkOrderDto>(props.order);
 
 const reports = ref<ProductionReportDto[]>([]);
 const isLoading = ref(false);
-const isRandomFilling = ref(false);
 const availableFactories = ref<FactoryDto[]>([]);
 const reportEditor = useDataEditor<ProductionReportDto>();
 const reportFormRef = useTemplateRef<FormInstance>('reportFormRef');
 
-const isDev = !import.meta.env.PROD;
-
 const canEdit = computed(() => {
-  return !plan.value.productionCompleted;
+  return orderData.value.productionStatus !== 'COMPLETED';
 });
 
 const canSave = computed(() => {
@@ -115,20 +110,13 @@ const canSave = computed(() => {
 });
 
 const availableColors = computed(() => {
-  if (!props.request.items) return [];
-  const colors = new Set<string>();
-  props.request.items.forEach(item => {
-    if (item.bulkOrderItem?.color) {
-      colors.add(item.bulkOrderItem.color);
-    }
-  });
-  return Array.from(colors).sort();
+  return props.order.color ? [props.order.color] : [];
 });
 
 const queryReports = async () => {
   try {
     isLoading.value = true;
-    reports.value = await productionReportApi.listByPlanId(props.request.id!);
+    reports.value = await productionReportApi.listByBulkOrderId(props.order.id!);
   } finally {
     isLoading.value = false;
   }
@@ -137,7 +125,7 @@ const queryReports = async () => {
 
 const loadAvailableFactories = async () => {
   try {
-    availableFactories.value = await productionReportApi.getAvailableFactories(props.request.id!);
+    availableFactories.value = await productionReportApi.getAvailableFactories(props.order.id!);
   } catch (e) {
     console.error('加载可报工工厂列表失败:', e);
     Notifier.messageError('加载可报工工厂列表失败');
@@ -151,7 +139,7 @@ const handleNew = () => {
   }
   reportEditor.edit({
     reportDate: dayjs().format('YYYY-MM-DD'),
-    planId: props.request.id,
+    bulkOrderId: props.order.id,
     factoryId: availableFactories.value[0]?.id,
     color: undefined,
     remark: ''
@@ -207,35 +195,22 @@ const handleDelete = async (report: ProductionReportDto) => {
 
 
 const handleCompleteProduction = async () => {
-  await Notifier.messageConfirm('确认完成生产吗？完成后将标记该生产计划的生产状态为已完成。');
-  const updated = await productionRequestApi.completeProduction(plan.value.id!);
-  Object.assign(plan.value, updated);
+  await Notifier.messageConfirm('确认完成生产吗？完成后将标记该订单的生产状态为已完成。');
+  const updated = await bulkOrderApi.completeProduction(orderData.value.id!);
+  if (updated) Object.assign(orderData.value, updated);
   emits('changed');
 };
 
 const handlePendingProduction = async () => {
-  await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
-  const updated = await productionRequestApi.pendingProduction(plan.value.id!);
-  Object.assign(plan.value, updated);
+  await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该订单的生产记录。');
+  const updated = await bulkOrderApi.pendingProduction(orderData.value.id!);
+  if (updated) Object.assign(orderData.value, updated);
   handleNew();
   emits('changed');
 };
 
-const handleRandomFill = async () => {
-  try {
-    await Notifier.messageConfirm('确认随机填写日报吗？将生成最近7天的随机日报数据。');
-    isRandomFilling.value = true;
-    await productionReportApi.randomFill(props.request.id!);
-    Notifier.messageSuccess('随机填写完成');
-    await queryReports();
-    emits('changed');
-  } finally {
-    isRandomFilling.value = false;
-  }
-};
-
-watch(() => props.request, (newPlan) => {
-  Object.assign(plan.value, newPlan);
+watch(() => props.order, (newOrder) => {
+  Object.assign(orderData.value, newOrder);
 }, {deep: true});
 
 onMounted(async () => {

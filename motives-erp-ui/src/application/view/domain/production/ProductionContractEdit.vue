@@ -8,8 +8,6 @@
           <span>{{ contractDetail.data!.factory?.shortName ?? '-' }}</span>
           <span>·</span>
           <span>{{ contractDetail.data!.customer?.shortName ?? '-' }}</span>
-          <span>·</span>
-          <span>{{ bizDictionary.Currency.findLabel(contractDetail.data!.paymentCurrency ?? '') ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
@@ -26,9 +24,9 @@
     <!--   页面顶部按钮组用来控制单据的生命周期，比如提交，删除，撤销   -->
     <template #buttons>
       <el-button-group>
-        <el-button v-if="permissions.submit()" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button v-if="contractDetail.data!.action?.submit" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="contractDetail.data!.action?.revoke" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="contractDetail.data!.action?.delete" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
@@ -37,7 +35,7 @@
         <!--   对基本信息控制按钮     -->
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
-          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
+          <el-button v-if="!contractDetail.isEditing && contractDetail.data!.action?.edit" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <el-form ref="contractForm" :model="contractDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
@@ -64,13 +62,13 @@
           <el-form-item label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择付款币种"/>
           </el-form-item>
-          <el-form-item label="付款期限" prop="paymentTerm">
+          <el-form-item label="付款账期" prop="paymentTerm">
             <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="100"/>
           </el-form-item>
         </el-form>
       </app-panel>
 
-      <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="scheduleItems" :payment-currency="contractDetail.data.paymentCurrency" @saved="handleItemsSaved"/>
+      <production-contract-schedules v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="scheduleItems" :payment-currency="contractDetail.data.paymentCurrency" @saved="handleItemsSaved"/>
       <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
     </div>
   </app-page>
@@ -90,12 +88,11 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import ProductionContractService from "@/application/service/ProductionContractService.ts";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type {CompanyDto} from "@/application/model/dto/CompanyDto"
 import type {FactoryDto} from "@/application/model/dto/FactoryDto"
-import ProductionContractItems from "@/application/view/domain/production/ProductionContractSchedules.vue";
+import ProductionContractSchedules from "@/application/view/domain/production/ProductionContractSchedules.vue";
 import ProductionContractFile from "@/application/view/domain/production/ProductionContractFile.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -117,24 +114,6 @@ const scheduleItems = ref<ProductionScheduleDto[]>([])
 const formatTotalAmount = (d: ProductionContractDto) => {
   const amount = d.totalAmountWithTax ?? d.totalAmount;
   return amount != null ? utils.formatter.money(amount, {currency: d.paymentCurrency}) : '-';
-}
-
-const permissions = {
-  canStartEdit() {
-    return !contractDetail.isEditing && ProductionContractService.canEdit(contractDetail.data!);
-  },
-  edit() {
-    return ProductionContractService.canEdit(contractDetail.data!);
-  },
-  delete() {
-    return ProductionContractService.canDelete(contractDetail.data!);
-  },
-  submit() {
-    return ProductionContractService.canSubmit(contractDetail.data!);
-  },
-  revoke() {
-    return ProductionContractService.canRevoke(contractDetail.data!);
-  },
 }
 
 const loadContract = async () => {

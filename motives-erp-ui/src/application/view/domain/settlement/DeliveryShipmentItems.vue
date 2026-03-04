@@ -51,11 +51,11 @@
           align="right"
           header-align="center"
           label="计划数量"
-          prop="planQuantity"
+          prop="shipQuantity"
           width="120"
         >
           <template #default="{ row }">
-            <span>{{ row.planQuantity }}</span>
+            <span>{{ row.shipQuantity }}</span>
           </template>
         </el-table-column>
         <el-table-column

@@ -46,7 +46,7 @@
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="160">
             <el-button-group>
               <el-button :icon="Copy" type="primary" @click="handleCopyContract(row)"/>
-              <el-button :disabled="!ProductionContractService.canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
+              <el-button :disabled="!row.action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -127,8 +127,7 @@ import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
-import ProductionContractService from "@/application/service/ProductionContractService.ts";
+import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
 import ClauseType from "@/application/model/dict/ClauseType.ts";
@@ -155,8 +154,8 @@ const queryContract = async (reset: boolean = false) => {
 };
 
 const handleDeleteContract = async (contract: ProductionContractDto) => {
-  if (!ProductionContractService.canDelete(contract)) {
-    Notifier.messageWarning('只有未作或草稿状态的加工合同可以删除');
+  if (!contract.action?.delete) {
+    Notifier.messageWarning('只有草稿或撤销状态的加工合同可以删除');
     return;
   }
   await Notifier.messageConfirm('请注意，该操作不可逆，确认删除该加工合同吗？');
@@ -171,7 +170,10 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
 };
 
 const handleCreateContract = async () => {
-  contractCreator.edit({});
+  contractCreator.edit({
+    taxRate: 13,
+    paymentCurrency: SystemDefaults.currency
+  });
 };
 
 const handleCopyContract = async (contract: ProductionContractDto) => {

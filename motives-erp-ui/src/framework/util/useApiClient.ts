@@ -219,7 +219,7 @@ export function useApiClient(config?: ApiClientConfig): UseApiClient {
     baseURL: config?.baseURL || import.meta.env.VITE_AJAX_BASE_URL,
     timeout: config?.timeout || import.meta.env.VITE_AJAX_TIMEOUT,
     responseType: config?.responseType || "json",
-    paramsSysSerializer: (params) => {
+    paramsSerializer: (params) => {
       return qs.stringify(params, {
         arrayFormat: 'repeat',    // 使用重复参数名的方式，如 orderDateRange=2024-01-01&orderDateRange=2024-01-02
         indices: false,           // 不使用索引

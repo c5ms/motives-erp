@@ -163,10 +163,10 @@ public class DeliveryRequest extends AbstractDomainRoot {
             return;
         }
         this.totalPlanQuantity = bulkShipments.stream()
-            .mapToInt(s -> s.getPlanQuantity() != null ? s.getPlanQuantity() : 0)
+            .mapToInt(BulkShipment::getShipQuantity)
             .sum();
         this.totalStockedQuantity = bulkShipments.stream()
-            .mapToInt(s -> s.getStockedQuantity() != null ? s.getStockedQuantity() : 0)
+            .mapToInt(BulkShipment::getStockedQuantity)
             .sum();
         this.totalGrossWeight = bulkShipments.stream()
             .map(BulkShipment::getTotalGrossWeight)

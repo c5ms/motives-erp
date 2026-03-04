@@ -5,9 +5,11 @@ import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.application.permission.ProductionContractAction;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.core.permission.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -19,8 +21,8 @@ import java.util.Optional;
 public class ProductionContractConverter {
 
     private final ModelMapper modelMapper;
-
     private final BulkOrderRepository bulkOrderRepository;
+    private final ActionManager actionManager;
 
     public ProductionContractDto toDto(ProductionContract contract) {
         if (contract == null) return null;
@@ -55,7 +57,8 @@ public class ProductionContractConverter {
             .setPaymentTerm(contract.getPaymentTerm())
             .setTotalQuantity(contract.getTotalQuantity())
             .setCreateAt(contract.getCreateAt())
-            .setUpdateAt(contract.getUpdateAt());
+            .setUpdateAt(contract.getUpdateAt())
+            .setAction(actionManager.getPermission(contract, ProductionContractAction.class));
     }
 
     public ProductionContractFeeDto toDto(ProductionContractFee fee) {

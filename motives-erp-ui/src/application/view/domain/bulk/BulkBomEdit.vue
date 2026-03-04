@@ -1,5 +1,21 @@
 <template>
   <app-page :is-loading="planDetail.isLoading" :is-ready="planDetail.isReady" use-scrollbar>
+    <hero-header :title="planDetail.data!.no ?? '物料清单'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ planDetail.data!.customer?.name ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ planDetail.data!.style?.styleNo ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ planDetail.data!.style?.styleName ?? '-' }}</span>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" text/>
+        </hero-stat>
+      </template>
+    </hero-header>
     <template #buttons>
       <el-button-group>
         <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
@@ -9,59 +25,43 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息">
-        <template #title>
-          <span v-if="planDetail.data!.no" class="ml-2">{{ planDetail.data!.no }}</span>
-          <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" class="ml-2"/>
-        </template>
+      <div class="flex gap-1 mt-1">
+        <app-panel :icon="Info" title="款式" class="w-55">
+          <style-card  :style="planDetail.data?.style"/>
+        </app-panel>
+        <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息" class="grow">
         <template #buttons>
           <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
           <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
           <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
         </template>
         <template #default>
-          <el-form ref="planForm" :model="planDetail.data" class="pr-8" label-width="6em">
-            <div class="grid grid-cols-4">
-              <el-form-item label="清单编号" prop="no">
-                <span>{{ planDetail.data.no || '-' }}</span>
-              </el-form-item>
-              <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户" prop="customerId">
-                {{ planDetail.data.customer!.name }}
-              </el-form-item>
-              <el-form-item label="款号" prop="style.styleNo">
-                <span>{{ planDetail.data.style?.styleNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="款名" prop="style.styleName">
-                <span>{{ planDetail.data.style?.styleName || '-' }}</span>
-              </el-form-item>
-            </div>
-            <div class="grid grid-cols-4">
-              <el-form-item class="col-span-1" label="PO">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(no, index) in planDetail.data!.pos" :key="index" plain>{{ no.po }}</app-tag>
-                  <span v-if="!planDetail.data!.pos || planDetail.data!.pos.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-1" label="成衣颜色">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
-                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-2" label="成衣尺码">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
-                  <span v-if="planDetail.data?.sizes?.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-            </div>
+          <el-form ref="planForm" :disabled="!planDetail.isEditing" :model="planDetail.data" class="pr-8" label-width="6em">
+            <el-form-item  label="客户订单号">
+              <div class="flex flex-wrap gap-1">
+                <app-tag v-for="(no, index) in planDetail.data!.pos" :key="index" plain>{{ no.po }}</app-tag>
+                <span v-if="!planDetail.data!.pos?.length" class="text-gray-400">-</span>
+              </div>
+            </el-form-item>
+            <el-form-item  label="成衣颜色">
+              <div class="flex flex-wrap gap-1">
+                <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
+                <span v-if="!planDetail.data?.colors?.length" class="text-gray-400">-</span>
+              </div>
+            </el-form-item>
+            <el-form-item class="col-span-2" label="成衣尺码">
+              <div class="flex flex-wrap gap-1">
+                <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
+                <span v-if="!planDetail.data?.sizes?.length" class="text-gray-400">-</span>
+              </div>
+            </el-form-item>
             <el-form-item class="col-span-4" label="清单备注" prop="remark">
-              <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark }}</span>
+              <el-input v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
             </el-form-item>
           </el-form>
         </template>
-      </app-panel>
+        </app-panel>
+      </div>
 
       <bulk-bom-orders v-model:orders="state.orders" :plan="planDetail.data!" @orders-changed="loadPlan"/>
 
@@ -105,7 +105,7 @@
           <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.po" width="130">
             <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>
+          <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90"/>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
             <div class="flex items-center space-x-2">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
@@ -134,8 +134,11 @@
 
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
+import {Info} from "@icon-park/vue-next"
 import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/layout/AppPage.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
@@ -156,6 +159,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import StyleCard from "@/application/view/domain/style/StyleCard.vue";
 
 const props = defineProps<{
   id: number;

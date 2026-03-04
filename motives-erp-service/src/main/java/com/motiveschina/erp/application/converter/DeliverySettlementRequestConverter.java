@@ -59,7 +59,7 @@ public class DeliverySettlementRequestConverter {
         if (settlement.getDeliveryId() != null) {
             deliveryBookingRepository.findById(settlement.getDeliveryId()).ifPresent(deliveryBooking -> dto.setDeliveryOrderNo(deliveryBooking.getNo() != null ? deliveryBooking.getNo().toString() : null));
             bulkShipmentRepository.findById(settlement.getDeliveryId()).ifPresent(shipment -> {
-                var factoryId = shipment.getBulkOrder() != null && shipment.getBulkOrder().getFactory() != null ? shipment.getBulkOrder().getFactory().getId() : null;
+                var factoryId = shipment.getBulkOrder() != null && shipment.getBulkOrder().getTakingFactory() != null ? shipment.getBulkOrder().getTakingFactory().getId() : null;
                 dto.setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
             });
         }

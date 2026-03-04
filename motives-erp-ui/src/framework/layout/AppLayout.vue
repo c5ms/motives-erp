@@ -29,7 +29,7 @@
                 'is-active': route.name === menu.name
               }"
               @click="handleMenuClick(menu)"
-              @click.ctrl.stop="handleOpenMenuInNewTab(menu)"
+              @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)"
             >
               <app-icon :icon="Dot" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>
@@ -51,13 +51,15 @@
       </div>
     </div>
     <div class="top-menu-bar-body">
-      <router-view />
+      <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
+            <component :is="Component"/>
+      </router-view>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {ref} from "vue";
+import {nextTick, provide, ref} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Dot, Share} from '@icon-park/vue-next';
@@ -66,13 +68,22 @@ import type Menu from "@/framework/util/Menu.ts";
 const router = useRouter();
 const route = useRoute();
 
+provide('layout',{
+  refresh(){
+    isRefreshing.value = true;
+    nextTick(() => {
+      isRefreshing.value = false;
+    })
+  }
+})
+
 withDefaults(defineProps<{
   menus: Array<Menu>,
   collapseMenu?: boolean
 }>(), {});
 
 const hoveredGroupIndex = ref<number | null>(null);
-
+const isRefreshing = ref(false);
 const closeTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
 const handleGroupEnter = (index: number) => {
@@ -152,7 +163,6 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   }
 };
 
-
 </script>
 
 <style>
@@ -215,7 +225,6 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
 .top-menu-bar-body {
   @apply h-full box-border grow flex flex-col relative overflow-auto;
 }
-
 
 
 </style>

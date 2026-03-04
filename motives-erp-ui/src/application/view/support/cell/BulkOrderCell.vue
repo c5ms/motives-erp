@@ -21,7 +21,7 @@
 
       <div class="text-xs text-gray-500">
         <span>数量：</span>
-        <span>{{ props.bulkOrder?.totalQuantity ? utils.formatter.number(props.bulkOrder.totalQuantity, {digits: 0}) : '' }}</span>
+        <span>{{ props.bulkOrder?.totalOrderQuantity ? utils.formatter.number(props.bulkOrder.totalOrderQuantity, {digits: 0}) : '' }}</span>
       </div>
     </div>
 

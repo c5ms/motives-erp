@@ -209,8 +209,14 @@ public class ProductionContractService {
                 .filter(schedule -> Objects.equals(schedule.getId(), itemDto.getId()))
                 .findFirst()
                 .ifPresent(schedule -> {
+                    if (itemDto.getQuantity() != null) {
+                        schedule.setQuantity(itemDto.getQuantity());
+                    }
                     if (itemDto.getUnitPrice() != null) {
                         schedule.setUnitPrice(itemDto.getUnitPrice());
+                    }
+                    if (itemDto.getDeliveryDate() != null) {
+                        schedule.setDeliveryDate(itemDto.getDeliveryDate());
                     }
                     schedule.tidy();
                     productionScheduleRepository.save(schedule);
@@ -262,7 +268,7 @@ public class ProductionContractService {
             .orElseGet(() -> {
                 var newFee = new ProductionContractFee();
                 newFee.setSchedule(schedule);
-                newFee.setBulkOrderId(schedule.getBulkOrderId());
+                newFee.setBulkOrderId(schedule.getBulkOrder().getId());
                 schedule.getFees().add(newFee);
                 return newFee;
             });

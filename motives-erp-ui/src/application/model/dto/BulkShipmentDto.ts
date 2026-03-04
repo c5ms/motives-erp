@@ -17,8 +17,10 @@ export interface BulkShipmentDto {
   customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;
-  factoryId?: number;
-  factory?: Partial<FactoryDto>;
+  outboundFactoryId?: number;
+  outboundFactory?: Partial<FactoryDto>;
+  takingFactoryId?: number;
+  takingFactory?: Partial<FactoryDto>;
   invoiceNo?: string;
   shipDate?: string;
   paymentMethod?: string;
@@ -35,7 +37,7 @@ export interface BulkShipmentDto {
   cusExpDec?: Partial<CusExpDecDto>;
   deliveryOrderId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
-  planQuantity?: number;
+  shipQuantity?: number;
   stockedQuantity?: number;
   grossWeight?: number;
   netWeight?: number;
@@ -48,7 +50,7 @@ export interface BulkShipmentDto {
   totalAmount?: number;
   packing?: string;
   remark?: string;
-  deliveringStatus?: string;
+  status?: string;
   isFinal?: boolean;
   isStocked?: boolean;
   cusExpRequestNo?: string;

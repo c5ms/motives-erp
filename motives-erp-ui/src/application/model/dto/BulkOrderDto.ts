@@ -13,7 +13,7 @@ export interface BulkOrderDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
-  permission?: {
+  action?: {
     edit: boolean;
     submit: boolean;
     delete: boolean;
@@ -42,18 +42,22 @@ export interface BulkOrderDto {
   currency?: string;
   sizes?: Array<string>;
   color?: string;
-  totalQuantity?: number;
-  totalAmount?: number;
+  totalOrderQuantity?: number;
+  totalOrderAmount?: number;
+  scheduledAmount?: number;
   incoterms?: string;
   paymentMethod?: string;
   mainFabric?: string;
   mainComposition?: string;
-  factoryId?: number;
-  factory?: Partial<FactoryDto>;
+  takingFactoryId?: number;
+  takingFactory?: Partial<FactoryDto>;
   status?: string;
   remark?: string;
   items?: Array<BulkOrderItemDto>;
   quotationStatus?: string;
   budgetStatus?: string;
   scheduleStatus?: string;
+  scheduledQuantity?: number;
+  producedQuantity?: number;
+  productionStatus?: string;
 }

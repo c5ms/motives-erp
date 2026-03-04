@@ -36,15 +36,15 @@ import type {FormInstance} from "element-plus";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
-import ProductionPlanService from "@/application/service/ProductionRequestService.ts";
+import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
-import type {ProductionRequestDto} from "@/application/model/dto/ProductionRequestDto"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const props = defineProps<{
-  plan: ProductionRequestDto;
+  order: BulkOrderDto;
   modelValue: boolean;
 }>();
 
@@ -63,7 +63,7 @@ const scheduleEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 
 const canSchedule = computed(() => {
-  return ProductionPlanService.canSchedule(props.plan);
+  return BulkOrderService.canSchedule(props.order);
 });
 
 const permissions = {
@@ -86,8 +86,8 @@ const handleSave = async () => {
   }
   try {
     await scheduleFormRef.value.validate();
-    if (!props.plan?.id) {
-      Notifier.messageError('生产计划ID不存在');
+    if (!props.order?.id) {
+      Notifier.messageError('订单ID不存在');
       return;
     }
     if (!scheduleEditor.data.quantity || scheduleEditor.data.quantity <= 0) {
@@ -100,7 +100,7 @@ const handleSave = async () => {
     };
 
     scheduleEditor.startWriting();
-    const saved = await productionScheduleApi.saveSchedule(props.plan.id, scheduleDataToSave);
+    const saved = await productionScheduleApi.saveSchedule(props.order.id!, scheduleDataToSave);
     if (saved) {
       scheduleEditor.merge(saved);
     }
@@ -128,8 +128,8 @@ const handleDelete = async () => {
 };
 
 const openNew = () => {
-  const totalDemand = props.plan.demand || 0;
-  const totalScheduled = props.plan.scheduled || 0;
+  const totalDemand = props.order.totalOrderQuantity || 0;
+  const totalScheduled = props.order.scheduledQuantity || 0;
   const pendingQty = Math.max(0, totalDemand - totalScheduled);
 
   scheduleEditor.edit({

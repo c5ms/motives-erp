@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.production.report;
 
-import com.motiveschina.erp.domain.production.request.ProductionRequest;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -34,11 +34,11 @@ public class ProductionReport extends AbstractDomainRoot {
     private LocalDate reportDate;
 
     /**
-     * 生产需求
+     * 大货订单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id")
-    private ProductionRequest plan;
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
     /**
      * 排产
@@ -48,13 +48,7 @@ public class ProductionReport extends AbstractDomainRoot {
     private ProductionSchedule schedule;
 
     /**
-     * 大货订单ID
-     */
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
-
-    /**
-     * 合同ID
+     * 合同 ID
      */
     @Column(name = "contract_id")
     private Long contractId;
@@ -153,17 +147,16 @@ public class ProductionReport extends AbstractDomainRoot {
      * 创建生产日报
      *
      * @param reportDate 日报日期
-     * @param plan       生产需求
+     * @param bulkOrder  大货订单
      * @param factory    工厂
-     * @param schedule
+     * @param schedule   排产
      * @return 生产日报
      */
-    public static ProductionReport create(LocalDate reportDate, ProductionRequest plan, Factory factory, ProductionSchedule schedule) {
+    public static ProductionReport create(LocalDate reportDate, BulkOrder bulkOrder, Factory factory, ProductionSchedule schedule) {
         var report = new ProductionReport();
         report.reportDate = reportDate;
-        report.plan = plan;
-        report.bulkOrderId = plan.getBulkOrderId();
-        report.customer = plan.getCustomer();
+        report.bulkOrder = bulkOrder;
+        report.customer = bulkOrder.getCustomer();
         report.factory = factory;
         report.schedule = schedule;
 

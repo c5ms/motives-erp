@@ -45,10 +45,15 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 工厂
+    // 出货工厂 （从排产读取并持久化）
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id")
-    private Factory factory;
+    @JoinColumn(name = "outbound_factory_id")
+    private Factory outboundFactory;
+
+    // 接单工厂（从大货订单读取并持久化）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "taking_factory_id")
+    private Factory takingFactory;
 
     // 发票号
     @Column(name = "invoice_no", length = 50)
@@ -91,13 +96,13 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
 
-    // 计划数量
-    @Column(name = "plan_quantity")
-    private Integer planQuantity;
+    // 走货数量
+    @Column(name = "ship_quantity")
+    private Integer shipQuantity = 0;
 
     // 实际到仓数量
     @Column(name = "stocked_quantity")
-    private Integer stockedQuantity;
+    private Integer stockedQuantity = 0;
 
     // 单件毛重
     @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -145,33 +150,33 @@ public class BulkShipment extends AbstractDomainRoot {
 
     // 运输状态
     @Enumerated(EnumType.STRING)
-    @Column(name = "delivering_status", length = 50)
-    private BulkShipmentDelivering deliveringStatus = BulkShipmentDelivering.DRAFT;
+    @Column(name = "status", length = 50)
+    private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
 
 
     // 是否最后一票走货（该产线最后一次走货）
     @Column(name = "is_final", columnDefinition = "boolean default false")
-    private boolean isFinal = false;
+    private Boolean isFinal = false;
 
     // 是否已到仓（表示指定的仓库已收到货物）
     @Column(name = "is_stocked", columnDefinition = "boolean default false")
     private Boolean isStocked = false;
 
     public void requestDelivery(Long requestId) {
-        AssertionUtils.must(this.deliveringStatus == BulkShipmentDelivering.DRAFT, "仅草稿状态可申请出运");
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿状态可申请出运");
         this.deliveryRequestId = requestId;
-        this.deliveringStatus = BulkShipmentDelivering.REQUESTED;
+        this.status = BulkShipmentStatus.REQUESTED;
     }
 
     public void cancelDelivery() {
         this.deliveryRequestId = null;
         this.deliveryBookingId = null;
-        this.deliveringStatus = BulkShipmentDelivering.DRAFT;
+        this.status = BulkShipmentStatus.DRAFT;
     }
 
     public void tidy() {
-        if (planQuantity != null && planQuantity > 0) {
-            var qty = BigDecimal.valueOf(planQuantity);
+        if (shipQuantity != null && shipQuantity > 0) {
+            var qty = BigDecimal.valueOf(shipQuantity);
             if (grossWeight != null) {
                 totalGrossWeight = grossWeight.multiply(qty);
             }
@@ -179,8 +184,8 @@ public class BulkShipment extends AbstractDomainRoot {
                 totalNetWeight = netWeight.multiply(qty);
             }
         }
-        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && planQuantity != null && planQuantity > 0) {
-            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(planQuantity));
+        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
+            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
         }
     }
 

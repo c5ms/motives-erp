@@ -16,13 +16,14 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="工厂" prop="factory.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="出货工厂" prop="outboundFactory.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="接单工厂" prop="takingFactory.shortName" width="100"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Incoterms)" label="价格条款" prop="incoterms" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="计划数量" prop="planQuantity" width="85"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="85"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件毛重" prop="grossWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件净重" prop="netWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
@@ -33,7 +34,7 @@
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentDelivering)" align="center" label="运输状态" prop="deliveringStatus" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
           <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
@@ -55,7 +56,7 @@
           </template>
         </el-table-column>
         <el-table-column :formatter="(row: BulkShipmentDto) => row.shipDate ? utils.formatter.date(row.shipDate, SystemFormats.date) : ''" label="船期" prop="shipDate" width="110"/>
-        <el-table-column align="right" label="计划数量" prop="planQuantity" width="90"/>
+        <el-table-column align="right" label="走货数量" prop="shipQuantity" width="90"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="110"/>
       </el-table>
       <template #footer>

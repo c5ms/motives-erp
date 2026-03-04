@@ -81,10 +81,17 @@ export default {
 
   yesOrNo(yes: string = '是', no: string = '否', yesIsWarning: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if(!yesIsWarning){
+        return (
+         cellValue===true
+            ? <AppTag type={'success'}>{yes}</AppTag>
+            : <AppTag type='warning'>{no}</AppTag>
+        )
+      }
       return (
-        !!cellValue
-          ? <AppTag type={yesIsWarning ? 'warning' : 'success'}>{yes}</AppTag>
-          : <AppTag type='info'>{no}</AppTag>
+        cellValue===true
+          ? <AppTag type={'warning'}>{yes}</AppTag>
+          : <AppTag type='success'>{no}</AppTag>
       )
     }
   },

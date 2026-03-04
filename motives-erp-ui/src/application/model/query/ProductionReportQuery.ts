@@ -1,5 +1,4 @@
 export interface ProductionReportQuery {
-  planId?: number;
   bulkOrderId?: number;
   contractId?: number;
   customerId?: number;

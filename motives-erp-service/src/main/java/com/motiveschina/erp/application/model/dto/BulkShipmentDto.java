@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -36,17 +36,29 @@ public class BulkShipmentDto {
     @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "款式", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
+
     @Schema(description = "订单ID")
     private Long bulkOrderId;
 
     @Schema(description = "订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "工厂ID")
-    private Long factoryId;
+    @Schema(description = "出货工厂ID")
+    private Long outboundFactoryId;
 
-    @Schema(description = "工厂", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "出货工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo outboundFactory;
+
+    @Schema(description = "结单工厂ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long takingFactoryId;
+
+    @Schema(description = "结单工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo takingFactory;
 
     @Schema(description = "发票号")
     private String invoiceNo;
@@ -96,8 +108,8 @@ public class BulkShipmentDto {
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo productionSchedule;
 
-    @Schema(description = "计划数量")
-    private Integer planQuantity;
+    @Schema(description = "走货数量")
+    private Integer shipQuantity;
 
     @Schema(description = "实际到仓数量")
     private Integer stockedQuantity;
@@ -136,7 +148,7 @@ public class BulkShipmentDto {
     private String remark;
 
     @Schema(description = "运输状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkShipmentDelivering deliveringStatus;
+    private BulkShipmentStatus status;
 
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;

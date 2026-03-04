@@ -3,39 +3,32 @@ package com.motiveschina.erp.application.service.manager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDelivering;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.request.ProductionRequest;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
  * 生产需求管理器
- * <p>
- * 负责在大货物料清单生效后自动生成对应的排产申请。
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class ProductionManager {
 
-    private final ProductionRequestRepository productionRequestRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionReportRepository productionReportRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
-
+    private final ProductionReportRepository productionReportRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionContractGenerator productionContractGenerator;
 
     /**
@@ -43,80 +36,21 @@ public class ProductionManager {
      *
      * @param order 大货订单
      */
-    public void planFor(BulkOrder order) {
+    public void request(BulkOrder order) {
         if (!order.isEffective()) {
             return;
         }
 
-        // 计算订单总数量
-        var totalDemand = order.getItems().stream()
-            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
-            .sum();
-        //todo 样品订单 是否也要计算进去？
-        var plan = productionRequestRepository.findByBulkOrderId(order.getId())
-            .orElseGet(ProductionRequest::create)
-            .forBulkOrder(order.getCustomer(), order.getStyle(), order.getId())
-            .pendingSchedule();
+        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        order.updateScheduleProgress(allSchedules);
 
-        var allSchedules = productionScheduleRepository.findByRequestId(plan.getId());
-        plan.updateScheduleProgress(allSchedules, totalDemand);
+        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
+        order.updateProductionProgress(allReports);
 
-        var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports, totalDemand);
-
-        productionRequestRepository.save(plan);
-
-        order.pendingSchedule();
+        order.setScheduleStatus(CompleteStatus.ONGOING);
         bulkOrderRepository.save(order);
     }
 
-    /**
-     * 完成排产
-     *
-     * @param plan 生产需求
-     */
-    public void completeSchedule(ProductionRequest plan) {
-        plan.completeSchedule();
-        productionRequestRepository.save(plan);
-
-        var order = bulkOrderRepository.require(plan.getBulkOrderId());
-        order.completeSchedule();
-        bulkOrderRepository.save(order);
-    }
-
-    /**
-     * 继续排产
-     *
-     * @param request 生产需求
-     */
-    public void pendingSchedule(ProductionRequest request) {
-        request.pendingSchedule();
-        productionRequestRepository.save(request);
-
-        var order = bulkOrderRepository.require(request.getBulkOrderId());
-        order.pendingSchedule();
-        bulkOrderRepository.save(order);
-    }
-
-    /**
-     * 完成生产
-     *
-     * @param request 生产需求
-     */
-    public void completeProduction(ProductionRequest request) {
-        request.completeProduction();
-        productionRequestRepository.save(request);
-    }
-
-    /**
-     * 继续生产
-     *
-     * @param request 生产需求
-     */
-    public void pendingProduction(ProductionRequest request) {
-        request.pendingProduction();
-        productionRequestRepository.save(request);
-    }
 
     /**
      * 做生产计划
@@ -125,14 +59,10 @@ public class ProductionManager {
      */
     public void createSchedule(ProductionSchedule schedule) {
         productionScheduleRepository.save(schedule);
-        var plan = schedule.getRequest();
-        var order = bulkOrderRepository.require(plan.getBulkOrderId());
-        var totalDemand = order.getItems().stream()
-            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
-            .sum();
-        var allSchedules = productionScheduleRepository.findByRequestId(plan.getId());
-        plan.updateScheduleProgress(allSchedules, totalDemand);
-        productionRequestRepository.save(plan);
+        var order = schedule.getBulkOrder();
+        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        order.updateScheduleProgress(allSchedules);
+        bulkOrderRepository.save(order);
     }
 
     /**
@@ -141,15 +71,11 @@ public class ProductionManager {
      * @param schedule 排产记录
      */
     public void deleteSchedule(ProductionSchedule schedule) {
-        var plan = schedule.getRequest();
+        var order = schedule.getBulkOrder();
         productionScheduleRepository.delete(schedule);
-        var order = bulkOrderRepository.require(plan.getBulkOrderId());
-        var totalDemand = order.getItems().stream()
-            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
-            .sum();
-        var allSchedules = productionScheduleRepository.findByRequestId(plan.getId());
-        plan.updateScheduleProgress(allSchedules, totalDemand);
-        productionRequestRepository.save(plan);
+        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        order.updateScheduleProgress(allSchedules);
+        bulkOrderRepository.save(order);
     }
 
     /**
@@ -159,14 +85,10 @@ public class ProductionManager {
      */
     public void report(ProductionReport report) {
         productionReportRepository.save(report);
-        var plan = report.getPlan();
-        var order = bulkOrderRepository.require(plan.getBulkOrderId());
-        var totalDemand = order.getItems().stream()
-            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
-            .sum();
-        var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports, totalDemand);
-        productionRequestRepository.save(plan);
+        var order = report.getBulkOrder();
+        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
+        order.updateProductionProgress(allReports);
+        bulkOrderRepository.save(order);
     }
 
     /**
@@ -175,26 +97,22 @@ public class ProductionManager {
      * @param report 生产日报
      */
     public void deleteReport(ProductionReport report) {
-        var plan = report.getPlan();
+        var order = report.getBulkOrder();
         productionReportRepository.delete(report);
-        var order = bulkOrderRepository.require(plan.getBulkOrderId());
-        var totalDemand = order.getItems().stream()
-            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
-            .sum();
-        var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports, totalDemand);
-        productionRequestRepository.save(plan);
+        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
+        order.updateProductionProgress(allReports);
+        bulkOrderRepository.save(order);
     }
 
     public void delivery(DeliveryBooking booking) {
         for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
             var schedule = productionScheduleRepository.require(bulkShipment.getProductionScheduleId());
 
-            var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentDelivering.COMPLETED);
+            var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.SHIPPED);
             schedule.setDeliveredQty(totalDelivered);
 
-            var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentDelivering.COMPLETED);
-            schedule.setDelivered(hasFinished);
+            var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
+            schedule.setIsDelivered(hasFinished);
             productionScheduleRepository.save(schedule);
         }
     }

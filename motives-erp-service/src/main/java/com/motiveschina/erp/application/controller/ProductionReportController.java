@@ -41,10 +41,10 @@ public class ProductionReportController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "根据生产需求ID查询日报列表")
-    @GetMapping("productionReport.listByPlanId")
-    public List<ProductionReportDto> listByPlanId(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        return productionReportService.listByPlanId(planId);
+    @Operation(summary = "根据大货订单 ID 查询日报列表")
+    @GetMapping("productionReport.listByBulkOrderId")
+    public List<ProductionReportDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
+        return productionReportService.listByBulkOrderId(bulkOrderId);
     }
 
     @Operation(summary = "保存生产日报")
@@ -63,7 +63,7 @@ public class ProductionReportController {
 
     @Operation(summary = "获取可报工工厂列表")
     @GetMapping("productionReport.getAvailableFactories")
-    public List<FactoryDto> getAvailableFactories(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
-        return productionReportService.getAvailableFactories(planId);
+    public List<FactoryDto> getAvailableFactories(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
+        return productionReportService.getAvailableFactories(bulkOrderId);
     }
 }

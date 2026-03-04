@@ -10,12 +10,14 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFee;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
+import com.motiveschina.erp.framework.core.permission.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
@@ -31,6 +33,7 @@ public class MaterialPurchaseContractConverter {
     private final FactoryRepository factoryRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final ModelMapper modelMapper;
+    private final ActionManager actionManager;
 
     // toQueryResult 通常用于列表查询，避免返回对象中包含多余字段
     public MaterialPurchaseContractDto toQueryResult(MaterialPurchaseContract contract) {
@@ -45,6 +48,7 @@ public class MaterialPurchaseContractConverter {
         dto.setSupplierId(Optional.ofNullable(contract.getSupplier()).map(DomainRoot::getId).orElse(null));
         dto.setClauseId(Optional.ofNullable(contract.getClause()).map(DomainRoot::getId).orElse(null));
         dto.setContractFileId(Optional.ofNullable(contract.getContractFile()).map(DomainRoot::getId).orElse(null));
+        dto.setAction(actionManager.getPermission(contract, MaterialPurchaseContractAction.class));
         return dto;
     }
 
@@ -53,6 +57,7 @@ public class MaterialPurchaseContractConverter {
         if (contract == null) return null;
 
         var dto = modelMapper.map(contract, MaterialPurchaseContractDto.class);
+        dto.setAction(actionManager.getPermission(contract, MaterialPurchaseContractAction.class));
         dto.setEntries(CollectionUtils.emptyIfNull(contract.getEntries()).stream().map(this::toEntryDto).toList());
         dto.setReceivers(CollectionUtils.emptyIfNull(contract.getReceivers()).stream().map(receiver ->
             modelMapper.map(receiver, MaterialPurchaseReceiverDto.class)

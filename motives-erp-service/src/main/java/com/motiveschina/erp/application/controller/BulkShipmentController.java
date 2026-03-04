@@ -46,6 +46,12 @@ public class BulkShipmentController {
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
+    @Operation(summary = "查询所有未出运排产（用于左侧树）")
+    @GetMapping("bulkShipment.listAllSchedulesForTree")
+    public List<ProductionScheduleDto> listAllSchedulesForTree() {
+        return bulkShipmentService.listAllSchedulesForTree();
+    }
+
     @Operation(summary = "查询可用于创建走货计划的排产列表（可选按客户过滤）")
     @GetMapping("bulkShipment.listSchedulesForCreate")
     public List<ProductionScheduleDto> listSchedulesForCreate(@Parameter(description = "客户ID，必填") @RequestParam(required = false) Long customerId) {

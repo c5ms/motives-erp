@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAuthorizer;
+import com.motiveschina.erp.application.permission.MaterialPurchaseContractActionChecker;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
@@ -49,7 +49,6 @@ public class MaterialPurchaseContractService {
     private final PurchaseManager purchaseManager;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
-    private final MaterialPurchaseContractAuthorizer contractAuthorizer;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -65,9 +64,7 @@ public class MaterialPurchaseContractService {
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, builder) -> builder.like(root.get(MaterialPurchaseContract.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .getSpec();
         return materialPurchaseContractRepository.findAll(spec, pageable).map(contract -> {
-            var dto = materialPurchaseContractConverter.toQueryResult(contract);
-            dto.setPermission(contractAuthorizer.authorize(contract));
-            return dto;
+            return materialPurchaseContractConverter.toQueryResult(contract);
         });
     }
 
@@ -279,9 +276,7 @@ public class MaterialPurchaseContractService {
     @Transactional(readOnly = true)
     public Optional<MaterialPurchaseContractDto> getById(Long id) {
         return materialPurchaseContractRepository.findById(id).map(contract -> {
-            var dto = materialPurchaseContractConverter.toDto(contract);
-            dto.setPermission(contractAuthorizer.authorize(contract));
-            return dto;
+            return materialPurchaseContractConverter.toDto(contract);
         });
     }
 

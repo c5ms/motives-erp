@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import lombok.RequiredArgsConstructor;
@@ -31,8 +30,6 @@ public class DeliveryBookingConverter {
             .setCustomer(Optional.ofNullable(booking.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setGoodType(booking.getGoodType())
             .setFeeAllocationMethod(booking.getFeeAllocationMethod())
-            .setForwarderId(booking.getForwarder() != null ? booking.getForwarder().getId() : null)
-            .setForwarderVo(Optional.ofNullable(booking.getForwarder()).map(f -> modelMapper.map(f, ForwarderVo.class)).orElse(null))
             .setRemark(booking.getRemark())
             .setTotalPlanQuantity(booking.getTotalPlanQuantity())
             .setTotalStockedQuantity(booking.getTotalStockedQuantity())
