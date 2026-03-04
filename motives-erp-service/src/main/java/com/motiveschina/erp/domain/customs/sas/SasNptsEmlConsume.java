@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  * 电子手册单耗表体
  */
 @Entity
-@Table(name = "sas_npts_eml_map")
+@Table(name = "sas_npts_eml_consume")
 @Getter
 @Setter
 @FieldNameConstants

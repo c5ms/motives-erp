@@ -489,6 +489,175 @@ public class ExcelUtils {
         return null;
     }
 
+    public static boolean isEmptyRow(Row row, Map<String, Integer> headerMap) {
+        for (String headerName : headerMap.keySet()) {
+            String v = getStr(row, headerMap, headerName);
+            if (v != null && !v.trim().isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /**
+     * 从表头 sheet 构建「字段名 -> 值」映射。支持海关单一窗口导出格式：每行可为多对键值 (A,B)、(C,D)、(E,F)。
+     *
+     * @param sheet 工作页
+     * @return 键值 Map（含规范化 key）
+     */
+    public static Map<String, String> buildKeyValueFromSheet(Sheet sheet) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (sheet == null) {
+            return out;
+        }
+        int lastRowNum = sheet.getLastRowNum();
+        for (int r = 0; r <= lastRowNum; r++) {
+            Row row = sheet.getRow(r);
+            if (row == null) continue;
+            putKeyValuePair(out, row, 0, 1);
+            putKeyValuePair(out, row, 2, 3);
+            putKeyValuePair(out, row, 4, 5);
+        }
+        return out;
+    }
+
+    private static void putKeyValuePair(Map<String, String> out, Row row, int keyCol, int valueCol) {
+        String key = getStrByIndex(row, keyCol);
+        if (key == null || key.isBlank()) return;
+        key = key.trim();
+        String value = getStrByIndex(row, valueCol);
+        if (value != null) value = value.trim();
+        out.put(key, value);
+        String norm = normalizeHeader(key);
+        if (!norm.isEmpty() && !out.containsKey(norm)) out.put(norm, value);
+    }
+
+    /** 按列索引取字符串（不依赖表头） */
+    public static String getStrByIndex(Row row, int columnIndex) {
+        if (row == null || columnIndex < 0) return null;
+        Object v = getCellValue(row.getCell(columnIndex), DataType.string);
+        return v == null ? null : v.toString();
+    }
+
+    /** 按列索引取整数 */
+    public static Integer getIntByIndex(Row row, int columnIndex) {
+        String s = getStrByIndex(row, columnIndex);
+        if (s == null || s.isEmpty()) return null;
+        try {
+            return new BigDecimal(s).intValue();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 按列索引取 BigDecimal */
+    public static BigDecimal getBigDecimalByIndex(Row row, int columnIndex) {
+        if (row == null || columnIndex < 0) return null;
+        Cell cell = row.getCell(columnIndex);
+        if (cell == null) return null;
+        Object v = getCellValue(cell, DataType.decimal);
+        if (v instanceof BigDecimal bd) return bd;
+        String s = getStrByIndex(row, columnIndex);
+        if (s == null || s.isEmpty()) return null;
+        try {
+            return new BigDecimal(s.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 按表头名从行中取字符串（会尝试规范化表头名） */
+    public static String getStr(Row row, Map<String, Integer> headerMap, String headerName) {
+        if (row == null || headerMap == null) return null;
+        Integer col = headerMap.get(headerName);
+        if (col == null) col = headerMap.get(normalizeHeader(headerName));
+        if (col == null) return null;
+        return getStrByIndex(row, col);
+    }
+
+    /** 按多个表头名依次尝试，返回第一个非空字符串 */
+    public static String getStr(Row row, Map<String, Integer> headerMap, String... headerNames) {
+        for (String name : headerNames) {
+            String v = getStr(row, headerMap, name);
+            if (v != null && !v.isEmpty()) return v;
+        }
+        return null;
+    }
+
+    /** 按表头名从行中取整数 */
+    public static Integer getInt(Row row, Map<String, Integer> headerMap, String headerName) {
+        String s = getStr(row, headerMap, headerName);
+        if (s == null || s.isEmpty()) return null;
+        try {
+            return new BigDecimal(s).intValue();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 按多个表头名依次尝试，返回第一个非空整数 */
+    public static Integer getInt(Row row, Map<String, Integer> headerMap, String... headerNames) {
+        String s = getStr(row, headerMap, headerNames);
+        if (s == null || s.isEmpty()) return null;
+        try {
+            return new BigDecimal(s).intValue();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 按表头名从行中取 BigDecimal */
+    public static BigDecimal getBigDecimal(Row row, Map<String, Integer> headerMap, String headerName) {
+        if (row == null || headerMap == null) return null;
+        Integer col = headerMap.get(headerName);
+        if (col == null) col = headerMap.get(normalizeHeader(headerName));
+        if (col == null) return null;
+        return getBigDecimalByIndex(row, col);
+    }
+
+    /** 按多个表头名依次尝试，返回第一个非空 BigDecimal */
+    public static BigDecimal getBigDecimal(Row row, Map<String, Integer> headerMap, String... headerNames) {
+        for (String name : headerNames) {
+            BigDecimal v = getBigDecimal(row, headerMap, name);
+            if (v != null) return v;
+        }
+        return null;
+    }
+
+    public static BigDecimal parseBigDecimal(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try {
+            return new BigDecimal(s.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static String str(Row row, Map<String, Integer> headerMap, int fallbackCol, String... headerNames) {
+        String v = getStr(row, headerMap, headerNames);
+        if (v != null && !v.isEmpty()) return v;
+        return getStrByIndex(row, fallbackCol);
+    }
+
+    public static Integer intVal(Row row, Map<String, Integer> headerMap, int fallbackCol, String... headerNames) {
+        Integer v = getInt(row, headerMap, headerNames);
+        if (v != null) return v;
+        return getIntByIndex(row, fallbackCol);
+    }
+
+    public static BigDecimal dec(Row row, Map<String, Integer> headerMap, int fallbackCol, String... headerNames) {
+        BigDecimal v = getBigDecimal(row, headerMap, headerNames);
+        if (v != null) return v;
+        return getBigDecimalByIndex(row, fallbackCol);
+    }
+
+    public static Sheet getSheetByName(Workbook workbook, String name) {
+        if (name == null) return null;
+        for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+            Sheet s = workbook.getSheetAt(i);
+            if (s != null && name.equals(s.getSheetName())) return s;
+        }
+        return null;
+    }
+
     /**
      * 列名转换为列索引（0-based）。
      *
