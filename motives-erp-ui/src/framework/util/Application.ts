@@ -43,6 +43,9 @@ export class Application {
   }
 
   public checkPermission(permissions: any[]) {
+    if(permissions.includes('any')){
+      return true
+    }
     for (let menu of this._menus) {
       menu.children?.forEach(child => {
         child.isForbidden = child.permission ? permissions?.indexOf(child.permission.code) < 0 : false

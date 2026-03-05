@@ -19,7 +19,7 @@ public class MotivesAuthentication extends AbstractAuthenticationToken {
     private Principal principal;
 
     public MotivesAuthentication(Principal principal, String credential, Subject subject) {
-        super(subject.getAuthorities().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
+        super(subject.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
         this.subject = subject;
         this.credential = credential;
         this.principal = principal;

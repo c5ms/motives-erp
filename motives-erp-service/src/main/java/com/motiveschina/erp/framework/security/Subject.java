@@ -53,7 +53,7 @@ public class Subject implements Serializable {
     /**
      * 可用权限,构造后不要写入任何数据
      */
-    private Set<String> authorities;
+    private Set<String> permissions;
 
     /**
      * 创建时间
@@ -64,12 +64,12 @@ public class Subject implements Serializable {
     public Subject() {
     }
 
-    public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> authorities) {
+    public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> permissions) {
         this.userId = userId;
         this.nick = nick;
         this.avatar = avatar;
         this.principal = principal;
-        this.authorities = authorities;
+        this.permissions = permissions;
     }
 
     public boolean isAnonymous() {
@@ -77,7 +77,7 @@ public class Subject implements Serializable {
     }
 
     public void grant(String authority) {
-        authorities.add(authority);
+        permissions.add(authority);
     }
 
 }
