@@ -24,6 +24,7 @@
       <el-button-group>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <comment-link  :order-no="bulkOrderDetail.data?.no" :title="`订单评论 - ${bulkOrderDetail.data.no}`">评论</comment-link>
       </el-button-group>
     </template>
 
@@ -139,6 +140,7 @@ import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import CommentLink from "@/application/view/support/link/CommentLink.vue";
 
 const props = defineProps<{
   id: number;

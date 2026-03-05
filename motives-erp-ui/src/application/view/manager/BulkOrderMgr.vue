@@ -73,7 +73,7 @@
           <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="操作" align="center" fixed="right" width="160" v-slot="{row}">
             <el-button-group>
-              <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
+              <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
               <el-button :disabled="row.$action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
@@ -130,12 +130,11 @@
 
   <bulk-order-edit v-if="id" :id="id!" @deleted="backToList"/>
 
-  <comment-drawer v-model="commentDrawerVisible" :order-no="commentDrawerRow?.no ?? null" :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"/>
 </template>
 
 <script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
-import {Add, Comment, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -165,7 +164,7 @@ import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import CommentDrawer from "@/application/view/domain/comment/CommentDrawer.vue";
+import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
@@ -175,14 +174,6 @@ const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();
 const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
 const {id, backToList, openById, onBackToList} = useOpenById();
-const commentDrawerVisible = ref(false);
-const commentDrawerRow = ref<BulkOrderDto | null>(null);
-
-const openCommentDrawer = (row: BulkOrderDto) => {
-  commentDrawerRow.value = row;
-  commentDrawerVisible.value = true;
-};
-
 const queryBulkOrder = async (reset: boolean = false) => {
   try {
     reset && bulkOrderGridParams.reset();
