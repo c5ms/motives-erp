@@ -41,6 +41,19 @@ public class ShareBillRequestService {
     private final CustomerRepository customerRepository;
     private final ShareBillRequestConverter converter;
 
+    @Transactional(readOnly = true)
+    public Page<ShareBillRequestDto> query(ShareBillRequestQuery query, Pageable pageable) {
+        var spec = Specifications.query(ShareBillRequest.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ShareBillRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(query.getCompanyId() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.company).get("id"), query.getCompanyId()))
+            .and(query.getForwarderId() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.forwarder).get("id"), query.getForwarderId()))
+            .and(query.getFeeType() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.feeType), query.getFeeType()))
+            .and(query.getPayeeType() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.payeeType), query.getPayeeType()))
+            .and(query.getAdvancePayment() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.advancePayment), query.getAdvancePayment()))
+            .and(query.getStatus() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.status), query.getStatus()))
+            .getSpec();
+        return shareBillRequestRepository.findAll(spec, pageable).map(converter::toQueryResult);
+    }
     @Transactional(rollbackFor = Exception.class)
     public ShareBillRequestDto save(ShareBillRequestDto dto) {
         var bill = Optional.ofNullable(dto.getId())
@@ -50,7 +63,6 @@ public class ShareBillRequestService {
         AssertionUtils.must(bill.getStatus() == null || bill.getStatus() == ShareBillRequestStatus.DRAFT, "已提交不允许修改");
 
         bill.setFeeType(dto.getFeeType());
-        bill.setTotalAmount(dto.getTotalAmount());
         bill.setCompany(Optional.ofNullable(dto.getCompanyId()).map(companyRepository::require).orElse(null));
         bill.setForwarder(Optional.ofNullable(dto.getForwarderId()).map(forwarderRepository::require).orElse(null));
         bill.setAdvancePayment(dto.getAdvancePayment());
@@ -62,33 +74,49 @@ public class ShareBillRequestService {
             bill.setStatus(ShareBillRequestStatus.DRAFT);
         }
 
-        bill.getLogisticsBills().clear();
-        if (dto.getLogisticsBills() != null) {
-            for (ShareLogisticsBillDto itemDto : dto.getLogisticsBills()) {
-                var item = new ShareLogisticsBill();
-                item.setShareBillRequest(bill);
-                item.setDeptId(itemDto.getDeptId());
-                item.setCustomer(Optional.ofNullable(itemDto.getCustomerId()).map(customerRepository::require).orElse(null));
-                item.setForwarder(Optional.ofNullable(itemDto.getForwarderId()).map(forwarderRepository::require).orElse(null));
-                item.setWaybillNo(itemDto.getWaybillNo());
-                item.setBusinessDate(itemDto.getBusinessDate());
-                item.setOrigin(itemDto.getOrigin());
-                item.setDestination(itemDto.getDestination());
-                item.setSender(itemDto.getSender());
-                item.setReceiver(itemDto.getReceiver());
-                item.setChargeWeight(itemDto.getChargeWeight());
-                item.setActualWeight(itemDto.getActualWeight());
-                item.setVolume(itemDto.getVolume());
-                item.setQuantity(itemDto.getQuantity());
-                item.setFeeType(itemDto.getFeeType());
-                item.setOriginalAmount(itemDto.getOriginalAmount());
-                item.setDiscountAmount(itemDto.getDiscountAmount());
-                item.setSettleAmount(itemDto.getSettleAmount());
-                item.setStatus(ShareLogisticsBillStatus.UNCONFIRMED);
-                bill.getLogisticsBills().add(item);
-            }
-        }
+        shareBillRequestRepository.save(bill);
+        return converter.toDto(bill);
+    }
 
+    @Transactional(rollbackFor = Exception.class)
+    public ShareBillRequestDto saveLogisticsBill(Long shareBillRequestId, ShareLogisticsBillDto itemDto) {
+        var bill = shareBillRequestRepository.require(shareBillRequestId);
+        AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可维护明细");
+
+        var item = bill.findLogisticsBill(itemDto.getId());
+        AssertionUtils.must(item.getStatus() == ShareLogisticsBillStatus.UNCONFIRMED, "已确认明细不允许修改");
+
+        item.setDeptId(itemDto.getDeptId());
+        item.setCustomer(Optional.ofNullable(itemDto.getCustomerId()).map(customerRepository::require).orElse(null));
+        item.setWaybillNo(itemDto.getWaybillNo());
+        item.setBusinessDate(itemDto.getBusinessDate());
+        item.setOrigin(itemDto.getOrigin());
+        item.setDestination(itemDto.getDestination());
+        item.setSender(itemDto.getSender());
+        item.setReceiver(itemDto.getReceiver());
+        item.setChargeWeight(itemDto.getChargeWeight());
+        item.setActualWeight(itemDto.getActualWeight());
+        item.setVolume(itemDto.getVolume());
+        item.setQuantity(itemDto.getQuantity());
+        item.setFeeType(itemDto.getFeeType());
+        item.setOriginalAmount(itemDto.getOriginalAmount());
+        item.setDiscountAmount(itemDto.getDiscountAmount());
+        item.setSettleAmount(itemDto.getSettleAmount());
+
+        shareBillRequestRepository.save(bill);
+        return converter.toDto(bill);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShareBillRequestDto removeLogisticsBill(Long shareBillRequestId, Long itemId) {
+        var bill = shareBillRequestRepository.require(shareBillRequestId);
+        AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可删除明细");
+        var itemOpt = bill.findLogisticsBillById(itemId);
+        AssertionUtils.must(itemOpt.isPresent(), "账单明细不存在");
+        var item = itemOpt.get();
+        AssertionUtils.must( item.getStatus() == ShareLogisticsBillStatus.UNCONFIRMED, "已确认明细不允许删除");
+        bill.getLogisticsBills().remove(item);
+        bill.recalcTotalAmount();
         shareBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -105,6 +133,9 @@ public class ShareBillRequestService {
     public ShareBillRequestDto submit(Long id) {
         var bill = shareBillRequestRepository.require(id);
         AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿可提交");
+        boolean allConfirmed = bill.getLogisticsBills() == null || bill.getLogisticsBills().stream()
+            .allMatch(i -> i.getStatus() == ShareLogisticsBillStatus.CONFIRMED);
+        AssertionUtils.must(allConfirmed, "所有账单明细全部确认后才能提交账单");
         bill.setStatus(ShareBillRequestStatus.SUBMITTED);
         if (bill.getLogisticsBills() != null) {
             bill.getLogisticsBills().forEach(item -> item.setStatus(ShareLogisticsBillStatus.CONFIRMED));
@@ -117,11 +148,12 @@ public class ShareBillRequestService {
     public ShareBillRequestDto submitLogisticsBill(Long billId, Long itemId) {
         var bill = shareBillRequestRepository.require(billId);
         AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可提交明细");
-        var itemOpt = bill.getLogisticsBills() == null ? Optional.<ShareLogisticsBill>empty()
-            : bill.getLogisticsBills().stream().filter(i -> i.hasTheSameId(itemId)).findFirst();
+        var itemOpt = bill.findLogisticsBillById(itemId);
         AssertionUtils.must(itemOpt.isPresent(), "账单明细不存在");
         var item = itemOpt.get();
-        AssertionUtils.must(item.getStatus() == null || item.getStatus() == ShareLogisticsBillStatus.UNCONFIRMED, "只有未确认明细可提交");
+        AssertionUtils.must(item.getDeptId() != null, "部门必填");
+        AssertionUtils.must(item.getCustomer() != null, "客户必填");
+        AssertionUtils.must( item.getStatus() == ShareLogisticsBillStatus.UNCONFIRMED, "只有未确认明细可提交");
         item.setStatus(ShareLogisticsBillStatus.CONFIRMED);
         shareBillRequestRepository.save(bill);
         return converter.toDto(bill);
@@ -131,8 +163,7 @@ public class ShareBillRequestService {
     public ShareBillRequestDto revokeLogisticsBill(Long billId, Long itemId) {
         var bill = shareBillRequestRepository.require(billId);
         AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可撤回明细");
-        var itemOpt = bill.getLogisticsBills() == null ? Optional.<ShareLogisticsBill>empty()
-            : bill.getLogisticsBills().stream().filter(i -> i.hasTheSameId(itemId)).findFirst();
+        var itemOpt = bill.findLogisticsBillById(itemId);
         AssertionUtils.must(itemOpt.isPresent(), "账单明细不存在");
         var item = itemOpt.get();
         AssertionUtils.must(item.getStatus() == ShareLogisticsBillStatus.CONFIRMED, "只有已确认明细可撤回");
@@ -200,6 +231,7 @@ public class ShareBillRequestService {
             String msg = failCount > 0 ? "无有效数据：业务日期不能为空或需要转为文本格式" : "导入成功，无数据";
             return new ShareLogisticsBillIDto(failCount == 0, msg, 0, failCount);
         }
+        bill.recalcTotalAmount();
 
         shareBillRequestRepository.save(bill);
 
@@ -210,20 +242,6 @@ public class ShareBillRequestService {
     private static boolean isImportRowBlank(ShareLogisticsBillImportDto row) {
         return (row.getWaybillNo() == null || row.getWaybillNo().isBlank())
             && row.getSettleAmount() == null;
-    }
-
-    @Transactional(readOnly = true)
-    public Page<ShareBillRequestDto> query(ShareBillRequestQuery query, Pageable pageable) {
-        var spec = Specifications.query(ShareBillRequest.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ShareBillRequest.Fields.no).as(String.class), "%" + query.getNo() + "%"))
-            .and(query.getCompanyId() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.company).get("id"), query.getCompanyId()))
-            .and(query.getForwarderId() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.forwarder).get("id"), query.getForwarderId()))
-            .and(query.getFeeType() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.feeType), query.getFeeType()))
-            .and(query.getPayeeType() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.payeeType), query.getPayeeType()))
-            .and(query.getAdvancePayment() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.advancePayment), query.getAdvancePayment()))
-            .and(query.getStatus() != null, (root, q, b) -> b.equal(root.get(ShareBillRequest.Fields.status), query.getStatus()))
-            .getSpec();
-        return shareBillRequestRepository.findAll(spec, pageable).map(converter::toQueryResult);
     }
 }
 

@@ -2,6 +2,7 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {ShareBillRequestQuery} from "@/application/model/query/ShareBillRequestQuery.ts";
 import type {ShareBillRequestDto} from "@/application/model/dto/ShareBillRequestDto.ts";
+import type {ShareLogisticsBillDto} from "@/application/model/dto/ShareLogisticsBillDto.ts";
 
 const shareBillRequestApi = {
   query(params: ShareBillRequestQuery, page: PageQuery) {
@@ -14,6 +15,14 @@ const shareBillRequestApi = {
 
   save(data: ShareBillRequestDto) {
     return http.post<ShareBillRequestDto>("shareBillRequest.save", data);
+  },
+
+  saveLogisticsBill(billId: number, item: ShareLogisticsBillDto) {
+    return http.post<ShareBillRequestDto>(`shareBillRequest.saveLogisticsBill?id=${billId}`, item);
+  },
+
+  removeLogisticsBill(billId: number, itemId: number) {
+    return http.post<ShareBillRequestDto>(`shareBillRequest.removeLogisticsBill?id=${billId}&itemId=${itemId}`);
   },
 
   delete(id: number) {

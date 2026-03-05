@@ -156,9 +156,9 @@
         <el-table
           :data="detail.data.logisticsBills || []"
           :row-class-name="logisticsRowClassName"
+          :row-key="getLogisticsRowKey"
           border
           empty-text="暂无账单明细"
-          row-key="id"
           show-overflow-tooltip
           @row-dblclick="handleLogisticsRowDblclick"
         >
@@ -169,10 +169,10 @@
             </template>
           </el-table-column>
           <el-table-column label="部门" width="150" fixed="left">
-            <template #default="{ row }">
+            <template #default="{ row, $index }">
               <div @dblclick.stop="handleLogisticsRowDblclick(row)">
                 <dept-select
-                  v-if="canEditLogisticsRow(row) && editingLogisticsRowId === row.id"
+                  v-if="canEditLogisticsRow(row) && editingLogisticsRowIndex === $index"
                   v-model="row.deptId"
                   clearable
                 />
@@ -181,10 +181,10 @@
             </template>
           </el-table-column>
           <el-table-column label="客户" min-width="140" fixed="left">
-            <template #default="{ row }">
+            <template #default="{ row, $index }">
               <div @dblclick.stop="handleLogisticsRowDblclick(row)">
                 <customer-select-v2
-                  v-if="canEditLogisticsRow(row) && editingLogisticsRowId === row.id"
+                  v-if="canEditLogisticsRow(row) && editingLogisticsRowIndex === $index"
                   v-model="row.customerId"
                   clearable
                   placeholder="客户"
@@ -314,7 +314,7 @@
                   :disabled="!ShareBillRequestService.canEdit(detail.data) || row.status === 'CONFIRMED'"
                   size="small"
                   type="danger"
-                  @click="removeLogisticsRow($index)"
+                  @click="removeLogisticsRow(row, $index)"
                 >
                   删除
                 </el-button>
@@ -345,6 +345,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
 import type { ShareBillRequestDto } from "@/application/model/dto/ShareBillRequestDto.ts";
+import type { ShareLogisticsBillDto } from "@/application/model/dto/ShareLogisticsBillDto.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ShareBillRequestService from "@/application/service/ShareBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
@@ -367,8 +368,8 @@ const emits = defineEmits<{
 const detail = useDataDetail<ShareBillRequestDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
 const importDialogVisible = ref(false);
-const editingLogisticsRowId = ref<number | null>(null);
-const logisticsEditing = computed(() => editingLogisticsRowId.value != null);
+const editingLogisticsRowIndex = ref<number | null>(null);
+const logisticsEditing = computed(() => editingLogisticsRowIndex.value != null);
 
 const summaryList = computed(() => {
   const bills = detail.data?.logisticsBills ?? [];
@@ -543,15 +544,31 @@ const handleSubmit = async () => {
   }
 };
 
-const removeLogisticsRow = (index: number) => {
-  if (!detail.data?.logisticsBills) return;
-  detail.data.logisticsBills.splice(index, 1);
+const getLogisticsRowKey = (row: ShareLogisticsBillDto, index: number) => row.id ?? `new-${index}`;
+
+const removeLogisticsRow = async (row: { id?: number }, index: number) => {
+  if (!detail.data?.logisticsBills || !detail.data.id) return;
+  if (row.id != null) {
+    await Notifier.messageConfirm("确认删除该账单明细吗？");
+    try {
+      detail.startWriting();
+      const saved = await shareBillRequestApi.removeLogisticsBill(detail.data.id, row.id);
+      detail.load(saved);
+      Notifier.messageSuccess("已删除");
+    } finally {
+      detail.finishWriting();
+    }
+  } else {
+    detail.data.logisticsBills.splice(index, 1);
+    if (editingLogisticsRowIndex.value === index) editingLogisticsRowIndex.value = null;
+    else if (editingLogisticsRowIndex.value != null && editingLogisticsRowIndex.value > index) editingLogisticsRowIndex.value--;
+  }
 };
 
 const cancelEditLogistics = async () => {
   if (!logisticsEditing.value) return;
   await load();
-  editingLogisticsRowId.value = null;
+  editingLogisticsRowIndex.value = null;
 };
 
 const handleSubmitLogisticsBill = async (row: any) => {
@@ -581,12 +598,17 @@ const handleRevokeLogisticsBill = async (row: any) => {
 };
 
 const handleSaveLogistics = async () => {
-  if (!detail.data) return;
+  if (!detail.data?.id || editingLogisticsRowIndex.value == null || !detail.data.logisticsBills) return;
+  const row = detail.data.logisticsBills[editingLogisticsRowIndex.value];
+  if (!row) {
+    editingLogisticsRowIndex.value = null;
+    return;
+  }
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.save(detail.data as ShareBillRequestDto);
+    const saved = await shareBillRequestApi.saveLogisticsBill(detail.data.id, row as ShareLogisticsBillDto);
     detail.load(saved);
-    editingLogisticsRowId.value = null;
+    editingLogisticsRowIndex.value = null;
     Notifier.messageSuccess("账单明细已保存");
   } finally {
     detail.finishWriting();
@@ -603,7 +625,8 @@ const canEditLogisticsRow = (row: any) => {
 
 const handleLogisticsRowDblclick = (row: any) => {
   if (!canEditLogisticsRow(row)) return;
-  editingLogisticsRowId.value = row.id ?? null;
+  const idx = detail.data?.logisticsBills?.indexOf(row) ?? -1;
+  if (idx >= 0) editingLogisticsRowIndex.value = idx;
 };
 
 load();

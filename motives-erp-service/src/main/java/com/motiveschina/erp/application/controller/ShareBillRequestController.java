@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.ShareBillRequestDto;
+import com.motiveschina.erp.application.model.dto.ShareLogisticsBillDto;
 import com.motiveschina.erp.application.model.dto.ShareLogisticsBillIDto;
 import com.motiveschina.erp.application.model.query.ShareBillRequestQuery;
 import com.motiveschina.erp.application.service.ShareBillRequestService;
@@ -29,10 +30,24 @@ public class ShareBillRequestController {
 
     private final ShareBillRequestService shareBillRequestService;
 
-    @Operation(summary = "保存共享账单")
+    @Operation(summary = "保存共享账单（仅主表）")
     @PostMapping("shareBillRequest.save")
     public ShareBillRequestDto save(@Validated @RequestBody ShareBillRequestDto dto) {
         return shareBillRequestService.save(dto);
+    }
+
+    @Operation(summary = "新增或修改账单明细")
+    @PostMapping("shareBillRequest.saveLogisticsBill")
+    public ShareBillRequestDto saveLogisticsBill(@Parameter(description = "共享账单ID") @RequestParam Long id,
+                                                 @Validated @RequestBody ShareLogisticsBillDto dto) {
+        return shareBillRequestService.saveLogisticsBill(id, dto);
+    }
+
+    @Operation(summary = "删除账单明细")
+    @PostMapping("shareBillRequest.removeLogisticsBill")
+    public ShareBillRequestDto removeLogisticsBill(@Parameter(description = "共享账单ID") @RequestParam Long id,
+                                                   @Parameter(description = "明细ID") @RequestParam Long itemId) {
+        return shareBillRequestService.removeLogisticsBill(id, itemId);
     }
 
     @Operation(summary = "删除共享账单")
