@@ -264,11 +264,28 @@
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- PDF 解析 -->
+        <!-- PDF 解析：使用 2.x 以与 tabula-java 共用，表体可用 tabula 抽表 -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
-            <version>3.0.3</version>
+            <version>2.0.30</version>
+        </dependency>
+        <!-- PDF 表格抽取，与 PDFBox 2.x 兼容 -->
+        <dependency>
+            <groupId>technology.tabula</groupId>
+            <artifactId>tabula</artifactId>
+            <version>1.0.5</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.pdfbox</groupId>
+                    <artifactId>pdfbox</artifactId>
+                </exclusion>
+                <!-- 避免与 spring-boot-starter-logging 自带的 logback 冲突，排除 Tabula 自带的 slf4j-simple 实现 -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- MapStruct 核心依赖 -->
         <dependency>
