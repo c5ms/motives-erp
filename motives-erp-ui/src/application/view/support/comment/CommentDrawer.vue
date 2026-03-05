@@ -7,7 +7,7 @@
     size="480px"
     @close="handleClose"
   >
-    <div v-if="businessType && businessId != null" class="flex h-full flex-col overflow-hidden p-2">
+    <div v-if="orderNo" class="flex h-full flex-col overflow-hidden p-2">
       <div class=" border-b border-gray-100 pb-5 pt-1">
         <div class="comment-input-card">
           <div class="comment-input-label">发表评论</div>
@@ -126,8 +126,7 @@ const PAGE_SIZE = 15;
 const props = withDefaults(
   defineProps<{
     modelValue: boolean;
-    businessType: import("@/application/model/dict/CommentBusinessType").CommentBusinessTypeValue | "";
-    businessId: number | null;
+    orderNo: string | null;
     title?: string;
   }>(),
   {title: "评论"}
@@ -190,7 +189,7 @@ function formatTime(s?: string) {
 }
 
 async function loadPage(isMore: boolean) {
-  if (!props.businessType || props.businessId == null) return;
+  if (!props.orderNo) return;
   const nextPage = isMore ? page.value : 0;
   if (nextPage === 0) {
     loading.value = true;
@@ -199,7 +198,7 @@ async function loadPage(isMore: boolean) {
   }
   try {
     const res = await commentApi.query(
-      {businessType: props.businessType, businessId: props.businessId},
+      {orderNo: props.orderNo},
       {page: nextPage, size: PAGE_SIZE}
     );
     total.value = res.total;
@@ -230,15 +229,14 @@ function onListScroll() {
 
 async function submitComment() {
   const content = newContent.value?.trim();
-  if (!content || !props.businessType || props.businessId == null) {
+  if (!content || !props.orderNo) {
     Notifier.messageWarning("请输入评论内容");
     return;
   }
   submitLoading.value = true;
   try {
     await commentApi.save({
-      businessType: props.businessType,
-      businessId: props.businessId,
+      orderNo: props.orderNo,
       parentId: 0,
       level: "COMMENT",
       content,
@@ -312,9 +310,9 @@ function handleClose() {
 }
 
 watch(
-  () => [visible.value, props.businessType, props.businessId] as const,
-  ([v, type, id]) => {
-    if (v && type && id != null) {
+  () => [visible.value, props.orderNo] as const,
+  ([v, no]) => {
+    if (v && no) {
       loadPage(false);
     }
   }

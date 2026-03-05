@@ -1,7 +1,6 @@
 export interface CommentDto {
   id?: number;
-  businessType?: string;
-  businessId?: number;
+  orderNo?: string;
   parentId?: number;
   level?: string;
   content?: string;

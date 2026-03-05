@@ -1,4 +1,3 @@
 export interface CommentQuery {
-  businessType?: string;
-  businessId?: number;
+  orderNo?: string;
 }

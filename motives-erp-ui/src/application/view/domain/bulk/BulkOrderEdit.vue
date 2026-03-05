@@ -139,8 +139,6 @@ import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
-import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
 
 const props = defineProps<{
   id: number;

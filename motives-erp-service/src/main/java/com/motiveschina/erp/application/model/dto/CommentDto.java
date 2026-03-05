@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import com.motiveschina.erp.domain.sys.comment.CommentBusinessType;
 import com.motiveschina.erp.domain.sys.comment.CommentImportance;
 import com.motiveschina.erp.domain.sys.comment.CommentLevel;
 
@@ -18,11 +17,8 @@ public class CommentDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "业务类型：BULK_ORDER=大货订单 DELIVERY=出运 PURCHASE=采购 PRODUCE=加工")
-    private CommentBusinessType businessType;
-
-    @Schema(description = "业务ID")
-    private Long businessId;
+    @Schema(description = "业务单号")
+    private String orderNo;
 
     @Schema(description = "父评论ID，0为一级评论")
     private Long parentId;

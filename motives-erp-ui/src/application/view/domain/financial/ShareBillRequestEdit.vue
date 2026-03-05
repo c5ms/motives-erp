@@ -125,7 +125,7 @@
         </el-table>
       </app-panel>
 
-      <app-panel :icon="List" title="账单明细">
+      <app-panel :icon="List" title="账单明细" class="mb-8">
         <template #buttons>
           <el-button
             :disabled="!ShareBillRequestService.canEdit(detail.data)"
@@ -295,7 +295,7 @@
             <template #default="{ row, $index }">
               <el-button-group>
                 <el-button
-                  :disabled="!ShareBillRequestService.canSubmitLogisticsBill(detail.data, row)"
+                  v-if="ShareBillRequestService.canSubmitLogisticsBill(detail.data, row)"
                   size="small"
                   type="success"
                   @click="handleSubmitLogisticsBill(row)"
@@ -303,7 +303,7 @@
                   确认
                 </el-button>
                 <el-button
-                  :disabled="!ShareBillRequestService.canRevokeLogisticsBill(detail.data, row)"
+                  v-if="ShareBillRequestService.canRevokeLogisticsBill(detail.data, row)"
                   size="small"
                   type="warning"
                   @click="handleRevokeLogisticsBill(row)"

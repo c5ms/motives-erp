@@ -1,8 +1,12 @@
 package com.motiveschina.erp.application.service;
 
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
 import com.motiveschina.erp.application.converter.ShareBillRequestConverter;
 import com.motiveschina.erp.application.model.dto.ShareBillRequestDto;
 import com.motiveschina.erp.application.model.dto.ShareLogisticsBillDto;
+import com.motiveschina.erp.application.model.dto.ShareLogisticsBillIDto;
+import com.motiveschina.erp.application.model.dto.ShareLogisticsBillImportDto;
 import com.motiveschina.erp.application.model.query.ShareBillRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.ShareBillRequest;
@@ -23,6 +27,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -140,58 +146,71 @@ public class ShareBillRequestService {
         return shareBillRequestRepository.findById(id).map(converter::toDto);
     }
 
-//    @Transactional(rollbackFor = Exception.class)
-//    public ShareLogisticsBillImportResult importLogisticsBills(Long shareBillRequestId, InputStream inputStream, String filename, long fileSize) throws Exception {
-//        if (fileSize <= 0) {
-//            return new ShareLogisticsBillImportResult(false, "文件不能为空", 0, 0);
-//        }
-//        if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
-//            return new ShareLogisticsBillImportResult(false, "只支持Excel文件(.xlsx或.xls)", 0, 0);
-//        }
-//        var bill = shareBillRequestRepository.require(shareBillRequestId);
-//        AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可导入明细");
-//        var params = new ImportParams();
-//        params.setHeadRows(1);
-//        List<ShareLogisticsBillImportDto> rows = ExcelImportUtil.importExcel(inputStream, ShareLogisticsBillImportDto.class, params);
-//        if (rows == null || rows.isEmpty()) {
-//            return new ShareLogisticsBillImportResult(true, "导入成功，无数据", 0, 0);
-//        }
-//        int successCount = 0;
-//        for (ShareLogisticsBillImportDto row : rows) {
-//            if (row == null || isImportRowBlank(row)) continue;
-//            var item = new ShareLogisticsBill();
-//            item.setShareBillRequest(bill);
-//            item.setForwarder(StringUtils.isNotBlank(row.getForwarderShortName())
-//                ? forwarderRepository.findByIdNotEqualAndShortName(null, row.getForwarderShortName().trim()).orElse(null)
-//                : null);
-//            item.setWaybillNo(row.getWaybillNo());
-//            item.setBusinessDate(row.getBusinessDate());
-//            item.setOrigin(row.getOrigin());
-//            item.setDestination(row.getDestination());
-//            item.setSender(row.getSender());
-//            item.setReceiver(row.getReceiver());
-//            item.setChargeWeight(row.getChargeWeight());
-//            item.setActualWeight(row.getActualWeight());
-//            item.setVolume(row.getVolume());
-//            item.setQuantity(row.getQuantity());
-//            item.setFeeType(row.getFeeType());
-//            item.setOriginalAmount(row.getOriginalAmount());
-//            item.setDiscountAmount(row.getDiscountAmount());
-//            item.setSettleAmount(row.getSettleAmount());
-//            bill.getLogisticsBills().add(item);
-//            successCount++;
-//        }
-//        shareBillRequestRepository.save(bill);
-//        return new ShareLogisticsBillImportResult(true, "导入成功", successCount, 0);
-//    }
-//
-//    private static boolean isImportRowBlank(ShareLogisticsBillImportDto row) {
-//        return (row.getWaybillNo() == null || row.getWaybillNo().isBlank())
-//            && (row.getCustomerShortName() == null || row.getCustomerShortName().isBlank())
-//            && row.getSettleAmount() == null
-//            && row.getDeptId() == null
-//            && (row.getForwarderShortName() == null || row.getForwarderShortName().isBlank());
-//    }
+    @Transactional(rollbackFor = Exception.class)
+    public ShareLogisticsBillIDto importLogisticsBills(Long shareBillRequestId, InputStream inputStream, String filename, long fileSize) throws Exception {
+        if (fileSize <= 0) {
+            return new ShareLogisticsBillIDto(false, "文件不能为空", 0, 0);
+        }
+        if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
+            return new ShareLogisticsBillIDto(false, "只支持Excel文件(.xlsx或.xls)", 0, 0);
+        }
+        var bill = shareBillRequestRepository.require(shareBillRequestId);
+        AssertionUtils.must(bill.getStatus() == ShareBillRequestStatus.DRAFT, "只有草稿中可导入明细");
+
+        var params = new ImportParams();
+        params.setHeadRows(1);
+        List<ShareLogisticsBillImportDto> rows = ExcelImportUtil.importExcel(inputStream, ShareLogisticsBillImportDto.class, params);
+        if (rows == null || rows.isEmpty()) {
+            return new ShareLogisticsBillIDto(true, "导入成功，无数据", 0, 0);
+        }
+
+        int successCount = 0;
+        int failCount = 0;
+        for (ShareLogisticsBillImportDto row : rows) {
+            if (row == null || isImportRowBlank(row)) {
+                continue;
+            }
+            if (row.getBusinessDate() == null || row.getBusinessDate().isBlank()) {
+                failCount++;
+                continue;
+            }
+            var item = new ShareLogisticsBill();
+            item.setShareBillRequest(bill);
+            item.setForwarder(bill.getForwarder());
+            item.setWaybillNo(row.getWaybillNo());
+            item.setBusinessDate(row.getBusinessDate());
+            item.setOrigin(row.getOrigin());
+            item.setDestination(row.getDestination());
+            item.setSender(row.getSender());
+            item.setReceiver(row.getReceiver());
+            item.setChargeWeight(row.getChargeWeight());
+            item.setActualWeight(row.getActualWeight());
+            item.setVolume(row.getVolume());
+            item.setQuantity(row.getQuantity());
+            item.setFeeType(row.getFeeType());
+            item.setOriginalAmount(row.getOriginalAmount());
+            item.setDiscountAmount(row.getDiscountAmount());
+            item.setSettleAmount(row.getSettleAmount());
+            item.setStatus(ShareLogisticsBillStatus.UNCONFIRMED);
+            bill.getLogisticsBills().add(item);
+            successCount++;
+        }
+
+        if (successCount == 0) {
+            String msg = failCount > 0 ? "无有效数据：业务日期不能为空或需要转为文本格式" : "导入成功，无数据";
+            return new ShareLogisticsBillIDto(failCount == 0, msg, 0, failCount);
+        }
+
+        shareBillRequestRepository.save(bill);
+
+        String msg = failCount > 0 ? "部分行未导入：业务日期不能为空或需要转为文本格式" : "导入成功";
+        return new ShareLogisticsBillIDto(true, msg, successCount, failCount);
+    }
+
+    private static boolean isImportRowBlank(ShareLogisticsBillImportDto row) {
+        return (row.getWaybillNo() == null || row.getWaybillNo().isBlank())
+            && row.getSettleAmount() == null;
+    }
 
     @Transactional(readOnly = true)
     public Page<ShareBillRequestDto> query(ShareBillRequestQuery query, Pageable pageable) {

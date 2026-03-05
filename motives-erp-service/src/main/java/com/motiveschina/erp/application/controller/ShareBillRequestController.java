@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.ShareBillRequestDto;
+import com.motiveschina.erp.application.model.dto.ShareLogisticsBillIDto;
 import com.motiveschina.erp.application.model.query.ShareBillRequestQuery;
 import com.motiveschina.erp.application.service.ShareBillRequestService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -15,6 +16,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStream;
 import java.util.Optional;
 
 @RestController
@@ -55,6 +59,19 @@ public class ShareBillRequestController {
     public ShareBillRequestDto revokeLogisticsBill(@Parameter(description = "共享账单ID") @RequestParam Long id,
                                                    @Parameter(description = "明细ID") @RequestParam Long itemId) {
         return shareBillRequestService.revokeLogisticsBill(id, itemId);
+    }
+
+    @Operation(summary = "导入账单明细Excel")
+    @PostMapping("shareBillRequest.importLogisticsBills")
+    public ShareLogisticsBillIDto importLogisticsBills(
+        @Parameter(description = "共享账单ID") @RequestParam Long id,
+        @Parameter(description = "Excel文件") @RequestParam("file") MultipartFile file) {
+        try (InputStream is = file.getInputStream()) {
+            return shareBillRequestService.importLogisticsBills(id, is, file.getOriginalFilename(), file.getSize());
+        } catch (Exception e) {
+            log.error("导入账单明细失败", e);
+            return new ShareLogisticsBillIDto(false, "导入失败: " + e.getMessage(), 0, 0);
+        }
     }
     @Operation(summary = "根据ID获取共享账单")
     @GetMapping("shareBillRequest.getById")

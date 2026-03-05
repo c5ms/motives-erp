@@ -132,8 +132,7 @@
 
   <comment-drawer
     v-model="commentDrawerVisible"
-    :business-id="commentDrawerRow?.id ?? null"
-    :business-type="commentDrawerRow ? CommentBusinessType.BULK_ORDER.name : ''"
+    :order-no="commentDrawerRow?.no ?? null"
     :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"/>
 </template>
 
@@ -170,7 +169,6 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
-import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";

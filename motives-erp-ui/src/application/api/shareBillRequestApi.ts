@@ -35,12 +35,12 @@ const shareBillRequestApi = {
   importLogisticsBills(id: number, file: File) {
     const formData = new FormData();
     formData.append("file", file);
-    return http.post<ShareLogisticsBillImportResult>(`shareBillRequest.importLogisticsBills?id=${id}`, formData);
+    return http.post<ShareLogisticsBillIDto>(`shareBillRequest.importLogisticsBills?id=${id}`, formData);
   },
 
 };
 
-export interface ShareLogisticsBillImportResult {
+export interface ShareLogisticsBillIDto {
   success: boolean;
   message: string;
   successCount: number;

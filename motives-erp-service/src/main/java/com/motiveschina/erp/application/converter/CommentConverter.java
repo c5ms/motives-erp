@@ -36,8 +36,7 @@ public class CommentConverter {
         }
         return new CommentDto()
             .setId(c.getId())
-            .setBusinessType(c.getBusinessType())
-            .setBusinessId(c.getBusinessId())
+            .setOrderNo(c.getOrderNo())
             .setParentId(c.getParentId())
             .setLevel(c.getLevel())
             .setContent(c.getContent())

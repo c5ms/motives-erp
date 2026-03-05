@@ -11,16 +11,9 @@ import lombok.Setter;
 @Setter
 public class Comment extends AbstractDomainRoot {
 
-    // 业务归属
-    @Enumerated(EnumType.STRING)
-    @Column(name = "business_type", length = 32)
-    private CommentBusinessType businessType;
+    @Column(name = "order_no", length = 64)
+    private String orderNo;
 
-    // 业务ID：订单ID/生产单ID/采购单ID/出运ID
-    @Column(name = "business_id")
-    private Long businessId;
-
-    // 评论层级
     @Column(name = "parent_id")
     private Long parentId;
 
