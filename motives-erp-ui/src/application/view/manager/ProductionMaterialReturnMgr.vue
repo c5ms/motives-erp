@@ -1,6 +1,6 @@
 <template>
-  <app-page>
-    <app-grid-view v-show="!id" :grid="orderGrid" pagination query-form-label-width="6em" show-query-form @query="queryOrder">
+  <app-page v-show="!id" >
+    <app-grid-view :grid="orderGrid" pagination query-form-label-width="6em" show-query-form @query="queryOrder">
 
       <template #form>
         <app-grid-param label="加工厂">
@@ -39,9 +39,8 @@
         </el-table>
       </template>
     </app-grid-view>
-
-    <production-material-return-edit v-if="id" :id="id" @deleted="backToList"/>
   </app-page>
+  <production-material-return-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
