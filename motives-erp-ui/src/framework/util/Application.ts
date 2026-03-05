@@ -43,11 +43,11 @@ export class Application {
   }
 
   public checkPermission(permissions: any[]) {
-    if (!this.useAuth) {
-      return true
-    }
+    // if (!this.useAuth) {
+    //   return true
+    // }
     if (permissions.includes('any')) {
-      return true
+      // return true
     }
     for (let menu of this._menus) {
       menu.children?.forEach(child => {
@@ -90,10 +90,9 @@ export class Application {
 
     const title = useHtmlTitle();
 
-    router.afterEach((to, from, next) => {
+    router.afterEach((to, from, failure) => {
       title.set(to.meta['title'] as string)
     })
-
 
     return router
   }
@@ -109,6 +108,7 @@ export class Application {
           props: true,
           component: menu.component,
           meta: {
+            menu: menu,
             group: parent.label,
             title: menu.label,
             icon: menu.icon

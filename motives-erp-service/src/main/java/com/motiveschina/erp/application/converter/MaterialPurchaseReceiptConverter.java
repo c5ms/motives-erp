@@ -44,7 +44,7 @@ public class MaterialPurchaseReceiptConverter {
             .setReceiver(receipt.getReceiver())
             .setRemark(receipt.getRemark())
             .setContractId(receipt.getContractId())
-            .setContractNo(contractVo != null && contractVo.getNo() != null ? contractVo.getNo().toString() : null)
+            .setContractNo(contractVo != null && contractVo.getNo() != null ? contractVo.getNo() : null)
             .setContract(contractVo)
             .setStatus(receipt.getStatus())
             .setItems(toItemDtos(receipt.getItems()))

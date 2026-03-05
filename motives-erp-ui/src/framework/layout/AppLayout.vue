@@ -48,15 +48,17 @@
       </div>
     </div>
     <div class="top-menu-bar-body">
-      <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
+      <router-view v-slot="{ Component }" v-if="!isRefreshing  && !isForbidden" :key="route.name">
         <component :is="Component"/>
       </router-view>
+      <el-result icon="warning" v-if="isForbidden" title="未授权" sub-title="您无权访问">
+      </el-result>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {nextTick, provide, ref} from "vue";
+import {computed, nextTick, provide, ref, watch} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Dot, Share} from '@icon-park/vue-next';
@@ -81,6 +83,7 @@ withDefaults(defineProps<{
 const hoveredGroupIndex = ref<number | null>(null);
 const isRefreshing = ref(false);
 const closeTimers = new Map<number, ReturnType<typeof setTimeout>>();
+const isForbidden = computed(() => (route.meta.menu as Menu)?.isForbidden);
 
 const handleGroupEnter = (index: number) => {
   // 清除该组的所有关闭定时器

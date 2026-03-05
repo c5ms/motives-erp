@@ -51,7 +51,7 @@ public class MaterialPurchaseReceiptDto {
     private String remark;
 
     @Schema(description = "合同编号，创建时必填")
-    private String contractNo;
+    private OrderNo contractNo;
 
     @Schema(description = "合同ID")
     private Long contractId;
