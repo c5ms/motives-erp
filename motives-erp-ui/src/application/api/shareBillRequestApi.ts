@@ -18,11 +18,11 @@ const shareBillRequestApi = {
   },
 
   saveLogisticsBill(billId: number, item: ShareLogisticsBillDto) {
-    return http.post<ShareBillRequestDto>(`shareBillRequest.saveLogisticsBill?id=${billId}`, item);
+    return client.post<ShareBillRequestDto>(`shareBillRequest.saveLogisticsBill?id=${billId}`, item);
   },
 
   removeLogisticsBill(billId: number, itemId: number) {
-    return http.post<ShareBillRequestDto>(`shareBillRequest.removeLogisticsBill?id=${billId}&itemId=${itemId}`);
+    return client.post<ShareBillRequestDto>(`shareBillRequest.removeLogisticsBill?id=${billId}&itemId=${itemId}`);
   },
 
   delete(id: number) {
