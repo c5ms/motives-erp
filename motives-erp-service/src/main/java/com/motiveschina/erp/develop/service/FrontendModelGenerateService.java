@@ -167,7 +167,7 @@ public class FrontendModelGenerateService {
         }
         if (type instanceof Class<?> c) {
             if (c.getInterfaces().length > 0 &&
-                Arrays.stream(c.getInterfaces()).anyMatch(i -> i.getName().equals("com.motiveschina.erp.framework.core.permission.Permission"))) {
+                Arrays.stream(c.getInterfaces()).anyMatch(i -> i.getName().equals("com.motiveschina.erp.framework.security.Permission"))) {
                 return generatePermissionTsType(c);
             }
             return resolveSimpleTsType(c, importMap, allClasses, false);

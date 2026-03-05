@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.framework.core.permission.Action;
-import com.motiveschina.erp.framework.core.permission.Allow;
+import com.motiveschina.erp.framework.core.action.Action;
+import com.motiveschina.erp.framework.core.action.Allow;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;

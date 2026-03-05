@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
-import com.motiveschina.erp.framework.core.permission.AbstractActionChecker;
-import com.motiveschina.erp.framework.core.permission.Allow;
+import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
+import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
 
 @Component

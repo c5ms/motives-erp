@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.application.actions.ProductionContractAction;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
-import com.motiveschina.erp.framework.core.permission.ActionManager;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

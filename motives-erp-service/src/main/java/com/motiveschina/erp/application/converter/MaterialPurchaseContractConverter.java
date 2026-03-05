@@ -15,7 +15,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFee;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
-import com.motiveschina.erp.framework.core.permission.ActionManager;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;

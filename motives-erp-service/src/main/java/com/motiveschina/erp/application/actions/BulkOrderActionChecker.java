@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.framework.core.permission.AbstractActionChecker;
-import com.motiveschina.erp.framework.core.permission.Allow;
+import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
+import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
 
 

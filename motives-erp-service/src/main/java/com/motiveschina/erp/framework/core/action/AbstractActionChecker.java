@@ -1,4 +1,4 @@
-package com.motiveschina.erp.framework.core.permission;
+package com.motiveschina.erp.framework.core.action;
 
 import cn.hutool.core.util.TypeUtil;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

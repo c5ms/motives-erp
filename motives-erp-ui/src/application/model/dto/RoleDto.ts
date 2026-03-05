@@ -1,5 +1,5 @@
 export interface RoleDto {
-  id: number;
+  id?: number;
   name: string;
   permissions?: string[];
 }

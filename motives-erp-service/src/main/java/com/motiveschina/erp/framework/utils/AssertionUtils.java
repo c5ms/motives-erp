@@ -1,7 +1,7 @@
 package com.motiveschina.erp.framework.utils;
 
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.core.permission.Allow;
+import com.motiveschina.erp.framework.core.action.Allow;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.BooleanUtils;
 

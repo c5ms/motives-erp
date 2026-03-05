@@ -19,12 +19,12 @@
       </template>
 
       <template #data>
-        <el-table :data="roleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table :data="roleGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="right" width="70"/>
-          <el-table-column label="名称" prop="name" min-width="120" :formatter="appGridFormatter.link(handleEdit)"/>
+          <el-table-column label="名称" prop="name" width="120" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="权限" min-width="280">
             <template #default="{ row }">
-              <app-tag v-for="p in permissionLabels(row.permissions)" :key="p" class="mr-1 mb-1">{{ p }}</app-tag>
+              <app-tag v-for="p in permissionLabelList(row.permissions)" plain :key="p.code" class="mr-1 mb-1">{{ p.label }}</app-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" fixed="right" width="100">
@@ -49,11 +49,7 @@
                 <el-input v-model.trim="roleEditor.data.name" clearable maxlength="100" placeholder="角色显示名称"/>
               </el-form-item>
               <el-form-item label="权限" prop="permissions">
-                <el-checkbox-group v-model="roleEditor.data.permissions">
-                  <el-checkbox v-for="item in permissionList" :key="item.code" :label="item.code">
-                    <span class="inline-block w-20">{{ item.label }}</span>
-                  </el-checkbox>
-                </el-checkbox-group>
+                <RolePermissionSelector :model-value="roleEditor.data?.permissions ?? []" @update:model-value="(v) => { if (roleEditor.data) roleEditor.data.permissions = v; }"/>
               </el-form-item>
             </el-form>
           </div>
@@ -82,6 +78,7 @@ import type { RoleDto } from "@/application/model/dto/RoleDto.ts";
 import type { RoleQuery } from "@/application/model/query/RoleQuery.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
+import RolePermissionSelector from "@/application/view/domain/user/RolePermissionSelector.vue";
 import permissions from "@/application/common/permissions.ts";
 
 const roleFormRef = useTemplateRef<FormInstance>("roleFormRef");
@@ -89,11 +86,14 @@ const roleEditor = useDataEditor<RoleDto>();
 const roleGrid = useDataGrid<RoleDto>();
 const roleGridParams = useDataGridParams<RoleQuery>({});
 
-const permissionList = Object.values(permissions);
+const permissionByCode = new Map(Object.values(permissions).map((p) => [p.code, p]));
 
-function permissionLabels(codes?: string[]) {
+function permissionLabelList(codes?: string[]): { code: string; label: string }[] {
   if (!codes?.length) return [];
-  return codes.map((code) => permissionList.find((p) => p.code === code)?.label ?? code);
+  return codes.map((code) => {
+    const p = permissionByCode.get(code);
+    return { code, label: p ? `${p.group}/${p.label}` : code };
+  });
 }
 
 const queryRole = async (reset = false) => {

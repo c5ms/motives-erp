@@ -1,4 +1,4 @@
-package com.motiveschina.erp.framework.core.permission;
+package com.motiveschina.erp.framework.core.action;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.motiveschina.erp.framework.core.BusinessException;

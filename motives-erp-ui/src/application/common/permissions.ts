@@ -1,18 +1,15 @@
-import {Permission} from "@/framework/util/Permission.ts";
+import {Security} from "@/framework/util/security.ts";
 
 /** 应用内功能权限枚举（与后端 Permission 一致） */
-export default  {
-  ADMIN: Permission.of("ADMIN", "系统管理员"),
-  MGMT: Permission.of("MGMT", "经营决策"),
-  DEV: Permission.of("DEV", "开发跟单"),
-  BULK: Permission.of("BULK", "大货跟单"),
-  TECH: Permission.of("TECH", "技术工艺"),
-  SOURCING: Permission.of("SOURCING", "资源开发"),
-  PURCH: Permission.of("PURCH", "采购专员"),
-  PROD: Permission.of("PROD", "生产跟单"),
-  QC: Permission.of("QC", "质量管理"),
-  WH: Permission.of("WH", "仓储管理"),
-  SHIP: Permission.of("SHIP", "船务调度"),
-  DOCS: Permission.of("DOCS", "单证报关"),
-  FIN: Permission.of("FIN", "财务结算"),
+export default {
+  ADMIN: Security.of("系统", "ADMIN", "基础管理"),
+
+  BULK_ORDER_CREATE: Security.of("大货订单", "bulkOrder.create", "创建"),
+  BULK_ORDER_EDIT: Security.of("大货订单", "bulkOrder.edit", "编辑"),
+  BULK_ORDER_DELETE: Security.of("大货订单", "bulkOrder.edit", "删除"),
+  BULK_ORDER_QUERY: Security.of("大货订单", "bulkOrder.query", "查询"),
+  BULK_ORDER_SUBMIT: Security.of("大货订单", "bulkOrder.submit", "提交"),
+  BULK_SHIPMENT_CREATE: Security.of("走货计划", "bulkShipment.create", "创建"),
+  BULK_SHIPMENT_EDIT: Security.of("走货计划", "bulkShipment.edit", "编辑"),
+  BULK_SHIPMENT_DELETE: Security.of("走货计划", "bulkShipment.edit", "删除"),
 };

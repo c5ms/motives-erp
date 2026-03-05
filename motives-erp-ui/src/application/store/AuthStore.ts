@@ -2,7 +2,7 @@ import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
 import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
-import type {Subject} from "@/framework/util/Permission.ts";
+import type {Subject} from "@/framework/util/security.ts";
 
 const anonymous: Subject = {
   principal: null,
