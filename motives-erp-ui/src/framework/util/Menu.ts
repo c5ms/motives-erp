@@ -1,3 +1,5 @@
+import {Permission} from "@/framework/util/Security.ts";
+
 /**
  * 菜单
  */
@@ -10,7 +12,9 @@ export default interface Menu {
   icon?: any,
   children?: Array<Menu>
   component?: any
-  isDeveloping?: boolean
+  isDeveloping?: boolean,
+  permission?: Permission,
+  isForbidden?: boolean
 }
 
 

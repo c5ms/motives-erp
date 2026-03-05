@@ -38,7 +38,6 @@ const state = reactive({
   err: null as any
 })
 
-
 const initialize = async () => {
   state.isLoading = true
   try {
@@ -62,6 +61,8 @@ const initialize = async () => {
     // 读取用户身份
     await auth.load()
 
+    // 检查菜单权限
+    application.checkPermission(auth.subject.permissions)
   } catch (e) {
     state.err = e
   } finally {

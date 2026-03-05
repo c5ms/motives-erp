@@ -1,12 +1,12 @@
 <template>
-  <div class="space-y-3">
+  <div class="space-y-1 w-full">
     <app-panel v-for="group in groups" :key="group.key" :title="group.label">
       <template #buttons>
         <el-checkbox :model-value="isGroupAllChecked(group)" :indeterminate="isGroupIndeterminate(group)" @change="(val: boolean) => toggleGroup(group, val)">全选</el-checkbox>
       </template>
-      <el-checkbox-group v-model="selected" class="flex flex-wrap gap-x-4 gap-y-1">
+      <el-checkbox-group v-model="selected" class="flex flex-wrap">
         <el-checkbox v-for="item in group.items" :key="item.code" :label="item.code">
-          <span class="inline-block min-w-[4em] text-sm">{{ item.label }}</span>
+          <span class="inline-block min-w-[4em] ">{{ item.label }}</span>
         </el-checkbox>
       </el-checkbox-group>
     </app-panel>
@@ -16,13 +16,13 @@
 <script lang="ts" setup>
 import { computed, watch } from "vue";
 import permissions from "@/application/common/permissions.ts";
-import type { Security } from "@/framework/util/security.ts";
+import type { Permission } from "@/framework/util/Security.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 
 const props = defineProps<{ modelValue: string[] }>();
 const emit = defineEmits<{ "update:modelValue": [value: string[]] }>();
 
-const permissionList = Object.values(permissions) as Security[];
+const permissionList = Object.values(permissions) as Permission[];
 const validCodeSet = new Set(permissionList.map((p) => p.code));
 
 function onlyValid(codes: string[]): string[] {
@@ -45,7 +45,7 @@ watch(
 );
 
 const groups = computed(() => {
-  const map = new Map<string, { key: string; label: string; items: Security[] }>();
+  const map = new Map<string, { key: string; label: string; items: Permission[] }>();
   for (const p of permissionList) {
     const key = p.group;
     let g = map.get(key);

@@ -17,7 +17,7 @@ interface ApplicationConfig {
 export class Application {
 
   private readonly noDevMenu?: boolean
-  private readonly _menus: Menu[]
+  private readonly _menus: Array<Menu>
 
   private readonly mainPage: Component | Promise<Component>;
   private readonly homePage: Component | Promise<Component>;
@@ -42,12 +42,21 @@ export class Application {
     app.use(this.router)
   }
 
+  public checkPermission(permissions: any[]) {
+    for (let menu of this._menus) {
+      menu.children?.forEach(child => {
+        child.isForbidden = child.permission ? permissions?.indexOf(child.permission.code) < 0 : false
+      })
+    }
+  }
+
   public get menus() {
     return this._menus
-      // no dev function for prod
-      .filter(menu => this.noDevMenu ? !menu.isDeveloping : true)
-      // no empty for prod
-      .filter(menu => this.noDevMenu ? menu.children && menu.children.length > 0 : true)
+        // no dev function for prod
+        .filter(menu => this.noDevMenu ? !menu.isDeveloping : true)
+        // no empty for prod
+        .filter(menu => this.noDevMenu ? menu.children && menu.children.length > 0 : true)
+      || []
   }
 
   private createRouter() {

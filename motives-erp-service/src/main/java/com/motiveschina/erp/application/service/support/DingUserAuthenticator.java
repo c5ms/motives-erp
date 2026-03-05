@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DingUserAuthenticator implements Authenticator {
 
-    private static final String ROLE_PREFIX = "ROLE_";
-
     private final DingUserRepository dingUserRepository;
     private final DingUserRoleRepository dingUserRoleRepository;
     private final RoleRepository roleRepository;
@@ -39,7 +37,6 @@ public class DingUserAuthenticator implements Authenticator {
         var authorities = dingUserRoleRepository.findByDingUserId(user.getId()).stream()
             .flatMap(ur -> roleRepository.findById(ur.getRoleId()).stream())
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
-            .map(p -> ROLE_PREFIX + p)
             .collect(Collectors.toCollection(HashSet::new));
         return new Subject(user.getId(), user.getName(), user.getAvatar(), principal, authorities);
     }

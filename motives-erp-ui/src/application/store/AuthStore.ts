@@ -2,23 +2,23 @@ import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
 import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
-import type {Subject} from "@/framework/util/security.ts";
+import type {Subject} from "@/framework/util/Security.ts";
 
 const anonymous: Subject = {
   principal: null,
   userId: '',
   nickName: '匿名用户',
-  authorities: [],
+  permissions: [],
   anonymous: true,
   createAt: '',
 }
 
 export class AuthStore extends AbstractStore {
-  private subject: Subject = anonymous;
-  private user?: AuthedUserDto;
+  public subject: Subject = anonymous;
+  public user?: AuthedUserDto;
 
   public hasPermission(permission: string) {
-    return this.subject.authorities?.includes(permission);
+    return this.subject.permissions?.includes(permission);
   }
 
   public hasNoPermission(permission: string) {
@@ -28,6 +28,7 @@ export class AuthStore extends AbstractStore {
   get displayName() {
     return this.user?.nick;
   }
+
   get displayAvatar() {
     return this.user?.avatar;
   }

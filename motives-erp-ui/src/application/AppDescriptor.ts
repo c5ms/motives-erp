@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, ManualGear, Home, Label,  Order, Setting, Ship, ShoppingCart, Warehousing,Tool} from "@icon-park/vue-next";
+import {Audit, BankCard, ChartLine, Home, Label, ManualGear, Order, Setting, Ship, ShoppingCart, Tool, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -66,7 +66,7 @@ import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
 import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
-
+import permissions from "@/application/common/permissions.ts";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -122,7 +122,7 @@ export default createApplication({
       icon: markRaw(Order),
       children: [
         {label: "大货报价", name: SystemPages.bulk_quotation_mgr, path: "/BulkQuotationMgr", component: BulkQuotationMgr},
-        {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
+        {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr, permission: permissions.bulkOrderQuery},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},

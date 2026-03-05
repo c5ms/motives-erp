@@ -36,7 +36,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="roleEditor" height="600px" title="角色" width="800px">
+    <app-editor-window :editor="roleEditor" height="900px" title="角色" width="800px">
       <app-editor-view :editor="roleEditor" show-logs @save="saveRole">
         <template #buttons>
           <el-button :icon="Save" :loading="roleEditor.isLoading" @click="saveRole">保存</el-button>
