@@ -33,12 +33,6 @@ public class DeliveryBookingVo {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "总计划数量")
-    private Integer totalPlanQuantity;
-
-    @Schema(description = "总到仓数量")
-    private Integer totalStockedQuantity;
-
     @Schema(description = "总毛重")
     private BigDecimal totalGrossWeight;
 

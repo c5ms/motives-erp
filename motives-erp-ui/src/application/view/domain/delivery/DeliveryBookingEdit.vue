@@ -11,8 +11,6 @@
       </template>
       <template #stats>
         <hero-stat label="状态"> {{ SysDictionary.DeliveryBookingStatus.findLabel(detail.data.status) }}</hero-stat>
-        <hero-stat label="总计划数量">{{ detail.data?.totalPlanQuantity ?? 0 }}</hero-stat>
-        <hero-stat label="总到仓数量">{{ detail.data?.totalStockedQuantity ?? 0 }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>

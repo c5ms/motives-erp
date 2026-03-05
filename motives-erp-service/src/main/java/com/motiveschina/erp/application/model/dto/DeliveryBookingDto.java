@@ -48,12 +48,6 @@ public class DeliveryBookingDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "总计划数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalPlanQuantity;
-
-    @Schema(description = "总到仓数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalStockedQuantity;
-
     @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalGrossWeight;
 

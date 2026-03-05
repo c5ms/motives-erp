@@ -17,8 +17,6 @@ export interface DeliveryRequestDto {
   consignee?: string;
   notifier?: string;
   loadingContact?: string;
-  totalPlanQuantity?: number;
-  totalStockedQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalCarton?: number;

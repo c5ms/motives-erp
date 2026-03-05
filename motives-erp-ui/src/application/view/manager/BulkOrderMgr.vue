@@ -165,7 +165,7 @@ import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
+import CommentDrawer from "@/application/view/domain/comment/CommentDrawer.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";

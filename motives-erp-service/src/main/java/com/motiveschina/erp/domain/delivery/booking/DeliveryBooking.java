@@ -52,12 +52,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Column(name = "remark", length = 1000)
     private String remark;
 
-    @Column(name = "total_plan_quantity")
-    private Integer totalPlanQuantity;
-
-    @Column(name = "total_stocked_quantity")
-    private Integer totalStockedQuantity;
-
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
 
@@ -118,8 +112,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
 
     public void updateFromRequests(Collection<DeliveryRequest> requests) {
         if (requests == null || requests.isEmpty()) {
-            this.totalPlanQuantity = 0;
-            this.totalStockedQuantity = 0;
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = 0;
@@ -129,16 +121,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalPlanQuantity = requests.stream()
-            .map(DeliveryRequest::getTotalPlanQuantity)
-            .filter(Objects::nonNull)
-            .mapToInt(Integer::intValue)
-            .sum();
-        this.totalStockedQuantity = requests.stream()
-            .map(DeliveryRequest::getTotalStockedQuantity)
-            .filter(Objects::nonNull)
-            .mapToInt(Integer::intValue)
-            .sum();
         this.totalGrossWeight = requests.stream()
             .map(DeliveryRequest::getTotalGrossWeight)
             .filter(Objects::nonNull)

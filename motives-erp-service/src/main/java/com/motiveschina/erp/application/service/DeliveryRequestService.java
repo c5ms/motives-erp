@@ -73,11 +73,10 @@ public class DeliveryRequestService {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             request.setCustomer(customerRepository.require(dto.getCustomerId()));
             request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_REQUEST));
-            request.setGoodType(dto.getDeliveryType() != null ? dto.getDeliveryType() : DeliveryGoodType.BULK);
+            request.setGoodType(dto.getDeliveryType());
             request.setStatus(DeliveryRequestStatus.DRAFT);
         } else {
             AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改");
-            request.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         }
 
         request.setShipDate(dto.getShipDate());
@@ -87,8 +86,6 @@ public class DeliveryRequestService {
         request.setConsignee(dto.getConsignee());
         request.setNotifier(dto.getNotifier());
         request.setLoadingContact(dto.getLoadingContact());
-        request.setTotalPlanQuantity(dto.getTotalPlanQuantity());
-        request.setTotalStockedQuantity(dto.getTotalStockedQuantity());
         request.setTotalGrossWeight(dto.getTotalGrossWeight());
         request.setTotalNetWeight(dto.getTotalNetWeight());
         request.setTotalCarton(dto.getTotalCarton());

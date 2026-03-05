@@ -12,8 +12,6 @@ export interface DeliveryBookingDto {
   goodType?: string;
   feeAllocationMethod?: string;
   remark?: string;
-  totalPlanQuantity?: number;
-  totalStockedQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalCarton?: number;

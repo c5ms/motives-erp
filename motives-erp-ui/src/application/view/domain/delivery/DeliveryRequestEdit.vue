@@ -13,8 +13,6 @@
         <hero-stat label="状态">{{ SysDictionary.DeliveryRequestStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="启运港">{{ BizDictionary.Port.findLabel(detail.data?.portOfLoading) }}</hero-stat>
         <hero-stat label="目的港">{{ BizDictionary.Port.findLabel(detail.data?.portOfDestination) }}</hero-stat>
-        <hero-stat label="总计划数量">{{ detail.data?.totalPlanQuantity ?? 0 }}</hero-stat>
-        <hero-stat label="总到仓数量">{{ detail.data?.totalStockedQuantity ?? 0 }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
@@ -79,12 +77,6 @@
             <!--            <div class="col-span-4">
                           <el-divider>汇总</el-divider>
                           <div class="grid grid-cols-6">
-                            <el-form-item label="总计划数量" prop="totalPlanQuantity">
-                              <el-input type="number" v-model="detail.data!.totalPlanQuantity" :controls="false" :min="0"/>
-                            </el-form-item>
-                            <el-form-item label="总到仓数量" prop="totalStockedQuantity">
-                              <el-input type="number" v-model="detail.data!.totalStockedQuantity" :controls="false" :min="0"/>
-                            </el-form-item>
                             <el-form-item label="总毛重" prop="totalGrossWeight">
                               <el-input type="number" v-model="detail.data!.totalGrossWeight" :controls="false" :min="0" :precision="3"/>
                             </el-form-item>
