@@ -96,8 +96,8 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import type {SettlementRequestOrderItemsCommand} from "@/application/model/command/SettlementRequestOrderItemsCommand"
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import ProductionSettlementItemFeeDetails from "@/application/view/domain/settlement/ProductionSettlementItemFeeDetails.vue";
 

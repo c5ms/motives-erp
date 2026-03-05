@@ -54,8 +54,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi.ts";
 import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
 import type {MaterialPurchaseReceiptQuery} from "@/application/model/query/MaterialPurchaseReceiptQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialPurchaseReceiptStatus from "@/application/model/dict/MaterialPurchaseReceiptStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 
 const emits = defineEmits<{

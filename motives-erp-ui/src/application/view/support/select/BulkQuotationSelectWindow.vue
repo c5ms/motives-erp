@@ -55,8 +55,8 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts'
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts'
 import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto.ts'
 import type {BulkQuotationQuery} from '@/application/model/query/BulkQuotationQuery.ts'
-import SysDictionary from '@/application/model/dictionary/SysDictionary.ts'
-import bizDictionary from '@/application/model/dictionary/BizDictionary.ts'
+import SysDictionary from '@/application/dictionary/SysDictionary.ts'
+import bizDictionary from '@/application/dictionary/BizDictionary.ts'
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
 
 const emits = defineEmits<{

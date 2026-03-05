@@ -34,7 +34,7 @@ import {Delete, Save} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"

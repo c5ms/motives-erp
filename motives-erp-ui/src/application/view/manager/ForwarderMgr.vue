@@ -173,11 +173,11 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import ForwarderService from "@/application/service/ForwarderService.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const forwarderForm = useTemplateRef<FormInstance>('forwarderForm')
 const forwarderEditor = useDataEditor<ForwarderDto>();

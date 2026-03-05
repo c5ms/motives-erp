@@ -72,7 +72,7 @@ import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDt
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import DeliveryBookingTracking from "@/application/view/domain/delivery/DeliveryBookingTracking.vue";
 import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";

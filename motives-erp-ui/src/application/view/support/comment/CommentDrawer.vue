@@ -154,7 +154,7 @@ const loadingMore = ref(false);
 const submitLoading = ref(false);
 const replyLoading = ref(false);
 const newContent = ref("");
-const newIsImportant = ref<import("@/application/model/dict/CommentImportance").CommentImportanceValue>("NORMAL");
+const newIsImportant = ref<import("@/application/model/enums/CommentImportance").CommentImportanceValue>("NORMAL");
 const replyingId = ref<number | null>(null);
 const replyContent = ref("");
 

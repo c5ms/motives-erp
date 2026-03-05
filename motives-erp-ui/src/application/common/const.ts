@@ -14,6 +14,7 @@ export const SystemDefaults={
 export const SystemPages = {
   // 系统管理
   system_dept_mgr:             'system.dept.manager',
+  system_role_mgr:             'system.role.manager',
   system_file_mgr:             'system.file.manager',
 
   // 审批管理
@@ -114,3 +115,4 @@ export const SystemPages = {
   // 单据审批
   purchase_approval_mgr:        'purchase.approval.manager',
 }
+

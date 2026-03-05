@@ -41,7 +41,7 @@
 import {ref, watch} from "vue";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto"
 import factoryApi from "@/application/api/factoryApi.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";

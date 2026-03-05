@@ -36,10 +36,10 @@ import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettle
 import type {SettlementRequestOrderFeeDetailDto} from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 
 const props = defineProps<{

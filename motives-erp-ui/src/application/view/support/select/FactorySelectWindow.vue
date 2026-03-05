@@ -57,9 +57,9 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import factoryApi from "@/application/api/factoryApi.ts";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto";
 import type {FactoryQuery} from "@/application/model/query/FactoryQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 
 const emits = defineEmits<{

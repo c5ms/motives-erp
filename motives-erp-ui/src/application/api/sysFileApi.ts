@@ -1,15 +1,16 @@
-import http from "@/application/common/http.ts";
-import {HttpProgress, type PageQuery, type PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
+import {HttpProgress} from "@/framework/util/apiClient.ts";
 import type { SysFileQuery } from "@/application/model/query/SysFileQuery";
 import type { SysFileDto } from "@/application/model/dto/SysFileDto";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const sysFileApi = {
   query(params: SysFileQuery, page: PageQuery) {
-    return http.get<PageResult<SysFileDto>>("sysFile.query", {...params, ...page});
+    return client.get<PageResult<SysFileDto>>("sysFile.query", {...params, ...page});
   },
 
   getById(id: number) {
-    return http.get<SysFileDto>(`sysFile.getById?id=${id}`);
+    return client.get<SysFileDto>(`sysFile.getById?id=${id}`);
   },
 
   upload(directory: string | undefined, file: File, name?: string): HttpProgress<SysFileDto> {
@@ -21,28 +22,28 @@ const sysFileApi = {
     if (name) {
       formData.append("name", name);
     }
-    return http.upload("sysFile.upload", formData);
+    return client.upload("sysFile.upload", formData);
   },
 
   download(id: number) {
-    return http.download(`sysFile.download?id=${id}`);
+    return client.download(`sysFile.download?id=${id}`);
   },
 
 
   getPreviewUrl(id: number): string {
-    return http.url(`sysFile.preview?id=${id}`);
+    return client.url(`sysFile.preview?id=${id}`);
   },
 
   getContent(id: number): Promise<string> {
-    return http.get<string>(`sysFile.getContent?id=${id}`);
+    return client.get<string>(`sysFile.getContent?id=${id}`);
   },
 
   delete(id: number) {
-    return http.post(`sysFile.delete?id=${id}`);
+    return client.post(`sysFile.delete?id=${id}`);
   },
 
   listByIds(ids: number[]): Promise<SysFileDto[]> {
-    return http.post<SysFileDto[]>("sysFile.listByIds", ids);
+    return client.post<SysFileDto[]>("sysFile.listByIds", ids);
   }
 };
 

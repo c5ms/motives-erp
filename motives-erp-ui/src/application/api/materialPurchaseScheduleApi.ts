@@ -1,20 +1,20 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type {MaterialPurchaseScheduleQuery} from "@/application/model/query/MaterialPurchaseScheduleQuery.ts";
 import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialPurchaseScheduleApi = {
   query(params: MaterialPurchaseScheduleQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialPurchaseScheduleDto>>('materialPurchaseSchedule.query', {...params, ...page})
+    return client.get<PageResult<MaterialPurchaseScheduleDto>>('materialPurchaseSchedule.query', {...params, ...page})
   },
   listByPlanId(planId: number) {
-    return http.get<MaterialPurchaseScheduleDto[]>(`materialPurchaseSchedule.listByPlanId?planId=${planId}`);
+    return client.get<MaterialPurchaseScheduleDto[]>(`materialPurchaseSchedule.listByPlanId?planId=${planId}`);
   },
   saveSchedule(planId: number, purchaseSchedule: MaterialPurchaseScheduleDto){
-    return http.post<MaterialPurchaseScheduleDto>(`materialPurchaseSchedule.saveSchedule?planId=${planId}`, purchaseSchedule);
+    return client.post<MaterialPurchaseScheduleDto>(`materialPurchaseSchedule.saveSchedule?planId=${planId}`, purchaseSchedule);
   },
   deleteSchedule(id: number) {
-    return http.post(`materialPurchaseSchedule.deleteSchedule?id=${id}`);
+    return client.post(`materialPurchaseSchedule.deleteSchedule?id=${id}`);
   },
 };
 

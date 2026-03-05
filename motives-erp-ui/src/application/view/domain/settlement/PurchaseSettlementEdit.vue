@@ -144,15 +144,15 @@ import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/domain/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/domain/settlement/PurchaseSettlementOtherFeeItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import PurchaseSettlementFeeDetails from "@/application/view/domain/settlement/PurchaseSettlementFeeDetails.vue";
 
 const props = defineProps<{

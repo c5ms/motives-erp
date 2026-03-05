@@ -1,44 +1,44 @@
-import http from "@/application/common/http.ts";
-import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
 import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
 import type { MaterialDevOrderItemDto } from "@/application/model/dto/MaterialDevOrderItemDto"
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialSampleApi = {
   query(params: MaterialSampleOrderQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialSampleOrderDto>>("materialSampleOrder.query", { ...params, ...page });
+    return client.get<PageResult<MaterialSampleOrderDto>>("materialSampleOrder.query", { ...params, ...page });
   },
 
   getById(id: number) {
-    return http.get<MaterialSampleOrderDto>(`materialSampleOrder.getById?id=${id}`);
+    return client.get<MaterialSampleOrderDto>(`materialSampleOrder.getById?id=${id}`);
   },
 
   save(dto: MaterialSampleOrderDto) {
-    return http.post<MaterialSampleOrderDto>("materialSampleOrder.save", dto);
+    return client.post<MaterialSampleOrderDto>("materialSampleOrder.save", dto);
   },
 
   delete(id: number) {
-    return http.post<void>(`materialSampleOrder.delete?id=${id}`);
+    return client.post<void>(`materialSampleOrder.delete?id=${id}`);
   },
 
   submit(id: number) {
-    return http.post<MaterialSampleOrderDto>(`materialSampleOrder.submit?id=${id}`);
+    return client.post<MaterialSampleOrderDto>(`materialSampleOrder.submit?id=${id}`);
   },
 
   startProcess(id: number) {
-    return http.post<MaterialSampleOrderDto>(`materialSampleOrder.start?id=${id}`);
+    return client.post<MaterialSampleOrderDto>(`materialSampleOrder.start?id=${id}`);
   },
 
   completeProcess(id: number) {
-    return http.post<MaterialSampleOrderDto>(`materialSampleOrder.complete?id=${id}`);
+    return client.post<MaterialSampleOrderDto>(`materialSampleOrder.complete?id=${id}`);
   },
 
   saveItems(orderId: number, items: MaterialDevOrderItemDto[]) {
-    return http.post<MaterialDevOrderItemDto[]>(`materialSampleOrder.saveItems?orderId=${orderId}`, items);
+    return client.post<MaterialDevOrderItemDto[]>(`materialSampleOrder.saveItems?orderId=${orderId}`, items);
   },
 
   deleteItems(orderId: number, itemIds: number[]) {
-    return http.post<void>(`materialSampleOrder.deleteItems?orderId=${orderId}`, itemIds);
+    return client.post<void>(`materialSampleOrder.deleteItems?orderId=${orderId}`, itemIds);
   },
 };
 

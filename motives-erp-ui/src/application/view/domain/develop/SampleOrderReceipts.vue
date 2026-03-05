@@ -55,7 +55,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SampleOrderReceiptService from "@/application/service/SampleOrderReceiptService.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{ sampleOrder: SampleOrderDto }>();

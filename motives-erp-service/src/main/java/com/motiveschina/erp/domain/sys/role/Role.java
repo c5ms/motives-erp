@@ -1,13 +1,13 @@
 package com.motiveschina.erp.domain.sys.role;
 
-import com.google.common.collect.Lists;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.LongListConverter;
+import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -17,26 +17,10 @@ import java.util.List;
 @FieldNameConstants
 public class Role extends AbstractDomainRoot {
 
-
-    @Column(name = "name", length = 100)
+    @Column(name = "name", length = 100, nullable = false)
     private String name;
 
-    @Column(name = "code", unique = true, length = 100)
-    private String code;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 20)
-    private RoleStatus status = RoleStatus.DRAFT;
-
-    @Column(name = "remark", length = 500)
-    private String remark;
-
-    @Column(name = "menu_ids", columnDefinition = "json")
-    @Convert(converter = LongListConverter.class)
-    private List<Long> menuIds = Lists.newArrayList();
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "data_scope", length = 20)
-    private DataScopeType dataScope = DataScopeType.ALL;
-
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "permissions", columnDefinition = "TEXT")
+    private List<String> permissions = new ArrayList<>();
 }

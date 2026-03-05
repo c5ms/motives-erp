@@ -205,13 +205,13 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import InventoryDetail from "@/application/view/domain/inventory/InventoryDetail.vue";
 

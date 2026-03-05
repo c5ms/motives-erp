@@ -28,7 +28,7 @@
 import {computed, onMounted, reactive} from "vue";
 import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/page/Login.vue";
-import bizDictionaryManager from "@/application/model/dictionary/BizDictionaryLoader.ts";
+import bizDictionaryManager from "@/application/dictionary/BizDictionaryLoader.ts";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
 import DingDingService from "@/application/service/DingDingService.ts";
 

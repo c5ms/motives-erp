@@ -52,14 +52,14 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type {ProductionSettlementDto} from "@/application/model/dto/ProductionSettlementDto";
-import SettlementRequestOrderFeeDetailType from "@/application/model/dict/SettlementRequestOrderFeeDetailType.ts";
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import type {SettlementRequestOrderFeeDetailsCommand} from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 

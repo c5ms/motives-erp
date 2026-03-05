@@ -76,7 +76,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import CusExpDecService from "@/application/service/CusExpDecService.ts";
 import CusExpDecEdit from "@/application/view/domain/customs/CusExpDecEdit.vue";

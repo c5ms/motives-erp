@@ -95,7 +95,7 @@
 <script lang="ts" setup>
 import {nextTick, ref, useTemplateRef} from "vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto"
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
 import {Clear, Search} from "@icon-park/vue-next";

@@ -1,39 +1,39 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { StyleQuery } from "@/application/model/query/StyleQuery";
 import type { StyleDto } from "@/application/model/dto/StyleDto";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const styleApi = {
   query(params: StyleQuery, page: PageQuery) {
-    return http.get<PageResult<StyleDto>>("style.query", {...params, ...page});
+    return client.get<PageResult<StyleDto>>("style.query", {...params, ...page});
   },
 
   getById(id: number) {
-    return http.get<StyleDto>(`style.getById?id=${id}`);
+    return client.get<StyleDto>(`style.getById?id=${id}`);
   },
 
   search(keyword: string) {
-    return http.get<PageResult<StyleDto>>("style.search", { keyword: keyword || "" });
+    return client.get<PageResult<StyleDto>>("style.search", { keyword: keyword || "" });
   },
 
   save(style: StyleDto) {
-    return http.post<StyleDto>("style.save", style);
+    return client.post<StyleDto>("style.save", style);
   },
 
   delete(id: number) {
-    return http.post(`style.delete?id=${id}`);
+    return client.post(`style.delete?id=${id}`);
   },
 
   submit(id: number) {
-    return http.post<StyleDto>(`style.submit?id=${id}`);
+    return client.post<StyleDto>(`style.submit?id=${id}`);
   },
 
   enable(id: number) {
-    return http.post<StyleDto>(`style.enable?id=${id}`);
+    return client.post<StyleDto>(`style.enable?id=${id}`);
   },
 
   disable(id: number) {
-    return http.post<StyleDto>(`style.disable?id=${id}`);
+    return client.post<StyleDto>(`style.disable?id=${id}`);
   },
 };
 

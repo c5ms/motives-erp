@@ -15,15 +15,12 @@ public final class SystemConstants {
     public final static String DICTIONARY_INCOTERMS = "Incoterms";
     public final static String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
 
-
-    //CacheStore
+    // 缓存
     public final static String CACHE_BIZ_DICTIONARY = "CACHE_BIZ_DICTIONARY";
-
 
     // 美元
     public final static String CURRENCY_USD = "USD";
-
-    // 中国
     public final static String COUNTRY_CN = "CN";
+
 
 }

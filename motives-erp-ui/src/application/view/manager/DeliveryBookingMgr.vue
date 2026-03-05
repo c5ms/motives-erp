@@ -83,7 +83,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import DeliveryBookingEdit from "@/application/view/domain/delivery/DeliveryBookingEdit.vue";

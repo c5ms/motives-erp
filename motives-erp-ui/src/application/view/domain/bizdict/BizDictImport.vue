@@ -56,7 +56,7 @@ import type {BizDictDto} from "@/application/model/dto/BizDictDto"
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import BizDictStatus from "@/application/model/dict/BizDictStatus.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 
 interface PreviewItem extends BizDictDto {
   importStatus?: 'pending' | 'success' | 'error';

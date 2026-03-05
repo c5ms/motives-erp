@@ -98,8 +98,8 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import CompleteStatus from "@/application/model/dict/CompleteStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
 
 const productionPlanGrid = useDataGrid<BulkOrderDto>();
 const productionPlanGridParams = useDataGridParams<BulkOrderQuery>({});

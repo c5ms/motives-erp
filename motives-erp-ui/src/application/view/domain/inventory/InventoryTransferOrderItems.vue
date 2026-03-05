@@ -153,12 +153,12 @@ import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialP
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto";
 import type {MaterialTransferQuery} from "@/application/model/query/MaterialTransferQuery"
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto"
 
 const props = defineProps<{

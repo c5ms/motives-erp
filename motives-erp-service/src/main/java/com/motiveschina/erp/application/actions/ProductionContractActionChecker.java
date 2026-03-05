@@ -1,6 +1,5 @@
-package com.motiveschina.erp.application.permission;
+package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.framework.core.permission.AbstractActionChecker;

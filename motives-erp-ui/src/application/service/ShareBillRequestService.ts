@@ -1,7 +1,7 @@
 import type { ShareBillRequestDto } from "@/application/model/dto/ShareBillRequestDto.ts";
 import type { ShareLogisticsBillDto } from "@/application/model/dto/ShareLogisticsBillDto.ts";
-import ShareBillRequestStatus from "@/application/model/dict/ShareBillRequestStatus.ts";
-import ShareLogisticsBillStatus from "@/application/model/dict/ShareLogisticsBillStatus.ts";
+import ShareBillRequestStatus from "@/application/model/enums/ShareBillRequestStatus.ts";
+import ShareLogisticsBillStatus from "@/application/model/enums/ShareLogisticsBillStatus.ts";
 import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
 
 function canEdit(row: ShareBillRequestDto) {

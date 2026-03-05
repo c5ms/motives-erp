@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.application.permission.BulkOrderAction;
+import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -38,7 +38,7 @@ public class BulkOrderDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY,value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderAction action;
 

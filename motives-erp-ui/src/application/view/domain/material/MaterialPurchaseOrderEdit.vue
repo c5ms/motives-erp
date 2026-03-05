@@ -63,7 +63,7 @@ import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import type {FormInstance} from "element-plus";

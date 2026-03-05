@@ -92,7 +92,7 @@ import type {InventoryCollateOrderQuery} from "@/application/model/query/Invento
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import InventoryCollateOrderService from "@/application/service/InventoryCollateOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";

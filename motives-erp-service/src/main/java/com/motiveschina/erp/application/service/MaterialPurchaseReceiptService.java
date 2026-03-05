@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;

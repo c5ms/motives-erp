@@ -3,8 +3,8 @@
     <app-panel :icon="DocDetail" title="合同文件" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
-          <el-button :disabled="!contract.id || !contract.action?.edit" @click="clauseDialogVisible = true">修改条款</el-button>
-          <el-button :disabled="!contract.id || !contract.action?.regenerateContract" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
+          <el-button :disabled="!contract.id || !contract.$action?.edit" @click="clauseDialogVisible = true">修改条款</el-button>
+          <el-button :disabled="!contract.id || !contract.$action?.regenerateContract" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
           <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
       </template>
@@ -49,7 +49,7 @@ import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import ClauseType from "@/application/model/dict/ClauseType.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import {DocDetail} from "@icon-park/vue-next";
 

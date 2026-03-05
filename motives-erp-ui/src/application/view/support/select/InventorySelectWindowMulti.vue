@@ -132,7 +132,7 @@ import type InventoryDto from "@/application/model/dto/InventoryDto.ts";
 import type InventoryQuery from "@/application/model/query/InventoryQuery.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
@@ -141,7 +141,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const props = defineProps<{
   materialId?: number | null;

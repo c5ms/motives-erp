@@ -29,7 +29,6 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
         DingUser system = new DingUser();
         system.setActive(true);
         system.setName("系统");
-        system.setRoles(List.of("ROLE_ADMIN"));
         system.setId(-1L);
         system.setUserId("-1");
         system.setDeptId(-1L);

@@ -86,7 +86,7 @@ import type {ProductionMaterialReturnDto} from "@/application/model/dto/Producti
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

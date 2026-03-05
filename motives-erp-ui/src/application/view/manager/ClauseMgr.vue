@@ -98,8 +98,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import ClauseService from "@/application/service/ClauseService.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import ClauseStatus from "@/application/model/dict/ClauseStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 

@@ -22,8 +22,8 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button :disabled="!bulkOrderDetail.data?.action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!bulkOrderDetail.data?.action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.$action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.$action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </template>
 
@@ -32,7 +32,7 @@
         <app-panel :icon="Info" title="款式" class="w-55">
           <template #buttons>
             <el-button-group>
-              <el-button :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
+              <el-button :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
             </el-button-group>
           </template>
           <style-card  :style="bulkOrderDetail.data?.style"/>
@@ -40,9 +40,9 @@
         <app-panel :icon="FileText" title="订单信息" class="grow">
           <template #buttons>
             <el-button-group>
-              <el-button v-if="!bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
-              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
-              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.action?.edit" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
+              <el-button v-if="!bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
+              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
+              <el-button v-if="bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
             </el-button-group>
           </template>
           <el-form ref="bulkOrderForm" :disabled="!bulkOrderDetail.isEditing" :model="bulkOrderDetail.data" class=" grid grid-cols-4" label-width="7em">
@@ -121,14 +121,14 @@ import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Comment, Delete, Edit, Exchange, FileText, Info, Refresh, Upload} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkOrderItems from "@/application/view/domain/bulk/BulkOrderItems.vue";
 import BulkQuotationSelector from "@/application/view/support/select/BulkQuotationSelector.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";

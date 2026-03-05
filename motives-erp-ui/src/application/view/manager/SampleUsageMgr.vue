@@ -93,14 +93,14 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sampleUsageApi from "@/application/api/sampleUsageApi.ts";
 import type {SampleUsageDto} from "@/application/model/dto/SampleUsageDto"
 import type {SampleUsageQuery} from "@/application/model/query/SampleUsageQuery"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import SampleUsageService from "@/application/service/SampleUsageService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleUsageEdit from "@/application/view/domain/develop/SampleUsageEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {SystemFormats} from "@/application/common/const.ts";
-import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
+import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import {get} from "@vueuse/core";
 
 const createForm = useTemplateRef<FormInstance>("createForm");

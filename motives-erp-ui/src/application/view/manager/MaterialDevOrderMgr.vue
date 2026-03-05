@@ -92,13 +92,13 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
 import type {MaterialDevOrderQuery} from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
-import MaterialDevOrderStatus from "@/application/model/dict/MaterialDevOrderStatus.ts";
+import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialDevOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

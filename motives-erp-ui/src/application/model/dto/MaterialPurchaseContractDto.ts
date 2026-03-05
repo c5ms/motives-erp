@@ -39,7 +39,7 @@ export interface MaterialPurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
-  action?: {
+  $action?: {
     edit?: boolean;
     submit?: boolean;
     delete?: boolean;

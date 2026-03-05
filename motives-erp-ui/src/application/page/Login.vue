@@ -35,7 +35,7 @@ const loginByDingDing = () => {
 @reference "tailwindcss";
 
 .login-page-modal {
-  @apply absolute top-0 min-h-screen w-full flex items-center justify-center bg-gray-900/80 bg-cover;
+  @apply absolute top-0 min-h-screen w-full flex items-center justify-center bg-gray-900/80 bg-cover z-50;
 }
 
 .login-background {

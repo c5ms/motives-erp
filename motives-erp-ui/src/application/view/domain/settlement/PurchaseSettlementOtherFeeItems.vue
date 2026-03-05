@@ -28,7 +28,7 @@ import utils from "@/framework/util/Utils.ts";
 import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto"
 import type {PurchaseSettlementOtherFeeDto} from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;

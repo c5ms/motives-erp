@@ -1,48 +1,48 @@
-import http from "@/application/common/http.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto"
 import type { CusExpRequestQuery } from "@/application/model/query/CusExpRequestQuery"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const cusExpRequestApi = {
   getById(id: number) {
-    return http.get<CusExpRequestDto>(`cusExpRequest.getById?id=${id}`);
+    return client.get<CusExpRequestDto>(`cusExpRequest.getById?id=${id}`);
   },
 
   query(query: CusExpRequestQuery, page: PageQuery) {
-    return http.get<PageResult<CusExpRequestDto>>("cusExpRequest.query", { ...query, ...page });
+    return client.get<PageResult<CusExpRequestDto>>("cusExpRequest.query", { ...query, ...page });
   },
 
   save(dto: CusExpRequestDto) {
-    return http.post<CusExpRequestDto>("cusExpRequest.save", dto);
+    return client.post<CusExpRequestDto>("cusExpRequest.save", dto);
   },
 
   delete(id: number) {
-    return http.post<void>(`cusExpRequest.delete?id=${id}`);
+    return client.post<void>(`cusExpRequest.delete?id=${id}`);
   },
 
   listBulks(requestId: number) {
-    return http.get<BulkShipmentDto[]>(`cusExpRequest.listBulks?requestId=${requestId}`);
+    return client.get<BulkShipmentDto[]>(`cusExpRequest.listBulks?requestId=${requestId}`);
   },
 
   listAvailableBulkShipments(requestId: number) {
-    return http.get<BulkShipmentDto[]>(`cusExpRequest.listAvailableBulkShipments?requestId=${requestId}`);
+    return client.get<BulkShipmentDto[]>(`cusExpRequest.listAvailableBulkShipments?requestId=${requestId}`);
   },
 
   addBulks(requestId: number, bulkShipmentIds: number[]) {
-    return http.post<CusExpRequestDto>(`cusExpRequest.addBulks?requestId=${requestId}`, bulkShipmentIds);
+    return client.post<CusExpRequestDto>(`cusExpRequest.addBulks?requestId=${requestId}`, bulkShipmentIds);
   },
 
   removeBulk(requestId: number, bulkShipmentId: number) {
-    return http.post<CusExpRequestDto>(`cusExpRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
+    return client.post<CusExpRequestDto>(`cusExpRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
   },
 
   submit(requestId: number) {
-    return http.post<CusExpRequestDto>(`cusExpRequest.submit?requestId=${requestId}`);
+    return client.post<CusExpRequestDto>(`cusExpRequest.submit?requestId=${requestId}`);
   },
 
   revoke(requestId: number) {
-    return http.post<CusExpRequestDto>(`cusExpRequest.revoke?requestId=${requestId}`);
+    return client.post<CusExpRequestDto>(`cusExpRequest.revoke?requestId=${requestId}`);
   },
 };
 

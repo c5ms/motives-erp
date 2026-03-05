@@ -73,20 +73,12 @@
     <app-editor-window :editor="userEditor" height="60em" title="用户详情" width="60em">
       <app-editor-view :editor="userEditor" show-logs>
         <div class="p-6 space-y-4">
-          <div class="flex justify-center mb-4">
-            <el-avatar v-if="userEditor.data.avatar" :size="80" :src="userEditor.data.avatar">
-              <template #error>
-                <div class="flex items-center justify-center w-full h-full bg-gray-200">
-                  <span class="text-gray-500 text-2xl">{{ userEditor.data.name?.charAt(0) || '?' }}</span>
-                </div>
-              </template>
-            </el-avatar>
-            <el-avatar v-else :size="80">
-              <span class="text-gray-500 text-2xl">{{ userEditor.data.name?.charAt(0) || '?' }}</span>
-            </el-avatar>
-          </div>
-
           <el-descriptions :column="2" border title="基本信息">
+            <el-descriptions-item label="头像" label-width="6em">
+              <el-avatar :size="40" :src="userEditor.data.avatar">
+                <span class="text-gray-500 text-sm">{{ userEditor.data.name?.charAt(0) || '?' }}</span>
+              </el-avatar>
+            </el-descriptions-item>
             <el-descriptions-item label="用户ID" label-width="6em">
               {{ userEditor.data.userId || '-' }}
             </el-descriptions-item>
@@ -99,14 +91,11 @@
             <el-descriptions-item label="邮箱" label-width="6em">
               {{ userEditor.data.email || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="手机" label-width="6em">
-              {{ userEditor.data.mobile || '-' }}
+            <el-descriptions-item label="座机" label-width="6em">
+              {{ (userEditor.data as any).telephone || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="部门" label-width="6em">
-              {{ (userEditor.data as any).departmentName || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="职位" label-width="6em">
-              {{ (userEditor.data as any).position || '-' }}
+            <el-descriptions-item label="小号" label-width="6em">
+              {{ (userEditor.data as any).alias || '-' }}
             </el-descriptions-item>
             <el-descriptions-item label="状态" label-width="6em">
               <app-tag v-if="userEditor.data.active" type="success">启用</app-tag>
@@ -115,10 +104,56 @@
             <el-descriptions-item label="入职日期" label-width="8em">
               {{ userEditor.data.hiredDate ? new Date(userEditor.data.hiredDate).toLocaleDateString('zh-CN') : '-' }}
             </el-descriptions-item>
+            <el-descriptions-item label="司龄" label-width="8em">
+              {{ (userEditor.data as any).companyAge ? (userEditor.data as any).companyAge + '年' : '-' }}
+            </el-descriptions-item>
             <el-descriptions-item label="最后登录" label-width="8em">
               {{ userEditor.data.lastLoginTime ? new Date(userEditor.data.lastLoginTime).toLocaleString('zh-CN') : '-' }}
             </el-descriptions-item>
+            <el-descriptions-item label="部门" label-width="6em">
+              {{ (userEditor.data as any).departmentName || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="职位" label-width="6em">
+              {{ (userEditor.data as any).position || '-' }}
+            </el-descriptions-item>
           </el-descriptions>
+
+          <el-descriptions :column="2" border title="部门层级信息">
+            <el-descriptions-item label="1级部门" label-width="8em">
+              {{ (userEditor.data as any).level1Dept || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="2级部门" label-width="8em">
+              {{ (userEditor.data as any).level2Dept || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="3级部门" label-width="8em">
+              {{ (userEditor.data as any).level3Dept || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="部门主管" label-width="8em">
+              {{ (userEditor.data as any).deptManager || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="直属主管" label-width="8em">
+              {{ (userEditor.data as any).directSupervisor || '-' }}
+            </el-descriptions-item>
+          </el-descriptions>
+
+          <app-panel title="角色授权" :icon="DocDetail">
+            <template #buttons>
+              <template v-if="!rolesEditing">
+                <el-button size="small" type="primary" @click="startEditRoles" :icon="Edit">授权</el-button>
+              </template>
+              <template v-else>
+                <el-button :icon="Check" :loading="savingRoles" size="small" type="primary" @click="saveUserRoles">保存</el-button>
+                <el-button size="small" @click="cancelEditRoles">取消</el-button>
+              </template>
+            </template>
+            <div  class="role-checkbox-list">
+              <el-checkbox-group v-model="userEditor.data.roleIds" :disabled="!rolesEditing">
+                <el-checkbox v-for="r in roleList" :key="r.id" :label="r.id" class="role-checkbox-item">
+                  {{ r.name }}
+                </el-checkbox>
+              </el-checkbox-group>
+            </div>
+          </app-panel>
         </div>
       </app-editor-view>
     </app-editor-window>
@@ -127,7 +162,7 @@
 
 <script lang="ts" setup>
 import {nextTick, onMounted, ref, useTemplateRef} from "vue";
-import {Folder, Refresh, Search, Undo} from "@icon-park/vue-next";
+import {Check, DocDetail, Edit, Folder, Refresh, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -143,8 +178,10 @@ import {SystemFormats} from "@/application/common/const.ts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto";
 import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
+import type { RoleDto } from "@/application/model/dto/RoleDto.ts";
 import dingDeptApi from "@/application/api/dingDeptApi.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
+import roleApi from "@/application/api/roleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 
 declare interface DeptTreeNode {
@@ -164,6 +201,24 @@ const isSyncingUsers = ref(false);
 const userEditor = useDataEditor<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({});
 const userGrid = useDataGrid<DingUserDto>();
+const roleList = ref<RoleDto[]>([]);
+const savingRoles = ref(false);
+const rolesEditing = ref(false);
+const roleIdsSnapshot = ref<number[]>([]);
+
+function roleNameById(id: number) {
+  return roleList.value.find((r) => r.id === id)?.name ?? id;
+}
+
+function startEditRoles() {
+  roleIdsSnapshot.value = [...(userEditor.data.roleIds ?? [])];
+  rolesEditing.value = true;
+}
+
+function cancelEditRoles() {
+  userEditor.data.roleIds = [...roleIdsSnapshot.value];
+  rolesEditing.value = false;
+}
 
 const findNodeByDeptId = (nodes: DeptTreeNode[], deptId: number): DeptTreeNode | null => {
   for (const node of nodes) {
@@ -243,8 +298,39 @@ const queryUser = async (reset: boolean = false) => {
   }
 };
 
-const handleEdit = (user: DingUserDto) => {
-  userEditor.edit(user);
+const handleEdit = async (user: DingUserDto) => {
+  userEditor.open();
+  try {
+    const detail = await dingUserApi.getById(user.id!);
+    if (!detail) {
+      userEditor.close();
+      return;
+    }
+    userEditor.edit({ ...detail, roleIds: detail.roleIds ?? [] });
+    roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
+    rolesEditing.value = false;
+  } catch (e) {
+    userEditor.addError(e as Error);
+    userEditor.close();
+  }
+};
+
+const saveUserRoles = async () => {
+  const data = userEditor.data;
+  if (data.id == null) return;
+  savingRoles.value = true;
+  try {
+    await dingUserApi.saveUserRoles(data.id, data.roleIds ?? []);
+    Notifier.messageSuccess("角色已保存");
+    const detail = await dingUserApi.getById(data.id);
+    userEditor.merge({ ...detail, roleIds: detail.roleIds ?? [] });
+    roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
+    rolesEditing.value = false;
+  } catch (e) {
+    userEditor.addError(e as Error);
+  } finally {
+    savingRoles.value = false;
+  }
 };
 
 const handleSync = async (user: DingUserDto) => {
@@ -302,41 +388,7 @@ const handleSyncDepartments = async () => {
 };
 
 onMounted(async () => {
+  roleList.value = (await roleApi.list()) ?? [];
   await loadDeptTree();
 });
 </script>
-
-<style scoped>
-.dept-panel :deep(.app-panel-body) {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-}
-
-.dept-tree-container {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
-  min-height: 0;
-}
-
-.dept-tree-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dept-tree-container::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-.dept-tree-container::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-.dept-tree-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-</style>
-

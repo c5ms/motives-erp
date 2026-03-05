@@ -1,53 +1,53 @@
-import http from "@/application/common/http.ts";
-import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { MaterialDevOrderQuery } from "@/application/model/query/MaterialDevOrderQuery"
 import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
 import type { MaterialDevRequirementDto } from "@/application/model/dto/MaterialDevRequirementDto"
 import type { MaterialDevRecordDto } from "@/application/model/dto/MaterialDevRecordDto"
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialDevOrderApi = {
   query(params: MaterialDevOrderQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialDevOrderDto>>("materialDevOrder.query", { ...params, ...page });
+    return client.get<PageResult<MaterialDevOrderDto>>("materialDevOrder.query", { ...params, ...page });
   },
 
   getById(id: number) {
-    return http.get<MaterialDevOrderDto>(`materialDevOrder.getById?id=${id}`);
+    return client.get<MaterialDevOrderDto>(`materialDevOrder.getById?id=${id}`);
   },
 
   save(dto: MaterialDevOrderDto) {
-    return http.post<MaterialDevOrderDto>("materialDevOrder.save", dto);
+    return client.post<MaterialDevOrderDto>("materialDevOrder.save", dto);
   },
 
   delete(id: number) {
-    return http.post<void>(`materialDevOrder.delete?id=${id}`);
+    return client.post<void>(`materialDevOrder.delete?id=${id}`);
   },
 
   submit(id: number) {
-    return http.post<MaterialDevOrderDto>(`materialDevOrder.submit?id=${id}`);
+    return client.post<MaterialDevOrderDto>(`materialDevOrder.submit?id=${id}`);
   },
 
   start(id: number) {
-    return http.post<MaterialDevOrderDto>(`materialDevOrder.start?id=${id}`);
+    return client.post<MaterialDevOrderDto>(`materialDevOrder.start?id=${id}`);
   },
 
   complete(id: number) {
-    return http.post<MaterialDevOrderDto>(`materialDevOrder.complete?id=${id}`);
+    return client.post<MaterialDevOrderDto>(`materialDevOrder.complete?id=${id}`);
   },
 
   saveRequirements(orderId: number, requirements: MaterialDevRequirementDto[]) {
-    return http.post<MaterialDevRequirementDto[]>(`materialDevOrder.saveRequirements?orderId=${orderId}`, requirements);
+    return client.post<MaterialDevRequirementDto[]>(`materialDevOrder.saveRequirements?orderId=${orderId}`, requirements);
   },
 
   deleteRequirements(orderId: number, requirementIds: number[]) {
-    return http.post<void>(`materialDevOrder.deleteRequirements?orderId=${orderId}`, requirementIds);
+    return client.post<void>(`materialDevOrder.deleteRequirements?orderId=${orderId}`, requirementIds);
   },
 
   saveRecords(orderId: number, records: MaterialDevRecordDto[]) {
-    return http.post<MaterialDevRecordDto[]>(`materialDevOrder.saveRecords?orderId=${orderId}`, records);
+    return client.post<MaterialDevRecordDto[]>(`materialDevOrder.saveRecords?orderId=${orderId}`, records);
   },
 
   deleteRecords(orderId: number, recordIds: number[]) {
-    return http.post<void>(`materialDevOrder.deleteRecords?orderId=${orderId}`, recordIds);
+    return client.post<void>(`materialDevOrder.deleteRecords?orderId=${orderId}`, recordIds);
   },
 };
 

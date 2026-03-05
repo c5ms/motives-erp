@@ -79,8 +79,8 @@ import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import CusExpDecService from "@/application/service/CusExpDecService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import CusExpDecRequests from "@/application/view/domain/customs/CusExpDecRequests.vue";
 import CusExpDecShipments from "@/application/view/domain/customs/CusExpDecShipments.vue";
 import CusExpDecFees from "@/application/view/domain/customs/CusExpDecFees.vue";

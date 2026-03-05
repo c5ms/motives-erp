@@ -88,12 +88,12 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import type {BulkTechnicQuery} from "@/application/model/query/BulkTechnicQuery"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkTechnicEdit from "@/application/view/domain/bulk/BulkTechnicEdit.vue";
 import {get} from "@vueuse/core";
-import BulkTechnicStatus from "@/application/model/dict/BulkTechnicStatus.ts";
+import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";

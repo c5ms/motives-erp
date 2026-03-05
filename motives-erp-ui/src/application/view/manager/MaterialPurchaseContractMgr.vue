@@ -46,9 +46,9 @@
           <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
             <template #title>{{ contract.no }}</template>
             <template #buttons>
-              <el-button :disabled="!contract.action?.review" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
+              <el-button :disabled="!contract.$action?.review" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
               <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
-              <el-button :disabled="!contract.action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
+              <el-button :disabled="!contract.$action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
             </template>
             <div class="space-y-1 text-xs">
               <div class="flex items-center gap-1">
@@ -185,9 +185,9 @@ import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import ClauseType from "@/application/model/dict/ClauseType.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
@@ -215,7 +215,7 @@ const queryContract = async (reset: boolean = false) => {
 };
 
 const handleDeleteContract = async (contract: MaterialPurchaseContractDto) => {
-  if (!contract.action?.delete) {
+  if (!contract.$action?.delete) {
     Notifier.messageWarning('只有草稿或撤销状态的采购合同可以删除');
     return;
   }
@@ -303,7 +303,7 @@ const handleCopyContract = (contract: MaterialPurchaseContractDto) => {
 };
 
 const handleReviewContract = async (contract: MaterialPurchaseContractDto) => {
-  if (!contract.action?.review) {
+  if (!contract.$action?.review) {
     Notifier.messageWarning('只有草稿或撤销状态的采购合同可以审批');
     return;
   }

@@ -35,6 +35,6 @@ public class DingUserDto implements Serializable {
     private String alias;
     private Boolean active;
     private LocalDateTime lastLoginTime;
-    private List<String> roles;
-
+    @Schema(description = "授权角色 id 列表")
+    private List<Long> roleIds;
 }

@@ -134,11 +134,11 @@ import AppTag from "@/framework/component/AppTag.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

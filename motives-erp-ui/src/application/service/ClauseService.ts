@@ -1,5 +1,5 @@
 import type { ClauseDto } from "@/application/model/dto/ClauseDto"
-import ClauseStatus from "@/application/model/dict/ClauseStatus.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(clause: ClauseDto) {

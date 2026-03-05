@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.permission;
+package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.framework.core.permission.Action;
 import com.motiveschina.erp.framework.core.permission.Allow;

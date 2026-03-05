@@ -24,9 +24,9 @@
     <!--   页面顶部按钮组用来控制单据的生命周期，比如提交，删除，撤销   -->
     <template #buttons>
       <el-button-group>
-        <el-button v-if="contractDetail.data!.action?.submit" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button v-if="contractDetail.data!.action?.revoke" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="contractDetail.data!.action?.delete" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button v-if="contractDetail.data!.$action?.submit" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="contractDetail.data!.$action?.revoke" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="contractDetail.data!.$action?.delete" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
@@ -35,7 +35,7 @@
         <!--   对基本信息控制按钮     -->
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
-          <el-button v-if="!contractDetail.isEditing && contractDetail.data!.action?.edit" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
+          <el-button v-if="!contractDetail.isEditing && contractDetail.data!.$action?.edit" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <el-form ref="contractForm" :model="contractDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
@@ -83,8 +83,8 @@ import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

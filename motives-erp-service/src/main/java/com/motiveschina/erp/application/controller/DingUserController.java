@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,10 +40,22 @@ public class DingUserController {
         return dingUserService.search(qo);
     }
 
+    @Operation(summary = "根据ID获取用户详情")
+    @GetMapping("user.getById")
+    public Optional<DingUserDto> getById(@RequestParam Long id) {
+        return dingUserService.getById(id);
+    }
+
+    @Operation(summary = "保存用户角色")
+    @PostMapping("user.saveUserRoles")
+    public void saveUserRoles(@RequestParam Long dingUserId, @RequestBody List<Long> roleIds) {
+        dingUserService.saveUserRoles(dingUserId, roleIds);
+    }
+
     @Operation(summary = "分页查询用户")
     @GetMapping("user.query")
     public PageResult<DingUserDto> query(@ParameterObject DingUserQuery query,
-                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                         @ParameterObject @PageableDefault(sort = "userId", direction = Sort.Direction.ASC) Pageable pageable) {
         var result = dingUserService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }

@@ -1,5 +1,5 @@
 import type { WarehouseDto } from "@/application/model/dto/WarehouseDto"
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(warehouse: WarehouseDto) {

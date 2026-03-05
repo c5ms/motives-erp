@@ -71,7 +71,7 @@ import materialPurchaseScheduleApi from "@/application/api/materialPurchaseSched
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
 
 const props = defineProps<{

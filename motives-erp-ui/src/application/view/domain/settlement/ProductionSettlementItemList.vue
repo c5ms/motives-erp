@@ -35,15 +35,15 @@ import {Check, Delete, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SettlementRequestOrderDto} from "@/application/model/dto/SettlementRequestOrderDto";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 
 const props = defineProps<{
   orders: SettlementRequestOrderDto[];

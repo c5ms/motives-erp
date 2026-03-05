@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.permission;
+package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.framework.core.permission.Action;
 import com.motiveschina.erp.framework.core.permission.Allow;
@@ -7,15 +7,18 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 /**
- * 大货订单权限控制类
+ * 采购合同权限控制类
  */
 @Getter
 @Setter
 @Accessors(chain = true)
-public class BulkOrderAction implements Action {
+public class MaterialPurchaseContractAction implements Action {
 
     private Allow edit = Allow.deny();
     private Allow submit = Allow.deny();
     private Allow delete = Allow.deny();
+    private Allow review = Allow.deny();
+    private Allow revoke = Allow.deny();
+    private Allow regenerateContract = Allow.deny();
 
 }

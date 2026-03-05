@@ -39,7 +39,7 @@
 
 <script lang="ts" setup>
 import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
-import DingApprovalOperationType from "@/application/model/dict/DingApprovalOperationType.ts";
+import DingApprovalOperationType from "@/application/model/enums/DingApprovalOperationType.ts";
 
 const props = defineProps<{
   detail: DingApprovalDetailDto;

@@ -147,7 +147,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkBomOrders from "@/application/view/domain/bulk/BulkBomOrders.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import BulkBomGroup from "@/application/view/domain/bulk/BulkBomGroup.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
@@ -155,7 +155,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";

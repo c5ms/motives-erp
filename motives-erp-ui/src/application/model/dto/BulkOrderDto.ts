@@ -13,7 +13,7 @@ export interface BulkOrderDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
-  action?: {
+  $action?: {
     edit: boolean;
     submit: boolean;
     delete: boolean;

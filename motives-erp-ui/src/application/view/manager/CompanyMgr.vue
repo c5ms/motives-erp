@@ -130,8 +130,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import CompanyService from "@/application/service/CompanyService.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import CompanyStatus from "@/application/model/dict/CompanyStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import CompanyStatus from "@/application/model/enums/CompanyStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 
 const companyForm = useTemplateRef<FormInstance>('companyForm')

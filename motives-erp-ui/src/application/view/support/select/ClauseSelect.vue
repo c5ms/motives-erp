@@ -26,7 +26,7 @@ import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import clauseApi from "@/application/api/clauseApi.ts";
 import type {ClauseDto} from "@/application/model/dto/ClauseDto"
-import ClauseStatus from "@/application/model/dict/ClauseStatus.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 
 const props = defineProps<{
   disabled?: boolean

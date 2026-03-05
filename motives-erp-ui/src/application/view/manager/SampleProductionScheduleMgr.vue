@@ -77,7 +77,7 @@ import type {SampleProductionScheduleQuery} from "@/application/model/query/Samp
 import AppIcon from "@/framework/component/AppIcon.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";

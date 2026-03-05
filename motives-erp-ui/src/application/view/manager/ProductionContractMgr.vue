@@ -46,7 +46,7 @@
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="160">
             <el-button-group>
               <el-button :icon="Copy" type="primary" @click="handleCopyContract(row)"/>
-              <el-button :disabled="!row.action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
+              <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -126,11 +126,11 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
-import ClauseType from "@/application/model/dict/ClauseType.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 import utils from "@/framework/util/Utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
@@ -154,7 +154,7 @@ const queryContract = async (reset: boolean = false) => {
 };
 
 const handleDeleteContract = async (contract: ProductionContractDto) => {
-  if (!contract.action?.delete) {
+  if (!contract.$action?.delete) {
     Notifier.messageWarning('只有草稿或撤销状态的加工合同可以删除');
     return;
   }

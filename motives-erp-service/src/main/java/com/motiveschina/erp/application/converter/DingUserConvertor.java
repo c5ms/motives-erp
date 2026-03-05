@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,7 @@ public class DingUserConvertor {
 
     private final DingDeptRepository dingDeptRepository;
     private final DingUserRepository dingUserRepository;
+    private final DingUserRoleRepository dingUserRoleRepository;
 
     public Optional<DingUserDto> toDto(String userid) {
         if (StringUtils.isBlank(userid)) return Optional.empty();
@@ -42,7 +44,7 @@ public class DingUserConvertor {
             .setPosition(dingUser.getPosition())
             .setActive(dingUser.getActive())
             .setLastLoginTime(dingUser.getLastLoginTime())
-            .setRoles(dingUser.getRoles());
+            .setRoleIds(dingUserRoleRepository.findByDingUserId(dingUser.getId()).stream().map(com.motiveschina.erp.domain.sys.user.DingUserRole::getRoleId).toList());
     }
 
 

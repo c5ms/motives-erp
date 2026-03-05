@@ -49,7 +49,7 @@ import type {ProductionScheduleDto} from "@/application/model/dto/ProductionSche
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import utils from "@/framework/util/Utils.ts";

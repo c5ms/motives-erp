@@ -73,7 +73,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";

@@ -1,6 +1,6 @@
 import type {InventoryCollateOrderDto} from "@/application/model/dto/InventoryCollateOrderDto";
 import {isExisting} from "@/framework/util/Checks.ts";
-import InventoryCollateOrderStatus from "@/application/model/dict/InventoryCollateOrderStatus.ts";
+import InventoryCollateOrderStatus from "@/application/model/enums/InventoryCollateOrderStatus.ts";
 
 function canDelete(order: InventoryCollateOrderDto) {
   if (!isExisting(order.id)) return false;

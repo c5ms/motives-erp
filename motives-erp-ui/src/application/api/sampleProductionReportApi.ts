@@ -1,19 +1,19 @@
-import http from "@/application/common/http.ts";
-import type { PageQuery, PageResult } from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { SampleProductionReportDto } from "@/application/model/dto/SampleProductionReportDto"
 import type { SampleProductionReportQuery } from "@/application/model/query/SampleProductionReportQuery.ts";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const sampleProductionReportApi = {
   query(params: SampleProductionReportQuery, page: PageQuery) {
-    return http.get<PageResult<SampleProductionReportDto>>("sampleProductionReport.query", { ...params, ...page });
+    return client.get<PageResult<SampleProductionReportDto>>("sampleProductionReport.query", { ...params, ...page });
   },
 
   save(dto: SampleProductionReportDto) {
-    return http.post<SampleProductionReportDto>("sampleProductionReport.save", dto);
+    return client.post<SampleProductionReportDto>("sampleProductionReport.save", dto);
   },
 
   delete(id: number) {
-    return http.post(`sampleProductionReport.delete?id=${id}`);
+    return client.post(`sampleProductionReport.delete?id=${id}`);
   },
 };
 

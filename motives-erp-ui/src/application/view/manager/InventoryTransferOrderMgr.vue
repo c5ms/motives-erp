@@ -123,7 +123,7 @@ import type {InventoryTransferOrderQuery} from "@/application/model/query/Invent
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import InventoryTransferOrderService from "@/application/service/InventoryTransferOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
@@ -135,7 +135,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 

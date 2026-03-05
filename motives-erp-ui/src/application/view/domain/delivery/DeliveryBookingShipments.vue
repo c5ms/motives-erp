@@ -45,8 +45,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import notifier from "@/framework/util/Notifier.ts";

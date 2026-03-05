@@ -126,7 +126,7 @@ import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
 import Notifier from "@/framework/util/Notifier.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InventorySelectWindow from "@/application/view/support/select/InventorySelectWindow.vue";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";

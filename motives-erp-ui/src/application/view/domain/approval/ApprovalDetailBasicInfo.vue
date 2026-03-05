@@ -12,7 +12,7 @@
 
 <script lang="ts" setup>
 import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
-import DingApprovalStatus from "@/application/model/dict/DingApprovalStatus.ts";
+import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";
 import {computed} from "vue";
 
 const props = defineProps<{

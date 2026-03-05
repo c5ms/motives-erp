@@ -346,7 +346,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
 import type { ShareBillRequestDto } from "@/application/model/dto/ShareBillRequestDto.ts";
 import type { ShareLogisticsBillDto } from "@/application/model/dto/ShareLogisticsBillDto.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import ShareBillRequestService from "@/application/service/ShareBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";

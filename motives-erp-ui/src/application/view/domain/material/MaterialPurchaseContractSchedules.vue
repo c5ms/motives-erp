@@ -114,9 +114,9 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
-import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
+import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import PurchaseContractItemStatLine from "./MaterialPurchaseContractSchedulesStatLine.vue";
 import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";

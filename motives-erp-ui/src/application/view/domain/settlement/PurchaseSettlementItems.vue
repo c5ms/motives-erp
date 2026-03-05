@@ -112,8 +112,8 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import type {SettlementRequestOrderItemsCommand} from "@/application/model/command/SettlementRequestOrderItemsCommand"
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import PurchaseSettlementItemFeeDetails from "@/application/view/domain/settlement/PurchaseSettlementItemFeeDetails.vue";
 
 const props = defineProps<{

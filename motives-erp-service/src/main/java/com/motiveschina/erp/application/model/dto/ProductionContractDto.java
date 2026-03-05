@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.permission.ProductionContractAction;
+import com.motiveschina.erp.application.actions.ProductionContractAction;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,6 +30,10 @@ public class ProductionContractDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY,value = "$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionContractAction action;
 
     @Schema(description = "合同编号")
     private OrderNo no;
@@ -112,8 +116,6 @@ public class ProductionContractDto {
     @Schema(description = "总加工数量")
     private Integer totalQuantity;
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionContractAction action;
+
 
 }

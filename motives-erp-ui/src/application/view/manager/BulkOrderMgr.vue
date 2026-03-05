@@ -75,7 +75,7 @@
             <el-button-group>
               <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-              <el-button :disabled="row.action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
+              <el-button :disabled="row.$action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -130,10 +130,7 @@
 
   <bulk-order-edit v-if="id" :id="id!" @deleted="backToList"/>
 
-  <comment-drawer
-    v-model="commentDrawerVisible"
-    :order-no="commentDrawerRow?.no ?? null"
-    :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"/>
+  <comment-drawer v-model="commentDrawerVisible" :order-no="commentDrawerRow?.no ?? null" :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"/>
 </template>
 
 <script lang="ts" setup>
@@ -153,14 +150,14 @@ import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
-import BulkOrderStatus from "@/application/model/dict/BulkOrderStatus.ts";
+import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";

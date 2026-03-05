@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.permission;
+package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;

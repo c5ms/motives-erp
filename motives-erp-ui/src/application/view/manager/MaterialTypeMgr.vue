@@ -75,8 +75,8 @@ import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
 const materialTypeForm = useTemplateRef<FormInstance>("materialTypeForm");
 const materialTypeEditor = useDataEditor<MaterialTypeDto>();

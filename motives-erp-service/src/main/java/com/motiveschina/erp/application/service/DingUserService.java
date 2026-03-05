@@ -17,6 +17,8 @@ import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRole;
+import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
@@ -46,6 +48,7 @@ public class DingUserService {
     private final AuthenticationProvider authenticationProvider;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
+    private final DingUserRoleRepository dingUserRoleRepository;
     private final DingUserConvertor dingUserConvertor;
 
     @Transactional(rollbackFor = Exception.class)
@@ -174,6 +177,23 @@ public class DingUserService {
 
     public Optional<AuthedUserDto> findById(Long userId) {
         return dingUserRepository.findById(userId).map(dingUserConvertor::toAuthedUserDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<DingUserDto> getById(Long id) {
+        return dingUserRepository.findById(id).map(dingUserConvertor::toDto);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void saveUserRoles(Long dingUserId, List<Long> roleIds) {
+        dingUserRepository.require(dingUserId);
+        dingUserRoleRepository.deleteByDingUserId(dingUserId);
+        for (Long roleId : roleIds != null ? roleIds : List.<Long>of()) {
+            var ur = new DingUserRole();
+            ur.setDingUserId(dingUserId);
+            ur.setRoleId(roleId);
+            dingUserRoleRepository.save(ur);
+        }
     }
 
     private DingUser syncUser(DingUserImportDto rc) {

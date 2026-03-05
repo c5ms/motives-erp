@@ -1,7 +1,7 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { MaterialQuery } from "@/application/model/query/MaterialQuery";
 import type { MaterialDto } from "@/application/model/dto/MaterialDto";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 export interface MaterialSimilarQuery {
   supplierId?: number;
@@ -12,39 +12,39 @@ export interface MaterialSimilarQuery {
 
 const materialApi = {
   query(params: MaterialQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
+    return client.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
   },
 
   search(keyword: string, category?: string, supplierId?: number, customerId?: number) {
-    return http.get<PageResult<MaterialDto>>("material.search", {keyword: keyword || "", category, supplierId, customerId});
+    return client.get<PageResult<MaterialDto>>("material.search", {keyword: keyword || "", category, supplierId, customerId});
   },
 
   listSimilar(params: MaterialSimilarQuery) {
-    return http.get<MaterialDto[]>("material.listSimilar", params);
+    return client.get<MaterialDto[]>("material.listSimilar", params);
   },
 
   getById(id: number) {
-    return http.get<MaterialDto>(`material.getById?id=${id}`);
+    return client.get<MaterialDto>(`material.getById?id=${id}`);
   },
 
   save(material: MaterialDto) {
-    return http.post<MaterialDto>("material.save", material);
+    return client.post<MaterialDto>("material.save", material);
   },
 
   delete(id: number) {
-    return http.post(`material.delete?id=${id}`);
+    return client.post(`material.delete?id=${id}`);
   },
 
   submit(id: number) {
-    return http.post<MaterialDto>(`material.submit?id=${id}`);
+    return client.post<MaterialDto>(`material.submit?id=${id}`);
   },
 
   enable(id: number) {
-    return http.post<MaterialDto>(`material.enable?id=${id}`);
+    return client.post<MaterialDto>(`material.enable?id=${id}`);
   },
 
   disable(id: number) {
-    return http.post<MaterialDto>(`material.disable?id=${id}`);
+    return client.post<MaterialDto>(`material.disable?id=${id}`);
   },
 
 };
