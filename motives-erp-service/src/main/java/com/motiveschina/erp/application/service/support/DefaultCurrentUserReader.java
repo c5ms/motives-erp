@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.sys.security.CurrentUser;
-import com.motiveschina.erp.domain.sys.security.CurrentUserReader;
+import com.motiveschina.erp.domain.sys.user.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.CurrentUserReader;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.SecurityUtils;
@@ -11,8 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Slf4j
 @Component

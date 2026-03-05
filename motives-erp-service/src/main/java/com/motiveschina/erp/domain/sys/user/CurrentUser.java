@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.security;
+package com.motiveschina.erp.domain.sys.user;
 
 import java.util.Set;
 

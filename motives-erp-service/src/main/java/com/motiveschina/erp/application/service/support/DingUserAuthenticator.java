@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.application.config.SystemConstants;
-import com.motiveschina.erp.domain.sys.role.RoleRepository;
+import com.motiveschina.erp.domain.sys.user.RoleRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
 import com.motiveschina.erp.framework.core.BusinessException;

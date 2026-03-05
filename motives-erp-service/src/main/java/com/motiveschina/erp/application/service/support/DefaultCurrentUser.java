@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.sys.security.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

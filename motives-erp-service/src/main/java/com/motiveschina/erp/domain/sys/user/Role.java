@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.role;
+package com.motiveschina.erp.domain.sys.user;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
