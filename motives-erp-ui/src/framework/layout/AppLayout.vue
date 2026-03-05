@@ -15,18 +15,18 @@
             <span>{{ group.label }}</span>
           </div>
           <div v-if="hoveredGroupIndex === groupIndex && group.children"
-            class="top-menu-bar-dropdown"
-            @mouseenter="handleGroupEnter(groupIndex)"
-            @mouseleave="handleGroupLeave(groupIndex)">
+               class="top-menu-bar-dropdown"
+               @mouseenter="handleGroupEnter(groupIndex)"
+               @mouseleave="handleGroupLeave(groupIndex)">
             <div v-for="menu in group.children"
-              :key="menu.name || menu.path"
-              class="top-menu-bar-dropdown-item"
-              :class="{
+                 :key="menu.name || menu.path"
+                 class="top-menu-bar-dropdown-item"
+                 :class="{
                 'is-disabled': menu.isDeveloping || menu.isForbidden,
                 'is-active': route.name === menu.name
               }"
-              @click="handleMenuClick(menu)"
-              @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
+                 @click="handleMenuClick(menu)"
+                 @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
               <app-icon :icon="Dot" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>
               <span v-if="menu.isForbidden" class="text-xs text-gray-400 ">未授权</span>
@@ -49,7 +49,7 @@
     </div>
     <div class="top-menu-bar-body">
       <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
-            <component :is="Component"/>
+        <component :is="Component"/>
       </router-view>
     </div>
   </div>
@@ -65,8 +65,8 @@ import type Menu from "@/framework/util/Menu.ts";
 const router = useRouter();
 const route = useRoute();
 
-provide('layout',{
-  refresh(){
+provide('layout', {
+  refresh() {
     isRefreshing.value = true;
     nextTick(() => {
       isRefreshing.value = false;

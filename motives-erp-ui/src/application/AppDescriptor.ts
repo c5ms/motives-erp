@@ -66,7 +66,6 @@ import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
 import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
-import permissions from "@/application/common/permissions.ts";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,

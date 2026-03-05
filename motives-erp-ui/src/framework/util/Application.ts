@@ -43,7 +43,10 @@ export class Application {
   }
 
   public checkPermission(permissions: any[]) {
-    if(permissions.includes('any')){
+    if (!this.useAuth) {
+      return true
+    }
+    if (permissions.includes('any')) {
       return true
     }
     for (let menu of this._menus) {
