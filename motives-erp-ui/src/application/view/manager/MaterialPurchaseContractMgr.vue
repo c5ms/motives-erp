@@ -33,7 +33,7 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateContract()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateContract()" >新建</el-button>
       </template>
 
       <template #buttons>
@@ -195,13 +195,15 @@ import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
+import Permissions from "@/application/common/permissions.ts";
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();
 const contractGridParams = useDataGridParams<MaterialPurchaseContractQuery>({})
 const contractCreator = useDataEditor<MaterialPurchaseContractDto>();
-
 const contractCreateForm = useTemplateRef<FormInstance>('ContractCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
+const auth=useAuthentication();
 
 const queryContract = async (reset: boolean = false) => {
   try {
