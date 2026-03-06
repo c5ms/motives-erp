@@ -58,9 +58,9 @@ public class InvtHeadTypeService {
     }
 
     /**
-     * 核注清单导入功能，占位兼容 Excel / PDF：
+     * 核注清单导入功能，占位兼容 PDF：
      * <p>
-     * - 调用方可传入 Excel（.xls/.xlsx）或 PDF（.pdf）文件；
+     * - 调用方可传入 PDF（.pdf）文件；
      * - 控制器层仅暴露一个导入入口，避免接口数量膨胀。
      */
     @Transactional(rollbackFor = Exception.class)
