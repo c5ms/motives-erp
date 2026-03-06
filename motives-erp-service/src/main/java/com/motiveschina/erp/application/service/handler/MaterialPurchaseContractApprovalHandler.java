@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service.handler;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.service.manager.ApprovalHandler;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;

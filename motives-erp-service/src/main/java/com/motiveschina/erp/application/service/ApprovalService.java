@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;

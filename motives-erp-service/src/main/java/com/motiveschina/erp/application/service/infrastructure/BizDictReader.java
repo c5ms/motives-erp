@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service.infrastructure;
 
-import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;

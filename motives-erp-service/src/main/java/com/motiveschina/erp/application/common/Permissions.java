@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.config;
+package com.motiveschina.erp.application.common;
 
 import com.motiveschina.erp.framework.security.Permission;
 

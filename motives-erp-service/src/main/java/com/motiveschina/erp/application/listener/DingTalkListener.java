@@ -5,7 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import lombok.RequiredArgsConstructor;

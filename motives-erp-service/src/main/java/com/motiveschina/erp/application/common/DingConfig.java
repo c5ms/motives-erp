@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.config;
+package com.motiveschina.erp.application.common;
 
 import com.aliyun.teaopenapi.models.Config;
 import lombok.RequiredArgsConstructor;

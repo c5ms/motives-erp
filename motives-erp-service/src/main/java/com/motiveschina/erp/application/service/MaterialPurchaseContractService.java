@@ -62,9 +62,7 @@ public class MaterialPurchaseContractService {
             .and(Objects.nonNull(query.getSettlementStatus()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.settlementStatus), query.getSettlementStatus()))
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, builder) -> builder.like(root.get(MaterialPurchaseContract.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .getSpec();
-        return materialPurchaseContractRepository.findAll(spec, pageable).map(contract -> {
-            return materialPurchaseContractConverter.toQueryResult(contract);
-        });
+        return materialPurchaseContractRepository.findAll(spec, pageable).map(materialPurchaseContractConverter::toQueryResult);
     }
 
     @Transactional(readOnly = true)
@@ -274,9 +272,7 @@ public class MaterialPurchaseContractService {
 
     @Transactional(readOnly = true)
     public Optional<MaterialPurchaseContractDto> getById(Long id) {
-        return materialPurchaseContractRepository.findById(id).map(contract -> {
-            return materialPurchaseContractConverter.toDto(contract);
-        });
+        return materialPurchaseContractRepository.findById(id).map(materialPurchaseContractConverter::toDto);
     }
 
 }
