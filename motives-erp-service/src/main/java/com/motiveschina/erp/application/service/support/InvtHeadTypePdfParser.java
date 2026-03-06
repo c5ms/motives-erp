@@ -53,10 +53,6 @@ public class InvtHeadTypePdfParser {
         "清单用途", "备注"
     );
 
-    /**
-     * 商品明细表格列名（与 PDF 表格严格对应，按列序排列，参考 BondedInventoryPdfParser）。
-     * 单元格内换行在取值时归一为单行（\n 与多空格替换为单空格）。
-     */
     /** 与 PDF 表格列顺序一致：申报总价与币制为两列，避免错位导致法定数量/单位/征免方式串列 */
     private static final List<String> GOODS_TABLE_COLUMNS = List.of(
             "商品序号", "报关单商品序号", "备案序号", "商品料号", "商品编码",
@@ -892,6 +888,9 @@ public class InvtHeadTypePdfParser {
             String stship = findValueAfterLabel(plain, "启运国(地区)");
             if (stship != null) head.setStshipTrsarvNat(stship);
 
+            stship = findValueAfterLabel(plain, "运抵国(地区)");
+            if (stship != null) head.setStshipTrsarvNat(stship);
+
             String mtpck = findValueAfterLabel(plain, "料件、成品标志");
             if (mtpck == null) mtpck = findValueAfterLabel(plain, "料件成品标志");
             if (mtpck != null) head.setMtpckEndprdMark(mtpck);
@@ -931,25 +930,23 @@ public class InvtHeadTypePdfParser {
                 String v = findValueAfterLabel(plain, "清单类型");
                 if (v != null) head.setInvtType(v);
             }
-            for (String handbookLabel : List.of("手(账)册编号", "手册编号", "账册编号")) {
-                if (plain.contains(handbookLabel)) {
-                    String v = findValueAfterLabel(plain, handbookLabel);
-                    if (v != null) {
-                        head.setPutrecNo(v);
-                        head.setRltPutrecNo(v);
-                        break;
-                    }
-                }
-            }
+
+            String putrecNo = findValueAfterLabel(plain, "手(账)册编号");
+            if (putrecNo != null) head.setPutrecNo(putrecNo);
+
             String rltInvt = findValueAfterLabel(plain, "关联清单编号");
             if (rltInvt != null) head.setRltInvtNo(rltInvt);
             String entryNo = findValueAfterLabel(plain, "对应报关单编号");
             if (entryNo != null) head.setEntryNo(entryNo);
+
+            String rltPutrecNo = findValueAfterLabel(plain, "关联手(账)册备案号");
+            if (rltPutrecNo != null) head.setRltPutrecNo(rltPutrecNo);
+
             String corrName = findValueAfterLabel(plain, "对应报关申报单位名称");
             if (corrName != null) head.setCorrEntryDclEtpsNm(corrName);
             String corrSccd = findValueAfterLabel(plain, "对应报关申报单位社会信用代码");
             if (corrSccd == null && (plain.contains("对应报关申报单位") || plain.contains("社会信"))) {
-                corrSccd = findValueAfterLabelFromMergedLines(lines, i, LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD);
+                corrSccd = findValueAfterLabelFromMergedLines(lines, i);
             }
             if (corrSccd != null) head.setCorrEntryDclEtpsSccd(corrSccd);
             String corrCode = findValueAfterLabel(plain, "对应报关申报单位代码");
@@ -1203,7 +1200,7 @@ public class InvtHeadTypePdfParser {
         while (true) {
             int idx = line.indexOf(label, from);
             if (idx < 0) return null;
-            boolean isPartOfLonger = idx >= excludePrefix.length() && line.substring(idx - excludePrefix.length(), idx).equals(excludePrefix);
+            boolean isPartOfLonger = idx >= excludePrefix.length() && line.startsWith(excludePrefix, idx - excludePrefix.length());
             if (!isPartOfLonger) {
                 String sub = line.substring(idx + label.length()).trim();
                 if (!sub.isEmpty()) {
@@ -1226,8 +1223,8 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 依次用多个标签尝试匹配，返回第一个非空值（用于断行或简写标签）。 */
-    private String findValueAfterLabel(String line, List<String> labels) {
-        for (String label : labels) {
+    private String findValueAfterLabel(String line) {
+        for (String label : InvtHeadTypePdfParser.LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD) {
             String v = findValueAfterLabel(line, label);
             if (v != null && !v.isEmpty()) return v;
         }
@@ -1235,11 +1232,11 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 在合并行（当前行+下一行）上按标签取值，用于标签在 PDF 中换行断开的情形。 */
-    private String findValueAfterLabelFromMergedLines(List<String> lines, int rowIndex, List<String> labels) {
+    private String findValueAfterLabelFromMergedLines(List<String> lines, int rowIndex) {
         String line = rowIndex < lines.size() ? toPlain(lines.get(rowIndex)) : "";
         String next = rowIndex + 1 < lines.size() ? toPlain(lines.get(rowIndex + 1)) : "";
         String merged = (line + " " + next).trim();
-        return findValueAfterLabel(merged, labels);
+        return findValueAfterLabel(merged);
     }
 
     /** 日期统一为 yyyyMMdd 字符串，便于入库与展示一致。 */
