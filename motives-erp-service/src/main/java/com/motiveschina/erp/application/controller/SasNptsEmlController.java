@@ -57,4 +57,10 @@ public class SasNptsEmlController {
             return SasNptsEmlImportResult.fail("上传失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
     }
+
+    @Operation(summary = "删除加贸手册（含表体）")
+    @PostMapping("sasNptsEml.delete")
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+        sasNptsEmlService.delete(id);
+    }
 }

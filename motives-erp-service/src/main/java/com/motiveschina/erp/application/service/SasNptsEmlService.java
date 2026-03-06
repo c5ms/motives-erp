@@ -28,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
 
@@ -58,6 +57,13 @@ public class SasNptsEmlService {
     @Transactional(readOnly = true)
     public Optional<SasNptsEmlHeadDto> getById(Long id) {
         return sasNptsEmlHeadRepository.findById(id).map(sasNptsEmlConverter::toDetailDto);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        if (id == null) return;
+        // Head 上已配置 cascade + orphanRemoval，删除表头可级联删除料件/成品/单耗
+        sasNptsEmlHeadRepository.deleteById(id);
     }
 
     /**
