@@ -59,8 +59,8 @@ public class DingApprovalDto {
     @Schema(description = "完成时间")
     private LocalDateTime finishTime;
 
-    @Schema(description = "合同编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String contractNo;
+    @Schema(description = "单号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String no;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;

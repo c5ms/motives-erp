@@ -1,4 +1,5 @@
-import client from "@/framework/util/apiClient.ts";
+import http from "@/application/common/http.ts";
+import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {ShareBillRequestQuery} from "@/application/model/query/ShareBillRequestQuery.ts";
 import type {ShareBillRequestDto} from "@/application/model/dto/ShareBillRequestDto.ts";
 import type {ShareLogisticsBillDto} from "@/application/model/dto/ShareLogisticsBillDto.ts";

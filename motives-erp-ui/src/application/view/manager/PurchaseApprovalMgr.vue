@@ -51,8 +51,8 @@
         <app-grid-param label="钉钉审批号">
           <el-input v-model="approvalGridParams.query.businessId" clearable placeholder="请输入钉钉审批号"/>
         </app-grid-param>
-        <app-grid-param label="合同号">
-          <el-input v-model="approvalGridParams.query.contractNo" clearable placeholder="请输入合同号"/>
+        <app-grid-param label="单号">
+          <el-input v-model="approvalGridParams.query.no" clearable placeholder="请输入单号"/>
         </app-grid-param>
         <app-grid-param label="审批标题">
           <el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题"/>
@@ -84,8 +84,8 @@
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="审批标题" prop="title" min-width="200"/>
-          <el-table-column label="合同号" prop="contractNo" min-width="150" v-slot="{row}">
-            <span v-if="row.contractNo" class="text-sm">{{ row.contractNo }}</span>
+          <el-table-column label="单号" prop="no" min-width="150" v-slot="{row}">
+            <span v-if="row.no" class="text-sm">{{ row.no }}</span>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="完税金额" v-slot="{row}" min-width="150">

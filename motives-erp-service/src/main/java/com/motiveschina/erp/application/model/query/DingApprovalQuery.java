@@ -26,8 +26,8 @@ public class DingApprovalQuery {
     @Schema(description = "钉钉审批号")
     private String businessId;
 
-    @Schema(description = "合同号")
-    private String contractNo;
+    @Schema(description = "单号")
+    private String no;
 
     @Schema(description = "抄送人ID")
     private String ccUserId;
