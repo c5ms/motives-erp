@@ -52,6 +52,20 @@
           <el-table-column label="币制" prop="dclCurr" width="70"/>
         </el-table>
       </app-panel>
+      <app-panel title="单耗表体">
+        <el-table :data="detail.data?.sasNptsEmlConsumes ?? []" border empty-text="暂无单耗" row-key="id" show-overflow-tooltip>
+          <el-table-column label="序号" prop="gseqNo" width="70" align="right"/>
+          <el-table-column label="成品序号" prop="endprdSeqNo" width="90" align="right"/>
+          <el-table-column label="成品料号" prop="endprdGdsMtno" width="120"/>
+          <el-table-column label="成品商品名称" prop="endprdGdsNm" min-width="120"/>
+          <el-table-column label="料件序号" prop="mtpckSeqNo" width="90" align="right"/>
+          <el-table-column label="料件料号" prop="mtpckGdsMtno" width="120"/>
+          <el-table-column label="料件商品名称" prop="mtpckGdsNm" min-width="120"/>
+          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
+          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
+          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
+        </el-table>
+      </app-panel>
     </div>
   </app-page>
 </template>
