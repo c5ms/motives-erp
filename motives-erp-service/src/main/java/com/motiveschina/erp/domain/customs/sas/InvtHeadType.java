@@ -142,7 +142,8 @@ public class InvtHeadType extends AbstractDomainRoot {
 
     /** 进出口标记代码 */
     @Column(name = "impexp_mark")
-    private String impexpMark;
+    @Enumerated(EnumType.STRING)
+    private InvtHeadImpexpType impexpMark = InvtHeadImpexpType.IMPORT;
 
     /** 料件成品标记代码 */
     @Column(name = "mtpck_endprd_mark")

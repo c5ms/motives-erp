@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service.support;
 
+import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
 import com.motiveschina.erp.domain.customs.sas.InvtListType;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -998,6 +999,7 @@ public class InvtHeadTypePdfParser {
             Matcher inputDateMatcher = INPUT_DATE_PATTERN.matcher(plain);
             if (inputDateMatcher.find()) head.setInputTime(normalizeDate(inputDateMatcher.group(1)));
         }
+        head.setImpexpMark(head.getDecType().contains("出口")? InvtHeadImpexpType.EXPORT :InvtHeadImpexpType.IMPORT);
 
         for (int i = 0; i < lines.size(); i++) {
             String plain = toPlain(lines.get(i));
