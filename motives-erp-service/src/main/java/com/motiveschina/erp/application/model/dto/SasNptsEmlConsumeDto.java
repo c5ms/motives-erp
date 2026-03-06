@@ -29,4 +29,5 @@ public class SasNptsEmlConsumeDto {
     private String endprdGdsNm;
     private String mtpckGdeCd;
     private String mtpckGdsNm;
+    private BigDecimal mtpckUcnsQty;
 }

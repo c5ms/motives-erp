@@ -165,6 +165,7 @@ public class SasNptsEmlConverter {
         dto.setEndprdGdsNm(c.getEndprdGdsNm());
         dto.setMtpckGdeCd(c.getMtpckGdeCd());
         dto.setMtpckGdsNm(c.getMtpckGdsNm());
+        dto.setMtpckUcnsQty(c.getMtpckUcnsQty());
         return dto;
     }
 }

@@ -64,6 +64,7 @@
           <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
           <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
           <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
+          <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
         </el-table>
       </app-panel>
     </div>

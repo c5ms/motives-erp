@@ -129,6 +129,7 @@ public class SasNptsEmlService {
                     SasNptsEmlConsume consume = mapRowToConsume(row, consumeHeader);
                     consume.setSasNptsEmlHead(head);
                     consume.setSeqNo(head.getSeqNo());
+                    consume.setMtpckUcnsQty();
                     sasNptsEmlConsumeRepository.save(consume);
                     consumeCount++;
                 }

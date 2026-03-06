@@ -151,5 +151,13 @@ public class SasNptsEmlImg extends AbstractDomainRoot {
      */
     @Column(name = "rmk")
     private String rmk;
+
+    // 已进口料件数量
+    @Column(name = "imp_qty", precision = 19, scale = 5)
+    private BigDecimal impQty;
+
+    // 理论剩余进口料件数量
+    @Column(name = "theor_remain_imp_qty", precision = 19, scale = 5)
+    private BigDecimal theorRemainImpQty;
 }
 

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.customs.sas;
 
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -7,6 +8,8 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
 
 /**
  * 电子手册单耗表体
@@ -101,5 +104,22 @@ public class SasNptsEmlConsume extends AbstractDomainRoot {
     /** 料件商品名称 */
     @Column(name = "mtpck_gds_nm")
     private String mtpckGdsNm;
+
+    // 料件单耗
+    @Column(name = "mtpck_ucns_qty", precision = 19, scale = 9)
+    private BigDecimal mtpckUcnsQty;
+
+    public void setMtpckUcnsQty() {
+        if (this.netUseupQty != null && this.sasNptsEmlHead != null){
+            if (!this.sasNptsEmlHead.getEmlNo().contains("C09")){
+                if (this.tgblLossRate != null && !Objects.equals(this.intgbLossRate, BigDecimal.ZERO)){
+                    this.mtpckUcnsQty = this.netUseupQty.divide((BigDecimal.ONE.subtract(this.tgblLossRate)), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                }
+            }else {
+                this.mtpckUcnsQty = this.netUseupQty;
+            }
+        }
+    }
+
 }
 

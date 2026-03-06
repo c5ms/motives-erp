@@ -97,4 +97,12 @@ public class SasNptsEmlExg extends AbstractDomainRoot {
     /** 备注 */
     @Column(name = "rmk")
     private String rmk;
+
+    // 已出口成品数量
+    @Column(name = "exp_qty", precision = 19, scale = 5)
+    private BigDecimal expQty;
+
+    // 理论剩余出口成品数量
+    @Column(name = "theor_remain_exp_qty", precision = 19, scale = 5)
+    private BigDecimal theorRemainExpQty;
 }

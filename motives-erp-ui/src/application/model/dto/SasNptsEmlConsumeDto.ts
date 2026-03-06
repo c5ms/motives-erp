@@ -19,4 +19,5 @@ export interface SasNptsEmlConsumeDto {
   endprdGdsNm?: string;
   mtpckGdeCd?: string;
   mtpckGdsNm?: string;
+  mtpckUcnsQty?: number;
 }
