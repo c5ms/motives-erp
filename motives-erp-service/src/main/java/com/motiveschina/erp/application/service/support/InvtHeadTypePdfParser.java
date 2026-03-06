@@ -26,9 +26,30 @@ import java.util.regex.Pattern;
  * <p>
  * 使用 PDFBox 2.x + Tabula（Spreadsheet 模式），与解析 Excel 一致：表头仅用于列对应不入库，表体按列灌入 InvtListType。
  * 优先使用第 2 个表为商品明细表（第 1 个多为表头信息表），报关单草稿表不解析。
+ * <p>
+ * 表头解析：核注清单 PDF 中表头多为「标签 值」交错文本流，且常断行（如「对应报关申报单位社会信」+「用代码」），
+ * 表头统一由 PDFTextStripper 文本 + parseHead(lines) 解析，不使用 Tabula 解析表头。
  */
 @Component
 public class InvtHeadTypePdfParser {
+
+    /**
+     * 核注清单 PDF 表头标签顺序（与 PDF 表头出现顺序一致，供 parseHead 参考或遍历匹配）。
+     * 出口为「出境关别」「运抵国(地区)」，进口为「进境关别」「启运国(地区)」，此处用通用名称。
+     */
+    private static final List<String> HEAD_TABLE_LABELS = List.of(
+        "预录入统一编号", "清单编号", "清单类型", "手(账)册编号",
+        "经营单位编码", "经营单位社会信用代码", "经营单位名称", "企业内部编号",
+        "加工单位编码", "加工单位社会信用代码", "加工单位名称", "核扣标志",
+        "申报单位编码", "申报单位社会信用代码", "申报单位名称", "申报日期",
+        "录入单位编码", "录入单位社会信用代码", "录入单位名称", "录入日期",
+        "进境关别", "出境关别", "主管海关", "启运国(地区)", "运抵国(地区)", "清单进出卡口状态",
+        "料件、成品标志", "监管方式", "运输方式", "申报表编号",
+        "报关标志", "报关类型", "报关单类型", "流转类型",
+        "操作员卡号", "关联清单编号", "对应报关单编号", "关联手(账)册备案号",
+        "对应报关申报单位代码", "对应报关申报单位社会信用代码", "对应报关申报单位名称",
+        "清单用途", "备注"
+    );
 
     /**
      * 商品明细表格列名（与 PDF 表格严格对应，按列序排列，参考 BondedInventoryPdfParser）。
@@ -42,7 +63,7 @@ public class InvtHeadTypePdfParser {
             "法定第二数量", "法定第二单位", "征免方式", "单耗版本号", "来源标识"
     );
 
-    /** 商品明细列名 → InvtListType 字段 key；表头为合列「申报总价币制」时用 dclTotalAmtAndCurr 拆填 */
+    /** 商品明细列名 → InvtListType */
     private static final Map<String, String> GOODS_COLUMN_TO_FIELD;
     static {
         Map<String, String> m = new LinkedHashMap<>();
@@ -70,10 +91,12 @@ public class InvtHeadTypePdfParser {
         GOODS_COLUMN_TO_FIELD = Collections.unmodifiableMap(m);
     }
 
+    // ---------- 表头解析：正则与标签 ----------
     private static final Pattern SEQ_NO_PATTERN = Pattern.compile("预录入统一编号\\s*([0-9A-Z]+)");
     private static final Pattern BOND_INVT_NO_PATTERN = Pattern.compile("清单编号\\s*([0-9A-Z]+)");
-    private static final Pattern DATE_LINE_PATTERN = Pattern.compile("(申报日期|申报时间|清单申报时间)[:：]?\\s*(\\d{8}|\\d{4}-\\d{2}-\\d{2})");
-    private static final Pattern INPUT_DATE_PATTERN = Pattern.compile("录入日期[:：]?\\s*(\\d{8}|\\d{4}-\\d{2}-\\d{2})");
+    private static final Pattern DATE_LINE_PATTERN = Pattern.compile("(申报日期|申报时间|清单申报时间)[:：]?\\s*(\\d{8}|\\d{4}[-/]\\d{2}[-/]\\d{2})");
+    private static final Pattern INPUT_DATE_PATTERN = Pattern.compile("录入日期[:：]?\\s*(\\d{8}|\\d{4}[-/]\\d{2}[-/]\\d{2})");
+    private static final List<String> LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD = List.of("对应报关申报单位社会信用代码", "社会信用代码", "用代码");
 
     public InvtHeadType parse(InputStream inputStream) {
         try {
@@ -117,6 +140,7 @@ public class InvtHeadTypePdfParser {
             BasicExtractionAlgorithm basicAlgo = new BasicExtractionAlgorithm();
 
             Map<Integer, String> columnToField = null;
+            Map<Integer, Integer> columnSpan = new LinkedHashMap<>();
             List<List<String>> allRows = new ArrayList<>();
 
             for (int pageNum = 1; pageNum <= totalPages; pageNum++) {
@@ -145,10 +169,10 @@ public class InvtHeadTypePdfParser {
                         }
                     }
                     if (goodsTable == null) return parseItems(fallbackLines);
-                    columnToField = buildMappingFromGoodsTable(goodsTable);
-                    if (columnToField == null || columnToField.isEmpty()) {
-                        columnToField = buildFixedColumnMapping(goodsTable.getColCount());
-                    }
+                    TableColumnMapping colMapping = buildMappingFromGoodsTable(goodsTable);
+                    columnToField = colMapping.columnToField;
+                    columnSpan = colMapping.columnSpan;
+                    if (columnToField == null || columnToField.isEmpty()) continue;
                     collectRowsFromTable(goodsTable, allRows);
                 } else {
                     if (columnToField == null || columnToField.isEmpty()) continue;
@@ -159,7 +183,7 @@ public class InvtHeadTypePdfParser {
                     }
                 }
             }
-            List<InvtListType> items = processCollectedRowsToItems(allRows, columnToField);
+            List<InvtListType> items = processCollectedRowsToItems(allRows, columnToField, columnSpan);
             return items.isEmpty() ? parseItems(fallbackLines) : items;
         } catch (Exception e) {
             return parseItems(fallbackLines);
@@ -184,7 +208,7 @@ public class InvtHeadTypePdfParser {
      * 将收集到的所有行按「完整数据行 / 续行」合并为商品列表：
      * 完整行新建条目，续行既追加到规格型号，也可补全数量/金额等字段。
      */
-    private List<InvtListType> processCollectedRowsToItems(List<List<String>> allRows, Map<Integer, String> columnToField) {
+    private List<InvtListType> processCollectedRowsToItems(List<List<String>> allRows, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         List<InvtListType> items = new ArrayList<>();
         InvtListType currentItem = null;
         for (List<String> cellTexts : allRows) {
@@ -193,7 +217,7 @@ public class InvtHeadTypePdfParser {
                 if (currentItem != null && isMeaningfulDataRow(cellTexts)) {
                     items.add(currentItem);
                 }
-                InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField);
+                InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
                 if (item != null && isMeaningfulDataRow(cellTexts)) {
                     currentItem = item;
                 } else {
@@ -201,8 +225,7 @@ public class InvtHeadTypePdfParser {
                 }
             } else {
                 if (currentItem != null) {
-                    // 续行：用当前行补全还未映射到的字段（如数量/金额等），并拼接到规格型号中。
-                    mergeRowIntoItemByMapping(currentItem, cellTexts, columnToField);
+                    mergeRowIntoItemByMapping(currentItem, cellTexts, columnToField, columnSpan);
                     appendCellTextsToSpec(currentItem, cellTexts);
                 }
             }
@@ -213,18 +236,14 @@ public class InvtHeadTypePdfParser {
         return items;
     }
 
-    /**
-     * 将当前行按列映射灌入已有条目：若续行中包含数量/金额/国家等字段，则覆盖或补全到 currentItem。
-     */
-    private void mergeRowIntoItemByMapping(InvtListType currentItem, List<String> cellTexts, Map<Integer, String> columnToField) {
+    /** 将当前行按列映射灌入已有条目：若续行中包含数量/金额/国家等字段，则覆盖或补全到 currentItem。 */
+    private void mergeRowIntoItemByMapping(InvtListType currentItem, List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         if (currentItem == null || cellTexts == null || columnToField == null || columnToField.isEmpty()) return;
         for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
             int col = e.getKey();
-            String fieldKey = e.getValue();
-            if (col >= cellTexts.size()) continue;
-            String value = cellTexts.get(col);
+            String value = getCellValueWithSpan(cellTexts, col, columnSpan);
             if (value == null || value.trim().isEmpty()) continue;
-            setItemField(currentItem, fieldKey, value.trim());
+            setItemField(currentItem, e.getValue(), value.trim());
         }
     }
 
@@ -262,27 +281,28 @@ public class InvtHeadTypePdfParser {
         item.setGdsSpcfModelDesc(normalizeCellToSingleLine(combined));
     }
 
-    /** 从商品明细表（第 1 页）表头建立列→字段映射，供本页及后续页复用；映射过少时返回 null 以触发固定列回退。 */
-    private Map<Integer, String> buildMappingFromGoodsTable(Table table) {
+    /** 从商品明细表（第 1 页）表头建立列→字段映射及列跨度，供本页及后续页复用；映射过少时返回固定列映射（无跨度）。 */
+    private TableColumnMapping buildMappingFromGoodsTable(Table table) {
         int firstDataRow = findFirstDataRow(table);
-        if (firstDataRow < 1) return Collections.emptyMap();
-        Map<Integer, String> mapping = buildColumnMappingFromHeaderRows(table, firstDataRow);
-        if (mapping.isEmpty() || mapping.size() < MIN_HEADER_MAPPING_COLUMNS) {
-            return null;
+        if (firstDataRow < 1) return new TableColumnMapping(Collections.emptyMap(), Collections.emptyMap());
+        TableColumnMapping result = buildColumnMappingFromHeaderRows(table, firstDataRow);
+        if (result.columnToField.isEmpty() || result.columnToField.size() < MIN_HEADER_MAPPING_COLUMNS) {
+            return new TableColumnMapping(buildFixedColumnMapping(table.getColCount()), Collections.emptyMap());
         }
-        return mapping;
+        return result;
     }
 
     /** 按已有列映射解析表格数据行（支持多页续表：无表头或表头重复时复用映射）。 */
-    private List<InvtListType> parseGoodsTableWithMapping(Table table, Map<Integer, String> columnToField) {
+    private List<InvtListType> parseGoodsTableWithMapping(Table table, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         List<InvtListType> items = new ArrayList<>();
         int firstDataRow = findFirstDataRow(table);
         if (firstDataRow < 0 || columnToField == null || columnToField.isEmpty()) return items;
+        Map<Integer, Integer> span = columnSpan != null ? columnSpan : Collections.emptyMap();
         for (int i = firstDataRow; i < table.getRowCount(); i++) {
             List<String> cellTexts = getRowCellTextsNormalized(table, i);
             if (cellTexts.isEmpty()) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
-            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField);
+            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, span);
             if (item != null && isMeaningfulDataRow(cellTexts)) {
                 items.add(item);
             }
@@ -303,16 +323,15 @@ public class InvtHeadTypePdfParser {
         int firstDataRow = findFirstDataRow(goodsTable);
         if (firstDataRow < 1) return items;
 
-        Map<Integer, String> columnToField = buildColumnMappingFromHeaderRows(goodsTable, firstDataRow);
-        if (columnToField.isEmpty()) {
-            columnToField = buildFixedColumnMapping(colCount);
-        }
+        TableColumnMapping colMapping = buildColumnMappingFromHeaderRows(goodsTable, firstDataRow);
+        Map<Integer, String> columnToField = colMapping.columnToField.isEmpty() ? buildFixedColumnMapping(colCount) : colMapping.columnToField;
+        Map<Integer, Integer> columnSpan = colMapping.columnSpan;
 
         for (int i = firstDataRow; i < rowCount; i++) {
             List<String> cellTexts = getRowCellTextsNormalized(goodsTable, i);
             if (cellTexts.isEmpty()) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
-            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField);
+            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
             if (item != null && isMeaningfulDataRow(cellTexts)) {
                 items.add(item);
             }
@@ -321,23 +340,25 @@ public class InvtHeadTypePdfParser {
     }
 
     /**
-     * 用「首行数据行」之前的行做表头，建立列下标 → 字段 key 的映射；
+     * 用「首行数据行」之前的行做表头，建立列下标 → 字段 key 的映射及列跨度；
      * 尝试 1～4 行合并为表头，取匹配列数最多的结果。
      * 支持将相邻列表头合并后再匹配（PDF 表头常被 Tabula 拆成多列单字，如 商|品|序|号）。
      */
-    private Map<Integer, String> buildColumnMappingFromHeaderRows(Table table, int firstDataRow) {
+    private TableColumnMapping buildColumnMappingFromHeaderRows(Table table, int firstDataRow) {
         int maxHeaderRows = Math.min(4, firstDataRow);
-        if (maxHeaderRows <= 0) return Collections.emptyMap();
+        if (maxHeaderRows <= 0) return new TableColumnMapping(Collections.emptyMap(), Collections.emptyMap());
 
         Map<Integer, String> bestMapping = null;
+        Map<Integer, Integer> bestSpan = null;
         int bestScore = 0;
 
         for (int headerRows = 1; headerRows <= maxHeaderRows; headerRows++) {
             Map<Integer, String> mapping = new LinkedHashMap<>();
+            Map<Integer, Integer> columnSpan = new LinkedHashMap<>();
             int cols = table.getColCount();
             int c = 0;
             while (c < cols) {
-                int span = tryMatchByMergingNextColumns(table, headerRows, c, mapping);
+                int span = tryMatchByMergingNextColumns(table, headerRows, c, mapping, columnSpan);
                 if (span > 0) {
                     c += span;
                     continue;
@@ -360,9 +381,12 @@ public class InvtHeadTypePdfParser {
             if (mapping.size() > bestScore) {
                 bestScore = mapping.size();
                 bestMapping = mapping;
+                bestSpan = columnSpan;
             }
         }
-        return bestMapping == null ? Collections.emptyMap() : bestMapping;
+        return bestMapping == null
+                ? new TableColumnMapping(Collections.emptyMap(), Collections.emptyMap())
+                : new TableColumnMapping(bestMapping, bestSpan != null ? bestSpan : Collections.emptyMap());
     }
 
     /** 取表头指定行数内、单列合并后的归一化字符串。 */
@@ -375,8 +399,8 @@ public class InvtHeadTypePdfParser {
         return normalizeHeader(combined.toString());
     }
 
-    /** 若当前列表头过短，尝试与后续列合并再匹配；返回匹配到的列跨度（0 表示未匹配）。 */
-    private int tryMatchByMergingNextColumns(Table table, int headerRows, int startCol, Map<Integer, String> mapping) {
+    /** 若当前列表头过短，尝试与后续列合并再匹配；返回匹配到的列跨度（0 表示未匹配），跨度>1 时写入 columnSpanOut。 */
+    private int tryMatchByMergingNextColumns(Table table, int headerRows, int startCol, Map<Integer, String> mapping, Map<Integer, Integer> columnSpanOut) {
         final int maxSpan = 10;
         int cols = table.getColCount();
         StringBuilder merged = new StringBuilder();
@@ -394,7 +418,9 @@ public class InvtHeadTypePdfParser {
                 String nk = normalizeHeader(columnName);
                 if (normalized.contains(nk) || nk.contains(normalized)) {
                     mapping.put(startCol, fieldKey);
-                    return w + 1;
+                    int span = w + 1;
+                    if (span > 1 && columnSpanOut != null) columnSpanOut.put(startCol, span);
+                    return span;
                 }
             }
         }
@@ -403,6 +429,34 @@ public class InvtHeadTypePdfParser {
 
     /** 表头匹配得到的列数少于此值时视为失败，改用固定列顺序（避免 PDF 表头被拆成多列导致只匹配到 1 个）。 */
     private static final int MIN_HEADER_MAPPING_COLUMNS = 5;
+
+    // ---------- 表体解析：列映射与跨度 ----------
+    /** 列下标→字段 key；列跨度：表头合并多列时取数合并多格。 */
+    private static class TableColumnMapping {
+        final Map<Integer, String> columnToField;
+        final Map<Integer, Integer> columnSpan;
+
+        TableColumnMapping(Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+            this.columnToField = columnToField;
+            this.columnSpan = columnSpan != null ? columnSpan : Collections.emptyMap();
+        }
+    }
+
+    /** 按列映射（及可选列跨度）取一行中某列的单元格文本，若该列有跨度则合并多列。 */
+    private String getCellValueWithSpan(List<String> cellTexts, int col, Map<Integer, Integer> columnSpan) {
+        if (cellTexts == null || col >= cellTexts.size()) return null;
+        int span = columnSpan != null && columnSpan.containsKey(col) ? columnSpan.get(col) : 1;
+        if (span <= 1) return cellTexts.get(col);
+        StringBuilder sb = new StringBuilder();
+        for (int i = col; i < col + span && i < cellTexts.size(); i++) {
+            String v = cellTexts.get(i);
+            if (v != null && !v.trim().isEmpty()) {
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(v.trim());
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : (cellTexts.get(col) != null ? cellTexts.get(col) : null);
+    }
 
     /** 表头匹配失败时回退：按 GOODS_TABLE_COLUMNS 顺序映射前 N 列（N=min(colCount, columns.size())） */
     private Map<Integer, String> buildFixedColumnMapping(int colCount) {
@@ -435,19 +489,19 @@ public class InvtHeadTypePdfParser {
         return cell == null ? null : cell.getText();
     }
 
-    /** 按列下标→字段映射灌入 InvtListType，保证字段与内容一一对应。申报总价若被 Tabula 拆成两格（整数+小数）则合并后再解析。 */
-    private InvtListType itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField) {
+    /** 按列下标→字段映射灌入 InvtListType；支持列跨度合并多格；申报总价若被拆成整数+小数则合并后解析。 */
+    private InvtListType itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         if (cellTexts == null || columnToField == null || columnToField.isEmpty()) return null;
         InvtListType item = new InvtListType();
         for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
             int col = e.getKey();
             String fieldKey = e.getValue();
-            if (col >= cellTexts.size()) continue;
-            String value = cellTexts.get(col);
+            String value = getCellValueWithSpan(cellTexts, col, columnSpan);
             if (value == null || value.trim().isEmpty()) continue;
             value = value.trim();
             if ("dclTotalAmt".equals(fieldKey) && !value.contains(".")) {
-                String next = col + 1 < cellTexts.size() ? cellTexts.get(col + 1) : null;
+                int span = columnSpan != null && columnSpan.containsKey(col) ? columnSpan.get(col) : 1;
+                String next = col + span < cellTexts.size() ? cellTexts.get(col + span) : null;
                 if (next != null && next.matches("^\\.\\d+$")) {
                     value = value + next;
                 }
@@ -661,6 +715,12 @@ public class InvtHeadTypePdfParser {
                 parseTotalAmtAndCurr(value, item);
                 break;
             case "dclCurr":
+                if (value.matches("^\\.\\d+$")) {
+                    if (item.getDclTotalAmt() != null) {
+                        item.setDclTotalAmt(parseDecimal(item.getDclTotalAmt().toString() + value));
+                    }
+                    return;
+                }
                 item.setDclCurr(trim(value));
                 break;
             case "lawfQty":
@@ -731,31 +791,25 @@ public class InvtHeadTypePdfParser {
 
     private InvtHeadType parseHead(List<String> lines) {
         InvtHeadType head = new InvtHeadType();
-        for (String line : lines) {
-            String plain = toPlain(line);
+        for (int i = 0; i < lines.size(); i++) {
+            String plain = toPlain(lines.get(i));
 
             Matcher seqMatcher = SEQ_NO_PATTERN.matcher(plain);
-            if (seqMatcher.find()) {
-                head.setSeqNo(seqMatcher.group(1));
-            }
+            if (seqMatcher.find()) head.setSeqNo(seqMatcher.group(1));
             Matcher invtMatcher = BOND_INVT_NO_PATTERN.matcher(plain);
-            if (invtMatcher.find()) {
-                head.setBondInvtNo(invtMatcher.group(1));
-            }
+            if (invtMatcher.find()) head.setBondInvtNo(invtMatcher.group(1));
 
-            if (plain.contains("经营单位编码")) {
+            if (plain.contains("经营单位")) {
                 String code = findValueAfterLabel(plain, "经营单位编码");
                 if (code != null) head.setBizopEtpsno(code);
                 String credit = findValueAfterLabel(plain, "经营单位社会信用代码");
                 if (credit != null) head.setBizopEtpsSccd(credit);
                 String name = findValueAfterLabel(plain, "经营单位名称");
                 if (name != null) head.setBizopEtpsNm(name);
-                // 企业内部编号
                 String inner = findValueAfterLabel(plain, "企业内部编号");
                 if (inner != null) head.setEtpsInnerInvtNo(inner);
             }
-
-            if (plain.contains("加工单位编码")) {
+            if (plain.contains("加工单位")) {
                 String code = findValueAfterLabel(plain, "加工单位编码");
                 if (code != null) head.setRcvgdEtpsno(code);
                 String credit = findValueAfterLabel(plain, "加工单位社会信用代码");
@@ -763,8 +817,7 @@ public class InvtHeadTypePdfParser {
                 String name = findValueAfterLabel(plain, "加工单位名称");
                 if (name != null) head.setRcvgdEtpsNm(name);
             }
-
-            if (plain.contains("申报单位编码")) {
+            if (plain.contains("申报单位")) {
                 String code = findValueAfterLabel(plain, "申报单位编码");
                 if (code != null) head.setDclEtpsno(code);
                 String credit = findValueAfterLabel(plain, "申报单位社会信用代码");
@@ -772,8 +825,7 @@ public class InvtHeadTypePdfParser {
                 String name = findValueAfterLabel(plain, "申报单位名称");
                 if (name != null) head.setDclEtpsNm(name);
             }
-
-            if (plain.contains("录入单位编码")) {
+            if (plain.contains("录入单位")) {
                 String code = findValueAfterLabel(plain, "录入单位编码");
                 if (code != null) head.setInputCode(code);
                 String credit = findValueAfterLabel(plain, "录入单位社会信用代码");
@@ -782,134 +834,86 @@ public class InvtHeadTypePdfParser {
                 if (name != null) head.setInputName(name);
             }
 
-            if (plain.contains("核扣标志")) {
-                String v = findValueAfterLabel(plain, "核扣标志");
-                if (v != null) head.setVrfdedMark(v);
-            }
+            String vrf = findValueAfterLabel(plain, "核扣标志");
+            if (vrf != null) head.setVrfdedMark(vrf);
 
-            if (plain.contains("进境关别")) {
-                String v = findValueAfterLabel(plain, "进境关别");
-                if (v != null) head.setImpexpPort(v);
-                String cus = findValueAfterLabel(plain, "主管海关");
-                if (cus != null) head.setDclPlcCus(cus);
-                String status = findValueAfterLabel(plain, "清单进出卡口状态");
-                if (status != null) head.setInvtIochkptStu(status);
-            }
+            String port = findValueAfterLabel(plain, "进境关别");
+            if (port == null) port = findValueAfterLabel(plain, "出境关别");
+            if (port != null) head.setImpexpPort(port);
+            String cus = findValueAfterLabel(plain, "主管海关");
+            if (cus != null) head.setDclPlcCus(cus);
+            String status = findValueAfterLabel(plain, "清单进出卡口状态");
+            if (status != null) head.setInvtIochkptStu(status);
 
-            if (plain.contains("启运国(地区)")) {
-                String v = findValueAfterLabel(plain, "启运国(地区)");
-                if (v != null) head.setStshipTrsarvNat(v);
-            }
+            String stship = findValueAfterLabel(plain, "启运国(地区)");
+            if (stship != null) head.setStshipTrsarvNat(stship);
 
-            if (plain.contains("料件、成品标志")) {
-                String v = findValueAfterLabel(plain, "料件、成品标志");
-                if (v != null) head.setMtpckEndprdMark(v);
-            }
+            String mtpck = findValueAfterLabel(plain, "料件、成品标志");
+            if (mtpck == null) mtpck = findValueAfterLabel(plain, "料件成品标志");
+            if (mtpck != null) head.setMtpckEndprdMark(mtpck);
 
-            if (plain.contains("监管方式")) {
-                String v = findValueAfterLabel(plain, "监管方式");
-                if (v != null) head.setSupvMode(v);
-            }
-
-            if (plain.contains("运输方式")) {
-                String v = findValueAfterLabel(plain, "运输方式");
-                if (v != null) head.setTrspMode(v);
-            }
-
-            if (plain.contains("报关标志")) {
-                String v = findValueAfterLabel(plain, "报关标志");
-                if (v != null) head.setDclcusFlag(v);
-            }
-
-            if (plain.contains("报关类型")) {
-                String v = findValueAfterLabel(plain, "报关类型");
-                if (v != null) head.setDclcusType(v);
-            }
-
-            if (plain.contains("报关单类型")) {
-                String v = findValueAfterLabel(plain, "报关单类型");
-                if (v != null) head.setDecType(v);
-            }
-
-            if (plain.contains("流转类型")) {
-                String v = findValueAfterLabel(plain, "流转类型");
-                if (v != null) head.setListType(v);
-            }
-
-            if (plain.contains("操作员卡号")) {
-                String v = findValueAfterLabel(plain, "操作员卡号");
-                if (v != null) head.setIcCardNo(v);
-            }
+            String supv = findValueAfterLabel(plain, "监管方式");
+            if (supv != null) head.setSupvMode(supv);
+            String trsp = findValueAfterLabel(plain, "运输方式");
+            if (trsp != null) head.setTrspMode(trsp);
+            String dclFlag = findValueAfterLabel(plain, "报关标志");
+            if (dclFlag != null) head.setDclcusFlag(dclFlag);
+            String dclType = findValueAfterLabel(plain, "报关类型");
+            if (dclType != null) head.setDclcusType(dclType);
+            String decType = findValueAfterLabel(plain, "报关单类型");
+            if (decType != null) head.setDecType(decType);
+            String listType = findValueAfterLabel(plain, "流转类型");
+            if (listType != null) head.setListType(listType);
+            String icCard = findValueAfterLabel(plain, "操作员卡号");
+            if (icCard != null) head.setIcCardNo(icCard);
 
             Matcher dclDateMatcher = DATE_LINE_PATTERN.matcher(plain);
-            if (dclDateMatcher.find()) {
-                head.setInvtDclTime(dclDateMatcher.group(2));
-            }
-
+            if (dclDateMatcher.find()) head.setInvtDclTime(normalizeDate(dclDateMatcher.group(2)));
             Matcher inputDateMatcher = INPUT_DATE_PATTERN.matcher(plain);
-            if (inputDateMatcher.find()) {
-                head.setInputTime(inputDateMatcher.group(1));
-            }
+            if (inputDateMatcher.find()) head.setInputTime(normalizeDate(inputDateMatcher.group(1)));
         }
 
-        // 额外按整段文本解析部分字段（清单类型、手(账)册编号等）
-        String seqNo = head.getSeqNo();
-        String bondInvtNo = head.getBondInvtNo();
-        for (String line : lines) {
-            String plain = toPlain(line);
-            if (seqNo == null && plain.contains("预录入统一编号")) {
+        for (int i = 0; i < lines.size(); i++) {
+            String plain = toPlain(lines.get(i));
+            if (head.getSeqNo() == null && plain.contains("预录入统一编号")) {
                 String v = findValueAfterLabel(plain, "预录入统一编号");
-                if (v != null) {
-                    head.setSeqNo(v);
-                    seqNo = v;
-                }
+                if (v != null) head.setSeqNo(v);
             }
-            if (bondInvtNo == null && plain.contains("清单编号")) {
+            if (head.getBondInvtNo() == null && plain.contains("清单编号")) {
                 String v = findValueAfterLabel(plain, "清单编号");
-                if (v != null) {
-                    head.setBondInvtNo(v);
-                    bondInvtNo = v;
-                }
+                if (v != null) head.setBondInvtNo(v);
             }
             if (plain.contains("清单类型")) {
                 String v = findValueAfterLabel(plain, "清单类型");
                 if (v != null) head.setInvtType(v);
             }
-            if (plain.contains("手(账)册编号")) {
-                String v = findValueAfterLabel(plain, "手(账)册编号");
-                if (v != null) {
-                    head.setPutrecNo(v);
-                    head.setRltPutrecNo(v);
+            for (String handbookLabel : List.of("手(账)册编号", "手册编号", "账册编号")) {
+                if (plain.contains(handbookLabel)) {
+                    String v = findValueAfterLabel(plain, handbookLabel);
+                    if (v != null) {
+                        head.setPutrecNo(v);
+                        head.setRltPutrecNo(v);
+                        break;
+                    }
                 }
             }
-            if (plain.contains("关联清单编号")) {
-                String v = findValueAfterLabel(plain, "关联清单编号");
-                if (v != null) head.setRltInvtNo(v);
+            String rltInvt = findValueAfterLabel(plain, "关联清单编号");
+            if (rltInvt != null) head.setRltInvtNo(rltInvt);
+            String entryNo = findValueAfterLabel(plain, "对应报关单编号");
+            if (entryNo != null) head.setEntryNo(entryNo);
+            String corrName = findValueAfterLabel(plain, "对应报关申报单位名称");
+            if (corrName != null) head.setCorrEntryDclEtpsNm(corrName);
+            String corrSccd = findValueAfterLabel(plain, "对应报关申报单位社会信用代码");
+            if (corrSccd == null && (plain.contains("对应报关申报单位") || plain.contains("社会信"))) {
+                corrSccd = findValueAfterLabelFromMergedLines(lines, i, LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD);
             }
-            if (plain.contains("对应报关单编号")) {
-                String v = findValueAfterLabel(plain, "对应报关单编号");
-                if (v != null) head.setEntryNo(v);
-            }
-            if (plain.contains("对应报关申报单位名称")) {
-                String v = findValueAfterLabel(plain, "对应报关申报单位名称");
-                if (v != null) head.setCorrEntryDclEtpsNm(v);
-            }
-            if (plain.contains("对应报关申报单位社会信用代码")) {
-                String v = findValueAfterLabel(plain, "对应报关申报单位社会信用代码");
-                if (v != null) head.setCorrEntryDclEtpsSccd(v);
-            }
-            if (plain.contains("对应报关申报单位代码")) {
-                String v = findValueAfterLabel(plain, "对应报关申报单位代码");
-                if (v != null) head.setCorrEntryDclEtpsNo(v);
-            }
-            if (plain.contains("备注")) {
-                String v = findValueAfterLabel(plain, "备注");
-                if (v != null) head.setRmk(v);
-            }
-            if (plain.contains("清单用途")) {
-                String v = findValueAfterLabel(plain, "清单用途");
-                if (v != null) head.setParam1(v);
-            }
+            if (corrSccd != null) head.setCorrEntryDclEtpsSccd(corrSccd);
+            String corrCode = findValueAfterLabel(plain, "对应报关申报单位代码");
+            if (corrCode != null) head.setCorrEntryDclEtpsNo(corrCode);
+            String rmk = findValueAfterLabel(plain, "备注");
+            if (rmk != null) head.setRmk(rmk);
+            String param1 = findValueAfterLabel(plain, "清单用途");
+            if (param1 != null) head.setParam1(param1);
         }
 
         if (head.getBondInvtNo() == null || head.getSeqNo() == null) {
@@ -1134,7 +1138,43 @@ public class InvtHeadTypePdfParser {
         String sub = line.substring(idx + label.length()).trim();
         if (sub.isEmpty()) return null;
         String[] parts = sub.split("\\s+");
-        return parts.length > 0 ? parts[0] : null;
+        if (parts.length == 0) return null;
+        String firstPart = parts[0];
+        // 如果提取到的第一个片段是表头中的其他标签，说明当前标签后无值（可能是换行或格式问题），返回 null
+        for (String key : HEAD_TABLE_LABELS) {
+            if (firstPart.contains(key)) {
+                return null;
+            }
+        }
+        return firstPart;
+    }
+
+    /** 依次用多个标签尝试匹配，返回第一个非空值（用于断行或简写标签）。 */
+    private String findValueAfterLabel(String line, List<String> labels) {
+        for (String label : labels) {
+            String v = findValueAfterLabel(line, label);
+            if (v != null && !v.isEmpty()) return v;
+        }
+        return null;
+    }
+
+    /** 在合并行（当前行+下一行）上按标签取值，用于标签在 PDF 中换行断开的情形。 */
+    private String findValueAfterLabelFromMergedLines(List<String> lines, int rowIndex, List<String> labels) {
+        String line = rowIndex < lines.size() ? toPlain(lines.get(rowIndex)) : "";
+        String next = rowIndex + 1 < lines.size() ? toPlain(lines.get(rowIndex + 1)) : "";
+        String merged = (line + " " + next).trim();
+        return findValueAfterLabel(merged, labels);
+    }
+
+    /** 日期统一为 yyyyMMdd 字符串，便于入库与展示一致。 */
+    private String normalizeDate(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        raw = raw.trim().replace("-", "").replace("/", "");
+        if (raw.length() == 8 && raw.matches("\\d{8}")) return raw;
+        if (raw.matches("\\d{4}[-/]\\d{2}[-/]\\d{2}")) {
+            return raw.replaceAll("[-/]", "");
+        }
+        return raw;
     }
 
     private Integer parseIntSafe(String s) {

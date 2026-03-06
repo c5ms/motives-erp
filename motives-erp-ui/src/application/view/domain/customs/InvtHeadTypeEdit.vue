@@ -7,47 +7,47 @@
       <app-panel title="核注清单表头">
         <template #default>
           <el-descriptions :column="4" border>
-            <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="清单编号">{{ detail.data?.bondInvtNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="清单类型">{{ detail.data?.invtType ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="手(账)册编号">{{ detail.data?.putrecNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="经营单位编码">{{ detail.data?.bizopEtpsno ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="经营单位社会信用代码">{{ detail.data?.bizopEtpsSccd ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="经营单位名称">{{ detail.data?.bizopEtpsNm ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="企业内部编号">{{ detail.data?.etpsInnerInvtNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="加工单位编码">{{ detail.data?.rcvgdEtpsno ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="加工单位社会信用代码">{{ detail.data?.rvsngdEtpsSccd ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="加工单位名称">{{ detail.data?.rcvgdEtpsNm ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="核扣标志">{{ detail.data?.vrfdedMark ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="申报单位编码">{{ detail.data?.dclEtpsno ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="申报单位社会信用代码">{{ detail.data?.dclEtpsSccd ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="申报单位名称">{{ detail.data?.dclEtpsNm ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="申报日期">{{ detail.data?.invtDclTime ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="录入单位编码">{{ detail.data?.inputCode ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="录入单位社会信用代码">{{ detail.data?.inputCreditCode ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="录入单位名称">{{ detail.data?.inputName ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="录入日期">{{ detail.data?.inputTime ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="进出境关别">{{ detail.data?.impexpPort ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="主管海关">{{ detail.data?.dclPlcCus ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="运抵国(地区)/启运国(地区)">{{ detail.data?.stshipTrsarvNat ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="清单进出卡口状态">{{ detail.data?.invtIochkptStu ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="料件、成品标志">{{ detail.data?.mtpckEndprdMark ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="监管方式">{{ detail.data?.supvMode ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="运输方式">{{ detail.data?.trspMode ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="申报表编号">{{ detail.data?.applyNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="报关标志">{{ detail.data?.dclcusFlag ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="报关类型">{{ detail.data?.dclcusType ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="报关单类型">{{ detail.data?.decType ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="流转类型">{{ detail.data?.listType ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="操作员卡号">{{ detail.data?.icCardNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="关联清单编号">{{ detail.data?.rltInvtNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="对应报关单编号">{{ detail.data?.entryNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="关联手(账)册备案号">{{ detail.data?.rltPutrecNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="对应报关申报单位代码">{{ detail.data?.corrEntryDclEtpsNo ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="对应报关申报单位社会信用代码">{{ detail.data?.corrEntryDclEtpsSccd ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="对应报关申报单位名称" :span="2">{{ detail.data?.corrEntryDclEtpsNm ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="清单用途">{{ detail.data?.param1 ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="备注" :span="3">{{ detail.data?.rmk ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="清单编号">{{ detail.data?.bondInvtNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="清单类型">{{ detail.data?.invtType ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="手(账)册编号">{{ detail.data?.putrecNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="经营单位编码">{{ detail.data?.bizopEtpsno ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="经营单位社会信用代码">{{ detail.data?.bizopEtpsSccd ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="经营单位名称">{{ detail.data?.bizopEtpsNm ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="企业内部编号">{{ detail.data?.etpsInnerInvtNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="加工单位编码">{{ detail.data?.rcvgdEtpsno ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="加工单位社会信用代码">{{ detail.data?.rvsngdEtpsSccd ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="加工单位名称">{{ detail.data?.rcvgdEtpsNm ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="核扣标志">{{ detail.data?.vrfdedMark ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="申报单位编码">{{ detail.data?.dclEtpsno ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="申报单位社会信用代码">{{ detail.data?.dclEtpsSccd ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="申报单位名称">{{ detail.data?.dclEtpsNm ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="申报日期">{{ detail.data?.invtDclTime ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位编码">{{ detail.data?.inputCode ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位社会信用代码">{{ detail.data?.inputCreditCode ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位名称">{{ detail.data?.inputName ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="录入日期">{{ detail.data?.inputTime ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="进出境关别">{{ detail.data?.impexpPort ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="主管海关">{{ detail.data?.dclPlcCus ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="运抵国(地区)/启运国(地区)">{{ detail.data?.stshipTrsarvNat ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="清单进出卡口状态">{{ detail.data?.invtIochkptStu ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="料件、成品标志">{{ detail.data?.mtpckEndprdMark ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="监管方式">{{ detail.data?.supvMode ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="运输方式">{{ detail.data?.trspMode ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="申报表编号">{{ detail.data?.applyNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="报关标志">{{ detail.data?.dclcusFlag ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="报关类型">{{ detail.data?.dclcusType ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="报关单类型">{{ detail.data?.decType ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="流转类型">{{ detail.data?.listType ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="操作员卡号">{{ detail.data?.icCardNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="关联清单编号">{{ detail.data?.rltInvtNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="对应报关单编号">{{ detail.data?.entryNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="关联手(账)册备案号">{{ detail.data?.rltPutrecNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="对应报关申报单位代码">{{ detail.data?.corrEntryDclEtpsNo ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="对应报关申报单位社会信用代码">{{ detail.data?.corrEntryDclEtpsSccd ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="对应报关申报单位名称" :span="2">{{ detail.data?.corrEntryDclEtpsNm ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="清单用途">{{ detail.data?.param1 ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="备注" :span="3">{{ detail.data?.rmk ?? '' }}</el-descriptions-item>
           </el-descriptions>
         </template>
       </app-panel>
