@@ -20,4 +20,6 @@ export interface SasNptsEmlImgDto {
   modfMark?: string;
   sourceMark?: string;
   rmk?: string;
+  impQty?: number;
+  theorRemainImpQty?: number;
 }

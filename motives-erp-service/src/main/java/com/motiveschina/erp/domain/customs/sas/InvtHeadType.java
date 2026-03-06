@@ -276,4 +276,8 @@ public class InvtHeadType extends AbstractDomainRoot {
     /** 核注清单表体 */
     @OneToMany(mappedBy = "invtHeadType", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvtListType> invtListTypes = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "sas_npts_eml_head_id")
+    private SasNptsEmlHead sasNptsEmlHead;
 }

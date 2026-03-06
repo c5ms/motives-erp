@@ -197,4 +197,8 @@ public class SasNptsEmlHead extends AbstractDomainRoot {
     @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SasNptsEmlConsume> sasNptsEmlConsumes = new ArrayList<>();
 
+    /** 核注清单表头 */
+    @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvtHeadType> invtHeadTypes = new ArrayList<>();
+
 }

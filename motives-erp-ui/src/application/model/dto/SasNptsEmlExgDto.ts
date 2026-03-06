@@ -18,4 +18,6 @@ export interface SasNptsEmlExgDto {
   gdsAtr?: string;
   modfMark?: string;
   rmk?: string;
+  expQty?: number;
+  theorRemainExpQty?: number;
 }

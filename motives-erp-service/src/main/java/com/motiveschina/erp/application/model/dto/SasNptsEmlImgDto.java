@@ -30,4 +30,6 @@ public class SasNptsEmlImgDto {
     private String modfMark;
     private String sourceMark;
     private String rmk;
+    private BigDecimal impQty;
+    private BigDecimal theorRemainImpQty;
 }

@@ -28,4 +28,6 @@ public class SasNptsEmlExgDto {
     private String gdsAtr;
     private String modfMark;
     private String rmk;
+    private BigDecimal expQty;
+    private BigDecimal theorRemainExpQty;
 }

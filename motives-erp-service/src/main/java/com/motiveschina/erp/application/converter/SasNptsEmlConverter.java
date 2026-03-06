@@ -104,6 +104,8 @@ public class SasNptsEmlConverter {
         dto.setModfMark(img.getModfMark());
         dto.setSourceMark(img.getSourceMark());
         dto.setRmk(img.getRmk());
+        dto.setImpQty(img.getImpQty());
+        dto.setTheorRemainImpQty(img.getTheorRemainImpQty());
         return dto;
     }
 
@@ -134,6 +136,8 @@ public class SasNptsEmlConverter {
         dto.setGdsAtr(exg.getGdsAtr());
         dto.setModfMark(exg.getModfMark());
         dto.setRmk(exg.getRmk());
+        dto.setExpQty(exg.getExpQty());
+        dto.setTheorRemainExpQty(exg.getTheorRemainExpQty());
         return dto;
     }
 

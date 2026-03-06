@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.service.support.InvtHeadTypePdfParser;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadTypeRepository;
 import com.motiveschina.erp.domain.customs.sas.InvtListType;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -26,6 +27,7 @@ public class InvtHeadTypeService {
     private final InvtHeadTypeRepository invtHeadTypeRepository;
     private final InvtHeadTypeConverter invtHeadTypeConverter;
     private final InvtHeadTypePdfParser invtHeadTypePdfParser;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     @Transactional(readOnly = true)
     public Page<InvtHeadTypeDto> query(InvtHeadTypeQuery query, Pageable pageable) {
@@ -79,6 +81,7 @@ public class InvtHeadTypeService {
                         item.setInvtHeadType(head);
                     }
                 }
+                head.setSasNptsEmlHead(sasNptsEmlHeadRepository.findByEmlNo(head.getPutrecNo()));
                 head = invtHeadTypeRepository.save(head);
                 int itemCount = head.getInvtListTypes() != null ? head.getInvtListTypes().size() : 0;
                 return InvtHeadTypeImportResult.ok(head.getId(), itemCount);
