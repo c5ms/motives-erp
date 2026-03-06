@@ -59,7 +59,7 @@ public class InvtHeadTypeController {
     @Operation(summary = "导入核注清单（Excel / PDF）")
     @PostMapping("invtHeadType.importExcel")
     public String importExcel(
-        @Parameter(description = "核注清单文件（.xls / .xlsx / .pdf）") @RequestParam("file") MultipartFile file) {
+        @Parameter(description = "核注清单文件（.pdf）") @RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return "请选择要上传的文件";
         }
@@ -68,8 +68,8 @@ public class InvtHeadTypeController {
             return "文件名不能为空";
         }
         String lower = name.toLowerCase();
-        if (!lower.endsWith(".xls") && !lower.endsWith(".xlsx") && !lower.endsWith(".pdf")) {
-            return "仅支持 .xls、.xlsx 或 .pdf 格式";
+        if (!lower.endsWith(".pdf")) {
+            return "仅支持.pdf 格式";
         }
         try {
             InvtHeadTypeImportResult result = invtHeadTypeService.importFile(file.getInputStream(), name);

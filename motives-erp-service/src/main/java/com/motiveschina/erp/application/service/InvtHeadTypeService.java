@@ -61,7 +61,6 @@ public class InvtHeadTypeService {
      * 核注清单导入功能，占位兼容 Excel / PDF：
      * <p>
      * - 调用方可传入 Excel（.xls/.xlsx）或 PDF（.pdf）文件；
-     * - 当前优先实现 PDF 解析，Excel 导入仍保留 TODO 以便后续扩展；
      * - 控制器层仅暴露一个导入入口，避免接口数量膨胀。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -87,7 +86,6 @@ public class InvtHeadTypeService {
                 return InvtHeadTypeImportResult.ok(head.getId(), itemCount);
             }
 
-            // TODO Excel 导入实现：参考 SasNptsEmlService#importExcel，解析 Excel 表头/表体后组装 InvtHeadType + InvtListType 并落库
             return InvtHeadTypeImportResult.fail("Excel 导入暂未实现");
         } catch (Exception e) {
             return InvtHeadTypeImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
