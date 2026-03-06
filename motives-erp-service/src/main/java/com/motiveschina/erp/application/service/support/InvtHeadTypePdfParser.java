@@ -435,7 +435,7 @@ public class InvtHeadTypePdfParser {
         return cell == null ? null : cell.getText();
     }
 
-    /** 按列下标→字段映射灌入 InvtListType，保证字段与内容一一对应。 */
+    /** 按列下标→字段映射灌入 InvtListType，保证字段与内容一一对应。申报总价若被 Tabula 拆成两格（整数+小数）则合并后再解析。 */
     private InvtListType itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField) {
         if (cellTexts == null || columnToField == null || columnToField.isEmpty()) return null;
         InvtListType item = new InvtListType();
@@ -445,7 +445,14 @@ public class InvtHeadTypePdfParser {
             if (col >= cellTexts.size()) continue;
             String value = cellTexts.get(col);
             if (value == null || value.trim().isEmpty()) continue;
-            setItemField(item, fieldKey, value.trim());
+            value = value.trim();
+            if ("dclTotalAmt".equals(fieldKey) && !value.contains(".")) {
+                String next = col + 1 < cellTexts.size() ? cellTexts.get(col + 1) : null;
+                if (next != null && next.matches("^\\.\\d+$")) {
+                    value = value + next;
+                }
+            }
+            setItemField(item, fieldKey, value);
         }
         return item;
     }
@@ -645,6 +652,9 @@ public class InvtHeadTypePdfParser {
                 item.setDclUprcAmt(parseDecimal(value));
                 break;
             case "dclTotalAmt":
+                if (value.matches("^\\.\\d+$") && item.getDclTotalAmt() != null) {
+                    value = item.getDclTotalAmt().toString() + value;
+                }
                 item.setDclTotalAmt(parseDecimal(value));
                 break;
             case "dclTotalAmtAndCurr":
