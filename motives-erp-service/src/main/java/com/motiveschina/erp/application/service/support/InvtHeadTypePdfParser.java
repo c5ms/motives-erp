@@ -7,8 +7,10 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 import technology.tabula.ObjectExtractor;
 import technology.tabula.Page;
+import technology.tabula.Rectangle;
 import technology.tabula.RectangularTextContainer;
 import technology.tabula.Table;
+import technology.tabula.TextElement;
 import technology.tabula.extractors.BasicExtractionAlgorithm;
 import technology.tabula.extractors.SpreadsheetExtractionAlgorithm;
 
@@ -173,12 +175,12 @@ public class InvtHeadTypePdfParser {
                     columnToField = colMapping.columnToField;
                     columnSpan = colMapping.columnSpan;
                     if (columnToField == null || columnToField.isEmpty()) continue;
-                    collectRowsFromTable(goodsTable, allRows);
+                    collectRowsFromTable(page, goodsTable, allRows);
                 } else {
                     if (columnToField == null || columnToField.isEmpty()) continue;
                     for (Table t : tables) {
                         if (t.getRowCount() < 1 || isCustomsDraftTable(t)) continue;
-                        collectRowsFromTable(t, allRows);
+                        collectRowsFromTable(page, t, allRows);
                         break;
                     }
                 }
@@ -192,12 +194,15 @@ public class InvtHeadTypePdfParser {
 
     /**
      * 从表格中收集数据行（已归一化单元格），从首行数据行起至遇报关单草稿止；后续页无表头时从第 0 行起。
+     * 若提供 page，则整行各列均从 Page 的 TextElements 按单元格区域取文本，避免 Tabula 拆格/截断导致的所有字段问题（如 1290.25→290.25）；否则仍从 Table 的 cell.getText() 取。
      */
-    private void collectRowsFromTable(Table table, List<List<String>> outRows) {
+    private void collectRowsFromTable(Page page, Table table, List<List<String>> outRows) {
         int firstDataRow = findFirstDataRow(table);
         int start = Math.max(firstDataRow, 0);
         for (int i = start; i < table.getRowCount(); i++) {
-            List<String> cellTexts = getRowCellTextsNormalized(table, i);
+            List<String> cellTexts = page != null
+                    ? getRowCellTextsFromPage(page, table, i)
+                    : getRowCellTextsNormalized(table, i);
             if (cellTexts.isEmpty()) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
             outRows.add(cellTexts);
@@ -243,7 +248,8 @@ public class InvtHeadTypePdfParser {
             int col = e.getKey();
             String value = getCellValueWithSpan(cellTexts, col, columnSpan);
             if (value == null || value.trim().isEmpty()) continue;
-            setItemField(currentItem, e.getValue(), value.trim());
+            value = value.trim();
+            setItemField(currentItem, e.getValue(), value);
         }
     }
 
@@ -386,7 +392,7 @@ public class InvtHeadTypePdfParser {
         }
         return bestMapping == null
                 ? new TableColumnMapping(Collections.emptyMap(), Collections.emptyMap())
-                : new TableColumnMapping(bestMapping, bestSpan != null ? bestSpan : Collections.emptyMap());
+                : new TableColumnMapping(bestMapping, bestSpan);
     }
 
     /** 取表头指定行数内、单列合并后的归一化字符串。 */
@@ -451,11 +457,11 @@ public class InvtHeadTypePdfParser {
         for (int i = col; i < col + span && i < cellTexts.size(); i++) {
             String v = cellTexts.get(i);
             if (v != null && !v.trim().isEmpty()) {
-                if (sb.length() > 0) sb.append(' ');
+                if (!sb.isEmpty()) sb.append(' ');
                 sb.append(v.trim());
             }
         }
-        return sb.length() > 0 ? sb.toString() : (cellTexts.get(col) != null ? cellTexts.get(col) : null);
+        return !sb.isEmpty() ? sb.toString() : (cellTexts.get(col) != null ? cellTexts.get(col) : null);
     }
 
     /** 表头匹配失败时回退：按 GOODS_TABLE_COLUMNS 顺序映射前 N 列（N=min(colCount, columns.size())） */
@@ -489,7 +495,9 @@ public class InvtHeadTypePdfParser {
         return cell == null ? null : cell.getText();
     }
 
-    /** 按列下标→字段映射灌入 InvtListType；支持列跨度合并多格；申报总价若被拆成整数+小数则合并后解析。 */
+    /**
+     * 按列下标→字段映射灌入 InvtListType；支持列跨度合并多格。所有字段统一从 cellTexts 取值（来源为 Page 按格取文或 Table cell），不做按字段的兜底拼接。
+     */
     private InvtListType itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         if (cellTexts == null || columnToField == null || columnToField.isEmpty()) return null;
         InvtListType item = new InvtListType();
@@ -499,16 +507,52 @@ public class InvtHeadTypePdfParser {
             String value = getCellValueWithSpan(cellTexts, col, columnSpan);
             if (value == null || value.trim().isEmpty()) continue;
             value = value.trim();
-            if ("dclTotalAmt".equals(fieldKey) && !value.contains(".")) {
-                int span = columnSpan != null && columnSpan.containsKey(col) ? columnSpan.get(col) : 1;
-                String next = col + span < cellTexts.size() ? cellTexts.get(col + span) : null;
-                if (next != null && next.matches("^\\.\\d+$")) {
-                    value = value + next;
-                }
-            }
             setItemField(item, fieldKey, value);
         }
         return item;
+    }
+
+    /**
+     * 从 Page 的原始 TextElements 中按指定单元格区域读取完整文本，避免 Tabula 表格提取时的拆格/截断。
+     * 用该格在页面上的矩形（略向左右扩展以减少边界字符被划到邻格）取 page.getText(area)，按阅读顺序拼接后归一化返回。
+     */
+    private String getCellTextFromPage(Page page, Table table, int row, int col) {
+        if (page == null || table == null || row < 0 || row >= table.getRowCount() || col < 0 || col >= table.getColCount()) {
+            return "";
+        }
+        RectangularTextContainer<?> cell = table.getCell(row, col);
+        if (cell == null) return "";
+        float top = cell.getTop();
+        float left = Math.max(0, cell.getLeft() - 5f);
+        float width = (float) (cell.getRight() - cell.getLeft() + 7f); // 左扩 5 + 右扩 2
+        float height = (float) cell.getHeight();
+        Rectangle area = new Rectangle(top, left, width, height);
+        List<?> raw = page.getText(area);
+        if (raw == null || raw.isEmpty()) return "";
+        List<TextElement> elements = new ArrayList<>();
+        for (Object o : raw) {
+            if (o instanceof TextElement) elements.add((TextElement) o);
+        }
+        if (elements.isEmpty()) return "";
+        elements.sort(Comparator.comparing(TextElement::getTop).thenComparing(TextElement::getLeft));
+        StringBuilder sb = new StringBuilder();
+        for (TextElement te : elements) {
+            if (te.getText() != null) sb.append(te.getText());
+        }
+        return normalizeCellToSingleLine(sb.toString());
+    }
+
+    /**
+     * 整行各列均从 Page 按单元格区域取文本，与 getRowCellTextsNormalized 结构一致，用于规避 Tabula 对所有列的拆格/截断问题。
+     */
+    private List<String> getRowCellTextsFromPage(Page page, Table table, int row) {
+        List<String> out = new ArrayList<>();
+        int cols = table.getColCount();
+        for (int c = 0; c < cols; c++) {
+            String value = getCellTextFromPage(page, table, row, c);
+            out.add(value != null ? value : "");
+        }
+        return out;
     }
 
     /** 仅当首列为数字时视为有效数据行，避免表头或空行入库 */
@@ -707,7 +751,7 @@ public class InvtHeadTypePdfParser {
                 break;
             case "dclTotalAmt":
                 if (value.matches("^\\.\\d+$") && item.getDclTotalAmt() != null) {
-                    value = item.getDclTotalAmt().toString() + value;
+                    value = item.getDclTotalAmt() + value;
                 }
                 item.setDclTotalAmt(parseDecimal(value));
                 break;
@@ -717,7 +761,7 @@ public class InvtHeadTypePdfParser {
             case "dclCurr":
                 if (value.matches("^\\.\\d+$")) {
                     if (item.getDclTotalAmt() != null) {
-                        item.setDclTotalAmt(parseDecimal(item.getDclTotalAmt().toString() + value));
+                        item.setDclTotalAmt(parseDecimal(item.getDclTotalAmt() + value));
                     }
                     return;
                 }
@@ -791,8 +835,8 @@ public class InvtHeadTypePdfParser {
 
     private InvtHeadType parseHead(List<String> lines) {
         InvtHeadType head = new InvtHeadType();
-        for (int i = 0; i < lines.size(); i++) {
-            String plain = toPlain(lines.get(i));
+        for (String line : lines) {
+            String plain = toPlain(line);
 
             Matcher seqMatcher = SEQ_NO_PATTERN.matcher(plain);
             if (seqMatcher.find()) head.setSeqNo(seqMatcher.group(1));
@@ -818,11 +862,11 @@ public class InvtHeadTypePdfParser {
                 if (name != null) head.setRcvgdEtpsNm(name);
             }
             if (plain.contains("申报单位")) {
-                String code = findValueAfterLabel(plain, "申报单位编码");
+                String code = findValueAfterLabelExcludingPrefix(plain, "申报单位编码", "对应报关");
                 if (code != null) head.setDclEtpsno(code);
-                String credit = findValueAfterLabel(plain, "申报单位社会信用代码");
+                String credit = findValueAfterLabelExcludingPrefix(plain, "申报单位社会信用代码", "对应报关");
                 if (credit != null) head.setDclEtpsSccd(credit);
-                String name = findValueAfterLabel(plain, "申报单位名称");
+                String name = findValueAfterLabelExcludingPrefix(plain, "申报单位名称", "对应报关");
                 if (name != null) head.setDclEtpsNm(name);
             }
             if (plain.contains("录入单位")) {
@@ -880,7 +924,7 @@ public class InvtHeadTypePdfParser {
                 if (v != null) head.setSeqNo(v);
             }
             if (head.getBondInvtNo() == null && plain.contains("清单编号")) {
-                String v = findValueAfterLabel(plain, "清单编号");
+                String v = findValueAfterLabelExcludingPrefix(plain, "清单编号", "关联");
                 if (v != null) head.setBondInvtNo(v);
             }
             if (plain.contains("清单类型")) {
@@ -1147,6 +1191,38 @@ public class InvtHeadTypePdfParser {
             }
         }
         return firstPart;
+    }
+
+    /**
+     * 与 findValueAfterLabel 相同，但排除「标签前紧接 excludePrefix」的匹配，用于避免短标签匹配到长标签中的子串。
+     * 当前需排除的配对：申报单位xxx（排除「对应报关」→ 对应报关申报单位xxx）；清单编号（排除「关联」→ 关联清单编号）。
+     */
+    private String findValueAfterLabelExcludingPrefix(String line, String label, String excludePrefix) {
+        if (excludePrefix == null || excludePrefix.isEmpty()) return findValueAfterLabel(line, label);
+        int from = 0;
+        while (true) {
+            int idx = line.indexOf(label, from);
+            if (idx < 0) return null;
+            boolean isPartOfLonger = idx >= excludePrefix.length() && line.substring(idx - excludePrefix.length(), idx).equals(excludePrefix);
+            if (!isPartOfLonger) {
+                String sub = line.substring(idx + label.length()).trim();
+                if (!sub.isEmpty()) {
+                    String[] parts = sub.split("\\s+");
+                    if (parts.length > 0) {
+                        String firstPart = parts[0];
+                        boolean isOtherLabel = false;
+                        for (String key : HEAD_TABLE_LABELS) {
+                            if (firstPart.contains(key)) {
+                                isOtherLabel = true;
+                                break;
+                            }
+                        }
+                        if (!isOtherLabel) return firstPart;
+                    }
+                }
+            }
+            from = idx + 1;
+        }
     }
 
     /** 依次用多个标签尝试匹配，返回第一个非空值（用于断行或简写标签）。 */
