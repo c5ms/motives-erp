@@ -1,6 +1,6 @@
 <template>
   <div v-if="dec" class="space-y-2">
-    <app-panel title="商业发票">
+    <app-panel title="商业发票" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!dec.id" :loading="generating" type="primary" @click="handleGenerate">生成</el-button>
@@ -8,8 +8,7 @@
         </el-button-group>
       </template>
       <div v-if="hasGenerated" class="overflow-auto">
-        <iframe v-if="dec.invoiceFileId && docContent && !buildingForSave" class="doc-preview-iframe" :srcdoc="docContentForDisplay" title="发票"/>
-        <div v-else ref="invoicePrintRef" class="invoice-print-area commercial-invoice">
+        <div ref="invoicePrintRef" class="invoice-print-area commercial-invoice">
           <!-- Header: Seller + Title -->
           <div class="inv-header">
             <div class="inv-seller-name">{{ sellerName }}</div>
@@ -152,31 +151,27 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, nextTick, ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type { CusExpDecDto } from "@/application/model/dto/CusExpDecDto.ts";
 import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto.ts";
+import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequestGoodDto.ts";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto.ts";
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
-import sysFileApi from "@/application/api/sysFileApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import HtmlPrintUtil, {printHtml} from "@/framework/util/UseHtmlPrint.ts";
+import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   dec: CusExpDecDto;
 }>();
 
-const emits = defineEmits<{(e: "saved", dec: CusExpDecDto): void}>();
-
 const SELLER_NAME = "DALIAN JINGTAILAN GARMENT CO.,LTD";
 const SELLER_ADDRESS = "RM2108, Yifang Financial Plaza, No.12 Gangdong Street, Zhongshan District Dalian China";
 
 const generating = ref(false);
 const generated = ref(false);
-const buildingForSave = ref(false);
-const docContent = ref("");
 const requests = ref<CusExpRequestDto[]>([]);
 const shipments = ref<BulkShipmentDto[]>([]);
 const invoicePrintRef = ref<HTMLElement | null>(null);
@@ -271,7 +266,7 @@ const bankerDetails = computed(() => {
   return parts.join(" ");
 });
 
-const hasGenerated = computed(() => !!props.dec?.invoiceFileId || generated.value);
+const hasGenerated = computed(() => generated.value);
 
 const INVOICE_PRINT_CSS = `
 .commercial-invoice { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #1f2937; background: #fff; padding: 24px; max-width: 210mm; margin: 0 auto; }
@@ -306,35 +301,9 @@ const INVOICE_PRINT_CSS = `
 .commercial-invoice .inv-sign .inv-sign-line { border-bottom: 1px solid #374151; height: 40px; margin-top: 4px; }
 `;
 
-function wrapDocWithStyles(bodyHtml: string, css: string): string {
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>${bodyHtml}</body></html>`;
-}
-
-const docContentForDisplay = computed(() => {
-  const raw = docContent.value;
-  if (!raw?.trim()) return "";
-  if (raw.trimStart().startsWith("<!DOCTYPE") || raw.trimStart().startsWith("<html")) return raw;
-  return wrapDocWithStyles(raw, INVOICE_PRINT_CSS);
-});
-
 function formatNum(n: number | undefined | null): string {
   if (n == null) return "—";
   return utils.formatter.number(n, { digits: 2 });
-}
-
-async function loadDocContent() {
-  const fileId = props.dec?.invoiceFileId;
-  if (!fileId) {
-    docContent.value = "";
-    return;
-  }
-  try {
-    docContent.value = await sysFileApi.getContent(fileId);
-  } catch (e) {
-    console.error("加载发票文件失败", e);
-    Notifier.messageError("加载发票文件失败");
-    docContent.value = "";
-  }
 }
 
 async function loadData() {
@@ -366,58 +335,20 @@ async function handleGenerate() {
   try {
     generating.value = true;
     await loadData();
-    buildingForSave.value = true;
     generated.value = true;
-    await nextTick();
-    const el = invoicePrintRef.value;
-    if (!el) {
-      buildingForSave.value = false;
-      Notifier.messageError("生成内容失败，请重试");
-      return;
-    }
-    const html = wrapDocWithStyles(el.outerHTML, INVOICE_PRINT_CSS);
-    buildingForSave.value = false;
-    const updated = await cusExpDecApi.saveDocument(props.dec.id!, "INVOICE", html);
-    emits("saved", updated);
-    generated.value = false;
-    if (updated.invoiceFileId) {
-      try {
-        docContent.value = await sysFileApi.getContent(updated.invoiceFileId);
-      } catch (e) {
-        console.error("加载发票文件失败", e);
-        Notifier.messageError("加载发票文件失败");
-      }
-    }
-    Notifier.messageSuccess("发票已生成并保存");
-  } catch (e) {
-    console.error("生成发票失败", e);
-    Notifier.messageError("生成发票失败");
+    Notifier.messageSuccess("发票已生成");
   } finally {
     generating.value = false;
-    buildingForSave.value = false;
   }
 }
 
 async function handlePrint() {
-  const fileId = props.dec?.invoiceFileId;
-  if (fileId) {
-    const res = await printHtml({
-      src: sysFileApi.getPreviewUrl(fileId),
-      title: `Commercial Invoice - ${props.dec?.no ?? ""}`,
-      autoPrint: false,
-      autoClose: true,
-      margin: "12mm",
-      orientation: "portrait"
-    });
-    if (!res.success && res.message) Notifier.messageError(res.message);
-    return;
-  }
-  const el = invoicePrintRef.value;
-  if (!el) {
+  if (!invoicePrintRef.value) {
     Notifier.messageWarning("无可打印内容");
     return;
   }
-  const res = await HtmlPrintUtil.printHtml(el.outerHTML, {
+  const html = invoicePrintRef.value.outerHTML;
+  const res = await HtmlPrintUtil.printHtml(html, {
     title: `Commercial Invoice - ${props.dec?.no ?? ""}`,
     customStyles: `body { background: #fff; } .print-content { background: #fff; box-shadow: none; } ${INVOICE_PRINT_CSS}`,
     autoPrint: false,
@@ -428,8 +359,12 @@ async function handlePrint() {
   if (!res.success && res.message) Notifier.messageError(res.message);
 }
 
-watch(() => props.dec?.invoiceFileId, () => loadDocContent(), { immediate: true });
-watch(() => props.dec?.id, () => { if (!props.dec?.id) generated.value = false; });
+watch(
+  () => props.dec?.id,
+  () => {
+    if (!props.dec?.id) generated.value = false;
+  }
+);
 </script>
 
 <style scoped>
@@ -566,11 +501,5 @@ watch(() => props.dec?.id, () => { if (!props.dec?.id) generated.value = false; 
   border-bottom: 1px solid #374151;
   height: 40px;
   margin-top: 4px;
-}
-.doc-preview-iframe {
-  width: 100%;
-  min-height: 800px;
-  border: 0;
-  background: #fff;
 }
 </style>

@@ -17,8 +17,10 @@
       </template>
 
       <template #buttons>
+        <el-button :icon="Upload" type="primary" @click="triggerImport()">导入</el-button>
         <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="query(true)">重置</el-button>
+        <input ref="importInputRef" accept=".xls,.xlsx,.pdf" type="file" style="display: none" @change="handleImportFile"/>
       </template>
 
       <template #data>
@@ -38,6 +40,9 @@
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="清单申报时间" prop="invtDclTime" width="140"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
+            <el-button :icon="Delete" type="danger" @click.stop="handleDelete(row)">删除</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -47,8 +52,8 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from 'vue';
-import { Search, Undo } from '@icon-park/vue-next';
+import { onMounted, ref } from 'vue';
+import { Delete, Search, Undo, Upload } from '@icon-park/vue-next';
 import invtHeadTypeApi from '@/application/api/invtHeadTypeApi.ts';
 import type { InvtHeadTypeDto } from '@/application/model/dto/InvtHeadTypeDto.ts';
 import type { InvtHeadTypeQuery } from '@/application/model/query/InvtHeadTypeQuery.ts';
@@ -61,10 +66,12 @@ import AppPage from '@/framework/layout/AppPage.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemFormats } from '@/application/common/const.ts';
 import InvtHeadTypeEdit from '@/application/view/domain/customs/InvtHeadTypeEdit.vue';
+import Notifier from '@/framework/util/Notifier.ts';
 
 const grid = useDataGrid<InvtHeadTypeDto>();
 const gridParams = useDataGridParams<InvtHeadTypeQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
+const importInputRef = ref<HTMLInputElement | null>(null);
 
 const query = async (reset = false) => {
   if (reset) gridParams.reset();
@@ -74,6 +81,40 @@ const query = async (reset = false) => {
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
+  }
+};
+
+const triggerImport = () => {
+  importInputRef.value?.click();
+};
+
+const handleImportFile = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+  target.value = '';
+  try {
+    const msg = await invtHeadTypeApi.importExcel(file);
+    if (msg && msg.startsWith('导入成功')) {
+      Notifier.messageSuccess(msg);
+      await query();
+    } else {
+      Notifier.messageWarning(msg || '导入失败');
+    }
+  } catch (err) {
+    Notifier.messageError((err as Error).message || '导入失败');
+  }
+};
+
+const handleDelete = async (row: InvtHeadTypeDto) => {
+  if (row.id == null) return;
+  await Notifier.messageConfirm('确认删除该核注清单吗？删除后表体数据一并清除。');
+  try {
+    await invtHeadTypeApi.delete(row.id);
+    Notifier.messageSuccess('删除成功');
+    await query();
+  } catch (err) {
+    Notifier.messageError((err as Error).message || '删除失败');
   }
 };
 

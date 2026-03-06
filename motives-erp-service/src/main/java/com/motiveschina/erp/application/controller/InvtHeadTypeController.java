@@ -43,6 +43,12 @@ public class InvtHeadTypeController {
         return invtHeadTypeService.getById(id);
     }
 
+    @Operation(summary = "删除核注清单（含表体）")
+    @PostMapping("invtHeadType.delete")
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+        invtHeadTypeService.delete(id);
+    }
+
     /**
      * 导入核注清单（兼容 Excel / PDF），当前优先支持 PDF 核注清单。
      * <p>

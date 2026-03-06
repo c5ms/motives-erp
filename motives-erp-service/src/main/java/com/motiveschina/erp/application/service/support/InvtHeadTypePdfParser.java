@@ -171,7 +171,7 @@ public class InvtHeadTypePdfParser {
      */
     private void collectRowsFromTable(Table table, List<List<String>> outRows) {
         int firstDataRow = findFirstDataRow(table);
-        int start = firstDataRow >= 0 ? firstDataRow : 0;
+        int start = Math.max(firstDataRow, 0);
         for (int i = start; i < table.getRowCount(); i++) {
             List<String> cellTexts = getRowCellTextsNormalized(table, i);
             if (cellTexts.isEmpty()) continue;
@@ -250,11 +250,11 @@ public class InvtHeadTypePdfParser {
         StringBuilder sb = new StringBuilder();
         for (String v : cellTexts) {
             if (v != null && !v.isEmpty()) {
-                if (sb.length() > 0) sb.append(' ');
+                if (!sb.isEmpty()) sb.append(' ');
                 sb.append(v.trim());
             }
         }
-        if (sb.length() == 0) return;
+        if (sb.isEmpty()) return;
         String appended = normalizeCellToSingleLine(sb.toString());
         if (appended.isEmpty()) return;
         String existing = item.getGdsSpcfModelDesc();
@@ -474,9 +474,7 @@ public class InvtHeadTypePdfParser {
         String c0 = cellTexts.get(0);
         if (c0 != null && !c0.trim().isEmpty()) {
             String t = c0.trim();
-            if (t.startsWith("I20") && t.length() >= 10) {
-                return true;
-            }
+            return t.startsWith("I20") && t.length() >= 10;
         }
         return false;
     }
@@ -523,7 +521,6 @@ public class InvtHeadTypePdfParser {
 
         Map<Integer, String> bestMapping = null;
         int bestScore = 0;
-        int dataRowUsed = firstDataRow;
 
         for (int headerRows = 1; headerRows <= maxHeaderRows; headerRows++) {
             Map<Integer, String> mapping = new LinkedHashMap<>();
@@ -550,11 +547,10 @@ public class InvtHeadTypePdfParser {
             if (score > bestScore && score >= 3) {
                 bestScore = score;
                 bestMapping = mapping;
-                dataRowUsed = firstDataRow;
             }
         }
 
-        return new Object[] { dataRowUsed, bestMapping };
+        return new Object[] {firstDataRow, bestMapping };
     }
 
     private static String normalizeHeader(String s) {
@@ -592,24 +588,6 @@ public class InvtHeadTypePdfParser {
         return numericCount >= 3;
     }
 
-    /** 将续行（规格型号/品名换行片段）追加到当前条目的规格型号。 */
-    private void appendRowToSpec(InvtListType currentItem, Table table, int row) {
-        StringBuilder sb = new StringBuilder();
-        for (int col = 0; col < table.getColCount(); col++) {
-            String v = cellText(table, row, col);
-            if (v != null && !v.isEmpty()) {
-                if (sb.length() > 0) sb.append(' ');
-                sb.append(v);
-            }
-        }
-        if (sb.length() == 0) return;
-        String appended = normalizeCellToSingleLine(sb.toString());
-        if (appended == null || appended.isEmpty()) return;
-        String existing = currentItem.getGdsSpcfModelDesc();
-        String combined = existing == null || existing.isEmpty() ? appended : existing + " " + appended;
-        currentItem.setGdsSpcfModelDesc(normalizeCellToSingleLine(combined));
-    }
-
     private String cellText(Table table, int row, int col) {
         if (row >= table.getRowCount() || col >= table.getColCount()) return null;
         RectangularTextContainer<?> cell = table.getCell(row, col);
@@ -624,33 +602,11 @@ public class InvtHeadTypePdfParser {
                 .replaceAll("\\s+", " ").trim();
     }
 
-    /**
-     * 按「列下标 → 字段」映射将一行表格内容灌入 InvtListType；若无映射则按固定列顺序回退。
-     */
-    private InvtListType rowToInvtListTypeByMapping(Table table, int row, Map<Integer, String> columnToField) {
-        String c0 = cellText(table, row, 0);
-        if (c0 == null || c0.trim().isEmpty()) return null;
-        InvtListType item = new InvtListType();
-        if (columnToField != null && !columnToField.isEmpty()) {
-            for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
-                int col = e.getKey();
-                String fieldKey = e.getValue();
-                String value = cellText(table, row, col);
-                if (value != null && !value.trim().isEmpty()) {
-                    setItemField(item, fieldKey, value.trim());
-                }
-            }
-        } else {
-            fillItemByPosition(item, table, row);
-        }
-        return item;
-    }
-
     /** 根据 PDF 表头→字段映射，将单元格字符串写入实体对应字段。写入前统一换行归一、多空格合并为单空格。 */
     private void setItemField(InvtListType item, String fieldKey, String value) {
         if (value == null) return;
         value = normalizeCellToSingleLine(value);
-        if (value == null || value.isEmpty()) return;
+        if (value.isEmpty()) return;
         switch (fieldKey) {
             case "gdsSeqNo":
                 item.setGdsSeqNo(parseIntSafe(normalizeNumber(value)));

@@ -47,6 +47,14 @@ public class InvtHeadTypeService {
         return invtHeadTypeRepository.findById(id).map(invtHeadTypeConverter::toDetailDto);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        if (id == null || !invtHeadTypeRepository.existsById(id)) {
+            return;
+        }
+        invtHeadTypeRepository.deleteById(id);
+    }
+
     /**
      * 核注清单导入功能，占位兼容 Excel / PDF：
      * <p>
