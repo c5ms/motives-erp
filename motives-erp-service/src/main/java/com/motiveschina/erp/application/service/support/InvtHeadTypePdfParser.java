@@ -140,6 +140,7 @@ public class InvtHeadTypePdfParser {
             Map<Integer, String> columnToField = null;
             Map<Integer, Integer> columnSpan = new LinkedHashMap<>();
             List<List<String>> allRows = new ArrayList<>();
+            List<String> orphanContinuations = new ArrayList<>();
 
             for (int pageNum = 1; pageNum <= totalPages; pageNum++) {
                 Page page = oe.extract(pageNum);
@@ -171,17 +172,34 @@ public class InvtHeadTypePdfParser {
                     columnToField = colMapping.columnToField;
                     columnSpan = colMapping.columnSpan;
                     if (columnToField == null || columnToField.isEmpty()) continue;
-                    collectRowsFromTable(page, goodsTable, allRows);
+                    collectRowsFromTable(page, goodsTable, true, allRows);
                 } else {
                     if (columnToField == null || columnToField.isEmpty()) continue;
+                    boolean collected = false;
                     for (Table t : tables) {
                         if (t.getRowCount() < 1 || isCustomsDraftTable(t)) continue;
-                        collectRowsFromTable(page, t, allRows);
+                        collectRowsFromTable(page, t, false, allRows);
+                        collected = true;
                         break;
+                    }
+                    // 有些 PDF 第二页只剩「报关单草稿」表格，商品明细的跨页续行文本会漂在页首而不属于任何表格：
+                    // 这种情况下用 PDFTextStripper 抓取该页顶部孤儿文本并追加到上一条明细的规格型号。
+                    if (!collected) {
+                        String orphan = extractOrphanContinuationFromPageTop(document, pageNum);
+                        if (orphan != null && !orphan.isEmpty()) orphanContinuations.add(orphan);
                     }
                 }
             }
             List<InvtListType> items = processCollectedRowsToItems(allRows, columnToField, columnSpan);
+            if (!items.isEmpty() && !orphanContinuations.isEmpty()) {
+                InvtListType last = items.get(items.size() - 1);
+                String extra = normalizeCellToSingleLine(String.join(" ", orphanContinuations));
+                if (!extra.isEmpty()) {
+                    String existing = last.getGdsSpcfModelDesc();
+                    String combined = (existing == null || existing.isEmpty()) ? extra : existing + " " + extra;
+                    last.setGdsSpcfModelDesc(normalizeCellToSingleLine(combined));
+                }
+            }
             return items.isEmpty() ? parseItems(fallbackLines) : items;
         } catch (Exception e) {
             return parseItems(fallbackLines);
@@ -192,14 +210,14 @@ public class InvtHeadTypePdfParser {
      * 从表格中收集数据行（已归一化单元格），从首行数据行起至遇报关单草稿止；后续页无表头时从第 0 行起。
      * 若提供 page，则整行各列均从 Page 的 TextElements 按单元格区域取文本，避免 Tabula 拆格/截断导致的所有字段问题（如 1290.25→290.25）；否则仍从 Table 的 cell.getText() 取。
      */
-    private void collectRowsFromTable(Page page, Table table, List<List<String>> outRows) {
-        int firstDataRow = findFirstDataRow(table);
-        int start = Math.max(firstDataRow, 0);
+    private void collectRowsFromTable(Page page, Table table, boolean hasHeader, List<List<String>> outRows) {
+        int start = hasHeader ? Math.max(findFirstDataRow(table), 0) : 0;
         for (int i = start; i < table.getRowCount(); i++) {
             List<String> cellTexts = page != null
                     ? getRowCellTextsFromPage(page, table, i)
                     : getRowCellTextsNormalized(table, i);
             if (cellTexts.isEmpty()) continue;
+            if (!hasHeader && isGoodsTableHeaderRow(cellTexts)) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
             outRows.add(cellTexts);
         }
@@ -210,24 +228,34 @@ public class InvtHeadTypePdfParser {
      * 完整行新建条目，续行既追加到规格型号，也可补全数量/金额等字段。
      */
     private List<InvtListType> processCollectedRowsToItems(List<List<String>> allRows, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+        int expectedColCount = 0;
+        if (columnToField != null) {
+            for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
+                Integer col = e.getKey();
+                if (col == null) continue;
+                int span = columnSpan != null && columnSpan.containsKey(col) ? columnSpan.get(col) : 1;
+                expectedColCount = Math.max(expectedColCount, col + Math.max(span, 1));
+            }
+        }
         List<InvtListType> items = new ArrayList<>();
         InvtListType currentItem = null;
         for (List<String> cellTexts : allRows) {
-            if (isRowFromCustomsDraftContent(cellTexts)) break;
-            if (isCompleteDataRowFromCells(cellTexts)) {
-                if (currentItem != null && isMeaningfulDataRow(cellTexts)) {
+            List<String> row = expectedColCount > 0 ? ensureColumnCount(cellTexts, expectedColCount) : cellTexts;
+            if (isRowFromCustomsDraftContent(row)) break;
+            if (isCompleteDataRowFromCells(row)) {
+                if (currentItem != null && isMeaningfulDataRow(row)) {
                     items.add(currentItem);
                 }
-                InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
-                if (item != null && isMeaningfulDataRow(cellTexts)) {
+                InvtListType item = itemFromCellTextsByMapping(row, columnToField, columnSpan);
+                if (item != null && isMeaningfulDataRow(row)) {
                     currentItem = item;
                 } else {
                     currentItem = null;
                 }
             } else {
                 if (currentItem != null) {
-                    mergeRowIntoItemByMapping(currentItem, cellTexts, columnToField, columnSpan);
-                    appendCellTextsToSpec(currentItem, cellTexts);
+                    mergeRowIntoItemByMapping(currentItem, row, columnToField, columnSpan);
+                    appendCellTextsToSpec(currentItem, row);
                 }
             }
         }
@@ -235,6 +263,61 @@ public class InvtHeadTypePdfParser {
             items.add(currentItem);
         }
         return items;
+    }
+
+    /** 将行补齐到指定列数（尾部补空串），用于跨页时列数不一致的列对齐。 */
+    private static List<String> ensureColumnCount(List<String> row, int expectedColCount) {
+        if (row == null) return Collections.nCopies(expectedColCount, "");
+        if (row.size() >= expectedColCount) return row;
+        List<String> padded = new ArrayList<>(row);
+        while (padded.size() < expectedColCount) padded.add("");
+        return padded;
+    }
+
+    /** 后续页可能重复出现表头行，识别并跳过，避免被当成上一条的续行追加到规格型号。 */
+    private boolean isGoodsTableHeaderRow(List<String> cellTexts) {
+        if (cellTexts == null || cellTexts.isEmpty()) return false;
+        String joined = normalizeCellToSingleLine(String.join("", cellTexts));
+        if (joined.isEmpty()) return false;
+        return joined.contains("商品序号") || joined.contains("规格型号") || joined.contains("申报单价") || joined.contains("申报总价");
+    }
+
+    /**
+     * 解析某一页顶部「不属于任何表格」的孤儿续行文本（通常是上一页最后一条规格型号的跨页剩余部分）。\n
+     * 取该页从顶部开始到出现「报关单草稿/商品明细」为止的文本行，过滤页码与抬头信息后拼接返回。
+     */
+    private String extractOrphanContinuationFromPageTop(PDDocument document, int pageNum) {
+        try {
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setStartPage(pageNum);
+            stripper.setEndPage(pageNum);
+            String text = stripper.getText(document);
+            String[] lines = text.split("\\r?\\n");
+            StringBuilder sb = new StringBuilder();
+            for (String line : lines) {
+                if (line == null) continue;
+                String plain = toPlain(line).trim();
+                if (plain.isEmpty()) continue;
+                if (plain.contains("报关单草稿") || plain.contains("商品明细") || plain.startsWith("汇总：")) break;
+                if (plain.startsWith("--")) continue;
+                if (plain.matches("^第\\d+页.*")) continue;
+                if (plain.contains("预录入统一编号") || plain.contains("共") && plain.contains("页")) continue;
+                boolean containsHeadLabel = false;
+                for (String key : HEAD_TABLE_LABELS) {
+                    if (plain.contains(key)) {
+                        containsHeadLabel = true;
+                        break;
+                    }
+                }
+                if (containsHeadLabel) continue;
+                if (!sb.isEmpty()) sb.append(' ');
+                sb.append(plain);
+                if (sb.length() > 300) break;
+            }
+            return normalizeCellToSingleLine(sb.toString());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** 将当前行按列映射灌入已有条目：若续行中包含数量/金额/国家等字段，则覆盖或补全到 currentItem。 */
