@@ -72,6 +72,7 @@ import SampleProductionScheduleStatus from "@/application/model/dict/SampleProdu
 import SampleUsageStatus from "@/application/model/dict/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/dict/SampleUsagePurpose.ts";
 import ProductionScheduleStatus from "@/application/model/dict/ProductionScheduleStatus.ts";
+import InvtHeadImpexpType from "@/application/model/dict/InvtHeadImpexpType.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -147,5 +148,6 @@ export default {
   SampleUsageStatus: Dictionary.fromObject(SampleUsageStatus),
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
+  InvtHeadImpexpType: Dictionary.fromObject(InvtHeadImpexpType),
 };
 

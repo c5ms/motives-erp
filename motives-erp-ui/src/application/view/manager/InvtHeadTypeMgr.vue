@@ -2,7 +2,7 @@
   <app-page v-show="!id">
     <app-grid-view :grid="grid" pagination query-form-label-width="8em" show-query-form @query="query">
       <template #title>
-        <span class="font-medium">核注清单类型</span>
+        <span class="font-medium">核注清单</span>
       </template>
       <template #form>
         <app-grid-param label="清单编号">
@@ -13,6 +13,9 @@
         </app-grid-param>
         <app-grid-param label="经营企业名称">
           <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称"/>
+        </app-grid-param>
+        <app-grid-param label="申报企业名称">
+          <el-input v-model="gridParams.query.dclEtpsNm" clearable placeholder="申报企业名称"/>
         </app-grid-param>
       </template>
 
@@ -35,9 +38,13 @@
         >
           <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip/>
           <el-table-column label="预录入统一编号" prop="seqNo" width="180" show-overflow-tooltip/>
+          <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip/>
+          <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip/>
+          <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvtHeadImpexpType)"/>
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="收货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
+          <el-table-column label="对应报关单编号" prop="entryNo" width="160" show-overflow-tooltip/>
           <el-table-column label="清单申报时间" prop="invtDclTime" width="140"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
@@ -67,6 +74,7 @@ import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemFormats } from '@/application/common/const.ts';
 import InvtHeadTypeEdit from '@/application/view/domain/customs/InvtHeadTypeEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
+import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 
 const grid = useDataGrid<InvtHeadTypeDto>();
 const gridParams = useDataGridParams<InvtHeadTypeQuery>({});
