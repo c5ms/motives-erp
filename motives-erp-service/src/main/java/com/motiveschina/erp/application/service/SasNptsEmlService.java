@@ -214,6 +214,10 @@ public class SasNptsEmlService {
         e.setModfMark(ExcelUtils.str(row, headerMap, 17, "修改标志"));
         e.setRmk(ExcelUtils.str(row, headerMap, 19, "备注"));
         e.setAdjmtrMark(ExcelUtils.str(row, headerMap, 20, "主料标志"));
+        e.setImpQty(ExcelUtils.dec(row, headerMap, -1, "已进口料件数量", "已进口数量"));
+        e.setTheorRemainImpQty(ExcelUtils.dec(row, headerMap, -1, "理论剩余进口料件数量", "理论剩余进口数量"));
+        e.setExpConsumeQty(ExcelUtils.dec(row, headerMap, -1, "已出口成品消耗料件数量", "已消耗数量"));
+        e.setTheorRemainExpConsumeQty(ExcelUtils.dec(row, headerMap, -1, "理论剩余出口成品可消耗料件数量", "理论剩余可消耗数量"));
         return e;
     }
 

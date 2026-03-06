@@ -22,4 +22,6 @@ export interface SasNptsEmlImgDto {
   rmk?: string;
   impQty?: number;
   theorRemainImpQty?: number;
+  expConsumeQty?: number;
+  theorRemainExpConsumeQty?: number;
 }

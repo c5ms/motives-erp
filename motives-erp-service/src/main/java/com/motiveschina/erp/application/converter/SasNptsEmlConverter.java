@@ -106,6 +106,8 @@ public class SasNptsEmlConverter {
         dto.setRmk(img.getRmk());
         dto.setImpQty(img.getImpQty());
         dto.setTheorRemainImpQty(img.getTheorRemainImpQty());
+        dto.setExpConsumeQty(img.getExpConsumeQty());
+        dto.setTheorRemainExpConsumeQty(img.getTheorRemainExpConsumeQty());
         return dto;
     }
 

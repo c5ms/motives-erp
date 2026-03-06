@@ -32,4 +32,6 @@ public class SasNptsEmlImgDto {
     private String rmk;
     private BigDecimal impQty;
     private BigDecimal theorRemainImpQty;
+    private BigDecimal expConsumeQty;
+    private BigDecimal theorRemainExpConsumeQty;
 }

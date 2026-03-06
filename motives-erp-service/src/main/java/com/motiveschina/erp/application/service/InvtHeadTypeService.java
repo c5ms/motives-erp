@@ -5,10 +5,14 @@ import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
 import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
 import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
 import com.motiveschina.erp.application.service.support.InvtHeadTypePdfParser;
+import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadTypeRepository;
 import com.motiveschina.erp.domain.customs.sas.InvtListType;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -18,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Service
@@ -82,6 +87,7 @@ public class InvtHeadTypeService {
                 }
                 head.setSasNptsEmlHead(sasNptsEmlHeadRepository.findByEmlNo(head.getPutrecNo()));
                 head = invtHeadTypeRepository.save(head);
+                updateHandbookUsageFromInvt(head);
                 int itemCount = head.getInvtListTypes() != null ? head.getInvtListTypes().size() : 0;
                 return InvtHeadTypeImportResult.ok(head.getId(), itemCount);
             }
@@ -90,6 +96,59 @@ public class InvtHeadTypeService {
         } catch (Exception e) {
             return InvtHeadTypeImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
+    }
+
+    /**
+     * 根据核注清单导入结果回写加贸手册料件/成品的已进出口数量与理论剩余数量。
+     * <p>
+     * - 当进出口标识为 IMPORT：按商品料号匹配手册料件表体（SasNptsEmlImg），img.impQty += dclQty，theorRemainImpQty = img.dclQty - img.impQty；
+     * - 当进出口标识为 EXPORT：按商品料号匹配手册成品表体（SasNptsEmlExg），exg.expQty += dclQty，theorRemainExpQty = exg.dclQty - exg.expQty。
+     */
+    private void updateHandbookUsageFromInvt(InvtHeadType head) {
+        // todo 计算逻辑还没有写完，需要和船务确认关联字段，然后完善计算逻辑。
+        if (head == null || head.getInvtListTypes() == null || head.getInvtListTypes().isEmpty()) return;
+        SasNptsEmlHead handbook = head.getSasNptsEmlHead();
+        if (handbook == null) return;
+        InvtHeadImpexpType mark = head.getImpexpMark();
+        if (mark == null) return;
+        if (mark == InvtHeadImpexpType.IMPORT) {
+            if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
+            for (InvtListType item : head.getInvtListTypes()) {
+                if (item == null || item.getDclQty() == null) continue;
+                String mtno = item.getGdsMtno();
+                if (StringUtils.isBlank(mtno)) continue;
+                SasNptsEmlImg img = handbook.getSasNptsEmlImgs().stream()
+                    .filter(i -> mtno.equals(i.getGdsMtno()))
+                    .findFirst()
+                    .orElse(null);
+                if (img == null) continue;
+                BigDecimal current = img.getImpQty() != null ? img.getImpQty() : BigDecimal.ZERO;
+                BigDecimal updated = current.add(item.getDclQty());
+                img.setImpQty(updated);
+                if (img.getDclQty() != null) {
+                    img.setTheorRemainImpQty(img.getDclQty().subtract(updated));
+                }
+            }
+        } else if (mark == InvtHeadImpexpType.EXPORT) {
+            if (handbook.getSasNptsEmlExgs() == null || handbook.getSasNptsEmlExgs().isEmpty()) return;
+            for (InvtListType item : head.getInvtListTypes()) {
+                if (item == null || item.getDclQty() == null) continue;
+                String mtno = item.getGdsMtno();
+                if (StringUtils.isBlank(mtno)) continue;
+                SasNptsEmlExg exg = handbook.getSasNptsEmlExgs().stream()
+                    .filter(e -> mtno.equals(e.getGdsMtno()))
+                    .findFirst()
+                    .orElse(null);
+                if (exg == null) continue;
+                BigDecimal current = exg.getExpQty() != null ? exg.getExpQty() : BigDecimal.ZERO;
+                BigDecimal updated = current.add(item.getDclQty());
+                exg.setExpQty(updated);
+                if (exg.getDclQty() != null) {
+                    exg.setTheorRemainExpQty(exg.getDclQty().subtract(updated));
+                }
+            }
+        }
+        sasNptsEmlHeadRepository.save(handbook);
     }
 }
 
