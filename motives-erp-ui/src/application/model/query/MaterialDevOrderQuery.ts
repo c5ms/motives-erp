@@ -3,4 +3,6 @@ export interface MaterialDevOrderQuery {
   category?: string;
   status?: string;
   statusIn?: Array<string>;
+  styleId?: number;
+  season?: string;
 }

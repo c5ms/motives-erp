@@ -6,6 +6,15 @@
         <app-grid-param label="退料单编号">
           <el-input v-model.trim="returnGridParams.query.no" clearable placeholder="请输入退料单编号"/>
         </app-grid-param>
+        <app-grid-param label="供应商">
+          <supplier-select-v2 v-model="returnGridParams.query.supplierId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="returnGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="returnGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="returnGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseReturnStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -91,6 +100,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import MaterialPurchaseReturnEdit from "@/application/view/domain/material/MaterialPurchaseReturnEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";

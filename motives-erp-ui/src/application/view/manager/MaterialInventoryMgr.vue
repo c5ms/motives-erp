@@ -18,6 +18,12 @@
         <app-grid-param label="工厂">
           <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="inventoryGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="inventoryGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -214,6 +220,7 @@ import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import InventoryDetail from "@/application/view/domain/inventory/InventoryDetail.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const showDetail = ref(false);

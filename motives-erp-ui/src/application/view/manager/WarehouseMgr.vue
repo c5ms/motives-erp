@@ -15,6 +15,12 @@
         <app-grid-param label="类型">
           <app-dict-select v-model="warehouseGridParams.query.type" :dictionary="SysDictionary.WarehouseType" placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="warehouseGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="货代">
+          <forwarder-select-v2 v-model="warehouseGridParams.query.forwarderId" clearable placeholder="全部"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="warehouseGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-param>

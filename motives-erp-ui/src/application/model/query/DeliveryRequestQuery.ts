@@ -8,4 +8,5 @@ export interface DeliveryRequestQuery {
   shipDateFrom?: string;
   shipDateTo?: string;
   status?: string;
+  bulkOrderNo?: string;
 }

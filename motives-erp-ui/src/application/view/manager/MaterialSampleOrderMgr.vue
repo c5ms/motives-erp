@@ -5,6 +5,12 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="orderGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="orderGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="申请类别">
+          <el-input v-model.trim="orderGridParams.query.applyCategory" clearable placeholder="请输入申请类别"/>
+        </app-grid-param>
         <app-grid-param label="物料类别">
           <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
         </app-grid-param>

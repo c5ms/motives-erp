@@ -13,6 +13,12 @@
       <app-grid-param label="订舱编号">
         <el-input v-model.trim="bookingGridQuery.query.no" clearable placeholder="请输入订舱编号"/>
       </app-grid-param>
+      <app-grid-param label="大货订单号">
+        <el-input v-model.trim="bookingGridQuery.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+      </app-grid-param>
+      <app-grid-param label="发票号">
+        <el-input v-model.trim="bookingGridQuery.query.invoiceNo" clearable placeholder="请输入发票号"/>
+      </app-grid-param>
     </template>
 
     <template #title>

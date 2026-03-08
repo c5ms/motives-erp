@@ -4,4 +4,6 @@ export interface MaterialPurchaseReceiptQuery {
   receiveDateStart?: string;
   receiveDateEnd?: string;
   status?: string;
+  bulkOrderNo?: string;
+  styleId?: number;
 }

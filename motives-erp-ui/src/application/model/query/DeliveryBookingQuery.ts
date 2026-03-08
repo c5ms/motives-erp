@@ -5,4 +5,6 @@ export interface DeliveryBookingQuery {
   tradeMode?: string;
   createAtStart?: string;
   createAtEnd?: string;
+  bulkOrderNo?: string;
+  invoiceNo?: string;
 }

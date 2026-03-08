@@ -11,6 +11,9 @@
         <app-grid-param label="发票号">
           <el-input v-model="requestGridParams.query.invoiceNo" clearable placeholder="发票号"/>
         </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model="requestGridParams.query.bulkOrderNo" clearable placeholder="大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="requestGridParams.query.customerId" clearable placeholder="客户"/>
         </app-grid-param>

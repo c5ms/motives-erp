@@ -3,8 +3,14 @@
     <app-grid-view :grid="receiptGrid" pagination query-form-label-width="6em" show-query-form @query="queryReceipt">
 
       <template #form>
-        <app-grid-param label="收料单编号">
-          <el-input v-model.trim="receiptGridParams.query.no" clearable placeholder="请输入收料单编号"/>
+        <app-grid-param label="编号/供应商">
+          <el-input v-model.trim="receiptGridParams.query.keyword" clearable placeholder="请输入收料单编号或供应商名称"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="receiptGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="receiptGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" clearable placeholder="全部"/>
@@ -92,6 +98,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import MaterialPurchaseReceiptEdit from "@/application/view/domain/material/MaterialPurchaseReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";

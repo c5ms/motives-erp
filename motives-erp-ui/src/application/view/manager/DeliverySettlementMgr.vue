@@ -3,6 +3,9 @@
     <app-grid-view :grid="deliverySettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryDeliverySettlement">
 
       <template #form>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="deliverySettlementGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="deliverySettlementGridParams.query.status" :dictionary="SysDictionary.SettlementRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -88,6 +91,7 @@ import SettlementRequestStatus from "@/application/model/enums/SettlementRequest
 import DeliverySettlementEdit from "@/application/view/domain/settlement/DeliverySettlementEdit.vue";
 import DeliverySettlementItemList from "@/application/view/domain/settlement/DeliverySettlementItemList.vue";
 import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const deliverySettlementGrid = useDataGrid<DeliverySettlementDto>();
 const deliverySettlementGridParams = useDataGridParams<DeliverySettlementQuery>({});

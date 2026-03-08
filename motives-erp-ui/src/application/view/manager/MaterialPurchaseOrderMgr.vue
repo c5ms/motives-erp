@@ -91,9 +91,9 @@ import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 
 const grid = useDataGrid<materialPurchaseOrderDto>();
 const gridQuery = useDataGridParams<MaterialPurchaseOrderQuery>();

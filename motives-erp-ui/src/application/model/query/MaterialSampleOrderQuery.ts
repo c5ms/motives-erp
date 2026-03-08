@@ -3,4 +3,6 @@ export interface MaterialSampleOrderQuery {
   category?: string;
   status?: string;
   statusIn?: Array<string>;
+  styleId?: number;
+  applyCategory?: string;
 }

@@ -8,6 +8,11 @@
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
+        <app-grid-param label="统一代码">
+          <el-input v-model="companyGridParams.query.unifiedCode" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="companyGridParams.query.status" :dictionary="SysDictionary.CompanyStatus" placeholder="全部"/>
         </app-grid-param>

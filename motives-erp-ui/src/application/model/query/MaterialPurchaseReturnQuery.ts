@@ -3,4 +3,7 @@ export interface MaterialPurchaseReturnQuery {
   returnDateStart?: string;
   returnDateEnd?: string;
   status?: string;
+  supplierId?: number;
+  bulkOrderNo?: string;
+  styleId?: number;
 }

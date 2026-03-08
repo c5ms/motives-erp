@@ -3,4 +3,6 @@ export interface WarehouseQuery {
   shortName?: string;
   type?: string;
   status?: string;
+  factoryId?: number;
+  forwarderId?: number;
 }

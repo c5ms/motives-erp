@@ -12,6 +12,9 @@
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
+        <app-grid-param label="国家">
+          <app-dict-select v-model="forwarderGridParams.query.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="forwarderGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-param>

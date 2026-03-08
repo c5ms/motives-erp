@@ -9,6 +9,21 @@
         <app-grid-param label="物料名称">
           <el-input v-model.trim="materialPlanGridParams.query.materialName" clearable placeholder="请输入物料名称"/>
         </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="materialPlanGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="materialPlanGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="供应商">
+          <supplier-select-v2 v-model="materialPlanGridParams.query.supplierId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="采购完成">
+           <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
+             <el-option label="是" :value="true"/>
+             <el-option label="否" :value="false"/>
+           </el-select>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -123,6 +138,8 @@ import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
 import MaterialTransferEditor from "@/application/view/domain/material/MaterialTransferEditor.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
