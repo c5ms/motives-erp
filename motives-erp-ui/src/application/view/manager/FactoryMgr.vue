@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
       <template #form>
+        <app-grid-param label="加工厂编码">
+          <el-input v-model="factoryGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="名称">
           <el-input v-model="factoryGridParams.query.name" clearable>
             <template #prepend>包含</template>

@@ -11,6 +11,9 @@ public class FactoryQuery {
     @Schema(description = "加工厂名称")
     private String name;
 
+    @Schema(description = "加工厂编码")
+    private String code;
+
     @Schema(description = "加工厂简称")
     private String shortName;
 

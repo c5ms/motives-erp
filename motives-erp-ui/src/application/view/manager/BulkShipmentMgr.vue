@@ -61,6 +61,12 @@
           <app-grid-param label="计划编号">
             <el-input v-model.trim="shipmentGridParams.query.no" clearable placeholder="请输入计划编号"/>
           </app-grid-param>
+          <app-grid-param label="大货订单号">
+            <el-input v-model.trim="shipmentGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+          </app-grid-param>
+          <app-grid-param label="款式">
+            <style-select-v2 v-model="shipmentGridParams.query.styleId" clearable placeholder="全部"/>
+          </app-grid-param>
           <app-grid-param label="客户">
             <customer-select-v2 v-model="shipmentGridParams.query.customerId" clearable placeholder="全部"/>
           </app-grid-param>
@@ -260,6 +266,7 @@ import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

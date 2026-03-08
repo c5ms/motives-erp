@@ -16,5 +16,8 @@ public class ForwarderQuery {
 
     @Schema(description = "状态")
     private PartnerStatus status;
+
+    @Schema(description = "国家")
+    private String country;
 }
 

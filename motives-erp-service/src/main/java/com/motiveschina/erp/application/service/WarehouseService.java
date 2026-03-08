@@ -126,6 +126,8 @@ public class WarehouseService {
             .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Warehouse.Fields.shortName), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getType()), (root, q, b) -> b.equal(root.get(Warehouse.Fields.type), query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Warehouse.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get("factory").get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getForwarderId()), (root, q, b) -> b.equal(root.get("forwarder").get("id"), query.getForwarderId()))
             .getSpec();
     }
 }

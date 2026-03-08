@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="supplierGrid" pagination show-query-form @query="querySupplier">
       <template #form>
+        <app-grid-param label="供应商编码">
+          <el-input v-model="supplierGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="名称">
           <el-input v-model="supplierGridParams.query.name" clearable>
             <template #prepend>包含</template>

@@ -3,6 +3,9 @@
     <app-grid-view :grid="budgetGrid" pagination show-query-form @query="queryBudget">
 
       <template #form>
+        <app-grid-param label="预算编号">
+          <el-input v-model="budgetGridQuery.query.no" clearable placeholder="请输入预算编号"/>
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="budgetGridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>

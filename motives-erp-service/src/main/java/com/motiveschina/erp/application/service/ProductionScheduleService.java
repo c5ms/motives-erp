@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
@@ -36,7 +37,11 @@ public class ProductionScheduleService {
     public Page<ProductionScheduleDto> query(ProductionScheduleQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
+            .and(StrUtil.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get(ProductionSchedule.Fields.bulkOrder).get("no").as(String.class), "%" + query.getBulkOrderNo() + "%"))
+            .and(StrUtil.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(ProductionSchedule.Fields.bulkOrder).get("po"), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contract).get("id"), query.getContractId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.status), query.getStatus()))
             .getSpec();

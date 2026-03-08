@@ -191,6 +191,7 @@ public class BulkOrderService {
             .and(StringUtils.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.po), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.style).get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.takingFactory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.status), query.getStatus()))
             .getSpec();
         return bulkOrderRepository.findAll(spec, pageable).map(bulkOrderConverter::toQueryResult);

@@ -77,14 +77,16 @@ public class InventoryService {
             .and(Objects.nonNull(query.getFactoryId()), (root, q,b) -> b.equal(root.get("location").get("factory").get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getEmpty()), (root, q,b) -> b.equal(root.get("empty"), false))
             .and(Objects.nonNull(query.getShared()), (root, q,b) -> b.equal(root.get("shared"), query.getShared()))
-            .and(Objects.nonNull(query.getLocked()), (root, q,b) -> b.equal(root.get("locked"), false))
+            .and(Objects.nonNull(query.getLocked()), (root, q, b) -> b.equal(root.get("locked"), query.getLocked()))
             .and(StringUtils.isNotBlank(query.getMaterialName()),
                 (root, q,b) -> b.like(
                     b.lower(root.get("unit").get("material").get("invoiceName")),
                     "%" + query.getMaterialName().toLowerCase() + "%"
                 ))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("bulkOrder").get("style").get("id"), query.getStyleId()))
             .getSpec();
-        var page =  inventoryRepository.findAll(spec, pageable);
+        var page = inventoryRepository.findAll(spec, pageable);
         return page.map(inventoryConverter::toDto);
     }
 

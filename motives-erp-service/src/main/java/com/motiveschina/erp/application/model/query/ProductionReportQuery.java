@@ -23,4 +23,13 @@ public class ProductionReportQuery {
 
     @Schema(description = "日报日期止")
     private LocalDate reportDateTo;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "工厂ID")
+    private Long factoryId;
 }

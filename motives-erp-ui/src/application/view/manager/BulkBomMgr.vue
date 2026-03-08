@@ -3,8 +3,17 @@
     <app-grid-view :grid="planGrid" pagination show-query-form @query="queryPlan">
 
       <template #form>
+        <app-grid-param label="清单编号">
+          <el-input v-model="planGridQuery.query.no" clearable placeholder="请输入清单编号"/>
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="planGridQuery.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="PO">
+          <el-input v-model="planGridQuery.query.po" clearable placeholder="请输入PO"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>

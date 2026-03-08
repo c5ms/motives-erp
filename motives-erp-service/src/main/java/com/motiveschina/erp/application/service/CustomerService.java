@@ -113,6 +113,7 @@ public class CustomerService {
     public Page<CustomerDto> query(CustomerQuery query, Pageable pageable) {
         var spec = Specifications.query(Customer.class)
             .and(StrUtil.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Customer.Fields.name), "%" + query.getName() + "%"))
+            .and(StrUtil.isNotBlank(query.getCode()), (root, q, b) -> b.like(root.get(Customer.Fields.code), "%" + query.getCode() + "%"))
             .and(StrUtil.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Customer.Fields.shortName), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Customer.Fields.status), query.getStatus()))
             .getSpec();

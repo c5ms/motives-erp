@@ -81,6 +81,7 @@ public class BulkTechnicService {
         var spec = Specifications.query(BulkTechnic.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();
         return bulkTechnicRepository.findAll(spec, pageable).map(bulkTechnicConverter::toDto);

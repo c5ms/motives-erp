@@ -25,4 +25,10 @@ public class MaterialPurchaseReceiptQuery {
 
     @Schema(description = "状态")
     private MaterialPurchaseReceiptStatus status;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
 }

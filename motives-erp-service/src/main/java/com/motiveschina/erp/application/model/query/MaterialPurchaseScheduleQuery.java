@@ -28,4 +28,6 @@ public class MaterialPurchaseScheduleQuery {
     @Schema(description = "交期止")
     private LocalDate deliveryDateTo;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
 }

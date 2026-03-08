@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="customerGrid" pagination query-form-label-width="5em" show-query-form @query="queryCustomer">
       <template #form>
+        <app-grid-param label="客户编码">
+          <el-input v-model="customerGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="客户名称">
           <el-input v-model="customerGridParams.query.name" clearable>
             <template #prepend>包含</template>

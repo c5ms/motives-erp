@@ -6,6 +6,15 @@
         <app-grid-param label="加工合同号">
           <el-input v-model="productionSettlementGridParams.query.productionContractNo" clearable placeholder="请输入加工合同号"/>
         </app-grid-param>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="productionSettlementGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="productionSettlementGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model="productionSettlementGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="productionSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -96,6 +105,8 @@ import SettlementRequestStatus from "@/application/model/enums/SettlementRequest
 import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
 import ProductionSettlementItemList from "@/application/view/domain/settlement/ProductionSettlementItemList.vue";
 import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const productionSettlementGrid = useDataGrid<ProductionSettlementDto>();
 const productionSettlementGridParams = useDataGridParams<ProductionSettlementQuery>({});

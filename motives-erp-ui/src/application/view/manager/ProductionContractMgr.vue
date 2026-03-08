@@ -15,6 +15,12 @@
         <app-grid-param label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
         </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="contractGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="contractGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -168,6 +174,7 @@ import ClauseType from "@/application/model/enums/ClauseType.ts";
 import utils from "@/framework/util/Utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";

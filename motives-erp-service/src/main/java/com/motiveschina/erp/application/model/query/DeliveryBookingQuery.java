@@ -26,6 +26,12 @@ public class DeliveryBookingQuery {
     @Schema(description = "创建开始日期")
     private LocalDate createAtStart;
 
-    @Schema(description = "创建结束日期")
+    @Schema(description = "创建时间止")
     private LocalDate createAtEnd;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "发票号")
+    private String invoiceNo;
 }

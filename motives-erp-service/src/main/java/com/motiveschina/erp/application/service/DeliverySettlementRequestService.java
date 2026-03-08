@@ -41,6 +41,7 @@ public class DeliverySettlementRequestService {
             .and(Objects.nonNull(query.getDeliveryId()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.deliveryId), query.getDeliveryId()))
             .and(CollectionUtils.isNotEmpty(query.getType()), (root, q, b) -> root.get(SettlementRequest.Fields.type).in(query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.customer).get("id"), query.getCustomerId()))
             .getSpec();
         var page = settlementRequestRepository.findAll(spec, pageable);
         return page.map(deliverySettlementRequestConverter::toDto);

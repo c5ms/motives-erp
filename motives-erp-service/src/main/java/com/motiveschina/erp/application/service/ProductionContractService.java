@@ -56,6 +56,27 @@ public class ProductionContractService {
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.factory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.status), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ProductionContract.Fields.no), "%" + query.getNo().trim() + "%"))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var sub = q.subquery(Integer.class);
+                var subRoot = sub.from(ProductionSchedule.class);
+                sub.select(b.literal(1));
+                sub.where(
+                    b.equal(subRoot.get("contract"), root),
+                    b.like(subRoot.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%")
+                );
+                return b.exists(sub);
+            })
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> {
+                var sub = q.subquery(Integer.class);
+                var subRoot = sub.from(ProductionSchedule.class);
+                sub.select(b.literal(1));
+                sub.where(
+                    b.equal(subRoot.get("contract"), root),
+                    b.equal(subRoot.get("bulkOrder").get("style").get("id"), query.getStyleId())
+                );
+                return b.exists(sub);
+            })
             .getSpec();
         return productionContractRepository.findAll(spec, pageable).map(productionContractConverter::toDto);
     }

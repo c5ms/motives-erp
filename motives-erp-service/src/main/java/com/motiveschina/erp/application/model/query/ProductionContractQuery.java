@@ -19,4 +19,10 @@ public class ProductionContractQuery {
 
     @Schema(description = "合同编号")
     private String no;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
 }

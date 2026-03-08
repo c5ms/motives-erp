@@ -135,6 +135,7 @@ public class FactoryService {
     private org.springframework.data.jpa.domain.Specification<Factory> buildFactorySpec(FactoryQuery query) {
         return Specifications.query(Factory.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
+            .and(StringUtils.isNotBlank(query.getCode()), (root, q, b) -> b.like(root.get("code"), "%" + query.getCode() + "%"))
             .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get("shortName"), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .getSpec();

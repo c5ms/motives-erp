@@ -99,6 +99,22 @@ public class DeliveryBookingService {
             .and(Objects.nonNull(query.getTradeMode()), (root, q, b) -> b.equal(root.get("tradeMode"), query.getTradeMode()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
+            .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(DeliveryRequest.class);
+                sub.select(subRoot.get("id"));
+                sub.where(b.equal(subRoot.get("deliveryBookingId"), root.get("id")),
+                    b.like(subRoot.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"));
+                return b.exists(sub);
+            })
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var subBulk = q.subquery(Long.class);
+                var rootBulk = subBulk.from(BulkShipment.class);
+                subBulk.select(rootBulk.get("id"));
+                subBulk.where(b.equal(rootBulk.get("deliveryBookingId"), root.get("id")),
+                    b.like(rootBulk.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
+                return b.exists(subBulk);
+            })
             .getSpec();
         var page = deliveryBookingRepository.findAll(spec, pageable);
         return page.map(deliveryBookingConverter::toDto);

@@ -196,7 +196,9 @@ public class BulkBudgetService {
     @Transactional(readOnly = true)
     public Page<BulkBudgetDto> query(BulkBudgetQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBudget.class)
+            .and(Specifications.like(BulkBudget.Fields.no, query.getNo()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
             .getSpec();
         return bulkBudgetRepository.findAll(spec, pageable).map(bulkBudgetConverter::toQueryResult);

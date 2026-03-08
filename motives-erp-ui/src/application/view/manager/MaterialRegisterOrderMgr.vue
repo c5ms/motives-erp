@@ -24,6 +24,9 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="orderGridParams.query.customerId" clearable/>
         </app-grid-param>
+        <app-grid-param label="物料类型">
+          <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #title>

@@ -14,5 +14,8 @@ public class CompanyQuery {
 
     @Schema(description = "状态")
     private CompanyStatus status;
+
+    @Schema(description = "统一社会信用代码")
+    private String unifiedCode;
 }
 

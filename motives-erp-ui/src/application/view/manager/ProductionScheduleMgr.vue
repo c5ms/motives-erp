@@ -3,6 +3,12 @@
     <app-grid-view :grid="scheduleGrid" pagination query-form-label-width="5em" show-query-form @query="querySchedules">
 
       <template #form>
+        <app-grid-param label="订单编号">
+          <el-input v-model="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
+        </app-grid-param>
+        <app-grid-param label="PO 号">
+          <el-input v-model="scheduleGridParams.query.po" clearable placeholder="请输入 PO 号"/>
+        </app-grid-param>
         <app-grid-param label="排产状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.ProductionScheduleStatus" clearable placeholder="全部"/>
         </app-grid-param>

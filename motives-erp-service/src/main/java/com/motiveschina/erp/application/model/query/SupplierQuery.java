@@ -11,6 +11,9 @@ public class SupplierQuery {
     @Schema(description = "供应商名称")
     private String name;
 
+    @Schema(description = "供应商编码")
+    private String code;
+
     @Schema(description = "供应商简称")
     private String shortName;
 

@@ -11,6 +11,9 @@
         <app-grid-param label="款式">
           <style-select-v2 v-model="bulkOrderGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
+        <app-grid-param label="接单工厂">
+          <factory-select-v2 v-model="bulkOrderGridParams.query.factoryId" clearable placeholder="请选择工厂"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
         </app-grid-param>

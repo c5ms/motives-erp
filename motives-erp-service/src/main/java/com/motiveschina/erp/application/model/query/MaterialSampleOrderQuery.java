@@ -22,4 +22,10 @@ public class MaterialSampleOrderQuery {
 
     @Schema(description = "状态列表（多选）")
     private List<MaterialSampleOrderStatus> statusIn;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "申请类别")
+    private String applyCategory;
 }

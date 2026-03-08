@@ -29,4 +29,10 @@ public class BulkShipmentQuery {
 
     @Schema(description = "排产ID")
     private Long productionScheduleId;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
 }

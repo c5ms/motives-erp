@@ -25,6 +25,16 @@
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
+        <app-grid-param label="客户品号">
+          <el-input v-model="materialGridParams.query.customerArticle" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
+        <app-grid-param label="关键字">
+          <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索供应商品号和我司品号">
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="materialGridParams.query.supplierId" clearable/>
         </app-grid-param>
