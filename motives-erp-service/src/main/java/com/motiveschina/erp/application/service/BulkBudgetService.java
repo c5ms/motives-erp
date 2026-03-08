@@ -22,6 +22,7 @@ import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -196,7 +197,7 @@ public class BulkBudgetService {
     @Transactional(readOnly = true)
     public Page<BulkBudgetDto> query(BulkBudgetQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBudget.class)
-            .and(Specifications.like(BulkBudget.Fields.no, query.getNo()))
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkBudget.Fields.no), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
