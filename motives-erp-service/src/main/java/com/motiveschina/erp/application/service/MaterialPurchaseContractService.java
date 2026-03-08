@@ -55,7 +55,7 @@ public class MaterialPurchaseContractService {
             .and(Objects.nonNull(query.getSupplierId()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.supplier).get(AbstractDomainRoot.Fields.id), query.getSupplierId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getMaterialCategory()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.materialCategory), query.getMaterialCategory()))
-            .and(Objects.nonNull(query.getMaterialSource()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.materialSource), query.getMaterialSource()))
+            .and(Objects.nonNull(query.getIsCustomerSpecified()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.isCustomerSpecified), query.getIsCustomerSpecified()))
             .and(Objects.nonNull(query.getPurpose()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.purpose), query.getPurpose()))
             .and(Objects.nonNull(query.getCompanyId()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.company).get("id"), query.getCompanyId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.status), query.getStatus()))
@@ -88,7 +88,7 @@ public class MaterialPurchaseContractService {
         contract.setTaxRate(dto.getTaxRate());
         contract.setCurrency(dto.getCurrency());
         contract.setMaterialCategory(dto.getMaterialCategory());
-        contract.setMaterialSource(dto.getMaterialSource());
+        contract.setIsCustomerSpecified(dto.getIsCustomerSpecified());
         contract.setPurpose(dto.getPurpose());
         contract.setPaymentTerm(dto.getPaymentTerm());
         contract.setIncoterms(dto.getIncoterms());
@@ -185,7 +185,6 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        AssertionUtils.must(null == purchaseSchedule.getContract() || !Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
         purchaseManager.removeSchedule(contract, purchaseSchedule);
         return materialPurchaseContractConverter.toDto(contract);
     }

@@ -2,17 +2,19 @@ package com.motiveschina.erp.domain.delivery.booking;
 
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,6 +38,11 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
     private DeliveryGoodType goodType = DeliveryGoodType.BULK;
+
+    // 报关模式
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trade_mode", length = 30)
+    private DeliveryTradeMode tradeMode = DeliveryTradeMode.EXPORT;
 
     // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
@@ -71,7 +78,7 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Column(name = "total_container_quantity")
     private Integer totalContainerQuantity;
 
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
 

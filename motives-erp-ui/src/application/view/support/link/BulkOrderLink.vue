@@ -28,7 +28,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span class="text-gray-500 text-sm">排产</span>
-                  <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.scheduleStatus"/>
+                  <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.productionStatus"/>
                 </div>
               </div>
             </el-descriptions-item>

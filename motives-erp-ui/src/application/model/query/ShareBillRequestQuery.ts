@@ -3,8 +3,7 @@ export interface ShareBillRequestQuery {
   companyId?: number;
   forwarderId?: number;
   feeType?: string;
-   payeeType?: string;
+  payeeType?: string;
   advancePayment?: boolean;
   status?: string;
 }
-

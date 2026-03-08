@@ -1,9 +1,7 @@
 import {markRaw} from "vue";
 import {Audit, BankCard, ChartLine, Home, Label, ManualGear, Order, Setting, Ship, ShoppingCart, Tool, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
-import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
-import Main from "@/application/page/Main.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyMgr from "@/application/view/manager/CompanyMgr.vue";
 import SupplierMgr from "@/application/view/manager/SupplierMgr.vue";
@@ -20,12 +18,11 @@ import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
 import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
 import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
 import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
-import ProductionRequestMgr from "@/application/view/manager/ProductionRequestMgr.vue";
+import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
-import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
 import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
 import MaterialPurchaseScheduleMgr from "@/application/view/manager/MaterialPurchaseScheduleMgr.vue";
@@ -66,13 +63,11 @@ import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
 import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
-import permissions from "@/application/common/permissions.ts";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
   noDevMenu: import.meta.env.PROD || false,
   home: Analysis,
-  main: Main,
   notFound: NotFound,
   menus: [
     {
@@ -101,7 +96,7 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料登记", name: SystemPages.material_register_order_mgr, path: "/MaterialRegisterOrderMgr", component: MaterialRegisterOrderMgr},
-        {label: "物料变更", name: 'MATERIAL_UPDATE', path: "/MATERIAL_UPDATE", component: Todo, isDeveloping: true},
+        {label: "物料变更", name: 'MATERIAL_UPDATE', path: "/MATERIAL_UPDATE", isDeveloping: true},
         {label: "物料调放样", name: SystemPages.material_sample_order_mgr, path: "/MaterialSampleOrderMgr", component: MaterialSampleOrderMgr},
         {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr}
       ]
@@ -133,8 +128,7 @@ export default createApplication({
       label: "生产",
       icon: markRaw(ManualGear),
       children: [
-        {label: "大货排产", name: SystemPages.production_plan_mgr, path: "/ProductionRequestMgr", component: ProductionRequestMgr},
-        {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "大货排产", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
         {label: "生产核料", name: SystemPages.production_material_return_mgr, path: "/ProductionMaterialReturnMgr", component: ProductionMaterialReturnMgr},
@@ -161,9 +155,9 @@ export default createApplication({
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
         {label: "报关委托", name: SystemPages.cus_exp_request_mgr, path: "/CusExpRequestMgr", component: CusExpRequestMgr},
         {label: "报关受理", name: SystemPages.cus_exp_dec_mgr, path: "/CusExpDecMgr", component: CusExpDecMgr},
-        {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
-        {label: "加贸手册", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
-        {label: "核注清单", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
+        {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},
+        {label: "加贸手册", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},
+        {label: "核注清单", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},
       ]
     },
     {
@@ -173,15 +167,15 @@ export default createApplication({
         {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentInventory", component: SampleGarmentInventory},
-        // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound", component: Todo, isDeveloping: true},
-        // {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound", component: Todo, isDeveloping: true},
-        // {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound", component: Todo, isDeveloping: true},
-        // {label: "成衣出库", name: SystemPages.garment_outbound, path: "/GarmentOutbound", component: Todo, isDeveloping: true},
-        // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery", component: Todo, isDeveloping: true},
-        // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset", component: Todo, isDeveloping: true},
+        // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},
+        // {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound",  isDeveloping: true},
+        // {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound",  isDeveloping: true},
+        // {label: "成衣出库", name: SystemPages.garment_outbound, path: "/GarmentOutbound",  isDeveloping: true},
+        // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery",  isDeveloping: true},
+        // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset",  isDeveloping: true},
         {label: "库存调拨", name: SystemPages.inventory_transfer_order, path: "/InventoryTransferOrder", component: InventoryTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.inventory_collate_order_mgr, path: "/InventoryCollateOrder", component: InventoryCollateOrderMgr},
-        // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting", component: Todo, isDeveloping: true},
+        // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting",  isDeveloping: true},
       ]
     },
 
@@ -194,10 +188,10 @@ export default createApplication({
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "共享账单", name: SystemPages.share_bill_request_mgr, path: "/ShareBillRequestMgr", component: ShareBillRequestMgr},
-        {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", component: Todo, isDeveloping: true},
-        {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", component: Todo, isDeveloping: true},
-        {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", component: Todo, isDeveloping: true},
-        {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", component: Todo, isDeveloping: true},
+        {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", isDeveloping: true},
+        {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", isDeveloping: true},
+        {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", isDeveloping: true},
+        {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", isDeveloping: true},
       ]
     },
 
@@ -205,8 +199,8 @@ export default createApplication({
       label: "经营",
       icon: markRaw(ChartLine),
       children: [
-        {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", component: Todo, isDeveloping: true},
-        {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", component: Todo, isDeveloping: true},
+        {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", isDeveloping: true},
+        {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", isDeveloping: true},
       ]
     },
 

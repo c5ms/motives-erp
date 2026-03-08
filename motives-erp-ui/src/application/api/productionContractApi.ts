@@ -56,7 +56,13 @@ const productionContractApi = {
   },
 
   updateItems(contractId: number, items: ProductionScheduleDto[]) {
-    return client.post<ProductionContractDto>(`productionContract.updateItems?contractId=${contractId}`, items)
+    return client.post<ProductionContractDto>(`productionContract.updateItems?contractId=${contractId}`, items.map(item => ({
+      id: item.id,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      currency: item.currency,
+      deliveryDate: item.deliveryDate
+    })))
   },
 
   saveItemFee(contractId: number, fee: ProductionContractFeeDto) {

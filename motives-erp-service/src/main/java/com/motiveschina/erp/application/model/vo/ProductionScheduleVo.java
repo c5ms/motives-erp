@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -81,9 +82,9 @@ public class ProductionScheduleVo {
     @Schema(description = "核料状态")
     private CompleteStatus stockStatus;
 
-    @Schema(description = "是否生产完成")
-    private boolean isCompleted;
+    @Schema(description = "走货状态")
+    private CompleteStatus deliveryStatus;
 
-    @Schema(description = "是否出运完成")
-    private boolean isDelivered;
+    @Schema(description = "已生产数量")
+    private Integer producedQty;
 }

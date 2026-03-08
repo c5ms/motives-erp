@@ -6,7 +6,7 @@
 autoactivate on
 skinparam guillemet false
 
-' 顺序：业务(左) -> 走货计划 -> 出运单 -> 系统后台 -> 船务部(右)
+' 顺序：业务(左) -> 走货计划 -> 出运订舱 -> 系统后台 -> 船务部(右)
 
 
 box "业务部"
@@ -19,8 +19,8 @@ control 系统后台
 
 box "船务部"
     boundary 出运委托
-    boundary 出运单
-    boundary 货运结算单
+    boundary 出运订舱
+    boundary 货运结算
     actor 船务部 #blue
     actor 仓库管理
     actor 保险公司
@@ -46,8 +46,8 @@ return
 
 
 船务部 -> 出运委托 #lightblue: 合并受理
-note right 出运单
-多出运单合并为一个出运单
+note right 出运订舱
+多出运订舱合并为一个出运订舱
 等待船务受理,系统推送给船务
 end note
       出运委托 -> 系统后台
@@ -55,15 +55,15 @@ end note
             return
         return
 
-        出运委托 ->出运单   : 创建出运单
+        出运委托 ->出运订舱   : 创建出运订舱
         return
 return
 
 船务部 -> 船务代理: 联系订舱
 return 订舱确认书 PDF
 
-船务部 -> 出运单 #lightblue: 标记已订舱
-    出运单->系统后台
+船务部 -> 出运订舱 #lightblue: 标记已订舱
+    出运订舱->系统后台
         系统后台 -> 走货计划: 标记已订舱
         return
     return
@@ -72,27 +72,27 @@ return
 业务 -> 加工厂: 通知送仓
 return
 
-船务部 -> 出运单 #lightblue : 登记预计费用
-note right of 出运单
+船务部 -> 出运订舱 #lightblue : 登记预计费用
+note right of 出运订舱
   不作为实际付款依据，仅用来评估费用
 end note
 return
 
-船务部 -> 出运单 #lightblue: 制作出运计划
-note right of 出运单
+船务部 -> 出运订舱 #lightblue: 制作出运计划
+note right of 出运订舱
   时间节点+单据要求
 end note
 return
 
 
-'业务 -> 出运单 #lightblue : 补充报关数据
-'note left of 出运单
+'业务 -> 出运订舱 #lightblue : 补充报关数据
+'note left of 出运订舱
 '  可以拆分出运条目和报关单的对应关系
 'end note
 'return
 '
-'船务部 -> 出运单 #lightblue: 生成箱单，合同，发票，报关单（手写联）
-'note right of 出运单
+'船务部 -> 出运订舱 #lightblue: 生成箱单，合同，发票，报关单（手写联）
+'note right of 出运订舱
 '  可以拆分出运条目和报关单的对应关系
 'end note
 'return
@@ -103,28 +103,28 @@ return 保单 PDF
 '船务部 -> 报关代理: 联系代理报关
 'return 报关单PDF
 
-船务部 -> 出运单 #lightblue: 标记已齐货，状态+日期
-    出运单->系统后台
+船务部 -> 出运订舱 #lightblue: 标记已齐货，状态+日期
+    出运订舱->系统后台
         系统后台 -> 走货计划: 标记已到仓
         return
     return
 return
 
-船务部 -> 出运单 #lightblue: 标记已开船，状态+日期
-        出运单->系统后台 : FOB/CIF/CFR
+船务部 -> 出运订舱 #lightblue: 标记已开船，状态+日期
+        出运订舱->系统后台 : FOB/CIF/CFR
             系统后台 -> 走货计划: 标记出运完成
             return
         return
 return
 
-船务部 -> 出运单 #lightblue: 标记已送达，状态+日期
-        出运单->系统后台 :  DDP
+船务部 -> 出运订舱 #lightblue: 标记已送达，状态+日期
+        出运订舱->系统后台 :  DDP
             系统后台 -> 走货计划: 标记出运完成
             return
         return
 return
 
-船务部 -> 货运结算单: 登记实际费用
+船务部 -> 货运结算: 登记实际费用
 
 return
 

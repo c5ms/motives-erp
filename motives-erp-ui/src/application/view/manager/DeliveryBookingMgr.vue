@@ -4,6 +4,12 @@
       <app-grid-param label="客户">
         <customer-select-v2 v-model="bookingGridQuery.query.customerId" clearable placeholder="全部"/>
       </app-grid-param>
+      <app-grid-param label="货物类型">
+        <app-dict-select v-model="bookingGridQuery.query.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="全部"/>
+      </app-grid-param>
+      <app-grid-param label="报关模式">
+        <app-dict-select v-model="bookingGridQuery.query.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="全部"/>
+      </app-grid-param>
       <app-grid-param label="订舱编号">
         <el-input v-model.trim="bookingGridQuery.query.no" clearable placeholder="请输入订舱编号"/>
       </app-grid-param>
@@ -25,6 +31,7 @@
         <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="120"/>
         <el-table-column label="货物类型" prop="goodType" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)"/>
+        <el-table-column label="报关模式" prop="tradeMode" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)"/>
         <el-table-column label="费用分摊方式" prop="feeAllocationMethod" width="100" :formatter="appGridFormatter.dict(SysDictionary.FeeAllocationMethod)"/>
         <el-table-column label="总毛重" prop="totalGrossWeight" width="95" align="right" :formatter="appGridFormatter.number(3)"/>
         <el-table-column label="总净重" prop="totalNetWeight" width="95" align="right" :formatter="appGridFormatter.number(3)"/>
@@ -50,6 +57,9 @@
           </el-form-item>
           <el-form-item label="货物类型" prop="goodType">
             <app-dict-select v-model="bookingCreator.data.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="默认大货"/>
+          </el-form-item>
+          <el-form-item label="报关模式" prop="tradeMode">
+            <app-dict-select v-model="bookingCreator.data.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="默认出口"/>
           </el-form-item>
         </div>
       </el-form>

@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
@@ -43,8 +42,8 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "物料类别", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialCategory materialCategory;
 
-    @Schema(description = "物料来源", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialSource materialSource;
+    @Schema(description = "是否客户指定", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean isCustomerSpecified;
 
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
@@ -62,7 +61,7 @@ public class MaterialPurchaseScheduleDto {
     private StyleVo style;
 
     @Schema(description = "采购数量")
-    private BigDecimal quantity;
+    private BigDecimal purchaseQuantity;
 
     @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal effectiveQty;
@@ -75,6 +74,9 @@ public class MaterialPurchaseScheduleDto {
 
     @Schema(description = "收料完成", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isReceived;
+
+    @Schema(description = "已出运数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal shippedQty;
 
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;

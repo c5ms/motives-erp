@@ -44,12 +44,6 @@ public class ProductionScheduleController {
         return productionScheduleService.saveSchedule(bulkOrderId, dto);
     }
 
-    @Operation(summary = "删除排产记录")
-    @PostMapping("productionSchedule.deleteSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        productionScheduleService.deleteSchedule(id);
-    }
 
     @Operation(summary = "根据大货订单 ID 查询排产列表")
     @GetMapping("productionSchedule.listByBulkOrderId")
@@ -57,32 +51,25 @@ public class ProductionScheduleController {
         return productionScheduleService.listByBulkOrderId(bulkOrderId);
     }
 
-    @Operation(summary = "根据ID获取排产记录")
+    @Operation(summary = "根据 ID 获取排产记录")
     @GetMapping("productionSchedule.getById")
-    public Optional<ProductionScheduleDto> getById(@Parameter(description = "排产记录ID") @RequestParam Long id) {
+    public Optional<ProductionScheduleDto> getById(@Parameter(description = "排产记录 ID") @RequestParam Long id) {
         return productionScheduleService.getById(id);
     }
 
     @Operation(summary = "更新排产生产信息")
     @PostMapping("productionSchedule.updateScheduleProductionInfo")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto updateScheduleProductionInfo(@Parameter(description = "排产记录ID") @RequestParam Long id,
+    public ProductionScheduleDto updateScheduleProductionInfo(@Parameter(description = "排产记录 ID") @RequestParam Long id,
                                                               @Valid @RequestBody UpdateScheduleProductionInfoCommand command) {
         return productionScheduleService.updateScheduleProductionInfo(id, command);
     }
 
-    @Operation(summary = "完成生产")
-    @PostMapping("productionSchedule.completeProduction")
+    @Operation(summary = "取消排产安排", description = "清空排产的工厂、交期、金额等信息，使订单回到未排产状态")
+    @PostMapping("productionSchedule.cancelSchedule")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto completeProduction(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        return productionScheduleService.completeProduction(id);
-    }
-
-    @Operation(summary = "继续生产")
-    @PostMapping("productionSchedule.pendingProduction")
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto pendingProduction(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        return productionScheduleService.pendingProduction(id);
+    public ProductionScheduleDto cancelSchedule(@Parameter(description = "排产记录 ID") @RequestParam Long id) {
+        return productionScheduleService.cancelSchedule(id);
     }
 
 }

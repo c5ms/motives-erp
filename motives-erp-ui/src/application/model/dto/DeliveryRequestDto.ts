@@ -7,6 +7,7 @@ export interface DeliveryRequestDto {
   createAt?: string;
   updateAt?: string;
   deliveryType?: string;
+  tradeMode?: string;
   customerId?: number;
   customerVo?: Partial<CustomerDto>;
   shipDate?: string;
@@ -17,6 +18,8 @@ export interface DeliveryRequestDto {
   consignee?: string;
   notifier?: string;
   loadingContact?: string;
+  totalPlanQuantity?: number;
+  totalStockedQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalCarton?: number;

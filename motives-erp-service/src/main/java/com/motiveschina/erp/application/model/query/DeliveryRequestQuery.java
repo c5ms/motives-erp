@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -12,6 +13,9 @@ public class DeliveryRequestQuery {
 
     @Schema(description = "委托编号（模糊）")
     private String no;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 
     @Schema(description = "发票号（模糊，匹配关联走货计划）")
     private String invoiceNo;

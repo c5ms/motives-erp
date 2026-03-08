@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -14,6 +16,12 @@ public class DeliveryBookingQuery {
 
     @Schema(description = "客户ID")
     private Long customerId;
+
+    @Schema(description = "货物类型")
+    private DeliveryGoodType goodType;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 
     @Schema(description = "创建开始日期")
     private LocalDate createAtStart;

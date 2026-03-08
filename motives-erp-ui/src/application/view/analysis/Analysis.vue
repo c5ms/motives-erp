@@ -153,7 +153,7 @@ const todoColumns = [
 const riskList = [
   {key: 'delay', name: '订单交期延误', count: 2, level: 'serious' as const, desc: '2 单已逾交期或 3 日内到期', link: '/BulkOrderMgr'},
   {key: 'material', name: '物料采购欠料', count: 1, level: 'fatal' as const, desc: '1 单欠料影响排产', link: '/MaterialRequestMgr'},
-  {key: 'production', name: '生产进度滞后', count: 2, level: 'serious' as const, desc: '2 单排产进度落后计划', link: '/ProductionScheduleMgr'},
+  {key: 'production', name: '生产进度滞后', count: 2, level: 'serious' as const, desc: '2 单排产进度落后计划', link: '/ProductionRequestMgr'},
   {key: 'cost', name: '成本超支', count: 1, level: 'serious' as const, desc: '1 单成本超预算>10%', link: '/BulkOrderMgr'},
 ];
 

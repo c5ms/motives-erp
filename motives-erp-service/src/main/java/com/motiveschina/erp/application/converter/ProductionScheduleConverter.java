@@ -1,10 +1,16 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.actions.ProductionScheduleAction;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -17,23 +23,13 @@ import java.util.Optional;
 public class ProductionScheduleConverter {
 
     private final ModelMapper modelMapper;
-    private final BulkOrderRepository bulkOrderRepository;
     private final ProductionContractConverter productionContractConverter;
+    private final ActionManager actionManager;
 
     public ProductionScheduleDto toDto(ProductionSchedule schedule) {
         if (schedule == null) return null;
-        var dto = modelMapper.map(schedule, ProductionScheduleDto.class)
-            .setBulkOrder(Optional.ofNullable(schedule.getBulkOrder()).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setStyleId(Optional.ofNullable(schedule.getStyle()).map(s -> s.getId()).orElse(null))
-            .setStyle(Optional.ofNullable(schedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
-            .setFees(schedule.getFees() != null ? schedule.getFees().stream().map(productionContractConverter::toDto).toList() : null);
-        
-        var extraAmount = schedule.getFees() != null ? schedule.getFees().stream()
-            .map(fee -> fee.getAmount())
-            .filter(java.util.Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add) : BigDecimal.ZERO;
-        dto.setExtraAmount(extraAmount);
-        
+        var dto = modelMapper.map(schedule, ProductionScheduleDto.class);
+        dto.setAction(actionManager.getPermission(schedule, ProductionScheduleAction.class));
         return dto;
     }
 

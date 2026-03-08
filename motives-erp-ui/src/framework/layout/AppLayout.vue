@@ -18,13 +18,9 @@
                class="top-menu-bar-dropdown"
                @mouseenter="handleGroupEnter(groupIndex)"
                @mouseleave="handleGroupLeave(groupIndex)">
-            <div v-for="menu in group.children"
-                 :key="menu.name || menu.path"
+            <div v-for="menu in group.children" :key="menu.name || menu.path"
                  class="top-menu-bar-dropdown-item"
-                 :class="{
-                'is-disabled': menu.isDeveloping || menu.isForbidden,
-                'is-active': route.name === menu.name
-              }"
+                 :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden,'is-active': route.name === menu.name  }"
                  @click="handleMenuClick(menu)"
                  @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
               <app-icon :icon="Dot" class="mr-2"/>
@@ -63,6 +59,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Dot, Share} from '@icon-park/vue-next';
 import type Menu from "@/framework/util/Menu.ts";
+import type {Subject} from "@/framework/util/Security.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -78,6 +75,7 @@ provide('layout', {
 
 withDefaults(defineProps<{
   menus: Array<Menu>,
+  subject: Subject,
 }>(), {});
 
 const hoveredGroupIndex = ref<number | null>(null);
@@ -163,6 +161,7 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
     window.open(url, '_blank');
   }
 };
+
 
 </script>
 

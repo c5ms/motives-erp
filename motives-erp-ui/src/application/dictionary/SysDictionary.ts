@@ -7,7 +7,6 @@ import BulkQuotationStatus from "@/application/model/enums/BulkQuotationStatus.t
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
-import MaterialSource from "@/application/model/enums/MaterialSource.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import BulkBomStatus from "@/application/model/enums/BulkBomStatus.ts";
@@ -27,6 +26,7 @@ import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStat
 import CusExpRequestStatus from "@/application/model/enums/CusExpRequestStatus.ts";
 import CusExpDecStatus from "@/application/model/enums/CusExpDecStatus.ts";
 import DeliveryType from "@/application/model/enums/DeliveryType.ts";
+import DeliveryTradeMode from "@/application/model/enums/DeliveryTradeMode.ts";
 import FeeAllocationMethod from "@/application/model/enums/FeeAllocationMethod.ts";
 import PartnerType from "@/application/model/enums/PartnerType.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
@@ -93,7 +93,6 @@ export default {
   MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
   MaterialPurchaseScheduleStatus: Dictionary.fromObject(MaterialPurchaseScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
-  MaterialSource: Dictionary.fromObject(MaterialSource),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),
@@ -109,6 +108,7 @@ export default {
   CusExpRequestStatus: Dictionary.fromObject(CusExpRequestStatus),
   CusExpDecStatus: Dictionary.fromObject(CusExpDecStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
+  DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
   FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),
   PartnerType: Dictionary.fromObject(PartnerType),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),

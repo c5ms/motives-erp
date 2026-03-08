@@ -34,7 +34,7 @@
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
-          <el-table-column label="排产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+          <el-table-column label="生产" prop="productionStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="客户订单号" prop="po" v-slot="{row}" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>

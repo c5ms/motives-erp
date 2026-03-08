@@ -9,7 +9,6 @@ interface ApplicationConfig {
   noDevMenu?: boolean
   useAuth?: boolean
   routes?: RouteRecordRaw[]
-  main: Component | Promise<Component>
   home: Component | Promise<Component>
   notFound: Component | Promise<Component>
 }
@@ -19,7 +18,6 @@ export class Application {
   private readonly noDevMenu?: boolean
   private readonly _menus: Array<Menu>
 
-  private readonly mainPage: Component | Promise<Component>;
   private readonly homePage: Component | Promise<Component>;
   private readonly notFoundPage: Component | Promise<Component>;
   private readonly routes: RouteRecordRaw[];
@@ -31,7 +29,6 @@ export class Application {
     this._menus = config.menus
     this.noDevMenu = config.noDevMenu
     this.useAuth = config.useAuth || false
-    this.mainPage = config.main
     this.homePage = config.home
     this.notFoundPage = config.notFound
     this.routes = config.routes || []
@@ -56,7 +53,7 @@ export class Application {
     }
   }
 
-  public get menus() {
+  public get menus(): Array<Menu> {
     return this._menus
         // no dev function for prod
         .filter(menu => this.noDevMenu ? !menu.isDeveloping : true)
@@ -69,16 +66,18 @@ export class Application {
     const routes: RouteRecordRaw[] = [
       {
         path: "/",
-        name: "main",
-        component: this.mainPage,
-        redirect: "",
-        children: [
-          {path: "", component: this.homePage, name: "home", meta: {title: "首页"}},
-          ...this.generateRoutesFromMenus(this.menus),
-          {path: "/:pathMatch(.*)*", component: this.notFoundPage},
-        ]
+        component: this.homePage,
+        name: "home",
+        meta: {
+          title: "首页"
+        }
       },
-      ...this.routes
+      ...this.generateRoutesFromMenus(this.menus),
+      ...this.routes,
+      {
+        path: "/:pathMatch(.*)*",
+        component: this.notFoundPage
+      }
     ]
 
     // 从菜单生成路由

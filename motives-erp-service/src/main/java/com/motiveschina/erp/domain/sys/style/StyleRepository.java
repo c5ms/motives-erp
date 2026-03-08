@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.sys.style;
 
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;

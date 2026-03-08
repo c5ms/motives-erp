@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -23,6 +24,9 @@ public class DeliveryRequestVo {
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 
     @Schema(description = "船期")
     private LocalDate shipDate;

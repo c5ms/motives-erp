@@ -1,7 +1,7 @@
 <template>
   <app-page class="bulk-shipment-mgr">
     <div class="flex h-full space-x-1">
-      <app-panel class="w-96 schedule-list-panel" title="排产计划" :icon="Calendar">
+      <app-panel class="w-96" title="排产计划" :icon="Calendar">
         <template #buttons>
           <el-button :icon="Refresh" :loading="scheduleListLoading" size="small" @click="loadScheduleList">刷新</el-button>
         </template>
@@ -14,8 +14,7 @@
                @click="onScheduleSelectAll">
             <div class="text-sm font-medium text-gray-700">全部</div>
           </div>
-          <div v-for="s in scheduleList" :key="s.id"
-               class="rounded-xl border p-2 cursor-pointer transition-all duration-150 hover:border-blue-300 hover:bg-blue-50/80"
+          <div v-for="s in scheduleList" :key="s.id" class="rounded-xl border p-2 cursor-pointer transition-all duration-150 hover:border-blue-300 hover:bg-blue-50/80"
                :class="{
             'border-blue-400 bg-blue-50 ring-1 ring-blue-200 ': selectedScheduleId === s.id,
             'border-gray-200 ': selectedScheduleId !== s.id
@@ -141,62 +140,41 @@
         </template>
         <template #default>
           <div class="pl-10 space-y-1">
-            <el-descriptions v-if="selectedScheduleDto" :column="3" border>
-              <el-descriptions-item label="大货订单号">
-                <bulk-order-link v-if="selectedScheduleDto.bulkOrder?.no" :no="selectedScheduleDto.bulkOrder.no"/>
+            <el-descriptions v-if="currentScheduleDto" :column="3" border>
+              <el-descriptions-item label="大货订单号" :span="3">
+                <bulk-order-link v-if="currentScheduleDto.bulkOrder?.no" :no="currentScheduleDto.bulkOrder.no"/>
                 <span v-else>-</span>
               </el-descriptions-item>
-              <el-descriptions-item label="客户">{{ selectedScheduleDto.customer?.shortName ?? selectedScheduleDto.customer?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="款号">{{ selectedScheduleDto.style?.styleNo ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="客户订单号">{{ [selectedScheduleDto.bulkOrder?.po, selectedScheduleDto.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
-              <el-descriptions-item label="出货工厂">{{ selectedScheduleDto.factory?.shortName ?? selectedScheduleDto.factory?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="接单工厂">{{ selectedScheduleDto.factory?.shortName ?? selectedScheduleDto.factory?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="排产数量">{{ selectedScheduleDto.quantity != null ? utils.formatter.number(selectedScheduleDto.quantity, {digits: 0}) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="已出运">{{ selectedScheduleDto.deliveredQty != null ? utils.formatter.number(selectedScheduleDto.deliveredQty, {digits: 0}) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="工厂交期">{{ selectedScheduleDto.deliveryDate ? utils.formatter.date(selectedScheduleDto.deliveryDate, SystemFormats.date) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="加工合同号">{{ selectedScheduleDto.contractNo ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="币种">
-                <app-dict-render v-if="selectedScheduleDto.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="selectedScheduleDto.bulkOrder.currency"/>
-                <span v-else>-</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="加工单价" :span="2">{{ selectedScheduleDto.unitPrice != null ? utils.formatter.number(selectedScheduleDto.unitPrice, {digits: 4}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="客户">{{ currentScheduleDto.customer?.shortName ?? currentScheduleDto.customer?.name ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="款号">{{ currentScheduleDto.style?.styleNo ?? currentScheduleDto.bulkOrder?.style?.styleNo ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="款描">{{ currentScheduleDto.bulkOrder?.styleDescription ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="客户订单号">{{ [currentScheduleDto.bulkOrder?.po, currentScheduleDto.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="颜色">{{ currentScheduleDto.bulkOrder?.color ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="尺码">{{ currentScheduleDto.bulkOrder?.sizes?.join(', ') ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="主面料">{{ currentScheduleDto.bulkOrder?.mainFabric ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="主面料成分">{{ currentScheduleDto.bulkOrder?.mainComposition ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="订单日期">{{ currentScheduleDto.bulkOrder?.orderDate ? utils.formatter.date(currentScheduleDto.bulkOrder.orderDate, SystemFormats.date) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="大货交期">{{ currentScheduleDto.bulkOrder?.deliveryDate ? utils.formatter.date(currentScheduleDto.bulkOrder.deliveryDate, SystemFormats.date) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="交货地址">{{ currentScheduleDto.bulkOrder?.deliveryAddress ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="价格条款">{{ currentScheduleDto.bulkOrder?.incoterms ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="结汇方式">{{ currentScheduleDto.bulkOrder?.paymentMethod ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="币种">{{ currentScheduleDto.bulkOrder?.currency ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="成衣单价">{{ currentScheduleDto.bulkOrder?.unitPrice != null ? utils.formatter.number(currentScheduleDto.bulkOrder.unitPrice, {digits: 4}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="订单总件数">{{ currentScheduleDto.bulkOrder?.totalOrderQuantity != null ? utils.formatter.number(currentScheduleDto.bulkOrder.totalOrderQuantity, {digits: 0}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="订单总金额">{{ currentScheduleDto.bulkOrder?.totalOrderAmount != null ? utils.formatter.number(currentScheduleDto.bulkOrder.totalOrderAmount, {digits: 2}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="出货工厂">{{ currentScheduleDto.factory?.shortName ?? currentScheduleDto.factory?.name ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="接单工厂">{{ currentScheduleDto.bulkOrder?.takingFactory?.shortName ?? currentScheduleDto.bulkOrder?.takingFactory?.name ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="排产数量">{{ currentScheduleDto.quantity != null ? utils.formatter.number(currentScheduleDto.quantity, {digits: 0}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="已出运">{{ currentScheduleDto.deliveredQty != null ? utils.formatter.number(currentScheduleDto.deliveredQty, {digits: 0}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="加工合同号">{{ currentScheduleDto.contract?.no ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="加工单价" :span="2">{{ currentScheduleDto.unitPrice != null ? utils.formatter.number(currentScheduleDto.unitPrice, {digits: 4}) : '-' }}</el-descriptions-item>
             </el-descriptions>
-            <el-descriptions v-else :column="2" border>
-              <el-descriptions-item label="走货编号">{{ shipmentEditor.data?.no ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="走货完成">
-                <app-tag v-if="shipmentEditor.data?.isFinal" type="success">是</app-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="运输状态">
-                <app-dict-render v-if="shipmentEditor.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentEditor.data.status"/>
-                <span v-else>-</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="订单" :span="2">
-                <bulk-order-link v-if="shipmentEditor.data?.bulkOrder?.no" :no="shipmentEditor.data.bulkOrder.no"/>
-                <span v-else>-</span>
-                <span v-if="shipmentEditor.data?.bulkOrder?.style?.styleNo" class="ml-2">款号：{{ shipmentEditor.data.bulkOrder.style.styleNo }}</span>
-                <span v-if="shipmentEditor.data?.bulkOrder?.po" class="ml-2">客户订单号：{{ shipmentEditor.data.bulkOrder.po }}{{ shipmentEditor.data?.bulkOrder?.poItem ? '-' + shipmentEditor.data.bulkOrder.poItem : '' }}</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="客户" :span="2">{{ shipmentEditor.data?.customer?.shortName ?? shipmentEditor.data?.customer?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="出货工厂" :span="2">{{ shipmentEditor.data?.outboundFactory?.shortName ?? shipmentEditor.data?.outboundFactory?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="接单工厂" :span="2">{{ shipmentEditor.data?.takingFactory?.shortName ?? shipmentEditor.data?.takingFactory?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="工厂交期">{{ shipmentEditor.data?.productionSchedule?.deliveryDate ? utils.formatter.date(shipmentEditor.data.productionSchedule.deliveryDate, SystemFormats.date) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="加工合同">{{ shipmentEditor.data?.productionSchedule?.contractNo ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="排产数量">{{ shipmentEditor.data?.productionSchedule?.quantity != null ? shipmentEditor.data.productionSchedule.quantity : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="已出运数量">{{ shipmentEditor.data?.productionSchedule?.deliveredQty != null ? shipmentEditor.data.productionSchedule.deliveredQty : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="币种">
-                <app-dict-render v-if="shipmentEditor.data?.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="shipmentEditor.data.bulkOrder.currency"/>
-                <span v-else>-</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="总毛重">{{ shipmentEditor.data?.totalGrossWeight != null ? utils.formatter.number(shipmentEditor.data.totalGrossWeight, {digits: 3}) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="总净重">{{ shipmentEditor.data?.totalNetWeight != null ? utils.formatter.number(shipmentEditor.data.totalNetWeight, {digits: 3}) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="总体积">{{ shipmentEditor.data?.totalVolume != null ? utils.formatter.number(shipmentEditor.data.totalVolume, {digits: 3}) : '-' }}</el-descriptions-item>
-              <el-descriptions-item label="总价">{{ shipmentEditor.data?.totalAmount != null ? utils.formatter.number(shipmentEditor.data.totalAmount, {digits: 2}) : '-' }}</el-descriptions-item>
+            <el-descriptions v-else-if="shipmentEditor.data?.productionScheduleId" :column="2" border>
+              <el-descriptions-item label="排产信息" class="text-gray-400">加载中...</el-descriptions-item>
             </el-descriptions>
-
             <el-alert type="warning" class="mt-2" :closable="false">
              <span>如果选择用纸箱装箱的话，要在毛重净重包含纸箱的重量</span>
             </el-alert>
-
           </div>
           <div>
             <el-form ref="shipmentFormRef" :model="shipmentEditor.data" label-width="8em" @submit.prevent class="mt-2">
@@ -261,6 +239,7 @@ import type {FormInstance} from "element-plus";
 import {Add, Calendar, Delete, Refresh, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
+import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import type {BulkShipmentQuery} from "@/application/model/query/BulkShipmentQuery"
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
@@ -298,6 +277,7 @@ const scheduleList = ref<ProductionScheduleDto[]>([]);
 const scheduleListLoading = ref(false);
 const selectedScheduleId = ref<number | null>(null);
 const selectedScheduleDto = ref<ProductionScheduleDto | null>(null);
+const currentScheduleDto = ref<ProductionScheduleDto | null>(null);
 
 async function loadScheduleList() {
   scheduleListLoading.value = true;
@@ -352,48 +332,36 @@ const queryShipment = async (reset: boolean = false) => {
   }
 };
 
-function fillEditorFromSchedule(dto: BulkShipmentDto, row: ProductionScheduleDto) {
-  dto.customerId = row.customerId ?? row.customer?.id;
-  dto.productionScheduleId = row.id;
-  dto.bulkOrderId = row.bulkOrderId ?? row.bulkOrder?.id;
-  dto.paymentMethod = row.bulkOrder?.paymentMethod;
-  dto.incoterms = row.bulkOrder?.incoterms;
-  dto.shipDate = row.bulkOrder?.deliveryDate;
-  const qty = row.quantity ?? 0;
-  const delivered = row.deliveredQty ?? 0;
-  dto.shipQuantity = Math.max(0, qty - delivered);
-  dto.bulkOrder = row.bulkOrder;
-  dto.customer = row.customer;
-  dto.outboundFactory = row.factory;
-  dto.takingFactory = row.bulkOrder?.takingFactory;
-  dto.productionSchedule = {deliveryDate: row.deliveryDate, contractNo: row.contractNo, quantity: row.quantity, deliveredQty: row.deliveredQty, unitPrice: row.unitPrice};
-}
-
 function handleCreate() {
   const row = selectedScheduleDto.value;
   if (!row?.id) {
     Notifier.messageWarning("请先在左侧选择一条排产");
     return;
   }
+  const qty = row.quantity ?? 0;
+  const delivered = row.deliveredQty ?? 0;
   const base: BulkShipmentDto = {
     status: BulkShipmentStatus.DRAFT.name,
     isFinal: false,
-    customerId: undefined,
-    bulkOrderId: undefined,
-    productionScheduleId: undefined,
-    invoiceNo: "",
-    shipDate: undefined,
-    paymentMethod: undefined,
-    transportType: undefined,
-    incoterms: undefined,
-    shipQuantity: undefined,
+    customerId: row.customerId ?? row.customer?.id,
+    bulkOrderId: row.bulkOrderId ?? row.bulkOrder?.id,
+    productionScheduleId: row.id,
+    paymentMethod: row.bulkOrder?.paymentMethod,
+    incoterms: row.bulkOrder?.incoterms,
+    shipDate: row.bulkOrder?.deliveryDate,
+    shipQuantity: Math.max(0, qty - delivered),
     stockedQuantity: undefined,
     grossWeight: undefined,
     netWeight: undefined,
+    invoiceNo: "",
     packing: "",
     remark: "",
+    bulkOrder: row.bulkOrder,
+    customer: row.customer,
+    outboundFactory: row.factory,
+    takingFactory: row.bulkOrder?.takingFactory,
   };
-  fillEditorFromSchedule(base, row);
+  currentScheduleDto.value = row;
   shipmentEditor.edit(base);
 }
 
@@ -403,6 +371,10 @@ const handleEdit = async (row: BulkShipmentDto) => {
   try {
     const detail = await bulkShipmentApi.getById(row.id);
     shipmentEditor.edit(detail);
+    if (detail.productionScheduleId) {
+      const schedule = await productionScheduleApi.getById(detail.productionScheduleId);
+      currentScheduleDto.value = schedule ?? null;
+    }
   } catch (e) {
     shipmentEditor.addError(e as Error);
     shipmentEditor.close();
@@ -422,6 +394,9 @@ const saveShipment = async () => {
     shipmentEditor.merge(saved);
     shipmentEditor.addSuccess("走货计划已保存")
     await queryShipment();
+    if (!shipmentEditor.data?.id) {
+      currentScheduleDto.value = null;
+    }
   } catch (e) {
     shipmentEditor.addError(e as Error);
   } finally {
@@ -437,6 +412,7 @@ const handleDelete = async (row: BulkShipmentDto) => {
     await bulkShipmentApi.delete(row.id);
     Notifier.messageSuccess("走货计划已删除");
     shipmentEditor.close();
+    currentScheduleDto.value = null;
     await queryShipment();
   } catch (e) {
     // 用户取消

@@ -25,7 +25,7 @@ public class ShareLogisticsBill extends AbstractDomainRoot {
     /**
      * 部门
      */
-    @Column(name = "dept_id" )
+    @Column(name = "dept_id")
     private Long deptId;
 
     /**

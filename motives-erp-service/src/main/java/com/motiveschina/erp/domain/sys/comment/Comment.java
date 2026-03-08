@@ -1,7 +1,10 @@
 package com.motiveschina.erp.domain.sys.comment;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 

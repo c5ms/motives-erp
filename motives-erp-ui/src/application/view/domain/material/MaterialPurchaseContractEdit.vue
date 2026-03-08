@@ -13,7 +13,7 @@
       </template>
       <template #stats>
         <hero-stat label="服务客户">{{ contractDetail.data!.customer?.shortName }}</hero-stat>
-        <hero-stat label="采购类型">{{ SysDictionary.MaterialSource.findLabel(contractDetail.data!.materialSource ?? '') ?? '-' }}</hero-stat>
+        <hero-stat label="客户指定">{{ contractDetail.data!.isCustomerSpecified ? '客户指定' : '否' }}</hero-stat>
         <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>

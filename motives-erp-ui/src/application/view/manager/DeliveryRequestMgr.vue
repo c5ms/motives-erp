@@ -23,6 +23,9 @@
         <app-grid-param label="船期" label-width="3em">
           <app-date-range v-model:end="requestGridParams.query.shipDateTo" v-model:start="requestGridParams.query.shipDateFrom" picker-type="daterange"/>
         </app-grid-param>
+        <app-grid-param label="报关模式">
+          <app-dict-select v-model="requestGridParams.query.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="全部"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.DeliveryRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -40,6 +43,7 @@
           <el-table-column label="订舱编号" prop="deliveryBookingVo.no" width="120"/>
           <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)"/>
+          <el-table-column label="报关模式" prop="tradeMode" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)"/>
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
           <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
@@ -73,11 +77,17 @@
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="requestCreator.data.customerId" placeholder="请选择客户"/>
           </el-form-item>
+          <el-form-item label="船期" prop="shipDate">
+            <el-date-picker v-model="requestCreator.data.shipDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择船期" class="w-full"/>
+          </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择货物类型'}]" label="货物类型" prop="deliveryType">
             <app-dict-select v-model="requestCreator.data.deliveryType" :dictionary="SysDictionary.DeliveryType" placeholder="请选择货物类型" class="w-full"/>
           </el-form-item>
-          <el-form-item label="船期" prop="shipDate">
-            <el-date-picker v-model="requestCreator.data.shipDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择船期" class="w-full"/>
+          <el-form-item label="报关模式" prop="tradeMode">
+            <app-dict-select v-model="requestCreator.data.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="默认出口" class="w-full"/>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'请选择运输方式'}]" label="运输方式" prop="transportType">
+            <app-dict-select v-model="requestCreator.data.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式" class="w-full"/>
           </el-form-item>
         </div>
       </el-form>
@@ -147,6 +157,7 @@ function handleCreate() {
     customerId: undefined as unknown as number,
     deliveryType: undefined,
     shipDate: undefined,
+    transportType: undefined,
   });
 }
 
@@ -154,13 +165,7 @@ async function saveNewRequest() {
   await get(CreateFormRef)?.validate();
   try {
     requestCreator.startWriting();
-    const saved = await deliveryRequestApi.save({
-      portOfLoading: requestCreator.data.portOfLoading,
-      portOfDestination: requestCreator.data.portOfDestination,
-      customerId: requestCreator.data.customerId!,
-      deliveryType: requestCreator.data.deliveryType,
-      shipDate: requestCreator.data.shipDate,
-    });
+    const saved = await deliveryRequestApi.save(requestCreator.data);
     requestCreator.close();
     notifier.messageSuccess('出运委托已保存');
     openById(saved.id!);

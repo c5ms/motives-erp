@@ -8,6 +8,7 @@ export const SystemDefaults={
   BUDGET_CURRENCY:'USD',
 
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
+  QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
   QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order'
 }
 
@@ -52,7 +53,6 @@ export const SystemPages = {
   sample_production_schedule_mgr: 'develop.production.schedule.manager',
 
   // 生产管理
-  production_plan_mgr:         'production.plan.manager',
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',

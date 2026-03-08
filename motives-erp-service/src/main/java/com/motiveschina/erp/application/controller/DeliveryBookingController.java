@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
@@ -104,6 +105,12 @@ public class DeliveryBookingController {
         return deliveryBookingService.listBulkShipments(bookingId);
     }
 
+    @Operation(summary = "订舱下的物料出运列表")
+    @GetMapping("deliveryBooking.listMaterialShipments")
+    public List<MaterialPurchaseShipmentDto> listMaterialShipments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.listMaterialShipments(bookingId);
+    }
+
     @Operation(summary = "更新订舱费用预计")
     @PostMapping("deliveryBooking.updateFees")
     public DeliveryBookingDto updateFees(@Parameter(description = "订舱ID") @RequestParam Long bookingId,
@@ -163,10 +170,17 @@ public class DeliveryBookingController {
         return deliveryBookingService.cancelDelivered(id);
     }
 
-    @Operation(summary = "标记到仓情况")
+    @Operation(summary = "标记走货计划到仓情况")
     @PostMapping("deliveryBooking.markStocked")
     public void markStocked(@Parameter(description = "走货计划 ID") @RequestParam Long bulkShipmentId,
                             @RequestParam Boolean isStocked) {
         deliveryBookingService.markStocked(bulkShipmentId, isStocked);
+    }
+
+    @Operation(summary = "标记物料出运到仓情况")
+    @PostMapping("deliveryBooking.markMaterialShipmentStocked")
+    public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
+                                            @RequestParam Boolean isStocked) {
+        deliveryBookingService.markMaterialShipmentStocked(materialPurchaseShipmentId, isStocked);
     }
 }

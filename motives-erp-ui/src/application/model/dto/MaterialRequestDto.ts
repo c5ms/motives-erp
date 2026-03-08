@@ -25,5 +25,6 @@ export interface MaterialRequestDto {
   isCompleted?: boolean;
   isCompletable?: boolean;
   purpose?: string;
+  isCustomerSpecified?: boolean;
   items?: Array<MaterialRequestItemDto>;
 }

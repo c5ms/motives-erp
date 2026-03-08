@@ -43,7 +43,7 @@
           <el-table-column label="分类" prop="path" min-width="130"/>
           <el-table-column label="供应商品号" prop="supplierArticle" min-width="130"/>
           <el-table-column label="客户品号" prop="customerArticle" min-width="130"/>
-          <el-table-column label="登记来源" prop="source" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.onTrue('客户指定','primary')"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
@@ -78,8 +78,8 @@
                   <el-form-item :rules="[{ required: true, message: '物料分类必须选择' }]" label="物料分类" prop="type">
                     <material-type-select v-model="orderEditor.data.type" placeholder="请选择物料分类"/>
                   </el-form-item>
-                  <el-form-item label="登记来源" prop="source">
-                    <app-dict-select v-model="orderEditor.data.source" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料来源"/>
+                  <el-form-item label="客户指定" prop="isCustomerSpecified">
+                    <el-checkbox v-model="orderEditor.data.isCustomerSpecified">客户指定物料</el-checkbox>
                   </el-form-item>
                 </div>
                 <div class="grid grid-cols-2">

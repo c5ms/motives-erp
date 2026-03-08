@@ -2,8 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -11,9 +15,14 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -36,9 +45,13 @@ public class DeliveryRequestService {
 
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final CustomerRepository customerRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
+    private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
@@ -58,6 +71,7 @@ public class DeliveryRequestService {
             .and(Objects.nonNull(query.getShipDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateFrom()))
             .and(Objects.nonNull(query.getShipDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getTradeMode()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.tradeMode), query.getTradeMode()))
             .getSpec();
         var page = deliveryRequestRepository.findAll(spec, pageable);
         return page.map(deliveryRequestConverter::toDto);
@@ -71,12 +85,15 @@ public class DeliveryRequestService {
 
         if (request.isNew()) {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
+            AssertionUtils.must(dto.getTransportType() != null, "运输方式必填");
             request.setCustomer(customerRepository.require(dto.getCustomerId()));
             request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_REQUEST));
             request.setGoodType(dto.getDeliveryType());
+            request.setTradeMode(dto.getTradeMode() != null ? dto.getTradeMode() : DeliveryTradeMode.EXPORT);
             request.setStatus(DeliveryRequestStatus.DRAFT);
         } else {
             AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改");
+            AssertionUtils.must(dto.getTransportType() != null, "运输方式必填");
         }
 
         request.setShipDate(dto.getShipDate());
@@ -95,6 +112,7 @@ public class DeliveryRequestService {
         request.setContainerQuantity(dto.getContainerQuantity());
         request.setPackingDescription(dto.getPackingDescription());
         request.setRemark(dto.getRemark());
+        request.setTradeMode(dto.getTradeMode());
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
@@ -114,6 +132,7 @@ public class DeliveryRequestService {
             bulkShipment.cancelDelivery();
             bulkShipmentRepository.save(bulkShipment);
         }
+        materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).forEach(materialPurchaseShipmentRepository::delete);
         deliveryRequestRepository.delete(request);
     }
 
@@ -167,5 +186,83 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public Optional<DeliveryRequestDto> getById(Long id) {
         return deliveryRequestRepository.findById(id).map(deliveryRequestConverter::toDto);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto addMaterials(Long requestId, List<Long> purchaseScheduleIds) {
+        var request = deliveryRequestRepository.require(requestId);
+        AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可添加物料");
+        AssertionUtils.must(request.getGoodType() == DeliveryGoodType.MATERIAL, "仅物料类型委托可添加采购物料");
+        var schedules = materialPurchaseScheduleRepository.findAllById(purchaseScheduleIds);
+        for (var schedule : schedules) {
+            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndPurchaseScheduleId(requestId, schedule.getId()), "采购计划已加入本委托");
+            var shipment = new MaterialPurchaseShipment();
+            shipment.setDeliveryRequestId(requestId);
+            shipment.setPurchaseSchedule(schedule);
+            shipment.setContract(schedule.getContract());
+            shipment.setBulkOrderId(schedule.getBulkOrderId());
+            shipment.setCustomer(schedule.getCustomer());
+            shipment.setStyle(schedule.getStyle());
+            shipment.setMaterial(schedule.getMaterial());
+            shipment.setSupplier(schedule.getSupplier());
+            shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
+            shipment.setShipQuantity(schedule.getPurchaseQuantity());
+            shipment.tidy();
+            materialPurchaseShipmentRepository.save(shipment);
+        }
+        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        request.updateFromMaterialShipments(materialShipments);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto removeMaterial(Long requestId, Long materialPurchaseShipmentId) {
+        var request = deliveryRequestRepository.require(requestId);
+        var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
+        AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
+        materialPurchaseShipmentRepository.delete(shipment);
+        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        request.updateFromMaterialShipments(materialShipments);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseShipmentDto> listMaterials(Long requestId) {
+        return materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(materialPurchaseShipmentConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(Long requestId) {
+        var request = deliveryRequestRepository.require(requestId);
+        return materialPurchaseScheduleRepository.findAvailableForDeliveryRequest(request.getCustomer().getId(), requestId).stream()
+            .map(materialPurchaseScheduleConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto updateMaterialShipment(Long requestId, List<MaterialPurchaseShipmentDto> list) {
+        var request = deliveryRequestRepository.require(requestId);
+        AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改出运数量");
+        if (list != null) {
+            for (var dto : list) {
+                if (dto.getId() == null) continue;
+                var shipment = materialPurchaseShipmentRepository.require(dto.getId());
+                AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
+                var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : java.math.BigDecimal.ZERO;
+                AssertionUtils.must(qty.compareTo(java.math.BigDecimal.ZERO) >= 0, "出运数量不能为负");
+                shipment.setHsCode(dto.getHsCode());
+                shipment.setShipQuantity(qty);
+                shipment.setTotalGrossWeight(dto.getTotalGrossWeight());
+                shipment.setTotalNetWeight(dto.getTotalNetWeight());
+                shipment.setTotalVolume(dto.getTotalVolume());
+                shipment.tidy();
+                materialPurchaseShipmentRepository.save(shipment);
+            }
+        }
+        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        request.updateFromMaterialShipments(materialShipments);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 }

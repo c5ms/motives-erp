@@ -1,11 +1,12 @@
 package com.motiveschina.erp.domain.sys.dictionary;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringMapConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Type;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +43,7 @@ public class BizDict extends AbstractDomainRoot {
 
     // 业务字典项扩展字段
     @Column(name = "extension", columnDefinition = "json")
-    @Convert(converter = StringMapConverter.class)
+    @Type(JsonType.class)
     private Map<String, String> extension = new HashMap<>();
 
     // 状态：只有生效的数据可以被引用

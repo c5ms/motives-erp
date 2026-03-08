@@ -5,8 +5,14 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
@@ -24,6 +30,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -38,7 +45,12 @@ public class MaterialManager {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final DeliveryRequestRepository deliveryRequestRepository;
+    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
     private final MaterialTransferRepository materialTransferRepository;
+
     public void requestFor(MaterialPurchaseOrder order) {
         var customer = order.getCustomer();
         var style = order.getStyle();
@@ -76,6 +88,7 @@ public class MaterialManager {
                 .setStyle(style)
                 .setCustomer(customer)
                 .setItems(requestItems);
+            request.setIsCustomerSpecified(Boolean.TRUE.equals(material.getIsCustomerSpecified()));
 
             materialRequestRepository.save(request);
             invalidRequests.remove(request);
@@ -124,6 +137,7 @@ public class MaterialManager {
                 .setStyle(style)
                 .setCustomer(customer)
                 .setItems(items);
+            request.setIsCustomerSpecified(bulkMaterial.isCustomerSpecified());
 
             materialRequestRepository.save(request);
             invalidRequests.remove(request);
@@ -173,6 +187,10 @@ public class MaterialManager {
 
     public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
+        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByPurchaseScheduleId(purchaseSchedule.getId()), "已生成发货单，不可删除");
+        AssertionUtils.must(!materialPurchaseReceiptItemRepository.existsByPurchaseId(purchaseSchedule.getId()), "已生成收料单，不可删除");
+        AssertionUtils.must(!materialPurchaseReturnRepository.existsByPurchaseId(purchaseSchedule.getId()), "已生成退料单，不可删除");
+
         materialPurchaseScheduleRepository.delete(purchaseSchedule);
 
         var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
@@ -336,6 +354,53 @@ public class MaterialManager {
         } else {
             materialRequestRepository.delete(request);
         }
+    }
+
+    private static final List<DeliveryRequestStatus> SHIPPED_STATUSES = List.of(DeliveryRequestStatus.SHIPPED, DeliveryRequestStatus.DELIVERED);
+
+    /**
+     * 统计订舱下物料出运情况并回写采购计划（仅当委托状态为已出运/已送达时汇总，取消出运时按全局重算）
+     */
+    public void delivery(DeliveryBooking booking) {
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        var shippedRequestIds = requests.stream()
+            .filter(r -> SHIPPED_STATUSES.contains(r.getStatus()))
+            .map(DeliveryRequest::getId)
+            .filter(Objects::nonNull)
+            .toList();
+        if (!shippedRequestIds.isEmpty()) {
+            var allShipments = shippedRequestIds.stream()
+                .flatMap(rid -> materialPurchaseShipmentRepository.findByDeliveryRequestId(rid).stream())
+                .toList();
+            Map<Long, BigDecimal> scheduleIdToSum = allShipments.stream()
+                .filter(s -> s.getPurchaseSchedule() != null && s.getPurchaseSchedule().getId() != null)
+                .collect(Collectors.groupingBy(s -> s.getPurchaseSchedule().getId(),
+                    Collectors.reducing(BigDecimal.ZERO, MaterialPurchaseShipment::getShipQuantity, BigDecimal::add)));
+            for (var entry : scheduleIdToSum.entrySet()) {
+                updateScheduleShipped(entry.getKey(), entry.getValue());
+            }
+        } else {
+            var affectedScheduleIds = requests.stream()
+                .map(DeliveryRequest::getId)
+                .filter(Objects::nonNull)
+                .flatMap(rid -> materialPurchaseShipmentRepository.findByDeliveryRequestId(rid).stream())
+                .map(s -> s.getPurchaseSchedule() != null ? s.getPurchaseSchedule().getId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            for (Long scheduleId : affectedScheduleIds) {
+                var sum = materialPurchaseShipmentRepository.sumShipQuantityByPurchaseScheduleIdAndDeliveryRequestStatusIn(scheduleId, SHIPPED_STATUSES);
+                updateScheduleShipped(scheduleId, sum);
+            }
+        }
+    }
+
+    private void updateScheduleShipped(Long scheduleId, BigDecimal sum) {
+        var schedule = materialPurchaseScheduleRepository.require(scheduleId);
+        var qty = sum != null ? sum : BigDecimal.ZERO;
+        schedule.setShippedQty(qty);
+        schedule.setIsShipped(schedule.getPurchaseQuantity() != null && qty.compareTo(schedule.getPurchaseQuantity()) >= 0);
+        materialPurchaseScheduleRepository.save(schedule);
     }
 
     public record ActuallyMaterial(Material material, BigDecimal consumption) {

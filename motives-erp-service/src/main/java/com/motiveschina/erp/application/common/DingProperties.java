@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.common;
 
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Data
@@ -11,4 +13,12 @@ public class DingProperties {
     private String clientSecret;
     private DingApprovalCode code;
     private boolean skip;
+
+    @Getter
+    @Setter
+    public static class DingApprovalCode {
+
+        private String purchase;
+        private String production;
+    }
 }

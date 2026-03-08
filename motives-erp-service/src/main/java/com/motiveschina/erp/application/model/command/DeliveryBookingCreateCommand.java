@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.command;
 
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -15,4 +16,7 @@ public class DeliveryBookingCreateCommand {
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 }

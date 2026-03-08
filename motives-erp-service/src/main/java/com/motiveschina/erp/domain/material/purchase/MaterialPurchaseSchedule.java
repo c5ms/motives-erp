@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -70,10 +69,8 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "material_id")
     private Material material;
 
-    // 物料来源
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_source")
-    private MaterialSource materialSource;
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
 
     // 计划交货日期
     @Column(name = "delivery_date")
@@ -85,8 +82,8 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     private Factory receiveFactory;
 
     // 采购数量
-    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
+    @Column(name = "purchase_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseQuantity = BigDecimal.ZERO;
 
     // 有效数量 物料转换率 x 采购数量
     @Column(name = "effective_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -142,6 +139,14 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "is_received", columnDefinition = "boolean default false")
     private Boolean isReceived = false;
 
+    // 已出运数量（根据物料出运单汇总）
+    @Column(name = "shipped_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippedQty = BigDecimal.ZERO;
+
+    // 是否已出运完成
+    @Column(name = "is_shipped", columnDefinition = "boolean default false")
+    private Boolean isShipped = false;
+
     // 根据采购申请创建采购项
     public static MaterialPurchaseSchedule create(MaterialRequest request) {
         var purchaseSchedule = new MaterialPurchaseSchedule();
@@ -152,6 +157,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
         purchaseSchedule.setCustomer(request.getCustomer());
         purchaseSchedule.setPurpose(request.getPurpose());
         purchaseSchedule.setStyle(request.getStyle());
+        purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
         purchaseSchedule.tidy();
         return purchaseSchedule;
     }
@@ -169,13 +175,13 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
         if (this.material != null) {
             this.supplier = material.getSupplier();
-            this.materialSource = material.getSource();
+            this.isCustomerSpecified = this.request != null ? this.request.getIsCustomerSpecified() : material.getIsCustomerSpecified();
             this.unitPrice = material.getPrice();
             this.currency = material.getPurchaseCurrency();
-            this.effectiveQty = this.quantity.multiply(this.material.getConversionRate());
+            this.effectiveQty = this.purchaseQuantity.multiply(this.material.getConversionRate());
         }
 
-        this.purchaseAmount = this.unitPrice.multiply(this.quantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        this.purchaseAmount = this.unitPrice.multiply(this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         this.extraAmount = this.purchaseFees.stream().map(MaterialPurchaseFee::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.status = MaterialPurchaseScheduleStatus.CONTRACT_PENDING;

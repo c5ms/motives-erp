@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @FieldNameConstants
-public class DingUser{
+public class DingUser {
 
     @Id
     @Column(name = "id", unique = true)

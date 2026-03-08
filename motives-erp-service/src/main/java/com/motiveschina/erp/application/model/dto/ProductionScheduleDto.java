@@ -1,11 +1,16 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.application.actions.ProductionScheduleAction;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -18,6 +23,10 @@ public class ProductionScheduleDto {
 
     @Schema(description = "ID")
     private Long id;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionScheduleAction action;
 
     @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
@@ -45,6 +54,9 @@ public class ProductionScheduleDto {
 
     @Schema(description = "总排产数量")
     private Integer quantity;
+
+    @Schema(description = "已生产数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer producedQty;
 
     @Schema(description = "已出运数量")
     private Integer deliveredQty;
@@ -79,11 +91,8 @@ public class ProductionScheduleDto {
     @Schema(description = "加工费金额")
     private BigDecimal productionAmount;
 
-    @Schema(description = "合同 ID")
-    private Long contractId;
-
-    @Schema(description = "合同编号")
-    private String contractNo;
+    @Schema(description = "合同信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionContractVo contract;
 
     @Schema(description = "排产状态")
     private ProductionScheduleStatus status;
@@ -91,11 +100,8 @@ public class ProductionScheduleDto {
     @Schema(description = "核料状态")
     private CompleteStatus stockStatus;
 
-    @Schema(description = "是否完成")
-    private Boolean isCompleted;
-
-    @Schema(description = "出运完成")
-    private Boolean isDelivered;
+    @Schema(description = "走货状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompleteStatus deliveryStatus;
 
     @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<ProductionContractFeeDto> fees;

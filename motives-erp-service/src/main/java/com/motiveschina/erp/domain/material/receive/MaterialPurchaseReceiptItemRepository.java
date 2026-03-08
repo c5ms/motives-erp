@@ -5,4 +5,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MaterialPurchaseReceiptItemRepository extends DomainRepository<MaterialPurchaseReceiptItem, Long> {
+
+    boolean existsByPurchaseId(Long purchaseId);
+
 }

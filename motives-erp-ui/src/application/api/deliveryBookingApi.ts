@@ -4,6 +4,7 @@ import type { DeliveryBookingQuery } from "@/application/model/query/DeliveryBoo
 import type { DeliveryBookingCreateCommand } from "@/application/model/command/DeliveryBookingCreateCommand"
 import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type { MaterialPurchaseShipmentDto } from "@/application/model/dto/MaterialPurchaseShipmentDto"
 import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto"
 import type { DeliveryBookingMarkBookedCommand } from "@/application/model/command/DeliveryBookingMarkBookedCommand"
 import type { DeliveryBookingMarkCargoReadyCommand } from "@/application/model/command/DeliveryBookingMarkCargoReadyCommand"
@@ -60,6 +61,10 @@ const deliveryBookingApi = {
     return client.get<BulkShipmentDto[]>(`deliveryBooking.listBulkShipments?bookingId=${bookingId}`);
   },
 
+  listMaterialShipments(bookingId: number) {
+    return client.get<MaterialPurchaseShipmentDto[]>(`deliveryBooking.listMaterialShipments?bookingId=${bookingId}`);
+  },
+
   updateFees(bookingId: number, fees: DeliveryBookingFeeDto[]) {
     return client.post<DeliveryBookingDto>(`deliveryBooking.updateFees?bookingId=${bookingId}`, fees);
   },
@@ -90,6 +95,9 @@ const deliveryBookingApi = {
   },
   markStocked(bulkShipmentId: number, isStocked: boolean) {
     return client.post(`deliveryBooking.markStocked?bulkShipmentId=${bulkShipmentId}&isStocked=${isStocked}`);
+  },
+  markMaterialShipmentStocked(materialPurchaseShipmentId: number, isStocked: boolean) {
+    return client.post(`deliveryBooking.markMaterialShipmentStocked?materialPurchaseShipmentId=${materialPurchaseShipmentId}&isStocked=${isStocked}`);
   },
 };
 

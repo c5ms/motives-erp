@@ -2,18 +2,21 @@ package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,6 +41,11 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private DeliveryGoodType goodType = DeliveryGoodType.BULK;
 
+    // 报关模式
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trade_mode", length = 30)
+    private DeliveryTradeMode tradeMode = DeliveryTradeMode.EXPORT;
+
     // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -48,7 +56,7 @@ public class DeliveryRequest extends AbstractDomainRoot {
     private LocalDate shipDate;
 
     // 相关发票
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
 
@@ -158,6 +166,36 @@ public class DeliveryRequest extends AbstractDomainRoot {
             .map(BulkShipment::getInvoiceNo)
             .filter(java.util.Objects::nonNull)
             .toList();
+    }
+
+    public void updateFromMaterialShipments(Collection<MaterialPurchaseShipment> materialShipments) {
+        if (materialShipments == null || materialShipments.isEmpty()) {
+            this.totalGrossWeight = BigDecimal.ZERO;
+            this.totalNetWeight = BigDecimal.ZERO;
+            this.totalCarton = null;
+            this.totalVolume = BigDecimal.ZERO;
+            this.totalValue = BigDecimal.ZERO;
+            this.invoiceNos = new ArrayList<>();
+            return;
+        }
+        this.totalGrossWeight = materialShipments.stream()
+            .map(MaterialPurchaseShipment::getTotalGrossWeight)
+            .filter(java.util.Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalNetWeight = materialShipments.stream()
+            .map(MaterialPurchaseShipment::getTotalNetWeight)
+            .filter(java.util.Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalCarton = null;
+        this.totalVolume = materialShipments.stream()
+            .map(MaterialPurchaseShipment::getTotalVolume)
+            .filter(java.util.Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalValue = materialShipments.stream()
+            .map(MaterialPurchaseShipment::getTotalAmount)
+            .filter(java.util.Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.invoiceNos = new ArrayList<>();
     }
 
     public boolean canDelete() {

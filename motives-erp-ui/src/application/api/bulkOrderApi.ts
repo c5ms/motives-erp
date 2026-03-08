@@ -1,7 +1,8 @@
 import client from "@/framework/util/apiClient.ts";
-import type { BulkOrderQuery } from "@/application/model/query/BulkOrderQuery"
-import type {BulkOrderDto, BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto"
+import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
+import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 
 const bulkOrderApi = {
   query(params: BulkOrderQuery, page: PageQuery) {
@@ -29,7 +30,7 @@ const bulkOrderApi = {
   },
 
   changeStyle(bulkOrderId: number, styleId: number) {
-    return client.post<BulkOrderDto>("bulkOrder.changeStyle", { bulkOrderId, styleId });
+    return client.post<BulkOrderDto>("bulkOrder.changeStyle", {bulkOrderId, styleId});
   },
 
   saveItems(orderId: number, items: BulkOrderItemDto[]) {
@@ -40,25 +41,6 @@ const bulkOrderApi = {
     return client.post(`bulkOrder.deleteItems?orderId=${orderId}`, itemIds);
   },
 
-  queryForProduction(params: BulkOrderQuery, page: PageQuery) {
-    return client.get<PageResult<BulkOrderDto>>("bulkOrder.queryForProduction", {...params, ...page});
-  },
-
-  completeSchedule(orderId: number) {
-    return client.post<BulkOrderDto>(`bulkOrder.completeSchedule?orderId=${orderId}`);
-  },
-
-  pendingSchedule(orderId: number) {
-    return client.post<BulkOrderDto>(`bulkOrder.pendingSchedule?orderId=${orderId}`);
-  },
-
-  completeProduction(orderId: number) {
-    return client.post<BulkOrderDto>(`bulkOrder.completeProduction?orderId=${orderId}`);
-  },
-
-  pendingProduction(orderId: number) {
-    return client.post<BulkOrderDto>(`bulkOrder.pendingProduction?orderId=${orderId}`);
-  }
 };
 
 export default bulkOrderApi;

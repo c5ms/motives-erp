@@ -25,11 +25,11 @@
       </el-table-column>
       <el-table-column label="收料情况" v-slot="{row}" width="450">
         <div class="rich-cell-box">
-          <progress-line :total="toNum(row.item.purchaseSchedule?.quantity)" :value="getProgressValue(row.item)" warning-if-overflow/>
+          <progress-line :total="toNum(row.item.purchaseSchedule?.purchaseQuantity)" :value="getProgressValue(row.item)" warning-if-overflow/>
           <div class="mt-0.5 p-0.5 px-1  flex justify-between  rounded bg-blue-100">
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">采购</span>
-              <span class=" text-gray-800 "> {{ utils.formatter.number(toNum(row.item.purchaseSchedule?.quantity), {digits: 2}) }} {{ row.item.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) : '' }} </span>
+              <span class=" text-gray-800 "> {{ utils.formatter.number(toNum(row.item.purchaseSchedule?.purchaseQuantity), {digits: 2}) }} {{ row.item.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) : '' }} </span>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">收料</span>
@@ -92,7 +92,7 @@
           <el-tag v-if="row.isReceived" type="success" size="small">是</el-tag>
           <span v-else class="text-gray-400">否</span>
         </el-table-column>
-        <el-table-column label="采购数量" prop="quantity" width="80" align="right"/>
+        <el-table-column label="采购数量" prop="purchaseQuantity" width="80" align="right"/>
         <el-table-column label="已收数量" prop="receivedQty" width="80" align="right"/>
       </el-table>
       <template #footer>
@@ -201,7 +201,7 @@ const {
 
 watch(() => props.items, (newItems) => {
   const rows = (newItems || []).map(i => {
-    const scheduleQty = i?.purchaseSchedule?.quantity
+    const scheduleQty = i?.purchaseSchedule?.purchaseQuantity
     if (scheduleQty != null && i.receiveQty == null) {
       i.receiveQty = scheduleQty
     }

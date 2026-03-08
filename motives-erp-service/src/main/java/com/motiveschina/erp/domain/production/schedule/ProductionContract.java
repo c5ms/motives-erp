@@ -19,7 +19,6 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 
 @Entity
 @Table(name = "production_contract")
@@ -100,6 +99,20 @@ public class ProductionContract extends AbstractDomainRoot {
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
+    public void validateSchedules(List<ProductionSchedule> schedules) {
+        if (schedules == null || schedules.isEmpty()) {
+            return;
+        }
+        for (ProductionSchedule schedule : schedules) {
+            AssertionUtils.must(schedule.getCurrency() == null || schedule.getCurrency().equals(this.paymentCurrency),
+                "排产 [" + schedule.getId() + "] 币种与合同币种不一致");
+            AssertionUtils.must(schedule.getQuantity() != null && schedule.getQuantity() > 0,
+                "排产 [" + schedule.getId() + "] 数量未设定");
+            AssertionUtils.must(schedule.getUnitPrice() != null && schedule.getUnitPrice().compareTo(java.math.BigDecimal.ZERO) > 0,
+                "排产 [" + schedule.getId() + "] 单价未设定");
+        }
+    }
+
     public boolean isCompleted() {
         return this.factory != null
             && this.company != null
@@ -145,15 +158,6 @@ public class ProductionContract extends AbstractDomainRoot {
             .filter(java.util.Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
-    }
-
-    public void bindSchedules(List<ProductionSchedule> schedules) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        for (ProductionSchedule schedule : schedules) {
-            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), "合同项必须属于指定的合同");
-            AssertionUtils.must(java.util.Objects.isNull(schedule.getCurrency()) || java.util.Objects.equals(schedule.getCurrency(), this.paymentCurrency), "无法添加与当前合同付款币种不一致的排产");
-            schedule.setContract(this);
-        }
     }
 
 }

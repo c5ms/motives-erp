@@ -63,7 +63,7 @@ public class MaterialRegisterOrderService {
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         order.setSupplierArticle(dto.getSupplierArticle());
         order.setCustomerArticle(dto.getCustomerArticle());
-        order.setSource(dto.getSource());
+        order.setIsCustomerSpecified(dto.getIsCustomerSpecified());
         order.setPurchaseUnit(dto.getPurchaseUnit());
         order.setPurchaseCurrency(dto.getPurchaseCurrency());
         order.setBaseUnit(dto.getBaseUnit());
@@ -122,7 +122,7 @@ public class MaterialRegisterOrderService {
             material.setCustomer(order.getCustomer());
             material.setSupplierArticle(order.getSupplierArticle());
             material.setCustomerArticle(order.getCustomerArticle());
-            material.setSource(order.getSource());
+            material.setIsCustomerSpecified(order.getIsCustomerSpecified());
             material.setPurchaseCurrency(order.getPurchaseCurrency());
             material.setInvoiceName(order.getInvoiceName());
             material.setInvoiceNameEn(order.getInvoiceNameEn());

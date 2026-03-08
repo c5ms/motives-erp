@@ -65,6 +65,9 @@ public class MaterialRequestDto {
     @Schema(description = "需求目的")
     private MaterialRequestPurpose purpose;
 
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
+
     @Valid
     @Schema(description = "需求明细")
     private List<MaterialRequestItemDto> items;

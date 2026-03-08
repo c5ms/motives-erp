@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialNature;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -63,9 +62,8 @@ public class MaterialRegisterOrder extends AbstractDomainRoot {
     @Column(name = "customer_article", length = 100)
     private String customerArticle;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "source", length = 20)
-    private MaterialSource source;
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
 
     @Column(name = "purchase_unit", length = 50)
     private String purchaseUnit;

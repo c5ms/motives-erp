@@ -34,10 +34,8 @@ public class ProductionReportService {
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
-    private final StyleRepository styleRepository;
     private final ProductionManager productionManager;
     private final ProductionReportConverter productionReportConverter;
-    private final FactoryConverter factoryConverter;
 
     @Transactional(readOnly = true)
     public Page<ProductionReportDto> query(ProductionReportQuery query, Pageable pageable) {
@@ -60,13 +58,6 @@ public class ProductionReportService {
             .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
             .and(Objects.nonNull(query.getReportDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateTo()))
             .getSpec();
-    }
-
-    @Transactional(readOnly = true)
-    public List<FactoryDto> getAvailableFactories(Long bulkOrderId) {
-        return productionScheduleRepository.findByBulkOrderId(bulkOrderId).stream()
-            .map(schedule -> factoryConverter.toDto(schedule.getFactory()))
-            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -122,8 +113,8 @@ public class ProductionReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionReportDto> listByBulkOrderId(Long bulkOrderId) {
-        return productionReportRepository.findByBulkOrderId(bulkOrderId).stream()
+    public List<ProductionReportDto> listByScheduleId(Long scheduleId) {
+        return productionReportRepository.findByScheduleId(scheduleId).stream()
             .map(productionReportConverter::toDto)
             .toList();
     }

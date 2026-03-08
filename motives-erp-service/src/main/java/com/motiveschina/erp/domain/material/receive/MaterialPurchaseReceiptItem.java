@@ -71,7 +71,7 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
         item.bulkOrderId = purchaseSchedule.getBulkOrderId();
         item.bulkMaterialId = purchaseSchedule.getBulkMaterialId();
         item.purchaseOrderId = purchaseSchedule.getPurchaseOrderId();
-        item.setReceiveQty(purchaseSchedule.getQuantity().subtract(purchaseSchedule.getReceivedQty()));
+        item.setReceiveQty(purchaseSchedule.getPurchaseQuantity().subtract(purchaseSchedule.getReceivedQty()));
         return item;
     }
 }

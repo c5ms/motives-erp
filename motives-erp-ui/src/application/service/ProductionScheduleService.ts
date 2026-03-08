@@ -4,13 +4,18 @@ import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 
 function canEdit(schedule: ProductionScheduleDto) {
-  return isStatusEqual(schedule?.status, ProductionScheduleStatus.CONTRACT_PENDING);
+  return allTrue([
+    isExisting(schedule?.id),
+    isStatusEqual(schedule?.status, ProductionScheduleStatus.PENDING),
+    isStatusEqual(schedule?.stockStatus, CompleteStatus.PENDING)
+  ]);
 }
 
 function canDelete(schedule: ProductionScheduleDto) {
   return allTrue([
     isExisting(schedule?.id),
-    isStatusEqual(schedule?.status, ProductionScheduleStatus.CONTRACT_PENDING)
+    isStatusEqual(schedule?.status, ProductionScheduleStatus.PENDING),
+    isStatusEqual(schedule?.stockStatus, CompleteStatus.PENDING)
   ]);
 }
 

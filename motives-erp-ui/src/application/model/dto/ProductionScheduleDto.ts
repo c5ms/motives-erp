@@ -1,10 +1,18 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
 import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface ProductionScheduleDto {
   id?: number;
+  $action?: {
+    schedule: boolean;
+    createMaterialReturn: boolean;
+    cancelSchedule: boolean;
+    track: boolean;
+  };
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
@@ -12,8 +20,9 @@ export interface ProductionScheduleDto {
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;
   styleId?: number;
-  style?: { styleNo?: string };
+  style?: Partial<StyleDto>;
   quantity?: number;
+  producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;
   actualCuttingDate?: string;
@@ -25,12 +34,10 @@ export interface ProductionScheduleDto {
   unitPrice?: number;
   currency?: string;
   productionAmount?: number;
-  contractId?: number;
-  contractNo?: string;
+  contract?: Partial<ProductionContractDto>;
   status?: string;
   stockStatus?: string;
-  isCompleted?: boolean;
-  isDelivered?: boolean;
+  deliveryStatus?: string;
   fees?: Array<ProductionContractFeeDto>;
   extraAmount?: number;
 }

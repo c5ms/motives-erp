@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.DeliveryRequestService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -87,5 +89,38 @@ public class DeliveryRequestController {
     @GetMapping("deliveryRequest.listAvailableBulkShipments")
     public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
         return deliveryRequestService.listAvailableBulkShipments(requestId);
+    }
+
+    @Operation(summary = "添加采购物料到出运委托（物料类型委托）")
+    @PostMapping("deliveryRequest.addMaterials")
+    public DeliveryRequestDto addMaterials(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
+                                          @RequestBody List<Long> purchaseScheduleIds) {
+        return deliveryRequestService.addMaterials(requestId, purchaseScheduleIds);
+    }
+
+    @Operation(summary = "从出运委托移除物料出运")
+    @PostMapping("deliveryRequest.removeMaterial")
+    public DeliveryRequestDto removeMaterial(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
+                                            @Parameter(description = "物料出运ID") @RequestParam Long materialPurchaseShipmentId) {
+        return deliveryRequestService.removeMaterial(requestId, materialPurchaseShipmentId);
+    }
+
+    @Operation(summary = "出运委托下的物料出运列表")
+    @GetMapping("deliveryRequest.listMaterials")
+    public List<MaterialPurchaseShipmentDto> listMaterials(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+        return deliveryRequestService.listMaterials(requestId);
+    }
+
+    @Operation(summary = "可添加的采购计划（合同生效、同客户、未加入本委托）")
+    @GetMapping("deliveryRequest.listAvailableMaterialSchedules")
+    public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+        return deliveryRequestService.listAvailableMaterialSchedules(requestId);
+    }
+
+    @Operation(summary = "批量更新物料出运（出运数量）")
+    @PostMapping("deliveryRequest.updateMaterialShipment")
+    public DeliveryRequestDto updateMaterialShipment(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
+                                                    @RequestBody List<MaterialPurchaseShipmentDto> list) {
+        return deliveryRequestService.updateMaterialShipment(requestId, list);
     }
 }

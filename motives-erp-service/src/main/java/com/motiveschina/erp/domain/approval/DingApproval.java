@@ -1,13 +1,13 @@
 package com.motiveschina.erp.domain.approval;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.approval.support.DingApprovalBasicInfoConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ public class DingApproval extends AbstractDomainRoot {
     /**
      * 业务领域基本信息
      */
-    @Convert(converter = DingApprovalBasicInfoConverter.class)
+    @Type(JsonType.class)
     @Column(name = "basic_info", columnDefinition = "JSON")
     private DingApprovalBasicInfo basicInfo = new DingApprovalBasicInfo();
 
@@ -68,14 +68,14 @@ public class DingApproval extends AbstractDomainRoot {
      * 全流程用户ID列表
      */
     @Column(name = "all_executed_user_ids", columnDefinition = "json")
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     private List<String> allExecutedUserIds = new ArrayList<>();
 
     /**
      * 已处理流程用户ID列表
      */
     @Column(name = "executed_user_ids", columnDefinition = "json")
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     private List<String> executedUserIds = new ArrayList<>();
 
 
@@ -83,7 +83,7 @@ public class DingApproval extends AbstractDomainRoot {
      * 等待处理流程用户ID列表
      */
     @Column(name = "wait_executor_user_ids", columnDefinition = "json")
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     private List<String> waitExecutorUserIds = new ArrayList<>();
 
     /**
@@ -117,7 +117,7 @@ public class DingApproval extends AbstractDomainRoot {
      * 抄送人用户ID列表
      */
     @Column(name = "cc_user_ids", columnDefinition = "json")
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     private List<String> ccUserIds = new ArrayList<>();
 
     /**

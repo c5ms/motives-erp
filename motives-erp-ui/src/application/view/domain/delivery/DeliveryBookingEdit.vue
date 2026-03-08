@@ -6,6 +6,8 @@
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data.goodType) }}</span>
           <span>·</span>
+          <span>{{ SysDictionary.DeliveryTradeMode.findLabel(detail.data.tradeMode) }}</span>
+          <span>·</span>
           <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
         </div>
       </template>
@@ -39,6 +41,12 @@
         <el-form ref="bookingForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4 " label-width="7em">
           <el-form-item class="col-span-2" label="发票号汇总" prop="invoiceNos">
             {{ detail.data?.invoiceNos?.join('/') }}
+          </el-form-item>
+          <el-form-item label="货物类型" prop="goodType">
+            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择"/>
+          </el-form-item>
+          <el-form-item label="报关模式" prop="tradeMode">
+            <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="请选择"/>
           </el-form-item>
           <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
             <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>

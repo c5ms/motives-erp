@@ -33,7 +33,7 @@ public class MaterialRegisterOrderConverter {
             .setNature(order.getNature())
             .setSupplierArticle(order.getSupplierArticle())
             .setCustomerArticle(order.getCustomerArticle())
-            .setSource(order.getSource())
+            .setIsCustomerSpecified(order.getIsCustomerSpecified())
             .setPurchaseUnit(order.getPurchaseUnit())
             .setPurchaseCurrency(order.getPurchaseCurrency())
             .setBaseUnit(order.getBaseUnit())

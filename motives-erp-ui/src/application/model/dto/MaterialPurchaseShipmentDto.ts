@@ -1,0 +1,32 @@
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
+import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+
+export interface MaterialPurchaseShipmentDto {
+  id?: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
+  deliveryRequestId?: number;
+  purchaseScheduleId?: number;
+  purchaseSchedule?: Partial<MaterialPurchaseScheduleDto>;
+  contractId?: number;
+  contract?: Partial<MaterialPurchaseContractDto>;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  bulkOrder?: Partial<BulkOrderDto>;
+  customer?: Partial<CustomerDto>;
+  style?: Partial<StyleDto>;
+  hsCode?: string;
+  warehouseNo?: string;
+  shipQuantity?: number;
+  totalGrossWeight?: number;
+  totalNetWeight?: number;
+  totalVolume?: number;
+  totalAmount?: number;
+  isStocked?: boolean;
+}

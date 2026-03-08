@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -23,6 +24,9 @@ public class DeliveryBookingVo {
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 
     @Schema(description = "币种")
     private String currency;
