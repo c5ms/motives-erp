@@ -20,7 +20,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="Calendar"/>
-          <span>生产计划</span>
+          <span>大货生产</span>
         </div>
       </template>
 

@@ -16,6 +16,7 @@
 
       <template #title>
         <app-icon :icon="List"/>
+        <span>大货生产日报</span>
       </template>
 
       <template #buttons>
