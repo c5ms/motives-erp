@@ -1,6 +1,6 @@
 ---
 name: 后端开发
-description: 领域模型、应用层（Service/Manager）、接口层（Controller）、接口模型（DTO/VO/Converter）、事务与校验。全栈后端开发时用。
+description: 只要涉及到后台的代码编写。
 ---
 
 # 后端开发

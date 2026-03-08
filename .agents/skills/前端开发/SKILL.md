@@ -1,6 +1,6 @@
 ---
 name: 前端开发
-description: Manager 页、domain 组件、useDataGrid/useDataEditor/useDataDetail、简单/高级两种模式、XxxEdit、app-page、hero-header。列表与详情开发时用。
+description: 只要涉及到前台的代码编写。
 ---
 
 # 前端开发

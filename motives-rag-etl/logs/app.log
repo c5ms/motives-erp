@@ -1,0 +1,43 @@
+2026-03-08 20:50:16.351 | INFO     | __main__:run:29 - Starting ETL process for directory: data/test_docs
+2026-03-08 20:50:16.352 | INFO     | core.embedding:get_embedding_model:10 - Loading embedding model: BAAI/bge-small-zh-v1.5 on cpu
+2026-03-08 20:50:34.719 | WARNING  | core.vectorstore:clear:48 - Clearing vector store at data/chroma_db
+2026-03-08 20:50:36.477 | SUCCESS  | core.vectorstore:clear:58 - Collection deleted.
+2026-03-08 20:50:36.477 | INFO     | core.crawler:crawl:20 - Starting crawl in: data/test_docs
+2026-03-08 20:50:36.477 | INFO     | core.crawler:crawl:41 - Found 3 supported documents.
+2026-03-08 20:50:36.477 | INFO     | __main__:run:47 - Found 3 files. Beginning processing...
+2026-03-08 20:50:36.477 | INFO     | __main__:run:60 - [1/3] Processing project_roadmap.json
+2026-03-08 20:50:36.478 | DEBUG    | core.chunker:split_documents:23 - Split 1 documents into 1 chunks.
+2026-03-08 20:50:36.478 | INFO     | __main__:run:60 - [2/3] Processing company_intro.txt
+2026-03-08 20:50:36.478 | DEBUG    | core.chunker:split_documents:23 - Split 1 documents into 1 chunks.
+2026-03-08 20:50:36.478 | INFO     | __main__:run:60 - [3/3] Processing remote_work_policy.md
+2026-03-08 20:50:36.478 | DEBUG    | core.chunker:split_documents:23 - Split 1 documents into 1 chunks.
+2026-03-08 20:50:36.480 | INFO     | core.vectorstore:add_documents:32 - Adding 3 chunks to vector store...
+2026-03-08 20:50:36.688 | INFO     | core.vectorstore:add_documents:41 - Processed batch 1/1
+2026-03-08 20:50:36.688 | SUCCESS  | core.vectorstore:add_documents:45 - Successfully added 3 chunks to ChromaDB.
+2026-03-08 20:50:36.688 | SUCCESS  | __main__:run:87 - ETL Process Completed!
+2026-03-08 20:50:36.688 | INFO     | __main__:run:88 - Total Files Processed: 3/3
+2026-03-08 20:50:36.688 | INFO     | __main__:run:89 - Total Chunks Created: 3
+2026-03-08 20:50:49.177 | INFO     | core.embedding:get_embedding_model:10 - Loading embedding model: BAAI/bge-small-zh-v1.5 on cpu
+2026-03-08 20:50:54.913 | INFO     | __main__:stats:114 - Vector Store Path: data/chroma_db
+2026-03-08 20:50:54.913 | INFO     | __main__:stats:115 - Total Documents (Chunks): 3
+2026-03-08 20:51:22.571 | INFO     | core.embedding:get_embedding_model:10 - Loading embedding model: BAAI/bge-small-zh-v1.5 on cpu
+2026-03-08 22:49:22.743 | INFO     | __main__:run:31 - 🚀 启动 ETL 引擎，目标目录: data/test_docs
+2026-03-08 22:49:22.744 | INFO     | core.embedding:get_embedding_model:18 - 正在加载向量模型，稍等哈: BAAI/bge-small-zh-v1.5 (跑在 cpu 上)
+2026-03-08 22:49:28.930 | INFO     | __main__:run:50 - 正在扫描目录，看看有多少新货...
+2026-03-08 22:49:28.930 | INFO     | core.crawler:crawl:33 - 开始扫描目录: data/test_docs
+2026-03-08 22:49:28.930 | INFO     | core.crawler:crawl:62 - 扫描完毕！新发现 3 个文件，跳过 0 个老文件。
+2026-03-08 22:49:28.931 | INFO     | __main__:run:57 - 🧐 发现了 3 个新文件，准备开干！
+2026-03-08 22:49:28.931 | INFO     | __main__:run:71 - [1/3] 正在处理: project_roadmap.json
+2026-03-08 22:49:28.932 | INFO     | __main__:run:71 - [2/3] 正在处理: company_intro.txt
+2026-03-08 22:49:28.932 | INFO     | __main__:run:71 - [3/3] 正在处理: remote_work_policy.md
+2026-03-08 22:49:29.084 | INFO     | core.vectorstore:add_documents:49 - 正在往知识库里塞 3 个片段...
+2026-03-08 22:49:29.324 | SUCCESS  | core.vectorstore:add_documents:62 - 搞定！成功存入 3 个知识片段。
+2026-03-08 22:49:29.325 | SUCCESS  | __main__:run:111 - 🎉 ETL 任务搞定！
+2026-03-08 22:49:29.325 | INFO     | __main__:run:112 - 处理文件数: 3/3
+2026-03-08 22:49:29.325 | INFO     | __main__:run:113 - 生成知识片段: 3
+2026-03-08 22:49:41.203 | INFO     | __main__:run:31 - 🚀 启动 ETL 引擎，目标目录: data/test_docs
+2026-03-08 22:49:41.204 | INFO     | core.embedding:get_embedding_model:18 - 正在加载向量模型，稍等哈: BAAI/bge-small-zh-v1.5 (跑在 cpu 上)
+2026-03-08 22:49:48.706 | INFO     | __main__:run:50 - 正在扫描目录，看看有多少新货...
+2026-03-08 22:49:48.706 | INFO     | core.crawler:crawl:33 - 开始扫描目录: data/test_docs
+2026-03-08 22:49:48.707 | INFO     | core.crawler:crawl:62 - 扫描完毕！新发现 0 个文件，跳过 3 个老文件。
+2026-03-08 22:49:48.707 | WARNING  | __main__:run:54 - 没发现新文件，收工回家！
