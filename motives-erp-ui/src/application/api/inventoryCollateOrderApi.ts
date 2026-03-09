@@ -1,7 +1,7 @@
 import client from "@/framework/util/apiClient.ts";
-import type InventoryCollateOrderDto from "@/application/model/dto/InventoryCollateOrderDto";
-import type InventoryCollateOrderQuery from "@/application/model/query/InventoryCollateOrderQuery";
-import type InventoryCollateOrderSaveItemDto from "@/application/model/dto/InventoryCollateOrderSaveItemDto";
+import type {InventoryCollateOrderDto} from "@/application/model/dto/InventoryCollateOrderDto";
+import type {InventoryCollateOrderQuery} from "@/application/model/query/InventoryCollateOrderQuery";
+import type {InventoryCollateOrderSaveItemDto} from "@/application/model/dto/InventoryCollateOrderSaveItemDto";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const inventoryCollateOrderApi = {
