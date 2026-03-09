@@ -27,29 +27,63 @@
       </template>
 
       <template #data>
-        <el-table :data="contractGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpenContract)" label="合同编号" prop="no" width="140"/>
-          <el-table-column label="加工厂" prop="factory.shortName" width="150"/>
-          <el-table-column label="客户" prop="customer.shortName" width="150"/>
-          <el-table-column label="往来帐户" prop="company.name" width="150"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
-          <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="130">
-            <span>{{ row.totalAmountWithTax != null ? formatMoney(row.totalAmountWithTax, row.paymentCurrency) : (row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-') }}</span>
-          </el-table-column>
-          <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-          <el-table-column label="付款币种" prop="paymentCurrency" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="收款工厂" prop="receivingFactory.name" width="130"/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="160">
-            <el-button-group>
-              <el-button :icon="Copy" type="primary" @click="handleCopyContract(row)"/>
-              <el-button :disabled="!row.action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
-            </el-button-group>
-          </el-table-column>
-        </el-table>
+        <div class="grid grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-1 p-1">
+          <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
+            <template #title>{{ contract.no }}</template>
+            <template #buttons>
+              <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
+              <el-button :disabled="!contract.$action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
+            </template>
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">加工厂：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.factory?.shortName || contract.factory?.name || '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">客户：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.customer?.shortName || contract.customer?.name || '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">往来帐户：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.company?.name || '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">签订日期：</span>
+                <span>{{ contract.signingDate ? utils.formatter.date(contract.signingDate, SystemFormats.date) : '-' }}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-gray-500 w-18 shrink-0">总加工数量：</span>
+                <span>{{ contract.totalQuantity != null ? utils.formatter.number(contract.totalQuantity, {digits: 0}) : '-' }}</span>
+              </div>
+            </div>
+            <template #footer>
+              <div class="space-y-1">
+                <div class="flex items-center gap-1 mb-1">
+                  <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contract.status"/>
+                  <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.paymentCurrency"/>
+                  <app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="contract.paymentMethod" plain/>
+                </div>
+                <div class="bg-linear-to-r from-blue-50 to-indigo-50 rounded p-1.5 mb-1 border border-gray-100">
+                  <div class="flex justify-between items-center mb-0.5">
+                    <span class="text-xs text-gray-600">含税总金额</span>
+                    <span class="text-sm font-bold text-orange-600">{{ contract.totalAmountWithTax != null ? utils.formatter.money(contract.totalAmountWithTax, {currency: contract.paymentCurrency}) : (contract.totalAmount != null ? utils.formatter.money(contract.totalAmount, {currency: contract.paymentCurrency}) : '-') }}</span>
+                  </div>
+                  <div class="flex justify-between items-center text-xs text-gray-500">
+                    <span>不含税：{{ contract.totalAmount != null ? utils.formatter.money(contract.totalAmount, {currency: contract.paymentCurrency}) : '-' }}</span>
+                    <span>税额：{{ contract.taxAmount != null ? utils.formatter.money(contract.taxAmount, {currency: contract.paymentCurrency}) : '-' }}</span>
+                  </div>
+                </div>
+                <div class="flex justify-between items-center text-xs text-gray-500">
+                  <span>收款工厂：{{ contract.receivingFactory?.name || '-' }}</span>
+                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemFormats.date) : '' }}</span>
+                </div>
+              </div>
+            </template>
+          </app-panel>
+        </div>
+        <div v-if="contractGrid.rows.length === 0" class="text-center py-12 text-gray-400">
+          <el-empty description="暂无加工合同数据"/>
+        </div>
       </template>
     </app-grid-view>
   </app-page>
@@ -113,7 +147,6 @@ import type {ProductionContractQuery} from '@/application/model/query/Production
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
@@ -125,15 +158,19 @@ import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {ClauseDto} from "@/application/model/dto/ClauseDto"
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import ProductionContractStatus from "@/application/model/dict/ProductionContractStatus.ts";
-import ClauseType from "@/application/model/dict/ClauseType.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 import utils from "@/framework/util/Utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import {onQuickAction} from "@/framework/util/QuickActions.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})
@@ -154,7 +191,7 @@ const queryContract = async (reset: boolean = false) => {
 };
 
 const handleDeleteContract = async (contract: ProductionContractDto) => {
-  if (!contract.action?.delete) {
+  if (!contract.$action?.delete) {
     Notifier.messageWarning('只有草稿或撤销状态的加工合同可以删除');
     return;
   }
@@ -169,12 +206,21 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
   }
 };
 
-const handleCreateContract = async () => {
+const handleCreateContract = async (defaultValues?: { factoryId?: number; customerId?: number; currency?: string; scheduleId?: number }) => {
   contractCreator.edit({
     taxRate: 13,
-    paymentCurrency: SystemDefaults.currency
+    paymentCurrency: defaultValues?.currency ?? SystemDefaults.currency,
+    factoryId: defaultValues?.factoryId,
+    customerId: defaultValues?.customerId,
   });
 };
+
+onQuickAction<{ factoryId?: number; customerId?: number; currency?: string; scheduleId?: number }>(
+  SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT,
+  (data) => {
+    handleCreateContract(data);
+  }
+);
 
 const handleCopyContract = async (contract: ProductionContractDto) => {
   try {
@@ -234,11 +280,4 @@ const handleOpenContract = (contract: ProductionContractDto) => {
 };
 
 onBackToList(() => queryContract())
-
-const formatMoney = (amount: number | null | undefined, currency?: string | null) => {
-  if (amount == null) {
-    return '-';
-  }
-  return utils.formatter.money(amount, {currency: currency || 'CNY', digits: 2});
-};
 </script>

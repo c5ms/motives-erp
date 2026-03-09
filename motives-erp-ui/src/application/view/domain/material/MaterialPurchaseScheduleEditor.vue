@@ -16,7 +16,7 @@
         <el-date-picker v-model="editor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
       </el-form-item>
       <el-form-item label="采购数量" required>
-        <el-input v-model="editor.data.quantity" :min="0" :precision="2" placeholder="请输入采购数量" type="number">
+        <el-input v-model="editor.data.purchaseQuantity" :min="0" :precision="2" placeholder="请输入采购数量" type="number">
           <template #suffix>
             {{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.purchaseUnit!) }}
           </template>
@@ -25,7 +25,7 @@
               <span>x</span>
               <span>{{ editor.data.material?.conversionRate }}</span>
               <span>=</span>
-              <span>{{ XEUtils.round((editor.data.quantity || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
+              <span>{{ XEUtils.round((editor.data.purchaseQuantity || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
               <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.baseUnit!) }}</span>
             </div>
           </template>
@@ -71,7 +71,7 @@ import materialPurchaseScheduleApi from "@/application/api/materialPurchaseSched
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
 
 const props = defineProps<{
@@ -125,7 +125,7 @@ const handleSave = async () => {
     Notifier.messageWarning('请选择交期');
     return;
   }
-  if (!props.editor.data.id && (!props.editor.data.quantity || props.editor.data.quantity <= 0)) {
+  if (!props.editor.data.id && (!props.editor.data.purchaseQuantity || props.editor.data.purchaseQuantity <= 0)) {
     Notifier.messageWarning('请填写采购数量');
     return;
   }
@@ -141,7 +141,7 @@ const handleSave = async () => {
       requestId: props.plan.id,
       materialId: props.editor.data.materialId,
       deliveryDate: props.editor.data.deliveryDate,
-      quantity: props.editor.data.quantity,
+      purchaseQuantity: props.editor.data.purchaseQuantity,
       remark: props.editor.data.remark,
       currency: props.plan.material?.purchaseCurrency,
       receiveFactoryId: props.editor.data.receiveFactoryId

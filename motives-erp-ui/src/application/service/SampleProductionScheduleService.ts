@@ -1,5 +1,5 @@
 import type { SampleProductionScheduleDto } from "@/application/model/dto/SampleProductionScheduleDto"
-import SampleProductionScheduleStatus from "@/application/model/dict/SampleProductionScheduleStatus.ts";
+import SampleProductionScheduleStatus from "@/application/model/enums/SampleProductionScheduleStatus.ts";
 
 function canEdit(schedule: SampleProductionScheduleDto) {
   return schedule?.status === SampleProductionScheduleStatus.PENDING.name;

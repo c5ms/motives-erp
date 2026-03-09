@@ -60,9 +60,8 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "customer_article", length = 100)
     private String customerArticle;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "source", length = 20)
-    private MaterialSource source;
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
 
     @Column(name = "purchase_unit", length = 50)
     private String purchaseUnit;

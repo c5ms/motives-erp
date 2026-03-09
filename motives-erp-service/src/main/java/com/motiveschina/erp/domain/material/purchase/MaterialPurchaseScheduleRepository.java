@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.material.purchase;
 
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,4 +26,6 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
     @Query("SELECT s FROM MaterialPurchaseSchedule s WHERE s.contract.id = :contractId AND s.isReceived = false")
     List<MaterialPurchaseSchedule> findAvailableForReceipt(@Param("contractId") Long contractId);
 
+    @Query("SELECT s FROM MaterialPurchaseSchedule s WHERE s.status = 'CONTRACT_EFFECTIVE' AND s.customer.id = :customerId AND s.id NOT IN (SELECT mps.purchaseSchedule.id FROM MaterialPurchaseShipment mps WHERE mps.deliveryRequestId = :requestId)")
+    List<MaterialPurchaseSchedule> findAvailableForDeliveryRequest(@Param("customerId") Long customerId, @Param("requestId") Long requestId);
 }

@@ -10,7 +10,7 @@
 
 <script lang="ts" setup>
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import PurchaseContractLink from "@/application/view/support/link/MaterialPurchaseContractLink.vue";
 import {Edit} from "@icon-park/vue-next";
 import {useRouter} from "vue-router";

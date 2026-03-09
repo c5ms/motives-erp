@@ -6,7 +6,7 @@ import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
-import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.bulk.material.BulkBom;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
@@ -90,7 +90,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
 
             Map<Long, ProductionSchedule> scheduleMap = schedules.stream()
                 .collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
-            
+
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
             var bulkOrderIds = schedules.stream()
                 .map(schedule -> schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null)

@@ -1,6 +1,6 @@
 import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
-import SalesOrderPlanStatus from "@/application/model/dict/BulkBomStatus.ts";
-import CompleteStatus from "@/application/model/dict/CompleteStatus.ts";
+import SalesOrderPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
+import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
 import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import {allTrue, isExisting, isStatusEqual, not} from "@/framework/util/Checks.ts";
 

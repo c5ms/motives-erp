@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.approval;
 
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -10,14 +11,14 @@ import lombok.experimental.FieldNameConstants;
 public class DingApprovalBasicInfo {
 
     /**
+     * 单号
+     */
+    private OrderNo no;
+
+    /**
      * 业务ID
      */
     private Long id;
-
-    /**
-     * 合同号
-     */
-    private String contractNo;
 
     /**
      * 业务类型

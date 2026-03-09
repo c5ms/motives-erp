@@ -69,7 +69,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import sampleUsageApi from "@/application/api/sampleUsageApi.ts";
 import type {SampleUsageDto} from "@/application/model/dto/SampleUsageDto"
 import SampleUsageService from "@/application/service/SampleUsageService.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";
 import AppPage from "@/framework/layout/AppPage.vue";

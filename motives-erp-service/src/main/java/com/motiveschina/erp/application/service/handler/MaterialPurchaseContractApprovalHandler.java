@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service.handler;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.service.manager.ApprovalHandler;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
@@ -64,7 +64,7 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
             dingApproval.setAllExecutedUserIds(Lists.newArrayList(user.getUserId()));
             dingApproval.setStatus(DingApprovalStatus.RUNNING);
             dingApproval.getBasicInfo().setId(contract.getId());
-            dingApproval.getBasicInfo().setContractNo(contract.getNo().toString());
+            dingApproval.getBasicInfo().setNo(contract.getNo());
             dingApproval.getBasicInfo().setName(PURCHASE_CONTRACT);
             //发起钉钉审批
             String processInstanceId = dingClient.startProcessInstance(processCode, user.getUserId(), user.getDeptId(), formComponentValues);
@@ -102,7 +102,10 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
             try {
                 MaterialPurchaseContract contract = materialPurchaseContractRepository.require(approval.getBasicInfo().getId());
                 if (contract == null) {
-                    log.info("采购合同审批结果处理失败，未找到合同, contractNo: {}, approvalId: {}", approval.getBasicInfo().getId(), approval.getId());
+                    var basicNo = Optional.ofNullable(approval.getBasicInfo())
+                        .map(info -> info.getNo() != null ? info.getNo().toString() : null)
+                        .orElse(null);
+                    log.info("采购合同审批结果处理失败，未找到合同, no: {}, approvalId: {}", basicNo, approval.getId());
                     return;
                 }
                 if (MaterialPurchaseContractStatus.REVIEW == contract.getStatus()) {
@@ -124,7 +127,10 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
                 }
             } catch (Exception e) {
                 //todo 钉钉机器人通知错误
-                log.error("采购合同审批结果处理失败, approvalId: {}", approval.getId(), e);
+                var basicNo = Optional.ofNullable(approval.getBasicInfo())
+                    .map(info -> info.getNo() != null ? info.getNo().toString() : null)
+                    .orElse(null);
+                log.error("采购合同审批结果处理失败, no: {}, approvalId: {}", basicNo, approval.getId(), e);
             }
         }
     }

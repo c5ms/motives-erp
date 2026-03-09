@@ -1,48 +1,48 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type {MaterialPurchaseReturnQuery} from "@/application/model/query/MaterialPurchaseReturnQuery";
 import type { MaterialPurchaseReturnDto } from "@/application/model/dto/MaterialPurchaseReturnDto"
 import type { MaterialPurchaseReturnItemDto } from "@/application/model/dto/MaterialPurchaseReturnItemDto"
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialPurchaseReturnApi = {
   query(params: MaterialPurchaseReturnQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialPurchaseReturnDto>>('materialPurchaseReturn.query', {...params, ...page})
+    return client.get<PageResult<MaterialPurchaseReturnDto>>('materialPurchaseReturn.query', {...params, ...page})
   },
 
   getById(id: number) {
-    return http.get<MaterialPurchaseReturnDto>(`materialPurchaseReturn.getById?id=${id}`)
+    return client.get<MaterialPurchaseReturnDto>(`materialPurchaseReturn.getById?id=${id}`)
   },
 
   save(dto: MaterialPurchaseReturnDto) {
-    return http.post<MaterialPurchaseReturnDto>('materialPurchaseReturn.save', dto)
+    return client.post<MaterialPurchaseReturnDto>('materialPurchaseReturn.save', dto)
   },
 
   delete(id: number) {
-    return http.post(`materialPurchaseReturn.delete?id=${id}`)
+    return client.post(`materialPurchaseReturn.delete?id=${id}`)
   },
 
   listReturnableReceiptItems(returnId: number) {
-    return http.get<MaterialPurchaseReturnItemDto[]>(`materialPurchaseReturn.listReturnableReceiptItems?returnId=${returnId}`)
+    return client.get<MaterialPurchaseReturnItemDto[]>(`materialPurchaseReturn.listReturnableReceiptItems?returnId=${returnId}`)
   },
 
   addItemsFromReceiptItems(returnId: number, itemDtos: MaterialPurchaseReturnItemDto[]) {
-    return http.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.addItemsFromReceiptItems?returnId=${returnId}`, itemDtos)
+    return client.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.addItemsFromReceiptItems?returnId=${returnId}`, itemDtos)
   },
 
   removeItem(returnId: number, itemId: number) {
-    return http.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.removeItem?returnId=${returnId}&itemId=${itemId}`)
+    return client.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.removeItem?returnId=${returnId}&itemId=${itemId}`)
   },
 
   updateItems(returnId: number, items: MaterialPurchaseReturnItemDto[]) {
-    return http.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.updateItems?returnId=${returnId}`, items)
+    return client.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.updateItems?returnId=${returnId}`, items)
   },
 
   submit(id: number) {
-    return http.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.submit?id=${id}`)
+    return client.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.submit?id=${id}`)
   },
 
   revoke(id: number) {
-    return http.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.revoke?id=${id}`)
+    return client.post<MaterialPurchaseReturnDto>(`materialPurchaseReturn.revoke?id=${id}`)
   },
 };
 

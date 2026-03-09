@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialNature;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -30,8 +29,8 @@ public class MaterialVo {
     @Schema(description = "物料性质")
     private MaterialNature nature;
 
-    @Schema(description = "物料来源")
-    private MaterialSource source;
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
 
     @NotBlank(message = "供应商品号不能为空")
     @Size(max = 100, message = "供应商品号长度不能超过100个字符")

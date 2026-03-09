@@ -98,7 +98,7 @@ import type {InventoryQuery} from "@/application/model/query/InventoryQuery"
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 

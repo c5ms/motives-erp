@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

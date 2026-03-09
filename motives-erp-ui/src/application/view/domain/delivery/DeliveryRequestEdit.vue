@@ -6,15 +6,13 @@
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.deliveryType) }}</span>
           <span>·</span>
+          <span>{{ SysDictionary.DeliveryTradeMode.findLabel(detail.data?.tradeMode) }}</span>
+          <span>·</span>
           <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.DeliveryRequestStatus.findLabel(detail.data?.status) }}</hero-stat>
-        <hero-stat label="启运港">{{ BizDictionary.Port.findLabel(detail.data?.portOfLoading) }}</hero-stat>
-        <hero-stat label="目的港">{{ BizDictionary.Port.findLabel(detail.data?.portOfDestination) }}</hero-stat>
-        <hero-stat label="总计划数量">{{ detail.data?.totalPlanQuantity ?? 0 }}</hero-stat>
-        <hero-stat label="总到仓数量">{{ detail.data?.totalStockedQuantity ?? 0 }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
@@ -45,8 +43,17 @@
             <el-form-item class="col-span-4" label="发票号汇总">
               <div>{{ invoiceNosList.join("/") }}</div>
             </el-form-item>
+            <el-form-item label="报关模式" prop="tradeMode">
+              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable />
+            </el-form-item>
             <el-form-item label="船期" prop="shipDate">
               <el-date-picker v-model="detail.data!.shipDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD"/>
+            </el-form-item>
+            <el-form-item label="启运港" prop="portOfLoading">
+              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable placeholder="请选择启运港"/>
+            </el-form-item>
+            <el-form-item label="目的港" prop="portOfDestination">
+              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable placeholder="请选择目的港"/>
             </el-form-item>
             <el-form-item label="发货人" prop="shipper">
               <el-input v-model="detail.data!.shipper" clearable maxlength="100"/>
@@ -60,8 +67,8 @@
             <el-form-item label="装货联系人" prop="loadingContact">
               <el-input v-model="detail.data!.loadingContact" clearable maxlength="100"/>
             </el-form-item>
-            <el-form-item label="运输方式" prop="transportType">
-              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable/>
+            <el-form-item :rules="[{required:true,message:'请选择运输方式'}]" label="运输方式" prop="transportType">
+              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式"/>
             </el-form-item>
             <el-form-item label="集装箱规格" prop="containerType">
               <el-input v-model="detail.data!.containerType" clearable maxlength="100"/>
@@ -94,12 +101,6 @@
             <!--            <div class="col-span-4">
                           <el-divider>汇总</el-divider>
                           <div class="grid grid-cols-6">
-                            <el-form-item label="总计划数量" prop="totalPlanQuantity">
-                              <el-input type="number" v-model="detail.data!.totalPlanQuantity" :controls="false" :min="0"/>
-                            </el-form-item>
-                            <el-form-item label="总到仓数量" prop="totalStockedQuantity">
-                              <el-input type="number" v-model="detail.data!.totalStockedQuantity" :controls="false" :min="0"/>
-                            </el-form-item>
                             <el-form-item label="总毛重" prop="totalGrossWeight">
                               <el-input type="number" v-model="detail.data!.totalGrossWeight" :controls="false" :min="0" :precision="3"/>
                             </el-form-item>
@@ -125,6 +126,10 @@
                               :can-edit="canEdit"
                               :request-id="detail.data.id"
                               @updated="(dto) => detail.merge(dto)"/>
+      <delivery-request-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'"
+                                 :can-edit="canEdit"
+                                 :request-id="detail.data.id"
+                                 @updated="(dto) => detail.merge(dto)"/>
     </div>
   </app-page>
 </template>
@@ -137,14 +142,15 @@ import type {FormInstance} from "element-plus";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";
 import DeliveryRequestBulks from "@/application/view/domain/delivery/DeliveryRequestBulks.vue";
+import DeliveryRequestMaterials from "@/application/view/domain/delivery/DeliveryRequestMaterials.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";

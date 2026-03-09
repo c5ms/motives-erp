@@ -10,12 +10,10 @@ import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -42,6 +40,7 @@ public class ProductionContractService {
 
     private final ProductionContractRepository productionContractRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
@@ -106,8 +105,6 @@ public class ProductionContractService {
             contract.setReceivingFactory(receivingFactory);
         }
 
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        contract.tidy(schedules);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
@@ -117,7 +114,10 @@ public class ProductionContractService {
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
 
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(ProductionSchedule::clearContract);
+        for (var schedule : schedules) {
+            schedule.clearContract();
+            schedule.tidy();
+        }
         productionScheduleRepository.saveAll(schedules);
 
         productionContractRepository.delete(contract);
@@ -126,12 +126,34 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        contract.validateSchedules(schedules);
         contract.submit();
         productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
 
         settlementManager.generateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
+    }
+
+    private void adjustContractForSchedules(ProductionContract contract) {
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        for (var schedule : schedules) {
+            schedule.setContract(contract);
+            schedule.tidy();
+            productionScheduleRepository.save(schedule);
+        }
+        contract.tidy(schedules);
+
+        if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            for (var schedule : schedules) {
+                var bulkOrder = schedule.getBulkOrder();
+                if (bulkOrder != null && bulkOrder.getProductionStatus() != CompleteStatus.COMPLETED) {
+                    bulkOrder.setProductionStatus(CompleteStatus.COMPLETED);
+                    bulkOrderRepository.save(bulkOrder);
+                }
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -164,8 +186,17 @@ public class ProductionContractService {
     public ProductionContractDto addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = productionContractRepository.require(contractId);
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
-        contract.bindSchedules(schedules);
-        productionScheduleRepository.saveAll(schedules);
+        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
+        for (ProductionSchedule schedule1 : schedules) {
+            AssertionUtils.must(Objects.equals(schedule1.getFactory().getId(), contract.getFactory().getId()), "合同项必须属于指定的合同");
+            AssertionUtils.must(Objects.isNull(schedule1.getCurrency()) || Objects.equals(schedule1.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
+            schedule1.setContract(contract);
+        }
+
+        for (var schedule : schedules) {
+            schedule.tidy();
+            productionScheduleRepository.save(schedule);
+        }
 
         var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
         contract.tidy(allSchedules);
@@ -182,6 +213,7 @@ public class ProductionContractService {
         AssertionUtils.must(schedule.getContract() != null, "排产必须绑定合同");
         AssertionUtils.must(Objects.equals(schedule.getContract().getId(), contractId), "排产必须属于指定的合同");
         schedule.clearContract();
+        schedule.tidy();
         productionScheduleRepository.save(schedule);
 
         var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
@@ -215,6 +247,9 @@ public class ProductionContractService {
                     if (itemDto.getUnitPrice() != null) {
                         schedule.setUnitPrice(itemDto.getUnitPrice());
                     }
+                    if (itemDto.getCurrency() != null) {
+                        schedule.setCurrency(itemDto.getCurrency());
+                    }
                     if (itemDto.getDeliveryDate() != null) {
                         schedule.setDeliveryDate(itemDto.getDeliveryDate());
                     }
@@ -242,16 +277,6 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(contractId);
         productionManager.generateContractFileIfPossible(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
-    }
-
-    private void adjustContractForSchedules(ProductionContract contract) {
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        for (var schedule : schedules) {
-            schedule.setContract(contract);
-            schedule.tidy();
-            productionScheduleRepository.save(schedule);
-        }
-        contract.tidy(schedules);
     }
 
     @Transactional(rollbackFor = Exception.class)

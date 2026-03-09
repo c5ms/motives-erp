@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialNature;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -60,8 +59,8 @@ public class MaterialRegisterOrderDto {
     @Schema(description = "客户品号")
     private String customerArticle;
 
-    @Schema(description = "物料来源")
-    private MaterialSource source;
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
 
     @Size(max = 50)
     @Schema(description = "采购单位")

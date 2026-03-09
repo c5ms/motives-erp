@@ -85,7 +85,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import SampleProductionReportItems from "@/application/view/domain/develop/SampleProductionReportItems.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderItemDto} from "@/application/model/dto/SampleOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";

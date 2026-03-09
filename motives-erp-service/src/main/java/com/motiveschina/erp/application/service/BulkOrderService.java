@@ -1,12 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.BooleanUtil;
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
-import com.motiveschina.erp.application.permission.BulkOrderAction;
+import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
@@ -19,7 +18,7 @@ import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.core.permission.ActionManager;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +27,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +58,7 @@ public class BulkOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto save(BulkOrderDto dto) {
+        var currentUser= ServiceUtils.getCurrentUser();
         var bulkOrder = Optional.ofNullable(dto.getId()).map(bulkOrderRepository::require).orElseGet(BulkOrder::new);
 
         bulkOrder.setCustomer(customerRepository.require(dto.getCustomerId()));
@@ -74,12 +80,12 @@ public class BulkOrderService {
         bulkOrder.setMainComposition(dto.getMainComposition());
         bulkOrder.setTakingFactory(dto.getTakingFactoryId() != null ? factoryRepository.findById(dto.getTakingFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(dto.getRemark());
+        bulkOrder.setDeptId(currentUser.getDeptId());
 
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
             bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
-            bulkOrder.setScheduleStatus(CompleteStatus.PENDING);
         }
 
         if (dto.getQuotationId() != null) {
@@ -200,47 +206,6 @@ public class BulkOrderService {
         return bulkOrderRepository.findByNo(no).map(bulkOrderConverter::toDto);
     }
 
-    @Transactional(readOnly = true)
-    public Page<BulkOrderDto> queryForProduction(BulkOrderQuery query, Pageable pageable) {
-        var spec = Specifications.query(BulkOrder.class)
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
-            .and(Objects.nonNull(query.getScheduleStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.scheduleStatus), query.getScheduleStatus()))
-            .and(Objects.nonNull(query.getProductionStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.productionStatus), query.getProductionStatus()))
-            .getSpec();
-        return bulkOrderRepository.findAll(spec, pageable).map(bulkOrderConverter::toQueryResult);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public BulkOrderDto completeSchedule(Long orderId) {
-        var order = bulkOrderRepository.require(orderId);
-        order.setScheduleStatus(CompleteStatus.COMPLETED);
-        bulkOrderRepository.save(order);
-        return bulkOrderConverter.toDto(order);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public BulkOrderDto pendingSchedule(Long orderId) {
-        var order = bulkOrderRepository.require(orderId);
-        order.setScheduleStatus(CompleteStatus.ONGOING);
-        bulkOrderRepository.save(order);
-        return bulkOrderConverter.toDto(order);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public BulkOrderDto completeProduction(Long orderId) {
-        var order = bulkOrderRepository.require(orderId);
-        order.setProductionStatus(CompleteStatus.COMPLETED);
-        bulkOrderRepository.save(order);
-        return bulkOrderConverter.toDto(order);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public BulkOrderDto pendingProduction(Long orderId) {
-        var order = bulkOrderRepository.require(orderId);
-        order.setProductionStatus(CompleteStatus.ONGOING);
-        bulkOrderRepository.save(order);
-        return bulkOrderConverter.toDto(order);
-    }
 
     private void adjustPlan(BulkOrder bulkOrder) {
         if (bulkOrder.isNew()) {

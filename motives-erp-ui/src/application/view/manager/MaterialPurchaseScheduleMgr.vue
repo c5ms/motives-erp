@@ -80,7 +80,7 @@
                   <app-tag v-if="!row.isReceived" type="primary">未完成</app-tag>
                 </div>
                 <div class="grow">
-                  <progress-line :total="row.quantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                  <progress-line :total="row.purchaseQuantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
                 </div>
               </div>
               <div class=" text-xs grid grid-cols-2">
@@ -92,25 +92,32 @@
                   <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
                     <span class="text-gray-500">数量:</span>
                     <span class=" text-gray-800 font-semibold">
-                        {{ utils.formatter.number((row.quantity || 0) * row.material.conversionRate, {digits: 2}) }}
+                        {{ utils.formatter.number((row.purchaseQuantity || 0) * row.material.conversionRate, {digits: 2}) }}
                         {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
                     </span>
                   </template>
                 </div>
               </div>
-              <div class=" text-xs grid grid-cols-2">
+              <div class="text-xs grid grid-cols-3">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">采购:</span>
-                  <span class=" text-gray-800 font-semibold">
-                      {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
-                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                  <span class="text-gray-800 font-semibold">
+                    {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}
+                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
                   </span>
                 </div>
                 <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">到料：</span>
-                  <span class=" text-orange-600">
+                  <span class="text-gray-500">出运:</span>
+                  <span class="text-gray-800 font-semibold">
+                    {{ utils.formatter.number(row.shippedQty ?? 0, { digits: 2 }) }}
+                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) || '' }}
+                  </span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">到料:</span>
+                  <span class="text-orange-600">
                     {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
-                     {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
                   </span>
                 </div>
               </div>
@@ -149,8 +156,8 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import utils from "@/framework/util/Utils.ts";
@@ -247,7 +254,7 @@ const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => 
     currency: purchaseSchedule.currency,
     purpose: purchaseSchedule.purpose,
     materialCategory: purchaseSchedule.material?.category,
-    materialSource: purchaseSchedule.materialSource,
+    isCustomerSpecified: purchaseSchedule.isCustomerSpecified,
     scheduleId: purchaseSchedule.id,
     paymentMethod: purchaseSchedule.supplier?.paymentMethod,
     paymentTerm: purchaseSchedule.supplier?.paymentTerm,

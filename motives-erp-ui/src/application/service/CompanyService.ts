@@ -1,5 +1,5 @@
 import type { CompanyDto } from "@/application/model/dto/CompanyDto"
-import CompanyStatus from "@/application/model/dict/CompanyStatus.ts";
+import CompanyStatus from "@/application/model/enums/CompanyStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(company: CompanyDto) {

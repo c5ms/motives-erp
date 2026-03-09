@@ -5,19 +5,17 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
+import com.motiveschina.erp.application.actions.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFee;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
-import com.motiveschina.erp.framework.core.permission.ActionManager;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.modelmapper.ModelMapper;
@@ -68,7 +66,7 @@ public class MaterialPurchaseContractConverter {
 
     private MaterialPurchaseContractEntryDto toEntryDto(MaterialPurchaseContractEntry entry) {
         var dto = modelMapper.map(entry, MaterialPurchaseContractEntryDto.class);
-        
+
         dto.setStyleId(entry.getStyle() != null ? entry.getStyle().getId() : null);
         dto.setStyle(Optional.ofNullable(entry.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null));
         dto.setPurchaseContractId(Optional.ofNullable(entry.getContract()).map(DomainRoot::getId).orElse(null));

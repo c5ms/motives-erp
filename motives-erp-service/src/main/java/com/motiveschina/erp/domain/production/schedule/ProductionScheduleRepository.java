@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.production.schedule;
 
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,9 +19,7 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
 
     List<ProductionSchedule> findByContractId(@Param("contractId") Long contractId);
 
-    List<ProductionSchedule> findByBulkOrderIdAndFactoryId(@Param("bulkOrderId") Long bulkOrderId, @Param("factoryId") Long factoryId);
+    List<ProductionSchedule> findByCustomerAndDeliveryStatus(Customer customer, CompleteStatus deliveryStatus);
 
-    List<ProductionSchedule> findByCustomerAndIsDelivered(Customer customer, boolean isDelivered);
-
-    List<ProductionSchedule> findByIsDeliveredFalse();
+    List<ProductionSchedule> findByDeliveryStatusNot(CompleteStatus deliveryStatus);
 }

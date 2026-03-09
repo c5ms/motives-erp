@@ -27,8 +27,7 @@ public class CommentService {
     @Transactional(readOnly = true)
     public Page<Comment> query(CommentQuery query, Pageable pageable) {
         var spec = Specifications.query(Comment.class)
-            .and(Objects.nonNull(query.getBusinessType()), (root, q, b) -> b.equal(root.get("businessType"), query.getBusinessType()))
-            .and(Objects.nonNull(query.getBusinessId()), (root, q, b) -> b.equal(root.get("businessId"), query.getBusinessId()))
+            .and(query.getOrderNo() != null && !query.getOrderNo().isBlank(), (root, q, b) -> b.equal(root.get("orderNo"), query.getOrderNo()))
             .getSpec();
         return commentRepository.findAll(spec, pageable);
     }
@@ -45,8 +44,7 @@ public class CommentService {
         }
 
         if (c.getId() == null) {
-            c.setBusinessType(dto.getBusinessType());
-            c.setBusinessId(dto.getBusinessId());
+            c.setOrderNo(dto.getOrderNo());
             c.setParentId(dto.getParentId() != null ? dto.getParentId() : 0L);
             c.setLevel(dto.getLevel() != null ? dto.getLevel() : CommentLevel.COMMENT);
         }
@@ -60,8 +58,7 @@ public class CommentService {
         AssertionUtils.must(dto.getParentId() != null && dto.getParentId() > 0, "回复必须指定父评论ID");
         Comment parent = commentRepository.require(dto.getParentId());
         Comment c = new Comment();
-        c.setBusinessType(parent.getBusinessType());
-        c.setBusinessId(parent.getBusinessId());
+        c.setOrderNo(parent.getOrderNo());
         c.setParentId(parent.getId());
         c.setLevel(CommentLevel.REPLY);
         c.setContent(dto.getContent());

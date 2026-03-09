@@ -31,7 +31,7 @@ import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import companyApi from "@/application/api/companyApi.ts";
 import type {CompanyDto} from "@/application/model/dto/CompanyDto"
-import CompanyStatus from "@/application/model/dict/CompanyStatus.ts";
+import CompanyStatus from "@/application/model/enums/CompanyStatus.ts";
 
 defineProps<{
   disabled?: boolean

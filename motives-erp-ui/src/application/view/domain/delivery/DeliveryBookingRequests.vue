@@ -13,20 +13,19 @@
       <el-table-column label="出运委托号" prop="no" width="130"/>
       <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
       <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
       <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
-      <el-table-column align="right" label="总计划数量" prop="totalPlanQuantity" width="90"/>
-      <el-table-column align="right" label="总到仓数量" prop="totalStockedQuantity" width="90"/>
       <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
       <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
-      <el-table-column align="right" label="总纸箱" prop="totalCarton" width="75"/>
       <el-table-column align="right" label="总体积" prop="totalVolume" width="80"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalValue" width="95"/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
+      <el-table-column align="right" label="总价值" prop="totalValue" width="95" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column align="right" label="总纸箱" prop="totalCarton" width="75"/>
+      <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
       <el-table-column label="集装箱规格" prop="containerType" show-overflow-tooltip width="95"/>
-      <el-table-column align="right" label="箱数" prop="containerQuantity" width="65"/>
+      <el-table-column align="right" label="总集装箱" prop="containerQuantity" width="65"/>
       <el-table-column label="装箱方式" prop="packingDescription" show-overflow-tooltip width="90"/>
       <el-table-column align="right" label="装箱顺序" prop="packingSequence" width="85"/>
       <el-table-column align="center" label="订舱箱型" width="85">
@@ -107,12 +106,11 @@
         <el-table-column label="出运委托号" prop="no" width="130"/>
         <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
         <el-table-column :formatter="appGridFormatter.array('/')" label="发票号" min-width="140" prop="invoiceNos"/>
-        <el-table-column align="right" label="总计划数量" prop="totalPlanQuantity" width="90"/>
-        <el-table-column align="right" label="总到仓数量" prop="totalStockedQuantity" width="90"/>
         <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
         <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
         <el-table-column align="right" label="总体积" prop="totalVolume" width="80"/>
@@ -143,8 +141,8 @@ import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

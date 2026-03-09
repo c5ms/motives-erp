@@ -41,7 +41,7 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import SampleOrderService from "@/application/service/SampleOrderService.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

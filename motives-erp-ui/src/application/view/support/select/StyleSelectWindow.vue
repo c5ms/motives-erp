@@ -57,7 +57,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import styleApi from "@/application/api/styleApi.ts";
 import type {StyleDto} from "@/application/model/dto/StyleDto";
 import type {StyleQuery} from "@/application/model/query/StyleQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const emits = defineEmits<{

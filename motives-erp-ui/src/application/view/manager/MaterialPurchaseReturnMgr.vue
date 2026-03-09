@@ -94,7 +94,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import MaterialPurchaseReturnService from "@/application/service/MaterialPurchaseReturnService.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

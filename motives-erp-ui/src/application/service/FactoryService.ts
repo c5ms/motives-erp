@@ -1,5 +1,5 @@
 import type { FactoryDto } from "@/application/model/dto/FactoryDto"
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(factory: FactoryDto) {

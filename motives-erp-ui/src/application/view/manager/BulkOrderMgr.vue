@@ -34,7 +34,7 @@
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
-          <el-table-column label="排产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+          <el-table-column label="生产" prop="productionStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="客户订单号" prop="po" v-slot="{row}" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
@@ -73,9 +73,9 @@
           <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="操作" align="center" fixed="right" width="160" v-slot="{row}">
             <el-button-group>
-              <el-button :icon="Comment" title="评论" @click="openCommentDrawer(row)"/>
+              <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-              <el-button :disabled="row.action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
+              <el-button :disabled="row.$action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -130,16 +130,11 @@
 
   <bulk-order-edit v-if="id" :id="id!" @deleted="backToList"/>
 
-  <comment-drawer
-    v-model="commentDrawerVisible"
-    :business-id="commentDrawerRow?.id ?? null"
-    :business-type="commentDrawerRow ? CommentBusinessType.BULK_ORDER.name : ''"
-    :title="commentDrawerRow ? `订单评论 - ${commentDrawerRow.no}` : '评论'"/>
 </template>
 
 <script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
-import {Add, Comment, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -154,14 +149,14 @@ import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
-import BulkOrderStatus from "@/application/model/dict/BulkOrderStatus.ts";
+import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
@@ -169,8 +164,7 @@ import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import CommentDrawer from "@/application/view/support/comment/CommentDrawer.vue";
-import CommentBusinessType from "@/application/model/dict/CommentBusinessType.ts";
+import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
@@ -180,14 +174,6 @@ const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();
 const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
 const {id, backToList, openById, onBackToList} = useOpenById();
-const commentDrawerVisible = ref(false);
-const commentDrawerRow = ref<BulkOrderDto | null>(null);
-
-const openCommentDrawer = (row: BulkOrderDto) => {
-  commentDrawerRow.value = row;
-  commentDrawerVisible.value = true;
-};
-
 const queryBulkOrder = async (reset: boolean = false) => {
   try {
     reset && bulkOrderGridParams.reset();

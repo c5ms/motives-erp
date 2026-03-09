@@ -190,7 +190,7 @@ const handlePurchase = (row: MaterialRequestDto) => {
     requestId: row.id,
     materialId: row.material?.id,
     material: row.material,
-    quantity: XEUtils.divide(row.pendingQty || 0, row.material?.conversionRate || 1),
+    purchaseQuantity: XEUtils.divide(row.pendingQty || 0, row.material?.conversionRate || 1),
     deliveryDate: undefined,
     remark: undefined,
     currency: row.material?.purchaseCurrency,

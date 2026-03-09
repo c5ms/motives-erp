@@ -5,14 +5,12 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -84,8 +82,8 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "material_category")
     private MaterialCategory materialCategory;
 
-    @Column(name = "material_source")
-    private MaterialSource materialSource;
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
 
     @Column(name = "inventory_transfer_order_id")
     private Long inventoryTransferOrderId;
@@ -122,6 +120,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
 
         transfer.deliveryDate = deliveryDate;
         transfer.purpose = plan.getPurpose();
+        transfer.isCustomerSpecified = Boolean.TRUE.equals(plan.getIsCustomerSpecified());
         return transfer;
     }
 
@@ -130,7 +129,6 @@ public class MaterialTransfer extends AbstractDomainRoot {
         if (material != null) {
             this.supplier = material.getSupplier();
             this.materialCategory = material.getCategory();
-            this.materialSource = material.getSource();
             this.currency = material.getPurchaseCurrency();
         }
         this.tidy();

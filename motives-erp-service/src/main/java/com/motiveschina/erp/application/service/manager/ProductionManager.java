@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.service.manager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -41,40 +41,20 @@ public class ProductionManager {
             return;
         }
 
+        // 检查是否已存在排产，不存在则创建空白排产计划
+        var existingSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        if (existingSchedules.isEmpty()) {
+            var schedule = ProductionSchedule.create(order);
+            productionScheduleRepository.save(schedule);
+        }
+
         var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
         order.updateScheduleProgress(allSchedules);
 
         var allReports = productionReportRepository.findByBulkOrderId(order.getId());
         order.updateProductionProgress(allReports);
 
-        order.setScheduleStatus(CompleteStatus.ONGOING);
-        bulkOrderRepository.save(order);
-    }
-
-
-    /**
-     * 做生产计划
-     *
-     * @param schedule 排产记录
-     */
-    public void createSchedule(ProductionSchedule schedule) {
-        productionScheduleRepository.save(schedule);
-        var order = schedule.getBulkOrder();
-        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-        order.updateScheduleProgress(allSchedules);
-        bulkOrderRepository.save(order);
-    }
-
-    /**
-     * 撤销生产计划
-     *
-     * @param schedule 排产记录
-     */
-    public void deleteSchedule(ProductionSchedule schedule) {
-        var order = schedule.getBulkOrder();
-        productionScheduleRepository.delete(schedule);
-        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-        order.updateScheduleProgress(allSchedules);
+        order.setProductionStatus(CompleteStatus.PENDING);
         bulkOrderRepository.save(order);
     }
 
@@ -88,6 +68,13 @@ public class ProductionManager {
         var order = report.getBulkOrder();
         var allReports = productionReportRepository.findByBulkOrderId(order.getId());
         order.updateProductionProgress(allReports);
+
+        var schedule = report.getSchedule();
+        if (schedule != null) {
+            schedule.updateProducedQuantity(allReports);
+            productionScheduleRepository.save(schedule);
+        }
+
         bulkOrderRepository.save(order);
     }
 
@@ -101,6 +88,13 @@ public class ProductionManager {
         productionReportRepository.delete(report);
         var allReports = productionReportRepository.findByBulkOrderId(order.getId());
         order.updateProductionProgress(allReports);
+
+        var schedule = report.getSchedule();
+        if (schedule != null) {
+            schedule.updateProducedQuantity(allReports);
+            productionScheduleRepository.save(schedule);
+        }
+
         bulkOrderRepository.save(order);
     }
 
@@ -111,8 +105,18 @@ public class ProductionManager {
             var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.SHIPPED);
             schedule.setDeliveredQty(totalDelivered);
 
-            var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
-            schedule.setIsDelivered(hasFinished);
+            // 判断走货状态：有走货数量就是走货中，有最后一次走货就是走货完成
+            var hasAnyShipment = totalDelivered != null && totalDelivered > 0;
+            var hasFinalShipment = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.SHIPPED);
+
+            schedule.setDeliveryStatus(CompleteStatus.PENDING);
+            if (hasAnyShipment) {
+                schedule.setDeliveryStatus(CompleteStatus.ONGOING);
+            }
+            if (hasFinalShipment) {
+                schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
+            }
+
             productionScheduleRepository.save(schedule);
         }
     }

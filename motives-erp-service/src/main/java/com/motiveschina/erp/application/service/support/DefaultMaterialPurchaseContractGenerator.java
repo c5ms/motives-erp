@@ -6,7 +6,7 @@ import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
-import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;

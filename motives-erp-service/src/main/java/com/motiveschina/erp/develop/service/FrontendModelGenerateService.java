@@ -1,5 +1,7 @@
 package com.motiveschina.erp.develop.service;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
@@ -13,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.Arrays;
 
 @Service
 public class FrontendModelGenerateService {
@@ -112,8 +113,8 @@ public class FrontendModelGenerateService {
     }
 
     private void generateTsForClass(Class<?> cls, String subDir, Path outputDir,
-                                   Set<String> generated, Map<Class<?>, String> allClasses,
-                                   Set<Class<?>> processed) {
+                                    Set<String> generated, Map<Class<?>, String> allClasses,
+                                    Set<Class<?>> processed) {
         if (processed.contains(cls)) return;
         var importMap = new TreeMap<String, String>();
 
@@ -121,7 +122,12 @@ public class FrontendModelGenerateService {
         for (Field f : cls.getDeclaredFields()) {
             if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
             var tsType = toTsType(f.getGenericType(), importMap, allClasses);
-            fields.add("  " + f.getName() + "?: " + tsType + ";");
+            var jsonProperty = f.getAnnotation(JsonProperty.class);
+            if (null != jsonProperty) {
+                fields.add("  " + jsonProperty.value() + "?: " + tsType + ";");
+            } else {
+                fields.add("  " + f.getName() + "?: " + tsType + ";");
+            }
         }
 
         var sb = new StringBuilder();
@@ -167,8 +173,8 @@ public class FrontendModelGenerateService {
         }
         if (type instanceof Class<?> c) {
             if (c.getInterfaces().length > 0 &&
-                Arrays.stream(c.getInterfaces()).anyMatch(i -> i.getName().equals("com.motiveschina.erp.framework.core.permission.Permission"))) {
-                return generatePermissionTsType(c);
+                Arrays.stream(c.getInterfaces()).anyMatch(i -> i.getName().equals("com.motiveschina.erp.framework.core.action.Action"))) {
+                return generateActionTsType(c);
             }
             return resolveSimpleTsType(c, importMap, allClasses, false);
         }
@@ -179,11 +185,11 @@ public class FrontendModelGenerateService {
      * 为 Permission 实现类生成 TypeScript 类型
      * 将 Permit 字段转换为 {canXxx: boolean} 形式
      */
-    private String generatePermissionTsType(Class<?> permissionClass) {
+    private String generateActionTsType(Class<?> permissionClass) {
         var fields = new ArrayList<String>();
         for (Field f : permissionClass.getDeclaredFields()) {
             if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
-            if (f.getType().getName().equals("com.motiveschina.erp.framework.core.permission.Permit")) {
+            if (f.getType().getName().equals(Allow.class.getName())) {
                 // 将字段名从驼峰转为 canXxx 形式（如果还不是以 can 开头）
                 var fieldName = f.getName();
                 fields.add(fieldName + ": boolean");

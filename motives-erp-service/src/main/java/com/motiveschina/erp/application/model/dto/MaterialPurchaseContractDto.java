@@ -3,13 +3,12 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
+import com.motiveschina.erp.application.actions.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -34,6 +33,9 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY,value = "$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseContractAction action;
 
     @Schema(description = "合同编号")
     private OrderNo no;
@@ -92,8 +94,8 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "物料类别")
     private MaterialCategory materialCategory;
 
-    @Schema(description = "物料类型")
-    private MaterialSource materialSource;
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
 
     @Schema(description = "采购目的")
     private MaterialRequestPurpose purpose;
@@ -119,9 +121,6 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseContractAction action;
 
     // 一对多关系，如果是 NULL，表示是列表查询，不输出
     @Valid

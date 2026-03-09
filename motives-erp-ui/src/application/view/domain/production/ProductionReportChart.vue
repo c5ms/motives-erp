@@ -27,22 +27,25 @@ const updateChart = () => {
       return;
     }
   }
-  const dateMap = new Map<string, { online: number, offline: number }>();
+  const dateMap = new Map<string, { online: number, offline: number, packaging: number }>();
   props.reports.forEach(report => {
     if (report.reportDate) {
       const date = report.reportDate;
       const online = report.onlineQuantity || 0;
       const offline = report.offlineQuantity || 0;
-      const existing = dateMap.get(date) || {online: 0, offline: 0};
+      const packaging = report.packagingQuantity || 0;
+      const existing = dateMap.get(date) || {online: 0, offline: 0, packaging: 0};
       dateMap.set(date, {
         online: existing.online + online,
-        offline: existing.offline + offline
+        offline: existing.offline + offline,
+        packaging: existing.packaging + packaging
       });
     }
   });
   const dates = Array.from(dateMap.keys()).sort();
   const onlineQuantities = dates.map(date => dateMap.get(date)?.online || 0);
   const offlineQuantities = dates.map(date => dateMap.get(date)?.offline || 0);
+  const packagingQuantities = dates.map(date => dateMap.get(date)?.packaging || 0);
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
@@ -74,12 +77,34 @@ const updateChart = () => {
     },
     yAxis: {
       type: 'value',
-      name: '数量(件)',
+      name: '数量 (件)',
       axisLabel: {
         formatter: '{value}'
       }
     },
     series: [
+      {
+        name: '下线数量',
+        type: 'line',
+        smooth: true,
+        data: offlineQuantities,
+        itemStyle: {
+          color: '#67C23A'
+        },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              {offset: 0, color: 'rgba(103, 194, 58, 0.3)'},
+              {offset: 1, color: 'rgba(103, 194, 58, 0.1)'}
+            ]
+          }
+        }
+      },
       {
         name: '上线数量',
         type: 'line',
@@ -103,12 +128,12 @@ const updateChart = () => {
         }
       },
       {
-        name: '下线数量',
+        name: '包装数量',
         type: 'line',
         smooth: true,
-        data: offlineQuantities,
+        data: packagingQuantities,
         itemStyle: {
-          color: '#67C23A'
+          color: '#E6A23C'
         },
         areaStyle: {
           color: {
@@ -118,8 +143,8 @@ const updateChart = () => {
             x2: 0,
             y2: 1,
             colorStops: [
-              {offset: 0, color: 'rgba(103, 194, 58, 0.3)'},
-              {offset: 1, color: 'rgba(103, 194, 58, 0.1)'}
+              {offset: 0, color: 'rgba(230, 162, 60, 0.3)'},
+              {offset: 1, color: 'rgba(230, 162, 60, 0.1)'}
             ]
           }
         }

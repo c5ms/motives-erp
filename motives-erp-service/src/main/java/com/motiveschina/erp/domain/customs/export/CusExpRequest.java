@@ -6,12 +6,13 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class CusExpRequest extends AbstractDomainRoot {
     private OrderNo no;
 
     // 相关发票
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
 

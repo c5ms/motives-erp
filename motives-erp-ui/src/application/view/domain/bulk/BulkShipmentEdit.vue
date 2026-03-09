@@ -120,15 +120,15 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BulkShipmentStatus from "@/application/model/dict/BulkShipmentStatus.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{

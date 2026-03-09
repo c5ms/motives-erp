@@ -1,5 +1,5 @@
 import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
-import BulkQuotationStatus from "@/application/model/dict/BulkQuotationStatus.ts";
+import BulkQuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";
 import {allTrue, anyTrue, isExisting, isEmpty, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canEdit(quotation: BulkQuotationDto) {

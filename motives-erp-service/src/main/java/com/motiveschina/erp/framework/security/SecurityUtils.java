@@ -59,7 +59,7 @@ public class SecurityUtils {
      * @return 权限集
      */
     public static Set<String> getAuthorities() {
-        return getCurrentSubject().getAuthorities();
+        return getCurrentSubject().getPermissions();
     }
 
 
@@ -70,7 +70,7 @@ public class SecurityUtils {
      * @return true 表示拥有
      */
     public static boolean checkHasRole(String role) {
-        return getCurrentSubject().getAuthorities().contains(ROLE_PREFIX + role);
+        return getCurrentSubject().getPermissions().contains(ROLE_PREFIX + role);
     }
 
 
@@ -81,7 +81,7 @@ public class SecurityUtils {
      * @return true 表示拥有
      */
     public static boolean checkHasAuthorities(String auth) {
-        return getCurrentSubject().getAuthorities().contains(auth);
+        return getCurrentSubject().getPermissions().contains(auth);
     }
 
     /**

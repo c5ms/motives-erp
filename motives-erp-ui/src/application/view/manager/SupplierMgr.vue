@@ -225,9 +225,9 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SupplierService from "@/application/service/SupplierService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')
 const supplierEditor = useDataEditor<SupplierDto>();

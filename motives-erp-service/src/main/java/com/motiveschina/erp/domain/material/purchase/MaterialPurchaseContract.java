@@ -11,7 +11,6 @@ import com.motiveschina.erp.domain.sys.clause.Clause;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -76,9 +75,8 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_source", length = 20)
-    private MaterialSource materialSource;
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
@@ -210,7 +208,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             && this.purpose == purchaseSchedule.getPurpose()
             && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
             && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
-            && this.materialSource == purchaseSchedule.getMaterial().getSource();
+            && Objects.equals(this.isCustomerSpecified, purchaseSchedule.getIsCustomerSpecified());
     }
 
 }

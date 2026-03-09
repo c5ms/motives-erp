@@ -2,7 +2,7 @@ export interface MaterialPurchaseContractQuery {
   supplierId?: number;
   customerId?: number;
   materialCategory?: string;
-  materialSource?: string;
+  isCustomerSpecified?: boolean;
   purpose?: string;
   companyId?: number;
   status?: string;

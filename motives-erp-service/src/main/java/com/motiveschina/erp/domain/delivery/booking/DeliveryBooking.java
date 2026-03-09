@@ -2,17 +2,19 @@ package com.motiveschina.erp.domain.delivery.booking;
 
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,6 +39,11 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private DeliveryGoodType goodType = DeliveryGoodType.BULK;
 
+    // 报关模式
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trade_mode", length = 30)
+    private DeliveryTradeMode tradeMode = DeliveryTradeMode.EXPORT;
+
     // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -51,12 +58,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 1000)
     private String remark;
-
-    @Column(name = "total_plan_quantity")
-    private Integer totalPlanQuantity;
-
-    @Column(name = "total_stocked_quantity")
-    private Integer totalStockedQuantity;
 
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
@@ -77,7 +78,7 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Column(name = "total_container_quantity")
     private Integer totalContainerQuantity;
 
-    @Convert(converter = StringListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
 
@@ -118,8 +119,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
 
     public void updateFromRequests(Collection<DeliveryRequest> requests) {
         if (requests == null || requests.isEmpty()) {
-            this.totalPlanQuantity = 0;
-            this.totalStockedQuantity = 0;
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = 0;
@@ -129,16 +128,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalPlanQuantity = requests.stream()
-            .map(DeliveryRequest::getTotalPlanQuantity)
-            .filter(Objects::nonNull)
-            .mapToInt(Integer::intValue)
-            .sum();
-        this.totalStockedQuantity = requests.stream()
-            .map(DeliveryRequest::getTotalStockedQuantity)
-            .filter(Objects::nonNull)
-            .mapToInt(Integer::intValue)
-            .sum();
         this.totalGrossWeight = requests.stream()
             .map(DeliveryRequest::getTotalGrossWeight)
             .filter(Objects::nonNull)

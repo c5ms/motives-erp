@@ -1,35 +1,35 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { ThirdCompanyQuery } from "@/application/model/query/ThirdCompanyQuery";
 import type { ThirdCompanyDto } from "@/application/model/dto/ThirdCompanyDto";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const thirdCompanyApi = {
   query(params: ThirdCompanyQuery, page: PageQuery) {
-    return http.get<PageResult<ThirdCompanyDto>>('thirdCompany.query', {...params, ...page})
+    return client.get<PageResult<ThirdCompanyDto>>('thirdCompany.query', {...params, ...page})
   },
 
   getById(id: number) {
-    return http.get<ThirdCompanyDto>(`thirdCompany.getById?id=${id}`)
+    return client.get<ThirdCompanyDto>(`thirdCompany.getById?id=${id}`)
   },
 
   save(thirdCompany: ThirdCompanyDto) {
-    return http.post<ThirdCompanyDto>('thirdCompany.save', thirdCompany)
+    return client.post<ThirdCompanyDto>('thirdCompany.save', thirdCompany)
   },
 
   delete(id: number) {
-    return http.post(`thirdCompany.delete?id=${id}`)
+    return client.post(`thirdCompany.delete?id=${id}`)
   },
 
   submit(id: number) {
-    return http.post<ThirdCompanyDto>(`thirdCompany.submit?id=${id}`)
+    return client.post<ThirdCompanyDto>(`thirdCompany.submit?id=${id}`)
   },
 
   enable(id: number) {
-    return http.post<ThirdCompanyDto>(`thirdCompany.enable?id=${id}`)
+    return client.post<ThirdCompanyDto>(`thirdCompany.enable?id=${id}`)
   },
 
   disable(id: number) {
-    return http.post<ThirdCompanyDto>(`thirdCompany.disable?id=${id}`)
+    return client.post<ThirdCompanyDto>(`thirdCompany.disable?id=${id}`)
   }
 };
 

@@ -5,11 +5,12 @@ import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.LongListConverter;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ public class BulkTechnic extends AbstractDomainRoot {
     @Column(name = "description")
     private String description;
 
-    @Convert(converter = LongListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "files", columnDefinition = "JSON")
     private List<Long> files = new ArrayList<>();
 

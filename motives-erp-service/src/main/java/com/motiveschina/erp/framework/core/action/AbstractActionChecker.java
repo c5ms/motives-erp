@@ -1,0 +1,24 @@
+package com.motiveschina.erp.framework.core.action;
+
+import cn.hutool.core.util.TypeUtil;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+
+public abstract class AbstractActionChecker<E extends AbstractDomainRoot, P extends Action> implements ActionChecker<P> {
+
+    @SuppressWarnings("unchecked")
+    private Class<E> getClazz() {
+        return (Class<E>) TypeUtil.getClass(TypeUtil.getTypeArgument(this.getClass(), 0));
+    }
+
+    @Override
+    public boolean supports(AbstractDomainRoot entity) {
+        return getClazz().isInstance(entity);
+    }
+
+    @Override
+    public final P authorize(AbstractDomainRoot entity) {
+        return doAuthorize(getClazz().cast(entity));
+    }
+
+    protected abstract P doAuthorize(E entity);
+}

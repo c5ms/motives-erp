@@ -101,7 +101,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 import utils from "@/framework/util/Utils.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {SystemDefaults} from "@/application/common/const.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

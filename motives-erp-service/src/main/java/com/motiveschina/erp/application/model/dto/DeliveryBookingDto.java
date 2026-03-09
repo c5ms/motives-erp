@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -42,17 +43,14 @@ public class DeliveryBookingDto {
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;
 
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
+
     @Schema(description = "费用分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
 
     @Schema(description = "备注")
     private String remark;
-
-    @Schema(description = "总计划数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalPlanQuantity;
-
-    @Schema(description = "总到仓数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalStockedQuantity;
 
     @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalGrossWeight;

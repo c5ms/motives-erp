@@ -15,7 +15,7 @@ import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;

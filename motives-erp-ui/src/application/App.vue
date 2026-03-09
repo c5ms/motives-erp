@@ -1,5 +1,4 @@
 <template>
-  <router-view v-if="visibles.main"/>
 
   <div class="loading" v-if="visibles.loading">
     <div class="loading__icon">
@@ -14,6 +13,42 @@
     </div>
   </div>
 
+
+  <div class="flex flex-col h-full w-full  cursor-default" v-if="visibles.main">
+    <el-config-provider :locale="zhCn" :size="size">
+      <app-layout :menus="application.menus as Array<Menu>" :subject="auth.subject">
+        <template #menuHeader>
+          <div class="flex items-center space-x-4">
+            <div class="app-logo">
+              <router-link :to="{path:'/'}" class="flex items-center px-2">
+                <img :src="assets.logo" class="h-6 mr-2" alt="">
+                <span class="text-sm font-medium text-white">{{ title.original }}</span>
+              </router-link>
+            </div>
+          </div>
+        </template>
+        <template #menuUser>
+          <div class="flex space-x-2 justify-center items-center hover:text-stone-200">
+            <div class="font-medium flex justify-center items-center space-x-2 text-sm" v-if="!auth.isAnonymous">
+              <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
+              <div class="text-center">
+                <p class="text-xs">{{ auth.displayName }}</p>
+                <p class="text-xs text-gray-400">{{ auth.displayDeptName }}</p>
+              </div>
+            </div>
+            <div v-if="!auth.isAnonymous">
+              <el-button link type="primary" size="small" @click="handleLogout">登出</el-button>
+            </div>
+            <div v-else>
+              <el-button link type="primary" size="small" @click="handleOpenLogin">登录</el-button>
+            </div>
+          </div>
+        </template>
+      </app-layout>
+    </el-config-provider>
+    <login v-if="state.showLogin"/>
+  </div>
+
   <login v-if="visibles.login"/>
 
   <el-result icon="error" v-if="visibles.error" title="服务器错误" sub-title="服务器错误,请联系技术人员">
@@ -25,19 +60,38 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, reactive} from "vue";
+import {computed, onMounted, reactive, ref} from "vue";
 import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/page/Login.vue";
-import bizDictionaryManager from "@/application/model/dictionary/BizDictionaryLoader.ts";
+import bizDictionaryManager from "@/application/dictionary/BizDictionaryLoader.ts";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
 import DingDingService from "@/application/service/DingDingService.ts";
+import zhCn from "element-plus/es/locale/lang/zh-cn";
+import type Menu from "@/framework/util/Menu.ts";
+import assets from "@/application/assets";
+import AppLayout from "@/framework/layout/AppLayout.vue";
+import useHtmlTitle from "@/framework/util/UseHtmlTitle.ts";
+import notifier from "@/framework/util/Notifier.ts";
 
 const auth = useAuthentication()
+const title = useHtmlTitle()
+const size = ref<'small' | 'default'>('small');
+
 const state = reactive({
+  showLogin: false,
   isLoading: true,
   err: null as any
 })
 
+const handleLogout = async () => {
+  await notifier.messageConfirm('您确定要退出系统吗？')
+  await auth.logout();
+  window.location.reload()
+}
+
+const handleOpenLogin = () => {
+  state.showLogin = true;
+}
 
 const initialize = async () => {
   state.isLoading = true
@@ -62,6 +116,8 @@ const initialize = async () => {
     // 读取用户身份
     await auth.load()
 
+    // 检查菜单权限
+    application.checkPermission(auth.subject.permissions)
   } catch (e) {
     state.err = e
   } finally {
@@ -83,6 +139,7 @@ onMounted(initialize)
 </script>
 
 <style>
+@import "@/framework/theme/theme.css";
 
 .loading {
   background-color: #303133;

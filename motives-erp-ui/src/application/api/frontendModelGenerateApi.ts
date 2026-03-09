@@ -1,8 +1,8 @@
-import http from "@/application/common/http.ts";
+import client from "@/framework/util/apiClient.ts";
 
 const frontendModelGenerateApi = {
   generate(outputDir?: string) {
-    return http.post<{ generated: string[] }>("dev.frontendModel.generate", null, { params: { outputDir } });
+    return client.post<{ generated: string[] }>("dev.frontendModel.generate", null, { params: { outputDir } });
   },
 };
 

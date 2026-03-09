@@ -100,7 +100,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "ship_quantity")
     private Integer shipQuantity = 0;
 
-    // 实际到仓数量
+    // 到仓数量
     @Column(name = "stocked_quantity")
     private Integer stockedQuantity = 0;
 

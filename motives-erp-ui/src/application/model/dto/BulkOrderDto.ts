@@ -10,10 +10,10 @@ import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkOrderDto {
   id?: number;
-  version?: number;
-  createAt?: string;
-  updateAt?: string;
-  action?: {
+  ?: number;
+  ?: string;
+  ?: string;
+  $action?: {
     edit: boolean;
     submit: boolean;
     delete: boolean;

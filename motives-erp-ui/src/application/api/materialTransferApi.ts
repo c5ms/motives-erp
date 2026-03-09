@@ -1,27 +1,27 @@
-import http from "@/application/common/http.ts";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
 import type { MaterialTransferQuery } from "@/application/model/query/MaterialTransferQuery";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialTransferApi = {
   query(params: MaterialTransferQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialTransferDto>>("materialTransfer.query", {...params, ...page});
+    return client.get<PageResult<MaterialTransferDto>>("materialTransfer.query", {...params, ...page});
   },
 
   listByPlanId(planId: number) {
-    return http.get<MaterialTransferDto[]>(`materialTransfer.listByPlanId?planId=${planId}`);
+    return client.get<MaterialTransferDto[]>(`materialTransfer.listByPlanId?planId=${planId}`);
   },
 
   saveTransfer(planId: number, transfer: MaterialTransferDto) {
-    return http.post<MaterialTransferDto>(`materialTransfer.saveTransfer?planId=${planId}`, transfer);
+    return client.post<MaterialTransferDto>(`materialTransfer.saveTransfer?planId=${planId}`, transfer);
   },
 
   deleteTransfer(id: number) {
-    return http.post(`materialTransfer.deleteTransfer?id=${id}`);
+    return client.post(`materialTransfer.deleteTransfer?id=${id}`);
   },
 
   queryAvailableForTransferOrder(params: MaterialTransferQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialTransferDto>>("materialTransfer.queryAvailableForTransferOrder", {...params, ...page});
+    return client.get<PageResult<MaterialTransferDto>>("materialTransfer.queryAvailableForTransferOrder", {...params, ...page});
   },
 };
 

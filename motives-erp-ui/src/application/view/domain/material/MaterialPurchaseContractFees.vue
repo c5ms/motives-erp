@@ -44,7 +44,7 @@ import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto.ts";
@@ -57,7 +57,7 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const canEdit = computed(() => props.contract?.action?.edit === true)
+const canEdit = computed(() => props.contract?.$action?.edit === true)
 
 const {
   markChanged,

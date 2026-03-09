@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -49,7 +50,6 @@ public class BulkShipmentService {
         if (shipment.isNew()) {
             AssertionUtils.must(dto.getProductionScheduleId() != null, "请选择排产");
             var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId()).orElseThrow(() -> BusinessException.of("排产不存在"));
-            AssertionUtils.must(!schedule.getIsCompleted(), "该排产已完成，不可创建走货计划");
             AssertionUtils.must(schedule.getBulkOrder() != null, "排产未关联大货订单");
             AssertionUtils.must(schedule.getCustomer() != null, "排产未关联客户");
 
@@ -103,14 +103,14 @@ public class BulkShipmentService {
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listAllSchedulesForTree() {
-        var schedules = productionScheduleRepository.findByIsDeliveredFalse();
+        var schedules = productionScheduleRepository.findByDeliveryStatusNot(CompleteStatus.COMPLETED);
         return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listSchedulesForCreate(Long customerId) {
         var customer = customerRepository.require(customerId);
-        var schedules = productionScheduleRepository.findByCustomerAndIsDelivered(customer, false);
+        var schedules = productionScheduleRepository.findByCustomerAndDeliveryStatus(customer, CompleteStatus.PENDING);
         return new ArrayList<>(schedules).stream()
             .map(productionScheduleConverter::toDto)
             .toList();

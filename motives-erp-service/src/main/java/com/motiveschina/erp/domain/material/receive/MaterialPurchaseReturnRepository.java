@@ -14,6 +14,9 @@ public interface MaterialPurchaseReturnRepository extends DomainRepository<Mater
     @Query("select r from MaterialPurchaseReturn r left join fetch r.items where r.id = :id")
     Optional<MaterialPurchaseReturn> findByIdWithItems(@Param("id") Long id);
 
+    @Query("select count(item) > 0 from MaterialPurchaseReturnItem item where item.purchaseId = :purchaseId")
+    boolean existsByPurchaseId(@Param("purchaseId") Long purchaseId);
+
     @Query("select coalesce(sum(item.returnQty), 0) from MaterialPurchaseReturnItem item where item.purchaseId = :purchaseId and item.materialPurchaseReturn.status = :status")
     BigDecimal sumReturnedQty(@Param("purchaseId") Long purchaseId, @Param("status") MaterialPurchaseReturnStatus status);
 

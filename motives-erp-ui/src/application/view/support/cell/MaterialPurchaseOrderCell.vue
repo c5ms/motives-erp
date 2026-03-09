@@ -18,7 +18,7 @@
 </template>
 
 <script lang="ts" setup>
-import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import sysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 

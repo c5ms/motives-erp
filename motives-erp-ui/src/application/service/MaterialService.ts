@@ -1,5 +1,5 @@
 import type { MaterialDto } from "@/application/model/dto/MaterialDto"
-import MaterialStatus from "@/application/model/dict/MaterialStatus.ts";
+import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canDelete(material: MaterialDto) {

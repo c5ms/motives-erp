@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
-import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
@@ -56,7 +56,7 @@ public class ApprovalService {
             else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = currentUserId;
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
-            dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getContractNo(),
+            dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getNo(),
             originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
         var page = dingApprovalRepository.findAll(spec, pageable);
         return page.map(purchaseApprovalConverter::toDto);
@@ -294,7 +294,7 @@ public class ApprovalService {
     }
 
     private org.springframework.data.jpa.domain.Specification<DingApproval> buildDingApprovalSpec(String processInstanceId, String title, String status,
-                                                                                                  String processCode, String businessId, String contractNo, String originatorUserId,
+                                                                                                  String processCode, String businessId, String no, String originatorUserId,
                                                                                                   String allExecutedUserIds, String waitExecutorUserIds, String executedUserIds, String ccUserId) {
         return Specifications.query(DingApproval.class)
             .and(StringUtils.isNotBlank(processInstanceId), (root, q, b) -> b.like(root.get(DingApproval.Fields.processInstanceId), "%" + processInstanceId + "%"))
@@ -308,10 +308,10 @@ public class ApprovalService {
             })
             .and(StringUtils.isNotBlank(processCode), (root, q, b) -> b.equal(root.get(DingApproval.Fields.processCode), processCode))
             .and(StringUtils.isNotBlank(businessId), (root, q, b) -> b.like(root.get(DingApproval.Fields.businessId), "%" + businessId + "%"))
-            .and(StringUtils.isNotBlank(contractNo), (root, q, b) -> {
+            .and(StringUtils.isNotBlank(no), (root, q, b) -> {
                 var basicInfoPath = root.get(DingApproval.Fields.basicInfo).as(String.class);
-                var extractedContractNo = b.function("JSON_EXTRACT", String.class, basicInfoPath, b.literal("$.contractNo"));
-                return b.like(extractedContractNo.as(String.class), "%" + contractNo + "%");
+                var extractedNo = b.function("JSON_EXTRACT", String.class, basicInfoPath, b.literal("$.no"));
+                return b.like(extractedNo.as(String.class), "%" + no + "%");
             })
             .and(StringUtils.isNotBlank(originatorUserId), (root, q, b) -> b.equal(root.get(DingApproval.Fields.originatorUserId), originatorUserId))
             .and(StringUtils.isNotBlank(allExecutedUserIds), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.allExecutedUserIds).as(String.class), b.literal("\"" + allExecutedUserIds + "\""))))

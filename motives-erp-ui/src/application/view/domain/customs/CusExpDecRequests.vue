@@ -62,8 +62,8 @@ import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"
 import type {CusExpRequestDto} from "@/application/model/dto/CusExpRequestDto.ts"
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import CusExpDecService from "@/application/service/CusExpDecService.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

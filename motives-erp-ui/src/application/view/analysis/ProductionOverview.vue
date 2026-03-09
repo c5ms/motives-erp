@@ -35,7 +35,7 @@
         <div class="overview-card">
           <div class="card-toolbar">
             <span class="card-title">排产明细</span>
-            <el-button type="primary" link @click="go('/ProductionScheduleMgr')">生产跟踪</el-button>
+            <el-button type="primary" link @click="go('/ProductionRequestMgr')">生产跟踪</el-button>
           </div>
           <el-table :data="productionList" size="small" stripe class="overview-table">
             <el-table-column label="订单号" prop="orderNo" min-width="130"/>

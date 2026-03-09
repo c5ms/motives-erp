@@ -66,7 +66,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import MaterialPurchaseReceiptItems from "@/application/view/domain/material/MaterialPurchaseReceiptItems.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPurchaseReceiptService from "@/application/service/MaterialPurchaseReceiptService.ts";
 

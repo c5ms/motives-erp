@@ -39,6 +39,7 @@ public class DeliveryRequestConverter {
         var deliveryBookingId = request.getDeliveryBookingId();
         return modelMapper.map(request, DeliveryRequestDto.class)
             .setDeliveryType(request.getGoodType())
+            .setTradeMode(request.getTradeMode())
             .setCustomerVo(Optional.ofNullable(request.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setNo(request.getNo() != null ? request.getNo().toString() : null)
             .setInvoiceNos(invoiceNosList)

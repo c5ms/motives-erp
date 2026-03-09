@@ -65,8 +65,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import supplierApi from "@/application/api/supplierApi.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto";
 import type {SupplierQuery} from "@/application/model/query/SupplierQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const emits = defineEmits<{
   change: [supplier: SupplierDto | null]

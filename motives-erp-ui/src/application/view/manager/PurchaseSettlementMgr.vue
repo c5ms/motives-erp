@@ -90,15 +90,15 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto";
 import type {PurchaseSettlementQuery} from "@/application/model/query/PurchaseSettlementQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import PurchaseSettlementEdit from "@/application/view/domain/settlement/PurchaseSettlementEdit.vue";
 import PurchaseSettlementItemList from "@/application/view/domain/settlement/PurchaseSettlementItemList.vue";
 import {SystemFormats} from "@/application/common/const.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});

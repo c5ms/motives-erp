@@ -6,8 +6,6 @@ import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.production.report.ProductionReport;
-import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
@@ -29,11 +27,10 @@ import java.util.Optional;
 public class ProductionScheduleService {
 
     private final FactoryRepository factoryRepository;
-    private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionReportRepository productionReportRepository;
-    private final ProductionManager productionManager;
     private final ProductionScheduleConverter productionScheduleConverter;
+
+    private final BulkOrderRepository bulkOrderRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductionScheduleDto> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -47,39 +44,23 @@ public class ProductionScheduleService {
         return page.map(productionScheduleConverter::toDto);
     }
 
-
     @Transactional(rollbackFor = Exception.class)
     public ProductionScheduleDto saveSchedule(Long bulkOrderId, ProductionScheduleDto dto) {
-        var order = bulkOrderRepository.require(bulkOrderId);
-        var factory = factoryRepository.require(dto.getFactoryId());
+        var schedule = productionScheduleRepository.require(dto.getId());
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
 
-        var isNew = dto.getId() == null;
-        if (!isNew) {
-            var existing = productionScheduleRepository.require(dto.getId());
-            AssertionUtils.must(existing.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
+        schedule.setFactory(factoryRepository.require(dto.getFactoryId()));
+        schedule.setDeliveryDate(dto.getDeliveryDate());
+        schedule.setUnitPrice(dto.getUnitPrice());
+        schedule.setCurrency(dto.getCurrency());
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder != null) {
+            bulkOrder.setProductionStatus(CompleteStatus.ONGOING);
+            bulkOrderRepository.save(bulkOrder);
         }
-        if (isNew) {
-            var existingSchedules = productionScheduleRepository.findByBulkOrderIdAndFactoryId(bulkOrderId, factory.getId());
-            AssertionUtils.must(existingSchedules.isEmpty(), "该大货订单下已存在该工厂的排产记录，不能重复创建");
-        }
-
-        var schedule = Optional.ofNullable(dto.getId())
-            .flatMap(productionScheduleRepository::findById)
-            .orElseGet(() -> ProductionSchedule.create(order, factory,dto.getQuantity()))
-            .setDeliveryDate(dto.getDeliveryDate())
-            .setUnitPrice(dto.getUnitPrice())
-            .setCurrency(dto.getCurrency());
-        productionManager.createSchedule(schedule);
         return productionScheduleConverter.toDto(schedule);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(Long id) {
-        var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许删除");
-        List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
-        AssertionUtils.must(schedule.getContract() == null && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
-        productionManager.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)
@@ -101,29 +82,31 @@ public class ProductionScheduleService {
         schedule.setMaterialReadyDate(command.getMaterialReadyDate());
         schedule.setMaterialReleaseDate(command.getMaterialReleaseDate());
         schedule.setProductionStartDate(command.getProductionStartDate());
-        if (command.getFirstWeekCapacity() != null) {
-            schedule.setFirstWeekCapacity(command.getFirstWeekCapacity());
-        }
-        if (command.getSecondWeekCapacity() != null) {
-            schedule.setSecondWeekCapacity(command.getSecondWeekCapacity());
-        }
-        return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
+        schedule.setFirstWeekCapacity(command.getFirstWeekCapacity());
+        schedule.setSecondWeekCapacity(command.getSecondWeekCapacity());
+        productionScheduleRepository.save(schedule);
+        return productionScheduleConverter.toDto(schedule);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto completeProduction(Long id) {
+    public ProductionScheduleDto cancelSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.setIsCompleted( true);
-        return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
-    }
+        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
+        schedule.setFactory(null);
+        schedule.setDeliveryDate(null);
+        schedule.setUnitPrice(null);
+        schedule.setCurrency(null);
+        schedule.setQuantity(null);
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
 
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto pendingProduction(Long id) {
-        var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
-        schedule.setIsCompleted(false);
-        return productionScheduleConverter.toDto(productionScheduleRepository.save(schedule));
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder != null) {
+            bulkOrder.setProductionStatus(CompleteStatus.PENDING);
+            bulkOrderRepository.save(bulkOrder);
+        }
+
+        return productionScheduleConverter.toDto(schedule);
     }
 
 }

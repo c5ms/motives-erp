@@ -49,7 +49,7 @@ public class MaterialService {
         material.setSupplierArticle(dto.getSupplierArticle());
         material.setInternalArticle(dto.getInternalArticle());
         material.setCustomerArticle(dto.getCustomerArticle());
-        material.setSource(dto.getSource());
+        material.setIsCustomerSpecified(dto.getIsCustomerSpecified());
         material.setPurchaseUnit(dto.getPurchaseUnit());
         material.setPurchaseCurrency(dto.getPurchaseCurrency());
         material.setBaseUnit(dto.getBaseUnit());

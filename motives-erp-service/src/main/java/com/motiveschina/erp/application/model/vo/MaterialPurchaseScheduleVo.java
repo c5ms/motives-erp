@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -42,8 +41,8 @@ public class MaterialPurchaseScheduleVo {
     @Schema(description = "物料类别")
     private MaterialCategory materialCategory;
 
-    @Schema(description = "物料来源")
-    private MaterialSource materialSource;
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
 
     @Schema(description = "收货工厂ID")
     private Long receiveFactoryId;
@@ -52,7 +51,7 @@ public class MaterialPurchaseScheduleVo {
     private LocalDate deliveryDate;
 
     @Schema(description = "采购数量")
-    private BigDecimal quantity;
+    private BigDecimal purchaseQuantity;
 
     @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal effectiveQty;

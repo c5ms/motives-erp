@@ -56,9 +56,9 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import forwarderApi from "@/application/api/forwarderApi.ts";
 import type {ForwarderDto} from "@/application/model/dto/ForwarderDto"
 import type {ForwarderQuery} from "@/application/model/query/ForwarderQuery"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import PartnerStatus from "@/application/model/dict/PartnerStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 
 const emits = defineEmits<{
   change: [forwarder: ForwarderDto | null]

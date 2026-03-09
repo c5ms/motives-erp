@@ -198,7 +198,8 @@ import {Box, Loading, Search} from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import materialApi from '@/application/api/materialApi';
 import type {MaterialDto} from '@/application/model/dto/MaterialDto';
-import type {PageResult} from '@/framework/util/useApiClient';
+
+import type {PageResult} from "@/framework/util/Query.ts";
 
 const keyword = ref('');
 const loading = ref(false);

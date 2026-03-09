@@ -14,26 +14,19 @@
             <app-icon v-if="group.icon" :icon="group.icon" class="mr-1"/>
             <span>{{ group.label }}</span>
           </div>
-          <div
-            v-if="hoveredGroupIndex === groupIndex && group.children"
-            class="top-menu-bar-dropdown"
-            @mouseenter="handleGroupEnter(groupIndex)"
-            @mouseleave="handleGroupLeave(groupIndex)"
-          >
-            <div
-              v-for="menu in group.children"
-              :key="menu.name || menu.path"
-              class="top-menu-bar-dropdown-item"
-              :class="{
-                'is-disabled': menu.isDeveloping,
-                'is-active': route.name === menu.name
-              }"
-              @click="handleMenuClick(menu)"
-              @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)"
-            >
+          <div v-if="hoveredGroupIndex === groupIndex && group.children"
+               class="top-menu-bar-dropdown"
+               @mouseenter="handleGroupEnter(groupIndex)"
+               @mouseleave="handleGroupLeave(groupIndex)">
+            <div v-for="menu in group.children" :key="menu.name || menu.path"
+                 class="top-menu-bar-dropdown-item"
+                 :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden,'is-active': route.name === menu.name  }"
+                 @click="handleMenuClick(menu)"
+                 @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
               <app-icon :icon="Dot" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>
-              <span v-if="menu.isDeveloping" class="text-xs text-gray-400 ">开发中</span>
+              <span v-if="menu.isForbidden" class="text-xs text-gray-400 ">未授权</span>
+              <span v-else-if="menu.isDeveloping" class="text-xs text-gray-400 ">开发中</span>
               <el-button
                 link
                 type="primary"
@@ -51,25 +44,28 @@
       </div>
     </div>
     <div class="top-menu-bar-body">
-      <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
-            <component :is="Component"/>
+      <router-view v-slot="{ Component }" v-if="!isRefreshing  && !isForbidden" :key="route.name">
+        <component :is="Component"/>
       </router-view>
+      <el-result icon="warning" v-if="isForbidden" title="未授权" sub-title="您无权访问">
+      </el-result>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {nextTick, provide, ref} from "vue";
+import {computed, nextTick, provide, ref, watch} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Dot, Share} from '@icon-park/vue-next';
 import type Menu from "@/framework/util/Menu.ts";
+import type {Subject} from "@/framework/util/Security.ts";
 
 const router = useRouter();
 const route = useRoute();
 
-provide('layout',{
-  refresh(){
+provide('layout', {
+  refresh() {
     isRefreshing.value = true;
     nextTick(() => {
       isRefreshing.value = false;
@@ -79,12 +75,13 @@ provide('layout',{
 
 withDefaults(defineProps<{
   menus: Array<Menu>,
-  collapseMenu?: boolean
+  subject: Subject,
 }>(), {});
 
 const hoveredGroupIndex = ref<number | null>(null);
 const isRefreshing = ref(false);
 const closeTimers = new Map<number, ReturnType<typeof setTimeout>>();
+const isForbidden = computed(() => (route.meta.menu as Menu)?.isForbidden);
 
 const handleGroupEnter = (index: number) => {
   // 清除该组的所有关闭定时器
@@ -127,6 +124,8 @@ const handleGroupLeave = (index: number) => {
 
 const handleMenuClick = (menu: Menu) => {
   if (menu.isDeveloping) return;
+  if (menu.isForbidden) return;
+
   if (menu.name && router.hasRoute(menu.name)) {
     router.push({name: menu.name});
   } else if (menu.path) {
@@ -142,7 +141,7 @@ const handleMenuClick = (menu: Menu) => {
 
 const handleOpenMenuInNewTab = (menu: Menu) => {
   if (menu.isDeveloping) return;
-
+  if (menu.isForbidden) return;
   let url = '';
   if (menu.name && router.hasRoute(menu.name)) {
     // 使用路由名称构建 URL
@@ -162,6 +161,7 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
     window.open(url, '_blank');
   }
 };
+
 
 </script>
 

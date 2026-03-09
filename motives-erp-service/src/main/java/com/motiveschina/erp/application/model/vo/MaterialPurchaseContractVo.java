@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -49,8 +48,8 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "物料类别")
     private MaterialCategory materialCategory;
 
-    @Schema(description = "物料类型")
-    private MaterialSource materialSource;
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
 
     @Schema(description = "采购目的")
     private MaterialRequestPurpose purpose;

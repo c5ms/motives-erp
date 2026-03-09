@@ -158,10 +158,10 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import StyleService from "@/application/service/StyleService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import StyleStatus from "@/application/model/dict/StyleStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const styleForm = useTemplateRef<FormInstance>('styleForm');

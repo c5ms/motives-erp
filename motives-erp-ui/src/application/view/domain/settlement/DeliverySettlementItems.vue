@@ -60,10 +60,10 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import type {SettlementRequestOrderItemsCommand} from "@/application/model/command/SettlementRequestOrderItemsCommand"
-import SettlementRequestOrderStatus from "@/application/model/dict/SettlementRequestOrderStatus.ts";
-import SettlementRequestStatus from "@/application/model/dict/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{

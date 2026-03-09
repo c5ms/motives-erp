@@ -53,7 +53,7 @@
           <el-table-column label="开票品名" prop="invoiceName" min-width="100"/>
           <el-table-column label="开票品名-英" prop="invoiceNameEn" min-width="100"/>
           <el-table-column label="登记客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="登记来源" prop="source" width="70" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.onTrue('客户指定','primary')"/>
           <el-table-column label="单位/转换率" prop="purchaseUnit" width="120" v-slot="{row}">
             <span>1 {{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
             <span v-if="row.conversionRate != null && row.conversionRate !== 1"> = {{ row.conversionRate }} {{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
@@ -114,8 +114,8 @@
                              filterable
                              placeholder="请选择物料分类"/>
               </el-form-item>
-              <el-form-item label="登记来源" prop="source">
-                <app-dict-select v-model="materialEditor.data.source" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料来源"/>
+              <el-form-item label="客户指定" prop="isCustomerSpecified">
+                <el-checkbox v-model="materialEditor.data.isCustomerSpecified">客户指定物料</el-checkbox>
               </el-form-item>
             </div>
             <div class="grid grid-cols-2">
@@ -253,14 +253,14 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
 import MaterialService from "@/application/service/MaterialService.ts";
-import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";

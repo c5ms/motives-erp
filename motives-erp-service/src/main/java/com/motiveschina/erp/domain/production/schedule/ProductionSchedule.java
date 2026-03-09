@@ -1,9 +1,11 @@
 package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
+
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -27,10 +29,10 @@ import java.util.List;
 public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
-     * 大货订单
+     * 大货订单（一订单一排产，1:1）
      */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_order_id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id", unique = true)
     private BulkOrder bulkOrder;
 
     /**
@@ -62,9 +64,16 @@ public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
      * 已出运数量
+     *
      */
     @Column(name = "delivered_qty")
     private Integer deliveredQty = 0;
+
+    /**
+     * 已生产数量（包装数量累计）
+     */
+    @Column(name = "produced_qty")
+    private Integer producedQty = 0;
 
     /**
      * 交期
@@ -145,7 +154,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private ProductionScheduleStatus status = ProductionScheduleStatus.CONTRACT_PENDING;
+    private ProductionScheduleStatus status = ProductionScheduleStatus.PENDING;
 
     /**
      * 核料状态
@@ -153,6 +162,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "stock_status")
     private CompleteStatus stockStatus = CompleteStatus.PENDING;
+
+    /**
+     * 走货状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_status")
+    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
 
     /**
      * 合同金额 含税总额/不含税总额/税额
@@ -167,32 +183,17 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private List<ProductionContractFee> fees = new ArrayList<>();
 
     /**
-     * 是否 生产完成
-     */
-    @Column(name = "is_completed", columnDefinition = "boolean default false")
-    private Boolean isCompleted = false;
-
-    /**
-     * 是否 出运完成
-     */
-    @Column(name = "is_delivered", columnDefinition = "boolean default false")
-    private Boolean isDelivered = false;
-
-    /**
-     * 创建排产记录
+     * 创建空白排产记录（大货订单提交时自动创建）
      *
      * @param bulkOrder 大货订单
-     * @param factory   工厂
-     * @param quantity  加工数量
      * @return 排产记录
      */
-    public static ProductionSchedule create(BulkOrder bulkOrder, Factory factory, Integer quantity) {
+    public static ProductionSchedule create(BulkOrder bulkOrder) {
         var schedule = new ProductionSchedule();
         schedule.setBulkOrder(bulkOrder);
         schedule.setCustomer(bulkOrder.getCustomer());
         schedule.setStyle(bulkOrder.getStyle());
-        schedule.setFactory(factory);
-        schedule.setQuantity(quantity);
+        schedule.setQuantity(bulkOrder.getTotalOrderQuantity() != null ? bulkOrder.getTotalOrderQuantity() : 0);
         return schedule;
     }
 
@@ -207,38 +208,53 @@ public class ProductionSchedule extends AbstractDomainRoot {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.setProductionAmount(BigDecimal.ZERO);
             this.setExtraAmount(BigDecimal.ZERO);
+        } else {
+            var productionAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
+                .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            var extraAmount = this.fees != null ? this.fees.stream()
+                .map(ProductionContractFee::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO;
+
+            this.setProductionAmount(productionAmount);
+            this.setExtraAmount(extraAmount);
+        }
+
+        if (this.factory == null) {
+            this.status = ProductionScheduleStatus.PENDING;
+            this.contractAmount = ContractAmount.empty();
             return;
         }
 
-        var productionAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
-            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
-        var extraAmount = this.fees != null ? this.fees.stream()
-            .map(ProductionContractFee::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO;
-
-        this.setProductionAmount(productionAmount);
-        this.setExtraAmount(extraAmount);
-
-        this.status = ProductionScheduleStatus.CONTRACT_PENDING;
-        this.contractAmount = ContractAmount.empty();
-
-        if (null != this.contract) {
-            var taxRate = this.getContract().getTaxRate();
-            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-            var contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-            var scheduleStatus = switch (this.contract.getStatus()) {
-                case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
-                case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
-            };
-
-            this.setContractAmount(contractAmount);
-            this.setStatus(scheduleStatus);
+        if (this.contract == null) {
+            this.status = ProductionScheduleStatus.CONTRACT_PENDING;
+            this.contractAmount = ContractAmount.empty();
+            return;
         }
+
+        var taxRate = this.getContract().getTaxRate();
+        var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+        this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+
+        this.status = switch (this.contract.getStatus()) {
+            case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
+            case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
+        };
     }
 
     public void removeFee(Long feeId) {
         this.fees.removeIf(fee -> fee.hasTheSameId(feeId));
         this.tidy();
+    }
+
+    /**
+     * 更新已生产数量（根据生产日报累计包装数量）
+     *
+     * @param reports 生产日报列表
+     */
+    public void updateProducedQuantity(List<ProductionReport> reports) {
+        this.producedQty = reports.stream()
+            .mapToInt(ProductionReport::getPackagingQuantity)
+            .sum();
     }
 }

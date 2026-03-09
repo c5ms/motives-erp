@@ -8,12 +8,14 @@ export const SystemDefaults={
   BUDGET_CURRENCY:'USD',
 
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
+  QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
   QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order'
 }
 
 export const SystemPages = {
   // 系统管理
   system_dept_mgr:             'system.dept.manager',
+  system_role_mgr:             'system.role.manager',
   system_file_mgr:             'system.file.manager',
 
   // 审批管理
@@ -51,7 +53,6 @@ export const SystemPages = {
   sample_production_schedule_mgr: 'develop.production.schedule.manager',
 
   // 生产管理
-  production_plan_mgr:         'production.plan.manager',
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
@@ -100,6 +101,7 @@ export const SystemPages = {
   payment_application_mgr:      'payment.application.manager',
   payment_execution_mgr:        'payment.execution.manager',
   financial_settlement_mgr:     'financial.settlement.manager',
+  share_bill_request_mgr:       'share.bill.request.manager',
 
   // 经营分析
   shipping_insurance_mgr:       'shipping.insurance.manager',
@@ -115,3 +117,4 @@ export const SystemPages = {
   // 单据审批
   purchase_approval_mgr:        'purchase.approval.manager',
 }
+

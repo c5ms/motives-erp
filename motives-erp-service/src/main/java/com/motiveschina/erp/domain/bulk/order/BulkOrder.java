@@ -14,7 +14,6 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,6 +40,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
+
+    // 所属部门
+    @Column(name = "dept_id")
+    private Long deptId;
 
     // 订单日期
     @Column(name = "order_date")
@@ -163,11 +166,11 @@ public class BulkOrder extends AbstractDomainRoot {
 
     // 大货件数总数(根据订单明细自动计算)
     @Column(name = "total_quantity")
-    private Integer totalOrderQuantity;
+    private Integer totalOrderQuantity = 0;
 
     // 排产预计金额(根据排产自动计算)
     @Column(name = "scheduled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal scheduledAmount;
+    private BigDecimal scheduledAmount = BigDecimal.ZERO;
 
     // 已排产数量(根据排产自动计算)
     @Column(name = "scheduled_quantity")
@@ -177,15 +180,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "produced_quantity")
     private Integer producedQuantity = 0;
 
-    // 生产完成状态
+    // 生产状态
     @Enumerated(EnumType.STRING)
     @Column(name = "production_status", length = 20)
     private CompleteStatus productionStatus = CompleteStatus.PENDING;
-
-    // 排产完成状态
-    @Enumerated(EnumType.STRING)
-    @Column(name = "schedule_status", length = 20)
-    private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
 
     // 备注
     @Column(name = "remark", length = 500)

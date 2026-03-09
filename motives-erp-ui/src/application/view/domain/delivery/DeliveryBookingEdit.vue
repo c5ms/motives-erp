@@ -6,13 +6,13 @@
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data.goodType) }}</span>
           <span>·</span>
+          <span>{{ SysDictionary.DeliveryTradeMode.findLabel(detail.data.tradeMode) }}</span>
+          <span>·</span>
           <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态"> {{ SysDictionary.DeliveryBookingStatus.findLabel(detail.data.status) }}</hero-stat>
-        <hero-stat label="总计划数量">{{ detail.data?.totalPlanQuantity ?? 0 }}</hero-stat>
-        <hero-stat label="总到仓数量">{{ detail.data?.totalStockedQuantity ?? 0 }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
@@ -41,6 +41,12 @@
         <el-form ref="bookingForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4 " label-width="7em">
           <el-form-item class="col-span-2" label="发票号汇总" prop="invoiceNos">
             {{ detail.data?.invoiceNos?.join('/') }}
+          </el-form-item>
+          <el-form-item label="货物类型" prop="goodType">
+            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择"/>
+          </el-form-item>
+          <el-form-item label="报关模式" prop="tradeMode">
+            <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="请选择"/>
           </el-form-item>
           <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
             <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
@@ -72,7 +78,7 @@ import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDt
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import DeliveryBookingTracking from "@/application/view/domain/delivery/DeliveryBookingTracking.vue";
 import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";

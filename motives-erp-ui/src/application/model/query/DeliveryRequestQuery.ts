@@ -1,5 +1,6 @@
 export interface DeliveryRequestQuery {
   no?: string;
+  tradeMode?: string;
   invoiceNo?: string;
   customerId?: number;
   portOfLoading?: string;

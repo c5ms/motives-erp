@@ -11,6 +11,14 @@ export interface MaterialPurchaseContractDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
+  $action?: {
+    edit: boolean;
+    submit: boolean;
+    delete: boolean;
+    review: boolean;
+    revoke: boolean;
+    regenerateContract: boolean;
+  };
   no?: string;
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
@@ -30,7 +38,7 @@ export interface MaterialPurchaseContractDto {
   taxRate?: number;
   currency?: string;
   materialCategory?: string;
-  materialSource?: string;
+  isCustomerSpecified?: boolean;
   purpose?: string;
   paymentTerm?: string;
   incoterms?: string;
@@ -39,15 +47,6 @@ export interface MaterialPurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
-  action?: {
-    edit?: boolean;
-    submit?: boolean;
-    delete?: boolean;
-    review?: boolean;
-    revoke?: boolean;
-    receive?: boolean;
-    regenerateContract?: boolean;
-  };
   entries?: Array<MaterialPurchaseContractEntryDto>;
   receivers?: Array<MaterialPurchaseReceiverDto>;
 }

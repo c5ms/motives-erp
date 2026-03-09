@@ -32,8 +32,6 @@ public class DeliveryBookingConverter {
             .setGoodType(booking.getGoodType())
             .setFeeAllocationMethod(booking.getFeeAllocationMethod())
             .setRemark(booking.getRemark())
-            .setTotalPlanQuantity(booking.getTotalPlanQuantity())
-            .setTotalStockedQuantity(booking.getTotalStockedQuantity())
             .setTotalGrossWeight(booking.getTotalGrossWeight())
             .setTotalNetWeight(booking.getTotalNetWeight())
             .setTotalCarton(booking.getTotalCarton())

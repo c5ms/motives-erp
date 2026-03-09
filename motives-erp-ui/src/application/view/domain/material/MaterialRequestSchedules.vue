@@ -39,7 +39,7 @@
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.quantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                <progress-line :total="row.purchaseQuantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
               <div class=" text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
@@ -49,7 +49,7 @@
                   <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
                     <span class="text-gray-500">数量:</span>
                     <span class=" text-gray-800 font-semibold">
-                        {{ utils.formatter.number((row.quantity || 0) * row.material.conversionRate, {digits: 2}) }}
+                        {{ utils.formatter.number((row.purchaseQuantity || 0) * row.material.conversionRate, {digits: 2}) }}
                         {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
                     </span>
                   </template>
@@ -59,7 +59,7 @@
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">采购:</span>
                   <span class=" text-gray-800 font-semibold">
-                      {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
+                      {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}
                       {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
                   </span>
                 </div>
@@ -192,10 +192,10 @@ import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/Material
 import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import {computed, onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import MaterialPurchaseScheduleStatus from "@/application/model/dict/MaterialPurchaseScheduleStatus.ts";
+import MaterialPurchaseScheduleStatus from "@/application/model/enums/MaterialPurchaseScheduleStatus.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
@@ -205,13 +205,13 @@ import PurchaseContractCell from "@/application/view/support/cell/MaterialPurcha
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {useRouter} from "vue-router";
 import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
-import InventoryLocationType from "@/application/model/dict/InventoryLocationType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const props = defineProps<{
   plan: MaterialRequestDto;
@@ -377,7 +377,7 @@ const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => 
     currency: purchaseSchedule.currency,
     purpose: purchaseSchedule.purpose,
     materialCategory: purchaseSchedule.material?.category,
-    materialSource: purchaseSchedule.material?.source,
+    isCustomerSpecified: purchaseSchedule.isCustomerSpecified,
     scheduleId: purchaseSchedule.id
   });
   router.push({name: SystemPages.purchase_contract_mgr});

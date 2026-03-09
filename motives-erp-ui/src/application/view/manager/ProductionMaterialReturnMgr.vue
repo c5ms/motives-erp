@@ -1,6 +1,6 @@
 <template>
-  <app-page>
-    <app-grid-view v-show="!id" :grid="orderGrid" pagination query-form-label-width="6em" show-query-form @query="queryOrder">
+  <app-page v-show="!id" >
+    <app-grid-view :grid="orderGrid" pagination query-form-label-width="6em" show-query-form @query="queryOrder">
 
       <template #form>
         <app-grid-param label="加工厂">
@@ -39,9 +39,8 @@
         </el-table>
       </template>
     </app-grid-view>
-
-    <production-material-return-edit v-if="id" :id="id" @deleted="backToList"/>
   </app-page>
+  <production-material-return-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
@@ -55,7 +54,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionMaterialReturnEdit from "@/application/view/domain/production/ProductionMaterialReturnEdit.vue";

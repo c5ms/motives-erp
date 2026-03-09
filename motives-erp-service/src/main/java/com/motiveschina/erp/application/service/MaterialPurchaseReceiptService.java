@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
-import com.motiveschina.erp.application.permission.MaterialPurchaseContractAction;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -19,8 +18,9 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatu
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.core.permission.ActionManager;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
@@ -88,11 +88,11 @@ public class MaterialPurchaseReceiptService {
             .orElseGet(() -> MaterialPurchaseReceipt.create(dto.getReceiveDate()));
 
         if (receipt.isNew()) {
-            AssertionUtils.must(dto.getContractNo() != null && !dto.getContractNo().isBlank(), "创建收料单时必须指定合同编号");
+            AssertionUtils.must(dto.getContractNo() != null, "创建收料单时必须指定合同编号");
             receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
 
             // 检查合同状态权限
-            var contract = materialPurchaseContractRepository.require(dto.getContractId(), "采购合同不存在: " + dto.getContractNo());
+            var contract = materialPurchaseContractRepository.findByNo(dto.getContractNo()).orElseThrow(()->BusinessException.of("采购合同不存在: " + dto.getContractNo()));
             AssertionUtils.must(contract.getStatus()== MaterialPurchaseContractStatus.EFFECTIVE,"只有已生效状态的合同可收料");
 
             receipt.setContractId(contract.getId());

@@ -1,5 +1,5 @@
 import type { StyleDto } from "@/application/model/dto/StyleDto"
-import StyleStatus from "@/application/model/dict/StyleStatus.ts";
+import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
 function canEdit(style: StyleDto) {

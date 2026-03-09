@@ -1,5 +1,5 @@
 import {reactive} from "vue";
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 interface GridConfig {
   pageNumber?: number

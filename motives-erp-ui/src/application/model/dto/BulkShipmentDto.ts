@@ -6,6 +6,7 @@ import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBooking
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
@@ -15,6 +16,8 @@ export interface BulkShipmentDto {
   no?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
+  styleId?: number;
+  style?: Partial<StyleDto>;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;
   outboundFactoryId?: number;

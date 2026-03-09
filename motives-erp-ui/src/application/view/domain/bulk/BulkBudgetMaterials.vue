@@ -119,7 +119,7 @@ import {Back, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
 import type {BulkBudgetMaterialDto} from "@/application/model/dto/BulkBudgetMaterialDto"
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import Utils from "@/framework/util/Utils.ts";
 import {watch} from "vue";
@@ -128,10 +128,10 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
-import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import XEUtils from "xe-utils";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   budget: BulkBudgetDto

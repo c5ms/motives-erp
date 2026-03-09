@@ -52,6 +52,8 @@ public class DomainConstants {
     public static final String BIZ_MATERIAL_PURCHASE_RECEIPT = "CGSL";
     // 采购退货
     public static final String BIZ_MATERIAL_PURCHASE_RETURN = "CGTH";
+    // 物料出运送仓编号
+    public static final String BIZ_MATERIAL_SHIPMENT = "WLSC";
     // 结算单
     public static final String BIZ_SETTLEMENT_ORDER = "JSD";
     // 调拨单
@@ -64,5 +66,7 @@ public class DomainConstants {
     public static final String BIZ_SAMPLE_GARMENT_RECEIPT = "YGL";
     // 样衣交付单
     public static final String BIZ_SAMPLE_DELIVERY = "SD";
+    // 共享账单
+    public static final String BIZ_SHARE_BILL_REQUEST = "GXD";
 
 }

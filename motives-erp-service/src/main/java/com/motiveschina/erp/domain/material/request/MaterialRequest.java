@@ -9,7 +9,6 @@ import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -82,10 +81,14 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "is_completed", columnDefinition = "boolean default false")
     private Boolean isCompleted = false;
 
+    @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
+    private Boolean isCustomerSpecified = false;
+
     public static MaterialRequest create(Material material) {
         var request = new MaterialRequest();
         request.material = material;
         request.supplier = material.getSupplier();
+        request.isCustomerSpecified = Boolean.TRUE.equals(material.getIsCustomerSpecified());
         request.tidy();
         return request;
     }

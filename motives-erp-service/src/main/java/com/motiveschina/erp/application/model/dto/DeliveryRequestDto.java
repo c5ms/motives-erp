@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.ContainerMode;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,6 +33,9 @@ public class DeliveryRequestDto {
 
     @Schema(description = "出运类型")
     private DeliveryGoodType deliveryType;
+
+    @Schema(description = "报关模式")
+    private DeliveryTradeMode tradeMode;
 
     @Schema(description = "客户ID")
     private Long customerId;

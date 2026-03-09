@@ -122,8 +122,8 @@ import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"

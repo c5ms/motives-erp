@@ -10,10 +10,9 @@ export interface DeliveryBookingDto {
   customerId?: number;
   customer?: Partial<CustomerDto>;
   goodType?: string;
+  tradeMode?: string;
   feeAllocationMethod?: string;
   remark?: string;
-  totalPlanQuantity?: number;
-  totalStockedQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalCarton?: number;

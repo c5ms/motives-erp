@@ -74,7 +74,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import MaterialDevRequirements from "@/application/view/domain/material/MaterialDevRequirements.vue";

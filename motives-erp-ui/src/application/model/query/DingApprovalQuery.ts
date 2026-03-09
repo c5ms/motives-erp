@@ -5,7 +5,7 @@ export interface DingApprovalQuery {
   originatorUserId?: string;
   processCode?: string;
   businessId?: string;
-  contractNo?: string;
+  no?: string;
   ccUserId?: string;
   tabType?: string;
 }

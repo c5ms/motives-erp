@@ -199,8 +199,8 @@ import type {CusExpRequestDto} from "@/application/model/dto/CusExpRequestDto"
 import type {CusExpRequestGoodDto} from "@/application/model/dto/CusExpRequestGoodDto"
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import CusExpRequestService from "@/application/service/CusExpRequestService.ts";
 import CusExpRequestBulks from "@/application/view/domain/customs/CusExpRequestBulks.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";

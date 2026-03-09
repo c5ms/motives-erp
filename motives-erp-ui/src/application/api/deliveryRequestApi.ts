@@ -1,48 +1,70 @@
-import http from "@/application/common/http.ts";
+import client from "@/framework/util/apiClient.ts";
 import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import type { DeliveryRequestQuery } from "@/application/model/query/DeliveryRequestQuery"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type { MaterialPurchaseShipmentDto } from "@/application/model/dto/MaterialPurchaseShipmentDto"
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const deliveryRequestApi = {
   getById(id: number) {
-    return http.get<DeliveryRequestDto>(`deliveryRequest.getById?id=${id}`);
+    return client.get<DeliveryRequestDto>(`deliveryRequest.getById?id=${id}`);
   },
 
   query(query: DeliveryRequestQuery, page: PageQuery) {
-    return http.get<PageResult<DeliveryRequestDto>>("deliveryRequest.query", {...query, ...page});
+    return client.get<PageResult<DeliveryRequestDto>>("deliveryRequest.query", {...query, ...page});
   },
 
   save(dto: DeliveryRequestDto) {
-    return http.post<DeliveryRequestDto>("deliveryRequest.save", dto);
+    return client.post<DeliveryRequestDto>("deliveryRequest.save", dto);
   },
 
   addBulks(requestId: number, bulkShipmentIds: number[]) {
-    return http.post<DeliveryRequestDto>(`deliveryRequest.addBulks?requestId=${requestId}`, bulkShipmentIds);
+    return client.post<DeliveryRequestDto>(`deliveryRequest.addBulks?requestId=${requestId}`, bulkShipmentIds);
   },
 
   removeBulk(requestId: number, bulkShipmentId: number) {
-    return http.post<DeliveryRequestDto>(`deliveryRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
+    return client.post<DeliveryRequestDto>(`deliveryRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
   },
 
   listBulks(requestId: number) {
-    return http.get<BulkShipmentDto[]>(`deliveryRequest.listBulks?requestId=${requestId}`);
+    return client.get<BulkShipmentDto[]>(`deliveryRequest.listBulks?requestId=${requestId}`);
   },
 
   listAvailableBulkShipments(requestId: number) {
-    return http.get<BulkShipmentDto[]>(`deliveryRequest.listAvailableBulkShipments?requestId=${requestId}`);
+    return client.get<BulkShipmentDto[]>(`deliveryRequest.listAvailableBulkShipments?requestId=${requestId}`);
+  },
+
+  listMaterials(requestId: number) {
+    return client.get<MaterialPurchaseShipmentDto[]>(`deliveryRequest.listMaterials?requestId=${requestId}`);
+  },
+
+  listAvailableMaterialSchedules(requestId: number) {
+    return client.get<MaterialPurchaseScheduleDto[]>(`deliveryRequest.listAvailableMaterialSchedules?requestId=${requestId}`);
+  },
+
+  addMaterials(requestId: number, purchaseScheduleIds: number[]) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.addMaterials?requestId=${requestId}`, purchaseScheduleIds);
+  },
+
+  removeMaterial(requestId: number, materialPurchaseShipmentId: number) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.removeMaterial?requestId=${requestId}&materialPurchaseShipmentId=${materialPurchaseShipmentId}`);
+  },
+
+  updateMaterialShipment(requestId: number, list: MaterialPurchaseShipmentDto[]) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.updateMaterialShipment?requestId=${requestId}`, list);
   },
 
   submit(requestId: number) {
-    return http.post<DeliveryRequestDto>(`deliveryRequest.submit?requestId=${requestId}`);
+    return client.post<DeliveryRequestDto>(`deliveryRequest.submit?requestId=${requestId}`);
   },
 
   delete(requestId: number) {
-    return http.post<void>(`deliveryRequest.delete?requestId=${requestId}`);
+    return client.post<void>(`deliveryRequest.delete?requestId=${requestId}`);
   },
 
   revoke(requestId: number) {
-    return http.post<DeliveryRequestDto>(`deliveryRequest.revoke?requestId=${requestId}`);
+    return client.post<DeliveryRequestDto>(`deliveryRequest.revoke?requestId=${requestId}`);
   },
 
   updateActualPackingNo(requestId: number, actualPackingNo?: string) {

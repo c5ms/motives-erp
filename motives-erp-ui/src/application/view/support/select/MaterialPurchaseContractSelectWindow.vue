@@ -44,8 +44,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto";
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialPurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const emits = defineEmits<{

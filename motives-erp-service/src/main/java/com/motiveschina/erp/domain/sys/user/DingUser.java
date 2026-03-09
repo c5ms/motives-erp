@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.sys.user;
 
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,15 +7,13 @@ import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "sys_ding_user")
 @Getter
 @Setter
 @FieldNameConstants
-public class DingUser implements CurrentUser {
+public class DingUser {
 
     @Id
     @Column(name = "id", unique = true)
@@ -95,22 +92,5 @@ public class DingUser implements CurrentUser {
      */
     @Column(name = "last_login_time")
     private LocalDateTime lastLoginTime;
-
-    /**
-     * 用户角色列表（JSON格式存储）
-     */
-    @Convert(converter = StringListConverter.class)
-    @Column(name = "roles", columnDefinition = "TEXT")
-    private List<String> roles = new ArrayList<>();
-
-    public static DingUser system() {
-        DingUser system = new DingUser();
-        system.setActive(true);
-        system.setName("系统");
-        system.setRoles(List.of("ROLE_ADMIN"));
-        system.setId(-1L);
-        system.setUserId("-1");
-        return system;
-    }
 
 }

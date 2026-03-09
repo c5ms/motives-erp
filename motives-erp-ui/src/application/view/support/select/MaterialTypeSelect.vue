@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialCategory from "@/application/model/dict/MaterialCategory.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import XEUtils from "xe-utils/ctor";
 import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";

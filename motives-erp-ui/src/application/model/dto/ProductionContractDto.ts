@@ -9,6 +9,13 @@ export interface ProductionContractDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
+  $action?: {
+    edit: boolean;
+    submit: boolean;
+    delete: boolean;
+    revoke: boolean;
+    regenerateContract: boolean;
+  };
   no?: string;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
@@ -36,12 +43,4 @@ export interface ProductionContractDto {
   paymentCurrency?: string;
   paymentTerm?: string;
   totalQuantity?: number;
-  /** 操作权限（由后端根据状态计算，用于按钮显隐/禁用） */
-  action?: {
-    edit?: boolean;
-    submit?: boolean;
-    delete?: boolean;
-    revoke?: boolean;
-    regenerateContract?: boolean;
-  };
 }

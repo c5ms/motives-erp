@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRep
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -30,6 +31,7 @@ import java.util.Optional;
 public class MaterialPurchaseScheduleService {
 
     private final MaterialManager materialManager;
+    private final ProductionScheduleService productionScheduleService;
 
     private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
@@ -69,10 +71,13 @@ public class MaterialPurchaseScheduleService {
             .orElseGet(() -> MaterialPurchaseSchedule.create(request));
 
         purchaseSchedule.setMaterial(material);
-        purchaseSchedule.setQuantity(dto.getQuantity());
+        purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());
         purchaseSchedule.setDeliveryDate(dto.getDeliveryDate());
         purchaseSchedule.setRemark(dto.getRemark());
-        purchaseSchedule.setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
+
+        Optional.ofNullable(dto.getReceiveFactoryId())
+            .map(factoryRepository::require)
+            .ifPresent(purchaseSchedule::setReceiveFactory);
 
         purchaseSchedule.tidy();
         materialManager.createSchedule(purchaseSchedule);

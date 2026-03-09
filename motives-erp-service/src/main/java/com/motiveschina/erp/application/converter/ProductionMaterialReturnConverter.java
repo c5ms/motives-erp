@@ -6,6 +6,8 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -21,11 +23,12 @@ public class ProductionMaterialReturnConverter {
 
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionReportRepository productionReportRepository;
     private final ModelMapper modelMapper;
 
     public ProductionMaterialReturnDto toDto(ProductionMaterialReturn returnDoc) {
         if (returnDoc == null) return null;
-        return new ProductionMaterialReturnDto()
+        var dto = new ProductionMaterialReturnDto()
             .setId(returnDoc.getId())
             .setVersion(returnDoc.getVersion())
             .setNo(returnDoc.getNo())
@@ -35,11 +38,22 @@ public class ProductionMaterialReturnConverter {
             .setCustomer(Optional.ofNullable(returnDoc.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBulkOrderId(returnDoc.getBulkOrderId())
             .setBulkOrder(Optional.ofNullable(returnDoc.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setProductionScheduleId(returnDoc.getProductionScheduleId())
-            .setProductionSchedule(Optional.ofNullable(returnDoc.getProductionScheduleId()).flatMap(productionScheduleRepository::findById).map(s -> modelMapper.map(s, ProductionScheduleVo.class)).orElse(null))
             .setItems(toItemDtos(returnDoc.getItems()))
             .setCreateAt(returnDoc.getCreateAt())
             .setUpdateAt(returnDoc.getUpdateAt());
+        
+        if (returnDoc.getProductionScheduleId() != null) {
+            var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);
+            if (schedule != null) {
+                var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
+                var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+                    .mapToInt(r -> r.getPackagingQuantity() != null ? r.getPackagingQuantity() : 0)
+                    .sum();
+                scheduleVo.setProducedQty(producedQty);
+                dto.setProductionSchedule(scheduleVo);
+            }
+        }
+        return dto;
     }
 
     private List<ProductionMaterialReturnItemDto> toItemDtos(List<ProductionMaterialReturnItem> items) {

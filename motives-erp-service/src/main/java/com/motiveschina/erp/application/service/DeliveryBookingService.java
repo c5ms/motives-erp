@@ -3,26 +3,32 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryBookingConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
@@ -49,11 +55,15 @@ public class DeliveryBookingService {
     private final CustomerRepository customerRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final ProductionManager productionManager;
+    private final MaterialManager materialManager;
+    private final SettlementManager settlementManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
+    private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
@@ -61,6 +71,7 @@ public class DeliveryBookingService {
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING));
         booking.setCustomer(customerRepository.require(command.getCustomerId()));
         booking.setGoodType(command.getGoodType() != null ? command.getGoodType() : DeliveryGoodType.BULK);
+        booking.setTradeMode(command.getTradeMode() != null ? command.getTradeMode() : DeliveryTradeMode.EXPORT);
         booking.setRemark(null);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
@@ -75,6 +86,7 @@ public class DeliveryBookingService {
         }
         booking.setCustomer(customerRepository.require(dto.getCustomerId()));
         booking.setGoodType(dto.getGoodType());
+        booking.setTradeMode(dto.getTradeMode());
         booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
         booking.setRemark(dto.getRemark());
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
@@ -85,6 +97,8 @@ public class DeliveryBookingService {
         var spec = Specifications.query(DeliveryBooking.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getGoodType()), (root, q, b) -> b.equal(root.get("goodType"), query.getGoodType()))
+            .and(Objects.nonNull(query.getTradeMode()), (root, q, b) -> b.equal(root.get("tradeMode"), query.getTradeMode()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
@@ -97,6 +111,7 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
+        settlementManager.generateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
@@ -105,6 +120,7 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.DRAFT);
+        settlementManager.invalidateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
@@ -133,6 +149,7 @@ public class DeliveryBookingService {
             if (request == null || request.getStatus() != DeliveryRequestStatus.PENDING) continue;
             if (request.getCustomer() == null || booking.getCustomer() == null
                 || !Objects.equals(request.getCustomer().getId(), booking.getCustomer().getId())) continue;
+            AssertionUtils.must(Objects.equals(request.getGoodType(), booking.getGoodType()), "货物类型与订舱不一致");
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
                 ship.setDeliveryBookingId(bookingId);
                 ship.setStatus(BulkShipmentStatus.ACCEPTED);
@@ -231,12 +248,20 @@ public class DeliveryBookingService {
     @Transactional(readOnly = true)
     public List<DeliveryRequestDto> listAvailableDeliveryRequests(Long bookingId) {
         var booking = deliveryBookingRepository.findById(bookingId).orElse(null);
-        if (booking == null || booking.getCustomer() == null) return List.of();
-        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.PENDING));
+        if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null) return List.of();
+        var goodType = booking.getGoodType();
+        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.PENDING), goodType);
         return requests.stream()
             .filter(r -> {
-                var bulks = bulkShipmentRepository.findByDeliveryRequestId(r.getId());
-                return !bulks.isEmpty() && bulks.stream().allMatch(b -> b.getStatus() == BulkShipmentStatus.REQUESTED);
+                if (goodType == DeliveryGoodType.BULK) {
+                    var bulks = bulkShipmentRepository.findByDeliveryRequestId(r.getId());
+                    return !bulks.isEmpty() && bulks.stream().allMatch(b -> b.getStatus() == BulkShipmentStatus.REQUESTED);
+                }
+                if (goodType == DeliveryGoodType.MATERIAL) {
+                    var materials = materialPurchaseShipmentRepository.findByDeliveryRequestId(r.getId());
+                    return !materials.isEmpty();
+                }
+                return false;
             })
             .map(deliveryRequestConverter::toDto)
             .toList();
@@ -246,6 +271,18 @@ public class DeliveryBookingService {
     public List<BulkShipmentDto> listBulkShipments(Long bookingId) {
         return bulkShipmentRepository.findByDeliveryBookingId(bookingId).stream()
             .map(bulkShipmentConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseShipmentDto> listMaterialShipments(Long bookingId) {
+        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(bookingId).stream()
+            .map(DeliveryRequest::getId)
+            .filter(Objects::nonNull)
+            .toList();
+        return requestIds.stream()
+            .flatMap(rid -> materialPurchaseShipmentRepository.findByDeliveryRequestId(rid).stream())
+            .map(materialPurchaseShipmentConverter::toDto)
             .toList();
     }
 
@@ -269,10 +306,20 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto markCargoReady(Long id, DeliveryBookingMarkCargoReadyCommand command) {
         var booking = deliveryBookingRepository.require(id);
-        // 检查货物明细，必须所有关联的走货计划，都已到仓
-        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
-        for (BulkShipment shipment : shipments) {
-            AssertionUtils.must(shipment.getIsStocked(), "有货物未到仓");
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            var requestIds = deliveryRequestRepository.findByDeliveryBookingId(booking.getId()).stream()
+                .map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+            var materialShipments = requestIds.stream()
+                .flatMap(rid -> materialPurchaseShipmentRepository.findByDeliveryRequestId(rid).stream())
+                .toList();
+            for (MaterialPurchaseShipment m : materialShipments) {
+                AssertionUtils.must(Boolean.TRUE.equals(m.getIsStocked()), "有物料出运未到仓");
+            }
+        } else {
+            var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
+            for (BulkShipment shipment : shipments) {
+                AssertionUtils.must(shipment.getIsStocked(), "有货物未到仓");
+            }
         }
         LocalDate cargoReadyAt = command != null ? command.getCargoReadyAt() : null;
         String remark = command != null ? command.getRemark() : null;
@@ -298,7 +345,8 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
-        productionManager.delivery(booking);
+        if (booking.getGoodType() == DeliveryGoodType.BULK) productionManager.delivery(booking);
+        else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) materialManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 
@@ -360,7 +408,8 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
-        productionManager.delivery(booking);
+        if (booking.getGoodType() == DeliveryGoodType.BULK) productionManager.delivery(booking);
+        else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) materialManager.delivery(booking);
         return deliveryBookingConverter.toDto(booking);
     }
 
@@ -382,5 +431,12 @@ public class DeliveryBookingService {
         var shipment = bulkShipmentRepository.require(bulkShipmentId);
         shipment.setIsStocked(isStocked);
         bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void markMaterialShipmentStocked(Long materialPurchaseShipmentId, Boolean isStocked) {
+        var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
+        shipment.setIsStocked(isStocked);
+        materialPurchaseShipmentRepository.save(shipment);
     }
 }

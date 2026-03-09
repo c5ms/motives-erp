@@ -19,7 +19,7 @@
         <div class="rich-cell-box text-xs flex flex-col space-y-0.5">
           <div class="flex items-center space-x-1">
             <span class="text-gray-500">数量</span>
-            <span class="text-gray-800">{{ utils.formatter.number(row.quantity, {digits: 2}) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
+            <span class="text-gray-800">{{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
           </div>
           <div class="flex items-center space-x-1">
             <span class="text-gray-500">交期</span>
@@ -72,7 +72,7 @@
           <app-dict-render :dictionary="BizDictionary.MaterialUnit" :value="row.material?.purchaseUnit" plain/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="采购数量" width="80">
-          <span>{{ utils.formatter.number(row.quantity, {digits: 2}) || '-' }}</span>
+          <span>{{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '-' }}</span>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="采购交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="采购币种" prop="currency" width="80"/>
@@ -114,9 +114,9 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
-import PurchaseContractStatus from "@/application/model/dict/MaterialPurchaseContractStatus.ts";
+import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import PurchaseContractItemStatLine from "./MaterialPurchaseContractSchedulesStatLine.vue";
 import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";

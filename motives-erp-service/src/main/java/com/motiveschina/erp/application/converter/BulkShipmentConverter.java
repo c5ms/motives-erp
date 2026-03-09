@@ -7,6 +7,8 @@ import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -23,13 +25,14 @@ public class BulkShipmentConverter {
     private final CusExpRequestRepository cusExpRequestRepository;
     private final CusExpDecRepository cusExpDecRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionReportRepository productionReportRepository;
     private final ModelMapper modelMapper;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
         if (shipment == null) return null;
         var outbound = shipment.getOutboundFactory();
         var taking = shipment.getTakingFactory();
-        return modelMapper.map(shipment, BulkShipmentDto.class)
+        var dto = modelMapper.map(shipment, BulkShipmentDto.class)
             .setOutboundFactoryId(outbound != null ? outbound.getId() : null)
             .setOutboundFactory(Optional.ofNullable(outbound).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setTakingFactoryId(taking != null ? taking.getId() : null)
@@ -37,7 +40,19 @@ public class BulkShipmentConverter {
             .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
             .setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> modelMapper.map(d, DeliveryBookingVo.class)).orElse(null))
             .setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> modelMapper.map(c, CusExpRequestVo.class)).orElse(null))
-            .setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> modelMapper.map(c, CusExpDecVo.class)).orElse(null))
-            .setProductionSchedule(Optional.ofNullable(shipment.getProductionScheduleId()).flatMap(productionScheduleRepository::findById).map(p -> modelMapper.map(p, ProductionScheduleVo.class)).orElse(null));
+            .setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> modelMapper.map(c, CusExpDecVo.class)).orElse(null));
+        
+        if (shipment.getProductionScheduleId() != null) {
+            var schedule = productionScheduleRepository.findById(shipment.getProductionScheduleId()).orElse(null);
+            if (schedule != null) {
+                var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
+                var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+                    .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
+                    .sum();
+                scheduleVo.setProducedQty(producedQty);
+                dto.setProductionSchedule(scheduleVo);
+            }
+        }
+        return dto;
     }
 }

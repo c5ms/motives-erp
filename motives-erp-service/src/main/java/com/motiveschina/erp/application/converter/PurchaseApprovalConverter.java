@@ -69,7 +69,7 @@ public class PurchaseApprovalConverter {
 
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
             materialPurchaseContractRepository.findById(dingApproval.getBasicInfo().getId()).ifPresent(contract -> {
-                dto.setContractNo(contract.getNo() != null ? contract.getNo().toString() : null);
+                dto.setNo(contract.getNo() != null ? contract.getNo().toString() : null);
                 dto.setSupplier(Optional.ofNullable(contract.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
                 dto.setCustomer(Optional.ofNullable(contract.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
                 dto.setTaxAmount(contract.getAmount().getTaxAmount());

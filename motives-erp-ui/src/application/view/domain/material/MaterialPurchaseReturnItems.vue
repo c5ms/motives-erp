@@ -112,8 +112,8 @@ import materialPurchaseReturnApi from "@/application/api/materialPurchaseReturnA
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import utils from "@/framework/util/Utils.ts";
-import MaterialPurchaseReturnStatus from "@/application/model/dict/MaterialPurchaseReturnStatus.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import MaterialPurchaseReturnStatus from "@/application/model/enums/MaterialPurchaseReturnStatus.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
