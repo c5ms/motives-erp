@@ -4,8 +4,10 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.domain.customs.sas.*;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -104,9 +106,9 @@ public class SasNptsEmlConverter {
         dto.setModfMark(img.getModfMark());
         dto.setSourceMark(img.getSourceMark());
         dto.setRmk(img.getRmk());
-        dto.setImpQty(img.getImpQty());
+        dto.setImpQty(Objects.isNull(img.getImpQty()) ? BigDecimal.ZERO : img.getImpQty());
         dto.setTheorRemainImpQty(img.getTheorRemainImpQty());
-        dto.setExpConsumeQty(img.getExpConsumeQty());
+        dto.setExpConsumeQty(Objects.isNull(img.getExpConsumeQty()) ? BigDecimal.ZERO : img.getExpConsumeQty());
         dto.setTheorRemainExpConsumeQty(img.getTheorRemainExpConsumeQty());
         return dto;
     }

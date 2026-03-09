@@ -100,7 +100,7 @@ public class SasNptsEmlExg extends AbstractDomainRoot {
 
     // 已出口成品数量
     @Column(name = "exp_qty", precision = 19, scale = 5)
-    private BigDecimal expQty;
+    private BigDecimal expQty = BigDecimal.ZERO;
 
     // 理论剩余出口成品数量
     @Column(name = "theor_remain_exp_qty", precision = 19, scale = 5)

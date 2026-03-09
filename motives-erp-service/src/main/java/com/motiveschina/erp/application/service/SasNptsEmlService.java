@@ -4,16 +4,9 @@ import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
-import com.motiveschina.erp.framework.utils.ExcelUtils;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlConsume;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlConsumeRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExgRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImgRepository;
+import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -28,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,9 +31,6 @@ import java.util.Optional;
 public class SasNptsEmlService {
 
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
-    private final SasNptsEmlImgRepository sasNptsEmlImgRepository;
-    private final SasNptsEmlExgRepository sasNptsEmlExgRepository;
-    private final SasNptsEmlConsumeRepository sasNptsEmlConsumeRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
 
     @Transactional(readOnly = true)
@@ -82,22 +74,23 @@ public class SasNptsEmlService {
                     return SasNptsEmlImportResult.fail("表头 sheet 无数据");
                 }
                 SasNptsEmlHead head = mapHeadFromKeyValue(headKv);
-                head = sasNptsEmlHeadRepository.save(head);
 
                 Sheet imgSheet = ExcelUtils.getSheetByName(workbook, "料件");
                 if (imgSheet == null) imgSheet = workbook.getSheetAt(1);
                 int imgHeaderRow = ExcelUtils.findHeaderRow(imgSheet, 0, "序号", "统一编号", "料号", "商品编码");
                 Map<String, Integer> imgHeader = ExcelUtils.buildHeaderMap(imgSheet, imgHeaderRow);
                 int imgDataStart = imgHeaderRow + 1;
-                int imgCount = 0;
+                List<SasNptsEmlImg> imgs = new ArrayList<>();
                 for (int i = imgDataStart; i <= imgSheet.getLastRowNum(); i++) {
                     Row row = imgSheet.getRow(i);
                     if (row == null) continue;
                     if (ExcelUtils.isEmptyRow(row, imgHeader)) continue;
                     SasNptsEmlImg img = mapRowToImg(row, imgHeader);
                     img.setSasNptsEmlHead(head);
-                    sasNptsEmlImgRepository.save(img);
-                    imgCount++;
+                    // 初始化默认值
+                    img.setTheorRemainImpQty(img.getDclQty());
+                    img.setTheorRemainExpConsumeQty(img.getDclQty());
+                    imgs.add(img);
                 }
 
                 Sheet exgSheet = ExcelUtils.getSheetByName(workbook, "成品");
@@ -105,15 +98,15 @@ public class SasNptsEmlService {
                 int exgHeaderRow = ExcelUtils.findHeaderRow(exgSheet, 0, "序号", "统一编号", "料号", "商品编码");
                 Map<String, Integer> exgHeader = ExcelUtils.buildHeaderMap(exgSheet, exgHeaderRow);
                 int exgDataStart = exgHeaderRow + 1;
-                int exgCount = 0;
+                List<SasNptsEmlExg> exgs = new ArrayList<>();
                 for (int i = exgDataStart; i <= exgSheet.getLastRowNum(); i++) {
                     Row row = exgSheet.getRow(i);
                     if (row == null) continue;
                     if (ExcelUtils.isEmptyRow(row, exgHeader)) continue;
                     SasNptsEmlExg exg = mapRowToExg(row, exgHeader);
                     exg.setSasNptsEmlHead(head);
-                    sasNptsEmlExgRepository.save(exg);
-                    exgCount++;
+                    exg.setTheorRemainExpQty(exg.getDclQty());
+                    exgs.add(exg);
                 }
 
                 Sheet consumeSheet = ExcelUtils.getSheetByName(workbook, "单损耗");
@@ -121,7 +114,7 @@ public class SasNptsEmlService {
                 int consumeHeaderRow = ExcelUtils.findHeaderRow(consumeSheet, 0, "序号", "成品序号", "料件序号", "成品料号");
                 Map<String, Integer> consumeHeader = ExcelUtils.buildHeaderMap(consumeSheet, consumeHeaderRow);
                 int consumeDataStart = consumeHeaderRow + 1;
-                int consumeCount = 0;
+                List<SasNptsEmlConsume> consumes = new ArrayList<>();
                 for (int i = consumeDataStart; i <= consumeSheet.getLastRowNum(); i++) {
                     Row row = consumeSheet.getRow(i);
                     if (row == null) continue;
@@ -130,11 +123,13 @@ public class SasNptsEmlService {
                     consume.setSasNptsEmlHead(head);
                     consume.setSeqNo(head.getSeqNo());
                     consume.setMtpckUcnsQty();
-                    sasNptsEmlConsumeRepository.save(consume);
-                    consumeCount++;
+                    consumes.add(consume);
                 }
-
-                return SasNptsEmlImportResult.ok(head.getId(), imgCount, exgCount, consumeCount);
+                head.setSasNptsEmlImgs(imgs);
+                head.setSasNptsEmlExgs(exgs);
+                head.setSasNptsEmlConsumes(consumes);
+                head = sasNptsEmlHeadRepository.save(head);
+                return SasNptsEmlImportResult.ok(head.getId(), imgs.size(), exgs.size(), consumes.size());
             }
         } catch (Exception e) {
             return SasNptsEmlImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));

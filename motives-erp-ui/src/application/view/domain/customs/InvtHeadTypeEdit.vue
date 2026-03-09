@@ -31,7 +31,9 @@
             <el-descriptions-item label="主管海关">{{ detail.data?.dclPlcCus ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="运抵国(地区)/启运国(地区)">{{ detail.data?.stshipTrsarvNat ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="清单进出卡口状态">{{ detail.data?.invtIochkptStu ?? '' }}</el-descriptions-item>
-            <el-descriptions-item label="料件、成品标志">{{ detail.data?.mtpckEndprdMark ?? '' }}</el-descriptions-item>
+            <el-descriptions-item label="料件、成品标志">
+              <app-dict-render :dictionary="SysDictionary.InvtHeadListType" :value="detail.data?.mtpckEndprdMark"/>
+            </el-descriptions-item>
             <el-descriptions-item label="监管方式">{{ detail.data?.supvMode ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="运输方式">{{ detail.data?.trspMode ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="申报表编号">{{ detail.data?.applyNo ?? '' }}</el-descriptions-item>
@@ -89,7 +91,9 @@ import type { InvtHeadTypeDto } from '@/application/model/dto/InvtHeadTypeDto.ts
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 
 const props = defineProps<{ id: number }>();

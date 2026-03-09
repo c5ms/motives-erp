@@ -41,6 +41,7 @@
           <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip/>
           <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip/>
           <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvtHeadImpexpType)"/>
+          <el-table-column label="料件成品标识" prop="mtpckEndprdMark" width="110" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvtHeadListType)"/>
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="收货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>

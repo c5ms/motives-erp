@@ -154,7 +154,7 @@ public class SasNptsEmlImg extends AbstractDomainRoot {
 
     // 已进口料件数量
     @Column(name = "imp_qty", precision = 19, scale = 5)
-    private BigDecimal impQty;
+    private BigDecimal impQty = BigDecimal.ZERO;
 
     // 理论剩余进口料件数量
     @Column(name = "theor_remain_imp_qty", precision = 19, scale = 5)
@@ -162,7 +162,7 @@ public class SasNptsEmlImg extends AbstractDomainRoot {
 
     // 已出口成品消耗料件数量
     @Column(name = "exp_consume_qty", precision = 19, scale = 5)
-    private BigDecimal expConsumeQty;
+    private BigDecimal expConsumeQty = BigDecimal.ZERO;
 
     // 理论剩余出口成品可消耗料件数量
     @Column(name = "theor_remain_exp_consume_qty", precision = 19, scale = 5)
