@@ -16,8 +16,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -98,6 +100,7 @@ public class InvtHeadTypeService {
                 if (item == null || item.getDclQty() == null) continue;
                 Integer putrecSeqNo = item.getPutrecSeqNo();
                 if (putrecSeqNo == null) continue;
+                // 计算手册成品已出口数量、理论剩余可出口数量
                 SasNptsEmlExg exg = handbook.getSasNptsEmlExgs().stream()
                     .filter(e -> putrecSeqNo.equals(e.getGdsSeqNo()))
                     .findFirst()
@@ -109,6 +112,18 @@ public class InvtHeadTypeService {
                 if (exg.getDclQty() != null) {
                     exg.setTheorRemainExpQty(exg.getDclQty().subtract(rolled));
                 }
+                // 计算手册料件已消耗数量、理论剩余可消耗数量
+                var mtpckSeqNoMap = handbook.getSasNptsEmlConsumes().stream()
+                    .filter(c -> putrecSeqNo.equals(c.getEndprdSeqNo()))
+                    .collect(Collectors.toMap(SasNptsEmlConsume::getMtpckSeqNo, SasNptsEmlConsume::getMtpckUcnsQty));
+                handbook.getSasNptsEmlImgs().forEach(img -> {
+                    if (mtpckSeqNoMap.containsKey(img.getGdsSeqNo())) {
+                        BigDecimal consume = mtpckSeqNoMap.get(img.getGdsSeqNo()).multiply(item.getDclQty()).divide(BigDecimal.ONE, 2, RoundingMode.HALF_UP);
+                        BigDecimal existExpConsumeQty = img.getExpConsumeQty() != null ? img.getExpConsumeQty() : BigDecimal.ZERO;
+                        img.setExpConsumeQty(existExpConsumeQty.subtract(consume));
+                        img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
+                    }
+                });
             }
         }
     }
@@ -156,7 +171,6 @@ public class InvtHeadTypeService {
      * - 当进出口标识为 EXPORT：按商品序号匹配手册成品表体（SasNptsEmlExg），exg.expQty += dclQty，theorRemainExpQty = exg.dclQty - exg.expQty。
      */
     private void updateHandbookUsageFromInvt(InvtHeadType head) {
-        // todo 计算逻辑还没有写完，需要和船务确认关联字段，然后完善计算逻辑。
         if (head == null || head.getInvtListTypes() == null || head.getInvtListTypes().isEmpty()) return;
         SasNptsEmlHead handbook = head.getSasNptsEmlHead();
         if (handbook == null) return;
@@ -198,6 +212,18 @@ public class InvtHeadTypeService {
                 if (exg.getDclQty() != null) {
                     exg.setTheorRemainExpQty(exg.getDclQty().subtract(updated));
                 }
+                // 计算手册料件已消耗数量、理论剩余可消耗数量
+                var mtpckSeqNoMap = handbook.getSasNptsEmlConsumes().stream()
+                    .filter(c -> putrecSeqNo.equals(c.getEndprdSeqNo()))
+                    .collect(Collectors.toMap(SasNptsEmlConsume::getMtpckSeqNo, SasNptsEmlConsume::getMtpckUcnsQty));
+                handbook.getSasNptsEmlImgs().forEach(img -> {
+                    if (mtpckSeqNoMap.containsKey(img.getGdsSeqNo())) {
+                        BigDecimal consume = mtpckSeqNoMap.get(img.getGdsSeqNo()).multiply(item.getDclQty()).divide(BigDecimal.ONE, 2, RoundingMode.HALF_UP);
+                        BigDecimal existExpConsumeQty = img.getExpConsumeQty() != null ? img.getExpConsumeQty() : BigDecimal.ZERO;
+                        img.setExpConsumeQty(existExpConsumeQty.add(consume));
+                        img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
+                    }
+                });
             }
         }
         sasNptsEmlHeadRepository.save(handbook);
