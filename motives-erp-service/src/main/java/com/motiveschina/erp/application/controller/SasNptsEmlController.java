@@ -43,7 +43,8 @@ public class SasNptsEmlController {
     @Operation(summary = "Excel 导入加贸手册（4 个 sheet：表头、料件、成品、单耗）")
     @PostMapping("sasNptsEml.importExcel")
     public SasNptsEmlImportResult importExcel(
-        @Parameter(description = "Excel 文件（.xls 或 .xlsx）") @RequestParam("file") MultipartFile file) {
+        @Parameter(description = "Excel 文件（.xls 或 .xlsx）") @RequestParam("file") MultipartFile file,
+        @Parameter(description = "目标加贸手册ID（为空则按手册编号判断新增/覆盖）") @RequestParam(value = "headId", required = false) Long headId) {
         if (file == null || file.isEmpty()) {
             return SasNptsEmlImportResult.fail("请选择要上传的 Excel 文件");
         }
@@ -52,7 +53,7 @@ public class SasNptsEmlController {
             return SasNptsEmlImportResult.fail("仅支持 .xls 或 .xlsx 格式");
         }
         try {
-            return sasNptsEmlService.importExcel(file.getInputStream());
+            return sasNptsEmlService.importExcel(file.getInputStream(), headId);
         } catch (Exception e) {
             return SasNptsEmlImportResult.fail("上传失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
@@ -62,5 +63,18 @@ public class SasNptsEmlController {
     @PostMapping("sasNptsEml.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         sasNptsEmlService.delete(id);
+    }
+
+    @Operation(summary = "按加工厂新建加贸手册草稿")
+    @PostMapping("sasNptsEml.createByFactory")
+    public SasNptsEmlHeadDto createByFactory(@Parameter(description = "加工厂ID") @RequestParam Long factoryId) {
+        return sasNptsEmlService.createByFactory(factoryId);
+    }
+
+    @Operation(summary = "提交加贸手册")
+    @PostMapping("sasNptsEml.submit")
+    public SasNptsEmlHeadDto submit(@Parameter(description = "ID") @RequestParam Long id,
+                                    @Parameter(description = "忽略加工厂与收发货企业名称不一致校验") @RequestParam(required = false, defaultValue = "false") boolean ignoreFactoryMismatch) {
+        return sasNptsEmlService.submit(id, ignoreFactoryMismatch);
     }
 }

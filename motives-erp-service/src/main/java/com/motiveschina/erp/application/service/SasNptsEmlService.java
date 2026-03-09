@@ -10,7 +10,10 @@ import com.motiveschina.erp.domain.customs.sas.SasNptsEmlConsume;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadStatus;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,7 @@ public class SasNptsEmlService {
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
     private final SasManager sasManager;
+    private final FactoryRepository factoryRepository;
 
     @Transactional(readOnly = true)
     public Page<SasNptsEmlHeadDto> query(SasNptsEmlQuery query, Pageable pageable) {
@@ -59,6 +63,19 @@ public class SasNptsEmlService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public SasNptsEmlHeadDto createByFactory(Long factoryId) {
+        if (factoryId == null) {
+            throw new IllegalArgumentException("加工厂必填");
+        }
+        Factory factory = factoryRepository.findById(factoryId).orElseThrow(() -> new IllegalArgumentException("加工厂不存在"));
+        SasNptsEmlHead head = new SasNptsEmlHead();
+        head.setFactory(factory);
+        head.setStatus(SasNptsEmlHeadStatus.DRAFT);
+        head = sasNptsEmlHeadRepository.save(head);
+        return sasNptsEmlConverter.toDetailDto(head);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         if (id == null) return;
         // Head 上已配置 cascade + orphanRemoval，删除表头可级联删除料件/成品/单耗
@@ -70,7 +87,7 @@ public class SasNptsEmlService {
      * Excel 第一行为表头，按表头名称匹配列（支持 .xls / .xlsx）。
      */
     @Transactional(rollbackFor = Exception.class)
-    public SasNptsEmlImportResult importExcel(InputStream inputStream) {
+    public SasNptsEmlImportResult importExcel(InputStream inputStream, Long headId) {
         try {
             byte[] data = IOUtils.toByteArray(inputStream);
             try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(data))) {
@@ -80,19 +97,26 @@ public class SasNptsEmlService {
                 if (headKv.isEmpty()) {
                     return SasNptsEmlImportResult.fail("表头 sheet 无数据");
                 }
-                // 根据加工贸易手册编号判断是新增还是覆盖
-                String emlNo = ExcelUtils.getValueByKey(headKv, "加工贸易手册编号");
-                SasNptsEmlHead existed = sasNptsEmlHeadRepository.findByEmlNo(emlNo);
                 SasNptsEmlHead head;
                 boolean overwrite;
-                if (existed != null) {
-                    // 覆盖已有手册：表头字段重填，后续在原集合上 clear + addAll，保持主键与集合持久化状态
-                    head = existed;
+                // 如果指定了 headId，则强制在当前手册上覆盖导入
+                if (headId != null) {
+                    head = sasNptsEmlHeadRepository.findById(headId)
+                        .orElseThrow(() -> new IllegalArgumentException("加贸手册不存在"));
                     overwrite = true;
                     fillHeadFromKeyValue(head, headKv);
                 } else {
-                    head = mapHeadFromKeyValue(headKv);
-                    overwrite = false;
+                    // 未指定 headId 时，按手册编号判断是新增还是覆盖
+                    String emlNo = ExcelUtils.getValueByKey(headKv, "加工贸易手册编号");
+                    SasNptsEmlHead existed = sasNptsEmlHeadRepository.findByEmlNo(emlNo);
+                    if (existed != null) {
+                        head = existed;
+                        overwrite = true;
+                        fillHeadFromKeyValue(head, headKv);
+                    } else {
+                        head = mapHeadFromKeyValue(headKv);
+                        overwrite = false;
+                    }
                 }
 
                 Sheet imgSheet = ExcelUtils.getSheetByName(workbook, "料件");
@@ -187,6 +211,25 @@ public class SasNptsEmlService {
         } catch (Exception e) {
             return SasNptsEmlImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SasNptsEmlHeadDto submit(Long id, boolean ignoreFactoryMismatch) {
+        if (id == null) {
+            throw new IllegalArgumentException("ID 不能为空");
+        }
+        SasNptsEmlHead head = sasNptsEmlHeadRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("加贸手册不存在"));
+        if (head.getStatus() == SasNptsEmlHeadStatus.EFFECTIVE) {
+            // 已生效直接返回
+            return sasNptsEmlConverter.toDetailDto(head);
+        }
+        if (head.getEmlNo() == null || head.getEmlNo().isBlank()) {
+            throw new IllegalStateException("手册编号为空，不能提交");
+        }
+        head.setStatus(SasNptsEmlHeadStatus.EFFECTIVE);
+        head = sasNptsEmlHeadRepository.save(head);
+        return sasNptsEmlConverter.toDetailDto(head);
     }
 
     /** 表头 sheet 整表键值合并为一条 SasNptsEmlHead，兼容海关单一窗口导出字段名 */

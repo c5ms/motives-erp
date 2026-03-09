@@ -17,10 +17,9 @@
       </template>
 
       <template #buttons>
-        <el-button :icon="Upload" type="primary" @click="triggerImport()">导入</el-button>
+        <el-button :icon="Add" type="primary" @click="openFactorySelect()">新建</el-button>
         <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="query(true)">重置</el-button>
-        <input ref="importInputRef" accept=".xls,.xlsx" type="file" style="display: none" @change="handleImportFile"/>
       </template>
 
       <template #data>
@@ -40,6 +39,11 @@
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="申报时间" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="状态" prop="status" width="100">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="row.status"/>
+            </template>
+          </el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
             <el-button :icon="Delete" type="danger" @click.stop="handleDelete(row)">删除</el-button>
           </el-table-column>
@@ -49,11 +53,13 @@
   </app-page>
 
   <sas-npts-eml-edit v-if="id" :id="id" @back="backToList"/>
+
+  <factory-select-window v-model="factorySelectVisible" @change="handleFactorySelected"/>
 </template>
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
-import { Delete, Search, Undo, Upload } from '@icon-park/vue-next';
+import { Add, Delete, Search, Undo } from '@icon-park/vue-next';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
@@ -67,11 +73,15 @@ import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemFormats } from '@/application/common/const.ts';
 import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 const grid = useDataGrid<SasNptsEmlHeadDto>();
 const gridParams = useDataGridParams<SasNptsEmlQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const importInputRef = ref<HTMLInputElement | null>(null);
+const factorySelectVisible = ref(false);
 
 const query = async (reset = false) => {
   if (reset) gridParams.reset();
@@ -84,26 +94,8 @@ const query = async (reset = false) => {
   }
 };
 
-const triggerImport = () => {
-  importInputRef.value?.click();
-};
-
-const handleImportFile = async (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
-  target.value = '';
-  try {
-    const result = await sasNptsEmlApi.importExcel(file);
-    if (result?.success) {
-      Notifier.messageSuccess(`导入成功：料件${result.imgCount ?? 0}条，成品${result.exgCount ?? 0}条，单耗${result.consumeCount ?? 0}条`);
-      await query();
-    } else {
-      Notifier.messageWarning(result?.message || '导入失败');
-    }
-  } catch (err) {
-    Notifier.messageError((err as Error).message || '导入失败');
-  }
+const openFactorySelect = () => {
+  factorySelectVisible.value = true;
 };
 
 const handleDelete = async (row: SasNptsEmlHeadDto) => {
@@ -115,6 +107,26 @@ const handleDelete = async (row: SasNptsEmlHeadDto) => {
     await query();
   } catch (err) {
     Notifier.messageError((err as Error).message || '删除失败');
+  }
+};
+
+const handleFactorySelected = async (factory: FactoryDto | null) => {
+  if (!factory || !factory.id) return;
+  try {
+    await Notifier.messageConfirm(`确认以加工厂【${factory.shortName || factory.name}】创建加贸手册吗？`);
+  } catch {
+    // 取消
+    return;
+  }
+  try {
+    const dto = await sasNptsEmlApi.createByFactory(factory.id);
+    if (dto?.id != null) {
+      openById(dto.id);
+    } else {
+      await query();
+    }
+  } catch (err) {
+    Notifier.messageError((err as Error).message || '创建加贸手册失败');
   }
 };
 

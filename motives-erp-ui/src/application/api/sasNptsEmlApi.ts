@@ -18,10 +18,21 @@ const sasNptsEmlApi = {
   },
 
   /** 导入加贸手册（.xls / .xlsx） */
-  importExcel(file: File) {
+  importExcel(file: File, headId?: number) {
     const formData = new FormData();
     formData.append('file', file);
-    return client.post<SasNptsEmlImportResult>('sasNptsEml.importExcel', formData);
+    const url = headId != null ? `sasNptsEml.importExcel?headId=${headId}` : 'sasNptsEml.importExcel';
+    return client.post<SasNptsEmlImportResult>(url, formData);
+  },
+
+  /** 按加工厂新建加贸手册草稿 */
+  createByFactory(factoryId: number) {
+    return client.post<SasNptsEmlHeadDto>(`sasNptsEml.createByFactory?factoryId=${factoryId}`);
+  },
+
+  /** 提交加贸手册 */
+  submit(id: number, ignoreFactoryMismatch = false) {
+    return client.post<SasNptsEmlHeadDto>(`sasNptsEml.submit?id=${id}&ignoreFactoryMismatch=${ignoreFactoryMismatch}`);
   },
 };
 

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -24,6 +25,12 @@ public class SasNptsEmlHeadDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+    @Schema(description = "加工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "状态")
+    private SasNptsEmlHeadStatus status;
 
     @Schema(description = "预录入统一编号")
     private String seqNo;

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.customs.sas;
 
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,6 +12,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import static jakarta.persistence.FetchType.LAZY;
+
 /**
  * 电子手册表头
  */
@@ -20,6 +23,10 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SasNptsEmlHead extends AbstractDomainRoot {
+
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
 
     /** 预录入统一编号 */
     @Column(name = "seq_no")
@@ -200,5 +207,9 @@ public class SasNptsEmlHead extends AbstractDomainRoot {
     /** 核注清单表头 */
     @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SasInvtHead> sasInvtHeads = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private SasNptsEmlHeadStatus status = SasNptsEmlHeadStatus.DRAFT;
 
 }

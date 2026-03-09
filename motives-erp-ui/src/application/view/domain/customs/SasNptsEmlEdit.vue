@@ -1,11 +1,21 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <template #buttons>
+      <el-button-group>
+        <el-button :icon="Upload" type="primary" @click="triggerImport">导入</el-button>
+        <el-button :icon="Check" :disabled="!canSubmit" type="success" @click="handleSubmit">提交</el-button>
+      </el-button-group>
+      <input ref="importInputRef" accept=".xls,.xlsx" type="file" style="display: none" @change="handleImportFile"/>
+    </template>
     <div class="space-y-4">
       <app-panel title="手册表头信息">
         <template #default>
           <el-descriptions :column="3" border>
             <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册编号">{{ detail.data?.emlNo ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="状态">
+              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="detail.data?.status"/>
+            </el-descriptions-item>
             <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="经营企业名称" :span="2">{{ detail.data?.bizopEtpsNm ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="经营企业社会信用代码">{{ detail.data?.bizopEtpsSccd ?? '-' }}</el-descriptions-item>
@@ -117,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import { watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
@@ -125,11 +135,25 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import Notifier from '@/framework/util/Notifier.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import { Check, Upload } from '@icon-park/vue-next';
+import factoryApi from '@/application/api/factoryApi.ts';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();
 
 const detail = useDataDetail<SasNptsEmlHeadDto>();
+const importInputRef = ref<HTMLInputElement | null>(null);
+const hasImportedSinceLoad = ref(false);
+
+const canSubmit = computed(() => {
+  const status = detail.data?.status;
+  if (!status || status !== 'EFFECTIVE') {
+    return true;
+  }
+  return hasImportedSinceLoad.value;
+});
 
 const loadDetail = async () => {
   if (!props.id) return;
@@ -142,11 +166,70 @@ const loadDetail = async () => {
       return;
     }
     detail.load(data);
+    hasImportedSinceLoad.value = false;
   } catch {
     Notifier.messageWarning('手册不存在或加载失败');
     emit('back');
   } finally {
     detail.finishLoading();
+  }
+};
+
+const triggerImport = () => {
+  importInputRef.value?.click();
+};
+
+const handleImportFile = async (e: Event) => {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+  target.value = '';
+  try {
+    const result = await sasNptsEmlApi.importExcel(file, props.id);
+    if (result?.success) {
+      Notifier.messageSuccess(`导入成功：料件${result.imgCount ?? 0}条，成品${result.exgCount ?? 0}条，单耗${result.consumeCount ?? 0}条`);
+      hasImportedSinceLoad.value = true;
+      await loadDetail();
+    } else {
+      Notifier.messageWarning(result?.message || '导入失败');
+    }
+  } catch (err) {
+    Notifier.messageError((err as Error).message || '导入失败');
+  }
+};
+
+const handleSubmit = async () => {
+  if (!detail.data?.id) return;
+  if (!detail.data.emlNo) {
+    Notifier.messageWarning('手册编号为空，不能提交');
+    return;
+  }
+
+  // 提示性校验：加工厂名称与收发货企业名称不一致时，先弹 confirm 再提交
+  if (detail.data.factoryId && detail.data.rcvgdEtpsNm) {
+    try {
+      const factory = await factoryApi.getById(detail.data.factoryId);
+      const factoryName = factory?.name?.trim();
+      const rcvgdName = detail.data.rcvgdEtpsNm.trim();
+      if (factoryName && rcvgdName && factoryName !== rcvgdName) {
+        try {
+          await Notifier.messageConfirm('加工厂名称与收发货企业名称不一致，确认无误请继续提交。');
+        } catch {
+          // 用户取消
+          return;
+        }
+      }
+    } catch {
+      // 工厂信息获取失败时，不阻断提交，仅忽略这一步校验
+    }
+  }
+
+  try {
+    const dto = await sasNptsEmlApi.submit(detail.data.id, false);
+    detail.load(dto);
+    Notifier.messageSuccess('提交成功');
+  } catch (err) {
+    Notifier.messageError((err as Error).message || '提交失败');
   }
 };
 

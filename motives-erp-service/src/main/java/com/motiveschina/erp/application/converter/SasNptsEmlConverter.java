@@ -28,6 +28,10 @@ public class SasNptsEmlConverter {
         dto.setVersion(head.getVersion());
         dto.setCreateAt(head.getCreateAt());
         dto.setUpdateAt(head.getUpdateAt());
+        if (head.getFactory() != null) {
+            dto.setFactoryId(head.getFactory().getId());
+        }
+        dto.setStatus(head.getStatus());
         dto.setSeqNo(head.getSeqNo());
         dto.setEmlNo(head.getEmlNo());
         dto.setEmlType(head.getEmlType());

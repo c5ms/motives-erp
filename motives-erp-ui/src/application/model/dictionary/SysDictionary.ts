@@ -73,6 +73,7 @@ import SampleUsagePurpose from "@/application/model/enums/SampleUsagePurpose.ts"
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import SasInvtHeadImpexpType from "@/application/model/enums/SasInvtHeadImpexpType.ts";
 import SasInvtHeadListType from "@/application/model/enums/SasInvtHeadListType.ts";
+import SasNptsEmlHeadStatus from "@/application/model/enums/SasNptsEmlHeadStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -149,5 +150,6 @@ export default {
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
   SasInvtHeadImpexpType: Dictionary.fromObject(SasInvtHeadImpexpType),
   SasInvtHeadListType: Dictionary.fromObject(SasInvtHeadListType),
+  SasNptsEmlHeadStatus: Dictionary.fromObject(SasNptsEmlHeadStatus),
 };
 
