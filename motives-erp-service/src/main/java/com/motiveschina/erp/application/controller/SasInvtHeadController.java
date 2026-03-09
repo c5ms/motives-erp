@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
-import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
-import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
-import com.motiveschina.erp.application.service.InvtHeadTypeService;
+import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
+import com.motiveschina.erp.application.model.dto.SasInvtHeadImportResult;
+import com.motiveschina.erp.application.model.query.SasInvtHeadQuery;
+import com.motiveschina.erp.application.service.SasInvtHeadService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,31 +22,31 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Optional;
 
 @RestController
-@Tag(name = "核注清单类型", description = "核注清单类型管理接口")
+@Tag(name = "核注清单", description = "核注清单管理接口")
 @RequiredArgsConstructor
-public class InvtHeadTypeController {
+public class SasInvtHeadController {
 
-    private final InvtHeadTypeService invtHeadTypeService;
+    private final SasInvtHeadService sasInvtHeadService;
 
-    @Operation(summary = "分页查询核注清单类型")
-    @GetMapping("invtHeadType.query")
-    public PageResult<InvtHeadTypeDto> query(
-        @ParameterObject InvtHeadTypeQuery query,
+    @Operation(summary = "分页查询核注清单")
+    @GetMapping("sasInvtHead.query")
+    public PageResult<SasInvtHeadDto> query(
+        @ParameterObject SasInvtHeadQuery query,
         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var page = invtHeadTypeService.query(query, pageable);
+        var page = sasInvtHeadService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
-    @Operation(summary = "根据ID获取核注清单类型详情（含表体）")
-    @GetMapping("invtHeadType.getById")
-    public Optional<InvtHeadTypeDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return invtHeadTypeService.getById(id);
+    @Operation(summary = "根据ID获取核注清单详情（含表体）")
+    @GetMapping("sasInvtHead.getById")
+    public Optional<SasInvtHeadDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return sasInvtHeadService.getById(id);
     }
 
     @Operation(summary = "删除核注清单（含表体）")
-    @PostMapping("invtHeadType.delete")
+    @PostMapping("sasInvtHead.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
-        invtHeadTypeService.delete(id);
+        sasInvtHeadService.delete(id);
     }
 
     /**
@@ -57,7 +57,7 @@ public class InvtHeadTypeController {
      * - 为避免接口膨胀，仅保留一个导入入口。
      */
     @Operation(summary = "导入核注清单（Excel / PDF）")
-    @PostMapping("invtHeadType.importExcel")
+    @PostMapping("sasInvtHead.importExcel")
     public String importExcel(
         @Parameter(description = "核注清单文件（.pdf）") @RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -72,7 +72,7 @@ public class InvtHeadTypeController {
             return "仅支持.pdf 格式";
         }
         try {
-            InvtHeadTypeImportResult result = invtHeadTypeService.importFile(file.getInputStream(), name);
+            SasInvtHeadImportResult result = sasInvtHeadService.importFile(file.getInputStream(), name);
             if (result.isSuccess()) {
                 return "导入成功：1 条清单，明细 " + result.getItemCount() + " 条";
             }

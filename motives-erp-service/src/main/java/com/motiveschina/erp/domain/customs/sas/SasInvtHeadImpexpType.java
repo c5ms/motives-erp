@@ -2,7 +2,8 @@ package com.motiveschina.erp.domain.customs.sas;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 
-public enum InvtHeadImpexpType implements DomainEnum {
+/** 核注清单进出口标识 */
+public enum SasInvtHeadImpexpType implements DomainEnum {
     // 进口
     IMPORT,
     // 出口

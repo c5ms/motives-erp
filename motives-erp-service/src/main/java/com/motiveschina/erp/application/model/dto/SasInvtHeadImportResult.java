@@ -14,7 +14,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "核注清单导入结果")
-public class InvtHeadTypeImportResult implements Serializable {
+public class SasInvtHeadImportResult implements Serializable {
 
     @Schema(description = "是否成功")
     private boolean success;
@@ -28,8 +28,8 @@ public class InvtHeadTypeImportResult implements Serializable {
     @Schema(description = "明细导入条数")
     private int itemCount;
 
-    public static InvtHeadTypeImportResult ok(Long headId, int itemCount) {
-        InvtHeadTypeImportResult r = new InvtHeadTypeImportResult();
+    public static SasInvtHeadImportResult ok(Long headId, int itemCount) {
+        SasInvtHeadImportResult r = new SasInvtHeadImportResult();
         r.setSuccess(true);
         r.setMessage("导入成功");
         r.setHeadId(headId);
@@ -37,8 +37,8 @@ public class InvtHeadTypeImportResult implements Serializable {
         return r;
     }
 
-    public static InvtHeadTypeImportResult fail(String message) {
-        InvtHeadTypeImportResult r = new InvtHeadTypeImportResult();
+    public static SasInvtHeadImportResult fail(String message) {
+        SasInvtHeadImportResult r = new SasInvtHeadImportResult();
         r.setSuccess(false);
         r.setMessage(message);
         return r;

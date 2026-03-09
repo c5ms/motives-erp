@@ -12,15 +12,15 @@ import java.math.BigDecimal;
  * 核注清单表体项
  */
 @Entity
-@Table(name = "invt_list_type")
+@Table(name = "sas_invt_list")
 @Getter
 @Setter
 @FieldNameConstants
-public class InvtListType extends AbstractDomainRoot {
+public class SasInvtList extends AbstractDomainRoot {
 
     @ManyToOne
     @JoinColumn(name = "invt_head_type_id")
-    private InvtHeadType invtHeadType;
+    private SasInvtHead sasInvtHead;
 
     /**
      * 中心统一编号

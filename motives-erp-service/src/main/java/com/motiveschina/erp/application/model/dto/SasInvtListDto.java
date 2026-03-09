@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 @Schema(description = "核注清单表体项")
-public class InvtListTypeDto {
+public class SasInvtListDto {
 
     @Schema(description = "ID")
     private Long id;

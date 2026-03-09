@@ -13,12 +13,12 @@ import java.util.List;
 /**
  * 核注清单表头
  */
-@Table(name = "invt_head_type")
+@Table(name = "sas_invt_head")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class InvtHeadType extends AbstractDomainRoot {
+public class SasInvtHead extends AbstractDomainRoot {
 
     /** 清单编号 */
     @Column(name = "bond_invt_no")
@@ -143,12 +143,12 @@ public class InvtHeadType extends AbstractDomainRoot {
     /** 进出口标记代码 */
     @Column(name = "impexp_mark")
     @Enumerated(EnumType.STRING)
-    private InvtHeadImpexpType impexpMark = InvtHeadImpexpType.IMPORT;
+    private SasInvtHeadImpexpType impexpMark = SasInvtHeadImpexpType.IMPORT;
 
     /** 料件成品标记代码 */
     @Column(name = "mtpck_endprd_mark")
     @Enumerated(EnumType.STRING)
-    private InvtHeadListType mtpckEndprdMark = InvtHeadListType.BULK;
+    private SasInvtHeadListType mtpckEndprdMark = SasInvtHeadListType.BULK;
 
     /** 监管方式代码 */
     @Column(name = "supv_mode")
@@ -275,8 +275,8 @@ public class InvtHeadType extends AbstractDomainRoot {
     private String param1;
 
     /** 核注清单表体 */
-    @OneToMany(mappedBy = "invtHeadType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<InvtListType> invtListTypes = new ArrayList<>();
+    @OneToMany(mappedBy = "sasInvtHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SasInvtList> sasInvtLists = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "sas_npts_eml_head_id")

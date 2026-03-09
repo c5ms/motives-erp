@@ -1,4 +1,4 @@
-export interface InvtListTypeDto {
+export interface SasInvtListDto {
   id?: number;
   gdsSeqNo?: number;
   putrecSeqNo?: number;

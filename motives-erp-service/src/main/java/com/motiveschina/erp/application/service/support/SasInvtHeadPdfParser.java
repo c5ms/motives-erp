@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadListType;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
-import com.motiveschina.erp.domain.customs.sas.InvtListType;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHeadImpexpType;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHeadListType;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
+import com.motiveschina.erp.domain.customs.sas.SasInvtList;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
@@ -23,14 +23,14 @@ import java.util.regex.Pattern;
 /**
  * 核注清单 PDF 解析器。
  * <p>
- * 使用 PDFBox 2.x + Tabula（Spreadsheet 模式），与解析 Excel 一致：表头仅用于列对应不入库，表体按列灌入 InvtListType。
+ * 使用 PDFBox 2.x + Tabula（Spreadsheet 模式），与解析 Excel 一致：表头仅用于列对应不入库，表体按列灌入 SasInvtList。
  * 优先使用第 2 个表为商品明细表（第 1 个多为表头信息表），报关单草稿表不解析。
  * <p>
  * 表头解析：核注清单 PDF 中表头多为「标签 值」交错文本流，且常断行（如「对应报关申报单位社会信」+「用代码」），
  * 表头统一由 PDFTextStripper 文本 + parseHead(lines) 解析，不使用 Tabula 解析表头。
  */
 @Component
-public class InvtHeadTypePdfParser {
+public class SasInvtHeadPdfParser {
 
     /**
      * 核注清单 PDF 表头标签顺序（与 PDF 表头出现顺序一致，供 parseHead 参考或遍历匹配）。
@@ -93,7 +93,7 @@ public class InvtHeadTypePdfParser {
     private static final Pattern INPUT_DATE_PATTERN = Pattern.compile("录入日期[:：]?\\s*(\\d{8}|\\d{4}[-/]\\d{2}[-/]\\d{2})");
     private static final List<String> LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD = List.of("对应报关申报单位社会信用代码", "社会信用代码", "用代码");
 
-    public InvtHeadType parse(InputStream inputStream) {
+    public SasInvtHead parse(InputStream inputStream) {
         try {
             byte[] bytes = inputStream.readAllBytes();
             try (PDDocument document = PDDocument.load(new ByteArrayInputStream(bytes))) {
@@ -108,11 +108,11 @@ public class InvtHeadTypePdfParser {
                         normalized.add(trimmed);
                     }
                 }
-                InvtHeadType head = parseHead(normalized);
-                List<InvtListType> items = parseItemsWithTabula(document, normalized);
-                head.setInvtListTypes(items);
-                for (InvtListType item : items) {
-                    item.setInvtHeadType(head);
+                SasInvtHead head = parseHead(normalized);
+                List<SasInvtList> items = parseItemsWithTabula(document, normalized);
+                head.setSasInvtLists(items);
+                for (SasInvtList item : items) {
+                    item.setSasInvtHead(head);
                     // 表体与表头统一的预录入编号，便于对账
                     item.setSeqNo(head.getSeqNo());
                 }
@@ -127,7 +127,7 @@ public class InvtHeadTypePdfParser {
      * 使用 Tabula 抽取商品明细表，统一走「先收集所有页行，再按完整行/续行合并」的逻辑。
      * 多页可解决跨页规格型号，单页也能利用续行补全数量/金额等字段。
      */
-    private List<InvtListType> parseItemsWithTabula(PDDocument document, List<String> fallbackLines) {
+    private List<SasInvtList> parseItemsWithTabula(PDDocument document, List<String> fallbackLines) {
         try {
             int totalPages = document.getNumberOfPages();
             ObjectExtractor oe = new ObjectExtractor(document);
@@ -187,9 +187,9 @@ public class InvtHeadTypePdfParser {
                     }
                 }
             }
-            List<InvtListType> items = processCollectedRowsToItems(allRows, columnToField, columnSpan);
+            List<SasInvtList> items = processCollectedRowsToItems(allRows, columnToField, columnSpan);
             if (!items.isEmpty() && !orphanContinuations.isEmpty()) {
-                InvtListType last = items.get(items.size() - 1);
+                SasInvtList last = items.get(items.size() - 1);
                 String extra = normalizeCellToSingleLine(String.join(" ", orphanContinuations));
                 if (!extra.isEmpty()) {
                     String existing = last.getGdsSpcfModelDesc();
@@ -224,7 +224,7 @@ public class InvtHeadTypePdfParser {
      * 将收集到的所有行按「完整数据行 / 续行」合并为商品列表：
      * 完整行新建条目，续行既追加到规格型号，也可补全数量/金额等字段。
      */
-    private List<InvtListType> processCollectedRowsToItems(List<List<String>> allRows, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+    private List<SasInvtList> processCollectedRowsToItems(List<List<String>> allRows, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         int expectedColCount = 0;
         if (columnToField != null) {
             for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
@@ -234,8 +234,8 @@ public class InvtHeadTypePdfParser {
                 expectedColCount = Math.max(expectedColCount, col + Math.max(span, 1));
             }
         }
-        List<InvtListType> items = new ArrayList<>();
-        InvtListType currentItem = null;
+        List<SasInvtList> items = new ArrayList<>();
+        SasInvtList currentItem = null;
         for (List<String> cellTexts : allRows) {
             List<String> row = expectedColCount > 0 ? ensureColumnCount(cellTexts, expectedColCount) : cellTexts;
             if (isRowFromCustomsDraftContent(row)) break;
@@ -243,7 +243,7 @@ public class InvtHeadTypePdfParser {
                 if (currentItem != null && isMeaningfulDataRow(row)) {
                     items.add(currentItem);
                 }
-                InvtListType item = itemFromCellTextsByMapping(row, columnToField, columnSpan);
+                SasInvtList item = itemFromCellTextsByMapping(row, columnToField, columnSpan);
                 if (item != null && isMeaningfulDataRow(row)) {
                     currentItem = item;
                 } else {
@@ -318,7 +318,7 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 将当前行按列映射灌入已有条目：若续行中包含数量/金额/国家等字段，则覆盖或补全到 currentItem。 */
-    private void mergeRowIntoItemByMapping(InvtListType currentItem, List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+    private void mergeRowIntoItemByMapping(SasInvtList currentItem, List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         if (currentItem == null || cellTexts == null || columnToField == null || columnToField.isEmpty()) return;
         for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
             int col = e.getKey();
@@ -346,7 +346,7 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 将一行的各列文本追加到当前条目的规格型号（跨页续行）。 */
-    private void appendCellTextsToSpec(InvtListType item, List<String> cellTexts) {
+    private void appendCellTextsToSpec(SasInvtList item, List<String> cellTexts) {
         if (item == null || cellTexts == null) return;
         StringBuilder sb = new StringBuilder();
         for (String v : cellTexts) {
@@ -375,8 +375,8 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 按已有列映射解析表格数据行（支持多页续表：无表头或表头重复时复用映射）。 */
-    private List<InvtListType> parseGoodsTableWithMapping(Table table, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
-        List<InvtListType> items = new ArrayList<>();
+    private List<SasInvtList> parseGoodsTableWithMapping(Table table, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+        List<SasInvtList> items = new ArrayList<>();
         int firstDataRow = findFirstDataRow(table);
         if (firstDataRow < 0 || columnToField == null || columnToField.isEmpty()) return items;
         Map<Integer, Integer> span = columnSpan != null ? columnSpan : Collections.emptyMap();
@@ -384,7 +384,7 @@ public class InvtHeadTypePdfParser {
             List<String> cellTexts = getRowCellTextsNormalized(table, i);
             if (cellTexts.isEmpty()) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
-            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, span);
+            SasInvtList item = itemFromCellTextsByMapping(cellTexts, columnToField, span);
             if (item != null && isMeaningfulDataRow(cellTexts)) {
                 items.add(item);
             }
@@ -396,8 +396,8 @@ public class InvtHeadTypePdfParser {
      * 解析商品明细表：先找到首行数据行（首列为数字），用其前的所有行作为表头建立列→字段映射；
      * 再从首行数据行起每行一条表体按映射灌入；遇报关单草稿即停。
      */
-    private List<InvtListType> parseGoodsTableByFixedColumns(Table goodsTable) {
-        List<InvtListType> items = new ArrayList<>();
+    private List<SasInvtList> parseGoodsTableByFixedColumns(Table goodsTable) {
+        List<SasInvtList> items = new ArrayList<>();
         int rowCount = goodsTable.getRowCount();
         int colCount = goodsTable.getColCount();
         if (rowCount < 2 || colCount == 0) return items;
@@ -413,7 +413,7 @@ public class InvtHeadTypePdfParser {
             List<String> cellTexts = getRowCellTextsNormalized(goodsTable, i);
             if (cellTexts.isEmpty()) continue;
             if (isRowFromCustomsDraftContent(cellTexts)) break;
-            InvtListType item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
+            SasInvtList item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
             if (item != null && isMeaningfulDataRow(cellTexts)) {
                 items.add(item);
             }
@@ -572,11 +572,11 @@ public class InvtHeadTypePdfParser {
     }
 
     /**
-     * 按列下标→字段映射灌入 InvtListType；支持列跨度合并多格。所有字段统一从 cellTexts 取值（来源为 Page 按格取文或 Table cell），不做按字段的兜底拼接。
+     * 按列下标→字段映射灌入 SasInvtList；支持列跨度合并多格。所有字段统一从 cellTexts 取值（来源为 Page 按格取文或 Table cell），不做按字段的兜底拼接。
      */
-    private InvtListType itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
+    private SasInvtList itemFromCellTextsByMapping(List<String> cellTexts, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
         if (cellTexts == null || columnToField == null || columnToField.isEmpty()) return null;
-        InvtListType item = new InvtListType();
+        SasInvtList item = new SasInvtList();
         for (Map.Entry<Integer, String> e : columnToField.entrySet()) {
             int col = e.getKey();
             String fieldKey = e.getValue();
@@ -784,7 +784,7 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 根据 PDF 表头→字段映射，将单元格字符串写入实体对应字段。写入前统一换行归一、多空格合并为单空格。 */
-    private void setItemField(InvtListType item, String fieldKey, String value) {
+    private void setItemField(SasInvtList item, String fieldKey, String value) {
         if (value == null) return;
         value = normalizeCellToSingleLine(value);
         if (value.isEmpty()) return;
@@ -870,7 +870,7 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 解析「申报总价币制」合列，如 "1290.25 美元" → dclTotalAmt + dclCurr */
-    private void parseTotalAmtAndCurr(String value, InvtListType item) {
+    private void parseTotalAmtAndCurr(String value, SasInvtList item) {
         if (value == null || value.trim().isEmpty()) return;
         value = value.trim();
         String[] parts = value.split("\\s+");
@@ -891,7 +891,7 @@ public class InvtHeadTypePdfParser {
     }
 
     /** 无表头映射时按 GOODS_TABLE_COLUMNS 列顺序 + GOODS_COLUMN_TO_FIELD 进行字段填充。 */
-    private void fillItemByPosition(InvtListType item, Table table, int row) {
+    private void fillItemByPosition(SasInvtList item, Table table, int row) {
         int cols = table.getColCount();
         int n = Math.min(cols, GOODS_TABLE_COLUMNS.size());
         for (int j = 0; j < n; j++) {
@@ -909,8 +909,8 @@ public class InvtHeadTypePdfParser {
         return s == null ? null : s.trim();
     }
 
-    private InvtHeadType parseHead(List<String> lines) {
-        InvtHeadType head = new InvtHeadType();
+    private SasInvtHead parseHead(List<String> lines) {
+        SasInvtHead head = new SasInvtHead();
         for (String line : lines) {
             String plain = toPlain(line);
 
@@ -973,7 +973,7 @@ public class InvtHeadTypePdfParser {
 
             String mtpck = findValueAfterLabel(plain, "料件、成品标志");
             if (mtpck == null) mtpck = findValueAfterLabel(plain, "料件成品标志");
-            if (mtpck != null) head.setMtpckEndprdMark(mtpck.contains("料件")? InvtHeadListType.MATERIAL : InvtHeadListType.BULK);
+            if (mtpck != null) head.setMtpckEndprdMark(mtpck.contains("料件")? SasInvtHeadListType.MATERIAL : SasInvtHeadListType.BULK);
 
             String supv = findValueAfterLabel(plain, "监管方式");
             if (supv != null) head.setSupvMode(supv);
@@ -995,7 +995,7 @@ public class InvtHeadTypePdfParser {
             Matcher inputDateMatcher = INPUT_DATE_PATTERN.matcher(plain);
             if (inputDateMatcher.find()) head.setInputTime(normalizeDate(inputDateMatcher.group(1)));
         }
-        head.setImpexpMark(head.getDecType().contains("出口")? InvtHeadImpexpType.EXPORT : InvtHeadImpexpType.IMPORT);
+        head.setImpexpMark(head.getDecType().contains("出口")? SasInvtHeadImpexpType.EXPORT : SasInvtHeadImpexpType.IMPORT);
 
         for (int i = 0; i < lines.size(); i++) {
             String plain = toPlain(lines.get(i));
@@ -1044,10 +1044,10 @@ public class InvtHeadTypePdfParser {
         return head;
     }
 
-    private List<InvtListType> parseItems(List<String> lines) {
-        List<InvtListType> items = new ArrayList<>();
+    private List<SasInvtList> parseItems(List<String> lines) {
+        List<SasInvtList> items = new ArrayList<>();
         boolean inItems = false;
-        InvtListType current = null;
+        SasInvtList current = null;
         StringBuilder pendingSpec = new StringBuilder();
         StringBuilder pendingDataRow = new StringBuilder();
         for (String rawLine : lines) {
@@ -1138,12 +1138,12 @@ public class InvtHeadTypePdfParser {
      * 示例：
      * 1 1 6 6 涤粘染色布 印度 中国 米 397 3.25 1290.25 美元 397 米 千克 全免
      */
-    private InvtListType parseItemMainLine(String[] tokens) {
+    private SasInvtList parseItemMainLine(String[] tokens) {
         // 至少需要：序号 备案序号 [2] 品名 原产国 目的国 单位 数量 单价 总价 币制…，至少 8 个有效字段
         if (tokens.length < 8) {
             return null;
         }
-        InvtListType item = new InvtListType();
+        SasInvtList item = new SasInvtList();
         // 商品序号、备案序号
         item.setGdsSeqNo(parseIntSafe(tokens[0]));
         item.setPutrecSeqNo(parseIntSafe(tokens[1]));
@@ -1305,7 +1305,7 @@ public class InvtHeadTypePdfParser {
 
     /** 依次用多个标签尝试匹配，返回第一个非空值（用于断行或简写标签）。 */
     private String findValueAfterLabel(String line) {
-        for (String label : InvtHeadTypePdfParser.LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD) {
+        for (String label : LABEL_SUFFIX_FOR_CORR_ENTRY_SCCD) {
             String v = findValueAfterLabel(line, label);
             if (v != null && !v.isEmpty()) return v;
         }

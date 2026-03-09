@@ -4,10 +4,10 @@ import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface InvtHeadTypeRepository extends DomainRepository<InvtHeadType, Long> {
+public interface SasInvtHeadRepository extends DomainRepository<SasInvtHead, Long> {
 
     /**
      * 根据清单编号查找表头
      */
-    java.util.Optional<InvtHeadType> findByBondInvtNo(String bondInvtNo);
+    java.util.Optional<SasInvtHead> findByBondInvtNo(String bondInvtNo);
 }

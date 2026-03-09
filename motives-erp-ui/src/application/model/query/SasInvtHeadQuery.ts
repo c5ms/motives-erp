@@ -1,4 +1,4 @@
-export interface InvtHeadTypeQuery {
+export interface SasInvtHeadQuery {
   bondInvtNo?: string;
   seqNo?: string;
   bizopEtpsNm?: string;

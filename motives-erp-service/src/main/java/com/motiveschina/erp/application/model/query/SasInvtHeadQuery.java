@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "核注清单查询")
-public class InvtHeadTypeQuery {
+public class SasInvtHeadQuery {
 
     @Schema(description = "清单编号")
     private String bondInvtNo;

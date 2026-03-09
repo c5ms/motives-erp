@@ -34,14 +34,14 @@
           highlight-current-row
           row-key="id"
           show-overflow-tooltip
-          @row-click="(row: InvtHeadTypeDto) => row.id != null && openById(row.id)"
+          @row-click="(row: SasInvtHeadDto) => row.id != null && openById(row.id)"
         >
           <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip/>
           <el-table-column label="预录入统一编号" prop="seqNo" width="180" show-overflow-tooltip/>
           <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip/>
           <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip/>
-          <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvtHeadImpexpType)"/>
-          <el-table-column label="料件成品标识" prop="mtpckEndprdMark" width="110" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvtHeadListType)"/>
+          <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadImpexpType)"/>
+          <el-table-column label="料件成品标识" prop="mtpckEndprdMark" width="110" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadListType)"/>
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="收货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
@@ -56,15 +56,15 @@
     </app-grid-view>
   </app-page>
 
-  <invt-head-type-edit v-if="id" :id="id" @back="backToList"/>
+  <sas-invt-head-edit v-if="id" :id="id" @back="backToList"/>
 </template>
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 import { Delete, Search, Undo, Upload } from '@icon-park/vue-next';
-import invtHeadTypeApi from '@/application/api/invtHeadTypeApi.ts';
-import type { InvtHeadTypeDto } from '@/application/model/dto/InvtHeadTypeDto.ts';
-import type { InvtHeadTypeQuery } from '@/application/model/query/InvtHeadTypeQuery.ts';
+import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
+import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
+import type { SasInvtHeadQuery } from '@/application/model/query/SasInvtHeadQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -73,12 +73,12 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemFormats } from '@/application/common/const.ts';
-import InvtHeadTypeEdit from '@/application/view/domain/customs/InvtHeadTypeEdit.vue';
+import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 
-const grid = useDataGrid<InvtHeadTypeDto>();
-const gridParams = useDataGridParams<InvtHeadTypeQuery>({});
+const grid = useDataGrid<SasInvtHeadDto>();
+const gridParams = useDataGridParams<SasInvtHeadQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 const importInputRef = ref<HTMLInputElement | null>(null);
 
@@ -86,7 +86,7 @@ const query = async (reset = false) => {
   if (reset) gridParams.reset();
   grid.startLoading();
   try {
-    const result = await invtHeadTypeApi.query(gridParams.query, grid.pagination);
+    const result = await sasInvtHeadApi.query(gridParams.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
@@ -103,7 +103,7 @@ const handleImportFile = async (e: Event) => {
   if (!file) return;
   target.value = '';
   try {
-    const msg = await invtHeadTypeApi.importExcel(file);
+    const msg = await sasInvtHeadApi.importExcel(file);
     if (msg && msg.startsWith('导入成功')) {
       Notifier.messageSuccess(msg);
       await query();
@@ -115,11 +115,11 @@ const handleImportFile = async (e: Event) => {
   }
 };
 
-const handleDelete = async (row: InvtHeadTypeDto) => {
+const handleDelete = async (row: SasInvtHeadDto) => {
   if (row.id == null) return;
   await Notifier.messageConfirm('确认删除该核注清单吗？删除后表体数据一并清除。');
   try {
-    await invtHeadTypeApi.delete(row.id);
+    await sasInvtHeadApi.delete(row.id);
     Notifier.messageSuccess('删除成功');
     await query();
   } catch (err) {

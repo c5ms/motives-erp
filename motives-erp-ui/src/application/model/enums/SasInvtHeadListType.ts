@@ -1,4 +1,4 @@
-/** 核注清单料件、成品标识：与后端 InvtHeadListType 枚举一致 */
+/** 核注清单料件、成品标识：与后端 SasInvtHeadListType 枚举一致 */
 export default {
   /** 成品 */
   BULK: { name: 'BULK', label: '成品' },

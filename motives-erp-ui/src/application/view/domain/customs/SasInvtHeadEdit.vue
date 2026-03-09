@@ -32,7 +32,7 @@
             <el-descriptions-item label="运抵国(地区)/启运国(地区)">{{ detail.data?.stshipTrsarvNat ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="清单进出卡口状态">{{ detail.data?.invtIochkptStu ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="料件、成品标志">
-              <app-dict-render :dictionary="SysDictionary.InvtHeadListType" :value="detail.data?.mtpckEndprdMark"/>
+              <app-dict-render :dictionary="SysDictionary.SasInvtHeadListType" :value="detail.data?.mtpckEndprdMark"/>
             </el-descriptions-item>
             <el-descriptions-item label="监管方式">{{ detail.data?.supvMode ?? '' }}</el-descriptions-item>
             <el-descriptions-item label="运输方式">{{ detail.data?.trspMode ?? '' }}</el-descriptions-item>
@@ -86,8 +86,8 @@
 <script lang="ts" setup>
 import { watch } from 'vue';
 import { Back } from '@icon-park/vue-next';
-import invtHeadTypeApi from '@/application/api/invtHeadTypeApi.ts';
-import type { InvtHeadTypeDto } from '@/application/model/dto/InvtHeadTypeDto.ts';
+import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
+import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -99,13 +99,13 @@ import Notifier from '@/framework/util/Notifier.ts';
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();
 
-const detail = useDataDetail<InvtHeadTypeDto>();
+const detail = useDataDetail<SasInvtHeadDto>();
 
 const loadDetail = async () => {
   if (!props.id) return;
   detail.startLoading();
   try {
-    const data = await invtHeadTypeApi.getById(props.id);
+    const data = await sasInvtHeadApi.getById(props.id);
     if (data == null) {
       Notifier.messageWarning('核注清单不存在');
       emit('back');

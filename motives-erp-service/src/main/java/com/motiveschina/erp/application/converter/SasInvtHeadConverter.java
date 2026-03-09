@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
-import com.motiveschina.erp.application.model.dto.InvtListTypeDto;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
-import com.motiveschina.erp.domain.customs.sas.InvtListType;
+import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
+import com.motiveschina.erp.application.model.dto.SasInvtListDto;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
+import com.motiveschina.erp.domain.customs.sas.SasInvtList;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -11,19 +11,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class InvtHeadTypeConverter {
+public class SasInvtHeadConverter {
 
-    public InvtHeadTypeDto toDto(InvtHeadType head) {
+    public SasInvtHeadDto toDto(SasInvtHead head) {
         return toDto(head, false);
     }
 
-    public InvtHeadTypeDto toDetailDto(InvtHeadType head) {
+    public SasInvtHeadDto toDetailDto(SasInvtHead head) {
         return toDto(head, true);
     }
 
-    private InvtHeadTypeDto toDto(InvtHeadType head, boolean withChildren) {
+    private SasInvtHeadDto toDto(SasInvtHead head, boolean withChildren) {
         if (head == null) return null;
-        InvtHeadTypeDto dto = new InvtHeadTypeDto();
+        SasInvtHeadDto dto = new SasInvtHeadDto();
         dto.setId(head.getId());
         dto.setVersion(head.getVersion());
         dto.setCreateAt(head.getCreateAt());
@@ -92,19 +92,19 @@ public class InvtHeadTypeConverter {
         dto.setGenDecFlag(head.getGenDecFlag());
         dto.setParam1(head.getParam1());
         if (withChildren) {
-            dto.setListItems(toListItemDtos(head.getInvtListTypes()));
+            dto.setListItems(toListItemDtos(head.getSasInvtLists()));
         }
         return dto;
     }
 
-    private List<InvtListTypeDto> toListItemDtos(List<InvtListType> list) {
+    private List<SasInvtListDto> toListItemDtos(List<SasInvtList> list) {
         if (list == null || list.isEmpty()) return Collections.emptyList();
         return list.stream().map(this::toListItemDto).collect(Collectors.toList());
     }
 
-    private InvtListTypeDto toListItemDto(InvtListType item) {
+    private SasInvtListDto toListItemDto(SasInvtList item) {
         if (item == null) return null;
-        InvtListTypeDto dto = new InvtListTypeDto();
+        SasInvtListDto dto = new SasInvtListDto();
         dto.setId(item.getId());
         dto.setGdsSeqNo(item.getGdsSeqNo());
         dto.setPutrecSeqNo(item.getPutrecSeqNo());

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadListType;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHeadImpexpType;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHeadListType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,7 +12,7 @@ import java.util.List;
 
 @Data
 @Schema(description = "核注清单表头")
-public class InvtHeadTypeDto {
+public class SasInvtHeadDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -120,10 +120,10 @@ public class InvtHeadTypeDto {
     private String dclPlcCus;
 
     @Schema(description = "进出口标记代码", accessMode = Schema.AccessMode.READ_ONLY)
-    private InvtHeadImpexpType impexpMark;
+    private SasInvtHeadImpexpType impexpMark;
 
     @Schema(description = "料件成品标记代码", accessMode = Schema.AccessMode.READ_ONLY)
-    private InvtHeadListType mtpckEndprdMark;
+    private SasInvtHeadListType mtpckEndprdMark;
 
     @Schema(description = "监管方式代码")
     private String supvMode;
@@ -216,6 +216,6 @@ public class InvtHeadTypeDto {
     private String param1;
 
     @Schema(description = "核注清单表体列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<InvtListTypeDto> listItems = new ArrayList<>();
+    private List<SasInvtListDto> listItems = new ArrayList<>();
 }
 

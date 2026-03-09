@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.InvtHeadTypeConverter;
-import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
-import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
-import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
-import com.motiveschina.erp.application.service.support.InvtHeadTypePdfParser;
+import com.motiveschina.erp.application.converter.SasInvtHeadConverter;
+import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
+import com.motiveschina.erp.application.model.dto.SasInvtHeadImportResult;
+import com.motiveschina.erp.application.model.query.SasInvtHeadQuery;
+import com.motiveschina.erp.application.service.support.SasInvtHeadPdfParser;
 import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
@@ -23,44 +23,44 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class InvtHeadTypeService {
+public class SasInvtHeadService {
 
-    private final InvtHeadTypeRepository invtHeadTypeRepository;
-    private final InvtHeadTypeConverter invtHeadTypeConverter;
-    private final InvtHeadTypePdfParser invtHeadTypePdfParser;
+    private final SasInvtHeadRepository sasInvtHeadRepository;
+    private final SasInvtHeadConverter sasInvtHeadConverter;
+    private final SasInvtHeadPdfParser sasInvtHeadPdfParser;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     @Transactional(readOnly = true)
-    public Page<InvtHeadTypeDto> query(InvtHeadTypeQuery query, Pageable pageable) {
-        var spec = Specifications.query(InvtHeadType.class)
+    public Page<SasInvtHeadDto> query(SasInvtHeadQuery query, Pageable pageable) {
+        var spec = Specifications.query(SasInvtHead.class)
             .and(StringUtils.isNotBlank(query.getBondInvtNo()), (root, q, cb) ->
-                cb.like(root.get(InvtHeadType.Fields.bondInvtNo), "%" + query.getBondInvtNo().trim() + "%"))
+                cb.like(root.get(SasInvtHead.Fields.bondInvtNo), "%" + query.getBondInvtNo().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getSeqNo()), (root, q, cb) ->
-                cb.like(root.get(InvtHeadType.Fields.seqNo), "%" + query.getSeqNo().trim() + "%"))
+                cb.like(root.get(SasInvtHead.Fields.seqNo), "%" + query.getSeqNo().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getBizopEtpsNm()), (root, q, cb) ->
-                cb.like(root.get(InvtHeadType.Fields.bizopEtpsNm), "%" + query.getBizopEtpsNm().trim() + "%"))
+                cb.like(root.get(SasInvtHead.Fields.bizopEtpsNm), "%" + query.getBizopEtpsNm().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getDclEtpsNm()), (root, q, cb) ->
-                cb.like(root.get(InvtHeadType.Fields.dclEtpsNm), "%" + query.getDclEtpsNm().trim() + "%"))
+                cb.like(root.get(SasInvtHead.Fields.dclEtpsNm), "%" + query.getDclEtpsNm().trim() + "%"))
             .getSpec();
-        return invtHeadTypeRepository.findAll(spec, pageable).map(invtHeadTypeConverter::toDto);
+        return sasInvtHeadRepository.findAll(spec, pageable).map(sasInvtHeadConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Optional<InvtHeadTypeDto> getById(Long id) {
-        return invtHeadTypeRepository.findById(id).map(invtHeadTypeConverter::toDetailDto);
+    public Optional<SasInvtHeadDto> getById(Long id) {
+        return sasInvtHeadRepository.findById(id).map(sasInvtHeadConverter::toDetailDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         if (id == null) return;
-        var head = invtHeadTypeRepository.findById(id).orElse(null);
+        var head = sasInvtHeadRepository.findById(id).orElse(null);
         if (head == null) return;
         var handbook = head.getSasNptsEmlHead();
-        if (handbook != null && head.getInvtListTypes() != null && !head.getInvtListTypes().isEmpty()) {
+        if (handbook != null && head.getSasInvtLists() != null && !head.getSasInvtLists().isEmpty()) {
             rollbackHandbookUsageFromInvt(head);
             sasNptsEmlHeadRepository.save(handbook);
         }
-        invtHeadTypeRepository.delete(head);
+        sasInvtHeadRepository.delete(head);
     }
 
     /**
@@ -69,16 +69,16 @@ public class InvtHeadTypeService {
      * - 当进出口标识为进口且料件成品标识为料件：按清单表体备案序号==手册料件商品序号匹配，手册料件 已进口数量-=清单申报数量，理论剩余进口数量=手册申报数量-已进口数量；
      * - 当进出口标识为出口且料件成品标识为成品：按清单表体备案序号==手册成品商品序号匹配，手册成品 已出口数量-=清单申报数量，理论剩余出口数量=手册申报数量-已出口数量。
      */
-    private void rollbackHandbookUsageFromInvt(InvtHeadType head) {
-        if (head == null || head.getInvtListTypes() == null || head.getInvtListTypes().isEmpty()) return;
+    private void rollbackHandbookUsageFromInvt(SasInvtHead head) {
+        if (head == null || head.getSasInvtLists() == null || head.getSasInvtLists().isEmpty()) return;
         SasNptsEmlHead handbook = head.getSasNptsEmlHead();
         if (handbook == null) return;
-        InvtHeadImpexpType mark = head.getImpexpMark();
-        InvtHeadListType listType = head.getMtpckEndprdMark();
+        SasInvtHeadImpexpType mark = head.getImpexpMark();
+        SasInvtHeadListType listType = head.getMtpckEndprdMark();
         if (mark == null) return;
-        if (mark == InvtHeadImpexpType.IMPORT && listType == InvtHeadListType.MATERIAL) {
+        if (mark == SasInvtHeadImpexpType.IMPORT && listType == SasInvtHeadListType.MATERIAL) {
             if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
-            for (InvtListType item : head.getInvtListTypes()) {
+            for (SasInvtList item : head.getSasInvtLists()) {
                 if (item == null || item.getDclQty() == null) continue;
                 Integer putrecSeqNo = item.getPutrecSeqNo();
                 if (putrecSeqNo == null) continue;
@@ -94,9 +94,9 @@ public class InvtHeadTypeService {
                     img.setTheorRemainImpQty(img.getDclQty().subtract(rolled));
                 }
             }
-        } else if (mark == InvtHeadImpexpType.EXPORT && listType == InvtHeadListType.BULK) {
+        } else if (mark == SasInvtHeadImpexpType.EXPORT && listType == SasInvtHeadListType.BULK) {
             if (handbook.getSasNptsEmlExgs() == null || handbook.getSasNptsEmlExgs().isEmpty()) return;
-            for (InvtListType item : head.getInvtListTypes()) {
+            for (SasInvtList item : head.getSasInvtLists()) {
                 if (item == null || item.getDclQty() == null) continue;
                 Integer putrecSeqNo = item.getPutrecSeqNo();
                 if (putrecSeqNo == null) continue;
@@ -125,6 +125,23 @@ public class InvtHeadTypeService {
                     }
                 });
             }
+        } else if (mark == SasInvtHeadImpexpType.EXPORT && listType == SasInvtHeadListType.MATERIAL) {
+            if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
+            for (SasInvtList item : head.getSasInvtLists()) {
+                if (item == null || item.getDclQty() == null) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (Objects.isNull(putrecSeqNo)) continue;
+                SasNptsEmlImg img = handbook.getSasNptsEmlImgs().stream()
+                    .filter(i -> putrecSeqNo.equals(i.getGdsSeqNo()))
+                    .findFirst()
+                    .orElse(null);
+                if (img == null) continue;
+                BigDecimal current = img.getExpConsumeQty() != null ? img.getExpConsumeQty() : BigDecimal.ZERO;
+                BigDecimal updated = current.subtract(item.getDclQty());
+                img.setExpConsumeQty(updated);
+                img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
+            }
+
         }
     }
 
@@ -135,32 +152,32 @@ public class InvtHeadTypeService {
      * - 控制器层仅暴露一个导入入口，避免接口数量膨胀。
      */
     @Transactional(rollbackFor = Exception.class)
-    public InvtHeadTypeImportResult importFile(InputStream inputStream, String originalFilename) {
+    public SasInvtHeadImportResult importFile(InputStream inputStream, String originalFilename) {
         String lowerName = originalFilename != null ? originalFilename.toLowerCase() : "";
         try {
             if (lowerName.endsWith(".pdf")) {
-                InvtHeadType head = invtHeadTypePdfParser.parse(inputStream);
+                SasInvtHead head = sasInvtHeadPdfParser.parse(inputStream);
                 if (StringUtils.isBlank(head.getBondInvtNo())) {
-                    return InvtHeadTypeImportResult.fail("PDF 中未解析到清单编号");
+                    return SasInvtHeadImportResult.fail("PDF 中未解析到清单编号");
                 }
-                if (invtHeadTypeRepository.findByBondInvtNo(head.getBondInvtNo()).isPresent()) {
-                    return InvtHeadTypeImportResult.fail("清单编号已存在，不允许重复导入: " + head.getBondInvtNo());
+                if (sasInvtHeadRepository.findByBondInvtNo(head.getBondInvtNo()).isPresent()) {
+                    return SasInvtHeadImportResult.fail("清单编号已存在，不允许重复导入: " + head.getBondInvtNo());
                 }
-                if (head.getInvtListTypes() != null) {
-                    for (InvtListType item : head.getInvtListTypes()) {
-                        item.setInvtHeadType(head);
+                if (head.getSasInvtLists() != null) {
+                    for (SasInvtList item : head.getSasInvtLists()) {
+                        item.setSasInvtHead(head);
                     }
                 }
                 head.setSasNptsEmlHead(sasNptsEmlHeadRepository.findByEmlNo(head.getPutrecNo()));
-                head = invtHeadTypeRepository.save(head);
+                head = sasInvtHeadRepository.save(head);
                 updateHandbookUsageFromInvt(head);
-                int itemCount = head.getInvtListTypes() != null ? head.getInvtListTypes().size() : 0;
-                return InvtHeadTypeImportResult.ok(head.getId(), itemCount);
+                int itemCount = head.getSasInvtLists() != null ? head.getSasInvtLists().size() : 0;
+                return SasInvtHeadImportResult.ok(head.getId(), itemCount);
             }
 
-            return InvtHeadTypeImportResult.fail("Excel 导入暂未实现");
+            return SasInvtHeadImportResult.fail("Excel 导入暂未实现");
         } catch (Exception e) {
-            return InvtHeadTypeImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            return SasInvtHeadImportResult.fail("导入失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
     }
 
@@ -170,16 +187,16 @@ public class InvtHeadTypeService {
      * - 当进出口标识为 IMPORT：按商品序号匹配手册料件表体（SasNptsEmlImg），img.impQty += dclQty，theorRemainImpQty = img.dclQty - img.impQty；
      * - 当进出口标识为 EXPORT：按商品序号匹配手册成品表体（SasNptsEmlExg），exg.expQty += dclQty，theorRemainExpQty = exg.dclQty - exg.expQty。
      */
-    private void updateHandbookUsageFromInvt(InvtHeadType head) {
-        if (head == null || head.getInvtListTypes() == null || head.getInvtListTypes().isEmpty()) return;
+    private void updateHandbookUsageFromInvt(SasInvtHead head) {
+        if (head == null || head.getSasInvtLists() == null || head.getSasInvtLists().isEmpty()) return;
         SasNptsEmlHead handbook = head.getSasNptsEmlHead();
         if (handbook == null) return;
-        InvtHeadImpexpType mark = head.getImpexpMark();
-        InvtHeadListType headListType = head.getMtpckEndprdMark();
+        SasInvtHeadImpexpType mark = head.getImpexpMark();
+        SasInvtHeadListType headListType = head.getMtpckEndprdMark();
         if (mark == null) return;
-        if (mark == InvtHeadImpexpType.IMPORT && headListType == InvtHeadListType.MATERIAL) {
+        if (mark == SasInvtHeadImpexpType.IMPORT && headListType == SasInvtHeadListType.MATERIAL) {
             if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
-            for (InvtListType item : head.getInvtListTypes()) {
+            for (SasInvtList item : head.getSasInvtLists()) {
                 if (item == null || item.getDclQty() == null) continue;
                 Integer putrecSeqNo = item.getPutrecSeqNo();
                 if (Objects.isNull(putrecSeqNo)) continue;
@@ -195,9 +212,9 @@ public class InvtHeadTypeService {
                     img.setTheorRemainImpQty(img.getDclQty().subtract(updated));
                 }
             }
-        } else if (mark == InvtHeadImpexpType.EXPORT && headListType == InvtHeadListType.BULK) {
+        } else if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.BULK) {
             if (handbook.getSasNptsEmlExgs() == null || handbook.getSasNptsEmlExgs().isEmpty()) return;
-            for (InvtListType item : head.getInvtListTypes()) {
+            for (SasInvtList item : head.getSasInvtLists()) {
                 if (item == null || item.getDclQty() == null) continue;
                 Integer putrecSeqNo = item.getPutrecSeqNo();
                 if (Objects.isNull(putrecSeqNo)) continue;
@@ -224,6 +241,22 @@ public class InvtHeadTypeService {
                         img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
                     }
                 });
+            }
+        } else if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.MATERIAL) {
+            if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
+            for (SasInvtList item : head.getSasInvtLists()) {
+                if (item == null || item.getDclQty() == null) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (Objects.isNull(putrecSeqNo)) continue;
+                SasNptsEmlImg img = handbook.getSasNptsEmlImgs().stream()
+                    .filter(i -> putrecSeqNo.equals(i.getGdsSeqNo()))
+                    .findFirst()
+                    .orElse(null);
+                if (img == null) continue;
+                BigDecimal current = img.getExpConsumeQty() != null ? img.getExpConsumeQty() : BigDecimal.ZERO;
+                BigDecimal updated = current.add(item.getDclQty());
+                img.setExpConsumeQty(updated);
+                img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
             }
         }
         sasNptsEmlHeadRepository.save(handbook);

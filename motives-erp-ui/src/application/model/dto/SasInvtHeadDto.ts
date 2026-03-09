@@ -1,6 +1,6 @@
-import type { InvtListTypeDto } from '@/application/model/dto/InvtListTypeDto.ts';
+import type { SasInvtListDto } from '@/application/model/dto/SasInvtListDto.ts';
 
-export interface InvtHeadTypeDto {
+export interface SasInvtHeadDto {
   id?: number;
   version?: number;
   createAt?: string;
@@ -68,6 +68,6 @@ export interface InvtHeadTypeDto {
   rmk?: string;
   genDecFlag?: string;
   param1?: string;
-  listItems?: InvtListTypeDto[];
+  listItems?: SasInvtListDto[];
 }
 
