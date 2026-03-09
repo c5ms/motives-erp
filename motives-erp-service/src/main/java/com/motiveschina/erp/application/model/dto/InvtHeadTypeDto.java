@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
+import com.motiveschina.erp.domain.customs.sas.InvtHeadListType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -121,8 +122,8 @@ public class InvtHeadTypeDto {
     @Schema(description = "进出口标记代码", accessMode = Schema.AccessMode.READ_ONLY)
     private InvtHeadImpexpType impexpMark;
 
-    @Schema(description = "料件成品标记代码")
-    private String mtpckEndprdMark;
+    @Schema(description = "料件成品标记代码", accessMode = Schema.AccessMode.READ_ONLY)
+    private InvtHeadListType mtpckEndprdMark;
 
     @Schema(description = "监管方式代码")
     private String supvMode;

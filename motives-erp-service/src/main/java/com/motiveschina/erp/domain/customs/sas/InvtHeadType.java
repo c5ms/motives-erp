@@ -147,7 +147,8 @@ public class InvtHeadType extends AbstractDomainRoot {
 
     /** 料件成品标记代码 */
     @Column(name = "mtpck_endprd_mark")
-    private String mtpckEndprdMark;
+    @Enumerated(EnumType.STRING)
+    private InvtHeadListType mtpckEndprdMark = InvtHeadListType.BULK;
 
     /** 监管方式代码 */
     @Column(name = "supv_mode")

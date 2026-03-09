@@ -5,14 +5,7 @@ import com.motiveschina.erp.application.model.dto.InvtHeadTypeDto;
 import com.motiveschina.erp.application.model.dto.InvtHeadTypeImportResult;
 import com.motiveschina.erp.application.model.query.InvtHeadTypeQuery;
 import com.motiveschina.erp.application.service.support.InvtHeadTypePdfParser;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
-import com.motiveschina.erp.domain.customs.sas.InvtHeadTypeRepository;
-import com.motiveschina.erp.domain.customs.sas.InvtListType;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
+import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -23,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -56,10 +50,67 @@ public class InvtHeadTypeService {
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        if (id == null || !invtHeadTypeRepository.existsById(id)) {
-            return;
+        if (id == null) return;
+        var head = invtHeadTypeRepository.findById(id).orElse(null);
+        if (head == null) return;
+        var handbook = head.getSasNptsEmlHead();
+        if (handbook != null && head.getInvtListTypes() != null && !head.getInvtListTypes().isEmpty()) {
+            rollbackHandbookUsageFromInvt(head);
+            sasNptsEmlHeadRepository.save(handbook);
         }
-        invtHeadTypeRepository.deleteById(id);
+        invtHeadTypeRepository.delete(head);
+    }
+
+    /**
+     * 删除核注清单时回退关联加贸手册的已进/出口数量与理论剩余数量（与导入时的累计逻辑对称）。
+     * <p>
+     * - 当进出口标识为进口且料件成品标识为料件：按清单表体备案序号==手册料件商品序号匹配，手册料件 已进口数量-=清单申报数量，理论剩余进口数量=手册申报数量-已进口数量；
+     * - 当进出口标识为出口且料件成品标识为成品：按清单表体备案序号==手册成品商品序号匹配，手册成品 已出口数量-=清单申报数量，理论剩余出口数量=手册申报数量-已出口数量。
+     */
+    private void rollbackHandbookUsageFromInvt(InvtHeadType head) {
+        if (head == null || head.getInvtListTypes() == null || head.getInvtListTypes().isEmpty()) return;
+        SasNptsEmlHead handbook = head.getSasNptsEmlHead();
+        if (handbook == null) return;
+        InvtHeadImpexpType mark = head.getImpexpMark();
+        InvtHeadListType listType = head.getMtpckEndprdMark();
+        if (mark == null) return;
+        if (mark == InvtHeadImpexpType.IMPORT && listType == InvtHeadListType.MATERIAL) {
+            if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
+            for (InvtListType item : head.getInvtListTypes()) {
+                if (item == null || item.getDclQty() == null) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (putrecSeqNo == null) continue;
+                SasNptsEmlImg img = handbook.getSasNptsEmlImgs().stream()
+                    .filter(i -> putrecSeqNo.equals(i.getGdsSeqNo()))
+                    .findFirst()
+                    .orElse(null);
+                if (img == null) continue;
+                BigDecimal current = img.getImpQty() != null ? img.getImpQty() : BigDecimal.ZERO;
+                BigDecimal rolled = current.subtract(item.getDclQty()).max(BigDecimal.ZERO);
+                img.setImpQty(rolled);
+                if (img.getDclQty() != null) {
+                    img.setTheorRemainImpQty(img.getDclQty().subtract(rolled));
+                }
+            }
+        } else if (mark == InvtHeadImpexpType.EXPORT && listType == InvtHeadListType.BULK) {
+            if (handbook.getSasNptsEmlExgs() == null || handbook.getSasNptsEmlExgs().isEmpty()) return;
+            for (InvtListType item : head.getInvtListTypes()) {
+                if (item == null || item.getDclQty() == null) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (putrecSeqNo == null) continue;
+                SasNptsEmlExg exg = handbook.getSasNptsEmlExgs().stream()
+                    .filter(e -> putrecSeqNo.equals(e.getGdsSeqNo()))
+                    .findFirst()
+                    .orElse(null);
+                if (exg == null) continue;
+                BigDecimal current = exg.getExpQty() != null ? exg.getExpQty() : BigDecimal.ZERO;
+                BigDecimal rolled = current.subtract(item.getDclQty()).max(BigDecimal.ZERO);
+                exg.setExpQty(rolled);
+                if (exg.getDclQty() != null) {
+                    exg.setTheorRemainExpQty(exg.getDclQty().subtract(rolled));
+                }
+            }
+        }
     }
 
     /**
@@ -101,8 +152,8 @@ public class InvtHeadTypeService {
     /**
      * 根据核注清单导入结果回写加贸手册料件/成品的已进出口数量与理论剩余数量。
      * <p>
-     * - 当进出口标识为 IMPORT：按商品料号匹配手册料件表体（SasNptsEmlImg），img.impQty += dclQty，theorRemainImpQty = img.dclQty - img.impQty；
-     * - 当进出口标识为 EXPORT：按商品料号匹配手册成品表体（SasNptsEmlExg），exg.expQty += dclQty，theorRemainExpQty = exg.dclQty - exg.expQty。
+     * - 当进出口标识为 IMPORT：按商品序号匹配手册料件表体（SasNptsEmlImg），img.impQty += dclQty，theorRemainImpQty = img.dclQty - img.impQty；
+     * - 当进出口标识为 EXPORT：按商品序号匹配手册成品表体（SasNptsEmlExg），exg.expQty += dclQty，theorRemainExpQty = exg.dclQty - exg.expQty。
      */
     private void updateHandbookUsageFromInvt(InvtHeadType head) {
         // todo 计算逻辑还没有写完，需要和船务确认关联字段，然后完善计算逻辑。
@@ -110,15 +161,16 @@ public class InvtHeadTypeService {
         SasNptsEmlHead handbook = head.getSasNptsEmlHead();
         if (handbook == null) return;
         InvtHeadImpexpType mark = head.getImpexpMark();
+        InvtHeadListType headListType = head.getMtpckEndprdMark();
         if (mark == null) return;
-        if (mark == InvtHeadImpexpType.IMPORT) {
+        if (mark == InvtHeadImpexpType.IMPORT && headListType == InvtHeadListType.MATERIAL) {
             if (handbook.getSasNptsEmlImgs() == null || handbook.getSasNptsEmlImgs().isEmpty()) return;
             for (InvtListType item : head.getInvtListTypes()) {
                 if (item == null || item.getDclQty() == null) continue;
-                String mtno = item.getGdsMtno();
-                if (StringUtils.isBlank(mtno)) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (Objects.isNull(putrecSeqNo)) continue;
                 SasNptsEmlImg img = handbook.getSasNptsEmlImgs().stream()
-                    .filter(i -> mtno.equals(i.getGdsMtno()))
+                    .filter(i -> putrecSeqNo.equals(i.getGdsSeqNo()))
                     .findFirst()
                     .orElse(null);
                 if (img == null) continue;
@@ -129,14 +181,14 @@ public class InvtHeadTypeService {
                     img.setTheorRemainImpQty(img.getDclQty().subtract(updated));
                 }
             }
-        } else if (mark == InvtHeadImpexpType.EXPORT) {
+        } else if (mark == InvtHeadImpexpType.EXPORT && headListType == InvtHeadListType.BULK) {
             if (handbook.getSasNptsEmlExgs() == null || handbook.getSasNptsEmlExgs().isEmpty()) return;
             for (InvtListType item : head.getInvtListTypes()) {
                 if (item == null || item.getDclQty() == null) continue;
-                String mtno = item.getGdsMtno();
-                if (StringUtils.isBlank(mtno)) continue;
+                Integer putrecSeqNo = item.getPutrecSeqNo();
+                if (Objects.isNull(putrecSeqNo)) continue;
                 SasNptsEmlExg exg = handbook.getSasNptsEmlExgs().stream()
-                    .filter(e -> mtno.equals(e.getGdsMtno()))
+                    .filter(e -> putrecSeqNo.equals(e.getGdsSeqNo()))
                     .findFirst()
                     .orElse(null);
                 if (exg == null) continue;

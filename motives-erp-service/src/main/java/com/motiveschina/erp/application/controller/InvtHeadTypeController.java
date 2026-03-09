@@ -50,11 +50,11 @@ public class InvtHeadTypeController {
     }
 
     /**
-     * 导入核注清单（兼容 Excel / PDF），当前优先支持 PDF 核注清单。
+     * 导入核注清单（兼容 PDF），当前优先支持 PDF 核注清单。
      * <p>
-     * - 支持 .xls / .xlsx / .pdf 后缀文件；
+     * - 支持 .pdf 后缀文件；
      * - Service 层根据文件类型分支到不同解析逻辑；
-     * - 为避免接口膨胀，仅保留一个导入入口，后续扩展 Excel 时复用该接口。
+     * - 为避免接口膨胀，仅保留一个导入入口。
      */
     @Operation(summary = "导入核注清单（Excel / PDF）")
     @PostMapping("invtHeadType.importExcel")

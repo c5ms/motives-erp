@@ -1,17 +1,13 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.customs.sas.InvtHeadImpexpType;
+import com.motiveschina.erp.domain.customs.sas.InvtHeadListType;
 import com.motiveschina.erp.domain.customs.sas.InvtHeadType;
 import com.motiveschina.erp.domain.customs.sas.InvtListType;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
-import technology.tabula.ObjectExtractor;
-import technology.tabula.Page;
-import technology.tabula.Rectangle;
-import technology.tabula.RectangularTextContainer;
-import technology.tabula.Table;
-import technology.tabula.TextElement;
+import technology.tabula.*;
 import technology.tabula.extractors.BasicExtractionAlgorithm;
 import technology.tabula.extractors.SpreadsheetExtractionAlgorithm;
 
@@ -977,7 +973,7 @@ public class InvtHeadTypePdfParser {
 
             String mtpck = findValueAfterLabel(plain, "料件、成品标志");
             if (mtpck == null) mtpck = findValueAfterLabel(plain, "料件成品标志");
-            if (mtpck != null) head.setMtpckEndprdMark(mtpck);
+            if (mtpck != null) head.setMtpckEndprdMark(mtpck.contains("料件")? InvtHeadListType.MATERIAL : InvtHeadListType.BULK);
 
             String supv = findValueAfterLabel(plain, "监管方式");
             if (supv != null) head.setSupvMode(supv);
@@ -999,7 +995,7 @@ public class InvtHeadTypePdfParser {
             Matcher inputDateMatcher = INPUT_DATE_PATTERN.matcher(plain);
             if (inputDateMatcher.find()) head.setInputTime(normalizeDate(inputDateMatcher.group(1)));
         }
-        head.setImpexpMark(head.getDecType().contains("出口")? InvtHeadImpexpType.EXPORT :InvtHeadImpexpType.IMPORT);
+        head.setImpexpMark(head.getDecType().contains("出口")? InvtHeadImpexpType.EXPORT : InvtHeadImpexpType.IMPORT);
 
         for (int i = 0; i < lines.size(); i++) {
             String plain = toPlain(lines.get(i));
