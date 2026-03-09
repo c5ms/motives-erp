@@ -29,10 +29,38 @@
           <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
           <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120"/>
           <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="已进口数量" prop="impQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="理论剩余进口数量" prop="theorRemainImpQty" width="140" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="已出口成品消耗数量" prop="expConsumeQty" width="140" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="理论剩余可消耗数量" prop="theorRemainExpConsumeQty" width="160" align="right" :formatter="appGridFormatter.number(5)"/>
+          <el-table-column
+            label="已进口数量"
+            prop="impQty"
+            width="100"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
+          <el-table-column
+            label="理论剩余进口数量"
+            prop="theorRemainImpQty"
+            width="140"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
+          <el-table-column
+            label="已出口成品消耗数量"
+            prop="expConsumeQty"
+            width="140"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
+          <el-table-column
+            label="理论剩余可消耗数量"
+            prop="theorRemainExpConsumeQty"
+            width="160"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
           <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="币制" prop="dclCurr" width="70"/>
@@ -48,8 +76,22 @@
           <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
           <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120"/>
           <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="已出口数量" prop="expQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="理论剩余出口数量" prop="theorRemainExpQty" width="140" align="right" :formatter="appGridFormatter.number(5)"/>
+          <el-table-column
+            label="已出口数量"
+            prop="expQty"
+            width="100"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
+          <el-table-column
+            label="理论剩余出口数量"
+            prop="theorRemainExpQty"
+            width="140"
+            align="right"
+            class-name="text-orange-600 font-semibold"
+            :formatter="appGridFormatter.number(5)"
+          />
           <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
           <el-table-column label="币制" prop="dclCurr" width="70"/>
