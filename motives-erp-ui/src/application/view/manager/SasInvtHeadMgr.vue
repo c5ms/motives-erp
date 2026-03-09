@@ -34,9 +34,8 @@
           highlight-current-row
           row-key="id"
           show-overflow-tooltip
-          @row-click="(row: SasInvtHeadDto) => row.id != null && openById(row.id)"
         >
-          <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip/>
+          <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasInvtHeadDto) => row.id != null && openById(row.id))"/>
           <el-table-column label="预录入统一编号" prop="seqNo" width="180" show-overflow-tooltip/>
           <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip/>
           <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip/>

@@ -1,8 +1,5 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
-    <template #buttons>
-      <el-button :icon="Back" @click="emit('back')">返回列表</el-button>
-    </template>
     <div class="space-y-4">
       <app-panel title="核注清单表头">
         <template #default>
@@ -85,7 +82,6 @@
 
 <script lang="ts" setup>
 import { watch } from 'vue';
-import { Back } from '@icon-park/vue-next';
 import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
 import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';

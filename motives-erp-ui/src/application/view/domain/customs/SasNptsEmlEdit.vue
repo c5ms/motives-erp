@@ -1,8 +1,5 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
-    <template #buttons>
-      <el-button :icon="Back" @click="emit('back')">返回列表</el-button>
-    </template>
     <div class="space-y-4">
       <app-panel title="手册表头信息">
         <template #default>
@@ -79,7 +76,6 @@
 
 <script lang="ts" setup>
 import { watch } from 'vue';
-import { Back } from '@icon-park/vue-next';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';

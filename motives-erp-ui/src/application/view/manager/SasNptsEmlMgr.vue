@@ -31,10 +31,9 @@
           highlight-current-row
           row-key="id"
           show-overflow-tooltip
-          @row-click="(row: SasNptsEmlHeadDto) => row.id != null && openById(row.id)"
         >
           <el-table-column label="预录入统一编号" prop="seqNo" width="160" show-overflow-tooltip/>
-          <el-table-column label="手册编号" prop="emlNo" width="140" show-overflow-tooltip/>
+          <el-table-column label="手册编号" prop="emlNo" width="140" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasNptsEmlHeadDto) => row.id != null && openById(row.id))"/>
           <el-table-column label="手册类型" prop="emlType" width="90"/>
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="收发货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
