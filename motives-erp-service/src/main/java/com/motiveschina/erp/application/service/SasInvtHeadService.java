@@ -4,8 +4,13 @@ import com.motiveschina.erp.application.converter.SasInvtHeadConverter;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadImportResult;
 import com.motiveschina.erp.application.model.query.SasInvtHeadQuery;
+import com.motiveschina.erp.application.service.manager.SasManager;
 import com.motiveschina.erp.application.service.support.SasInvtHeadPdfParser;
-import com.motiveschina.erp.domain.customs.sas.*;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHeadRepository;
+import com.motiveschina.erp.domain.customs.sas.SasInvtList;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -15,11 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +30,7 @@ public class SasInvtHeadService {
     private final SasInvtHeadConverter sasInvtHeadConverter;
     private final SasInvtHeadPdfParser sasInvtHeadPdfParser;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
+    private final SasManager sasManager;
 
     @Transactional(readOnly = true)
     public Page<SasInvtHeadDto> query(SasInvtHeadQuery query, Pageable pageable) {
@@ -101,132 +103,13 @@ public class SasInvtHeadService {
      * @param rollback true=删除回退（做减法）；false=导入累计（做加法）
      */
     private void applyHandbookUsageFromInvt(SasInvtHead head, boolean rollback) {
-        if (head == null) return;
-        List<SasInvtList> invtLists = listOrEmpty(head.getSasInvtLists());
-        if (invtLists.isEmpty()) return;
-
         SasNptsEmlHead handbook = head.getSasNptsEmlHead();
-        if (handbook == null) return;
-
-        SasInvtHeadImpexpType mark = head.getImpexpMark();
-        SasInvtHeadListType headListType = head.getMtpckEndprdMark();
-
-        if (mark == SasInvtHeadImpexpType.IMPORT && headListType == SasInvtHeadListType.MATERIAL) {
-            Map<Integer, SasNptsEmlImg> imgBySeqNo = indexImgByGdsSeqNo(handbook);
-            if (imgBySeqNo.isEmpty()) {
-                return;
-            }
-            for (SasInvtList item : invtLists) {
-                if (item == null || item.getDclQty() == null) continue;
-                Integer putrecSeqNo = item.getPutrecSeqNo();
-                if (Objects.isNull(putrecSeqNo)) continue;
-                SasNptsEmlImg img = imgBySeqNo.get(putrecSeqNo);
-                if (img == null) continue;
-
-                BigDecimal dclQty = item.getDclQty();
-                BigDecimal updated = adjust(dec0(img.getImpQty()), dclQty, rollback, rollback);
-                img.setImpQty(updated);
-                if (img.getDclQty() != null) img.setTheorRemainImpQty(img.getDclQty().subtract(updated));
-            }
+        if (handbook == null) {
+            return;
         }
-
-        if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.BULK) {
-            Map<Integer, SasNptsEmlExg> exgBySeqNo = indexExgByGdsSeqNo(handbook);
-            if (exgBySeqNo.isEmpty()) {
-                return;
-            }
-            Map<Integer, SasNptsEmlImg> imgBySeqNo = indexImgByGdsSeqNo(handbook);
-            Map<Integer, List<SasNptsEmlConsume>> consumesByEndprdSeqNo = groupConsumesByEndprdSeqNo(handbook);
-            boolean hasImgs = !imgBySeqNo.isEmpty();
-
-            for (SasInvtList item : invtLists) {
-                if (item == null || item.getDclQty() == null) continue;
-                Integer putrecSeqNo = item.getPutrecSeqNo();
-                if (Objects.isNull(putrecSeqNo)) continue;
-                BigDecimal dclQty = item.getDclQty();
-
-                SasNptsEmlExg exg = exgBySeqNo.get(putrecSeqNo);
-                if (exg != null) {
-                    BigDecimal updated = adjust(dec0(exg.getExpQty()), dclQty, rollback, rollback);
-                    exg.setExpQty(updated);
-                    if (exg.getDclQty() != null) exg.setTheorRemainExpQty(exg.getDclQty().subtract(updated));
-                }
-
-                // 计算手册料件已消耗数量、理论剩余可消耗数量（仅更新与该成品序号相关的料件）
-                if (!hasImgs) continue;
-                List<SasNptsEmlConsume> consumes = consumesByEndprdSeqNo.getOrDefault(putrecSeqNo, Collections.emptyList());
-                if (consumes.isEmpty()) continue;
-                for (SasNptsEmlConsume consume : consumes) {
-                    if (consume == null || consume.getMtpckSeqNo() == null || consume.getMtpckUcnsQty() == null) continue;
-                    SasNptsEmlImg img = imgBySeqNo.get(consume.getMtpckSeqNo());
-                    if (img == null || img.getDclQty() == null) continue;
-
-                    BigDecimal consumeQty = consume.getMtpckUcnsQty().multiply(dclQty).setScale(2, RoundingMode.HALF_UP);
-                    // expConsumeQty 历史上允许出现负数（用于对账回退/补录），保持原逻辑不做 clamp
-                    BigDecimal updatedConsume = adjust(dec0(img.getExpConsumeQty()), consumeQty, rollback, false);
-                    img.setExpConsumeQty(updatedConsume);
-                    img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
-                }
-            }
-        }
-
-        if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.MATERIAL) {
-            Map<Integer, SasNptsEmlImg> imgBySeqNo = indexImgByGdsSeqNo(handbook);
-            if (imgBySeqNo.isEmpty()) {
-                return;
-            }
-            for (SasInvtList item : invtLists) {
-                if (item == null || item.getDclQty() == null) continue;
-                Integer putrecSeqNo = item.getPutrecSeqNo();
-                if (Objects.isNull(putrecSeqNo)) continue;
-                SasNptsEmlImg img = imgBySeqNo.get(putrecSeqNo);
-                if (img == null || img.getDclQty() == null) continue;
-
-                BigDecimal dclQty = item.getDclQty();
-                BigDecimal updatedConsume = adjust(dec0(img.getExpConsumeQty()), dclQty, rollback, false);
-                img.setExpConsumeQty(updatedConsume);
-                img.setTheorRemainExpConsumeQty(img.getDclQty().subtract(img.getExpConsumeQty()));
-            }
-        }
+        // 统一委托给 SasHandbookUsageManager，保持原有增量/回退逻辑
+        sasManager.applyUsageFromInvt(head, rollback);
+        // 在 Service 层统一持久化手册
         sasNptsEmlHeadRepository.save(handbook);
     }
-
-    private static BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
-        if (delta == null) return current;
-        BigDecimal updated = rollback ? current.subtract(delta) : current.add(delta);
-        return clampToZero ? updated.max(BigDecimal.ZERO) : updated;
-    }
-
-    private static BigDecimal dec0(BigDecimal value) {
-        return value != null ? value : BigDecimal.ZERO;
-    }
-
-    private static <T> List<T> listOrEmpty(List<T> list) {
-        return list != null ? list : Collections.emptyList();
-    }
-
-    private static Map<Integer, SasNptsEmlImg> indexImgByGdsSeqNo(SasNptsEmlHead handbook) {
-        List<SasNptsEmlImg> imgs = handbook != null ? handbook.getSasNptsEmlImgs() : null;
-        if (imgs == null || imgs.isEmpty()) return Collections.emptyMap();
-        return imgs.stream()
-            .filter(i -> i != null && i.getGdsSeqNo() != null)
-            .collect(Collectors.toMap(SasNptsEmlImg::getGdsSeqNo, Function.identity(), (a, b) -> a));
-    }
-
-    private static Map<Integer, SasNptsEmlExg> indexExgByGdsSeqNo(SasNptsEmlHead handbook) {
-        List<SasNptsEmlExg> exgs = handbook != null ? handbook.getSasNptsEmlExgs() : null;
-        if (exgs == null || exgs.isEmpty()) return Collections.emptyMap();
-        return exgs.stream()
-            .filter(e -> e != null && e.getGdsSeqNo() != null)
-            .collect(Collectors.toMap(SasNptsEmlExg::getGdsSeqNo, Function.identity(), (a, b) -> a));
-    }
-
-    private static Map<Integer, List<SasNptsEmlConsume>> groupConsumesByEndprdSeqNo(SasNptsEmlHead handbook) {
-        List<SasNptsEmlConsume> consumes = handbook != null ? handbook.getSasNptsEmlConsumes() : null;
-        if (consumes == null || consumes.isEmpty()) return Collections.emptyMap();
-        return consumes.stream()
-            .filter(c -> c != null && c.getEndprdSeqNo() != null)
-            .collect(Collectors.groupingBy(SasNptsEmlConsume::getEndprdSeqNo));
-    }
 }
-

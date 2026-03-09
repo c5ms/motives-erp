@@ -4,7 +4,13 @@ import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
-import com.motiveschina.erp.domain.customs.sas.*;
+import com.motiveschina.erp.application.service.manager.SasManager;
+import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlConsume;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +38,7 @@ public class SasNptsEmlService {
 
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
+    private final SasManager sasManager;
 
     @Transactional(readOnly = true)
     public Page<SasNptsEmlHeadDto> query(SasNptsEmlQuery query, Pageable pageable) {
@@ -73,7 +80,20 @@ public class SasNptsEmlService {
                 if (headKv.isEmpty()) {
                     return SasNptsEmlImportResult.fail("表头 sheet 无数据");
                 }
-                SasNptsEmlHead head = mapHeadFromKeyValue(headKv);
+                // 根据加工贸易手册编号判断是新增还是覆盖
+                String emlNo = ExcelUtils.getValueByKey(headKv, "加工贸易手册编号");
+                SasNptsEmlHead existed = sasNptsEmlHeadRepository.findByEmlNo(emlNo);
+                SasNptsEmlHead head;
+                boolean overwrite;
+                if (existed != null) {
+                    // 覆盖已有手册：表头字段重填，后续在原集合上 clear + addAll，保持主键与集合持久化状态
+                    head = existed;
+                    overwrite = true;
+                    fillHeadFromKeyValue(head, headKv);
+                } else {
+                    head = mapHeadFromKeyValue(headKv);
+                    overwrite = false;
+                }
 
                 Sheet imgSheet = ExcelUtils.getSheetByName(workbook, "料件");
                 if (imgSheet == null) imgSheet = workbook.getSheetAt(1);
@@ -125,10 +145,43 @@ public class SasNptsEmlService {
                     consume.setMtpckUcnsQty();
                     consumes.add(consume);
                 }
-                head.setSasNptsEmlImgs(imgs);
-                head.setSasNptsEmlExgs(exgs);
-                head.setSasNptsEmlConsumes(consumes);
+
+                // 更新表体：新增场景直接 set，覆盖场景在原集合上 clear + addAll，避免替换集合实例触发 orphanRemoval 异常
+                if (overwrite) {
+                    if (head.getSasNptsEmlImgs() != null) {
+                        head.getSasNptsEmlImgs().clear();
+                        head.getSasNptsEmlImgs().addAll(imgs);
+                    } else {
+                        head.setSasNptsEmlImgs(imgs);
+                    }
+                    if (head.getSasNptsEmlExgs() != null) {
+                        head.getSasNptsEmlExgs().clear();
+                        head.getSasNptsEmlExgs().addAll(exgs);
+                    } else {
+                        head.setSasNptsEmlExgs(exgs);
+                    }
+                    if (head.getSasNptsEmlConsumes() != null) {
+                        head.getSasNptsEmlConsumes().clear();
+                        head.getSasNptsEmlConsumes().addAll(consumes);
+                    } else {
+                        head.setSasNptsEmlConsumes(consumes);
+                    }
+                } else {
+                    head.setSasNptsEmlImgs(imgs);
+                    head.setSasNptsEmlExgs(exgs);
+                    head.setSasNptsEmlConsumes(consumes);
+                }
                 head = sasNptsEmlHeadRepository.save(head);
+
+                // 若该手册已关联核注清单，则按新手册数据重新累计所有关联核注清单的用量
+                List<SasInvtHead> invtHeads = head.getSasInvtHeads();
+                if (invtHeads != null && !invtHeads.isEmpty()) {
+                    for (SasInvtHead invtHead : invtHeads) {
+                        sasManager.applyUsageFromInvt(invtHead, false);
+                    }
+                    head = sasNptsEmlHeadRepository.save(head);
+                }
+
                 return SasNptsEmlImportResult.ok(head.getId(), imgs.size(), exgs.size(), consumes.size());
             }
         } catch (Exception e) {
@@ -139,6 +192,11 @@ public class SasNptsEmlService {
     /** 表头 sheet 整表键值合并为一条 SasNptsEmlHead，兼容海关单一窗口导出字段名 */
     private SasNptsEmlHead mapHeadFromKeyValue(Map<String, String> kv) {
         SasNptsEmlHead h = new SasNptsEmlHead();
+        fillHeadFromKeyValue(h, kv);
+        return h;
+    }
+
+    private void fillHeadFromKeyValue(SasNptsEmlHead h, Map<String, String> kv) {
         h.setSeqNo(ExcelUtils.getValueByKey(kv, "预录入统一编号"));
         h.setEmlNo(ExcelUtils.getValueByKey(kv, "加工贸易手册编号"));
         h.setEmlType(ExcelUtils.getValueByKey(kv, "手册类型"));
@@ -183,7 +241,6 @@ public class SasNptsEmlService {
         h.setLinkMan(ExcelUtils.getValueByKey(kv, "企业联系人"));
         h.setLinkManTel(ExcelUtils.getValueByKey(kv, "联系人手机号"));
         h.setCol1(ExcelUtils.getValueByKey(kv, "重点标识"));
-        return h;
     }
 
     /** 料件 sheet：序号、统一编号、料号、商品编码、商品名称、规格型号、申报计量单位、法定计量单位、法定第二计量单位、申报单价、币制、申报数量、申报总价、来源标识、原产国(地区)、征免方式、商品属性、修改标志、海关执行标志、备注、主料标志 */
