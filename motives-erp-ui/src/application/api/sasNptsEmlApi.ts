@@ -1,27 +1,27 @@
-import http from '@/application/common/http.ts';
-import type { PageQuery, PageResult } from '@/framework/util/useApiClient.ts';
-import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import type { SasNptsEmlImportResult } from '@/application/model/dto/SasNptsEmlImportResult.ts';
-import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
+import client from "@/framework/util/apiClient.ts";
+import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type {SasNptsEmlImportResult} from '@/application/model/dto/SasNptsEmlImportResult.ts';
+import type {SasNptsEmlQuery} from '@/application/model/query/SasNptsEmlQuery.ts';
 
 const sasNptsEmlApi = {
   query(params: SasNptsEmlQuery, page: PageQuery) {
-    return http.get<PageResult<SasNptsEmlHeadDto>>('sasNptsEml.query', { ...params, ...page });
+    return client.get<PageResult<SasNptsEmlHeadDto>>('sasNptsEml.query', { ...params, ...page });
   },
 
   getById(id: number) {
-    return http.get<SasNptsEmlHeadDto>(`sasNptsEml.getById?id=${id}`);
+    return client.get<SasNptsEmlHeadDto>(`sasNptsEml.getById?id=${id}`);
   },
 
   delete(id: number) {
-    return http.post<void>(`sasNptsEml.delete?id=${id}`);
+    return client.post<void>(`sasNptsEml.delete?id=${id}`);
   },
 
   /** 导入加贸手册（.xls / .xlsx） */
   importExcel(file: File) {
     const formData = new FormData();
     formData.append('file', file);
-    return http.post<SasNptsEmlImportResult>('sasNptsEml.importExcel', formData);
+    return client.post<SasNptsEmlImportResult>('sasNptsEml.importExcel', formData);
   },
 };
 
