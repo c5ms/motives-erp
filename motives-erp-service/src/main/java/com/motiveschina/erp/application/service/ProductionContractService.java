@@ -53,7 +53,7 @@ public class ProductionContractService {
     @Transactional(readOnly = true)
     public Page<ProductionContractDto> query(ProductionContractQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionContract.class)
-            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.productionFactory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionContract.Fields.status), query.getStatus()))
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ProductionContract.Fields.no), "%" + query.getNo().trim() + "%"))
@@ -88,26 +88,15 @@ public class ProductionContractService {
             .orElseGet(ProductionContract::new);
 
         if (contract.isNew()) {
-            var factory = factoryRepository.require(dto.getFactoryId());
-            contract.setFactory(factory);
+            var factory = factoryRepository.require(dto.getProductionFactoryId());
+            contract.setProductionFactory(factory);
             contract.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PRODUCTION_CONTRACT));
             contract.setTaxRate(BigDecimal.valueOf(13));
-            if (dto.getReceivingFactoryId() == null) {
-                contract.setReceivingFactory(factory);
-            }
-        }else{
-            contract.setReceivingFactory(dto.getReceivingFactoryId() != null ? factoryRepository.require(dto.getReceivingFactoryId()) : null);
         }
 
-        if (dto.getCustomerId() != null) {
-            var customer = customerRepository.require(dto.getCustomerId());
-            contract.setCustomer(customer);
-        }
-
-        if (dto.getCompanyId() != null) {
-            var company = companyRepository.require(dto.getCompanyId());
-            contract.setCompany(company);
-        }
+        contract.setPaymentFactory(dto.getPaymentFactoryId() != null ? factoryRepository.require(dto.getPaymentFactoryId()) : null);
+        contract.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
+        contract.setCompany(dto.getCompanyId() != null ? companyRepository.require(dto.getCompanyId()) : null);
 
         if (dto.getClauseId() != null) {
             var clause = clauseRepository.require(dto.getClauseId());
@@ -115,17 +104,13 @@ public class ProductionContractService {
             contract.setClauseContent(clause.getContent());
         }
 
-        if (dto.getClauseContent() != null) {
-            contract.setClauseContent(dto.getClauseContent());
-        }
-
+        contract.setClauseContent(dto.getClauseContent());
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setSigningDate(dto.getSigningDate());
         contract.setTaxRate(dto.getTaxRate() != null ? dto.getTaxRate() : BigDecimal.ZERO);
         contract.setPaymentMethod(dto.getPaymentMethod());
         contract.setPaymentCurrency(dto.getPaymentCurrency());
         contract.setPaymentTerm(dto.getPaymentTerm());
-
 
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
@@ -149,7 +134,14 @@ public class ProductionContractService {
     public ProductionContractDto submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        contract.validateSchedules(schedules);
+
+        for (ProductionSchedule schedule : schedules) {
+            AssertionUtils.must(schedule.getQuantity() != null && schedule.getQuantity() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
+            AssertionUtils.must(schedule.getCurrency().equals(contract.getPaymentCurrency()), "排产 [" + schedule.getId() + "] 币种不一致");
+            AssertionUtils.must(schedule.getUnitPrice() != null, "排产单价不能未空");
+            AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
+        }
+
         contract.submit();
         productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
@@ -157,6 +149,7 @@ public class ProductionContractService {
         settlementManager.generateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
+
 
     private void adjustContractForSchedules(ProductionContract contract) {
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
@@ -166,16 +159,6 @@ public class ProductionContractService {
             productionScheduleRepository.save(schedule);
         }
         contract.tidy(schedules);
-
-        if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-            for (var schedule : schedules) {
-                var bulkOrder = schedule.getBulkOrder();
-                if (bulkOrder != null && bulkOrder.getProductionStatus() != CompleteStatus.COMPLETED) {
-                    bulkOrder.setProductionStatus(CompleteStatus.COMPLETED);
-                    bulkOrderRepository.save(bulkOrder);
-                }
-            }
-        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -192,7 +175,7 @@ public class ProductionContractService {
     public List<ProductionScheduleDto> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         return productionScheduleRepository.findAvailableForContract(
-            contract.getFactory().getId(),
+            contract.getProductionFactory().getId(),
             contract.getCustomer().getId()
         ).stream().map(productionScheduleConverter::toDto).toList();
     }
@@ -210,8 +193,9 @@ public class ProductionContractService {
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
         AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
         for (ProductionSchedule schedule1 : schedules) {
-            AssertionUtils.must(Objects.equals(schedule1.getFactory().getId(), contract.getFactory().getId()), "合同项必须属于指定的合同");
+            AssertionUtils.must(Objects.equals(schedule1.getFactory().getId(), contract.getProductionFactory().getId()), "加工厂不一致，无法加入合同");
             AssertionUtils.must(Objects.isNull(schedule1.getCurrency()) || Objects.equals(schedule1.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
+            schedule1.setCurrency(contract.getPaymentCurrency());
             schedule1.setContract(contract);
         }
 

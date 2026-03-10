@@ -39,10 +39,10 @@ public class ProductionContractDto {
     private OrderNo no;
 
     @Schema(description = "工厂ID")
-    private Long factoryId;
+    private Long productionFactoryId;
 
-    @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "生产工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo productionFactory;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -102,10 +102,10 @@ public class ProductionContractDto {
     private String paymentMethod;
 
     @Schema(description = "收款工厂ID")
-    private Long receivingFactoryId;
+    private Long paymentFactoryId;
 
     @Schema(description = "收款工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo receivingFactory;
+    private FactoryVo paymentFactory;
 
     @Schema(description = "付款币种")
     private String paymentCurrency;

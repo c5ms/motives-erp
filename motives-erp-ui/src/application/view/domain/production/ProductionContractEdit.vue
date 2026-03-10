@@ -5,7 +5,7 @@
     <hero-header :title="contractDetail.data!.no ?? '加工合同'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ contractDetail.data!.factory?.shortName ?? '-' }}</span>
+          <span>{{ contractDetail.data!.productionFactory?.shortName ?? '-' }}</span>
           <span>·</span>
           <span>{{ contractDetail.data!.customer?.shortName ?? '-' }}</span>
         </div>
@@ -56,8 +56,11 @@
           <el-form-item :rules="[{required:true,message:'付款方式必填'}]" label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'收款工厂必填'}]" label="收款工厂" prop="receivingFactoryId">
-            <factory-select-v2 v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
+          <el-form-item :rules="[{required:true,message:'收款工厂必填'}]" label="收款工厂" prop="paymentFactoryId">
+            <factory-select-v2 v-model="contractDetail.data.paymentFactoryId" clearable placeholder="请选择收款工厂" @change="handlePaymentFactoryChange"/>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'生产工厂必填'}]" label="生产工厂" prop="productionFactoryId">
+            <factory-select-v2 v-model="contractDetail.data.productionFactoryId" clearable placeholder="请选择生产工厂"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'付款币种必填'}]" label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择付款币种"/>
@@ -148,9 +151,13 @@ const handleCompanyChange = (profile: CompanyDto) => {
   contractDetail.data.company = profile;
 };
 
-const handleReceivingFactoryChange = (factory: FactoryDto) => {
-  contractDetail.data.receivingFactoryId = factory.id;
-  contractDetail.data.receivingFactory = factory as any;
+const handlePaymentFactoryChange = (factory: FactoryDto) => {
+  contractDetail.data.paymentFactoryId = factory.id;
+  contractDetail.data.paymentFactory = factory as any;
+  if (!contractDetail.data.productionFactoryId) {
+    contractDetail.data.productionFactoryId = factory.id;
+    contractDetail.data.productionFactory = factory as any;
+  }
 };
 
 const handleCancelEdit = () => {

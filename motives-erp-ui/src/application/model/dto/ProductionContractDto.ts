@@ -17,8 +17,8 @@ export interface ProductionContractDto {
     regenerateContract: boolean;
   };
   no?: string;
-  factoryId?: number;
-  factory?: Partial<FactoryDto>;
+  productionFactoryId?: number;
+  productionFactory?: Partial<FactoryDto>;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   contractFileId?: number;
@@ -38,8 +38,8 @@ export interface ProductionContractDto {
   signingDate?: string;
   taxRate?: number;
   paymentMethod?: string;
-  receivingFactoryId?: number;
-  receivingFactory?: Partial<FactoryDto>;
+  paymentFactoryId?: number;
+  paymentFactory?: Partial<FactoryDto>;
   paymentCurrency?: string;
   paymentTerm?: string;
   totalQuantity?: number;

@@ -28,8 +28,8 @@ import java.util.List;
 public class ProductionContract extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id")
-    private Factory factory;
+    @JoinColumn(name = "production_factory_id")
+    private Factory productionFactory;
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -81,8 +81,8 @@ public class ProductionContract extends AbstractDomainRoot {
     private String paymentMethod;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receiving_factory_id")
-    private Factory receivingFactory;
+    @JoinColumn(name = "payment_factory_id")
+    private Factory paymentFactory;
 
     @Column(name = "payment_currency", length = 50)
     private String paymentCurrency;
@@ -96,24 +96,12 @@ public class ProductionContract extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
         AssertionUtils.must(this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()), "未设置合同条款");
-        AssertionUtils.must(this.factory != null, "加工厂未设置");
+        AssertionUtils.must(this.productionFactory != null, "生产工厂未设置");
+        AssertionUtils.must(this.paymentFactory != null, "收款工厂未设置");
         AssertionUtils.must(this.company != null, "往来帐户未设置");
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
-    public void validateSchedules(List<ProductionSchedule> schedules) {
-        if (schedules == null || schedules.isEmpty()) {
-            return;
-        }
-        for (ProductionSchedule schedule : schedules) {
-            AssertionUtils.must(schedule.getCurrency() == null || schedule.getCurrency().equals(this.paymentCurrency),
-                "排产 [" + schedule.getId() + "] 币种与合同币种不一致");
-            AssertionUtils.must(schedule.getQuantity() != null && schedule.getQuantity() > 0,
-                "排产 [" + schedule.getId() + "] 数量未设定");
-            AssertionUtils.must(schedule.getUnitPrice() != null && schedule.getUnitPrice().compareTo(java.math.BigDecimal.ZERO) > 0,
-                "排产 [" + schedule.getId() + "] 单价未设定");
-        }
-    }
 
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, "加工合同状态无效");

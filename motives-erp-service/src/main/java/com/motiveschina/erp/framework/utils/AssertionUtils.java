@@ -1,9 +1,12 @@
 package com.motiveschina.erp.framework.utils;
 
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.action.Allow;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.BooleanUtils;
+
+import java.util.Objects;
 
 @UtilityClass
 public class AssertionUtils {
@@ -21,5 +24,15 @@ public class AssertionUtils {
 
     public static void must(Allow allow) throws BusinessException {
         must(allow.isAllow(), allow.getDenyReason());
+    }
+
+    public boolean theSameId(AbstractDomainRoot entity1, AbstractDomainRoot entity2) {
+        if(null==entity1){
+            return false;
+        }
+        if(null==entity2){
+            return false;
+        }
+        return Objects.equals(entity1.getId(), entity2.getId());
     }
 }

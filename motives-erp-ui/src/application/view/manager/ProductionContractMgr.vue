@@ -3,8 +3,8 @@
     <app-grid-view :grid="contractGrid" pagination query-form-label-width="5em" show-query-form @query="queryContract">
 
       <template #form>
-        <app-grid-param label="加工厂">
-          <factory-select-v2 v-model="contractGridParams.query.factoryId" clearable placeholder="全部"/>
+        <app-grid-param label="生产工厂">
+          <factory-select-v2 v-model="contractGridParams.query.productionFactoryId" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
@@ -42,8 +42,8 @@
             </template>
             <div class="space-y-1 text-xs">
               <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">加工厂：</span>
-                <span class="font-medium text-gray-800 truncate">{{ contract.factory?.shortName || contract.factory?.name || '-' }}</span>
+                <span class="text-gray-500 w-18 shrink-0">生产工厂：</span>
+                <span class="font-medium text-gray-800 truncate">{{ contract.productionFactory?.shortName || contract.productionFactory?.name || '-' }}</span>
               </div>
               <div class="flex items-center gap-1">
                 <span class="text-gray-500 w-18 shrink-0">客户：</span>
@@ -80,7 +80,7 @@
                   </div>
                 </div>
                 <div class="flex justify-between items-center text-xs text-gray-500">
-                  <span>收款工厂：{{ contract.receivingFactory?.name || '-' }}</span>
+                  <span>收款工厂：{{ contract.paymentFactory?.name || '-' }}</span>
                   <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemFormats.date) : '' }}</span>
                 </div>
               </div>
@@ -101,8 +101,11 @@
           <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
             <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
-            <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂" @select="handleFactorySelect"/>
+          <el-form-item :rules="[{required:true,message:'收款工厂必填'}]" label="收款工厂" prop="paymentFactoryId">
+            <factory-select-v2 v-model="contractCreator.data.paymentFactoryId" :disabled="contractCreator.isEdit" placeholder="请选择收款工厂" @select="handlePaymentFactorySelect"/>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'生产工厂必填'}]" label="生产工厂" prop="productionFactoryId">
+            <factory-select-v2 v-model="contractCreator.data.productionFactoryId" :disabled="contractCreator.isEdit" placeholder="请选择生产工厂" @select="handleProductionFactorySelect"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
@@ -118,9 +121,6 @@
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
-          </el-form-item>
-          <el-form-item label="收款工厂" prop="receivingFactoryId">
-            <factory-select-v2 v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="不选择则自动设置为加工厂"/>
           </el-form-item>
           <el-form-item label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种"/>
@@ -212,20 +212,22 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
   }
 };
 
-const handleCreateContract = async (defaultValues?: { factoryId?: number; customerId?: number; currency?: string; scheduleId?: number }) => {
+const handleCreateContract = async () => {
   contractCreator.edit({
     taxRate: 13,
-    paymentCurrency: defaultValues?.currency ?? SystemDefaults.currency,
-    factoryId: defaultValues?.factoryId,
-    customerId: defaultValues?.customerId,
     signingDate: utils.formatter.date(new Date(), SystemFormats.date),
   });
 };
 
-onQuickAction<{ factoryId?: number; customerId?: number; currency?: string; scheduleId?: number }>(
-  SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT,
-  (data) => {
-    handleCreateContract(data);
+onQuickAction<any>(SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT, (data) => {
+    contractCreator.edit({
+      taxRate: 13,
+      paymentCurrency: data?.currency ?? SystemDefaults.currency,
+      productionFactoryId: data?.factoryId,
+      paymentFactoryId: data?.factoryId,
+      customerId: data?.customerId,
+      signingDate: utils.formatter.date(new Date(), SystemFormats.date),
+    });
   }
 );
 
@@ -234,7 +236,7 @@ const handleCopyContract = async (contract: ProductionContractDto) => {
     const fullContract = await productionContractApi.getById(contract.id!);
 
     contractCreator.edit({
-      factoryId: fullContract.factoryId,
+      productionFactoryId: fullContract.productionFactoryId,
       customerId: fullContract.customerId,
       companyId: fullContract.companyId,
       clauseId: fullContract.clauseId,
@@ -243,7 +245,7 @@ const handleCopyContract = async (contract: ProductionContractDto) => {
       signingDate: fullContract.signingDate,
       taxRate: fullContract.taxRate,
       paymentMethod: fullContract.paymentMethod,
-      receivingFactoryId: fullContract.receivingFactoryId,
+      paymentFactoryId: fullContract.paymentFactoryId,
       paymentCurrency: fullContract.paymentCurrency,
       paymentTerm: fullContract.paymentTerm,
       status: ProductionContractStatus.DRAFT.name,
@@ -266,13 +268,20 @@ const handleClauseChange = (clause: ClauseDto) => {
   }
 };
 
-const handleFactorySelect = (factory: any) => {
+const handlePaymentFactorySelect = (factory: any) => {
   if (factory?.paymentMethod) {
     contractCreator.data.paymentMethod = factory.paymentMethod;
   }
   if (factory?.paymentTerm) {
     contractCreator.data.paymentTerm = factory.paymentTerm;
   }
+  if (!contractCreator.data.productionFactoryId) {
+    contractCreator.data.productionFactoryId = factory.id;
+  }
+};
+
+const handleProductionFactorySelect = (factory: any) => {
+  // 生产工厂选择时的处理逻辑
 };
 
 const saveContract = async () => {

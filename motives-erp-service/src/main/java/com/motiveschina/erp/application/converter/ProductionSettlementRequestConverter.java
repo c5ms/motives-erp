@@ -61,7 +61,7 @@ public class ProductionSettlementRequestConverter {
 
         if (settlement.getProductionId() != null) {
             productionContractRepository.findById(settlement.getProductionId()).ifPresent(contract -> {
-                dto.setFactory(Optional.ofNullable(contract.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+                dto.setFactory(Optional.ofNullable(contract.getProductionFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
             });
         }
         if (settlement.getCustomer() != null) {
