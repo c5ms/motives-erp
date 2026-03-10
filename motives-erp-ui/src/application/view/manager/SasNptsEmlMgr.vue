@@ -50,7 +50,14 @@
             </template>
           </el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
-            <el-button :icon="Delete" type="danger" @click.stop="handleDelete(row)">删除</el-button>
+            <el-button
+              :icon="Delete"
+              :disabled="row.status !== SasNptsEmlHeadStatus.DRAFT.name"
+              type="danger"
+              @click.stop="handleDelete(row)"
+            >
+              删除
+            </el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -80,6 +87,7 @@ import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
@@ -105,6 +113,10 @@ const openFactorySelect = () => {
 
 const handleDelete = async (row: SasNptsEmlHeadDto) => {
   if (row.id == null) return;
+  if (row.status !== SasNptsEmlHeadStatus.DRAFT.name) {
+    Notifier.messageWarning('仅草稿状态的手册可删除');
+    return;
+  }
   await Notifier.messageConfirm('确认删除该加贸手册吗？删除后表体数据一并清除。');
   try {
     await sasNptsEmlApi.delete(row.id);
