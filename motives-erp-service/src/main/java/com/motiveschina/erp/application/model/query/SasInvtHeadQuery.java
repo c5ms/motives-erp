@@ -13,6 +13,9 @@ public class SasInvtHeadQuery {
     @Schema(description = "清单预录入统一编号")
     private String seqNo;
 
+    @Schema(description = "备案编号")
+    private String putrecNo;
+
     @Schema(description = "经营企业名称")
     private String bizopEtpsNm;
 

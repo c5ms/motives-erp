@@ -39,6 +39,8 @@ public class SasInvtHeadService {
                 cb.like(root.get(SasInvtHead.Fields.bondInvtNo), "%" + query.getBondInvtNo().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getSeqNo()), (root, q, cb) ->
                 cb.like(root.get(SasInvtHead.Fields.seqNo), "%" + query.getSeqNo().trim() + "%"))
+            .and(StringUtils.isNotBlank(query.getPutrecNo()), (root, q, cb) ->
+                cb.like(root.get(SasInvtHead.Fields.putrecNo), "%" + query.getPutrecNo().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getBizopEtpsNm()), (root, q, cb) ->
                 cb.like(root.get(SasInvtHead.Fields.bizopEtpsNm), "%" + query.getBizopEtpsNm().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getDclEtpsNm()), (root, q, cb) ->

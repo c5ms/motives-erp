@@ -11,6 +11,9 @@
         <app-grid-param label="预录入统一编号">
           <el-input v-model="gridParams.query.seqNo" clearable placeholder="预录入统一编号"/>
         </app-grid-param>
+        <app-grid-param label="备案编号">
+          <el-input v-model="gridParams.query.putrecNo" clearable placeholder="备案编号"/>
+        </app-grid-param>
         <app-grid-param label="经营企业名称">
           <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称"/>
         </app-grid-param>
