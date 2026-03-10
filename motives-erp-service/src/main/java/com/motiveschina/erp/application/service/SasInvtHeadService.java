@@ -75,9 +75,6 @@ public class SasInvtHeadService {
         try {
             if (lowerName.endsWith(".pdf")) {
                 SasInvtHead head = sasInvtHeadPdfParser.parse(inputStream);
-                if (StringUtils.isBlank(head.getBondInvtNo())) {
-                    return SasInvtHeadImportResult.fail("PDF 中未解析到清单编号");
-                }
                 if (sasInvtHeadRepository.findByBondInvtNo(head.getBondInvtNo()).isPresent()) {
                     return SasInvtHeadImportResult.fail("清单编号已存在，不允许重复导入: " + head.getBondInvtNo());
                 }

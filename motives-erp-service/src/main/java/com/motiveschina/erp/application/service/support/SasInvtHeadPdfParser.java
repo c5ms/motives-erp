@@ -951,7 +951,7 @@ public class SasInvtHeadPdfParser {
             if (param1 != null) head.setParam1(param1);
         }
 
-        if (head.getBondInvtNo() == null || head.getSeqNo() == null) {
+        if (head.getBondInvtNo() == null && head.getSeqNo() == null) {
             throw new IllegalStateException("PDF 中未能解析出清单编号或预录入统一编号");
         }
         return head;
