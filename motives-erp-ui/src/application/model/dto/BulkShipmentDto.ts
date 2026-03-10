@@ -57,4 +57,8 @@ export interface BulkShipmentDto {
   isFinal?: boolean;
   isStocked?: boolean;
   cusExpRequestNo?: string;
+  /** 手册工厂（来自排产关联加贸手册的收发货企业名称） */
+  handbookFactoryName?: string;
+  /** 手册号（来自排产关联加贸手册的手册编号 emlNo） */
+  handbookNo?: string;
 }

@@ -50,6 +50,7 @@ public class ProductionScheduleService {
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
 
         schedule.setFactory(factoryRepository.require(dto.getFactoryId()));
+        schedule.setSasNptsEmlHeadId(dto.getSasNptsEmlHeadId());
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());
@@ -93,6 +94,7 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
         schedule.setFactory(null);
+        schedule.setSasNptsEmlHeadId(null);
         schedule.setDeliveryDate(null);
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);

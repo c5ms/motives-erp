@@ -139,6 +139,9 @@
         <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="生产工厂" prop="factoryId">
           <factory-select-v2 v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂"/>
         </el-form-item>
+        <el-form-item label="加贸手册" prop="sasNptsEmlHeadId">
+          <sas-npts-eml-head-select-v2 v-model="scheduleEditor.data.sasNptsEmlHeadId" @select="handleHandbookSelected" />
+        </el-form-item>
         <el-form-item :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]" label="工厂交期" prop="deliveryDate">
           <el-date-picker v-model="scheduleEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
         </el-form-item>
@@ -166,12 +169,13 @@
       </div>
     </div>
   </el-drawer>
+
   <production-schedule-edit v-if="scheduleEditId" :id="scheduleEditId" @deleted="backToScheduleList" @changed="querySchedules()"/>
 </template>
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Calculator, Calendar, Check, Close, Edit, FileText, List, Save, Search, Undo} from "@icon-park/vue-next";
+import {Calculator, Calendar, Check, Edit, FileText, List, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -190,10 +194,10 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import SasNptsEmlHeadSelectV2 from "@/application/view/support/select/SasNptsEmlHeadSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
@@ -201,7 +205,6 @@ import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import ProductionContractCell from "@/application/view/support/cell/ProductionContractCell.vue";
-import AppWindow from "@/framework/component/AppWindow.vue";
 import type {FormInstance} from "element-plus";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import ProductionScheduleEdit from "@/application/view/domain/production/ProductionScheduleEdit.vue";
@@ -222,6 +225,17 @@ const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 const scheduleDialogVisible = ref(false);
 const currentSchedule = ref<ProductionScheduleDto | null>(null);
+
+const handleHandbookSelected = (row: { id?: number; emlNo?: string; rcvgdEtpsNm?: string } | null) => {
+  if (!scheduleEditor.data) return;
+  if (!row) {
+    scheduleEditor.data.sasNptsEmlHeadId = undefined;
+    scheduleEditor.data.sasNptsEmlHeadRcvgdEtpsNm = undefined;
+    return;
+  }
+  scheduleEditor.data.sasNptsEmlHeadId = row.id;
+  scheduleEditor.data.sasNptsEmlHeadRcvgdEtpsNm = row.rcvgdEtpsNm;
+};
 const {id: scheduleEditId, backToList: backToScheduleList, openById: openScheduleEdit} = useOpenById();
 
 const calculateEstimatedAmount = computed(() => {

@@ -40,6 +40,9 @@
                 <el-form-item label="接单工厂">
                   <span>{{ shipmentDetail.data?.takingFactory?.shortName ?? shipmentDetail.data?.takingFactory?.name ?? '-' }}</span>
                 </el-form-item>
+                <el-form-item label="手册工厂">
+                  <span>{{ shipmentDetail.data?.handbookFactoryName ?? '-' }}</span>
+                </el-form-item>
                 <el-form-item label="发票号" prop="invoiceNo">
                   <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.invoiceNo" clearable maxlength="100"/>
                   <span v-else>{{ shipmentDetail.data.invoiceNo || '-' }}</span>

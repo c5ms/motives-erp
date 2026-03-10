@@ -150,6 +150,12 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private ProductionContract contract;
 
     /**
+     * 加贸手册 ID
+     */
+    @Column(name = "sas_npts_eml_head_id")
+    private Long sasNptsEmlHeadId;
+
+    /**
      * 排产状态
      */
     @Enumerated(EnumType.STRING)

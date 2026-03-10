@@ -16,6 +16,8 @@ export interface ProductionScheduleDto {
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
+  sasNptsEmlHeadId?: number;
+  sasNptsEmlHeadRcvgdEtpsNm?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;

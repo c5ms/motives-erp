@@ -158,4 +158,10 @@ public class BulkShipmentDto {
 
     @Schema(description = "报关委托编号（仅 listBulkShipments 等场景填充）", accessMode = Schema.AccessMode.READ_ONLY)
     private String cusExpRequestNo;
+
+    @Schema(description = "手册工厂（来自排产关联加贸手册的收发货企业名称）", accessMode = Schema.AccessMode.READ_ONLY)
+    private String handbookFactoryName;
+
+    @Schema(description = "手册号（来自排产关联加贸手册的手册编号）", accessMode = Schema.AccessMode.READ_ONLY)
+    private String handbookNo;
 }

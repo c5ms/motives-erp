@@ -37,6 +37,12 @@ public class ProductionScheduleDto {
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
+    @Schema(description = "加贸手册 ID")
+    private Long sasNptsEmlHeadId;
+
+    @Schema(description = "手册收发货企业名称（展示用）", accessMode = Schema.AccessMode.READ_ONLY)
+    private String sasNptsEmlHeadRcvgdEtpsNm;
+
     @Schema(description = "客户 ID")
     private Long customerId;
 

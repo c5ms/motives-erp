@@ -95,6 +95,8 @@
             <el-table-column label="订单款描" prop="bulkOrder.styleDescription" width="100"/>
             <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
             <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
+            <el-table-column label="手册号" prop="handbookNo" width="120"/>
+            <el-table-column label="手册工厂" prop="handbookFactoryName" width="130" show-overflow-tooltip/>
             <el-table-column label="大货订单号" width="130" v-slot="{row}">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
             </el-table-column>
@@ -162,8 +164,9 @@
               <el-descriptions-item label="成衣单价">{{ currentScheduleDto.bulkOrder?.unitPrice != null ? utils.formatter.number(currentScheduleDto.bulkOrder.unitPrice, {digits: 4}) : '-' }}</el-descriptions-item>
               <el-descriptions-item label="订单总件数">{{ currentScheduleDto.bulkOrder?.totalOrderQuantity != null ? utils.formatter.number(currentScheduleDto.bulkOrder.totalOrderQuantity, {digits: 0}) : '-' }}</el-descriptions-item>
               <el-descriptions-item label="订单总金额">{{ currentScheduleDto.bulkOrder?.totalOrderAmount != null ? utils.formatter.number(currentScheduleDto.bulkOrder.totalOrderAmount, {digits: 2}) : '-' }}</el-descriptions-item>
+              <el-descriptions-item label="接单工厂">{{ shipmentEditor.data?.takingFactory?.shortName ?? shipmentEditor.data?.takingFactory?.name ?? currentScheduleDto.bulkOrder?.takingFactory?.shortName ?? currentScheduleDto.bulkOrder?.takingFactory?.name ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="手册工厂">{{ currentScheduleDto.sasNptsEmlHeadRcvgdEtpsNm ?? shipmentEditor.data?.handbookFactoryName ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="出货工厂">{{ currentScheduleDto.factory?.shortName ?? currentScheduleDto.factory?.name ?? '-' }}</el-descriptions-item>
-              <el-descriptions-item label="接单工厂">{{ currentScheduleDto.bulkOrder?.takingFactory?.shortName ?? currentScheduleDto.bulkOrder?.takingFactory?.name ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="排产数量">{{ currentScheduleDto.quantity != null ? utils.formatter.number(currentScheduleDto.quantity, {digits: 0}) : '-' }}</el-descriptions-item>
               <el-descriptions-item label="已出运">{{ currentScheduleDto.deliveredQty != null ? utils.formatter.number(currentScheduleDto.deliveredQty, {digits: 0}) : '-' }}</el-descriptions-item>
               <el-descriptions-item label="加工合同号">{{ currentScheduleDto.contract?.no ?? '-' }}</el-descriptions-item>
@@ -253,7 +256,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
@@ -264,7 +266,6 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {useRouter} from "vue-router";
-import AppTag from "@/framework/component/AppTag.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 
 const router = useRouter();
@@ -360,6 +361,7 @@ function handleCreate() {
     customer: row.customer,
     outboundFactory: row.factory,
     takingFactory: row.bulkOrder?.takingFactory,
+    takingFactoryId: row.bulkOrder?.takingFactoryId,
   };
   currentScheduleDto.value = row;
   shipmentEditor.edit(base);
