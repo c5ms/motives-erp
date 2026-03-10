@@ -76,11 +76,12 @@
           </el-table-column>
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="操作" align="center" fixed="right" width="160" v-slot="{row}">
+          <el-table-column label="操作" align="center" fixed="right" width="220" v-slot="{row}">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>
               <el-button :icon="CopyDocument" @click="handleCopyBulkOrder(row)"/>
               <el-button :disabled="row.$action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
+              <el-button :disabled="!row.$action?.revoke" :icon="RefreshLeft" type="warning" @click="revokeBulkOrder(row)">撤销</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -213,6 +214,23 @@ const deleteBulkOrder = async (bulkOrder: BulkOrderDto) => {
     await bulkOrderApi.delete(bulkOrder.id);
     bulkOrderCreator.addWarning("订单已删除");
     bulkOrderCreator.close();
+    await queryBulkOrder();
+  } catch (e) {
+    bulkOrderCreator.addError(e as Error);
+  } finally {
+    bulkOrderCreator.finishWriting();
+  }
+};
+
+const revokeBulkOrder = async (bulkOrder: BulkOrderDto) => {
+  if (!bulkOrder?.id) {
+    return;
+  }
+  await Notifier.messageConfirm("您确定要撤销该订单吗？撤销后不可恢复。");
+  try {
+    bulkOrderCreator.startWriting();
+    await bulkOrderApi.revoke(bulkOrder.id);
+    Notifier.messageSuccess("订单已撤销");
     await queryBulkOrder();
   } catch (e) {
     bulkOrderCreator.addError(e as Error);

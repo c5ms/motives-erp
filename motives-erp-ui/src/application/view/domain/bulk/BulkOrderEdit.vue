@@ -23,6 +23,7 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.$action?.revoke" :icon="RefreshLeft" :loading="bulkOrderDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
         <comment-link :order-no="bulkOrderDetail.data?.no" :title="`订单评论 - ${bulkOrderDetail.data.no}`">评论</comment-link>
       </el-button-group>
@@ -217,6 +218,22 @@ const handleSubmit = async () => {
     emits('submit');
   } catch (error) {
     console.error('提交订单失败:', error);
+  } finally {
+    bulkOrderDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  try {
+    await Notifier.messageConfirm('确认撤销该订单吗？撤销后订单将回到已撤销状态，不可恢复。');
+    bulkOrderDetail.startWriting();
+    const resp = await bulkOrderApi.revoke(bulkOrderDetail.data!.id!);
+    bulkOrderDetail.merge(resp)
+    bulkOrderDetail.endEdit()
+    Notifier.messageSuccess('订单撤销成功');
+    emits('submit');
+  } catch (error) {
+    console.error('撤销订单失败:', error);
   } finally {
     bulkOrderDetail.finishWriting();
   }

@@ -66,6 +66,12 @@ public class BulkOrderController {
         return bulkOrderService.submit(id);
     }
 
+    @Operation(summary = "撤销")
+    @PostMapping("bulkOrder.revoke")
+    public BulkOrderDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
+        return bulkOrderService.revoke(id);
+    }
+
     @Operation(summary = "变更款式")
     @PostMapping("bulkOrder.changeStyle")
     public BulkOrderDto changeStyle(@Validated @RequestBody BulkOrderChangeStyleCommand command) {
