@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -28,6 +29,9 @@ public class SasNptsEmlHeadDto {
 
     @Schema(description = "加工厂ID")
     private Long factoryId;
+
+    @Schema(description = "加工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo factory;
 
     @Schema(description = "状态")
     private SasNptsEmlHeadStatus status;

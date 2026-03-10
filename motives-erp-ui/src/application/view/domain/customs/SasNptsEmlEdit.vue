@@ -10,22 +10,51 @@
     <div class="space-y-4">
       <app-panel title="手册表头信息">
         <template #default>
-          <el-descriptions :column="3" border>
+          <el-descriptions :column="5" border>
             <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册编号">{{ detail.data?.emlNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="状态">
               <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="detail.data?.status"/>
             </el-descriptions-item>
+            <el-descriptions-item label="加工厂">{{ detail.data?.factory?.name ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="经营企业名称" :span="2">{{ detail.data?.bizopEtpsNm ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="企业预录入编号">{{ detail.data?.etpsPreentNo ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="申报类型">{{ detail.data?.dclType ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="主管关区">{{ detail.data?.masterCus ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="经营企业社会信用代码">{{ detail.data?.bizopEtpsSccd ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="收发货企业名称" :span="2">{{ detail.data?.rcvgdEtpsNm ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="经营企业编码">{{ detail.data?.bizopEtpsno ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="经营企业名称">{{ detail.data?.bizopEtpsNm ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="收发货企业社会信用代码">{{ detail.data?.rvsngdEtpsSccd ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="收货企业编码">{{ detail.data?.rcvgdEtpsno ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="收发货企业名称">{{ detail.data?.rcvgdEtpsNm ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="收货企业地区">{{ detail.data?.rcvgdEtpsDt ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="申报企业类型">{{ detail.data?.dclEtpsType ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="申报企业社会信用代码">{{ detail.data?.dclEtpsSccd ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="申报企业编码">{{ detail.data?.dclEtpsno ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="申报企业名称" :span="2">{{ detail.data?.dclEtpsNm ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="申报时间">{{ detail.data?.dclTime ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="监管方式">{{ detail.data?.supvMode ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="业务批准证编号">{{ detail.data?.apcretNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="进口合同号">{{ detail.data?.impCtrtNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="出口合同号">{{ detail.data?.expCtrtNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="有效期">{{ detail.data?.validDate ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="征免性质">{{ detail.data?.reduNatr ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="加工种类">{{ detail.data?.produceType ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="进出口岸">{{ detail.data?.impexpPort ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="单耗申报环节">{{ detail.data?.ucnsDclSeg ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="手册用途">{{ detail.data?.stnderBank ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="加工生产能力">{{ detail.data?.productRatio ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="进口币制">{{ detail.data?.impCurr ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="出口币制">{{ detail.data?.expCurr ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="申报来源标志">{{ detail.data?.dclTypeMark ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="暂停进出口标记">{{ detail.data?.pauseImpexpMark ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位名称">{{ detail.data?.inputEtpsNm ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位统一社会信用代码">{{ detail.data?.inputEtpsSccd ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="录入单位代码">{{ detail.data?.inputEtpsTypecd ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="录入时间">{{ detail.data?.inputTime ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="联系人">{{ detail.data?.linkMan ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="联系人电话">{{ detail.data?.linkManTel ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="重点标识">{{ detail.data?.col1 ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="备注" :span="3">{{ detail.data?.rmk ?? '-' }}</el-descriptions-item>
           </el-descriptions>
         </template>

@@ -1,6 +1,7 @@
 import type { SasNptsEmlImgDto } from '@/application/model/dto/SasNptsEmlImgDto.ts';
 import type { SasNptsEmlExgDto } from '@/application/model/dto/SasNptsEmlExgDto.ts';
 import type { SasNptsEmlConsumeDto } from '@/application/model/dto/SasNptsEmlConsumeDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface SasNptsEmlHeadDto {
   id?: number;
@@ -8,6 +9,8 @@ export interface SasNptsEmlHeadDto {
   createAt?: string;
   updateAt?: string;
   factoryId?: number;
+  /** 加工厂信息（列表/详情展示用） */
+  factory?: Partial<FactoryDto>;
   status?: string;
   seqNo?: string;
   emlNo?: string;
