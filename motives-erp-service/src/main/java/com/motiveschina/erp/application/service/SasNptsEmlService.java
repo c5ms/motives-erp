@@ -5,13 +5,7 @@ import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
 import com.motiveschina.erp.application.service.manager.SasManager;
-import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlConsume;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlExg;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadStatus;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlImg;
+import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -30,10 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -70,7 +61,6 @@ public class SasNptsEmlService {
         Factory factory = factoryRepository.findById(factoryId).orElseThrow(() -> new IllegalArgumentException("加工厂不存在"));
         SasNptsEmlHead head = new SasNptsEmlHead();
         head.setFactory(factory);
-        head.setStatus(SasNptsEmlHeadStatus.DRAFT);
         head = sasNptsEmlHeadRepository.save(head);
         return sasNptsEmlConverter.toDetailDto(head);
     }
@@ -97,27 +87,18 @@ public class SasNptsEmlService {
                 if (headKv.isEmpty()) {
                     return SasNptsEmlImportResult.fail("表头 sheet 无数据");
                 }
-                SasNptsEmlHead head;
-                boolean overwrite;
-                // 如果指定了 headId，则强制在当前手册上覆盖导入
-                if (headId != null) {
-                    head = sasNptsEmlHeadRepository.findById(headId)
-                        .orElseThrow(() -> new IllegalArgumentException("加贸手册不存在"));
-                    overwrite = true;
-                    fillHeadFromKeyValue(head, headKv);
-                } else {
-                    // 未指定 headId 时，按手册编号判断是新增还是覆盖
-                    String emlNo = ExcelUtils.getValueByKey(headKv, "加工贸易手册编号");
-                    SasNptsEmlHead existed = sasNptsEmlHeadRepository.findByEmlNo(emlNo);
-                    if (existed != null) {
-                        head = existed;
-                        overwrite = true;
-                        fillHeadFromKeyValue(head, headKv);
-                    } else {
-                        head = mapHeadFromKeyValue(headKv);
-                        overwrite = false;
+                var head = sasNptsEmlHeadRepository.findById(headId)
+                    .orElseThrow(() -> new IllegalArgumentException("加贸手册不存在"));
+
+                // 手册编号唯一性校验：Excel 中的手册编号不得与其它加贸手册重复（排除当前正在编辑的手册）
+                String emlNoToCheck = ExcelUtils.getValueByKey(headKv, "加工贸易手册编号");
+                if (StringUtils.isNotBlank(emlNoToCheck)) {
+                    SasNptsEmlHead existingHead = sasNptsEmlHeadRepository.findByEmlNo(emlNoToCheck.trim());
+                    if (existingHead != null && !Objects.equals(existingHead.getId(), headId)) {
+                        return SasNptsEmlImportResult.fail("手册编号已存在于其他加贸手册，不允许重复：" + emlNoToCheck.trim());
                     }
                 }
+                fillHeadFromKeyValue(head, headKv);
 
                 Sheet imgSheet = ExcelUtils.getSheetByName(workbook, "料件");
                 if (imgSheet == null) imgSheet = workbook.getSheetAt(1);
@@ -170,29 +151,22 @@ public class SasNptsEmlService {
                     consumes.add(consume);
                 }
 
-                // 更新表体：新增场景直接 set，覆盖场景在原集合上 clear + addAll，避免替换集合实例触发 orphanRemoval 异常
-                if (overwrite) {
-                    if (head.getSasNptsEmlImgs() != null) {
-                        head.getSasNptsEmlImgs().clear();
-                        head.getSasNptsEmlImgs().addAll(imgs);
-                    } else {
-                        head.setSasNptsEmlImgs(imgs);
-                    }
-                    if (head.getSasNptsEmlExgs() != null) {
-                        head.getSasNptsEmlExgs().clear();
-                        head.getSasNptsEmlExgs().addAll(exgs);
-                    } else {
-                        head.setSasNptsEmlExgs(exgs);
-                    }
-                    if (head.getSasNptsEmlConsumes() != null) {
-                        head.getSasNptsEmlConsumes().clear();
-                        head.getSasNptsEmlConsumes().addAll(consumes);
-                    } else {
-                        head.setSasNptsEmlConsumes(consumes);
-                    }
+                if (head.getSasNptsEmlImgs() != null) {
+                    head.getSasNptsEmlImgs().clear();
+                    head.getSasNptsEmlImgs().addAll(imgs);
                 } else {
                     head.setSasNptsEmlImgs(imgs);
+                }
+                if (head.getSasNptsEmlExgs() != null) {
+                    head.getSasNptsEmlExgs().clear();
+                    head.getSasNptsEmlExgs().addAll(exgs);
+                } else {
                     head.setSasNptsEmlExgs(exgs);
+                }
+                if (head.getSasNptsEmlConsumes() != null) {
+                    head.getSasNptsEmlConsumes().clear();
+                    head.getSasNptsEmlConsumes().addAll(consumes);
+                } else {
                     head.setSasNptsEmlConsumes(consumes);
                 }
                 head = sasNptsEmlHeadRepository.save(head);
@@ -230,13 +204,6 @@ public class SasNptsEmlService {
         head.setStatus(SasNptsEmlHeadStatus.EFFECTIVE);
         head = sasNptsEmlHeadRepository.save(head);
         return sasNptsEmlConverter.toDetailDto(head);
-    }
-
-    /** 表头 sheet 整表键值合并为一条 SasNptsEmlHead，兼容海关单一窗口导出字段名 */
-    private SasNptsEmlHead mapHeadFromKeyValue(Map<String, String> kv) {
-        SasNptsEmlHead h = new SasNptsEmlHead();
-        fillHeadFromKeyValue(h, kv);
-        return h;
     }
 
     private void fillHeadFromKeyValue(SasNptsEmlHead h, Map<String, String> kv) {
