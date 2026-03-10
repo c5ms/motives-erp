@@ -11,13 +11,13 @@
       <app-panel title="手册表头信息">
         <template #default>
           <el-descriptions :column="5" border>
+            <el-descriptions-item label="加工厂">{{ detail.data?.factory?.name ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册编号">{{ detail.data?.emlNo ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="状态">
               <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="detail.data?.status"/>
             </el-descriptions-item>
-            <el-descriptions-item label="加工厂">{{ detail.data?.factory?.name ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="企业预录入编号">{{ detail.data?.etpsPreentNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="申报类型">{{ detail.data?.dclType ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="主管关区">{{ detail.data?.masterCus ?? '-' }}</el-descriptions-item>

@@ -201,7 +201,7 @@ public class SasNptsEmlService {
         if (head.getEmlNo() == null || head.getEmlNo().isBlank()) {
             throw new IllegalStateException("手册编号为空，不能提交");
         }
-        head.setStatus(SasNptsEmlHeadStatus.EFFECTIVE);
+        head.submit();
         head = sasNptsEmlHeadRepository.save(head);
         return sasNptsEmlConverter.toDetailDto(head);
     }

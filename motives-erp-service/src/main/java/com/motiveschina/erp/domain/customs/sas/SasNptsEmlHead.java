@@ -212,4 +212,8 @@ public class SasNptsEmlHead extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private SasNptsEmlHeadStatus status = SasNptsEmlHeadStatus.DRAFT;
 
+    public void submit() {
+        if (status == SasNptsEmlHeadStatus.DRAFT) this.status = SasNptsEmlHeadStatus.EFFECTIVE;
+    }
+
 }
