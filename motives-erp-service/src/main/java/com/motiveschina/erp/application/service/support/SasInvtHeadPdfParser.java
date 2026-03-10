@@ -128,9 +128,8 @@ public class SasInvtHeadPdfParser {
      * 多页可解决跨页规格型号，单页也能利用续行补全数量/金额等字段。
      */
     private List<SasInvtList> parseItemsWithTabula(PDDocument document, List<String> fallbackLines) {
-        try {
-            int totalPages = document.getNumberOfPages();
-            ObjectExtractor oe = new ObjectExtractor(document);
+        int totalPages = document.getNumberOfPages();
+        try (ObjectExtractor oe = new ObjectExtractor(document)) {
             SpreadsheetExtractionAlgorithm spreadAlgo = new SpreadsheetExtractionAlgorithm();
             BasicExtractionAlgorithm basicAlgo = new BasicExtractionAlgorithm();
 
@@ -374,52 +373,6 @@ public class SasInvtHeadPdfParser {
         return result;
     }
 
-    /** 按已有列映射解析表格数据行（支持多页续表：无表头或表头重复时复用映射）。 */
-    private List<SasInvtList> parseGoodsTableWithMapping(Table table, Map<Integer, String> columnToField, Map<Integer, Integer> columnSpan) {
-        List<SasInvtList> items = new ArrayList<>();
-        int firstDataRow = findFirstDataRow(table);
-        if (firstDataRow < 0 || columnToField == null || columnToField.isEmpty()) return items;
-        Map<Integer, Integer> span = columnSpan != null ? columnSpan : Collections.emptyMap();
-        for (int i = firstDataRow; i < table.getRowCount(); i++) {
-            List<String> cellTexts = getRowCellTextsNormalized(table, i);
-            if (cellTexts.isEmpty()) continue;
-            if (isRowFromCustomsDraftContent(cellTexts)) break;
-            SasInvtList item = itemFromCellTextsByMapping(cellTexts, columnToField, span);
-            if (item != null && isMeaningfulDataRow(cellTexts)) {
-                items.add(item);
-            }
-        }
-        return items;
-    }
-
-    /**
-     * 解析商品明细表：先找到首行数据行（首列为数字），用其前的所有行作为表头建立列→字段映射；
-     * 再从首行数据行起每行一条表体按映射灌入；遇报关单草稿即停。
-     */
-    private List<SasInvtList> parseGoodsTableByFixedColumns(Table goodsTable) {
-        List<SasInvtList> items = new ArrayList<>();
-        int rowCount = goodsTable.getRowCount();
-        int colCount = goodsTable.getColCount();
-        if (rowCount < 2 || colCount == 0) return items;
-
-        int firstDataRow = findFirstDataRow(goodsTable);
-        if (firstDataRow < 1) return items;
-
-        TableColumnMapping colMapping = buildColumnMappingFromHeaderRows(goodsTable, firstDataRow);
-        Map<Integer, String> columnToField = colMapping.columnToField.isEmpty() ? buildFixedColumnMapping(colCount) : colMapping.columnToField;
-        Map<Integer, Integer> columnSpan = colMapping.columnSpan;
-
-        for (int i = firstDataRow; i < rowCount; i++) {
-            List<String> cellTexts = getRowCellTextsNormalized(goodsTable, i);
-            if (cellTexts.isEmpty()) continue;
-            if (isRowFromCustomsDraftContent(cellTexts)) break;
-            SasInvtList item = itemFromCellTextsByMapping(cellTexts, columnToField, columnSpan);
-            if (item != null && isMeaningfulDataRow(cellTexts)) {
-                items.add(item);
-            }
-        }
-        return items;
-    }
 
     /**
      * 用「首行数据行」之前的行做表头，建立列下标 → 字段 key 的映射及列跨度；
@@ -660,17 +613,6 @@ public class SasInvtHeadPdfParser {
         return false;
     }
 
-    /** 取某一行的各列单元格文本（已归一换行为单行）。 */
-    private List<String> getRowCellTexts(Table table, int row) {
-        List<String> out = new ArrayList<>();
-        int cols = table.getColCount();
-        for (int c = 0; c < cols; c++) {
-            String t = cellText(table, row, c);
-            out.add(t == null ? "" : t);
-        }
-        return out;
-    }
-
     /**
      * 判断是否为报关单草稿表格：若是则不再解析其内容，只解析商品明细表。
      */
@@ -748,25 +690,6 @@ public class SasInvtHeadPdfParser {
             }
         }
         return -1;
-    }
-
-    /**
-     * 判断是否为「完整」数据行：首列为数字且该行至少 3 列为数字（序号+备案序号+申报数量/单价/总价等），
-     * 避免单元格换行导致同一逻辑行被 Tabula 拆成多行而重复解析。
-     */
-    private boolean isCompleteDataRow(Table table, int row) {
-        String c0 = cellText(table, row, 0);
-        if (c0 == null || c0.isEmpty() || !c0.trim().matches("[0-9０-９]+")) {
-            return false;
-        }
-        int numericCount = 0;
-        for (int col = 0; col < table.getColCount(); col++) {
-            String v = cellText(table, row, col);
-            if (v != null && !v.trim().isEmpty() && isNumber(v)) {
-                numericCount++;
-            }
-        }
-        return numericCount >= 3;
     }
 
     private String cellText(Table table, int row, int col) {
@@ -890,21 +813,6 @@ public class SasInvtHeadPdfParser {
         }
     }
 
-    /** 无表头映射时按 GOODS_TABLE_COLUMNS 列顺序 + GOODS_COLUMN_TO_FIELD 进行字段填充。 */
-    private void fillItemByPosition(SasInvtList item, Table table, int row) {
-        int cols = table.getColCount();
-        int n = Math.min(cols, GOODS_TABLE_COLUMNS.size());
-        for (int j = 0; j < n; j++) {
-            String value = cellText(table, row, j);
-            if (value == null || value.trim().isEmpty()) continue;
-            String columnName = GOODS_TABLE_COLUMNS.get(j);
-            String fieldKey = GOODS_COLUMN_TO_FIELD.get(columnName);
-            if (fieldKey != null) {
-                setItemField(item, fieldKey, value.trim());
-            }
-        }
-    }
-
     private static String trim(String s) {
         return s == null ? null : s.trim();
     }
@@ -995,7 +903,12 @@ public class SasInvtHeadPdfParser {
             Matcher inputDateMatcher = INPUT_DATE_PATTERN.matcher(plain);
             if (inputDateMatcher.find()) head.setInputTime(normalizeDate(inputDateMatcher.group(1)));
         }
-        head.setImpexpMark(head.getDecType().contains("出口")? SasInvtHeadImpexpType.EXPORT : SasInvtHeadImpexpType.IMPORT);
+        String decType = head.getDecType();
+        if (decType != null && decType.contains("出口")) {
+            head.setImpexpMark(SasInvtHeadImpexpType.EXPORT);
+        } else if (decType != null) {
+            head.setImpexpMark(SasInvtHeadImpexpType.IMPORT);
+        }
 
         for (int i = 0; i < lines.size(); i++) {
             String plain = toPlain(lines.get(i));
