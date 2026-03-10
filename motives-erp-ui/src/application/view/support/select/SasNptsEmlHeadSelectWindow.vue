@@ -62,6 +62,7 @@ import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDt
 import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 
 const emits = defineEmits<{
   change: [handbook: SasNptsEmlHeadDto | null];
@@ -72,9 +73,15 @@ const visible = defineModel<boolean>();
 const handbookGrid = useDataGrid<SasNptsEmlHeadDto>();
 const handbookGridParams = useDataGridParams<SasNptsEmlQuery>({});
 
+const applyDefaultFilters = () => {
+  // 新建排产选择手册：默认仅展示“已生效”的手册
+  handbookGridParams.query.status = SasNptsEmlHeadStatus.EFFECTIVE.name;
+};
+
 const queryHandbook = async (reset = false) => {
   try {
   if (reset) handbookGridParams.reset();
+  applyDefaultFilters();
   handbookGrid.startLoading();
   const result = await sasNptsEmlApi.query(handbookGridParams.query, handbookGrid.pagination);
   handbookGrid.updatePage(result);
@@ -94,6 +101,7 @@ const handleClose = () => {
 
 watch(visible, (newVal) => {
   if (newVal) {
+    applyDefaultFilters();
     queryHandbook();
   }
 });

@@ -53,6 +53,8 @@ public class SasNptsEmlService {
                 cb.like(root.get(SasNptsEmlHead.Fields.emlNo), "%" + query.getEmlNo().trim() + "%"))
             .and(StringUtils.isNotBlank(query.getBizopEtpsNm()), (root, q, cb) ->
                 cb.like(root.get(SasNptsEmlHead.Fields.bizopEtpsNm), "%" + query.getBizopEtpsNm().trim() + "%"))
+            .and(Objects.nonNull(query.getStatus()), (root, q, cb) ->
+                cb.equal(root.get(SasNptsEmlHead.Fields.status), query.getStatus()))
             .getSpec();
         return sasNptsEmlHeadRepository.findAll(spec, pageable).map(sasNptsEmlConverter::toDto);
     }

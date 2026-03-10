@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.model.query;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadStatus;
+
 @Data
 @Schema(description = "加贸手册查询")
 public class SasNptsEmlQuery {
@@ -15,4 +17,7 @@ public class SasNptsEmlQuery {
 
     @Schema(description = "经营企业名称")
     private String bizopEtpsNm;
+
+    @Schema(description = "状态")
+    private SasNptsEmlHeadStatus status;
 }

@@ -14,6 +14,9 @@
         <app-grid-param label="经营企业名称">
           <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称"/>
         </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="gridParams.query.status" :dictionary="SysDictionary.SasNptsEmlHeadStatus" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -86,6 +89,7 @@ import { SystemFormats } from '@/application/common/const.ts';
 import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
