@@ -108,6 +108,12 @@ public class BulkOrderVo {
     @Schema(description = "主面料成分")
     private String mainComposition;
 
+    @Schema(description = "接单工厂ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long takingFactoryId;
+
+    @Schema(description = "接单工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo takingFactory;
+
     @Schema(description = "订单状态")
     private BulkOrderStatus status;
 

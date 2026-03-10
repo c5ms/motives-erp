@@ -93,10 +93,10 @@
             <el-table-column label="订单客户" prop="customer.shortName" width="100"/>
             <el-table-column label="订单款号" prop="style.styleNo" width="100"/>
             <el-table-column label="订单款描" prop="bulkOrder.styleDescription" width="100"/>
-            <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
             <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
             <el-table-column label="手册号" prop="handbookNo" width="120"/>
             <el-table-column label="手册工厂" prop="handbookFactoryName" width="130" show-overflow-tooltip/>
+            <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
             <el-table-column label="大货订单号" width="130" v-slot="{row}">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
             </el-table-column>
