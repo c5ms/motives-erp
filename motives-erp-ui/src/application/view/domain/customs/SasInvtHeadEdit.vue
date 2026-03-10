@@ -81,9 +81,9 @@
 </template>
 
 <script lang="ts" setup>
-import { watch } from 'vue';
+import {watch} from 'vue';
 import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
-import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
+import type {SasInvtHeadDto} from '@/application/model/dto/SasInvtHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -116,6 +116,6 @@ const loadDetail = async () => {
   }
 };
 
-watch(() => props.id, loadDetail, { immediate: true });
+watch(() => props.id, loadDetail, {immediate: true});
 </script>
 

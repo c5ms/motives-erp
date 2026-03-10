@@ -74,14 +74,13 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Delete, Plus, Refresh} from "@icon-park/vue-next";
+import {Delete, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import {SystemFormats} from "@/application/common/const.ts";
-import utils from "@/framework/util/Utils.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

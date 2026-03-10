@@ -81,35 +81,35 @@
           <!-- Goods table -->
           <table class="inv-goods">
             <thead>
-              <tr>
-                <th style="width:28px">No</th>
-                <th>Description of Goods</th>
-                <th>WIDTH</th>
-                <th>CONTENT</th>
-                <th>HS CODE</th>
-                <th>Country Origin</th>
-                <th class="num" style="width:60px">QTY</th>
-                <th>Unit of Mesurment</th>
-                <th class="num" style="width:80px">Unit Price</th>
-                <th class="num" style="width:100px">Total Price Amount</th>
-              </tr>
+            <tr>
+              <th style="width:28px">No</th>
+              <th>Description of Goods</th>
+              <th>WIDTH</th>
+              <th>CONTENT</th>
+              <th>HS CODE</th>
+              <th>Country Origin</th>
+              <th class="num" style="width:60px">QTY</th>
+              <th>Unit of Mesurment</th>
+              <th class="num" style="width:80px">Unit Price</th>
+              <th class="num" style="width:100px">Total Price Amount</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="(row, idx) in invoiceGoods" :key="idx">
-                <td>{{ row.no }}</td>
-                <td>{{ row.description }}</td>
-                <td>{{ row.width }}</td>
-                <td>{{ row.content }}</td>
-                <td>{{ row.hsCode }}</td>
-                <td>{{ row.countryOrigin }}</td>
-                <td class="num">{{ formatNum(row.qty) }}</td>
-                <td>{{ row.unit }}</td>
-                <td class="num">{{ row.unitPrice }}</td>
-                <td class="num">{{ row.totalAmount }}</td>
-              </tr>
-              <tr v-if="!invoiceGoods.length">
-                <td colspan="10" style="text-align:center;padding:16px;color:#9ca3af">暂无商品明细</td>
-              </tr>
+            <tr v-for="(row, idx) in invoiceGoods" :key="idx">
+              <td>{{ row.no }}</td>
+              <td>{{ row.description }}</td>
+              <td>{{ row.width }}</td>
+              <td>{{ row.content }}</td>
+              <td>{{ row.hsCode }}</td>
+              <td>{{ row.countryOrigin }}</td>
+              <td class="num">{{ formatNum(row.qty) }}</td>
+              <td>{{ row.unit }}</td>
+              <td class="num">{{ row.unitPrice }}</td>
+              <td class="num">{{ row.totalAmount }}</td>
+            </tr>
+            <tr v-if="!invoiceGoods.length">
+              <td colspan="10" style="text-align:center;padding:16px;color:#9ca3af">暂无商品明细</td>
+            </tr>
             </tbody>
           </table>
 
@@ -302,7 +302,7 @@ const INVOICE_PRINT_CSS = `
 
 function formatNum(n: number | undefined | null): string {
   if (n == null) return "—";
-  return utils.formatter.number(n, { digits: 2 });
+  return utils.formatter.number(n, {digits: 2});
 }
 
 async function loadData() {
@@ -376,126 +376,155 @@ watch(
   max-width: 210mm;
   margin: 0 auto;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-header) {
   text-align: center;
   margin-bottom: 20px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-seller-name) {
   font-size: 16pt;
   font-weight: bold;
   color: #111;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-seller-addr) {
   font-size: 11pt;
   margin-top: 4px;
   color: #374151;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-title) {
   font-size: 14pt;
   font-weight: bold;
   color: #111;
   margin-top: 12px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-fields) {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 12px;
   font-size: 10.5pt;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-fields td) {
   vertical-align: top;
   padding: 2px 8px 2px 0;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-fields .inv-label) {
   color: #6b7280;
   width: 200px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-fields .inv-value) {
   color: #111;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-highlight-yellow) {
   background-color: #fef08a;
   padding: 0 4px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-highlight-red) {
   color: #b91c1c;
   font-weight: 600;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-underline) {
   text-decoration: underline;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-ship-box) {
   border: 2px solid #b91c1c;
   padding: 10px 12px;
   margin-bottom: 12px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-ship-box .inv-ship-row) {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-ship-box .inv-ship-item) {
   flex: 1;
   min-width: 180px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-ship-box .inv-label) {
   width: auto;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-goods) {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 12px;
   font-size: 10pt;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-goods th),
 .invoice-print-area.commercial-invoice :deep(.inv-goods td) {
   border: 1px solid #374151;
   padding: 4px 6px;
   text-align: left;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-goods th) {
   background: #e5e7eb;
   font-weight: 600;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-goods .num) {
   text-align: right;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-summary) {
   margin-bottom: 12px;
   font-size: 10.5pt;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-summary .inv-summary-row) {
   display: flex;
   padding: 1px 0;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-summary .inv-label) {
   width: 280px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-summary .inv-total) {
   font-weight: bold;
   margin-top: 4px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-banker) {
   margin: 16px 0 8px;
   font-size: 10.5pt;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-cert) {
   font-size: 10.5pt;
   color: #374151;
   margin: 12px 0;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-sign) {
   display: flex;
   gap: 24px;
   margin-top: 24px;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-sign .inv-sign-block) {
   flex: 1;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-sign .inv-sign-label) {
   font-size: 9pt;
   color: #6b7280;
 }
+
 .invoice-print-area.commercial-invoice :deep(.inv-sign .inv-sign-line) {
   border-bottom: 1px solid #374151;
   height: 40px;

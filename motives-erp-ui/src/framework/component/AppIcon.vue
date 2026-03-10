@@ -1,31 +1,17 @@
 <template>
-  <el-icon :color="color">
-    <component :is="props.icon"
-               :size="props.size"
-               :fill="props.fill"
-               :strokeLinecap="props.strokeLinecap"
-               :strokeLinejoin="props.strokeLinejoin"
-               :strokeWidth="props.strokeWidth"
-               :theme="props.theme"/>
+  <el-icon :size="size" :color="color">
+    <component :is="icon" />
   </el-icon>
 </template>
 
 <script lang="ts" setup>
-import type {IIconBase, StrokeLinecap, StrokeLinejoin, Theme} from "@icon-park/vue-next/lib/runtime"
-import type {Component} from "vue";
+import type { Component } from 'vue'
 
-interface Props extends IIconBase {
-  size?: string,
-  color?: string,
-  icon: Component,
-  strokeWidth?: number;
-  strokeLinecap?: StrokeLinecap;
-  strokeLinejoin?: StrokeLinejoin;
-  theme?: Theme;
-  fill?: string | string[];
+interface Props {
+  icon: Component
+  size?: number | string
+  color?: string
 }
 
-const props = defineProps<Props>()
-
+defineProps<Props>()
 </script>
-

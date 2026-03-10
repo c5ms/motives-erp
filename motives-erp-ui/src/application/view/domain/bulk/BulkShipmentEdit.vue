@@ -6,7 +6,7 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
+      <app-panel :icon="Document" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
           <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
           <app-dict-render v-if="shipmentDetail.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentDetail.data.status" class="ml-2"/>
@@ -40,8 +40,9 @@
                 <el-form-item label="接单工厂">
                   <span>{{ shipmentDetail.data?.takingFactory?.shortName ?? shipmentDetail.data?.takingFactory?.name ?? '-' }}</span>
                 </el-form-item>
-                <el-form-item label="手册工厂">
-                  <span>{{ shipmentDetail.data?.handbookFactoryName ?? '-' }}</span>
+                <el-form-item label="手册编号" prop="emlHeadId">
+                  <sas-npts-eml-selector v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.emlHeadId" placeholder="请选择手册编号"/>
+                  <span v-else>{{ shipmentDetail.data.emlHead?.emlNo || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="发票号" prop="invoiceNo">
                   <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.invoiceNo" clearable maxlength="100"/>
@@ -117,7 +118,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {get} from "@vueuse/core";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -133,6 +134,7 @@ import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 
 const props = defineProps<{
   id: number;

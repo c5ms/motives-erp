@@ -3,4 +3,7 @@ export interface ProductionSettlementQuery {
   productionContractNo?: string;
   type?: Array<string>;
   status?: string;
+  customerId?: number;
+  factoryId?: number;
+  bulkOrderNo?: string;
 }

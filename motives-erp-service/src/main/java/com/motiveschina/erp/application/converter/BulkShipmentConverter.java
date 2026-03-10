@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -52,15 +53,19 @@ public class BulkShipmentConverter {
                     .sum();
                 scheduleVo.setProducedQty(producedQty);
                 dto.setProductionSchedule(scheduleVo);
-                if (schedule.getSasNptsEmlHeadId() != null) {
-                    sasNptsEmlHeadRepository.findById(schedule.getSasNptsEmlHeadId())
-                        .ifPresent(eml -> {
-                            dto.setHandbookFactoryName(eml.getRcvgdEtpsNm());
-                            dto.setHandbookNo(eml.getEmlNo());
-                        });
-                }
             }
         }
+
+        if (shipment.getEmlHead() != null) {
+            dto.setEmlHeadId(shipment.getEmlHead().getId());
+            var emlVo = new SasNptsEmlHeadVo();
+            emlVo.setId(shipment.getEmlHead().getId());
+            emlVo.setEmlNo(shipment.getEmlHead().getEmlNo());
+            emlVo.setEmlType(shipment.getEmlHead().getEmlType());
+            emlVo.setBizopEtpsNm(shipment.getEmlHead().getBizopEtpsNm());
+            dto.setEmlHead(emlVo);
+        }
+
         return dto;
     }
 }

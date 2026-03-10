@@ -7,7 +7,7 @@
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="handleSaveItems" v-if="isAnyEditing">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && permissions.edit()">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购条目</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calendar" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购条目</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无收料单条目" :row-key="(row) => row.item?.id ?? `p-${row.item?.purchaseId ?? 'new'}`" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="center" label="ID" prop="item.id" width="80"/>
@@ -110,7 +110,7 @@
 
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
+import {Back, Calendar, Check, Delete, Edit, List, Refresh} from "@element-plus/icons-vue";
 import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto"
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

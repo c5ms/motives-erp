@@ -1,5 +1,5 @@
 <template>
-  <app-page v-show="!id" >
+  <app-page v-show="!id">
     <app-grid-view :grid="orderGrid" pagination query-form-label-width="6em" show-query-form @query="queryOrder">
 
       <template #form>
@@ -21,7 +21,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryOrder(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryOrder(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -34,7 +34,7 @@
           </el-table-column>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionMaterialReturnStatus)"/>
           <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
-            <el-button type="primary" :icon="FileText" link @click="handleOpenOrder(row)">详情</el-button>
+            <el-button type="primary" :icon="Document" link @click="handleOpenOrder(row)">详情</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import {FileText, List, Search, Undo} from "@icon-park/vue-next";
+import {Document, List, RefreshLeft, Search} from "@element-plus/icons-vue";
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto'
 import type {ProductionMaterialReturnQuery} from '@/application/model/query/ProductionMaterialReturnQuery.ts';

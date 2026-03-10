@@ -62,7 +62,7 @@
       </el-table>
     </app-panel>
 
-    <app-panel :icon="FactoryBuilding" title="收料工厂">
+    <app-panel :icon="OfficeBuilding" title="收料工厂">
       <template #buttons>
         <el-button v-if="canEdit" :icon="Edit" type="primary" @click="handleEdit">编辑</el-button>
         <el-button v-if="isEditing" :icon="Check" :loading="isSaving" type="success" @click="handleSave">保存</el-button>
@@ -96,7 +96,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Check, Close, Edit, FactoryBuilding, List} from "@icon-park/vue-next";
+import {Check, Close, Edit, List, OfficeBuilding} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";

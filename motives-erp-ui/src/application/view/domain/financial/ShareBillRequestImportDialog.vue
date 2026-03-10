@@ -15,7 +15,9 @@
         @dragover.prevent="handleDragOver"
         @drop.prevent="handleDrop"
       >
-        <el-icon class="text-gray-400 mb-4" :size="56"><Upload/></el-icon>
+        <el-icon class="text-gray-400 mb-4" :size="56">
+          <Upload/>
+        </el-icon>
         <p class="text-base font-medium text-gray-700 mb-2">拖拽 Excel 文件到此处</p>
         <p class="text-sm text-gray-500 mb-1">或点击此区域选择文件</p>
         <p class="text-xs text-gray-400">支持 .xlsx、.xls，单个文件不超过 10MB</p>
@@ -48,7 +50,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef} from "vue";
-import {Delete, Download, Upload} from "@icon-park/vue-next";
+import {Delete, Download, Upload} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
 

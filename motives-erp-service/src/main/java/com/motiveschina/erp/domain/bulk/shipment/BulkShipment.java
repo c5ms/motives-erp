@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -45,7 +46,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 出货工厂 （从排产读取并持久化）
+    // 出货工厂（从排产读取并持久化）
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outbound_factory_id")
     private Factory outboundFactory;
@@ -72,27 +73,32 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "transport_type", length = 30)
     private TransportType transportType;
 
-    // 价格条款（如FOB、CIF）
+    // 价格条款（如 FOB、CIF）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
-    // 生产排产ID
+    // 生产排产 ID
     @Column(name = "production_schedule_id")
     private Long productionScheduleId;
 
-    // 出运委托ID（关联 delivery_request）
+    // 加贸手册
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "eml_head_id")
+    private SasNptsEmlHead emlHead;
+
+    // 出运委托 ID（关联 delivery_request）
     @Column(name = "delivery_request_id")
     private Long deliveryRequestId;
 
-    // 订舱ID（关联 delivery_booking）
+    // 订舱 ID（关联 delivery_booking）
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
-    // 报关委托ID（关联 cus_exp_request）
+    // 报关委托 ID（关联 cus_exp_request）
     @Column(name = "cus_exp_request_id")
     private Long cusExpRequestId;
 
-    // 报关受理ID（关联 cus_exp_dec）
+    // 报关受理 ID（关联 cus_exp_dec）
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
 

@@ -6,4 +6,3 @@ export interface SasNptsEmlImportResult {
   exgCount?: number;
   consumeCount?: number;
 }
-

@@ -12,7 +12,7 @@
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
-import {Edit} from "@icon-park/vue-next";
+import {Edit} from "@element-plus/icons-vue";
 import {useRouter} from "vue-router";
 import {SystemPages} from "@/application/common/const.ts";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";

@@ -18,12 +18,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateBulkTechnic">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateBulkTechnic">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryBulkTechnic()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryBulkTechnic(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryBulkTechnic(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -62,7 +62,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="bulkTechnicCreator.isLoading" size="default" type="primary" @click="saveBulkTechnic">保存</el-button>
+        <el-button :icon="Check" :loading="bulkTechnicCreator.isLoading" size="default" type="primary" @click="saveBulkTechnic">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -72,7 +72,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

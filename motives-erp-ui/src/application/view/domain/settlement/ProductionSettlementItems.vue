@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="TableFile" title="加工费明细">
+  <app-panel :icon="Tickets" title="加工费明细">
     <template #buttons>
       <el-button v-if="isAnyEditing" :disabled="!canEdit" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
       <el-button v-if="!isAnyEditing" :disabled="!canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAllItems()">编辑</el-button>
@@ -84,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
+import {Back, Check, Edit, Tickets} from "@element-plus/icons-vue";
 import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {ProductionSettlementDto} from "@/application/model/dto/ProductionSettlementDto";

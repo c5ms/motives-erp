@@ -22,7 +22,7 @@
               <slot name="buttons"/>
               <span class="ml-2 select-none">&nbsp;</span>
               <el-button link :icon="FullScreen" @click="handleFull" v-if="!state.full"/>
-              <el-button link :icon="OverallReduction" @click="handleFull" v-if="state.full"/>
+              <el-button link :icon="Aim" @click="handleFull" v-if="state.full"/>
               <el-button link :icon="Close" @click="onClosed"/>
             </div>
           </div>
@@ -39,7 +39,7 @@
 <script lang="ts" setup>
 
 import {type Component, computed, reactive} from "vue";
-import {Close, FullScreen, OverallReduction} from "@icon-park/vue-next";
+import {Aim, Close, FullScreen} from "@element-plus/icons-vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 
 const visible = defineModel();
@@ -53,7 +53,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   height: '90%',
-  width: '90%'
+  width: '95%'
 })
 
 const emits = defineEmits(['close', 'open'])

@@ -7,7 +7,7 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" allow-collapse title="大货工艺书信息">
+      <app-panel :icon="Document" :is-loading="technicManualDetail.isLoading" allow-collapse title="大货工艺书信息">
         <template #title>
           <span>大货工艺书</span>
           <span v-if="technicManualDetail.data!.no" class="ml-2">{{ technicManualDetail.data!.no }}</span>
@@ -70,7 +70,7 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit} from "@element-plus/icons-vue";
 import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

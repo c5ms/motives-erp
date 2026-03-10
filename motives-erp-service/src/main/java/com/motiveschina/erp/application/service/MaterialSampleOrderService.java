@@ -19,6 +19,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -86,6 +87,8 @@ public class MaterialSampleOrderService {
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.category), query.getCategory()))
             .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialSampleOrder.Fields.status).in(query.getStatusIn()))
             .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialSampleOrder.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(StringUtils.isNotBlank(query.getApplyCategory()), (root, q, b) -> b.like(root.get("applyCategory"), "%" + query.getApplyCategory().trim() + "%"))
             .getSpec();
         return materialSampleOrderRepository.findAll(spec, pageable).map(materialSampleOrderConverter::toDto);
     }

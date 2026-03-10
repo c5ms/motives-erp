@@ -31,7 +31,7 @@
     </template>
 
     <div class="space-y-1">
-      <app-panel title="基本信息" :icon="DocDetail">
+      <app-panel title="基本信息" :icon="Document">
         <!--   对基本信息控制按钮     -->
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
@@ -39,30 +39,30 @@
           <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
         <el-form ref="contractForm" :model="contractDetail.data" :disabled="formDisabled" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
-          <el-form-item label="往来帐户" prop="companyId">
+          <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
             <company-select v-model="contractDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange"/>
           </el-form-item>
-          <el-form-item label="签约地点" prop="signingPlace">
+          <el-form-item :rules="[{required:true,message:'签约地点必填'}]" label="签约地点" prop="signingPlace">
             <el-input v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
           </el-form-item>
-          <el-form-item label="签订日期" prop="signingDate">
+          <el-form-item :rules="[{required:true,message:'签订日期必填'}]" label="签订日期" prop="signingDate">
             <el-date-picker v-model="contractDetail.data.signingDate" format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
-          <el-form-item label="税率" prop="taxRate">
+          <el-form-item :rules="[{required:true,message:'税率必填'}]" label="税率" prop="taxRate">
             <el-input v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" :precision="2" type="number" align="left">
               <template #suffix>%</template>
             </el-input>
           </el-form-item>
-          <el-form-item label="付款方式" prop="paymentMethod">
+          <el-form-item :rules="[{required:true,message:'付款方式必填'}]" label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式"/>
           </el-form-item>
-          <el-form-item label="收款工厂" prop="receivingFactoryId">
+          <el-form-item :rules="[{required:true,message:'收款工厂必填'}]" label="收款工厂" prop="receivingFactoryId">
             <factory-select-v2 v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
           </el-form-item>
-          <el-form-item label="付款币种" prop="paymentCurrency">
+          <el-form-item :rules="[{required:true,message:'付款币种必填'}]" label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择付款币种"/>
           </el-form-item>
-          <el-form-item label="付款账期" prop="paymentTerm">
+          <el-form-item :rules="[{required:true,message:'付款账期必填'}]" label="付款账期" prop="paymentTerm">
             <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="100"/>
           </el-form-item>
         </el-form>
@@ -80,7 +80,7 @@ import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

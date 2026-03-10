@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def repo_root() -> Path:
-    root = Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent
     if not (root / ".agents").is_dir():
         raise SystemExit("fatal: 未找到 .agents，请在项目根目录下保留 .agents 后重试")
     return root
@@ -26,7 +26,7 @@ def main() -> None:
     root = repo_root()
     agents = root / ".agents"
     targets = [
-        (root / ".cursor", ".cursor"),
+        (root / ".claude", ".claude"),
         (root / ".trae", ".trae"),
     ]
 
@@ -41,7 +41,7 @@ def main() -> None:
             else:
                 print(f"  skip (missing): {agents / part}")
 
-    print("done: .agents 已同步到 .cursor、.trae")
+    print("done: .agents 已同步到 .claude 和 .trae")
 
 
 if __name__ == "__main__":

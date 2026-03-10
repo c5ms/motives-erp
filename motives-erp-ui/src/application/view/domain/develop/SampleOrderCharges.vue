@@ -22,7 +22,7 @@
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="row.isEditing || !SampleOrderService.canEdit(sampleOrder)" :icon="Edit" type="primary" @click="startEdit(row)"/>
-          <el-button :disabled="!SampleOrderService.canEdit(sampleOrder)" :icon="Copy" type="primary" @click="copyOne($index, row.item)"/>
+          <el-button :disabled="!SampleOrderService.canEdit(sampleOrder)" :icon="CopyDocument" type="primary" @click="copyOne($index, row.item)"/>
           <el-button :disabled="!SampleOrderService.canEdit(sampleOrder)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Back, Check, Copy, Delete, Edit, Plus} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"

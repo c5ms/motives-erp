@@ -29,10 +29,7 @@ public class MaterialRequestService {
 
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialManager materialManager;
-    private final ProductionScheduleRepository productionScheduleRepository;
-    private final StyleRepository styleRepository;
     private final MaterialRequestConverter materialRequestConverter;
-    private final FactoryConverter factoryConverter;
 
     @Transactional(readOnly = true)
     public Optional<MaterialRequestDto> getById(Long id) {
@@ -47,6 +44,9 @@ public class MaterialRequestService {
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getBulkMaterialId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkMaterialId), query.getBulkMaterialId()))
             .and(Objects.nonNull(query.getPurchaseCompleted()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCompleted), query.getPurchaseCompleted()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .getSpec();
         return materialRequestRepository.findAll(spec, pageable).map(materialRequestConverter::toDto);
     }
@@ -65,18 +65,4 @@ public class MaterialRequestService {
         return materialRequestConverter.toDto(plan);
     }
 
-    @Transactional(readOnly = true)
-    public List<FactoryDto> getAvailableReceiveFactories(Long planId) {
-        var plan = materialRequestRepository.require(planId);
-        if (plan.getBulkOrderId() == null) {
-            return List.of();
-        }
-
-        var schedules = productionScheduleRepository.findByBulkOrderId(plan.getBulkOrderId());
-
-        return schedules.stream()
-            .map(ProductionSchedule::getFactory)
-            .map(factoryConverter::toDto)
-            .toList();
-    }
 }

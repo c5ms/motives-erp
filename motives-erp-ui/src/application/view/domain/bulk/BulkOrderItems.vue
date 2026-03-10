@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="TableFile" title="订单明细">
+  <app-panel :icon="Tickets" title="订单明细">
     <template #buttons>
       <el-button v-if="bulkOrder.$action?.edit" :icon="List" :loading="loading.isLoading" type="primary" @click="showCartesianDialog = true">笛卡尔积</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
@@ -55,7 +55,7 @@
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="row.isEditing || !bulkOrder.$action?.edit" :icon="Edit" type="primary" @click="startEdit(row)"/>
-          <el-button :disabled="!bulkOrder.$action?.edit" :icon="Copy" type="primary" @click="copyOne($index,row.item)"/>
+          <el-button :disabled="!bulkOrder.$action?.edit" :icon="CopyDocument" type="primary" @click="copyOne($index,row.item)"/>
           <el-button :disabled="!bulkOrder.$action?.edit" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import {ref} from "vue";
-import {Back, Check, Copy, Delete, Edit, List, Plus, TableFile} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, List, Plus, Tickets} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"

@@ -23,7 +23,7 @@
           <app-array-editor-state :item="row"/>
           <el-button-group>
             <el-button :disabled="row.isEditing || !SampleProductionScheduleService.canReport(schedule)" :icon="Edit" type="primary" @click="startEdit(row)"/>
-            <el-button :disabled="!SampleProductionScheduleService.canReport(schedule)" :icon="Copy" type="primary" @click="copyOne($index, row.item)"/>
+            <el-button :disabled="!SampleProductionScheduleService.canReport(schedule)" :icon="CopyDocument" type="primary" @click="copyOne($index, row.item)"/>
             <el-button :disabled="!SampleProductionScheduleService.canReport(schedule)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
           </el-button-group>
         </el-table-column>
@@ -34,7 +34,7 @@
 
 <script lang="ts" setup>
 import {watch} from "vue";
-import {Back, Check, Copy, Delete, Edit, Plus} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleProductionReportApi from "@/application/api/sampleProductionReportApi.ts";
 import type {SampleProductionReportDto} from "@/application/model/dto/SampleProductionReportDto"

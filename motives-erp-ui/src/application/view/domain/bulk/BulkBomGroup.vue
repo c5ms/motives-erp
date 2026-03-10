@@ -15,7 +15,7 @@
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
           <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
         <el-button-group>
@@ -208,7 +208,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
+import {Back, Check, Delete, List, Plus} from "@element-plus/icons-vue";
 import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import type {BulkBomGroupDto} from "@/application/model/dto/BulkBomGroupDto"
 import type {BulkMaterialDto} from "@/application/model/dto/BulkMaterialDto"

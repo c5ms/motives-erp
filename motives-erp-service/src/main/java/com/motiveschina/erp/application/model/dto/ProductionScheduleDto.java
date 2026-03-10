@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
+import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 
@@ -114,4 +114,10 @@ public class ProductionScheduleDto {
 
     @Schema(description = "附加费用总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
+
+    @Schema(description = "加贸手册 ID")
+    private Long emlHeadId;
+
+    @Schema(description = "加贸手册信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SasNptsEmlHeadVo emlHead;
 }

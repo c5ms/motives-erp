@@ -37,7 +37,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center">
             <el-icon class="text-green-500 mr-2">
-              <FileDoc/>
+              <Document/>
             </el-icon>
             <span class="font-medium">{{ selectedFile.name }}</span>
             <span class="text-sm text-gray-500 ml-2">({{ formatFileSize(selectedFile.size) }})</span>
@@ -76,7 +76,7 @@
 
 <script lang="ts" setup>
 import {computed, ref} from 'vue';
-import {Delete, FileDoc, Upload} from '@icon-park/vue-next';
+import {Delete, Document, Upload} from "@element-plus/icons-vue";
 import Notifier from '@/framework/util/Notifier.ts';
 import dingUserApi from '@/application/api/dingUserApi.ts';
 

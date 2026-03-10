@@ -4,7 +4,7 @@
       <span>排产明细</span>
     </template>
     <template #buttons>
-      <el-button :disabled="!permissions.add()" :icon="Plan" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加排产计划</el-button>
+      <el-button :disabled="!permissions.add()" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加排产计划</el-button>
       <template v-if="!isEditingItems">
         <el-button :disabled="!permissions.add()" :icon="Edit" @click="isEditingItems = true">编辑</el-button>
       </template>
@@ -32,14 +32,14 @@
           <div class="flex  justify-between gap-1">
             <span class="text-gray-500 shrink-0">数量</span>
             <template v-if="isEditingItems">
-              <el-input v-model.number="row.quantity" type="number" />
+              <el-input v-model.number="row.quantity" type="number"/>
             </template>
             <span v-else class="text-gray-800">{{ utils.formatter.number(row.quantity, {digits: 0}) || '-' }} 件</span>
           </div>
           <div class="flex  justify-between gap-1">
             <span class="text-gray-500 shrink-0">交期</span>
             <template v-if="isEditingItems">
-              <el-date-picker v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
+              <el-date-picker v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD"/>
             </template>
             <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
           </div>
@@ -50,20 +50,20 @@
           <div class="flex justify-between gap-1">
             <span class="text-gray-500 shrink-0">单价</span>
             <template v-if="isEditingItems">
-              <el-input v-model.number="row.unitPrice" placeholder="待定" type="number" />
+              <el-input v-model.number="row.unitPrice" placeholder="待定" type="number"/>
             </template>
             <span v-else class="text-gray-800">{{ row.unitPrice != null && row.unitPrice !== '' ? utils.formatter.money(Number(row.unitPrice), {currency: row.currency ?? props.paymentCurrency}) : '待定' }}</span>
           </div>
           <div class="flex justify-between gap-1">
             <span class="text-gray-500 shrink-0">币种</span>
             <template v-if="isEditingItems">
-              <app-dict-select v-model="row.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" />
+              <app-dict-select v-model="row.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种"/>
             </template>
             <span v-else>{{ row.currency ? bizDictionary.Currency.findLabel(row.currency) ?? '-' : '-' }}</span>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}"  label="加工费·附加费" min-width="180">
+      <el-table-column v-slot="{row}" label="加工费·附加费" min-width="180">
         <div class="rich-cell-box flex flex-col space-y-0.5">
           <div class="flex items-center  gap-1">
             <span class="text-gray-500 shrink-0">加工费</span>
@@ -132,7 +132,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
+import {Calendar, Check, Delete, Edit, List, Refresh} from "@element-plus/icons-vue";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -146,6 +146,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractFees from "@/application/view/domain/production/ProductionContractFees.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
@@ -153,7 +154,6 @@ import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   contractId?: number;

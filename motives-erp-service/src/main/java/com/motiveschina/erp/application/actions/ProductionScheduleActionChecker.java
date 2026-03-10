@@ -19,24 +19,11 @@ public class ProductionScheduleActionChecker extends AbstractActionChecker<Produ
         boolean isContractPending = status == ProductionScheduleStatus.CONTRACT_PENDING;
         boolean isContractEffective = status == ProductionScheduleStatus.CONTRACT_EFFECTIVE;
         boolean stockStatusPending = schedule.getStockStatus() == CompleteStatus.PENDING;
-        boolean deliveryStatusComplete = schedule.getDeliveryStatus() == CompleteStatus.COMPLETED;
 
         return new ProductionScheduleAction()
-            .setSchedule(Allow.allowWhen(
-                isPending || isContractPending,
-                "只有未排产或待签合同状态可以排产"
-            ))
-            .setCancelSchedule(Allow.allowWhen(
-                isPending || isContractPending,
-                "只有未排产或待签合同状态可以取消排产"
-            ))
-            .setCreateMaterialReturn(Allow.allowWhen(
-                isContractEffective && stockStatusPending && deliveryStatusComplete,
-                "只有合同生效、出运完成且核料未完成时可以创建核料单"
-            ))
-            .setTrack(Allow.allowWhen(
-                true,
-                "所有状态都可以追踪"
-            ));
+            .setSchedule(Allow.allowWhen(isPending || isContractPending, "只有未排产或待签合同状态可以排产"))
+            .setCancelSchedule(Allow.allowWhen(isPending || isContractPending, "只有未排产或待签合同状态可以取消排产"))
+            .setCreateMaterialReturn(Allow.allowWhen(isContractEffective && stockStatusPending, "只有合同生效且核料未完成时可以创建核料单"))
+            .setReport(Allow.allowWhen(isContractEffective, "只有合同生效后可以报工"));
     }
 }

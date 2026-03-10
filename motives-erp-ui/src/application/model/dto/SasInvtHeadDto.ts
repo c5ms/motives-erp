@@ -70,4 +70,3 @@ export interface SasInvtHeadDto {
   param1?: string;
   listItems?: SasInvtListDto[];
 }
-

@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Refresh} from "@icon-park/vue-next";
+import {Refresh} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import companyApi from "@/application/api/companyApi.ts";
 import type {CompanyDto} from "@/application/model/dto/CompanyDto"

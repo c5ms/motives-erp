@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -41,7 +40,7 @@ public class ProductionMaterialReturnConverter {
             .setItems(toItemDtos(returnDoc.getItems()))
             .setCreateAt(returnDoc.getCreateAt())
             .setUpdateAt(returnDoc.getUpdateAt());
-        
+
         if (returnDoc.getProductionScheduleId() != null) {
             var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);
             if (schedule != null) {

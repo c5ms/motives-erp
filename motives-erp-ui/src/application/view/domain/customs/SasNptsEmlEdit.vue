@@ -172,9 +172,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import {computed, ref, watch} from 'vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
-import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -182,7 +182,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
-import { Check, Download, Upload } from '@icon-park/vue-next';
+import {Check, Download, Upload} from "@element-plus/icons-vue";
 import factoryApi from '@/application/api/factoryApi.ts';
 import sysFileApi from '@/application/api/sysFileApi.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
@@ -305,5 +305,5 @@ const handleSubmit = async () => {
   }
 };
 
-watch(() => props.id, loadDetail, { immediate: true });
+watch(() => props.id, loadDetail, {immediate: true});
 </script>

@@ -15,7 +15,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Edit} from "@icon-park/vue-next";
+import {Edit} from "@element-plus/icons-vue";
 import AppIcon from "@/framework/component/AppIcon.vue"
 import type {UseDataEditor} from "@/framework/util/useDataEditor.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";

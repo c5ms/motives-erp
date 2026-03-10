@@ -14,8 +14,11 @@ public class DeliveryRequestQuery {
     @Schema(description = "委托编号（模糊）")
     private String no;
 
-    @Schema(description = "报关模式")
+    @Schema(description = "贸易方式")
     private DeliveryTradeMode tradeMode;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
 
     @Schema(description = "发票号（模糊，匹配关联走货计划）")
     private String invoiceNo;

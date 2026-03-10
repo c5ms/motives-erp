@@ -15,15 +15,21 @@
         <app-grid-param label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
         </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="contractGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="contractGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateContract()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateContract()">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryContract()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryContract(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryContract(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -31,7 +37,7 @@
           <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
             <template #title>{{ contract.no }}</template>
             <template #buttons>
-              <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
+              <el-button :icon="CopyDocument" circle type="primary" @click.stop="handleCopyContract(contract)"/>
               <el-button :disabled="!contract.$action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
             </template>
             <div class="space-y-1 text-xs">
@@ -96,7 +102,7 @@
             <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
-            <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
+            <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂" @select="handleFactorySelect"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
@@ -114,7 +120,7 @@
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
           </el-form-item>
           <el-form-item label="收款工厂" prop="receivingFactoryId">
-            <factory-select-v2 v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="请选择收款工厂"/>
+            <factory-select-v2 v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="不选择则自动设置为加工厂"/>
           </el-form-item>
           <el-form-item label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种"/>
@@ -128,7 +134,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="contractCreator.isLoading" size="default" type="primary" @click="saveContract">创建</el-button>
+        <el-button :icon="Check" :loading="contractCreator.isLoading" size="default" type="primary" @click="saveContract">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -139,7 +145,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import type {ProductionContractDto} from '@/application/model/dto/ProductionContractDto';
@@ -168,9 +174,9 @@ import ClauseType from "@/application/model/enums/ClauseType.ts";
 import utils from "@/framework/util/Utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})
@@ -212,6 +218,7 @@ const handleCreateContract = async (defaultValues?: { factoryId?: number; custom
     paymentCurrency: defaultValues?.currency ?? SystemDefaults.currency,
     factoryId: defaultValues?.factoryId,
     customerId: defaultValues?.customerId,
+    signingDate: utils.formatter.date(new Date(), SystemFormats.date),
   });
 };
 
@@ -256,6 +263,15 @@ const handleClauseChange = (clause: ClauseDto) => {
   } else {
     contractCreator.data.clauseId = undefined;
     contractCreator.data.clauseContent = undefined;
+  }
+};
+
+const handleFactorySelect = (factory: any) => {
+  if (factory?.paymentMethod) {
+    contractCreator.data.paymentMethod = factory.paymentMethod;
+  }
+  if (factory?.paymentTerm) {
+    contractCreator.data.paymentTerm = factory.paymentTerm;
   }
 };
 

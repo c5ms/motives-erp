@@ -1,6 +1,6 @@
 <template>
   <div v-if="contractDetail.isReady">
-    <app-panel :icon="DocDetail" title="合同文件" allow-collapse collapsed>
+    <app-panel :icon="Document" title="合同文件" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!contract.id || !contract.$action?.edit || contract.status === PurchaseContractStatus.REVIEW.name" @click="clauseDialogVisible = true">修改条款</el-button>
@@ -52,7 +52,7 @@ import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseCo
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
-import {DocDetail} from "@icon-park/vue-next";
+import {Document} from "@element-plus/icons-vue";
 
 const props = defineProps<{
   contract: MaterialPurchaseContractDto;

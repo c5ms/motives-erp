@@ -17,6 +17,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -79,6 +80,8 @@ public class MaterialDevOrderService {
             .and(Objects.nonNull(query.getCategory()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.category), query.getCategory()))
             .and(CollectionUtils.isNotEmpty(query.getStatusIn()), (root, q, b) -> root.get(MaterialDevOrder.Fields.status).in(query.getStatusIn()))
             .and(CollectionUtils.isEmpty(query.getStatusIn()) && Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialDevOrder.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(StringUtils.isNotBlank(query.getSeason()), (root, q, b) -> b.like(root.get("season"), "%" + query.getSeason().trim() + "%"))
             .getSpec();
         return materialDevOrderRepository.findAll(spec, pageable).map(materialDevOrderConverter::toDto);
     }

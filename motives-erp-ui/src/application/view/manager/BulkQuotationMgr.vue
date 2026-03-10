@@ -16,11 +16,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" @click="query()">查询</el-button>
-        <el-button :icon="Undo" @click="query(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" @click="query(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="grid.rows" border height="100%" row-key="id">
@@ -37,9 +37,9 @@
           <el-table-column label="GP%" prop="gp" align="right" width="80" :formatter="appGridFormatter.number()"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopy(row)"/>
-              <el-button v-if="BulkQuotationService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"/>
-              <el-button v-if="BulkQuotationService.canRevoke(row)" :icon="Undo" @click="handleRevoke(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
+              <el-button v-if="BulkQuotationService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
+              <el-button v-if="BulkQuotationService.canRevoke(row)" :icon="RefreshLeft" @click="handleRevoke(row)"/>
               <el-button :disabled="!BulkQuotationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>
           </el-table-column>
@@ -50,9 +50,9 @@
       <app-editor-view :editor="editor" show-logs @save="save">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!BulkQuotationService.canEdit(editor.data)" :icon="Save" :loading="editor.isLoading" @click="save">保存</el-button>
-            <el-button :disabled="!BulkQuotationService.canSubmit(editor.data)" :icon="CheckOne" @click="handleSubmit(editor.data)">提交</el-button>
-            <el-button :disabled="!BulkQuotationService.canRevoke(editor.data)" :icon="Undo" @click="handleRevoke(editor.data)">撤销</el-button>
+            <el-button :disabled="!BulkQuotationService.canEdit(editor.data)" :icon="Check" :loading="editor.isLoading" @click="save">保存</el-button>
+            <el-button :disabled="!BulkQuotationService.canSubmit(editor.data)" :icon="CircleCheck" @click="handleSubmit(editor.data)">提交</el-button>
+            <el-button :disabled="!BulkQuotationService.canRevoke(editor.data)" :icon="RefreshLeft" @click="handleRevoke(editor.data)">撤销</el-button>
             <el-button :disabled="!BulkQuotationService.canDelete(editor.data)" :icon="Delete" @click="handleDelete(editor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -109,7 +109,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

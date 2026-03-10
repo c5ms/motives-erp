@@ -30,11 +30,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateStyle()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateStyle()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryStyle()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryStyle(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryStyle(true)">重置</el-button>
       </template>
       <template #data>
         <div class="flex flex-wrap gap-2">
@@ -43,10 +43,10 @@
               <span class="truncate">{{ style.styleName || style.styleNo || '未命名款式' }}</span>
             </template>
             <template #buttons>
-              <el-button v-if="StyleService.canSubmit(style)" :icon="CheckOne" circle type="success" @click.stop="() => handleSubmit(style)"/>
-              <el-button v-if="StyleService.canEnable(style)" :icon="CheckOne" circle type="success" @click.stop="() => handleEnable(style)"/>
-              <el-button v-if="StyleService.canDisable(style)" :icon="CloseOne" circle type="warning" @click.stop="() => handleDisable(style)"/>
-              <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyStyle(style)"/>
+              <el-button v-if="StyleService.canSubmit(style)" :icon="CircleCheck" circle type="success" @click.stop="() => handleSubmit(style)"/>
+              <el-button v-if="StyleService.canEnable(style)" :icon="CircleCheck" circle type="success" @click.stop="() => handleEnable(style)"/>
+              <el-button v-if="StyleService.canDisable(style)" :icon="CircleClose" circle type="warning" @click.stop="() => handleDisable(style)"/>
+              <el-button :icon="CopyDocument" circle type="primary" @click.stop="handleCopyStyle(style)"/>
               <el-button :disabled="!StyleService.canDelete(style)" :icon="Delete" circle type="danger" @click.stop="() => deleteStyle(style)"/>
             </template>
             <div class="flex gap-2">
@@ -90,10 +90,10 @@
       <app-editor-view :editor="styleEditor" show-logs @save="saveStyle">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!StyleService.canEdit(styleEditor.data)" :icon="Save" :loading="styleEditor.isLoading" @click="saveStyle">保存</el-button>
-            <el-button :disabled="!StyleService.canSubmit(styleEditor.data)" :icon="CheckOne" :loading="styleEditor.isLoading" @click="handleSubmit(styleEditor.data)">提交</el-button>
-            <el-button :disabled="!StyleService.canEnable(styleEditor.data)" :icon="CheckOne" :loading="styleEditor.isLoading" @click="handleEnable(styleEditor.data)">启用</el-button>
-            <el-button :disabled="!StyleService.canDisable(styleEditor.data)" :icon="CloseOne" :loading="styleEditor.isLoading" @click="handleDisable(styleEditor.data)">禁用</el-button>
+            <el-button :disabled="!StyleService.canEdit(styleEditor.data)" :icon="Check" :loading="styleEditor.isLoading" @click="saveStyle">保存</el-button>
+            <el-button :disabled="!StyleService.canSubmit(styleEditor.data)" :icon="CircleCheck" :loading="styleEditor.isLoading" @click="handleSubmit(styleEditor.data)">提交</el-button>
+            <el-button :disabled="!StyleService.canEnable(styleEditor.data)" :icon="CircleCheck" :loading="styleEditor.isLoading" @click="handleEnable(styleEditor.data)">启用</el-button>
+            <el-button :disabled="!StyleService.canDisable(styleEditor.data)" :icon="CircleClose" :loading="styleEditor.isLoading" @click="handleDisable(styleEditor.data)">禁用</el-button>
             <el-button :disabled="!StyleService.canDelete(styleEditor.data)" :icon="Delete" :loading="styleEditor.isLoading" @click="deleteStyle(styleEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -140,7 +140,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

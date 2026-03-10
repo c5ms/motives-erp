@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import FactorySelectWindow from "@/application/view/support/select/FactorySelectWindow.vue";
 import factoryApi from "@/application/api/factoryApi.ts";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto";

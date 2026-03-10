@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="FileText" title="附加费用">
+  <app-panel :icon="Document" title="附加费用">
     <template #buttons>
       <el-button :disabled="!canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd()">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
@@ -33,7 +33,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";

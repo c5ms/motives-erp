@@ -3,6 +3,12 @@
     <app-grid-view :grid="scheduleGrid" pagination query-form-label-width="5em" show-query-form @query="querySchedules">
 
       <template #form>
+        <app-grid-param label="订单编号">
+          <el-input v-model="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
+        </app-grid-param>
+        <app-grid-param label="PO 号">
+          <el-input v-model="scheduleGridParams.query.po" clearable placeholder="请输入 PO 号"/>
+        </app-grid-param>
         <app-grid-param label="排产状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.ProductionScheduleStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -26,7 +32,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="querySchedules()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="querySchedules(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="querySchedules(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -34,21 +40,24 @@
           <el-table-column label="大货订单" v-slot="{row}" min-width="200">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border/>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" min-width="150">
+          <el-table-column label="客户" v-slot="{row}" width="150">
             <customer-cell :customer="row.customer" border/>
           </el-table-column>
           <el-table-column label="款式" v-slot="{row}" width="150">
             <style-cell :style="row.style" border/>
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{row}" min-width="150">
+          <el-table-column label="排产工厂" v-slot="{row}" width="150">
             <factory-cell v-if="row.factory" :factory="row.factory" border/>
+            <div v-else class="rich-cell-box ">
+              <span class="text-gray-500">尚未排产</span>
+            </div>
           </el-table-column>
-          <el-table-column label="合同" v-slot="{row}" width="220">
+          <el-table-column label="合同" v-slot="{row}" width="240">
             <div class="rich-cell-box">
               <production-contract-cell v-if="row.contract" :contract="row.contract"/>
               <div v-else class="flex items-center space-x-1 justify-between">
                 <span class="text-gray-500">未签合同</span>
-                <el-button :icon="FileText" link type="primary" @click="handleCreateContract(row)">去签合同</el-button>
+                <el-button :icon="Document" link type="primary" @click="handleCreateContract(row)" v-if="row.factory">去签合同</el-button>
               </div>
               <div class="text-xs">
                 <div class="flex items-center space-x-1">
@@ -62,19 +71,25 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="排产情况" v-slot="{row}" width="180">
+          <el-table-column label="排产情况" v-slot="{row}" width="240">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <app-dict-render v-if="row.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.status"/>
                 <el-button v-if="row.$action?.schedule" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
               </div>
-              <div class="text-xs space-x-1">
-                <span class="text-gray-500">数量</span>
-                <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.quantity || 0) }}</span>
-              </div>
-              <div class="text-xs space-x-1">
-                <span class="text-gray-500">交期</span>
-                <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+              <div class="grid grid-cols-2">
+                <div class="text-xs space-x-1 col-span-2">
+                  <span class="text-gray-500">数量</span>
+                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.quantity || 0) }}</span>
+                </div>
+                <div class="text-xs space-x-1">
+                  <span class="text-gray-500">交期</span>
+                  <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+                </div>
+                <div class="text-xs space-x-1">
+                  <span class="text-gray-500">手册</span>
+                  <span>{{ row.emlHead?.emlNo || '无' }}</span>
+                </div>
               </div>
             </div>
           </el-table-column>
@@ -85,7 +100,7 @@
                   <progress-line :total="row.quantity || 0" :value="row.producedQty || 0" warning-if-overflow/>
                 </div>
                 <div>
-                  <el-button :icon="List" type="primary" @click="handleTrack(row)" link>去报工</el-button>
+                  <el-button :disabled="!row.$action?.report" :icon="List" type="primary" @click="handleTrack(row)" link>去报工</el-button>
                 </div>
               </div>
               <div class="flex justify-between items-center  pt-1">
@@ -93,7 +108,7 @@
                   <span class="text-gray-500 ">核料</span>
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.stockStatus" text/>
                 </div>
-                <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Calculator" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
+                <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
               </div>
             </div>
           </el-table-column>
@@ -110,7 +125,6 @@
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.deliveryStatus" text/>
                 </div>
                 <div>
-                  <!--     no buttons here now             -->
                 </div>
               </div>
             </div>
@@ -137,45 +151,46 @@
       </el-descriptions>
       <el-form ref="scheduleFormRef" :model="scheduleEditor.data" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
         <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="生产工厂" prop="factoryId">
-          <factory-select-v2 v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂"/>
-        </el-form-item>
-        <el-form-item label="加贸手册" prop="sasNptsEmlHeadId">
-          <sas-npts-eml-head-select-v2 v-model="scheduleEditor.data.sasNptsEmlHeadId" @select="handleHandbookSelected" />
+          <factory-select-v2 v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" @select="handleFactorySelect"/>
         </el-form-item>
         <el-form-item :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]" label="工厂交期" prop="deliveryDate">
           <el-date-picker v-model="scheduleEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
         </el-form-item>
         <el-form-item label="加工费币种" prop="currency">
-          <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>
+          <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种" clearable/>
         </el-form-item>
         <el-form-item label="加工费单价" prop="unitPrice">
           <el-input type="number" v-model="scheduleEditor.data.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价"/>
         </el-form-item>
         <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="quantity">
-          <el-input-number v-model="scheduleEditor.data.quantity" :controls="false" :min="1" :precision="0" placeholder="请输入排产数量" style="width: 100%;"/>
-          <div class="text-gray-400 text-sm mt-1">订单总数: {{ currentSchedule?.bulkOrder?.totalOrderQuantity || 0 }}</div>
+          <el-input type="number" v-model="scheduleEditor.data.quantity" :controls="false" :min="1" :precision="0" placeholder="请输入排产数量">
+            <template #append>
+              <div class="text-gray-400 text-sm mt-1">订单件数 {{ currentSchedule?.bulkOrder?.totalOrderQuantity || 0 }}</div>
+            </template>
+          </el-input>
         </el-form-item>
-        <div class="flex">
-          <el-form-item label="预估金额" class="flex-1">
-            <el-tag type="warning" size="large" class="w-full text-center py-2">
-              {{ calculateEstimatedAmount }}
-            </el-tag>
-          </el-form-item>
-        </div>
+        <el-form-item label="手册编号" class="flex-1">
+          <sas-npts-eml-selector v-model="scheduleEditor.data.emlHeadId" placeholder="请选择手册编号"/>
+        </el-form-item>
+        <el-form-item label="预估金额" class="flex-1">
+          <el-tag type="warning" size="large" class="w-full text-center py-2">
+            {{ calculateEstimatedAmount }}
+          </el-tag>
+        </el-form-item>
+
       </el-form>
-      <div class="flex justify-end space-x-2 pt-3 mt-2 border-t">
-        <el-button  :icon="Undo" :loading="scheduleEditor.isWriting" type="warning" @click="handleCancelSchedule">取消排产</el-button>
-        <el-button  :icon="Check" :loading="scheduleEditor.isWriting" type="primary" @click="handleScheduleSave">确认排产</el-button>
+      <div class="flex justify-end space-x-2">
+        <el-button :icon="RefreshLeft" :loading="scheduleEditor.isWriting" type="warning" @click="handleCancelSchedule">取消排产</el-button>
+        <el-button :icon="Check" :loading="scheduleEditor.isWriting" type="primary" @click="handleScheduleSave">确认排产</el-button>
       </div>
     </div>
   </el-drawer>
-
   <production-schedule-edit v-if="scheduleEditId" :id="scheduleEditId" @deleted="backToScheduleList" @changed="querySchedules()"/>
 </template>
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Calculator, Calendar, Check, Edit, FileText, List, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Check, Cpu, Document, Edit, List, RefreshLeft, Search} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -194,7 +209,6 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import SasNptsEmlHeadSelectV2 from "@/application/view/support/select/SasNptsEmlHeadSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
@@ -204,6 +218,7 @@ import productionMaterialReturnApi from "@/application/api/productionMaterialRet
 import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
+import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 import ProductionContractCell from "@/application/view/support/cell/ProductionContractCell.vue";
 import type {FormInstance} from "element-plus";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
@@ -213,29 +228,12 @@ import {useRouter} from "vue-router";
 const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, {currency: currency || 'CNY', digits: 2});
 
 const scheduleEditor = useDataEditor<ProductionScheduleDto>();
-const router=useRouter()
+const router = useRouter()
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
-const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({
-  factoryId: undefined,
-  bulkOrderId: undefined,
-  contractStatus: undefined,
-  status: undefined,
-  contractId: undefined
-});
+const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({});
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 const scheduleDialogVisible = ref(false);
 const currentSchedule = ref<ProductionScheduleDto | null>(null);
-
-const handleHandbookSelected = (row: { id?: number; emlNo?: string; rcvgdEtpsNm?: string } | null) => {
-  if (!scheduleEditor.data) return;
-  if (!row) {
-    scheduleEditor.data.sasNptsEmlHeadId = undefined;
-    scheduleEditor.data.sasNptsEmlHeadRcvgdEtpsNm = undefined;
-    return;
-  }
-  scheduleEditor.data.sasNptsEmlHeadId = row.id;
-  scheduleEditor.data.sasNptsEmlHeadRcvgdEtpsNm = row.rcvgdEtpsNm;
-};
 const {id: scheduleEditId, backToList: backToScheduleList, openById: openScheduleEdit} = useOpenById();
 
 const calculateEstimatedAmount = computed(() => {
@@ -245,6 +243,12 @@ const calculateEstimatedAmount = computed(() => {
   const amount = Number(scheduleEditor.data.unitPrice) * Number(scheduleEditor.data.quantity);
   return formatScheduleMoney(amount, scheduleEditor.data.currency);
 });
+
+const handleFactorySelect = (factory: any) => {
+  if (factory?.settlementCurrency) {
+    scheduleEditor.data.currency = factory.settlementCurrency;
+  }
+};
 
 const querySchedules = async (reset: boolean = false) => {
   try {

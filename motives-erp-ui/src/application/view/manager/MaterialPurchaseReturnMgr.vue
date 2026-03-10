@@ -6,6 +6,15 @@
         <app-grid-param label="退料单编号">
           <el-input v-model.trim="returnGridParams.query.no" clearable placeholder="请输入退料单编号"/>
         </app-grid-param>
+        <app-grid-param label="供应商">
+          <supplier-select-v2 v-model="returnGridParams.query.supplierId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="returnGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="returnGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="returnGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseReturnStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -18,12 +27,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateReturn()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateReturn()">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryReturn()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryReturn(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryReturn(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -65,7 +74,7 @@
         </el-form-item>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="returnCreator.isLoading" size="default" type="primary" @click="saveReturn">创建</el-button>
+        <el-button :icon="Check" :loading="returnCreator.isLoading" size="default" type="primary" @click="saveReturn">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -76,7 +85,7 @@
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import materialPurchaseReturnApi from '@/application/api/materialPurchaseReturnApi.ts';
 import type {MaterialPurchaseReturnDto} from '@/application/model/dto/MaterialPurchaseReturnDto';
@@ -91,6 +100,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import MaterialPurchaseReturnEdit from "@/application/view/domain/material/MaterialPurchaseReturnEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";

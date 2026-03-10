@@ -3,7 +3,7 @@
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button v-if="isAnyEditing" :disabled="!MaterialPurchaseOrderService.canEdit(order)" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :disabled="!MaterialPurchaseOrderService.canEdit(order)" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
           <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
         <el-button :disabled="!MaterialPurchaseOrderService.canEdit(order)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAddItem()">添加</el-button>
@@ -60,7 +60,7 @@
 
 <script lang="ts" setup>
 import {watch} from "vue";
-import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
+import {Back, Check, Delete, List, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {materialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto"
 import type {MaterialPurchaseOrderItemDto} from "@/application/model/dto/MaterialPurchaseOrderItemDto"

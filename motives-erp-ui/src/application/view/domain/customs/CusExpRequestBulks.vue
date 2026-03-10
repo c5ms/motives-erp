@@ -71,7 +71,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Delete, List, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";

@@ -3,6 +3,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
 import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface ProductionScheduleDto {
@@ -11,7 +12,7 @@ export interface ProductionScheduleDto {
     schedule: boolean;
     createMaterialReturn: boolean;
     cancelSchedule: boolean;
-    track: boolean;
+    report: boolean;
   };
   bulkOrderId?: number;
   factoryId?: number;
@@ -42,4 +43,6 @@ export interface ProductionScheduleDto {
   deliveryStatus?: string;
   fees?: Array<ProductionContractFeeDto>;
   extraAmount?: number;
+  emlHeadId?: number;
+  emlHead?: Partial<SasNptsEmlHeadDto>;
 }

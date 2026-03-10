@@ -55,7 +55,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Delete, List, Plus, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"

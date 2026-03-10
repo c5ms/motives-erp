@@ -25,14 +25,14 @@
 
       <template #title>
         <div class="flex items-center space-x-2">
-          <app-icon :icon="Warehousing"/>
+          <app-icon :icon="House"/>
           <span>成衣库存</span>
         </div>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryInventory()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryInventory(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryInventory(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -117,7 +117,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Search, Undo, Warehousing} from "@icon-park/vue-next";
+import {House, RefreshLeft, Search} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

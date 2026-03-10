@@ -6,7 +6,7 @@
       </el-button-group>
     </template>
     <div v-if="deliverySettlementDetail" class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="isLoading" title="结算信息">
+      <app-panel :icon="Document" :is-loading="isLoading" title="结算信息">
         <template #title>
           <span>结算单</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
@@ -125,7 +125,7 @@ import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettle
 import type {DeliverySettlementItemDto} from "@/application/model/dto/DeliverySettlementItemDto";
 import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Check, FileText} from "@icon-park/vue-next";
+import {Check, Document} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";

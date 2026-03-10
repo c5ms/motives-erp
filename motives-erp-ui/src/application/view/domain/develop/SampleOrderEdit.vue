@@ -1,29 +1,29 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-   <hero-header >
-     <template #title>
-       <span>{{ detail.data?.no ?? '打样单' }}</span>
-     </template>
-     <template #meta>
-       {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
-     </template>
-     <template #stats>
-       <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
-       <hero-stat label="收费">{{ utils.formatter.money(detail.data?.totalChargeAmount, {currency: detail.data?.chargeCurrency}) || '-' }}</hero-stat>
-     </template>
-   </hero-header>
+    <hero-header>
+      <template #title>
+        <span>{{ detail.data?.no ?? '打样单' }}</span>
+      </template>
+      <template #meta>
+        {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo }} · {{ detail.data?.style?.styleYear ?? '-' }} · {{ detail.data?.style?.styleSeason ?? '-' }} · 第{{ detail.data?.roundNo ?? '-' }}轮
+      </template>
+      <template #stats>
+        <hero-stat label="件数">{{ detail.data?.totalQuantity ?? 0 }}</hero-stat>
+        <hero-stat label="收费">{{ utils.formatter.money(detail.data?.totalChargeAmount, {currency: detail.data?.chargeCurrency}) || '-' }}</hero-stat>
+      </template>
+    </hero-header>
 
-   <template #buttons>
-     <el-button-group>
-       <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-       <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
-       <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
-     </el-button-group>
-   </template>
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+        <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
 
 
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="打样单">
+      <app-panel :icon="Document" :is-loading="detail.isLoading" title="打样单">
         <template #buttons>
           <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
           <el-button v-if="!detail.isEditing && canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
@@ -67,7 +67,7 @@
 
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit} from "@element-plus/icons-vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";

@@ -23,7 +23,7 @@
                  :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden,'is-active': route.name === menu.name  }"
                  @click="handleMenuClick(menu)"
                  @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
-              <app-icon :icon="Dot" class="mr-2"/>
+              <app-icon :icon="Link" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>
               <span v-if="menu.isForbidden" class="text-xs text-gray-400 ">未授权</span>
               <span v-else-if="menu.isDeveloping" class="text-xs text-gray-400 ">开发中</span>
@@ -57,21 +57,13 @@
 import {computed, nextTick, provide, ref, watch} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
-import {Dot, Share} from '@icon-park/vue-next';
+import {Link, Paperclip, Share} from "@element-plus/icons-vue";
 import type Menu from "@/framework/util/Menu.ts";
 import type {Subject} from "@/framework/util/Security.ts";
 
 const router = useRouter();
 const route = useRoute();
 
-provide('layout', {
-  refresh() {
-    isRefreshing.value = true;
-    nextTick(() => {
-      isRefreshing.value = false;
-    })
-  }
-})
 
 withDefaults(defineProps<{
   menus: Array<Menu>,
@@ -161,6 +153,13 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
     window.open(url, '_blank');
   }
 };
+
+window.document.body.addEventListener('refresh_app_page', () => {
+  isRefreshing.value = true;
+  nextTick(() => {
+    isRefreshing.value = false;
+  })
+})
 
 
 </script>

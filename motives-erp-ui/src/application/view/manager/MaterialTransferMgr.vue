@@ -30,7 +30,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryTransfer()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryTransfer(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryTransfer(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -51,7 +51,7 @@
               </div>
               <div v-else class="flex items-center space-x-2">
                 <span class="text-gray-500">未做调拨</span>
-                <el-button :icon="Switch" link size="small" type="primary" @click="handleCreateTransfer(row)">做调拨</el-button>
+                <el-button :icon="Sort" link size="small" type="primary" @click="handleCreateTransfer(row)">做调拨</el-button>
               </div>
               <div v-if="row.unitPrice" class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -143,7 +143,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Delete, Search, ShoppingCart, Switch, Undo} from "@icon-park/vue-next";
+import {Delete, RefreshLeft, Search, ShoppingCart, Sort} from "@element-plus/icons-vue";
 import {ref} from "vue";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/layout/AppPage.vue";

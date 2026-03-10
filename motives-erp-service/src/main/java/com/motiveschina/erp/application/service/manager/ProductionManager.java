@@ -41,19 +41,11 @@ public class ProductionManager {
             return;
         }
 
-        // 检查是否已存在排产，不存在则创建空白排产计划
-        var existingSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-        if (existingSchedules.isEmpty()) {
-            var schedule = ProductionSchedule.create(order);
-            productionScheduleRepository.save(schedule);
-        }
+        var schedule = productionScheduleRepository.findByBulkOrderId(order.getId()).orElse(ProductionSchedule.create(order));
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
 
-        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-        order.updateScheduleProgress(allSchedules);
-
-        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
-        order.updateProductionProgress(allReports);
-
+        order.setProductionScheduleId(schedule.getId());
         order.setProductionStatus(CompleteStatus.PENDING);
         bulkOrderRepository.save(order);
     }
@@ -65,17 +57,11 @@ public class ProductionManager {
      */
     public void report(ProductionReport report) {
         productionReportRepository.save(report);
-        var order = report.getBulkOrder();
-        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
-        order.updateProductionProgress(allReports);
 
         var schedule = report.getSchedule();
-        if (schedule != null) {
-            schedule.updateProducedQuantity(allReports);
-            productionScheduleRepository.save(schedule);
-        }
-
-        bulkOrderRepository.save(order);
+        var allReports = productionReportRepository.findByScheduleId(schedule.getId());
+        schedule.updateProducedQuantity(allReports);
+        productionScheduleRepository.save(schedule);
     }
 
     /**
@@ -84,18 +70,12 @@ public class ProductionManager {
      * @param report 生产日报
      */
     public void deleteReport(ProductionReport report) {
-        var order = report.getBulkOrder();
         productionReportRepository.delete(report);
-        var allReports = productionReportRepository.findByBulkOrderId(order.getId());
-        order.updateProductionProgress(allReports);
 
         var schedule = report.getSchedule();
-        if (schedule != null) {
-            schedule.updateProducedQuantity(allReports);
-            productionScheduleRepository.save(schedule);
-        }
-
-        bulkOrderRepository.save(order);
+        var allReports = productionReportRepository.findByScheduleId(schedule.getId());
+        schedule.updateProducedQuantity(allReports);
+        productionScheduleRepository.save(schedule);
     }
 
     public void delivery(DeliveryBooking booking) {
@@ -122,7 +102,7 @@ public class ProductionManager {
     }
 
     public void generateContractFileIfPossible(ProductionContract contract) throws Exception {
-        if (contract.isCompleted()) {
+        if (contract.getClause() != null || (contract.getClauseContent() != null && !contract.getClauseContent().isBlank())) {
             var sysFile = productionContractGenerator.generateContract(contract);
             contract.setContractFile(sysFile);
         }

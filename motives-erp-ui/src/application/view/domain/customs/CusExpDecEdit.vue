@@ -8,7 +8,7 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" title="报关受理基本信息">
+      <app-panel :icon="Document" title="报关受理基本信息">
         <template #title>
           <span>报关受理</span>
           <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
@@ -82,7 +82,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef} from "vue";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppPage from "@/framework/layout/AppPage.vue";

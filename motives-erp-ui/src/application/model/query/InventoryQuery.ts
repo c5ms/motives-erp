@@ -9,5 +9,7 @@ export interface InventoryQuery {
   empty?: boolean;
   shared?: boolean;
   locked?: boolean;
+  bulkOrderNo?: string;
+  styleId?: number;
   materialName?: string;
 }

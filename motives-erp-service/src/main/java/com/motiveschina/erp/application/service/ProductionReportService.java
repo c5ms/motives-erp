@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.FactoryConverter;
 import com.motiveschina.erp.application.converter.ProductionReportConverter;
-import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
@@ -11,7 +9,6 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
-import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +54,9 @@ public class ProductionReportService {
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
             .and(Objects.nonNull(query.getReportDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateTo()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get(ProductionReport.Fields.bulkOrder).get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get("factory").get("id"), query.getFactoryId()))
             .getSpec();
     }
 

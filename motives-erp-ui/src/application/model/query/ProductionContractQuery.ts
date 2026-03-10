@@ -3,4 +3,6 @@ export interface ProductionContractQuery {
   customerId?: number;
   status?: string;
   no?: string;
+  bulkOrderNo?: string;
+  styleId?: number;
 }

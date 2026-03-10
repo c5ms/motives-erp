@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import SampleOrderSelectWindow from "@/application/view/support/select/SampleOrderSelectWindow.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"

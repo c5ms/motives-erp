@@ -11,7 +11,10 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -35,9 +38,8 @@ import java.util.Optional;
 public class BulkShipmentService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final CustomerRepository customerRepository;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
 
@@ -58,6 +60,7 @@ public class BulkShipmentService {
             shipment.setStyle(bulkOrder.getStyle());
             shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setCustomer(schedule.getCustomer());
+            shipment.setEmlHead(schedule.getEmlHead());
             shipment.setBulkOrder(bulkOrder);
             shipment.setOutboundFactory(schedule.getFactory());
             shipment.setTakingFactory(bulkOrder.getTakingFactory());
@@ -82,6 +85,7 @@ public class BulkShipmentService {
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
         shipment.setIsFinal(BooleanUtil.isTrue(dto.getIsFinal()));
+
         shipment.tidy();
         return bulkShipmentConverter.toDto(bulkShipmentRepository.save(shipment));
     }
@@ -96,24 +100,17 @@ public class BulkShipmentService {
             .and(Objects.nonNull(query.getProductionScheduleId()), (root, q, b) -> b.equal(root.get("productionScheduleId"), query.getProductionScheduleId()))
             .and(Objects.nonNull(query.getCreateAtStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .getSpec();
         var page = bulkShipmentRepository.findAll(spec, pageable);
         return page.map(bulkShipmentConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionScheduleDto> listAllSchedulesForTree() {
-        var schedules = productionScheduleRepository.findByDeliveryStatusNot(CompleteStatus.COMPLETED);
+    public List<ProductionScheduleDto> listAvailableSchedules() {
+        var schedules = productionScheduleRepository.findByStatus(ProductionScheduleStatus.CONTRACT_EFFECTIVE);
         return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductionScheduleDto> listSchedulesForCreate(Long customerId) {
-        var customer = customerRepository.require(customerId);
-        var schedules = productionScheduleRepository.findByCustomerAndDeliveryStatus(customer, CompleteStatus.PENDING);
-        return new ArrayList<>(schedules).stream()
-            .map(productionScheduleConverter::toDto)
-            .toList();
     }
 
     @Transactional(readOnly = true)

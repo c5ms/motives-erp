@@ -22,4 +22,10 @@ public class MaterialDevOrderQuery {
 
     @Schema(description = "状态列表（多选）")
     private List<MaterialDevOrderStatus> statusIn;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "款季")
+    private String season;
 }

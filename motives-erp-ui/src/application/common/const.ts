@@ -9,7 +9,9 @@ export const SystemDefaults={
 
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
   QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
-  QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order'
+  QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order',
+  QUICK_ACTION_CREATE_BULK_BOM:'quick-action-create-bulk-bom',
+  QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget'
 }
 
 export const SystemPages = {

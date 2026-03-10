@@ -32,4 +32,3 @@ export interface SasInvtListDto {
   rmk?: string;
   param1?: string;
 }
-

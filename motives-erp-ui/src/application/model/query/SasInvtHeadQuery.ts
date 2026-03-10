@@ -5,4 +5,3 @@ export interface SasInvtHeadQuery {
   bizopEtpsNm?: string;
   dclEtpsNm?: string;
 }
-

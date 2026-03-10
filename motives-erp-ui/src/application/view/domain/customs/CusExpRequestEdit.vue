@@ -3,12 +3,12 @@
     <template #buttons>
       <el-button-group>
         <el-button v-if="canSubmit" :disabled="detail.isEditing" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button v-if="canRevoke" :disabled="detail.isEditing" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="canRevoke" :disabled="detail.isEditing" :icon="RefreshLeft" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
         <el-button v-if="canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出口报关申请信息">
+      <app-panel :icon="Document" :is-loading="detail.isLoading" title="出口报关申请信息">
         <template #title>
           <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
           <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.CusExpRequestStatus" :value="detail.data.status" class="ml-2"/>
@@ -188,7 +188,7 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, FileText, List, Undo, Upload} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit, List, RefreshLeft, Upload} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";

@@ -48,7 +48,7 @@ public class ProductionMaterialReturnService {
 
         var bulkOrder = schedule.getBulkOrder();
         AssertionUtils.must(bulkOrder != null, "排产未关联大货订单");
-        
+
         var factory = schedule.getFactory();
 
         var returnDoc = new ProductionMaterialReturn();

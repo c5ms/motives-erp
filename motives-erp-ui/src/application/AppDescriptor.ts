@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, Home, Label, ManualGear, Order, Setting, Ship, ShoppingCart, Tool, Warehousing} from "@icon-park/vue-next";
+import {CollectionTag, CreditCard, DataLine, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools} from "@element-plus/icons-vue";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import {createApplication} from "@/framework/util/Application.ts";
 import {SystemPages} from "@/application/common/const.ts";
@@ -93,7 +93,7 @@ export default createApplication({
     },
     {
       label: "物料",
-      icon: markRaw(Home),
+      icon: markRaw(HomeFilled),
       children: [
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
@@ -106,7 +106,7 @@ export default createApplication({
 
     {
       label: "开发",
-      icon: markRaw(Tool),
+      icon: markRaw(Tools),
       children: [
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
@@ -116,7 +116,7 @@ export default createApplication({
     },
     {
       label: "大货",
-      icon: markRaw(Order),
+      icon: markRaw(Tickets),
       children: [
         {label: "大货报价", name: SystemPages.bulk_quotation_mgr, path: "/BulkQuotationMgr", component: BulkQuotationMgr},
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
@@ -128,7 +128,7 @@ export default createApplication({
     },
     {
       label: "生产",
-      icon: markRaw(ManualGear),
+      icon: markRaw(Operation),
       children: [
         {label: "大货排产", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
@@ -164,7 +164,7 @@ export default createApplication({
     },
     {
       label: "库存",
-      icon: markRaw(Warehousing),
+      icon: markRaw(House),
       children: [
         {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
@@ -184,7 +184,7 @@ export default createApplication({
 
     {
       label: "财务",
-      icon: markRaw(BankCard),
+      icon: markRaw(CreditCard),
       children: [
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
@@ -199,7 +199,7 @@ export default createApplication({
 
     {
       label: "经营",
-      icon: markRaw(ChartLine),
+      icon: markRaw(DataLine),
       children: [
         {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", isDeveloping: true},
         {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", isDeveloping: true},
@@ -208,7 +208,7 @@ export default createApplication({
 
     {
       label: "审批",
-      icon: markRaw(Audit),
+      icon: markRaw(Stamp),
       children: [
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
       ]
@@ -216,7 +216,7 @@ export default createApplication({
 
     {
       label: "实验功能",
-      icon: markRaw(Label),
+      icon: markRaw(CollectionTag),
       children: [
         {label: "经营分析", name: SystemPages.business_analysis, path: "/BusinessAnalysis", component: Analysis},
         {label: "在手跟单一览", name: SystemPages.order_tracking_overview, path: "/OrderTrackingOverview", component: OrderTrackingOverview},

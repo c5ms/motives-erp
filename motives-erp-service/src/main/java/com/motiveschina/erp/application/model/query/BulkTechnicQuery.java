@@ -14,6 +14,9 @@ public class BulkTechnicQuery {
     @Schema(description = "客户ID")
     private Long customerId;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
+
     @Schema(description = "状态")
     private BulkTechnicStatus status;
 

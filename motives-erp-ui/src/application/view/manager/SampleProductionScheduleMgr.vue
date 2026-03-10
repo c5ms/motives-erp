@@ -26,7 +26,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="querySchedule()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="querySchedule(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="querySchedule(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -63,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Calendar, Edit, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Edit, RefreshLeft, Search} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";

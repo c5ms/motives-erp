@@ -2,6 +2,7 @@ package com.motiveschina.erp.develop.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.framework.core.action.Allow;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
@@ -123,7 +124,7 @@ public class FrontendModelGenerateService {
             if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
             var tsType = toTsType(f.getGenericType(), importMap, allClasses);
             var jsonProperty = f.getAnnotation(JsonProperty.class);
-            if (null != jsonProperty) {
+            if (null != jsonProperty && StringUtils.isNotBlank(jsonProperty.value())) {
                 fields.add("  " + jsonProperty.value() + "?: " + tsType + ";");
             } else {
                 fields.add("  " + f.getName() + "?: " + tsType + ";");

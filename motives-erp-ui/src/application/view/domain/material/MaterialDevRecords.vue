@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="TableFile" title="采购记录（采购填写）">
+  <app-panel :icon="Tickets" title="采购记录（采购填写）">
     <template #buttons>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll">保存</el-button>
       <el-button v-if="!isAnyEditing && canHandle" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
@@ -20,7 +20,7 @@
       <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
         <app-array-editor-state :item="row"/>
         <el-button-group>
-          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>
+          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="CopyDocument" type="primary" @click="copyOne(row)"/>
           <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
@@ -30,7 +30,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, Plus, Tickets} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"

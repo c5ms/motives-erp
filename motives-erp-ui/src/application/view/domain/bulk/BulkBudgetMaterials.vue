@@ -3,7 +3,7 @@
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button v-if="isAnyEditing" :icon="Save" :loading="loading.isLoading" type="success" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存全部</el-button>
           <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
         <el-button-group>
@@ -115,7 +115,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Back, List, Plus, Save} from "@icon-park/vue-next";
+import {Back, Check, List, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
 import type {BulkBudgetMaterialDto} from "@/application/model/dto/BulkBudgetMaterialDto"

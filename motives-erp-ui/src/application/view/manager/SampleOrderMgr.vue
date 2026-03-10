@@ -18,11 +18,11 @@
       </app-grid-param>
     </template>
     <template #title>
-      <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+      <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
     </template>
     <template #buttons>
       <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
-      <el-button :icon="Undo" type="primary" @click="query(true)">重置</el-button>
+      <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
     </template>
     <template #data>
       <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleOpen">
@@ -48,7 +48,7 @@
         <el-table-column align="center" fixed="right" label="操作" width="130">
           <template #default="{row}">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopySampleOrder(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopySampleOrder(row)"/>
               <el-button :disabled="!SampleOrderService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>
           </template>
@@ -85,7 +85,7 @@
         </div>
       </el-form>
       <div class="text-center pb-4">
-        <el-button :icon="Save" :loading="creator.isLoading" type="primary" @click="saveNew">保存</el-button>
+        <el-button :icon="Check" :loading="creator.isLoading" type="primary" @click="saveNew">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -95,7 +95,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import XEUtils from "xe-utils/ctor";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";

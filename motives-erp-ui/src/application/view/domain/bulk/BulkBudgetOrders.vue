@@ -6,7 +6,7 @@
     </template>
     <template #buttons>
       <el-button-group>
-        <el-button v-if="isAnyEditing" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存预算</el-button>
+        <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll()">保存预算</el-button>
         <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消编辑</el-button>
       </el-button-group>
       <el-button :disabled="!BulkBudgetService.canEdit(props.budget)" :icon="Plus" type="primary" @click="showOrderSelector = true">添加订单</el-button>
@@ -132,7 +132,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from 'vue'
-import {Back, Delete, List, Plus, Refresh, Save} from "@icon-park/vue-next";
+import {Back, Check, Delete, List, Plus, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"

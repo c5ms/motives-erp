@@ -3,6 +3,9 @@
     <app-grid-view :grid="budgetGrid" pagination show-query-form @query="queryBudget">
 
       <template #form>
+        <app-grid-param label="预算编号">
+          <el-input v-model="budgetGridQuery.query.no" clearable placeholder="请输入预算编号"/>
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="budgetGridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-param>
@@ -15,12 +18,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateBudget()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateBudget()">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryBudget()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryBudget(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryBudget(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -82,7 +85,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="budgetCreator.isLoading" size="default" type="primary" @click="saveBudget">保存</el-button>
+        <el-button :icon="Check" :loading="budgetCreator.isLoading" size="default" type="primary" @click="saveBudget">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -93,7 +96,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBudgetApi from '@/application/api/bulkBudgetApi.ts';
 import type {BulkBudgetDto} from '@/application/model/dto/BulkBudgetDto.ts';
@@ -115,13 +118,21 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import {SystemDefaults} from "@/application/common/const.ts";
+import {onQuickAction} from "@/framework/util/QuickActions.ts";
+import {useRouter} from "vue-router";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();
 const budgetGridQuery = useDataGridParams<BulkBudgetQuery>()
 const budgetCreator = useDataEditor<BulkBudgetDto>();
+const router = useRouter();
 
 const budgetCreateForm = useTemplateRef<FormInstance>('BudgetCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
+
+onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_BULK_BUDGET, (data) => {
+  handleCreateBudget(data.bulkOrderId, data.customerId, data.styleId);
+});
 
 const queryBudget = async (reset: boolean = false) => {
   try {
@@ -149,8 +160,8 @@ const deleteBudget = async (budget: BulkBudgetDto) => {
   }
 };
 
-const handleCreateBudget = async () => {
-  budgetCreator.edit({})
+const handleCreateBudget = async (bulkOrderId?: number, customerId?: number, styleId?: number) => {
+  budgetCreator.edit({bulkOrderId, customerId, styleId})
 };
 
 const saveBudget = async () => {

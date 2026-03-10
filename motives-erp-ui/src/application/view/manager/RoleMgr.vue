@@ -10,12 +10,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryRole()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryRole(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryRole(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -39,7 +39,7 @@
     <app-editor-window :editor="roleEditor" height="900px" title="角色" width="800px">
       <app-editor-view :editor="roleEditor" show-logs @save="saveRole">
         <template #buttons>
-          <el-button :icon="Save" :loading="roleEditor.isLoading" @click="saveRole">保存</el-button>
+          <el-button :icon="Check" :loading="roleEditor.isLoading" @click="saveRole">保存</el-button>
           <el-button :disabled="!roleEditor.data?.id" :icon="Delete" :loading="roleEditor.isLoading" @click="deleteRole(roleEditor.data)">删除</el-button>
         </template>
         <template #default>
@@ -60,9 +60,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, useTemplateRef } from "vue";
-import { Add, Delete, Save, Search, Undo } from "@icon-park/vue-next";
-import type { FormInstance } from "element-plus";
+import {onMounted, useTemplateRef} from "vue";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
+import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -74,8 +74,8 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import roleApi from "@/application/api/roleApi.ts";
-import type { RoleDto } from "@/application/model/dto/RoleDto.ts";
-import type { RoleQuery } from "@/application/model/query/RoleQuery.ts";
+import type {RoleDto} from "@/application/model/dto/RoleDto.ts";
+import type {RoleQuery} from "@/application/model/query/RoleQuery.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 import RolePermissionSelector from "@/application/view/domain/user/RolePermissionSelector.vue";
@@ -92,7 +92,7 @@ function permissionLabelList(codes?: string[]): { code: string; label: string }[
   if (!codes?.length) return [];
   return codes.map((code) => {
     const p = permissionByCode.get(code);
-    return { code, label: p ? `${p.group}/${p.label}` : code };
+    return {code, label: p ? `${p.group}/${p.label}` : code};
   });
 }
 
@@ -108,7 +108,7 @@ const queryRole = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  roleEditor.edit({ name: "", permissions: [] });
+  roleEditor.edit({name: "", permissions: []});
 };
 
 const handleEdit = async (row: RoleDto) => {
@@ -118,7 +118,7 @@ const handleEdit = async (row: RoleDto) => {
       roleEditor.addError(new Error("角色不存在"));
       return;
     }
-    roleEditor.edit({ ...detail, permissions: detail.permissions ?? [] });
+    roleEditor.edit({...detail, permissions: detail.permissions ?? []});
   } catch (e) {
     roleEditor.addError(e as Error);
   }

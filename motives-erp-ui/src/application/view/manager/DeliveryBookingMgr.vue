@@ -13,15 +13,21 @@
       <app-grid-param label="订舱编号">
         <el-input v-model.trim="bookingGridQuery.query.no" clearable placeholder="请输入订舱编号"/>
       </app-grid-param>
+      <app-grid-param label="大货订单号">
+        <el-input v-model.trim="bookingGridQuery.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+      </app-grid-param>
+      <app-grid-param label="发票号">
+        <el-input v-model.trim="bookingGridQuery.query.invoiceNo" clearable placeholder="请输入发票号"/>
+      </app-grid-param>
     </template>
 
     <template #title>
-      <el-button :icon="Add" type="primary" @click="handleCreate()">新建订舱</el-button>
+      <el-button :icon="Plus" type="primary" @click="handleCreate()">新建订舱</el-button>
     </template>
 
     <template #buttons>
       <el-button :icon="Search" type="primary" @click="queryBooking()">查询</el-button>
-      <el-button :icon="Undo" type="primary" @click="queryBooking(true)">重置</el-button>
+      <el-button :icon="RefreshLeft" type="primary" @click="queryBooking(true)">重置</el-button>
     </template>
 
     <template #data>
@@ -64,7 +70,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="bookingCreator.isLoading" type="primary" @click="saveCreate">保存并进入编辑</el-button>
+        <el-button :icon="Check" :loading="bookingCreator.isLoading" type="primary" @click="saveCreate">保存并进入编辑</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -75,7 +81,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"

@@ -8,7 +8,7 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel title="采购退料单信息" :icon="FileText" :is-loading="returnDetail.isLoading">
+      <app-panel title="采购退料单信息" :icon="Document" :is-loading="returnDetail.isLoading">
         <template #title>
           <div class="space-x-1 flex">
             <span>退料单</span>
@@ -83,7 +83,7 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import type {MaterialPurchaseReturnDto} from "@/application/model/dto/MaterialPurchaseReturnDto"
 import materialPurchaseReturnApi from '@/application/api/materialPurchaseReturnApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";

@@ -6,4 +6,6 @@ export interface BulkShipmentQuery {
   createAtStart?: string;
   createAtEnd?: string;
   productionScheduleId?: number;
+  bulkOrderNo?: string;
+  styleId?: number;
 }

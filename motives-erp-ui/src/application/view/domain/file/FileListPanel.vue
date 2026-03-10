@@ -31,7 +31,7 @@
           <template #default="{row}">
             <div class="flex items-center gap-2">
               <el-icon v-if="row.status === 'pending'" class="text-gray-400">
-                <FileDoc/>
+                <Document/>
               </el-icon>
               <el-icon v-else-if="row.status === 'uploading'" class="text-blue-500">
                 <Loading/>
@@ -69,7 +69,7 @@
             <el-button-group>
               <el-button
                 :disabled="row.status !== 'success' || !row.fileId"
-                :icon="Viewfinder"
+                :icon="View"
                 size="small"
                 @click="handlePreview(row)">预览
               </el-button>
@@ -106,7 +106,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from 'vue'
-import {Check, Close, Delete, Download, FileDoc, List, Loading, Plus, Upload, Viewfinder} from '@icon-park/vue-next'
+import {Check, Close, Delete, Document, Download, List, Loading, Plus, Upload, View} from "@element-plus/icons-vue";
 import Utils from '@/framework/util/Utils.ts'
 import sysFileApi from '@/application/api/sysFileApi.ts'
 import type SysFileDto from '@/application/model/dto/SysFileDto.ts'

@@ -35,7 +35,6 @@
 
 <script lang="ts" setup>
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import type { CustomerDto } from "@/application/model/dto/CustomerDto.ts";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 
 defineProps<{

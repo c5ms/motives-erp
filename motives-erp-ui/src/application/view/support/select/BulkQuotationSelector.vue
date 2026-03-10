@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from 'vue'
-import {Search} from '@icon-park/vue-next'
+import {Search} from "@element-plus/icons-vue";
 import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto.ts'
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts'
 import BulkQuotationSelectWindow from '@/application/view/support/select/BulkQuotationSelectWindow.vue'

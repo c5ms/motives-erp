@@ -1,7 +1,7 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
     <div v-if="detail.data" class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="基础信息">
+      <app-panel :icon="Document" :is-loading="detail.isLoading" title="基础信息">
         <template #title>
           <div class="space-x-1 flex">
             <span>账单</span>
@@ -94,7 +94,7 @@
         </div>
       </app-panel>
 
-      <app-panel :icon="Calculator" title="汇总信息">
+      <app-panel :icon="Cpu" title="汇总信息">
         <el-table
           :data="summaryList"
           :span-method="summarySpanMethod"
@@ -334,7 +334,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Back, Calculator, Check, Delete, Edit, FileText, List, Upload} from "@icon-park/vue-next";
+import {Back, Check, Cpu, Delete, Document, Edit, List, Upload} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
 import {computed, ref, useTemplateRef} from "vue";
@@ -344,8 +344,8 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
-import type { ShareBillRequestDto } from "@/application/model/dto/ShareBillRequestDto.ts";
-import type { ShareLogisticsBillDto } from "@/application/model/dto/ShareLogisticsBillDto.ts";
+import type {ShareBillRequestDto} from "@/application/model/dto/ShareBillRequestDto.ts";
+import type {ShareLogisticsBillDto} from "@/application/model/dto/ShareLogisticsBillDto.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import ShareBillRequestService from "@/application/service/ShareBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
@@ -392,7 +392,7 @@ const summaryList = computed(() => {
       cur.amount += amount;
       cur.ticketCount += 1;
     } else {
-      map.set(key, { deptId, deptName, customerShortName, amount, ticketCount: 1 });
+      map.set(key, {deptId, deptName, customerShortName, amount, ticketCount: 1});
     }
   }
   const list = Array.from(map.values());
@@ -410,15 +410,15 @@ const summaryList = computed(() => {
   return list;
 });
 
-const summarySpanMethod = ({ row, column, rowIndex }: any) => {
+const summarySpanMethod = ({row, column, rowIndex}: any) => {
   if (column.property !== "deptId") {
-    return { rowspan: 1, colspan: 1 };
+    return {rowspan: 1, colspan: 1};
   }
   const list = summaryList.value;
   const currentDept = row.deptId;
   // 与上一行相同部门则合并（当前行不显示）
   if (rowIndex > 0 && list[rowIndex - 1].deptId === currentDept) {
-    return { rowspan: 0, colspan: 0 };
+    return {rowspan: 0, colspan: 0};
   }
   // 计算从当前行开始连续相同部门的行数
   let rowspan = 1;
@@ -429,17 +429,17 @@ const summarySpanMethod = ({ row, column, rowIndex }: any) => {
       break;
     }
   }
-  return { rowspan, colspan: 1 };
+  return {rowspan, colspan: 1};
 };
 
-const summaryRowClassName = ({ row }: any) => {
+const summaryRowClassName = ({row}: any) => {
   if (row.deptId == null || !row.customerShortName) {
     return "summary-row-unfilled";
   }
   return "";
 };
 
-const summaryMethod = ({ columns, data }: any) => {
+const summaryMethod = ({columns, data}: any) => {
   const sums: Array<string | number> = [];
   columns.forEach((column: any, index: number) => {
     if (index === 0) {
@@ -473,7 +473,7 @@ const summaryMethod = ({ columns, data }: any) => {
   return sums;
 };
 
-const logisticsRowClassName = ({ row }: any) => {
+const logisticsRowClassName = ({row}: any) => {
   if (row.deptId == null || !row.customerShortName) {
     return "logistics-row-unfilled";
   }

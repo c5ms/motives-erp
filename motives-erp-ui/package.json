@@ -10,8 +10,6 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "@icon-park/vue-next": "^1.4.2",
-    "@types/qs": "^6.14.0",
     "@vueup/vue-quill": "^1.2.0",
     "@vueuse/core": "^9.13.0",
     "@vueuse/integrations": "^9.13.0",
@@ -21,9 +19,6 @@
     "dayjs": "^1.11.19",
     "echarts": "^5.6.0",
     "element-plus": "^2.13.3",
-    "focus-trap": "^7.8.0",
-    "fuse.js": "^6.6.2",
-    "maska": "^3.2.0",
     "qs": "^6.15.0",
     "quill-table-ui": "^1.0.7",
     "tailwindcss": "^4.2.1",
@@ -31,12 +26,12 @@
     "vue": "^3.5.29",
     "vue-echarts": "^6.7.3",
     "vue-router": "^4.6.4",
-    "vue3-json-viewer": "^2.4.1",
     "xe-utils": "^3.9.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.1",
     "@types/node": "^22.19.13",
+    "@types/qs": "^6.14.0",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitejs/plugin-vue": "^6.0.4",
     "@vitejs/plugin-vue-jsx": "^5.1.4",

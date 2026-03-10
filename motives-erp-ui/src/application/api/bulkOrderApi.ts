@@ -3,6 +3,7 @@ import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
+import type {BulkOrderSaveCommand} from "@/application/model/command/BulkOrderSaveCommand.ts";
 
 const bulkOrderApi = {
   query(params: BulkOrderQuery, page: PageQuery) {
@@ -17,8 +18,30 @@ const bulkOrderApi = {
     return client.get<BulkOrderDto>(`bulkOrder.getByNo?no=${no}`);
   },
 
-  save(bulkOrder: BulkOrderDto) {
-    return client.post<BulkOrderDto>("bulkOrder.save", bulkOrder);
+  save(data: BulkOrderDto | BulkOrderSaveCommand) {
+    return client.post<BulkOrderDto>("bulkOrder.save", {
+      id: data.id,
+      orderDate: data.orderDate,
+      styleId: data.styleId,
+      styleDescription: data.styleDescription,
+      po: data.po,
+      poItem: data.poItem,
+      unitPrice: data.unitPrice,
+      deliveryDate: data.deliveryDate,
+      deliveryAddress: data.deliveryAddress,
+      image: data.image,
+      customerId: data.customerId,
+      quotationId: data.quotationId,
+      currency: data.currency,
+      sizes: data.sizes,
+      color: data.color,
+      incoterms: data.incoterms,
+      paymentMethod: data.paymentMethod,
+      mainFabric: data.mainFabric,
+      mainComposition: data.mainComposition,
+      takingFactoryId: data.takingFactoryId,
+      remark: data.remark,
+    });
   },
 
   delete(id: number) {

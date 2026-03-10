@@ -20,9 +20,9 @@
       </template>
 
       <template #buttons>
-        <el-button :icon="Add" type="primary" @click="openFactorySelect()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="openFactorySelect()">新建</el-button>
         <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="query(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -73,19 +73,19 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
-import { Add, Delete, Search, Undo } from '@icon-park/vue-next';
+import {onMounted, ref} from 'vue';
+import {Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
-import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
+import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type {SasNptsEmlQuery} from '@/application/model/query/SasNptsEmlQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
-import { useOpenById } from '@/framework/util/useOpenById.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import {useOpenById} from '@/framework/util/useOpenById.ts';
+import {SystemFormats} from '@/application/common/const.ts';
 import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -93,11 +93,11 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
-import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type {FactoryDto} from '@/application/model/dto/FactoryDto.ts';
 
 const grid = useDataGrid<SasNptsEmlHeadDto>();
 const gridParams = useDataGridParams<SasNptsEmlQuery>({});
-const { id, backToList, openById, onBackToList } = useOpenById();
+const {id, backToList, openById, onBackToList} = useOpenById();
 const factorySelectVisible = ref(false);
 
 const query = async (reset = false) => {

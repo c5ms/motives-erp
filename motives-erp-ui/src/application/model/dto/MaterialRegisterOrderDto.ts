@@ -4,7 +4,7 @@ import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialRegisterOrderDto {
   id?: number;
-  ?: number;
+  version?: number;
   no?: string;
   status?: string;
   category?: string;

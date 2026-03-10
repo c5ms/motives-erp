@@ -10,8 +10,6 @@
           <div class="text-orange-500 space-x-0.5 text-xs">
             <span>{{ material.price }}</span>
             <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-            <!--              <span>/</span>-->
-            <!--              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>-->
           </div>
         </div>
         <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
@@ -79,7 +77,7 @@
         </template>
         <template #suffix>
           <el-button :icon="Search" link @click="showSelectWindow = true"/>
-          <el-button :icon="Clear" link @click="clear"/>
+          <el-button :icon="CircleClose" link @click="clear"/>
         </template>
       </el-input>
     </div>
@@ -98,7 +96,7 @@ import type {MaterialDto} from "@/application/model/dto/MaterialDto"
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import {Clear, Search} from "@icon-park/vue-next";
+import {CircleClose, Search} from "@element-plus/icons-vue";
 import notifier from "@/framework/util/Notifier.ts";
 
 const props = defineProps<{

@@ -3,18 +3,18 @@
     <template #buttons>
       <el-button-group>
         <el-button v-if="InventoryTransferOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="success" @click="handleCompleted()">完成</el-button>
+        <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(detail.data!)" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleCompleted()">完成</el-button>
         <el-button v-if="InventoryTransferOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="Truck" :is-loading="detail.isLoading" title="调拨单信息">
+      <app-panel :icon="Van" :is-loading="detail.isLoading" title="调拨单信息">
         <template #title>
           <span v-if="detail.data!.no" class="ml-2">{{ detail.data!.no }}</span>
           <app-dict-render :dictionary="SysDictionary.InventoryTransferOrderStatus" :value="detail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button v-if="detail.isEditing" :icon="Save" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+          <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
           <el-button v-if="!detail.isEditing && InventoryTransferOrderService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
           <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
         </template>
@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
-import {Back, Check, CheckOne, Delete, Edit, Save, Truck} from "@icon-park/vue-next";
+import {Back, Check, CircleCheck, Delete, Edit, Van} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
 import inventoryTransferOrderApi from "@/application/api/inventoryTransferOrderApi.ts";

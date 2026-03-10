@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;

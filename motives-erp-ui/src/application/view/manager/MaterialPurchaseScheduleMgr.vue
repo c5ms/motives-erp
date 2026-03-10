@@ -31,7 +31,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="querySchedule()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="querySchedule(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="querySchedule(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -46,7 +46,7 @@
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
               <div v-else class="flex items-center space-x-2">
                 <span class="text-gray-500">未做合同</span>
-                <el-button :icon="FileText" link type="primary" @click="handleCreateContract(row)">做合同</el-button>
+                <el-button :icon="Document" link type="primary" @click="handleCreateContract(row)">做合同</el-button>
               </div>
               <div class="text-xs text-orange-500">
                 <span>单价</span>
@@ -109,7 +109,7 @@
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">出运:</span>
                   <span class="text-gray-800 font-semibold">
-                    {{ utils.formatter.number(row.shippedQty ?? 0, { digits: 2 }) }}
+                    {{ utils.formatter.number(row.shippedQty ?? 0, {digits: 2}) }}
                     {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) || '' }}
                   </span>
                 </div>
@@ -140,12 +140,12 @@
       </template>
     </app-grid-view>
 
-    <material-purchase-schedule-editor v-if="currentPlan" :editor="scheduleEditor" :plan="currentPlan" @saved="handleEditSaved"/>
+    <material-purchase-schedule-editor v-if="currentPlan && scheduleEditor.isVisible" :editor="scheduleEditor" :request="currentPlan" @saved="handleEditSaved"/>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {Delete, Edit, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {Delete, Document, Edit, RefreshLeft, Search, ShoppingCart} from "@element-plus/icons-vue";
 import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
 import materialRequestApi from '@/application/api/materialRequestApi.ts';
 import type {MaterialPurchaseScheduleDto} from '@/application/model/dto/MaterialPurchaseScheduleDto'
@@ -170,7 +170,7 @@ import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import MaterialPurchaseScheduleEditor from "@/application/view/domain/material/MaterialPurchaseScheduleEditor.vue";
+import MaterialPurchaseScheduleEditor from "@/application/view/domain/material/MaterialScheduler.vue";
 import MaterialPurchaseScheduleService from "@/application/service/MaterialPurchaseScheduleService.ts";
 import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";

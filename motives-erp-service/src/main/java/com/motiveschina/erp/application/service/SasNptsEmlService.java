@@ -12,7 +12,11 @@ import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.IOUtils;
@@ -39,6 +43,8 @@ public class SasNptsEmlService {
 
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final BulkShipmentRepository bulkShipmentRepository;
     private final SasManager sasManager;
     private final FactoryRepository factoryRepository;
     private final FileManager fileManager;
@@ -55,6 +61,21 @@ public class SasNptsEmlService {
                 cb.like(root.get(SasNptsEmlHead.Fields.bizopEtpsNm), "%" + query.getBizopEtpsNm().trim() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, cb) ->
                 cb.equal(root.get(SasNptsEmlHead.Fields.status), query.getStatus()))
+            .getSpec();
+        return sasNptsEmlHeadRepository.findAll(spec, pageable).map(sasNptsEmlConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SasNptsEmlHeadDto> search(String keyword, Pageable pageable) {
+        if (StringUtils.isBlank(keyword)) {
+            return Page.empty(pageable);
+        }
+        var spec = Specifications.query(SasNptsEmlHead.class)
+            .and((root, q, cb) -> cb.or(
+                cb.like(root.get(SasNptsEmlHead.Fields.emlNo), "%" + keyword.trim() + "%"),
+                cb.like(root.get(SasNptsEmlHead.Fields.bizopEtpsNm), "%" + keyword.trim() + "%"),
+                cb.like(root.get(SasNptsEmlHead.Fields.seqNo), "%" + keyword.trim() + "%")
+            ))
             .getSpec();
         return sasNptsEmlHeadRepository.findAll(spec, pageable).map(sasNptsEmlConverter::toDto);
     }
@@ -79,7 +100,13 @@ public class SasNptsEmlService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         if (id == null) return;
-        // Head 上已配置 cascade + orphanRemoval，删除表头可级联删除料件/成品/单耗
+
+        var usedInSchedules = productionScheduleRepository.countByEmlHeadId(id);
+        AssertionUtils.must(usedInSchedules == 0, "手册正在被 " + usedInSchedules + " 个排产记录使用，无法删除");
+
+        var usedInShipments = bulkShipmentRepository.countByEmlHeadId(id);
+        AssertionUtils.must(usedInShipments == 0, "手册正在被 " + usedInShipments + " 个走货计划使用，无法删除");
+
         sasNptsEmlHeadRepository.deleteById(id);
     }
 

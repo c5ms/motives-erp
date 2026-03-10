@@ -2,7 +2,7 @@
   <app-page v-show="!id">
     <app-grid-view :grid="requestGrid" pagination query-form-label-width="6em" show-query-form @query="queryRequest">
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
       <template #form>
         <app-grid-param label="申请编号">
@@ -18,7 +18,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryRequest()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryRequest(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryRequest(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -52,7 +52,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="requestCreator.isWriting" type="primary" @click="saveNewRequest">保存并进入编辑</el-button>
+        <el-button :icon="Check" :loading="requestCreator.isWriting" type="primary" @click="saveNewRequest">保存并进入编辑</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -62,7 +62,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Add, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import cusExpRequestApi from '@/application/api/cusExpRequestApi.ts';
 import type {CusExpRequestDto} from '@/application/model/dto/CusExpRequestDto'
 import type {CusExpRequestQuery} from '@/application/model/query/CusExpRequestQuery';

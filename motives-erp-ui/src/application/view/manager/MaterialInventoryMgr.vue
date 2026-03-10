@@ -18,6 +18,12 @@
         <app-grid-param label="工厂">
           <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="inventoryGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="inventoryGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -31,14 +37,14 @@
 
       <template #title>
         <div class="flex items-center space-x-2">
-          <app-icon :icon="Warehousing"/>
+          <app-icon :icon="House"/>
           <span>物料库存</span>
         </div>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryInventory()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryInventory(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryInventory(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -186,7 +192,7 @@
 
 <script lang="ts" setup>
 import {reactive, ref} from "vue";
-import {Search, Undo, Warehousing} from "@icon-park/vue-next";
+import {House, RefreshLeft, Search} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -214,6 +220,7 @@ import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import InventoryDetail from "@/application/view/domain/inventory/InventoryDetail.vue";
+import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const showDetail = ref(false);

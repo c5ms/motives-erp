@@ -135,7 +135,9 @@ public class MaterialTransfer extends AbstractDomainRoot {
         return this;
     }
 
-    private void tidy() {
+    @PreUpdate
+    @PrePersist
+    public void tidy() {
         if (null != this.transferQty && null != this.material) {
             this.effectiveQty = this.transferQty.multiply(this.material.getConversionRate());
         }

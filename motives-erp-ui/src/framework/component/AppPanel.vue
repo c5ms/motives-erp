@@ -24,7 +24,7 @@
           <template v-if="props.allowMaximize">
             <div class="w-2 inline-block"/>
             <el-button type="primary" link :icon="FullScreen" title="全屏" @click="handleFull" v-if="!isFullScreen"/>
-            <el-button type="primary" link :icon="OverallReduction" title="还原" @click="handleFull" v-if="isFullScreen"/>
+            <el-button type="primary" link :icon="Aim" title="还原" @click="handleFull" v-if="isFullScreen"/>
           </template>
           <el-button v-if="props.allowCollapse" class="app-panel-chevron" :class="{ expanded: !isCollapsed }" :icon="ArrowDown" link/>
         </div>
@@ -43,7 +43,7 @@
 
 import {type Component, computed, type PropType, ref, watch} from 'vue'
 import AppIcon from "@/framework/component/AppIcon.vue";
-import {ArrowDown, FullScreen, OverallReduction} from "@icon-park/vue-next";
+import {Aim, ArrowDown, FullScreen} from "@element-plus/icons-vue";
 import AppBlock from "@/framework/component/AppBlock.vue";
 
 const slots = defineSlots<{

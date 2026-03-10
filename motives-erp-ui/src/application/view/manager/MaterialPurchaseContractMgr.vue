@@ -36,12 +36,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateContract()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateContract()">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryContract()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryContract(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryContract(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -50,7 +50,7 @@
             <template #title>{{ contract.no }}</template>
             <template #buttons>
               <el-button :disabled="!contract.$action?.review" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
-              <el-button :icon="Copy" circle type="primary" @click.stop="handleCopyContract(contract)"/>
+              <el-button :icon="CopyDocument" circle type="primary" @click.stop="handleCopyContract(contract)"/>
               <el-button :disabled="!contract.$action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
             </template>
             <div class="space-y-1 text-xs">
@@ -157,7 +157,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="contractCreator.isLoading" size="default" type="primary" @click="saveContract">创建</el-button>
+        <el-button :icon="Check" :loading="contractCreator.isLoading" size="default" type="primary" @click="saveContract">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -168,7 +168,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Check, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
 import type {MaterialPurchaseContractDto} from '@/application/model/dto/MaterialPurchaseContractDto.ts';
@@ -199,7 +199,6 @@ import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import {useAuthentication} from "@/application/store/AuthStore.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();

@@ -54,10 +54,5 @@ public class MaterialRequestController {
         return materialRequestService.pendingPurchase(planId);
     }
 
-    @Operation(summary = "查询可用收料工厂")
-    @GetMapping("materialRequest.getAvailableReceiveFactories")
-    public List<FactoryDto> getAvailableReceiveFactories(@Parameter(description = "物料采购计划ID") @RequestParam Long planId) {
-        return materialRequestService.getAvailableReceiveFactories(planId);
-    }
 
 }

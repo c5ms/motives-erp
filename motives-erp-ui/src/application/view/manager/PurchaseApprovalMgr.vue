@@ -15,7 +15,7 @@
           <el-tab-pane name="PENDING">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Checklist" size="1em"/>
+                <app-icon :icon="Tickets" size="1em"/>
                 <span>待处理的</span>
               </span>
             </template>
@@ -31,7 +31,7 @@
           <el-tab-pane name="MY_INITIATED">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Send" size="1em"/>
+                <app-icon :icon="Position" size="1em"/>
                 <span>我发起的</span>
               </span>
             </template>
@@ -66,7 +66,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryApproval()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryApproval(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryApproval(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -211,7 +211,7 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from "vue";
-import {Check, Checklist, List, Search, Send, Share, Undo} from "@icon-park/vue-next";
+import {Check, List, Position, RefreshLeft, Search, Share, Tickets} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

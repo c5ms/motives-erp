@@ -24,12 +24,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateTransfer">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateTransfer">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryTransfer()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryTransfer(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryTransfer(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -66,7 +66,7 @@
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(row)" :icon="CheckOne" type="success" @click="handleCompleted(row)">完成</el-button>
+              <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(row)" :icon="CircleCheck" type="success" @click="handleCompleted(row)">完成</el-button>
               <el-button :disabled="!InventoryTransferOrderService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
             </el-button-group>
           </el-table-column>
@@ -100,7 +100,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="editor.isLoading" size="default" type="primary" @click="handleSaveCreate">保存</el-button>
+        <el-button :icon="Check" :loading="editor.isLoading" size="default" type="primary" @click="handleSaveCreate">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -109,7 +109,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Add, CheckOne, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import {ref, useTemplateRef, watch} from "vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

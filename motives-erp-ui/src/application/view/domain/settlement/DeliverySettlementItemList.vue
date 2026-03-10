@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Check, Delete, List} from "@icon-park/vue-next";
+import {Check, Delete, List} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SettlementRequestOrderDto} from "@/application/model/dto/SettlementRequestOrderDto";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

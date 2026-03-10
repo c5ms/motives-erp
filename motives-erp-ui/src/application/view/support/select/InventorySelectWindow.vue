@@ -21,7 +21,7 @@
 
         <template #buttons>
           <el-button :icon="Search" type="primary" @click="queryInventories()">查询</el-button>
-          <el-button :icon="Undo" type="primary" @click="queryInventories(true)">重置</el-button>
+          <el-button :icon="RefreshLeft" type="primary" @click="queryInventories(true)">重置</el-button>
         </template>
 
         <template #data>
@@ -81,7 +81,7 @@
 
 <script lang="ts" setup>
 import {watch} from "vue";
-import {Search, Undo} from "@icon-park/vue-next";
+import {RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {InventoryDto} from "@/application/model/dto/InventoryDto"
 import type {InventoryQuery} from "@/application/model/query/InventoryQuery"
 import inventoryApi from "@/application/api/inventoryApi.ts";

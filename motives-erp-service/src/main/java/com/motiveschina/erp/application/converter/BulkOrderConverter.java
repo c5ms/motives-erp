@@ -2,11 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderScheduleVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;

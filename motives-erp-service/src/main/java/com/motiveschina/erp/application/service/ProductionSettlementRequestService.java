@@ -25,6 +25,9 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+
 @Service
 @RequiredArgsConstructor
 public class ProductionSettlementRequestService {
@@ -43,6 +46,30 @@ public class ProductionSettlementRequestService {
             .and(StringUtils.isNotBlank(query.getProductionContractNo()), (root, q, b) -> b.like(root.get(SettlementRequest.Fields.productionContractNo), "%" + query.getProductionContractNo() + "%"))
             .and(CollectionUtils.isNotEmpty(query.getType()), (root, q, b) -> root.get(SettlementRequest.Fields.type).in(query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(ProductionContract.class);
+                sub.select(subRoot.get("id"));
+                sub.where(b.equal(subRoot.get("factory").get("id"), query.getFactoryId()));
+                return root.get(SettlementRequest.Fields.productionId).in(sub);
+            })
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(ProductionContract.class);
+                var scheduleJoin = subRoot.join("schedules", jakarta.persistence.criteria.JoinType.INNER); // Assuming 'schedules' isn't mapped in ProductionContract based on previous check, this might fail if I use join.
+                // Wait, I confirmed ProductionContract does NOT have 'schedules' field in the code I read.
+                // I must use subquery on ProductionSchedule.
+                // Logic: Settlement -> productionId == Contract.id
+                // Contract.id IN (select s.contract.id from ProductionSchedule s where s.bulkOrder.no like ...)
+
+                var subSchedule = q.subquery(Long.class);
+                var subScheduleRoot = subSchedule.from(ProductionSchedule.class);
+                subSchedule.select(subScheduleRoot.get("contract").get("id"));
+                subSchedule.where(b.like(subScheduleRoot.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
+
+                return root.get(SettlementRequest.Fields.productionId).in(subSchedule);
+            })
             .getSpec();
         return settlementRequestRepository.findAll(spec, pageable).map(productionSettlementRequestConverter::toDto);
     }

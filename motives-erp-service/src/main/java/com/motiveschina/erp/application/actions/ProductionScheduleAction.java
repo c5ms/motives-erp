@@ -30,8 +30,8 @@ public class ProductionScheduleAction implements Action {
     private Allow cancelSchedule = Allow.deny();
 
     /**
-     * 追踪排产进度
+     * 报工
      */
-    private Allow track = Allow.deny();
+    private Allow report = Allow.deny();
 
 }

@@ -132,7 +132,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
@@ -240,7 +240,7 @@ const handleSaveActualPacking = async (row: DeliveryRequestDto) => {
 
     const idx = requests.value.findIndex((r) => r.id === row.id);
     if (idx >= 0) {
-      requests.value[idx] = { ...requests.value[idx], ...updated };
+      requests.value[idx] = {...requests.value[idx], ...updated};
     }
 
     editingPackingRowId.value = null;

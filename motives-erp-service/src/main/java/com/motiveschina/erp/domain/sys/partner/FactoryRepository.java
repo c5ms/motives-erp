@@ -9,10 +9,10 @@ import java.util.Optional;
 
 @Repository
 public interface FactoryRepository extends DomainRepository<Factory, Long> {
-    @Query("SELECT f FROM Factory f WHERE f.name = :name AND (:id IS NULL OR f.id != :id)")
+    @Query("SELECT f FROM Factory f WHERE f.name = :name AND f.id != :id")
     Optional<Factory> findByIdNotEqualAndName(@Param("id") Long id, @Param("name") String name);
 
-    @Query("SELECT f FROM Factory f WHERE f.shortName = :shortName AND (:id IS NULL OR f.id != :id)")
+    @Query("SELECT f FROM Factory f WHERE f.shortName = :shortName AND f.id != :id")
     Optional<Factory> findByIdNotEqualAndShortName(@Param("id") Long id, @Param("shortName") String shortName);
 }
 

@@ -21,7 +21,7 @@
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="Info" title="排产信息">
+      <app-panel :icon="InfoFilled" title="排产信息">
         <el-descriptions :column="3" border>
           <el-descriptions-item label="排产 ID">{{ scheduleDetail.data?.id }}</el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ scheduleDetail.data?.factory?.shortName || '-' }}</el-descriptions-item>
@@ -42,6 +42,10 @@
           <el-descriptions-item label="加工费合计">
             {{ scheduleDetail.data?.productionAmount && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.productionAmount, {currency: scheduleDetail.data.currency}) : '-' }}
           </el-descriptions-item>
+          <el-descriptions-item label="电子手册编号">
+            <span v-if="scheduleDetail.data?.emlHead?.emlNo" class="font-medium">{{ scheduleDetail.data.emlHead.emlNo }}</span>
+            <span v-else class="text-gray-400">未选择</span>
+          </el-descriptions-item>
           <el-descriptions-item label="合同状态">
             <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" text/>
           </el-descriptions-item>
@@ -55,11 +59,14 @@
 
       <app-panel :icon="Edit" title="生产信息">
         <template #buttons>
-          <el-button v-if="!scheduleDetail.isEditing" :disabled="!scheduleDetail.data?.id" :icon="Edit"  type="primary" @click="scheduleDetail.startEdit()">编辑</el-button>
-          <el-button v-if="scheduleDetail.isEditing" :icon="Check"  :loading="scheduleDetail.isWriting" type="success" @click="saveProductionInfo()">保存</el-button>
-          <el-button v-if="scheduleDetail.isEditing" :icon="Close"  type="primary" @click="scheduleDetail.cancelEdit()">取消</el-button>
+          <el-button v-if="!scheduleDetail.isEditing" :disabled="!scheduleDetail.data?.id" :icon="Edit" type="primary" @click="scheduleDetail.startEdit()">编辑</el-button>
+          <el-button v-if="scheduleDetail.isEditing" :icon="Check" :loading="scheduleDetail.isWriting" type="success" @click="saveProductionInfo()">保存</el-button>
+          <el-button v-if="scheduleDetail.isEditing" :icon="Close" type="primary" @click="scheduleDetail.cancelEdit()">取消</el-button>
         </template>
         <el-form ref="productionInfoFormRef" :disabled="!scheduleDetail.isEditing" :model="scheduleDetail.data" class="grid grid-cols-6" label-width="7em">
+          <el-form-item label="手册编号" prop="emlHeadId">
+            <sas-npts-eml-selector v-model="scheduleDetail.data.emlHeadId" placeholder="请选择手册编号"/>
+          </el-form-item>
           <el-form-item label="齐料日" prop="materialReadyDate">
             <el-date-picker v-model="scheduleDetail.data.materialReadyDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择齐料日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
@@ -81,10 +88,10 @@
         </el-form>
       </app-panel>
 
-      <app-panel :icon="FileText" title="生产日报">
+      <app-panel :icon="Document" title="生产日报">
         <template #buttons>
-          <el-button :icon="Plus"  type="primary" @click="openReportDialog()">新建日报</el-button>
-          <el-button :icon="Refresh" :loading="reportLoading.isLoading"  @click="loadReports()">刷新</el-button>
+          <el-button :icon="Plus" type="primary" @click="openReportDialog()">新建日报</el-button>
+          <el-button :icon="Refresh" :loading="reportLoading.isLoading" @click="loadReports()">刷新</el-button>
         </template>
 
         <production-report-chart :reports="reports" class="mb-2"/>
@@ -106,8 +113,8 @@
           </el-table-column>
           <el-table-column label="操作" prop="" width="120" align="center" fixed="right">
             <template #default="{row}">
-              <el-button link  type="primary" @click="editReport(row)">编辑</el-button>
-              <el-button link  type="danger" @click="deleteReport(row)">删除</el-button>
+              <el-button link type="primary" @click="editReport(row)">编辑</el-button>
+              <el-button link type="danger" @click="deleteReport(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -118,28 +125,47 @@
       <app-editor-view :editor="reportEditor" @save="saveReport">
         <template #buttons>
           <el-button v-if="reportEditor.isEdit" :icon="Delete" type="danger" @click="deleteReportFromDialog">删除</el-button>
-          <el-button :disabled="!reportEditor.data?.reportDate" :icon="Save" :loading="reportEditor.isWriting" type="primary" @click="saveReport">{{ reportEditor.isCreate ? '保存' : '更新' }}</el-button>
+          <el-button :disabled="!reportEditor.data?.reportDate" :icon="Check" :loading="reportEditor.isWriting" type="primary" @click="saveReport">{{ reportEditor.isCreate ? '保存' : '更新' }}</el-button>
         </template>
         <el-form ref="reportFormRef" :model="reportEditor.data" class="p-4" label-width="7em" @submit.prevent>
-          <el-descriptions :column="1" border class="mb-4">
+          <el-descriptions :column="2" border class="mb-4">
             <el-descriptions-item label="工厂">
-              <span class="font-medium">{{ scheduleDetail.data?.factory?.shortName || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="款号">
-              <span class="font-medium">{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="订单信息">
-              <div class="space-x-2">
-                <span v-if="scheduleDetail.data?.bulkOrder?.no">
-                  <bulk-order-link :no="scheduleDetail.data.bulkOrder.no"/>
-                </span>
-                <span v-if="scheduleDetail.data?.bulkOrder?.po">PO: {{ scheduleDetail.data.bulkOrder.po }}</span>
-                <span v-if="scheduleDetail.data?.bulkOrder?.poItem">- {{ scheduleDetail.data.bulkOrder.poItem }}</span>
+              <div>
+                <span class="font-medium">{{ scheduleDetail.data?.factory?.shortName || '-' }}</span>
+                <span v-if="scheduleDetail.data?.factory?.name" class="text-gray-500 ml-2">({{ scheduleDetail.data.factory.name }})</span>
               </div>
             </el-descriptions-item>
+            <el-descriptions-item label="款号">
+              <div>
+                <span class="font-medium">{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
+                <span v-if="scheduleDetail.data?.style?.styleName" class="text-gray-500 ml-2">{{ scheduleDetail.data.style.styleName }}</span>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="颜色">
+              <span class="font-medium">{{ scheduleDetail.data?.bulkOrder?.color || '-' }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="客户">
+              <span class="font-medium">{{ scheduleDetail.data?.customer?.shortName || '-' }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="订单编号" :span="2">
+              <div class="space-x-4">
+                <span v-if="scheduleDetail.data?.bulkOrder?.no" class="font-medium">
+                  <bulk-order-link :no="scheduleDetail.data.bulkOrder.no"/>
+                </span>
+                <span v-if="scheduleDetail.data?.bulkOrder?.po" class="text-gray-600">
+                  PO: {{ scheduleDetail.data.bulkOrder.po }}{{ scheduleDetail.data?.bulkOrder?.poItem ? '-' + scheduleDetail.data.bulkOrder.poItem : '' }}
+                </span>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="订单数量">
+              <span class="font-medium">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="订单交期">
+              <span class="font-medium">{{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemFormats.date) : '-' }}</span>
+            </el-descriptions-item>
           </el-descriptions>
-          
-          <div class="grid grid-cols-2 gap-4">
+
+          <div class="grid grid-cols-2">
             <el-form-item :rules="[{required: true, message: '请选择日期', trigger: 'change'}]" label="日期" prop="reportDate">
               <el-date-picker v-model="reportEditor.data.reportDate" :disabled="reportEditor.isEdit" format="YYYY-MM-DD" placeholder="选择日报日期" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
             </el-form-item>
@@ -181,8 +207,8 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref, watch} from "vue";
-import {Back, Check, Close, Delete, Edit, FileText, Info, Plus, Refresh, Save, Trend} from "@icon-park/vue-next";
+import {computed, onMounted, ref} from "vue";
+import {Check, Close, Delete, Document, Edit, InfoFilled, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
@@ -206,6 +232,7 @@ import type {ProductionReportDto} from "@/application/model/dto/ProductionReport
 import ProductionReportChart from "./ProductionReportChart.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
+import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 import dayjs from "dayjs";
 
 const emits = defineEmits<{

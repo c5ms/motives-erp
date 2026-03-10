@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="supplierGrid" pagination show-query-form @query="querySupplier">
       <template #form>
+        <app-grid-param label="供应商编码">
+          <el-input v-model="supplierGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="名称">
           <el-input v-model="supplierGridParams.query.name" clearable>
             <template #prepend>包含</template>
@@ -17,11 +22,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateSupplier()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateSupplier()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="querySupplier()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="querySupplier(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="querySupplier(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="supplierGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
@@ -47,10 +52,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="SupplierService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="SupplierService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="SupplierService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-              <el-button :icon="Copy" @click="handleCopySupplier(row)"></el-button>
+              <el-button v-if="SupplierService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="SupplierService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
+              <el-button v-if="SupplierService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
+              <el-button :icon="CopyDocument" @click="handleCopySupplier(row)"></el-button>
               <el-button :disabled="!SupplierService.canDelete(row)" :icon="Delete" @click="deleteSupplier(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -61,10 +66,10 @@
       <app-editor-view :editor="supplierEditor" show-logs @save="saveSupplier">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!SupplierService.canEdit(supplierEditor.data)" :icon="Save" :loading="supplierEditor.isLoading" @click="saveSupplier">保存</el-button>
-            <el-button :disabled="!SupplierService.canSubmit(supplierEditor.data)" :icon="CheckOne" :loading="supplierEditor.isLoading" @click="handleSubmit(supplierEditor.data)">提交</el-button>
-            <el-button :disabled="!SupplierService.canEnable(supplierEditor.data)" :icon="CheckOne" :loading="supplierEditor.isLoading" @click="handleEnable(supplierEditor.data)">启用</el-button>
-            <el-button :disabled="!SupplierService.canDisable(supplierEditor.data)" :icon="CloseOne" :loading="supplierEditor.isLoading" @click="handleDisable(supplierEditor.data)">停用</el-button>
+            <el-button :disabled="!SupplierService.canEdit(supplierEditor.data)" :icon="Check" :loading="supplierEditor.isLoading" @click="saveSupplier">保存</el-button>
+            <el-button :disabled="!SupplierService.canSubmit(supplierEditor.data)" :icon="CircleCheck" :loading="supplierEditor.isLoading" @click="handleSubmit(supplierEditor.data)">提交</el-button>
+            <el-button :disabled="!SupplierService.canEnable(supplierEditor.data)" :icon="CircleCheck" :loading="supplierEditor.isLoading" @click="handleEnable(supplierEditor.data)">启用</el-button>
+            <el-button :disabled="!SupplierService.canDisable(supplierEditor.data)" :icon="CircleClose" :loading="supplierEditor.isLoading" @click="handleDisable(supplierEditor.data)">停用</el-button>
             <el-button :disabled="!SupplierService.canDelete(supplierEditor.data)" :icon="Delete" :loading="supplierEditor.isLoading" @click="deleteSupplier(supplierEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -207,7 +212,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

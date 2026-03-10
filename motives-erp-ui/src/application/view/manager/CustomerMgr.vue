@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="customerGrid" pagination query-form-label-width="5em" show-query-form @query="queryCustomer">
       <template #form>
+        <app-grid-param label="客户编码">
+          <el-input v-model="customerGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="客户名称">
           <el-input v-model="customerGridParams.query.name" clearable>
             <template #prepend>包含</template>
@@ -17,11 +22,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateCustomer()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateCustomer()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryCustomer()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryCustomer(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryCustomer(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="customerGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
@@ -44,10 +49,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="CustomerService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="CustomerService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="CustomerService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-              <el-button :icon="Copy" @click="handleCopyCustomer(row)"></el-button>
+              <el-button v-if="CustomerService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="CustomerService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
+              <el-button v-if="CustomerService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
+              <el-button :icon="CopyDocument" @click="handleCopyCustomer(row)"></el-button>
               <el-button :disabled="!CustomerService.canDelete(row)" :icon="Delete" @click="deleteCustomer(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -58,10 +63,10 @@
       <app-editor-view :editor="customerEditor" show-logs @save="saveCustomer">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!CustomerService.canEdit(customerEditor.data)" :icon="Save" :loading="customerEditor.isLoading" @click="saveCustomer">保存</el-button>
-            <el-button :disabled="!CustomerService.canSubmit(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleSubmit(customerEditor.data)">提交</el-button>
-            <el-button :disabled="!CustomerService.canEnable(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleEnable(customerEditor.data)">启用</el-button>
-            <el-button :disabled="!CustomerService.canDisable(customerEditor.data)" :icon="CloseOne" :loading="customerEditor.isLoading" @click="handleDisable(customerEditor.data)">停用</el-button>
+            <el-button :disabled="!CustomerService.canEdit(customerEditor.data)" :icon="Check" :loading="customerEditor.isLoading" @click="saveCustomer">保存</el-button>
+            <el-button :disabled="!CustomerService.canSubmit(customerEditor.data)" :icon="CircleCheck" :loading="customerEditor.isLoading" @click="handleSubmit(customerEditor.data)">提交</el-button>
+            <el-button :disabled="!CustomerService.canEnable(customerEditor.data)" :icon="CircleCheck" :loading="customerEditor.isLoading" @click="handleEnable(customerEditor.data)">启用</el-button>
+            <el-button :disabled="!CustomerService.canDisable(customerEditor.data)" :icon="CircleClose" :loading="customerEditor.isLoading" @click="handleDisable(customerEditor.data)">停用</el-button>
             <el-button :disabled="!CustomerService.canDelete(customerEditor.data)" :icon="Delete" :loading="customerEditor.isLoading" @click="deleteCustomer(customerEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -196,7 +201,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

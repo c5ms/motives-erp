@@ -72,6 +72,21 @@ public class DeliveryRequestService {
             .and(Objects.nonNull(query.getShipDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), query.getShipDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getTradeMode()), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.tradeMode), query.getTradeMode()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var subBulk = q.subquery(Long.class);
+                var rootBulk = subBulk.from(BulkShipment.class);
+                subBulk.select(rootBulk.get("id"));
+                subBulk.where(b.equal(rootBulk.get("deliveryRequestId"), root.get("id")),
+                    b.like(rootBulk.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
+
+                var subMat = q.subquery(Long.class);
+                var rootMat = subMat.from(com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment.class);
+                subMat.select(rootMat.get("id"));
+                subMat.where(b.equal(rootMat.get("deliveryRequestId"), root.get("id")),
+                    b.like(rootMat.get("purchaseSchedule").get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
+
+                return b.or(b.exists(subBulk), b.exists(subMat));
+            })
             .getSpec();
         var page = deliveryRequestRepository.findAll(spec, pageable);
         return page.map(deliveryRequestConverter::toDto);

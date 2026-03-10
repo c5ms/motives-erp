@@ -2,7 +2,7 @@
   <app-page v-show="!id">
     <app-grid-view :grid="requestGrid" pagination query-form-label-width="6em" show-query-form @query="queryRequest">
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
       <template #form>
         <app-grid-param label="出运委托号">
@@ -10,6 +10,9 @@
         </app-grid-param>
         <app-grid-param label="发票号">
           <el-input v-model="requestGridParams.query.invoiceNo" clearable placeholder="发票号"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model="requestGridParams.query.bulkOrderNo" clearable placeholder="大货订单号"/>
         </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="requestGridParams.query.customerId" clearable placeholder="客户"/>
@@ -33,7 +36,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryRequest()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryRequest(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryRequest(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -68,7 +71,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="requestCreator" height="420px" title="新建出运委托" width="560px">
+  <app-editor-window :editor="requestCreator" height="500px" title="新建出运委托" width="600px">
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="gap-x-4 p-4 pr-8">
@@ -96,7 +99,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="requestCreator.isWriting" type="primary" @click="saveNewRequest">保存并进入编辑</el-button>
+        <el-button :icon="Check" :loading="requestCreator.isWriting" type="primary" @click="saveNewRequest">保存并进入编辑</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -106,7 +109,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Add, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
 import type {DeliveryRequestDto} from '@/application/model/dto/DeliveryRequestDto'
 import type {DeliveryRequestQuery} from '@/application/model/query/DeliveryRequestQuery'

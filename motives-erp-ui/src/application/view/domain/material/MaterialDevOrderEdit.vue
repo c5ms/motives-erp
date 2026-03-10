@@ -2,14 +2,14 @@
   <app-page :is-loading="orderDetail.isLoading" :is-ready="orderDetail.isReady" use-scrollbar>
     <template #buttons>
       <el-button-group>
-        <el-button v-if="MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CheckOne" :loading="orderDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button v-if="MaterialDevOrderService.canStart(orderDetail.data!)" :icon="Play" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
+        <el-button v-if="MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CircleCheck" :loading="orderDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="MaterialDevOrderService.canStart(orderDetail.data!)" :icon="VideoPlay" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
         <el-button v-if="MaterialDevOrderService.canComplete(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
         <el-button v-if="MaterialDevOrderService.canDelete(orderDetail.data!)" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="orderDetail.isLoading" title="开发单信息">
+      <app-panel :icon="Document" :is-loading="orderDetail.isLoading" title="开发单信息">
         <template #title>
           <span>物料开发单</span>
           <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
@@ -19,47 +19,47 @@
           <el-button v-if="!orderDetail.isEditing && MaterialDevOrderService.canEdit(orderDetail.data!)" :icon="Edit" :loading="orderDetail.isWriting" type="primary" @click="orderDetail.startEdit()">编辑</el-button>
           <el-button v-if="orderDetail.isEditing" :icon="Back" :loading="orderDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
-      <div v-if="orderDetail.isReady">
-        <el-form ref="orderForm" :model="orderDetail.data" class="pr-24" label-width="8em">
-          <div class="grid grid-cols-4">
-            <el-form-item label="开发单号" prop="no">
-              <span>{{ orderDetail.data.no || '-' }}</span>
-            </el-form-item>
-            <el-form-item label="款式" prop="styleId">
-              <div v-if="orderDetail.isEditing" class="w-full">
-                <style-select-v2 v-model="orderDetail.data.styleId" clearable placeholder="请选择款式"/>
-              </div>
-              <span v-if="!orderDetail.isEditing">{{ orderDetail.data.style?.styleName || '-' }}</span>
-            </el-form-item>
-            <el-form-item label="款季" prop="season">
-              <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.season" clearable maxlength="50" placeholder="请输入款季"/>
-              <span v-if="!orderDetail.isEditing">{{ orderDetail.data.season || '-' }}</span>
-            </el-form-item>
-            <el-form-item label="物料类别" prop="category">
-              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="orderDetail.data.category"/>
-            </el-form-item>
-            <el-form-item label="客户" prop="customerId">
-              <span>{{ orderDetail.data.customer?.shortName || '-' }}</span>
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-              <app-dict-render :dictionary="SysDictionary.MaterialDevOrderStatus" :value="orderDetail.data.status"/>
-            </el-form-item>
-            <el-form-item label="受理时间" prop="acceptedAt">
-              <span>{{ orderDetail.data.acceptedAt ? Utils.formatter.date(orderDetail.data.acceptedAt, SystemFormats.datetime) : '-' }}</span>
-            </el-form-item>
-            <el-form-item label="办结时间" prop="completedAt">
-              <span>{{ orderDetail.data.completedAt ? Utils.formatter.date(orderDetail.data.completedAt, SystemFormats.datetime) : '-' }}</span>
-            </el-form-item>
-            <el-form-item class="col-span-4" label="备注" prop="remark">
-              <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" :rows="3" maxlength="1000" placeholder="请输入备注" show-word-limit type="textarea"/>
-              <pre v-if="!orderDetail.isEditing" class="whitespace-pre-wrap">{{ orderDetail.data.remark || '-' }}</pre>
-            </el-form-item>
-          </div>
-        </el-form>
-      </div>
-    </app-panel>
-    <material-dev-requirements :order="orderDetail.data!" @saved="loadOrder"/>
-    <material-dev-records :order="orderDetail.data!" @saved="loadOrder"/>
+        <div v-if="orderDetail.isReady">
+          <el-form ref="orderForm" :model="orderDetail.data" class="pr-24" label-width="8em">
+            <div class="grid grid-cols-4">
+              <el-form-item label="开发单号" prop="no">
+                <span>{{ orderDetail.data.no || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="款式" prop="styleId">
+                <div v-if="orderDetail.isEditing" class="w-full">
+                  <style-select-v2 v-model="orderDetail.data.styleId" clearable placeholder="请选择款式"/>
+                </div>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.style?.styleName || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="款季" prop="season">
+                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.season" clearable maxlength="50" placeholder="请输入款季"/>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.season || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="物料类别" prop="category">
+                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="orderDetail.data.category"/>
+              </el-form-item>
+              <el-form-item label="客户" prop="customerId">
+                <span>{{ orderDetail.data.customer?.shortName || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="状态" prop="status">
+                <app-dict-render :dictionary="SysDictionary.MaterialDevOrderStatus" :value="orderDetail.data.status"/>
+              </el-form-item>
+              <el-form-item label="受理时间" prop="acceptedAt">
+                <span>{{ orderDetail.data.acceptedAt ? Utils.formatter.date(orderDetail.data.acceptedAt, SystemFormats.datetime) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="办结时间" prop="completedAt">
+                <span>{{ orderDetail.data.completedAt ? Utils.formatter.date(orderDetail.data.completedAt, SystemFormats.datetime) : '-' }}</span>
+              </el-form-item>
+              <el-form-item class="col-span-4" label="备注" prop="remark">
+                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" :rows="3" maxlength="1000" placeholder="请输入备注" show-word-limit type="textarea"/>
+                <pre v-if="!orderDetail.isEditing" class="whitespace-pre-wrap">{{ orderDetail.data.remark || '-' }}</pre>
+              </el-form-item>
+            </div>
+          </el-form>
+        </div>
+      </app-panel>
+      <material-dev-requirements :order="orderDetail.data!" @saved="loadOrder"/>
+      <material-dev-records :order="orderDetail.data!" @saved="loadOrder"/>
     </div>
   </app-page>
 </template>
@@ -71,7 +71,7 @@ import {get} from "@vueuse/core";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";
+import {Back, Check, CircleCheck, Delete, Document, Edit, VideoPlay} from "@element-plus/icons-vue";
 import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

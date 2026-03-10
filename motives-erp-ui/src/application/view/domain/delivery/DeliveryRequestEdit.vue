@@ -24,13 +24,13 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="detail.isEditing || !canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="FileText" title="出运委托信息">
+      <app-panel :icon="Document" title="出运委托信息">
         <template #buttons>
           <el-button-group>
             <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
@@ -44,7 +44,7 @@
               <div>{{ invoiceNosList.join("/") }}</div>
             </el-form-item>
             <el-form-item label="报关模式" prop="tradeMode">
-              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable />
+              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable/>
             </el-form-item>
             <el-form-item label="船期" prop="shipDate">
               <el-date-picker v-model="detail.data!.shipDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD"/>
@@ -127,16 +127,16 @@
                               :request-id="detail.data.id"
                               @updated="(dto) => detail.merge(dto)"/>
       <delivery-request-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'"
-                                 :can-edit="canEdit"
-                                 :request-id="detail.data.id"
-                                 @updated="(dto) => detail.merge(dto)"/>
+                                  :can-edit="canEdit"
+                                  :request-id="detail.data.id"
+                                  @updated="(dto) => detail.merge(dto)"/>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, FileText, Undo, Upload} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit, RefreshLeft, Upload} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
 import HeroStat from "@/application/view/common/HeroStat.vue";

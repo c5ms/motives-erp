@@ -22,7 +22,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Refresh} from "@icon-park/vue-next";
+import {Refresh} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import clauseApi from "@/application/api/clauseApi.ts";
 import type {ClauseDto} from "@/application/model/dto/ClauseDto"

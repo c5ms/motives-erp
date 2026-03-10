@@ -19,7 +19,7 @@
 
         <template #buttons>
           <el-button :icon="Search" type="primary" @click="queryQuotation()">查询</el-button>
-          <el-button :icon="Undo" type="primary" @click="queryQuotation(true)">重置</el-button>
+          <el-button :icon="RefreshLeft" type="primary" @click="queryQuotation(true)">重置</el-button>
         </template>
 
         <template #data>
@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import {watch} from 'vue'
-import {Search, Undo} from '@icon-park/vue-next'
+import {RefreshLeft, Search} from "@element-plus/icons-vue";
 import AppGridView from '@/framework/component/AppGridView.vue'
 import AppGridParam from '@/framework/component/AppGridParam.vue'
 import AppDictSelect from '@/framework/component/AppDictSelect.vue'

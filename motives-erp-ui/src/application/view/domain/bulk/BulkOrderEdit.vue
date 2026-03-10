@@ -24,21 +24,21 @@
       <el-button-group>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
-        <comment-link  :order-no="bulkOrderDetail.data?.no" :title="`订单评论 - ${bulkOrderDetail.data.no}`">评论</comment-link>
+        <comment-link :order-no="bulkOrderDetail.data?.no" :title="`订单评论 - ${bulkOrderDetail.data.no}`">评论</comment-link>
       </el-button-group>
     </template>
 
     <div class="space-y-1">
       <div class="flex gap-1 mt-1">
-        <app-panel :icon="Info" title="款式" class="w-55">
+        <app-panel :icon="InfoFilled" title="款式" class="w-55">
           <template #buttons>
             <el-button-group>
               <el-button :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Refresh" :loading="bulkOrderDetail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
             </el-button-group>
           </template>
-          <style-card  :style="bulkOrderDetail.data?.style"/>
+          <style-card :style="bulkOrderDetail.data?.style"/>
         </app-panel>
-        <app-panel :icon="FileText" title="订单信息" class="grow">
+        <app-panel :icon="Document" title="订单信息" class="grow">
           <template #buttons>
             <el-button-group>
               <el-button v-if="!bulkOrderDetail.isEditing" :disabled="!bulkOrderDetail.data?.$action?.edit" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
@@ -115,12 +115,12 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef} from "vue";
+import {ref, useTemplateRef} from "vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Comment, Delete, Edit, Exchange, FileText, Info, Refresh, Upload} from "@icon-park/vue-next";
+import {Back, Check, Delete, Document, Edit, InfoFilled, Refresh, Upload} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -195,7 +195,6 @@ const handleSaveOrder = async () => {
     const saved = await bulkOrderApi.save(bulkOrderDetail.data);
     bulkOrderDetail.merge(saved);
     bulkOrderDetail.endEdit()
-    // 清除表单验证状态
     get(bulkOrderForm)?.clearValidate();
     Notifier.messageSuccess("订单信息已保存");
   } catch (e) {

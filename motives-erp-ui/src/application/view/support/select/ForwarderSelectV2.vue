@@ -29,7 +29,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import ForwarderSelectWindow from "@/application/view/support/select/ForwarderSelectWindow.vue";
 import forwarderApi from "@/application/api/forwarderApi.ts";
 import type {ForwarderDto} from "@/application/model/dto/ForwarderDto"

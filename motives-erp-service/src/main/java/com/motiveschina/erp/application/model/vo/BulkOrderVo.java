@@ -89,9 +89,6 @@ public class BulkOrderVo {
     @Schema(description = "订单总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalOrderAmount;
 
-    @Schema(description = "排产预计金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal scheduledAmount;
-
     @Size(max = 50, message = "价格条款长度不能超过 50 个字符")
     @Schema(description = "价格条款")
     private String incoterms;
@@ -127,10 +124,10 @@ public class BulkOrderVo {
     @Schema(description = "预算状态")
     private CompleteStatus budgetStatus;
 
-    @Schema(description = "排产完成状态")
-    private CompleteStatus scheduleStatus;
-
     @Schema(description = "生产完成状态")
     private CompleteStatus productionStatus;
+
+    @Schema(description = "排产 ID")
+    private Long productionScheduleId;
 
 }

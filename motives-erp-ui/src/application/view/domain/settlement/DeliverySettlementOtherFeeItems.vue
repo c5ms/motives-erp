@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="TableFile" title="其他费用明细">
+  <app-panel :icon="Tickets" title="其他费用明细">
     <div class="relative inline-block">
       <el-table :data="fees"
                 :summary-method="summaryMethod"
@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import {TableFile} from "@icon-park/vue-next";
+import {Tickets} from "@element-plus/icons-vue";
 import {toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";

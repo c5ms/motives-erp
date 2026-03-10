@@ -28,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import org.apache.commons.lang3.StringUtils;
+
 @Service
 @RequiredArgsConstructor
 public class MaterialPurchaseOrderService {
@@ -60,20 +63,28 @@ public class MaterialPurchaseOrderService {
         return materialPurchaseOrderConverter.toDto(materialPurchaseOrderRepository.save(order));
     }
 
+    @Transactional(readOnly = true)
+    public Page<MaterialPurchaseOrderDto> query(MaterialPurchaseOrderQuery query, Pageable pageable) {
+        var spec = Specifications.query(MaterialPurchaseOrder.class)
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.style).get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.status), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(MaterialPurchaseSchedule.class);
+                sub.select(subRoot.get("purchaseOrder").get("id"));
+                sub.where(b.like(subRoot.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
+                return root.get("id").in(sub);
+            })
+            .getSpec();
+        return materialPurchaseOrderRepository.findAll(spec, pageable).map(materialPurchaseOrderConverter::toDto);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == MaterialPurchaseOrderStatus.DRAFT, "非草稿不可删除");
         materialPurchaseOrderRepository.delete(order);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<MaterialPurchaseOrderDto> query(MaterialPurchaseOrderQuery query, Pageable pageable) {
-        var spec = Specifications.query(MaterialPurchaseOrder.class)
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.customer).get("id"), query.getCustomerId()))
-            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseOrder.Fields.status), query.getStatus()))
-            .getSpec();
-        return materialPurchaseOrderRepository.findAll(spec, pageable).map(materialPurchaseOrderConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)

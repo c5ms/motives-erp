@@ -5,4 +5,5 @@ export interface MaterialPurchaseScheduleQuery {
   status?: string;
   deliveryDateFrom?: string;
   deliveryDateTo?: string;
+  styleId?: number;
 }

@@ -1,5 +1,6 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CusExpDecFeeDto } from '@/application/model/dto/CusExpDecFeeDto.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
 export interface CusExpDecDto {
   id?: number;
@@ -21,12 +22,12 @@ export interface CusExpDecDto {
   totalValue?: number;
   fees?: Array<CusExpDecFeeDto>;
   status?: string;
-  /** 箱单文件ID */
   packingListFileId?: number;
-  /** 发票文件ID */
+  packingListFile?: Partial<SysFileDto>;
   invoiceFileId?: number;
-  /** 合同文件ID */
+  invoiceFile?: Partial<SysFileDto>;
   contractFileId?: number;
-  /** 报关单文件ID */
+  contractFile?: Partial<SysFileDto>;
   customsFormFileId?: number;
+  customsFormFile?: Partial<SysFileDto>;
 }

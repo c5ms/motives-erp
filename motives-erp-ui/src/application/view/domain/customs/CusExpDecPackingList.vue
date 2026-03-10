@@ -1,6 +1,6 @@
 <template>
   <div v-if="dec" class="space-y-2">
-    <app-panel title="箱单">
+    <app-panel title="箱单" allow-collapse collapsed>
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!dec.id" :loading="generating" type="primary" @click="handleGenerate">生成</el-button>
@@ -8,8 +8,7 @@
         </el-button-group>
       </template>
       <div v-if="hasGenerated" class="overflow-auto">
-        <iframe v-if="dec.packingListFileId && docContent && !buildingForSave" class="doc-preview-iframe" :srcdoc="docContentForDisplay" title="箱单"/>
-        <div v-else ref="packingPrintRef" class="packing-print-area packing-list-doc">
+        <div ref="packingPrintRef" class="packing-print-area packing-list-doc">
           <div class="pl-header">
             <div class="pl-seller-name">{{ sellerName }}</div>
             <div class="pl-seller-addr">{{ sellerAddress }}</div>
@@ -66,47 +65,47 @@
 
           <table class="pl-goods">
             <thead>
-              <tr>
-                <th style="width:32px">No</th>
-                <th>Description of Goods</th>
-                <th>WIDTH</th>
-                <th>CONTENT</th>
-                <th class="num" style="width:70px">QUANTITY</th>
-                <th style="width:90px">Unit of Mesurment</th>
-                <th class="num" style="width:75px">N.W. (KGS)</th>
-                <th class="num" style="width:75px">G.W.(KGS)</th>
-                <th class="num" style="width:85px">MEASUREMENT (CBM)</th>
-                <th class="num" style="width:70px">TTL:PKGS</th>
-              </tr>
+            <tr>
+              <th style="width:32px">No</th>
+              <th>Description of Goods</th>
+              <th>WIDTH</th>
+              <th>CONTENT</th>
+              <th class="num" style="width:70px">QUANTITY</th>
+              <th style="width:90px">Unit of Mesurment</th>
+              <th class="num" style="width:75px">N.W. (KGS)</th>
+              <th class="num" style="width:75px">G.W.(KGS)</th>
+              <th class="num" style="width:85px">MEASUREMENT (CBM)</th>
+              <th class="num" style="width:70px">TTL:PKGS</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="(row, idx) in packingGoods" :key="idx">
-                <td>{{ row.no }}</td>
-                <td>{{ row.description }}</td>
-                <td>{{ row.width }}</td>
-                <td>{{ row.content }}</td>
-                <td class="num">{{ formatNum(row.quantity) }}</td>
-                <td>{{ row.unit }}</td>
-                <td class="num">{{ formatNum(row.nw) }}</td>
-                <td class="num">{{ formatNum(row.gw) }}</td>
-                <td class="num">{{ formatNum(row.measurement) }}</td>
-                <td class="num">{{ formatNum(row.pkgs) }}</td>
-              </tr>
-              <tr v-if="!packingGoods.length">
-                <td colspan="10" style="text-align:center;padding:16px;color:#9ca3af">暂无商品明细</td>
-              </tr>
-              <tr v-if="packingGoods.length" class="pl-total-row">
-                <td></td>
-                <td class="pl-total-label">TOTAL</td>
-                <td></td>
-                <td></td>
-                <td class="num"></td>
-                <td></td>
-                <td class="num">{{ formatNum(totalNw) }}</td>
-                <td class="num">{{ formatNum(totalGw) }}</td>
-                <td class="num">{{ formatNum(totalMeasurement) }}</td>
-                <td class="num">{{ formatNum(totalPkgs) }}</td>
-              </tr>
+            <tr v-for="(row, idx) in packingGoods" :key="idx">
+              <td>{{ row.no }}</td>
+              <td>{{ row.description }}</td>
+              <td>{{ row.width }}</td>
+              <td>{{ row.content }}</td>
+              <td class="num">{{ formatNum(row.quantity) }}</td>
+              <td>{{ row.unit }}</td>
+              <td class="num">{{ formatNum(row.nw) }}</td>
+              <td class="num">{{ formatNum(row.gw) }}</td>
+              <td class="num">{{ formatNum(row.measurement) }}</td>
+              <td class="num">{{ formatNum(row.pkgs) }}</td>
+            </tr>
+            <tr v-if="!packingGoods.length">
+              <td colspan="10" style="text-align:center;padding:16px;color:#9ca3af">暂无商品明细</td>
+            </tr>
+            <tr v-if="packingGoods.length" class="pl-total-row">
+              <td></td>
+              <td class="pl-total-label">TOTAL</td>
+              <td></td>
+              <td></td>
+              <td class="num"></td>
+              <td></td>
+              <td class="num">{{ formatNum(totalNw) }}</td>
+              <td class="num">{{ formatNum(totalGw) }}</td>
+              <td class="num">{{ formatNum(totalMeasurement) }}</td>
+              <td class="num">{{ formatNum(totalPkgs) }}</td>
+            </tr>
             </tbody>
           </table>
 
@@ -143,31 +142,28 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, nextTick, ref, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type { CusExpDecDto } from "@/application/model/dto/CusExpDecDto.ts";
 import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto.ts";
+import type { CusExpRequestGoodDto } from "@/application/model/dto/CusExpRequestGoodDto.ts";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto.ts";
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
-import sysFileApi from "@/application/api/sysFileApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictApi from "@/application/api/bizDictApi.ts";
-import HtmlPrintUtil, {printHtml} from "@/framework/util/UseHtmlPrint.ts";
+import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
 import utils from "@/framework/util/Utils.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   dec: CusExpDecDto;
 }>();
-
-const emits = defineEmits<{(e: "saved", dec: CusExpDecDto): void}>();
 
 const SELLER_NAME = "DALIAN JINGTAILAN GARMENT CO.,LTD";
 const SELLER_ADDRESS = "RM2108,Yifang Financial Plaza,No.12 Gangdong Street, Zhongshan District Dalian China";
 
 const generating = ref(false);
 const generated = ref(false);
-const buildingForSave = ref(false);
-const docContent = ref("");
 const requests = ref<CusExpRequestDto[]>([]);
 const shipments = ref<BulkShipmentDto[]>([]);
 const packingPrintRef = ref<HTMLElement | null>(null);
@@ -267,7 +263,7 @@ const totalPkgs = computed(() =>
   props.dec?.totalBoxes ?? packingGoods.value.reduce((s, r) => s + (r.pkgs ?? 0), 0)
 );
 
-const hasGenerated = computed(() => !!props.dec?.packingListFileId || generated.value);
+const hasGenerated = computed(() => generated.value);
 
 const PACKING_LIST_PRINT_CSS = `
 .packing-list-doc { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #1f2937; background: #fff; padding: 24px; max-width: 210mm; margin: 0 auto; }
@@ -299,17 +295,6 @@ const PACKING_LIST_PRINT_CSS = `
 .packing-list-doc .pl-sign .pl-sign-label { font-size: 9pt; color: #6b7280; }
 .packing-list-doc .pl-sign .pl-sign-line { border-bottom: 1px solid #374151; height: 40px; margin-top: 4px; }
 `;
-
-function wrapDocWithStyles(bodyHtml: string, css: string): string {
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>${bodyHtml}</body></html>`;
-}
-
-const docContentForDisplay = computed(() => {
-  const raw = docContent.value;
-  if (!raw?.trim()) return "";
-  if (raw.trimStart().startsWith("<!DOCTYPE") || raw.trimStart().startsWith("<html")) return raw;
-  return wrapDocWithStyles(raw, PACKING_LIST_PRINT_CSS);
-});
 
 function formatNum(n: number | undefined | null): string {
   if (n == null) return "—";
@@ -351,21 +336,6 @@ async function loadData() {
   }
 }
 
-async function loadDocContent() {
-  const fileId = props.dec?.packingListFileId;
-  if (!fileId) {
-    docContent.value = "";
-    return;
-  }
-  try {
-    docContent.value = await sysFileApi.getContent(fileId);
-  } catch (e) {
-    console.error("加载箱单文件失败", e);
-    Notifier.messageError("加载箱单文件失败");
-    docContent.value = "";
-  }
-}
-
 async function handleGenerate() {
   if (!props.dec?.id) {
     Notifier.messageWarning("请先保存报关受理");
@@ -375,58 +345,20 @@ async function handleGenerate() {
     generating.value = true;
     await loadMaterialUnitMap();
     await loadData();
-    buildingForSave.value = true;
     generated.value = true;
-    await nextTick();
-    const el = packingPrintRef.value;
-    if (!el) {
-      buildingForSave.value = false;
-      Notifier.messageError("生成内容失败，请重试");
-      return;
-    }
-    const html = wrapDocWithStyles(el.outerHTML, PACKING_LIST_PRINT_CSS);
-    buildingForSave.value = false;
-    const updated = await cusExpDecApi.saveDocument(props.dec.id!, "PACKING_LIST", html);
-    emits("saved", updated);
-    generated.value = false;
-    if (updated.packingListFileId) {
-      try {
-        docContent.value = await sysFileApi.getContent(updated.packingListFileId);
-      } catch (e) {
-        console.error("加载箱单文件失败", e);
-        Notifier.messageError("加载箱单文件失败");
-      }
-    }
-    Notifier.messageSuccess("箱单已生成并保存");
-  } catch (e) {
-    console.error("生成箱单失败", e);
-    Notifier.messageError("生成箱单失败");
+    Notifier.messageSuccess("箱单已生成");
   } finally {
     generating.value = false;
-    buildingForSave.value = false;
   }
 }
 
 async function handlePrint() {
-  const fileId = props.dec?.packingListFileId;
-  if (fileId) {
-    const res = await printHtml({
-      src: sysFileApi.getPreviewUrl(fileId),
-      title: `Packing List - ${props.dec?.no ?? ""}`,
-      autoPrint: false,
-      autoClose: true,
-      margin: "12mm",
-      orientation: "portrait"
-    });
-    if (!res.success && res.message) Notifier.messageError(res.message);
-    return;
-  }
-  const el = packingPrintRef.value;
-  if (!el) {
+  if (!packingPrintRef.value) {
     Notifier.messageWarning("无可打印内容");
     return;
   }
-  const res = await HtmlPrintUtil.printHtml(el.outerHTML, {
+  const html = packingPrintRef.value.outerHTML;
+  const res = await HtmlPrintUtil.printHtml(html, {
     title: `Packing List - ${props.dec?.no ?? ""}`,
     customStyles: `body { background: #fff; } .print-content { background: #fff; box-shadow: none; } ${PACKING_LIST_PRINT_CSS}`,
     autoPrint: false,
@@ -437,8 +369,12 @@ async function handlePrint() {
   if (!res.success && res.message) Notifier.messageError(res.message);
 }
 
-watch(() => props.dec?.packingListFileId, () => loadDocContent(), { immediate: true });
-watch(() => props.dec?.id, () => { if (!props.dec?.id) generated.value = false; });
+watch(
+  () => props.dec?.id,
+  () => {
+    if (!props.dec?.id) generated.value = false;
+  }
+);
 </script>
 
 <style scoped>
@@ -567,11 +503,5 @@ watch(() => props.dec?.id, () => { if (!props.dec?.id) generated.value = false; 
   border-bottom: 1px solid #374151;
   height: 40px;
   margin-top: 4px;
-}
-.doc-preview-iframe {
-  width: 100%;
-  min-height: 800px;
-  border: 0;
-  background: #fff;
 }
 </style>

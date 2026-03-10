@@ -1,11 +1,13 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
@@ -31,12 +33,17 @@ public class ProductionScheduleService {
     private final ProductionScheduleConverter productionScheduleConverter;
 
     private final BulkOrderRepository bulkOrderRepository;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductionScheduleDto> query(ProductionScheduleQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
+            .and(StrUtil.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get(ProductionSchedule.Fields.bulkOrder).get("no").as(String.class), "%" + query.getBulkOrderNo() + "%"))
+            .and(StrUtil.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(ProductionSchedule.Fields.bulkOrder).get("po"), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contract).get("id"), query.getContractId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.status), query.getStatus()))
             .getSpec();
@@ -49,11 +56,12 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(dto.getId());
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
 
-        schedule.setFactory(factoryRepository.require(dto.getFactoryId()));
-        schedule.setSasNptsEmlHeadId(dto.getSasNptsEmlHeadId());
+        var factory = factoryRepository.require(dto.getFactoryId());
+        schedule.setFactory(factory);
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());
+        schedule.setEmlHead(Optional.ofNullable(dto.getEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
         schedule.tidy();
         productionScheduleRepository.save(schedule);
         var bulkOrder = schedule.getBulkOrder();
@@ -64,12 +72,6 @@ public class ProductionScheduleService {
         return productionScheduleConverter.toDto(schedule);
     }
 
-    @Transactional(readOnly = true)
-    public List<ProductionScheduleDto> listByBulkOrderId(Long bulkOrderId) {
-        return productionScheduleRepository.findByBulkOrderId(bulkOrderId).stream()
-            .map(productionScheduleConverter::toDto)
-            .toList();
-    }
 
     @Transactional(readOnly = true)
     public Optional<ProductionScheduleDto> getById(Long id) {
@@ -94,7 +96,6 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
         schedule.setFactory(null);
-        schedule.setSasNptsEmlHeadId(null);
         schedule.setDeliveryDate(null);
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);

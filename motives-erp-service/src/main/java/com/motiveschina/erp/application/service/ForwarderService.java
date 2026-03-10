@@ -109,6 +109,7 @@ public class ForwarderService {
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.name), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getShortName()), (root, q, b) -> b.like(root.get(Forwarder.Fields.shortName), "%" + query.getShortName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(Forwarder.Fields.status), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getCountry()), (root, q, b) -> b.like(root.get("country"), "%" + query.getCountry().trim() + "%"))
             .getSpec();
         return forwarderRepository.findAll(spec, pageable).map(forwarderConverter::toDto);
     }

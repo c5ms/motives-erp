@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Check} from "@icon-park/vue-next";
+import {Check} from "@element-plus/icons-vue";
 
 const emits = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;

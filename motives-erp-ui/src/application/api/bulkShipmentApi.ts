@@ -17,12 +17,8 @@ const bulkShipmentApi = {
     return client.get<PageResult<BulkShipmentDto>>("bulkShipment.query", {...query, ...page});
   },
 
-  listAllSchedulesForTree() {
-    return client.get<ProductionScheduleDto[]>("bulkShipment.listAllSchedulesForTree");
-  },
-
-  listSchedulesForCreate(params?: { customerId?: number}) {
-    return client.get<ProductionScheduleDto[]>("bulkShipment.listSchedulesForCreate", params);
+  listAvailableSchedules() {
+    return client.get<ProductionScheduleDto[]>("bulkShipment.listAvailableSchedules");
   },
 
   delete(id: number) {

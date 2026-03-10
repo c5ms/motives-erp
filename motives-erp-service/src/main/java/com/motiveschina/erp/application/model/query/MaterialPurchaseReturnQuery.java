@@ -21,4 +21,13 @@ public class MaterialPurchaseReturnQuery {
 
     @Schema(description = "状态")
     private MaterialPurchaseReturnStatus status;
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
 }

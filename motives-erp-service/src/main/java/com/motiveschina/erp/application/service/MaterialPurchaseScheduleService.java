@@ -55,6 +55,7 @@ public class MaterialPurchaseScheduleService {
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateTo()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .getSpec();
         var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
         return page.map(materialPurchaseScheduleConverter::toDto);

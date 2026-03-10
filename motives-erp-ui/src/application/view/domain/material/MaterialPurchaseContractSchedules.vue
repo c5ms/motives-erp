@@ -4,7 +4,7 @@
       <span>采购明细</span>
     </template>
     <template #buttons>
-      <el-button :disabled="!permissions.add()" :icon="Plan" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
+      <el-button :disabled="!permissions.add()" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column align="right" label="计划编号" prop="id" width="80"/>
@@ -104,7 +104,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
+import {Calendar, Delete, List, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";

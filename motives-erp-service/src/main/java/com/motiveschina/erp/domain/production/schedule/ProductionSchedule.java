@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
@@ -187,6 +188,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionContractFee> fees = new ArrayList<>();
+
+    /**
+     * 加贸手册
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "eml_head_id")
+    private SasNptsEmlHead emlHead;
 
     /**
      * 创建空白排产记录（大货订单提交时自动创建）

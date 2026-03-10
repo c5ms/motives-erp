@@ -3,8 +3,17 @@
     <app-grid-view :grid="planGrid" pagination show-query-form @query="queryPlan">
 
       <template #form>
+        <app-grid-param label="清单编号">
+          <el-input v-model="planGridQuery.query.no" clearable placeholder="请输入清单编号"/>
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="planGridQuery.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="PO">
+          <el-input v-model="planGridQuery.query.po" clearable placeholder="请输入PO"/>
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>
@@ -12,12 +21,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreatePlan()">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryPlan(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -43,7 +52,7 @@
           <el-table-column label="备注" prop="remark"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopyPlan(row)"/>
               <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
             </el-button-group>
           </el-table-column>
@@ -68,7 +77,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="planCreator.isLoading" size="default" type="primary" @click="savePlan">保存</el-button>
+        <el-button :icon="Check" :loading="planCreator.isLoading" size="default" type="primary" @click="savePlan">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -79,7 +88,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import XEUtils from "xe-utils/ctor";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkBomApi from '@/application/api/bulkBomApi.ts';
@@ -106,6 +115,8 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import AppPageV2 from "@/framework/layout/AppPage.vue";
+import {SystemDefaults} from "@/application/common/const.ts";
+import {onQuickAction} from "@/framework/util/QuickActions.ts";
 
 const planGrid = useDataGrid<BulkBomDto>();
 const planGridQuery = useDataGridParams<BulkBomQuery>()
@@ -141,9 +152,7 @@ const deletePlan = async (plan: BulkBomDto) => {
 };
 
 const handleCreatePlan = async () => {
-  planCreator.edit({
-    sizes: [], colors: [], pos: []
-  })
+  planCreator.edit({})
 };
 
 const savePlan = async () => {
@@ -189,6 +198,14 @@ const handleStyleSelect = (style: StyleDto | null) => {
   planCreator.data!.style = {...style}
 
 }
+
+onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_BULK_BOM, (data) => {
+  planCreator.edit({
+    customerId: data.customerId,
+    styleId: data.styleId
+  })
+});
+
 
 onBackToList(() => queryPlan())
 </script>

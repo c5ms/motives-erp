@@ -9,6 +9,12 @@
         <app-grid-param label="款式">
           <style-select-v2 v-model="reportGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="reportGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model.trim="reportGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="日期" label-width="2em">
           <app-date-range v-model:end="reportGridParams.query.reportDateTo" v-model:start="reportGridParams.query.reportDateFrom" picker-type="daterange"/>
         </app-grid-param>
@@ -21,7 +27,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryReport()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryReport(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryReport(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -77,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import {List, Search, Undo} from "@icon-park/vue-next";
+import {List, RefreshLeft, Search} from "@element-plus/icons-vue";
 import productionReportApi from '@/application/api/productionReportApi.ts';
 import type {ProductionReportDto} from '@/application/model/dto/ProductionReportDto';
 import type {ProductionReportQuery} from '@/application/model/query/ProductionReportQuery';
@@ -93,6 +99,7 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import utils from "@/framework/util/Utils.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const reportGrid = useDataGrid<ProductionReportDto>();

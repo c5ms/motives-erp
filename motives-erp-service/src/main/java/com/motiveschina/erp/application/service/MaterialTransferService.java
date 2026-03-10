@@ -77,6 +77,7 @@ public class MaterialTransferService {
         }
         transfer.setReceivedQty(transfer.getEffectiveQty());
 
+        transfer.tidy();
         materialManager.createTransfer(transfer);
 
         inventoryManager.deductInventoryForTransfer(transfer, inventory.getId(), dto.getTransferQty());

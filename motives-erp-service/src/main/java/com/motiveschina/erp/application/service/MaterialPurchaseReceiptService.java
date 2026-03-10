@@ -68,6 +68,20 @@ public class MaterialPurchaseReceiptService {
             .and(Objects.nonNull(query.getReceiveDateStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateStart()))
             .and(Objects.nonNull(query.getReceiveDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateEnd()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract.class);
+                sub.select(subRoot.get("id"));
+                sub.where(b.like(subRoot.get("bulkOrderNo"), "%" + query.getBulkOrderNo().trim() + "%"));
+                return root.get("contractId").in(sub);
+            })
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> {
+                var sub = q.subquery(Long.class);
+                var subRoot = sub.from(com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract.class);
+                sub.select(subRoot.get("id"));
+                sub.where(b.equal(subRoot.get("style").get("id"), query.getStyleId()));
+                return root.get("contractId").in(sub);
+            })
             .getSpec();
         return materialPurchaseReceiptRepository.findAll(spec, pageable).map(materialPurchaseReceiptConverter::toDto);
     }

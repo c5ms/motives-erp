@@ -40,6 +40,10 @@ const sasNptsEmlApi = {
   submit(id: number, ignoreFactoryMismatch = false) {
     return client.post<SasNptsEmlHeadDto>(`sasNptsEml.submit?id=${id}&ignoreFactoryMismatch=${ignoreFactoryMismatch}`);
   },
+
+  search(keyword: string, page: PageQuery) {
+    return client.get<PageResult<SasNptsEmlHeadDto>>('sasNptsEml.search', { keyword, ...page });
+  },
 };
 
 export default sasNptsEmlApi;

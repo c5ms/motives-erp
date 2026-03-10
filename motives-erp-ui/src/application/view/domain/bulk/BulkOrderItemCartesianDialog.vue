@@ -32,7 +32,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import {Check, List} from "@icon-park/vue-next";
+import {Check, List} from "@element-plus/icons-vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 

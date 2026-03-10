@@ -4,4 +4,7 @@ export interface ProductionReportQuery {
   customerId?: number;
   reportDateFrom?: string;
   reportDateTo?: string;
+  bulkOrderNo?: string;
+  styleId?: number;
+  factoryId?: number;
 }

@@ -26,40 +26,40 @@
     </template>
     <div class="space-y-1">
       <div class="flex gap-1 mt-1">
-        <app-panel :icon="Info" title="款式" class="w-55">
-          <style-card  :style="planDetail.data?.style"/>
+        <app-panel :icon="InfoFilled" title="款式" class="w-55">
+          <style-card :style="planDetail.data?.style"/>
         </app-panel>
         <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息" class="grow">
-        <template #buttons>
-          <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
-          <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
-          <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
-        </template>
-        <template #default>
-          <el-form ref="planForm" :disabled="!planDetail.isEditing" :model="planDetail.data" class="pr-8" label-width="6em">
-            <el-form-item  label="客户订单号">
-              <div class="flex flex-wrap gap-1">
-                <app-tag v-for="(no, index) in planDetail.data!.pos" :key="index" plain>{{ no.po }}</app-tag>
-                <span v-if="!planDetail.data!.pos?.length" class="text-gray-400">-</span>
-              </div>
-            </el-form-item>
-            <el-form-item  label="成衣颜色">
-              <div class="flex flex-wrap gap-1">
-                <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
-                <span v-if="!planDetail.data?.colors?.length" class="text-gray-400">-</span>
-              </div>
-            </el-form-item>
-            <el-form-item class="col-span-2" label="成衣尺码">
-              <div class="flex flex-wrap gap-1">
-                <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
-                <span v-if="!planDetail.data?.sizes?.length" class="text-gray-400">-</span>
-              </div>
-            </el-form-item>
-            <el-form-item class="col-span-4" label="清单备注" prop="remark">
-              <el-input v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-            </el-form-item>
-          </el-form>
-        </template>
+          <template #buttons>
+            <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
+            <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
+            <el-button v-if="planDetail.isEditing" :icon="CircleClose" :loading="planDetail.isWriting" type="primary" @click="planDetail.cancelEdit()">取消</el-button>
+          </template>
+          <template #default>
+            <el-form ref="planForm" :disabled="!planDetail.isEditing" :model="planDetail.data" class="pr-8" label-width="6em">
+              <el-form-item label="客户订单号">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(no, index) in planDetail.data!.pos" :key="index" plain>{{ no.po }}</app-tag>
+                  <span v-if="!planDetail.data!.pos?.length" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item label="成衣颜色">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
+                  <span v-if="!planDetail.data?.colors?.length" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item class="col-span-2" label="成衣尺码">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
+                  <span v-if="!planDetail.data?.sizes?.length" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item class="col-span-4" label="清单备注" prop="remark">
+                <el-input v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
+              </el-form-item>
+            </el-form>
+          </template>
         </app-panel>
       </div>
 
@@ -134,8 +134,7 @@
 
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
-import {Info} from "@icon-park/vue-next"
-import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, VideoPlay} from "@element-plus/icons-vue"
+import {Check, CircleCheck, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer, VideoPlay} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";

@@ -110,7 +110,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
-import {Back, Check, Delete, Edit, Plus, Refresh} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";

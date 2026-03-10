@@ -104,6 +104,7 @@ public class CompanyService {
         return Specifications.query(Company.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getUnifiedCode()), (root, q, b) -> b.like(root.get("unifiedCode"), "%" + query.getUnifiedCode() + "%"))
             .getSpec();
     }
 }

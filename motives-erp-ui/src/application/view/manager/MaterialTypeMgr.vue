@@ -18,8 +18,8 @@
           <el-table-column label="描述" prop="description" show-overflow-tooltip width="200"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
             <el-button-group>
-              <el-button :icon="Add" @click="handleCreateChild(row)"></el-button>
-              <el-button :disabled="!row.id || row.id <= 0" :icon="Copy" @click="handleCopyMaterialType(row)"></el-button>
+              <el-button :icon="Plus" @click="handleCreateChild(row)"></el-button>
+              <el-button :disabled="!row.id || row.id <= 0" :icon="CopyDocument" @click="handleCopyMaterialType(row)"></el-button>
               <el-button :disabled="!row.id || row.id <= 0" :icon="Delete" @click="deleteMaterialType(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -31,7 +31,7 @@
       <app-editor-view :editor="materialTypeEditor" show-logs @save="saveMaterialType(materialTypeEditor.data)">
         <template #buttons>
           <el-button-group>
-            <el-button :icon="Save" :loading="materialTypeEditor.isLoading" @click="saveMaterialType(materialTypeEditor.data)">保存</el-button>
+            <el-button :icon="Check" :loading="materialTypeEditor.isLoading" @click="saveMaterialType(materialTypeEditor.data)">保存</el-button>
             <el-button :disabled="!materialTypeEditor.data.id" :icon="Delete" :loading="materialTypeEditor.isLoading" @click="deleteMaterialType(materialTypeEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -61,7 +61,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save} from "@icon-park/vue-next";
+import {Check, CopyDocument, Delete, Plus} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

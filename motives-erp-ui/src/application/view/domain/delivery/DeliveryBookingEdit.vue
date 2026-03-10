@@ -31,7 +31,7 @@
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="FileText" title="订舱基本信息">
+      <app-panel :icon="Document" title="订舱基本信息">
         <template #buttons>
           <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
           <el-button v-if="!detail.isEditing && DeliveryBookingService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
@@ -68,7 +68,7 @@
 
 <script lang="ts" setup>
 import {computed, useTemplateRef} from "vue";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import HeroStat from "@/application/view/common/HeroStat.vue";

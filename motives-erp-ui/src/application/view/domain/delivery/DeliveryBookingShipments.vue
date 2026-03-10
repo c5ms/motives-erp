@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import {Box, Refresh} from "@icon-park/vue-next";
+import {Box, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"

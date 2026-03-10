@@ -2,7 +2,7 @@
   <app-page>
     <div class="flex h-full space-x-2">
 
-      <app-panel :icon="Book" class="w-96" title="字典组">
+      <app-panel :icon="Notebook" class="w-96" title="字典组">
         <el-table :data="schemas" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectSchema">
           <el-table-column label="字典名称" prop="label"/>
           <el-table-column label="字典代码" prop="code"/>
@@ -13,9 +13,9 @@
       <app-grid-view :grid="bizDictGrid" class="grow">
 
         <template #title>
-          <el-button :disabled="!canEditBizDict" :icon="Add" type="primary" @click="handleCreateBizDict()">新建</el-button>
+          <el-button :disabled="!canEditBizDict" :icon="Plus" type="primary" @click="handleCreateBizDict()">新建</el-button>
           <el-button :disabled="!canEditBizDict" :icon="Upload" type="primary" @click="handleImport()">快速导入</el-button>
-          <el-button :disabled="!canEditBizDict" :icon="Undo" type="primary" @click="queryBizDict()">刷新</el-button>
+          <el-button :disabled="!canEditBizDict" :icon="RefreshLeft" type="primary" @click="queryBizDict()">刷新</el-button>
         </template>
 
         <template #data>
@@ -32,8 +32,8 @@
             <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="140">
               <el-button-group>
                 <el-button v-if="BizDictService.canSubmit(row)" :icon="Check" @click="handleSubmit(row)">提交</el-button>
-                <el-button v-if="BizDictService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)">启用</el-button>
-                <el-button v-if="BizDictService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)">禁用</el-button>
+                <el-button v-if="BizDictService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)">启用</el-button>
+                <el-button v-if="BizDictService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)">禁用</el-button>
                 <el-button :disabled="!BizDictService.canDelete(row)" :icon="Delete" @click="deleteBizDict(row)">删除</el-button>
               </el-button-group>
             </el-table-column>
@@ -49,10 +49,10 @@
 
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!BizDictService.canEdit(bizDictEditor.data)" :icon="Save" :loading="bizDictEditor.isLoading" @click="saveBizDict">保存</el-button>
+            <el-button :disabled="!BizDictService.canEdit(bizDictEditor.data)" :icon="Check" :loading="bizDictEditor.isLoading" @click="saveBizDict">保存</el-button>
             <el-button :disabled="!BizDictService.canSubmit(bizDictEditor.data)" :icon="Check" :loading="bizDictEditor.isLoading" @click="handleSubmit(bizDictEditor.data)">提交</el-button>
-            <el-button :disabled="!BizDictService.canEnable(bizDictEditor.data)" :icon="CheckOne" :loading="bizDictEditor.isLoading" @click="handleEnable(bizDictEditor.data)">启用</el-button>
-            <el-button :disabled="!BizDictService.canDisable(bizDictEditor.data)" :icon="CloseOne" :loading="bizDictEditor.isLoading" @click="handleDisable(bizDictEditor.data)">禁用</el-button>
+            <el-button :disabled="!BizDictService.canEnable(bizDictEditor.data)" :icon="CircleCheck" :loading="bizDictEditor.isLoading" @click="handleEnable(bizDictEditor.data)">启用</el-button>
+            <el-button :disabled="!BizDictService.canDisable(bizDictEditor.data)" :icon="CircleClose" :loading="bizDictEditor.isLoading" @click="handleDisable(bizDictEditor.data)">禁用</el-button>
             <el-button :disabled="!BizDictService.canDelete(bizDictEditor.data)" :icon="Delete" :loading="bizDictEditor.isLoading" @click="deleteBizDict(bizDictEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -93,7 +93,7 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Add, Book, Check, CheckOne, CloseOne, Delete, Save, Undo, Upload} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, Delete, Notebook, Plus, RefreshLeft, Upload} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

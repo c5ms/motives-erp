@@ -36,10 +36,19 @@ public class SasNptsEmlController {
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
-    @Operation(summary = "根据ID获取加贸手册详情（含料件、成品、单耗）")
+    @Operation(summary = "根据 ID 获取加贸手册详情（含料件、成品、单耗）")
     @GetMapping("sasNptsEml.getById")
     public Optional<SasNptsEmlHeadDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
         return sasNptsEmlService.getById(id);
+    }
+
+    @Operation(summary = "搜索加贸手册（用于选择器）")
+    @GetMapping("sasNptsEml.search")
+    public PageResult<SasNptsEmlHeadDto> search(
+        @Parameter(description = "搜索关键字") @RequestParam String keyword,
+        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var page = sasNptsEmlService.search(keyword, pageable);
+        return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
     @Operation(summary = "按加贸手册ID查询该手册下上传的导入文件列表")
@@ -63,7 +72,7 @@ public class SasNptsEmlController {
         try {
             return sasNptsEmlService.importExcel(file.getInputStream(), headId, name);
         } catch (Exception e) {
-            return SasNptsEmlImportResult.fail("上传失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            return SasNptsEmlImportResult.fail("上传失败：" + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
     }
 

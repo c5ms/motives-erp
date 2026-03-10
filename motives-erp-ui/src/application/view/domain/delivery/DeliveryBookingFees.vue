@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="Dollar" title="本次出运费用预计">
+  <app-panel :icon="Money" title="本次出运费用预计">
     <template #buttons>
       <el-button :disabled="!canEdit" :icon="Plus" type="primary" @click="handleAdd()">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
@@ -30,12 +30,12 @@
       <el-table-column align="right" label="预计金额" min-width="120">
         <template #default="{ row }">
           <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, { currency: row.item.currency }) : '-' }}</span>
+          <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, {currency: row.item.currency}) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="实际金额" min-width="120">
         <template #default="{ row }">
-          <span>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, { currency: row.item.currency }) : '-' }}</span>
+          <span>{{ row.item.actualAmount != null ? utils.formatter.money(row.item.actualAmount, {currency: row.item.currency}) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="160">
@@ -55,7 +55,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Check, Delete, Dollar, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Money, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

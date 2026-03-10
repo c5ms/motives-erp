@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="TableFile" title="开发明细">
+  <app-panel :icon="Tickets" title="开发明细">
     <template #buttons>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll">保存</el-button>
       <el-button v-if="!isAnyEditing && (canHandle||canEdit)" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
@@ -97,7 +97,7 @@
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="row.isEditing || !MaterialDevOrderService.canHandle(props.order)" :icon="Edit" type="primary" @click="startEdit(row)"/>
-          <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>
+          <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="CopyDocument" type="primary" @click="copyOne(row)"/>
           <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
@@ -107,7 +107,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, Plus, Tickets} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"

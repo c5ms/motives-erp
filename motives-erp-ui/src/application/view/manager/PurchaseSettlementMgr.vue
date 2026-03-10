@@ -16,7 +16,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryPurchaseSettlement()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryPurchaseSettlement(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryPurchaseSettlement(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -64,8 +64,8 @@
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="130"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算生成时间" prop="createAt" width="160"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
-            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="success" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CircleCheck" type="primary" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CircleCheck" type="success" @click="handleComplete(row)">完结</el-button>
             <el-button v-if="row.status === SettlementRequestStatus.COMPLETED.name" :icon="Back" type="warning" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
@@ -79,7 +79,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
-import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
+import {Back, CircleCheck, RefreshLeft, Search} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";

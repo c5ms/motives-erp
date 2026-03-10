@@ -6,6 +6,15 @@
         <app-grid-param label="加工合同号">
           <el-input v-model="productionSettlementGridParams.query.productionContractNo" clearable placeholder="请输入加工合同号"/>
         </app-grid-param>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="productionSettlementGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="productionSettlementGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="大货订单号">
+          <el-input v-model="productionSettlementGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="productionSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -13,7 +22,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryProductionSettlement()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryProductionSettlement(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryProductionSettlement(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -60,8 +69,8 @@
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="130"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算生成时间" prop="createAt" width="160"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
-            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="success" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CircleCheck" type="primary" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CircleCheck" type="success" @click="handleComplete(row)">完结</el-button>
             <el-button v-if="row.status === SettlementRequestStatus.COMPLETED.name" :icon="Back" type="warning" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
@@ -75,7 +84,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
-import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
+import {Back, CircleCheck, RefreshLeft, Search} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -96,6 +105,8 @@ import SettlementRequestStatus from "@/application/model/enums/SettlementRequest
 import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
 import ProductionSettlementItemList from "@/application/view/domain/settlement/ProductionSettlementItemList.vue";
 import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const productionSettlementGrid = useDataGrid<ProductionSettlementDto>();
 const productionSettlementGridParams = useDataGridParams<ProductionSettlementQuery>({});

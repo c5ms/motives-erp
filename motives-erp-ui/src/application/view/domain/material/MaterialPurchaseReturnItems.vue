@@ -7,7 +7,7 @@
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="handleSaveItems" v-if="isAnyEditing">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && permissions.edit()">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddReceiptItems()" :disabled="!permissions.add()">添加退料条目</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calendar" @click="handleAddReceiptItems()" :disabled="!permissions.add()">添加退料条目</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无退料单条目" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="center" label="ID" prop="item.id" width="80"/>
@@ -103,7 +103,7 @@
 
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plan} from "@icon-park/vue-next";
+import {Back, Calendar, Check, Delete, Edit, List} from "@element-plus/icons-vue";
 import type {MaterialPurchaseReturnDto} from "@/application/model/dto/MaterialPurchaseReturnDto"
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

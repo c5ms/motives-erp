@@ -12,8 +12,20 @@ public class ProductionScheduleQuery {
     @Schema(description = "工厂ID")
     private Long factoryId;
 
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
+
+    @Schema(description = "订单编号")
+    private String bulkOrderNo;
+
+    @Schema(description = "PO 号")
+    private String po;
 
     @Schema(description = "合同状态")
     private CompleteStatus contractStatus;

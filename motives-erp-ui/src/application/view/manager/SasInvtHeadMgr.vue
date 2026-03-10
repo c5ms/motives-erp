@@ -25,7 +25,7 @@
       <template #buttons>
         <el-button :icon="Upload" type="primary" @click="triggerImport()">导入</el-button>
         <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="query(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
         <input ref="importInputRef" accept=".xls,.xlsx,.pdf" type="file" style="display: none" @change="handleImportFile"/>
       </template>
 
@@ -62,26 +62,26 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
-import { Delete, Search, Undo, Upload } from '@icon-park/vue-next';
+import {onMounted, ref} from 'vue';
+import {Delete, RefreshLeft, Search, Upload} from "@element-plus/icons-vue";
 import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
-import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
-import type { SasInvtHeadQuery } from '@/application/model/query/SasInvtHeadQuery.ts';
+import type {SasInvtHeadDto} from '@/application/model/dto/SasInvtHeadDto.ts';
+import type {SasInvtHeadQuery} from '@/application/model/query/SasInvtHeadQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
-import { useOpenById } from '@/framework/util/useOpenById.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import {useOpenById} from '@/framework/util/useOpenById.ts';
+import {SystemFormats} from '@/application/common/const.ts';
 import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
 
 const grid = useDataGrid<SasInvtHeadDto>();
 const gridParams = useDataGridParams<SasInvtHeadQuery>({});
-const { id, backToList, openById, onBackToList } = useOpenById();
+const {id, backToList, openById, onBackToList} = useOpenById();
 const importInputRef = ref<HTMLInputElement | null>(null);
 
 const query = async (reset = false) => {

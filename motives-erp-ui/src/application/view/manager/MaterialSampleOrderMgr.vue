@@ -1,9 +1,15 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view  :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
+    <app-grid-view :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
       <template #form>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="orderGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款式">
+          <style-select-v2 v-model="orderGridParams.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="申请类别">
+          <el-input v-model.trim="orderGridParams.query.applyCategory" clearable placeholder="请输入申请类别"/>
         </app-grid-param>
         <app-grid-param label="物料类别">
           <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
@@ -14,12 +20,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryOrder(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryOrder(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -36,8 +42,8 @@
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialSampleOrderStatus)"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
             <el-button-group>
-              <el-button :disabled="!MaterialSampleOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
-              <el-button :disabled="!MaterialSampleOrderService.canStart(row)" :icon="Play" @click="handleStartProcess(row)">开始</el-button>
+              <el-button :disabled="!MaterialSampleOrderService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)">提交</el-button>
+              <el-button :disabled="!MaterialSampleOrderService.canStart(row)" :icon="VideoPlay" @click="handleStartProcess(row)">开始</el-button>
               <el-button :disabled="!MaterialSampleOrderService.canComplete(row)" :icon="Check" @click="handleCompleteProcess(row)">完成</el-button>
               <el-button :disabled="!MaterialSampleOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
             </el-button-group>
@@ -50,7 +56,7 @@
   <app-editor-window :editor="orderCreator" height="480px" title="新建物料开发单" width="640px">
     <app-editor-view :editor="orderCreator" show-logs @save="saveCreate">
       <template #buttons>
-        <el-button :icon="Save" :loading="orderCreator.isLoading" type="primary" @click="saveCreate">保存</el-button>
+        <el-button :icon="Check" :loading="orderCreator.isLoading" type="primary" @click="saveCreate">保存</el-button>
       </template>
       <template #default>
         <div class="px-1">
@@ -87,7 +93,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, CheckOne, Delete, Play, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, Delete, Plus, RefreshLeft, Search, VideoPlay} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";

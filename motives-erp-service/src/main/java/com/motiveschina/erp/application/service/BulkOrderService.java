@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
+import com.motiveschina.erp.application.model.command.BulkOrderSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.actions.BulkOrderAction;
@@ -57,29 +58,29 @@ public class BulkOrderService {
     private final ActionManager actionManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkOrderDto save(BulkOrderDto dto) {
+    public BulkOrderDto save(BulkOrderSaveCommand command) {
         var currentUser= ServiceUtils.getCurrentUser();
-        var bulkOrder = Optional.ofNullable(dto.getId()).map(bulkOrderRepository::require).orElseGet(BulkOrder::new);
+        var bulkOrder = Optional.ofNullable(command.getId()).map(bulkOrderRepository::require).orElseGet(BulkOrder::new);
 
-        bulkOrder.setCustomer(customerRepository.require(dto.getCustomerId()));
-        bulkOrder.setStyle(styleRepository.require(dto.getStyleId()));
-        bulkOrder.setOrderDate(dto.getOrderDate());
+        bulkOrder.setCustomer(customerRepository.require(command.getCustomerId()));
+        bulkOrder.setStyle(styleRepository.require(command.getStyleId()));
+        bulkOrder.setOrderDate(command.getOrderDate());
         bulkOrder.setStyleDescription(bulkOrder.getStyle().getStyleDescription());
-        bulkOrder.setPo(dto.getPo());
-        bulkOrder.setPoItem(dto.getPoItem());
-        bulkOrder.setUnitPrice(dto.getUnitPrice());
-        bulkOrder.setDeliveryDate(dto.getDeliveryDate());
-        bulkOrder.setDeliveryAddress(dto.getDeliveryAddress());
-        bulkOrder.setImage(dto.getImage());
-        bulkOrder.setCurrency(dto.getCurrency());
-        bulkOrder.setSizes(dto.getSizes());
-        bulkOrder.setColor(dto.getColor());
-        bulkOrder.setIncoterms(dto.getIncoterms());
-        bulkOrder.setPaymentMethod(dto.getPaymentMethod());
-        bulkOrder.setMainFabric(dto.getMainFabric());
-        bulkOrder.setMainComposition(dto.getMainComposition());
-        bulkOrder.setTakingFactory(dto.getTakingFactoryId() != null ? factoryRepository.findById(dto.getTakingFactoryId()).orElse(null) : null);
-        bulkOrder.setRemark(dto.getRemark());
+        bulkOrder.setPo(command.getPo());
+        bulkOrder.setPoItem(command.getPoItem());
+        bulkOrder.setUnitPrice(command.getUnitPrice());
+        bulkOrder.setDeliveryDate(command.getDeliveryDate());
+        bulkOrder.setDeliveryAddress(command.getDeliveryAddress());
+        bulkOrder.setImage(command.getImage());
+        bulkOrder.setCurrency(command.getCurrency());
+        bulkOrder.setSizes(command.getSizes());
+        bulkOrder.setColor(command.getColor());
+        bulkOrder.setIncoterms(command.getIncoterms());
+        bulkOrder.setPaymentMethod(command.getPaymentMethod());
+        bulkOrder.setMainFabric(command.getMainFabric());
+        bulkOrder.setMainComposition(command.getMainComposition());
+        bulkOrder.setTakingFactory(command.getTakingFactoryId() != null ? factoryRepository.findById(command.getTakingFactoryId()).orElse(null) : null);
+        bulkOrder.setRemark(command.getRemark());
         bulkOrder.setDeptId(currentUser.getDeptId());
 
         if (bulkOrder.isNew()) {
@@ -88,8 +89,8 @@ public class BulkOrderService {
             bulkOrder.setQuotationStatus(CompleteStatus.PENDING);
         }
 
-        if (dto.getQuotationId() != null) {
-            bulkOrder.applyQuotation(bulkQuotationRepository.require(dto.getQuotationId()));
+        if (command.getQuotationId() != null) {
+            bulkOrder.applyQuotation(bulkQuotationRepository.require(command.getQuotationId()));
         }
 
         var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
@@ -191,6 +192,7 @@ public class BulkOrderService {
             .and(StringUtils.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(BulkOrder.Fields.po), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.style).get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.takingFactory).get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkOrder.Fields.status), query.getStatus()))
             .getSpec();
         return bulkOrderRepository.findAll(spec, pageable).map(bulkOrderConverter::toQueryResult);
@@ -212,10 +214,8 @@ public class BulkOrderService {
             return;
         }
 
-        if (bulkOrder.getTotalOrderQuantity() > bulkOrder.getScheduledQuantity()) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
             productionManager.request(bulkOrder);
-        }
 
         if (null != bulkOrder.getBom()) {
             bulkOrder.getBom().tidy();

@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import MaterialPurchaseContractSelectWindow from "@/application/view/support/select/MaterialPurchaseContractSelectWindow.vue";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto";

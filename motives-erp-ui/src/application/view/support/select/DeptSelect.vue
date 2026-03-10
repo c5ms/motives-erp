@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Refresh} from "@icon-park/vue-next";
+import {Refresh} from "@element-plus/icons-vue";
 import dingDeptApi from "@/application/api/dingDeptApi.ts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto.ts";
 

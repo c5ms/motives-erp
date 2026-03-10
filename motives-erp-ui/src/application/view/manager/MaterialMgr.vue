@@ -25,6 +25,16 @@
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
+        <app-grid-param label="客户品号">
+          <el-input v-model="materialGridParams.query.customerArticle" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
+        <app-grid-param label="关键字">
+          <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索供应商品号和我司品号">
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="materialGridParams.query.supplierId" clearable/>
         </app-grid-param>
@@ -34,12 +44,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateMaterial">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateMaterial">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryMaterial()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryMaterial(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryMaterial(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -78,10 +88,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>
-              <el-button v-if="MaterialService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="MaterialService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="MaterialService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-              <el-button :icon="Copy" @click="handleCopyMaterial(row)"></el-button>
+              <el-button v-if="MaterialService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="MaterialService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
+              <el-button v-if="MaterialService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
+              <el-button :icon="CopyDocument" @click="handleCopyMaterial(row)"></el-button>
               <el-button :disabled="!MaterialService.canDelete(row)" :icon="Delete" @click="deleteMaterial(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -94,10 +104,10 @@
       <app-editor-view :editor="materialEditor" show-logs @save="saveMaterial(materialEditor.data)">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!MaterialService.canEdit(materialEditor.data)" :icon="Save" :loading="materialEditor.isLoading" @click="saveMaterial(materialEditor.data)">保存</el-button>
-            <el-button :disabled="!MaterialService.canSubmit(materialEditor.data)" :icon="CheckOne" :loading="materialEditor.isLoading" @click="handleSubmit(materialEditor.data)">提交</el-button>
-            <el-button :disabled="!MaterialService.canEnable(materialEditor.data)" :icon="CheckOne" :loading="materialEditor.isLoading" @click="handleEnable(materialEditor.data)">启用</el-button>
-            <el-button :disabled="!MaterialService.canDisable(materialEditor.data)" :icon="CloseOne" :loading="materialEditor.isLoading" @click="handleDisable(materialEditor.data)">禁用</el-button>
+            <el-button :disabled="!MaterialService.canEdit(materialEditor.data)" :icon="Check" :loading="materialEditor.isLoading" @click="saveMaterial(materialEditor.data)">保存</el-button>
+            <el-button :disabled="!MaterialService.canSubmit(materialEditor.data)" :icon="CircleCheck" :loading="materialEditor.isLoading" @click="handleSubmit(materialEditor.data)">提交</el-button>
+            <el-button :disabled="!MaterialService.canEnable(materialEditor.data)" :icon="CircleCheck" :loading="materialEditor.isLoading" @click="handleEnable(materialEditor.data)">启用</el-button>
+            <el-button :disabled="!MaterialService.canDisable(materialEditor.data)" :icon="CircleClose" :loading="materialEditor.isLoading" @click="handleDisable(materialEditor.data)">禁用</el-button>
             <el-button :disabled="!MaterialService.canDelete(materialEditor.data)" :icon="Delete" :loading="materialEditor.isLoading" @click="deleteMaterial(materialEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -239,7 +249,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

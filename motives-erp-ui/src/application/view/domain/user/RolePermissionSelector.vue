@@ -14,9 +14,9 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, watch } from "vue";
+import {computed, watch} from "vue";
 import permissions from "@/application/common/permissions.ts";
-import type { Permission } from "@/framework/util/Security.ts";
+import type {Permission} from "@/framework/util/Security.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 
 const props = defineProps<{ modelValue: string[] }>();
@@ -41,7 +41,7 @@ watch(
     const filtered = onlyValid(list);
     if (filtered.length !== list.length) emit("update:modelValue", filtered);
   },
-  { immediate: true },
+  {immediate: true},
 );
 
 const groups = computed(() => {
@@ -50,7 +50,7 @@ const groups = computed(() => {
     const key = p.group;
     let g = map.get(key);
     if (!g) {
-      g = { key, label: key, items: [] };
+      g = {key, label: key, items: []};
       map.set(key, g);
     }
     g.items.push(p);

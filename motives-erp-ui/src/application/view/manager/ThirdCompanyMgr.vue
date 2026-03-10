@@ -17,11 +17,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateThirdCompany()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateThirdCompany()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryThirdCompany()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryThirdCompany(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryThirdCompany(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="thirdCompanyGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
@@ -39,10 +39,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="ThirdCompanyService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="ThirdCompanyService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="ThirdCompanyService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-              <el-button :icon="Copy" @click="handleCopyThirdCompany(row)"></el-button>
+              <el-button v-if="ThirdCompanyService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="ThirdCompanyService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
+              <el-button v-if="ThirdCompanyService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
+              <el-button :icon="CopyDocument" @click="handleCopyThirdCompany(row)"></el-button>
               <el-button :disabled="!ThirdCompanyService.canDelete(row)" :icon="Delete" @click="deleteThirdCompany(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -53,10 +53,10 @@
       <app-editor-view :editor="thirdCompanyEditor" show-logs @save="saveThirdCompany">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!ThirdCompanyService.canEdit(thirdCompanyEditor.data)" :icon="Save" :loading="thirdCompanyEditor.isLoading" @click="saveThirdCompany">保存</el-button>
-            <el-button :disabled="!ThirdCompanyService.canSubmit(thirdCompanyEditor.data)" :icon="CheckOne" :loading="thirdCompanyEditor.isLoading" @click="handleSubmit(thirdCompanyEditor.data)">提交</el-button>
-            <el-button :disabled="!ThirdCompanyService.canEnable(thirdCompanyEditor.data)" :icon="CheckOne" :loading="thirdCompanyEditor.isLoading" @click="handleEnable(thirdCompanyEditor.data)">启用</el-button>
-            <el-button :disabled="!ThirdCompanyService.canDisable(thirdCompanyEditor.data)" :icon="CloseOne" :loading="thirdCompanyEditor.isLoading" @click="handleDisable(thirdCompanyEditor.data)">停用</el-button>
+            <el-button :disabled="!ThirdCompanyService.canEdit(thirdCompanyEditor.data)" :icon="Check" :loading="thirdCompanyEditor.isLoading" @click="saveThirdCompany">保存</el-button>
+            <el-button :disabled="!ThirdCompanyService.canSubmit(thirdCompanyEditor.data)" :icon="CircleCheck" :loading="thirdCompanyEditor.isLoading" @click="handleSubmit(thirdCompanyEditor.data)">提交</el-button>
+            <el-button :disabled="!ThirdCompanyService.canEnable(thirdCompanyEditor.data)" :icon="CircleCheck" :loading="thirdCompanyEditor.isLoading" @click="handleEnable(thirdCompanyEditor.data)">启用</el-button>
+            <el-button :disabled="!ThirdCompanyService.canDisable(thirdCompanyEditor.data)" :icon="CircleClose" :loading="thirdCompanyEditor.isLoading" @click="handleDisable(thirdCompanyEditor.data)">停用</el-button>
             <el-button :disabled="!ThirdCompanyService.canDelete(thirdCompanyEditor.data)" :icon="Delete" :loading="thirdCompanyEditor.isLoading" @click="deleteThirdCompany(thirdCompanyEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -154,7 +154,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

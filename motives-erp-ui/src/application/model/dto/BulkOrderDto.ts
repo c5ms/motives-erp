@@ -1,18 +1,18 @@
-import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
-import type { BulkBudgetDto } from '@/application/model/dto/BulkBudgetDto.ts';
-import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
-import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
-import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
-import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
-import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type {BulkBomDto} from '@/application/model/dto/BulkBomDto.ts';
+import type {BulkBudgetDto} from '@/application/model/dto/BulkBudgetDto.ts';
+import type {BulkBudgetItemDto} from '@/application/model/dto/BulkBudgetItemDto.ts';
+import type {BulkOrderItemDto} from '@/application/model/dto/BulkOrderItemDto.ts';
+import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto.ts';
+import type {BulkTechnicDto} from '@/application/model/dto/BulkTechnicDto.ts';
+import type {CustomerDto} from '@/application/model/dto/CustomerDto.ts';
+import type {FactoryDto} from '@/application/model/dto/FactoryDto.ts';
+import type {StyleDto} from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkOrderDto {
   id?: number;
-  ?: number;
-  ?: string;
-  ?: string;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
   $action?: {
     edit: boolean;
     submit: boolean;
@@ -44,7 +44,6 @@ export interface BulkOrderDto {
   color?: string;
   totalOrderQuantity?: number;
   totalOrderAmount?: number;
-  scheduledAmount?: number;
   incoterms?: string;
   paymentMethod?: string;
   mainFabric?: string;
@@ -57,7 +56,6 @@ export interface BulkOrderDto {
   quotationStatus?: string;
   budgetStatus?: string;
   scheduleStatus?: string;
-  scheduledQuantity?: number;
-  producedQuantity?: number;
   productionStatus?: string;
+  productionScheduleId?: number;
 }

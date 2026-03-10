@@ -30,7 +30,7 @@
 
           <template #buttons>
             <el-button :icon="Search" type="primary" @click="queryUser()">查询</el-button>
-            <el-button :icon="Undo" type="primary" @click="queryUser(true)">重置</el-button>
+            <el-button :icon="RefreshLeft" type="primary" @click="queryUser(true)">重置</el-button>
           </template>
 
           <template #data>
@@ -136,7 +136,7 @@
             </el-descriptions-item>
           </el-descriptions>
 
-          <app-panel title="角色授权" :icon="DocDetail">
+          <app-panel title="角色授权" :icon="Document">
             <template #buttons>
               <template v-if="!rolesEditing">
                 <el-button size="small" type="primary" @click="startEditRoles" :icon="Edit">授权</el-button>
@@ -146,7 +146,7 @@
                 <el-button size="small" @click="cancelEditRoles">取消</el-button>
               </template>
             </template>
-            <div  class="role-checkbox-list">
+            <div class="role-checkbox-list">
               <el-checkbox-group v-model="userEditor.data.roleIds" :disabled="!rolesEditing">
                 <el-checkbox v-for="r in roleList" :key="r.id" :label="r.id" class="role-checkbox-item">
                   {{ r.name }}
@@ -162,7 +162,7 @@
 
 <script lang="ts" setup>
 import {nextTick, onMounted, ref, useTemplateRef} from "vue";
-import {Check, DocDetail, Edit, Folder, Refresh, Search, Undo} from "@icon-park/vue-next";
+import {Check, Document, Edit, Folder, Refresh, RefreshLeft, Search} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -178,7 +178,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto";
 import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
-import type { RoleDto } from "@/application/model/dto/RoleDto.ts";
+import type {RoleDto} from "@/application/model/dto/RoleDto.ts";
 import dingDeptApi from "@/application/api/dingDeptApi.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import roleApi from "@/application/api/roleApi.ts";
@@ -306,7 +306,7 @@ const handleEdit = async (user: DingUserDto) => {
       userEditor.close();
       return;
     }
-    userEditor.edit({ ...detail, roleIds: detail.roleIds ?? [] });
+    userEditor.edit({...detail, roleIds: detail.roleIds ?? []});
     roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
     rolesEditing.value = false;
   } catch (e) {
@@ -323,7 +323,7 @@ const saveUserRoles = async () => {
     await dingUserApi.saveUserRoles(data.id, data.roleIds ?? []);
     Notifier.messageSuccess("角色已保存");
     const detail = await dingUserApi.getById(data.id);
-    userEditor.merge({ ...detail, roleIds: detail.roleIds ?? [] });
+    userEditor.merge({...detail, roleIds: detail.roleIds ?? []});
     roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
     rolesEditing.value = false;
   } catch (e) {

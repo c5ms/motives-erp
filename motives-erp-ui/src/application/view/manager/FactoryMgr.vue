@@ -2,6 +2,11 @@
   <app-page>
     <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
       <template #form>
+        <app-grid-param label="加工厂编码">
+          <el-input v-model="factoryGridParams.query.code" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
         <app-grid-param label="名称">
           <el-input v-model="factoryGridParams.query.name" clearable>
             <template #prepend>包含</template>
@@ -17,11 +22,11 @@
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateFactory()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateFactory()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryFactory()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryFactory(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryFactory(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="factoryGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
@@ -46,10 +51,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="FactoryService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="FactoryService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="FactoryService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-              <el-button :icon="Copy" @click="handleCopyFactory(row)"></el-button>
+              <el-button v-if="FactoryService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="FactoryService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
+              <el-button v-if="FactoryService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
+              <el-button :icon="CopyDocument" @click="handleCopyFactory(row)"></el-button>
               <el-button :disabled="!FactoryService.canDelete(row)" :icon="Delete" @click="deleteFactory(row)"></el-button>
             </el-button-group>
           </el-table-column>
@@ -60,10 +65,10 @@
       <app-editor-view :editor="factoryEditor" show-logs @save="saveFactory">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!FactoryService.canEdit(factoryEditor.data)" :icon="Save" :loading="factoryEditor.isLoading" @click="saveFactory">保存</el-button>
-            <el-button :disabled="!FactoryService.canSubmit(factoryEditor.data)" :icon="CheckOne" :loading="factoryEditor.isLoading" @click="handleSubmit(factoryEditor.data)">提交</el-button>
-            <el-button :disabled="!FactoryService.canEnable(factoryEditor.data)" :icon="CheckOne" :loading="factoryEditor.isLoading" @click="handleEnable(factoryEditor.data)">启用</el-button>
-            <el-button :disabled="!FactoryService.canDisable(factoryEditor.data)" :icon="CloseOne" :loading="factoryEditor.isLoading" @click="handleDisable(factoryEditor.data)">停用</el-button>
+            <el-button :disabled="!FactoryService.canEdit(factoryEditor.data)" :icon="Check" :loading="factoryEditor.isLoading" @click="saveFactory">保存</el-button>
+            <el-button :disabled="!FactoryService.canSubmit(factoryEditor.data)" :icon="CircleCheck" :loading="factoryEditor.isLoading" @click="handleSubmit(factoryEditor.data)">提交</el-button>
+            <el-button :disabled="!FactoryService.canEnable(factoryEditor.data)" :icon="CircleCheck" :loading="factoryEditor.isLoading" @click="handleEnable(factoryEditor.data)">启用</el-button>
+            <el-button :disabled="!FactoryService.canDisable(factoryEditor.data)" :icon="CircleClose" :loading="factoryEditor.isLoading" @click="handleDisable(factoryEditor.data)">停用</el-button>
             <el-button :disabled="!FactoryService.canDelete(factoryEditor.data)" :icon="Delete" :loading="factoryEditor.isLoading" @click="deleteFactory(factoryEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -227,7 +232,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

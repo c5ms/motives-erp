@@ -19,7 +19,7 @@
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryFile()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryFile(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryFile(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -56,7 +56,7 @@
         <el-form-item :rules="[{required: true, message: '请选择要上传的文件'}]" label="文件" prop="file">
           <el-upload ref="uploadRef" :auto-upload="false" :limit="1" :on-change="handleFileChange" :on-remove="handleFileRemove" drag>
             <el-icon class="el-icon--upload">
-              <UploadWeb/>
+              <UploadFilled/>
             </el-icon>
             <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
             <template #tip>
@@ -91,7 +91,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
-import {Delete, Download, Search, Undo, Upload, UploadWeb} from "@icon-park/vue-next";
+import {Delete, Download, RefreshLeft, Search, Upload, UploadFilled} from "@element-plus/icons-vue";
 import type {FormInstance, UploadFile, UploadInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

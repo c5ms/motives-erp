@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="Send" title="交付记录">
+  <app-panel :icon="Position" title="交付记录">
     <template #buttons>
       <el-button :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAddDelivery">新增交付</el-button>
     </template>
@@ -46,7 +46,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Back, Check, Delete, Edit, Plus, Send} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, Plus, Position} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"

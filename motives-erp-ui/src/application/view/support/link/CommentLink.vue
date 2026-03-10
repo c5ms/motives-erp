@@ -6,7 +6,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Comment} from "@icon-park/vue-next";
+import {Comment} from "@element-plus/icons-vue";
 import {computed, ref} from "vue";
 import CommentDrawer from "@/application/view/domain/comment/CommentDrawer.vue";
 

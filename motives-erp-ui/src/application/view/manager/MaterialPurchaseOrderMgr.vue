@@ -14,12 +14,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryList()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryList(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryList(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -61,7 +61,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="editor.isLoading" size="default" type="primary" @click="save">保存</el-button>
+        <el-button :icon="Check" :loading="editor.isLoading" size="default" type="primary" @click="save">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -71,7 +71,7 @@
 
 <script lang="ts" setup>
 import {ref} from "vue";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -91,9 +91,9 @@ import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi
 import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 
 const grid = useDataGrid<materialPurchaseOrderDto>();
 const gridQuery = useDataGridParams<MaterialPurchaseOrderQuery>();

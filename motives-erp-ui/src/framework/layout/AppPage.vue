@@ -5,11 +5,11 @@
     <nav class="bg-gray-200 border-b border-b-gray-300 shadow px-1 py-1.5 sticky top-0 z-20">
       <div class="flex justify-between items-center">
         <div class="flex items-center  ">
-          <el-button link :icon="route.meta['icon'] || Home">
+          <el-button link :icon="route.meta['icon'] || HomeFilled">
             <span class="text-gray-800 ">{{ route.meta['group'] || '首页' }}</span>
           </el-button>
-          <app-icon v-if="route.meta['group']" :icon="Right"/>
-          <el-button v-if="route.meta['group'] && route.meta['title']" link :icon="ApplicationOne">
+          <app-icon v-if="route.meta['group']" :icon="ArrowRight"/>
+          <el-button v-if="route.meta['group'] && route.meta['title']" link :icon="Menu">
             <span class="text-gray-800">{{ route.meta['title'] }}</span>
           </el-button>
         </div>
@@ -37,7 +37,7 @@
 
 <script lang="ts" setup>
 
-import {ApplicationOne, Home, Refresh, Right, Share} from "@icon-park/vue-next";
+import {ArrowRight, HomeFilled, Menu, Refresh, Share} from "@element-plus/icons-vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute} from "vue-router";
 import {inject} from "vue";
@@ -52,15 +52,13 @@ const props = defineProps({
 });
 
 const route = useRoute();
-const layout= inject('layout') as any;
 
 const handleOpenInNewTab = () => {
   window.open(window.location.href, route.name?.toString());
 };
 
 const handleRefresh = () => {
-  layout.refresh();
+  window.document.body.dispatchEvent(new Event('refresh_app_page'))
 }
-
 
 </script>

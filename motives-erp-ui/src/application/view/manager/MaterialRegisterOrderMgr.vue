@@ -24,15 +24,18 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="orderGridParams.query.customerId" clearable/>
         </app-grid-param>
+        <app-grid-param label="物料类型">
+          <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreate">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryOrder(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryOrder(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -48,8 +51,8 @@
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
             <el-button-group>
-              <el-button v-if="MaterialRegisterOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"/>
-              <el-button :icon="Copy" @click="handleCopyOrder(row)"/>
+              <el-button v-if="MaterialRegisterOrderService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopyOrder(row)"/>
               <el-button :disabled="!MaterialRegisterOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
             </el-button-group>
           </el-table-column>
@@ -61,8 +64,8 @@
       <app-editor-view :editor="orderEditor" show-logs @save="saveOrder(orderEditor.data)">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!MaterialRegisterOrderService.canEdit(orderEditor.data)" :icon="Save" :loading="orderEditor.isLoading" @click="saveOrder(orderEditor.data)">保存</el-button>
-            <el-button :disabled="!MaterialRegisterOrderService.canSubmit(orderEditor.data)" :icon="CheckOne" :loading="orderEditor.isLoading" @click="handleSubmit(orderEditor.data)">提交</el-button>
+            <el-button :disabled="!MaterialRegisterOrderService.canEdit(orderEditor.data)" :icon="Check" :loading="orderEditor.isLoading" @click="saveOrder(orderEditor.data)">保存</el-button>
+            <el-button :disabled="!MaterialRegisterOrderService.canSubmit(orderEditor.data)" :icon="CircleCheck" :loading="orderEditor.isLoading" @click="handleSubmit(orderEditor.data)">提交</el-button>
             <el-button :disabled="!MaterialRegisterOrderService.canDelete(orderEditor.data)" :icon="Delete" :loading="orderEditor.isLoading" @click="deleteOrder(orderEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -163,9 +166,9 @@
                   </el-form-item>
                 </div>
               </app-panel>
-              <app-panel title="规格明细" :icon="DocDetail">
+              <app-panel title="规格明细" :icon="Document">
                 <template #buttons>
-                  <el-button :icon="Add" @click="addItem">新增明细</el-button>
+                  <el-button :icon="Plus" @click="addItem">新增明细</el-button>
                 </template>
                 <el-table :data="orderEditor.data.items ?? []" border>
                   <el-table-column label="规格" min-width="90">
@@ -235,7 +238,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
-import {Add, CheckOne, Copy, Delete, DocDetail, Edit, Save, Search, Setting, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CopyDocument, Delete, Document, Edit, Plus, RefreshLeft, Search, Setting, Warning} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -261,7 +264,6 @@ import MaterialTypeSelect from "@/application/view/support/select/MaterialTypeSe
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import {Warning} from "@element-plus/icons-vue";
 import {watchDebounced} from "@vueuse/core";
 
 const orderForm = useTemplateRef<FormInstance>("orderForm");

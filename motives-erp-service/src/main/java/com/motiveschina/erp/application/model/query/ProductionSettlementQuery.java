@@ -22,5 +22,14 @@ public class ProductionSettlementQuery {
 
     @Schema(description = "结算状态")
     private SettlementRequestStatus status;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
 }
 

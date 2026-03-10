@@ -13,12 +13,12 @@
     </template>
 
     <template #title>
-      <el-button :icon="Add" type="primary" @click="handleCreate()">新建报关受理</el-button>
+      <el-button :icon="Plus" type="primary" @click="handleCreate()">新建报关受理</el-button>
     </template>
 
     <template #buttons>
       <el-button :icon="Search" type="primary" @click="queryDec()">查询</el-button>
-      <el-button :icon="Undo" type="primary" @click="queryDec(true)">重置</el-button>
+      <el-button :icon="RefreshLeft" type="primary" @click="queryDec(true)">重置</el-button>
     </template>
 
     <template #data>
@@ -51,7 +51,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="decCreator.isLoading" type="primary" @click="saveCreate">保存并进入编辑</el-button>
+        <el-button :icon="Check" :loading="decCreator.isLoading" type="primary" @click="saveCreate">保存并进入编辑</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -62,7 +62,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import type {CusExpDecDto} from "@/application/model/dto/CusExpDecDto.ts"

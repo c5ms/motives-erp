@@ -15,16 +15,22 @@
         <app-grid-param label="类型">
           <app-dict-select v-model="warehouseGridParams.query.type" :dictionary="SysDictionary.WarehouseType" placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="warehouseGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="货代">
+          <forwarder-select-v2 v-model="warehouseGridParams.query.forwarderId" clearable placeholder="全部"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="warehouseGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-param>
       </template>
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateWarehouse()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateWarehouse()">新建</el-button>
       </template>
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryWarehouse()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryWarehouse(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryWarehouse(true)">重置</el-button>
       </template>
       <template #data>
         <el-table :data="warehouseGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
@@ -40,10 +46,10 @@
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="WarehouseService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"/>
-              <el-button v-if="WarehouseService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"/>
-              <el-button v-if="WarehouseService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"/>
-              <el-button :icon="Copy" @click="handleCopyWarehouse(row)"/>
+              <el-button v-if="WarehouseService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
+              <el-button v-if="WarehouseService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"/>
+              <el-button v-if="WarehouseService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopyWarehouse(row)"/>
               <el-button :disabled="!WarehouseService.canDelete(row)" :icon="Delete" @click="deleteWarehouse(row)"/>
             </el-button-group>
           </el-table-column>
@@ -54,10 +60,10 @@
       <app-editor-view :editor="warehouseEditor" show-logs @save="saveWarehouse">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!WarehouseService.canEdit(warehouseEditor.data)" :icon="Save" :loading="warehouseEditor.isLoading" @click="saveWarehouse">保存</el-button>
-            <el-button :disabled="!WarehouseService.canSubmit(warehouseEditor.data)" :icon="CheckOne" :loading="warehouseEditor.isLoading" @click="handleSubmit(warehouseEditor.data)">提交</el-button>
-            <el-button :disabled="!WarehouseService.canEnable(warehouseEditor.data)" :icon="CheckOne" :loading="warehouseEditor.isLoading" @click="handleEnable(warehouseEditor.data)">启用</el-button>
-            <el-button :disabled="!WarehouseService.canDisable(warehouseEditor.data)" :icon="CloseOne" :loading="warehouseEditor.isLoading" @click="handleDisable(warehouseEditor.data)">停用</el-button>
+            <el-button :disabled="!WarehouseService.canEdit(warehouseEditor.data)" :icon="Check" :loading="warehouseEditor.isLoading" @click="saveWarehouse">保存</el-button>
+            <el-button :disabled="!WarehouseService.canSubmit(warehouseEditor.data)" :icon="CircleCheck" :loading="warehouseEditor.isLoading" @click="handleSubmit(warehouseEditor.data)">提交</el-button>
+            <el-button :disabled="!WarehouseService.canEnable(warehouseEditor.data)" :icon="CircleCheck" :loading="warehouseEditor.isLoading" @click="handleEnable(warehouseEditor.data)">启用</el-button>
+            <el-button :disabled="!WarehouseService.canDisable(warehouseEditor.data)" :icon="CircleClose" :loading="warehouseEditor.isLoading" @click="handleDisable(warehouseEditor.data)">停用</el-button>
             <el-button :disabled="!WarehouseService.canDelete(warehouseEditor.data)" :icon="Delete" :loading="warehouseEditor.isLoading" @click="deleteWarehouse(warehouseEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -118,7 +124,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef, watch} from "vue";
-import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

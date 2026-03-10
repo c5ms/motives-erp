@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="Dollar" title="费用明细">
+  <app-panel :icon="Money" title="费用明细">
     <template #buttons>
       <el-button :disabled="!canEdit" :icon="Plus" type="primary" @click="handleAdd()">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
@@ -41,7 +41,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Check, Delete, Dollar, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Money, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

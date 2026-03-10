@@ -46,7 +46,7 @@
       <el-table-column align="center" fixed="right" label="操作" width="130" v-slot="{ row }">
         <app-array-editor-state :item="row"/>
         <el-button-group>
-          <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>
+          <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="CopyDocument" type="primary" @click="copyOne(row)"/>
           <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
@@ -56,7 +56,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Back, Check, Copy, Delete, Edit, List, Plus} from "@icon-park/vue-next";
+import {Back, Check, CopyDocument, Delete, Edit, List, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"

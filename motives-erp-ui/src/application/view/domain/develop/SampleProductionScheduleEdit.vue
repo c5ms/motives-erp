@@ -1,25 +1,25 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
 
-  <hero-header>
-    <template #title>
-      <span>{{ detail.data?.sampleOrder?.no ?? '打样排产' }}</span>
-    </template>
-    <template #meta>
-      {{ detail.data?.sampleOrder?.customer?.shortName ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleNo ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}
-    </template>
-    <template #stats>
-      <hero-stat label="件数">{{ detail.data?.sampleOrder?.totalQuantity ?? 0 }}</hero-stat>
-      <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
-      <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, {currency: detail.data?.sampleOrder?.chargeCurrency}) ?? '-' }}</hero-stat>
-    </template>
-  </hero-header>
+    <hero-header>
+      <template #title>
+        <span>{{ detail.data?.sampleOrder?.no ?? '打样排产' }}</span>
+      </template>
+      <template #meta>
+        {{ detail.data?.sampleOrder?.customer?.shortName ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleNo ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}
+      </template>
+      <template #stats>
+        <hero-stat label="件数">{{ detail.data?.sampleOrder?.totalQuantity ?? 0 }}</hero-stat>
+        <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
+        <hero-stat label="收费">{{ utils.formatter.money(detail.data?.sampleOrder?.totalChargeAmount, {currency: detail.data?.sampleOrder?.chargeCurrency}) ?? '-' }}</hero-stat>
+      </template>
+    </hero-header>
 
-  <template #buttons>
-    <el-button-group>
-      <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CheckOne" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
-    </el-button-group>
-  </template>
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CircleCheck" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+      </el-button-group>
+    </template>
 
     <div class="space-y-1">
       <app-panel title="打样单信息">
@@ -70,7 +70,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Back, Calendar, CheckOne, Edit} from "@icon-park/vue-next";
+import {Back, Calendar, CircleCheck, Edit} from "@element-plus/icons-vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

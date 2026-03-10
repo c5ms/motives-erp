@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady" >
+  <app-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady">
 
     <hero-header :title="contractDetail.data!.no ?? '采购合同'">
       <template #meta>
@@ -27,14 +27,14 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="contractDetail.data!.$action?.review" :icon="CheckOne" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+        <el-button v-if="contractDetail.data!.$action?.review" :icon="CircleCheck" :loading="contractDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
         <el-button v-if="contractDetail.data!.$action?.revoke" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="contractDetail.data!.$action?.delete" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="DocDetail" title="基本信息">
+      <app-panel :icon="Document" title="基本信息">
         <template #buttons>
           <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSaveContract">保存</el-button>
           <el-button v-if="!contractDetail.isEditing && contractDetail.data!.$action?.edit" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
@@ -85,7 +85,7 @@ import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, CheckOne, Close, Delete, DocDetail, Edit} from "@icon-park/vue-next";
+import {Back, Check, CircleCheck, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

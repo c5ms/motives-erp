@@ -75,7 +75,7 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from 'vue'
-import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Delete, List, Plus, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"

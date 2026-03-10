@@ -164,23 +164,23 @@ public class MaterialRequest extends AbstractDomainRoot {
     /**
      * 批量更新采购数量
      *
-     * @param purchaseSchedules 已经安排所有物料采购
+     * @param purchases 已经安排所有物料采购
      */
-    public void updateQuantity(List<MaterialPurchaseSchedule> purchaseSchedules) {
-        if (purchaseSchedules == null || purchaseSchedules.isEmpty()) {
+    public void updateQuantity(List<MaterialPurchaseSchedule> purchases) {
+        if (purchases == null || purchases.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO, this.quantity.getTransferQty());
             this.isCompletable = false;
             return;
         }
 
-        var totalPurchaseQty = purchaseSchedules.stream()
+        var totalPurchaseQty = purchases.stream()
             .map(MaterialPurchaseSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty, this.quantity.getTransferQty());
 
-        this.isCompletable = purchaseSchedules.stream().allMatch(purchaseSchedule -> purchaseSchedule.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE);
+        this.isCompletable = purchases.stream().allMatch(purchaseSchedule -> purchaseSchedule.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE);
     }
 
     /**

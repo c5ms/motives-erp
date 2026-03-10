@@ -11,6 +11,9 @@
         <app-grid-param label="款式">
           <style-select-v2 v-model="bulkOrderGridParams.query.styleId" clearable placeholder="请选择款式"/>
         </app-grid-param>
+        <app-grid-param label="接单工厂">
+          <factory-select-v2 v-model="bulkOrderGridParams.query.factoryId" clearable placeholder="请选择工厂"/>
+        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -20,12 +23,12 @@
       </template>
 
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateBulkOrder">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateBulkOrder">新建</el-button>
       </template>
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryBulkOrder()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryBulkOrder(true)">重置</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryBulkOrder(true)">重置</el-button>
       </template>
 
       <template #data>
@@ -62,9 +65,11 @@
           </el-table-column>
           <el-table-column label="物料清单" prop="bom.no" width="130" v-slot="{row}">
             <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
+            <el-button v-else :icon="Document" link @click="handleCreateBom(row)">去创建</el-button>
           </el-table-column>
           <el-table-column label="预算单" prop="bulkBudget.no" width="130" v-slot="{row}">
             <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
+            <el-button v-else :icon="Document" link @click="handleCreateBudget(row)">去创建</el-button>
           </el-table-column>
           <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">
             <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
@@ -74,7 +79,7 @@
           <el-table-column label="操作" align="center" fixed="right" width="160" v-slot="{row}">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>
-              <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopyBulkOrder(row)"/>
               <el-button :disabled="row.$action.delete" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
           </el-table-column>
@@ -83,10 +88,10 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
+  <app-editor-window :editor="bulkOrderCreator" height="600px" title="创建销售订单" width="1000px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
       <el-form ref="bulkOrderCreateForm" :model="bulkOrderCreator.data" label-width="10em" @submit.prevent>
-        <div class="grid grid-cols-2 p-8 pr-12">
+        <div class="grid grid-cols-2 pt-8 pr-12">
           <el-form-item :rules="[{required: true, message: '客户必填'}]" label="来单客户" prop="customerId">
             <customer-select-v2 v-model="bulkOrderCreator.data.customerId"/>
           </el-form-item>
@@ -111,8 +116,17 @@
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
           </el-form-item>
+          <el-form-item :rules="[{required: true, message: '价格条款必填'}]" label="价格条款" prop="incoterms">
+            <app-dict-select v-model="bulkOrderCreator.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择"/>
+          </el-form-item>
+          <el-form-item :rules="[{required: true, message: '支付方式必填'}]" label="支付方式" prop="paymentMethod">
+            <app-dict-select v-model="bulkOrderCreator.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择"/>
+          </el-form-item>
           <el-form-item label="接单工厂" prop="takingFactoryId">
             <factory-select-v2 v-model="bulkOrderCreator.data.takingFactoryId" clearable placeholder="请选择接单工厂"/>
+          </el-form-item>
+          <el-form-item :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
+            <el-input v-model="bulkOrderCreator.data.color" clearable placeholder="请输入成衣颜色"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
             <el-input v-model.trim="bulkOrderCreator.data.styleDescription" :rows="3" clearable maxlength="500" placeholder="请输入款描述" type="textarea"/>
@@ -123,7 +137,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button :icon="Save" :loading="bulkOrderCreator.isLoading" size="default" type="primary" @click="saveBulkOrder">保存</el-button>
+        <el-button :icon="Check" :loading="bulkOrderCreator.isLoading" size="default" type="primary" @click="saveBulkOrder">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
@@ -133,8 +147,8 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {onMounted, useTemplateRef} from "vue";
+import {Check, CopyDocument, Delete, Document, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -157,7 +171,7 @@ import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
@@ -168,12 +182,16 @@ import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
+import {putQuickActions} from "@/framework/util/QuickActions.ts";
+import {useRouter} from "vue-router";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
 const bulkOrderGrid = useDataGrid<BulkOrderDto>();
 const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
 const {id, backToList, openById, onBackToList} = useOpenById();
+const router = useRouter();
+
 const queryBulkOrder = async (reset: boolean = false) => {
   try {
     reset && bulkOrderGridParams.reset();
@@ -223,9 +241,6 @@ const handleCopyBulkOrder = (bulkOrder: BulkOrderDto) => {
     delete copy.version;
     copy.no = undefined;
     copy.items = copy.items?.filter((item: BulkOrderItemDto) => !item.isSample)
-    copy.items?.forEach((item: BulkOrderItemDto) => {
-      delete item.id
-    })
     bulkOrderCreator.edit(copy);
   } catch (e) {
     bulkOrderCreator.addError(e as Error);
@@ -235,9 +250,8 @@ const handleCopyBulkOrder = (bulkOrder: BulkOrderDto) => {
 const saveBulkOrder = async () => {
   await get(bulkOrderCreateForm)?.validate();
   try {
-    const saveData = {...bulkOrderCreator.data} as BulkOrderDto;
     bulkOrderCreator.startWriting();
-    const newOrder = await bulkOrderApi.save(saveData);
+    const newOrder = await bulkOrderApi.save(bulkOrderCreator.data);
     Notifier.messageSuccess("订单已创建")
     bulkOrderCreator.close();
     handleOpenBulkOrder(newOrder);
@@ -246,6 +260,30 @@ const saveBulkOrder = async () => {
   } finally {
     bulkOrderCreator.finishWriting();
   }
+};
+
+const handleCreateBom = (bulkOrder: BulkOrderDto) => {
+  if (!bulkOrder?.id) {
+    return;
+  }
+  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_BULK_BOM, {
+    bulkOrderId: bulkOrder.id,
+    customerId: bulkOrder.customer?.id,
+    styleId: bulkOrder.styleId,
+  })
+  router.push({name: SystemPages.bulk_plan_mgr});
+};
+
+const handleCreateBudget = (bulkOrder: BulkOrderDto) => {
+  if (!bulkOrder?.id) {
+    return;
+  }
+  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_BULK_BUDGET, {
+    bulkOrderId: bulkOrder.id,
+    customerId: bulkOrder.customer?.id,
+    styleId: bulkOrder.styleId,
+  })
+  router.push({name: SystemPages.bulk_budget_mgr});
 };
 
 onBackToList(() => queryBulkOrder())

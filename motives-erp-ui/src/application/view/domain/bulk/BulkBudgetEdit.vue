@@ -72,7 +72,7 @@
 
 <script lang="ts" setup>
 import {useTemplateRef, watch} from "vue";
-import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
+import {CircleClose, Delete, Document, Download, Edit, Odometer, Upload} from "@element-plus/icons-vue"
 import AppPage from "@/framework/layout/AppPage.vue";
 import type {BulkBudgetDto} from "@/application/model/dto/BulkBudgetDto"
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
@@ -87,8 +87,6 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
 import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import {Download, Upload} from "@icon-park/vue-next";
-import {Cancel} from "axios";
 
 const props = defineProps<{
   id: number;

@@ -4,8 +4,6 @@ import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
 import com.motiveschina.erp.domain.bulk.material.BulkBom;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
-import com.motiveschina.erp.domain.production.report.ProductionReport;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -25,7 +23,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 
@@ -168,17 +165,9 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "total_quantity")
     private Integer totalOrderQuantity = 0;
 
-    // 排产预计金额(根据排产自动计算)
-    @Column(name = "scheduled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal scheduledAmount = BigDecimal.ZERO;
-
-    // 已排产数量(根据排产自动计算)
-    @Column(name = "scheduled_quantity")
-    private Integer scheduledQuantity = 0;
-
-    // 已生产数量(根据生产报告自动计算)
-    @Column(name = "produced_quantity")
-    private Integer producedQuantity = 0;
+    // 生产计划id
+    @Column(name = "production_schedule_id")
+    private Long productionScheduleId;
 
     // 生产状态
     @Enumerated(EnumType.STRING)
@@ -234,31 +223,6 @@ public class BulkOrder extends AbstractDomainRoot {
 
     public boolean isEffective() {
         return this.status == BulkOrderStatus.EFFECTIVE;
-    }
-
-    /**
-     * 更新排产进度
-     */
-    public void updateScheduleProgress(List<ProductionSchedule> schedules) {
-        this.scheduledQuantity = schedules.stream()
-            .mapToInt(schedule -> schedule.getQuantity() != null ? schedule.getQuantity() : 0)
-            .sum();
-
-        var sum = schedules.stream()
-            .map(ProductionSchedule::getProductionAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.scheduledAmount = sum.setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
-    }
-
-    /**
-     * 更新生产进度
-     */
-    public void updateProductionProgress(List<ProductionReport> reports) {
-        this.producedQuantity = reports.stream()
-            .mapToInt(ProductionReport::getOfflineQuantity)
-            .sum();
     }
 
 

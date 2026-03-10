@@ -95,7 +95,9 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        AssertionUtils.must(isCompleted(), "合同信息不完整");
+        AssertionUtils.must(this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()), "未设置合同条款");
+        AssertionUtils.must(this.factory != null, "加工厂未设置");
+        AssertionUtils.must(this.company != null, "往来帐户未设置");
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
@@ -111,12 +113,6 @@ public class ProductionContract extends AbstractDomainRoot {
             AssertionUtils.must(schedule.getUnitPrice() != null && schedule.getUnitPrice().compareTo(java.math.BigDecimal.ZERO) > 0,
                 "排产 [" + schedule.getId() + "] 单价未设定");
         }
-    }
-
-    public boolean isCompleted() {
-        return this.factory != null
-            && this.company != null
-            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {

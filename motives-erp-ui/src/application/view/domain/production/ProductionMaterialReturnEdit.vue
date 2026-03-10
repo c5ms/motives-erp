@@ -8,7 +8,7 @@
       </el-button-group>
     </template>
     <div class="space-y-1">
-      <app-panel :icon="ChartStock" :is-loading="orderDetail.isLoading" title="核料单信息">
+      <app-panel :icon="DataLine" :is-loading="orderDetail.isLoading" title="核料单信息">
         <template #title>
           <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
           <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data!.status" class="ml-2"/>
@@ -80,7 +80,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {ChartStock, Check, Close, Delete, List} from "@icon-park/vue-next";
+import {Check, Close, DataLine, Delete, List} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import type {ProductionMaterialReturnDto} from "@/application/model/dto/ProductionMaterialReturnDto"
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";

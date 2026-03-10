@@ -21,4 +21,13 @@ public class MaterialRequestQuery {
 
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
 }

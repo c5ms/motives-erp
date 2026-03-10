@@ -64,7 +64,7 @@ public class BulkBomDto {
     private List<BulkBomColorDto> colors;
 
     @Schema(description = "PO编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkBomPo> pos;
+    private List<BulkBomPoDto> pos;
 
     @Schema(description = "分组列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomGroupDto> groups;

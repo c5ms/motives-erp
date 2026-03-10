@@ -13,10 +13,10 @@
         </div>
         <div class="tracking-actions">
           <template v-if="booking.bookedAt && booking.status === 'BOOKED'">
-            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('booked', '订舱')">取消</el-button>
+            <el-button :icon="Remove" :loading="writing" size="small" type="danger" @click="cancel('booked', '订舱')">取消</el-button>
           </template>
           <template v-else-if="canEditBooked">
-            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitBooked">已订舱</el-button>
+            <el-button :icon="CircleCheck" :loading="writing" size="small" type="primary" @click="submitBooked">已订舱</el-button>
           </template>
         </div>
       </div>
@@ -32,10 +32,10 @@
         </div>
         <div class="tracking-actions">
           <template v-if="booking.cargoReadyAt && booking.status === 'CARGO_READY'">
-            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('cargoReady', '齐货')">取消</el-button>
+            <el-button :icon="Remove" :loading="writing" size="small" type="danger" @click="cancel('cargoReady', '齐货')">取消</el-button>
           </template>
           <template v-else-if="canEditCargoReady">
-            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitCargoReady">已齐货</el-button>
+            <el-button :icon="CircleCheck" :loading="writing" size="small" type="primary" @click="submitCargoReady">已齐货</el-button>
           </template>
         </div>
       </div>
@@ -51,10 +51,10 @@
         </div>
         <div class="tracking-actions">
           <template v-if="booking.shippedAt && booking.status === 'SHIPPED'">
-            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('shipped', '出运')">取消</el-button>
+            <el-button :icon="Remove" :loading="writing" size="small" type="danger" @click="cancel('shipped', '出运')">取消</el-button>
           </template>
           <template v-else-if="canEditShipped">
-            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitShipped">已出运</el-button>
+            <el-button :icon="CircleCheck" :loading="writing" size="small" type="primary" @click="submitShipped">已出运</el-button>
           </template>
         </div>
       </div>
@@ -70,10 +70,10 @@
         </div>
         <div class="tracking-actions">
           <template v-if="booking.deliveredAt && booking.status === 'DELIVERED'">
-            <el-button :icon="ReduceOne" :loading="writing" size="small" type="danger" @click="cancel('delivered', '送达')">取消</el-button>
+            <el-button :icon="Remove" :loading="writing" size="small" type="danger" @click="cancel('delivered', '送达')">取消</el-button>
           </template>
           <template v-else-if="canEditDelivered">
-            <el-button :icon="CheckCorrect" :loading="writing" size="small" type="primary" @click="submitDelivered">已送达</el-button>
+            <el-button :icon="CircleCheck" :loading="writing" size="small" type="primary" @click="submitDelivered">已送达</el-button>
           </template>
         </div>
       </div>
@@ -87,7 +87,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {CheckCorrect, ReduceOne} from "@icon-park/vue-next";
+import {CircleCheck, Remove} from "@element-plus/icons-vue";
 
 const props = defineProps<{
   booking: DeliveryBookingDto | null;

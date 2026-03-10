@@ -24,6 +24,9 @@ public class BulkOrderQuery {
     @Schema(description = "款式 ID")
     private Long styleId;
 
+    @Schema(description = "工厂 ID")
+    private Long factoryId;
+
     @Schema(description = "排产完成状态")
     private CompleteStatus scheduleStatus;
 

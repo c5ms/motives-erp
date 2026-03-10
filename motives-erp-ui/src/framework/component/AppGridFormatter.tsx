@@ -1,24 +1,10 @@
 import type {TableColumnInstance} from "element-plus";
 import type {Dictionary} from "@/framework/util/Dictionary.ts";
-import AppGridHighlight from "@/framework/component/AppGridHighlight.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import type {IAppGridFilter} from "@/framework/util/useDataFilter.ts";
 
 export default {
-
-  highlight(filter: IAppGridFilter<any>) {
-    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
-      if (!cellValue) {
-        return <span class="text-gray-300">-</span>
-      }
-      const terms = filter.getHighlightTerms(index, column.property!);
-      return (
-        <AppGridHighlight terms={terms}/>
-      )
-    }
-  },
 
   link(handler: (row: any) => unknown) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {

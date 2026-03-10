@@ -2,7 +2,7 @@
   <app-window v-model="show" height="85%" title="库存详情" width="1000px" @close="handleClose">
     <div v-if="detail.isLoading" class="text-center py-12">加载中...</div>
     <div v-else-if="detail.isReady && detail.data" class="space-y-4 p-4">
-      <app-panel title="库存信息" :icon="Warehousing">
+      <app-panel title="库存信息" :icon="House">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="库存ID">{{ detail.data.id }}</el-descriptions-item>
           <el-descriptions-item label="状态">
@@ -104,7 +104,7 @@
 
 <script setup lang="ts">
 import {ref, watch} from "vue";
-import {List, Warehousing} from "@icon-park/vue-next";
+import {House, List} from "@element-plus/icons-vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

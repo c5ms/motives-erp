@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";

@@ -20,4 +20,10 @@ public class WarehouseQuery {
 
     @Schema(description = "状态")
     private PartnerStatus status;
+
+    @Schema(description = "工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "货代ID")
+    private Long forwarderId;
 }

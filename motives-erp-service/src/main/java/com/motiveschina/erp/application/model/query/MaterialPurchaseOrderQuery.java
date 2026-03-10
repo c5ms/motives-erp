@@ -11,6 +11,12 @@ public class MaterialPurchaseOrderQuery {
     @Schema(description = "客户ID")
     private Long customerId;
 
+    @Schema(description = "款式ID")
+    private Long styleId;
+
     @Schema(description = "状态")
     private MaterialPurchaseOrderStatus status;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
 }

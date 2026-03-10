@@ -46,7 +46,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
-import {Back, Check, Delete, Edit, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"

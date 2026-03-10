@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Search} from "@icon-park/vue-next";
+import {Search} from "@element-plus/icons-vue";
 import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
 import styleApi from "@/application/api/styleApi.ts";
 import type {StyleDto} from "@/application/model/dto/StyleDto";

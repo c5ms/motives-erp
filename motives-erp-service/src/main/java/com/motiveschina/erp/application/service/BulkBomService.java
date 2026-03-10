@@ -112,7 +112,9 @@ public class BulkBomService {
     @Transactional(readOnly = true)
     public Page<BulkBomDto> query(BulkBomQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBom.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkBom.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBom.Fields.status), query.getStatus()))
             .getSpec();
         return bulkBomRepository.findAll(spec, pageable).map(bulkBomConverter::toQueryResult);

@@ -40,6 +40,12 @@ public class InventoryQuery {
     @Schema(description = "是否锁定")
     private Boolean locked;
 
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
     @Schema(description = "物料品名")
     private String materialName;
 }

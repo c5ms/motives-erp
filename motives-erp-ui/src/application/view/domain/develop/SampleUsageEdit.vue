@@ -1,7 +1,7 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
 
-    <hero-header  :title="detail.data?.no ?? '样衣领用单'">
+    <hero-header :title="detail.data?.no ?? '样衣领用单'">
       <template #meta>
         {{ detail.data?.customer?.shortName ?? '-' }} · {{ detail.data?.style?.styleNo ?? '-' }}
       </template>
@@ -58,7 +58,7 @@
 
 <script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit} from "@element-plus/icons-vue";
 import type {FormInstance} from "element-plus";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";

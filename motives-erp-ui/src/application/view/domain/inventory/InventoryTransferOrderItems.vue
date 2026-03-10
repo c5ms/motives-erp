@@ -3,7 +3,7 @@
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button v-if="isAnyEditing" :disabled="!InventoryTransferOrderService.canEdit(transfer)" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :disabled="!InventoryTransferOrderService.canEdit(transfer)" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
           <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
         <el-button :disabled="!InventoryTransferOrderService.canEdit(transfer)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAddInventory()">添加计划</el-button>
@@ -135,7 +135,7 @@
 
 <script lang="ts" setup>
 import {nextTick, ref, useTemplateRef, watch} from "vue";
-import {Back, Delete, List, Plus, Refresh, Save, Search} from "@icon-park/vue-next";
+import {Back, Check, Delete, List, Plus, Refresh, Search} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {InventoryTransferOrderDto} from "@/application/model/dto/InventoryTransferOrderDto";
 import type {InventoryTransferOrderItemDto} from "@/application/model/dto/InventoryTransferOrderItemDto";
