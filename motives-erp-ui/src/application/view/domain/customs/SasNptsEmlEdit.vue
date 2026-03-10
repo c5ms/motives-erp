@@ -151,6 +151,22 @@
           <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
         </el-table>
       </app-panel>
+      <app-panel title="文件记录">
+        <el-table :data="fileList" border empty-text="暂无上传文件（导入 Excel 后将在此展示）" row-key="id" show-overflow-tooltip>
+          <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="文件名" prop="originalName" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="文件大小" prop="size" width="130" align="right">
+            <template #default="{ row }">
+              {{ row.size != null ? utils.formatter.fileSize(row.size) : '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" fixed="right" width="100">
+            <template #default="{ row }">
+              <el-button v-if="row.id" :icon="Download" size="small" @click="handleDownloadFile(row)">下载</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </app-panel>
     </div>
   </app-page>
 </template>
@@ -166,8 +182,12 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
-import { Check, Upload } from '@icon-park/vue-next';
+import { Check, Download, Upload } from '@icon-park/vue-next';
 import factoryApi from '@/application/api/factoryApi.ts';
+import sysFileApi from '@/application/api/sysFileApi.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
+import utils from '@/framework/util/Utils.ts';
+import { SystemFormats } from '@/application/common/const.ts';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();
@@ -175,6 +195,7 @@ const emit = defineEmits<{ (e: 'back'): void }>();
 const detail = useDataDetail<SasNptsEmlHeadDto>();
 const importInputRef = ref<HTMLInputElement | null>(null);
 const hasImportedSinceLoad = ref(false);
+const fileList = ref<SysFileDto[]>([]);
 
 const canSubmit = computed(() => {
   const status = detail.data?.status;
@@ -183,6 +204,18 @@ const canSubmit = computed(() => {
   }
   return hasImportedSinceLoad.value;
 });
+
+const loadFileList = async () => {
+  if (!props.id) {
+    fileList.value = [];
+    return;
+  }
+  try {
+    fileList.value = await sasNptsEmlApi.listFilesByEmlHeadId(props.id) ?? [];
+  } catch {
+    fileList.value = [];
+  }
+};
 
 const loadDetail = async () => {
   if (!props.id) return;
@@ -196,6 +229,7 @@ const loadDetail = async () => {
     }
     detail.load(data);
     hasImportedSinceLoad.value = false;
+    await loadFileList();
   } catch {
     Notifier.messageWarning('手册不存在或加载失败');
     emit('back');
@@ -224,6 +258,15 @@ const handleImportFile = async (e: Event) => {
     }
   } catch (err) {
     Notifier.messageError((err as Error).message || '导入失败');
+  }
+};
+
+const handleDownloadFile = async (file: SysFileDto) => {
+  if (!file?.id) return;
+  try {
+    await sysFileApi.download(file.id);
+  } catch {
+    Notifier.messageError('文件下载失败');
   }
 };
 

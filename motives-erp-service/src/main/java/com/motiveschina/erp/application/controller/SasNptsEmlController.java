@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
+import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
 import com.motiveschina.erp.application.service.SasNptsEmlService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -16,6 +17,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -40,6 +42,12 @@ public class SasNptsEmlController {
         return sasNptsEmlService.getById(id);
     }
 
+    @Operation(summary = "按加贸手册ID查询该手册下上传的导入文件列表")
+    @GetMapping("sasNptsEml.listFilesByEmlHeadId")
+    public List<SysFileDto> listFilesByEmlHeadId(@Parameter(description = "加贸手册ID") @RequestParam Long headId) {
+        return sasNptsEmlService.listFilesByEmlHeadId(headId);
+    }
+
     @Operation(summary = "Excel 导入加贸手册（4 个 sheet：表头、料件、成品、单耗）")
     @PostMapping("sasNptsEml.importExcel")
     public SasNptsEmlImportResult importExcel(
@@ -53,7 +61,7 @@ public class SasNptsEmlController {
             return SasNptsEmlImportResult.fail("仅支持 .xls 或 .xlsx 格式");
         }
         try {
-            return sasNptsEmlService.importExcel(file.getInputStream(), headId);
+            return sasNptsEmlService.importExcel(file.getInputStream(), headId, name);
         } catch (Exception e) {
             return SasNptsEmlImportResult.fail("上传失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }

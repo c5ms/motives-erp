@@ -2,6 +2,7 @@ import client from "@/framework/util/apiClient.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type {SasNptsEmlImportResult} from '@/application/model/dto/SasNptsEmlImportResult.ts';
+import type {SysFileDto} from '@/application/model/dto/SysFileDto.ts';
 import type {SasNptsEmlQuery} from '@/application/model/query/SasNptsEmlQuery.ts';
 
 const sasNptsEmlApi = {
@@ -11,6 +12,11 @@ const sasNptsEmlApi = {
 
   getById(id: number) {
     return client.get<SasNptsEmlHeadDto>(`sasNptsEml.getById?id=${id}`);
+  },
+
+  /** 按加贸手册ID查询该手册下上传的导入文件列表 */
+  listFilesByEmlHeadId(headId: number) {
+    return client.get<SysFileDto[]>(`sasNptsEml.listFilesByEmlHeadId?headId=${headId}`);
   },
 
   delete(id: number) {

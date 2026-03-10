@@ -1,11 +1,15 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
+import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
+import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
+import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.SasManager;
 import com.motiveschina.erp.domain.customs.sas.*;
+import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -23,7 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
@@ -34,6 +41,8 @@ public class SasNptsEmlService {
     private final SasNptsEmlConverter sasNptsEmlConverter;
     private final SasManager sasManager;
     private final FactoryRepository factoryRepository;
+    private final FileManager fileManager;
+    private final SysFileConverter sysFileConverter;
 
     @Transactional(readOnly = true)
     public Page<SasNptsEmlHeadDto> query(SasNptsEmlQuery query, Pageable pageable) {
@@ -75,9 +84,10 @@ public class SasNptsEmlService {
     /**
      * 从 Excel 导入加贸手册：第 1 个 sheet 表头 → Head，第 2 个 sheet 料件 → Img，第 3 个 sheet 成品 → Exg，第 4 个 sheet 单耗 → Consume，保持关联。
      * Excel 第一行为表头，按表头名称匹配列（支持 .xls / .xlsx）。
+     * 导入成功后会将 Excel 文件保存到 /customs/sas/eml/{加贸手册Id}，文件名格式：yyyyMMddHHmmss_上传的excel文件名，并写入 SasInvtHeadFileHistory。
      */
     @Transactional(rollbackFor = Exception.class)
-    public SasNptsEmlImportResult importExcel(InputStream inputStream, Long headId) {
+    public SasNptsEmlImportResult importExcel(InputStream inputStream, Long headId, String originalFileName) {
         try {
             byte[] data = IOUtils.toByteArray(inputStream);
             try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(data))) {
@@ -179,6 +189,9 @@ public class SasNptsEmlService {
                     }
                     head = sasNptsEmlHeadRepository.save(head);
                 }
+
+                // 保存上传的 Excel 文件并写入 SasInvtHeadFileHistory
+                saveEmlImportFile(head, data, originalFileName != null ? originalFileName : "import.xlsx");
 
                 return SasNptsEmlImportResult.ok(head.getId(), imgs.size(), exgs.size(), consumes.size());
             }
@@ -329,5 +342,43 @@ public class SasNptsEmlService {
         e.setEtpsExeMark(ExcelUtils.str(row, headerMap, 16, "企业执行标志"));
         e.setRmk(ExcelUtils.str(row, headerMap, 17, "备注"));
         return e;
+    }
+
+    /**
+     * 保存加贸手册导入的 Excel 文件到 /customs/sas/eml/{手册Id}，文件名为 yyyyMMddHHmmss_原始文件名，并写入 SasInvtHeadFileHistory。
+     */
+    private void saveEmlImportFile(SasNptsEmlHead head, byte[] data, String originalFileName) {
+        if (head == null || head.getId() == null || data == null || data.length == 0) return;
+        try {
+            String directory = "/customs/sas/eml/" + head.getId();
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+            String fileName = timestamp + "_" + originalFileName;
+
+            SasInvtHeadFileHistory history = new SasInvtHeadFileHistory();
+            SysFile sysFile = fileManager.createFile(directory, fileName, data);
+            history.setSysFile(sysFile);
+            history.setSasNptsEmlHead(head);
+            head.getFileHistorys().add(history);
+            sasNptsEmlHeadRepository.save(head);
+        } catch (IOException e) {
+            throw new RuntimeException("保存导入文件失败", e);
+        }
+    }
+
+    /**
+     * 按加贸手册 ID 查询该手册下所有上传文件（导入 Excel 产生的历史文件），按创建时间倒序。
+     */
+    @Transactional(readOnly = true)
+    public List<SysFileDto> listFilesByEmlHeadId(Long headId) {
+        if (headId == null) return List.of();
+        SasNptsEmlHead head = sasNptsEmlHeadRepository.require(headId);
+        List<SysFileDto> result = new ArrayList<>();
+        for (SasInvtHeadFileHistory h : head.getFileHistorys()) {
+            if (h.getSysFile() != null) {
+                result.add(sysFileConverter.toDto(h.getSysFile()));
+            }
+        }
+        result.sort(Comparator.comparing(SysFileDto::getCreateAt, Comparator.nullsLast(Comparator.reverseOrder())));
+        return result;
     }
 }

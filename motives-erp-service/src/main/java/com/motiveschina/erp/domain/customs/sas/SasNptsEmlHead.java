@@ -208,6 +208,10 @@ public class SasNptsEmlHead extends AbstractDomainRoot {
     @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SasInvtHead> sasInvtHeads = new ArrayList<>();
 
+    /** 加贸手册历史列表 */
+    @OneToMany(mappedBy = "sasNptsEmlHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SasInvtHeadFileHistory> fileHistorys = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private SasNptsEmlHeadStatus status = SasNptsEmlHeadStatus.DRAFT;
