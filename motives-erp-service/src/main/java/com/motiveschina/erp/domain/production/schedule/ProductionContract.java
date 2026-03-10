@@ -93,15 +93,6 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "total_quantity")
     private Integer totalQuantity = 0;
 
-    public void submit() {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        AssertionUtils.must(this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()), "未设置合同条款");
-        AssertionUtils.must(this.productionFactory != null, "生产工厂未设置");
-        AssertionUtils.must(this.paymentFactory != null, "收款工厂未设置");
-        AssertionUtils.must(this.company != null, "往来帐户未设置");
-        this.status = ProductionContractStatus.EFFECTIVE;
-    }
-
 
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, "加工合同状态无效");

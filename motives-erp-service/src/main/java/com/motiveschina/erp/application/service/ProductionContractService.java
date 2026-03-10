@@ -88,8 +88,6 @@ public class ProductionContractService {
             .orElseGet(ProductionContract::new);
 
         if (contract.isNew()) {
-            var factory = factoryRepository.require(dto.getProductionFactoryId());
-            contract.setProductionFactory(factory);
             contract.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PRODUCTION_CONTRACT));
             contract.setTaxRate(BigDecimal.valueOf(13));
         }
@@ -97,6 +95,7 @@ public class ProductionContractService {
         contract.setPaymentFactory(dto.getPaymentFactoryId() != null ? factoryRepository.require(dto.getPaymentFactoryId()) : null);
         contract.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         contract.setCompany(dto.getCompanyId() != null ? companyRepository.require(dto.getCompanyId()) : null);
+        contract.setProductionFactory(dto.getProductionFactoryId() != null?factoryRepository.require(dto.getProductionFactoryId()) : null);
 
         if (dto.getClauseId() != null) {
             var clause = clauseRepository.require(dto.getClauseId());
@@ -135,6 +134,14 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
 
+        AssertionUtils.must(!schedules.isEmpty(), "请添加排产");
+        AssertionUtils.must(contract.getCustomer() != null, "客户未设置");
+        AssertionUtils.must(contract.getCompany() != null, "往来帐户未设置");
+        AssertionUtils.must(contract.getProductionFactory() != null, "生产工厂未设置");
+        AssertionUtils.must(contract.getPaymentFactory() != null, "收款工厂未设置");
+        AssertionUtils.must(StringUtils.isNotBlank(contract.getClauseContent()), "合同条款未设置");
+        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
+
         for (ProductionSchedule schedule : schedules) {
             AssertionUtils.must(schedule.getQuantity() != null && schedule.getQuantity() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
             AssertionUtils.must(schedule.getCurrency().equals(contract.getPaymentCurrency()), "排产 [" + schedule.getId() + "] 币种不一致");
@@ -142,14 +149,13 @@ public class ProductionContractService {
             AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
         }
 
-        contract.submit();
+        contract.setStatus(ProductionContractStatus.EFFECTIVE);
         productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
 
         settlementManager.generateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
-
 
     private void adjustContractForSchedules(ProductionContract contract) {
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
