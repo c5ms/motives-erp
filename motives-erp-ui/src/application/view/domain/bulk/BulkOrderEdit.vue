@@ -23,7 +23,7 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.submit" :icon="Upload" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!bulkOrderDetail.data?.$action?.revoke" :icon="RefreshLeft" :loading="bulkOrderDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button :disabled="!bulkOrderDetail.data?.$action?.revoke" :icon="Close" :loading="bulkOrderDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
         <el-button :disabled="!bulkOrderDetail.data?.$action?.delete" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
         <comment-link :order-no="bulkOrderDetail.data?.no" :title="`订单评论 - ${bulkOrderDetail.data.no}`">评论</comment-link>
       </el-button-group>
@@ -121,7 +121,7 @@ import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Document, Edit, InfoFilled, Refresh, Upload} from "@element-plus/icons-vue";
+import {Back, Check, Close, Delete, Document, Edit, InfoFilled, Refresh, Upload} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
