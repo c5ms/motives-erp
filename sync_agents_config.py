@@ -27,6 +27,7 @@ def main() -> None:
     agents = root / ".agents"
     targets = [
         (root / ".claude", ".claude"),
+        (root / ".cursor", ".cursor"),
         (root / ".trae", ".trae"),
     ]
 
