@@ -81,8 +81,8 @@
           </div>
         </div>
         <div>
-          <div class="text-gray-500 text-xs mb-1.5">排产工厂</div>
           <div class="bg-gray-50 rounded p-2.5">
+            <div class="text-gray-500 text-xs mb-1.5">排产工厂</div>
             <div class="text-gray-800 text-sm font-semibold">{{ productionSchedule?.factory?.name || '-' }}</div>
           </div>
         </div>
