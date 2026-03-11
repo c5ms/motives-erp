@@ -67,7 +67,7 @@ public class CustomerService {
     
     @Transactional(rollbackFor = Exception.class)
     public CustomerDto submit(Long id) {
-        Customer customer = repository.require(id);
+        Customer customer = repository.require(id,"无此客户");
         AssertionUtils.must(customer.getStatus() == PartnerStatus.DRAFT, "只有草稿可提交");
         customer.setStatus(PartnerStatus.ENABLED);
         return converter.toDto(repository.save(customer));

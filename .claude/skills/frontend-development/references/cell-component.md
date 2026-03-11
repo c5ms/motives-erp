@@ -71,18 +71,12 @@ const handleClick = () => {
 ### 表格列 Formatter
 
 ```vue
-<el-table-column label="客户" prop="customer" :formatter="appGridFormatter.cell(CustomerCell)"/>
-<el-table-column label="合同" prop="contract" :formatter="appGridFormatter.link(handleOpenContract)"/>
-```
-
-### 卡片模式
-
-```vue
-<app-panel>
-  <template #default>
-    <customer-cell :customer="item.customer" :border="true"/>
-  </template>
-</app-panel>
+<el-table-column label="客户" v-slot="{row}" min-width="150">
+          <customer-cell :customer="row.customer" border/>
+</el-table-column>
+<el-table-column label="合同" v-slot="{row}" min-width="200">
+        <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
+</el-table-column>
 ```
 
 ## 样式规范

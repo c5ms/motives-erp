@@ -4,7 +4,7 @@
 
 ```java
 // ✅ 正确
-Customer customer = repository.require(id);
+Customer customer = repository.require(id,"客户不存在");
 
 // ❌ 错误
 Customer customer = repository.getById(id);
@@ -119,7 +119,8 @@ public OrderDto save(OrderDto dto) {
     // 整理
     order.tidy();
     
-    return converter.toDto(repo.save(order));
+    repo.save(order);
+    return converter.toDto(order);
 }
 ```
 
@@ -130,7 +131,7 @@ public OrderDto save(OrderDto dto) {
 ```java
 @Transactional(rollbackFor = Exception.class)
 public void submit(Long id) {
-    Order order = repo.require(id);
+    Order order = repo.require(id,"订单不存在");
     AssertionUtils.must(order.getStatus() == OrderStatus.DRAFT, "只有草稿可提交");
     order.setStatus(OrderStatus.SUBMITTED);
     repo.save(order);
@@ -147,7 +148,7 @@ public void submit(Long id) {
 // Service
 @Transactional(rollbackFor = Exception.class)
 public void submit(Long id) {
-    BulkOrder order = orderRepo.require(id);
+    BulkOrder order = orderRepo.require(id,"订单不存在");
     // 状态校验
     developManager.submit(order); // 跨聚合逻辑
     orderRepo.save(order);
@@ -175,13 +176,12 @@ public class DevelopManager {
 @Transactional(readOnly = true)
 public Page<CustomerDto> query(CustomerQuery query, Pageable pageable) {
     Specification<Customer> spec = Specifications.query(Customer.class)
-        .and("code", query.getCode())
-        .and("name", query.getName())
-        .and("status", query.getStatus())
+        .and(Customer.Fields.code, query.getCode())
+        .and(Customer.Fields.name, query.getName())
+        .and(Customer.Fields.status, query.getStatus())
         .getSpec();
     
-    return repository.findAll(spec, pageable)
-        .map(converter::toQueryResult);
+    return repository.findAll(spec, pageable).map(converter::toQueryResult);
 }
 ```
 
@@ -207,27 +207,26 @@ String status = "DRAFT";
 
 ```java
 @RestController
-@RequestMapping("/customer")
 public class CustomerController {
     
     // 读：GetMapping
-    @GetMapping("/getById")
+    @GetMapping("customer.getById")
     public Result<CustomerDto> getById(@RequestParam Long id) {
         return Result.success(service.getById(id));
     }
     
     // 写：PostMapping
-    @PostMapping("/save")
+    @PostMapping("customer.save")
     public Result<CustomerDto> save(@RequestBody CustomerDto dto) {
         return Result.success(service.save(dto));
     }
     
     // 列表：返回 Page
-    @GetMapping("/query")
+    @GetMapping("customer.query")
     public Result<PageResult<CustomerDto>> query(CustomerQuery query, Pageable pageable) {
         return Result.success(PageResult.of(service.query(query, pageable)));
     }
 }
 ```
 
-**路径规范：** `资源名。动作`，如 `customer.save`、`bulkOrder.getById`
+**路径规范：** `资源名.动作`，如 `customer.save`、`bulkOrder.getById`

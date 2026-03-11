@@ -53,9 +53,11 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 
 **应该触发此 Skill：**
 - "创建客户 Service"
+- "开发后台接口"
+- "开发应用逻辑"
 - "设计订单实体"
 - "添加 REST API 接口"
-- "编写 DTO 转换逻辑"
+- "开发 DTO 转换逻辑"
 
 **不应该触发：**
 - "创建前端页面" → 使用 `frontend-development`

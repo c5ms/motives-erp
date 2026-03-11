@@ -48,7 +48,7 @@ public Page<XxxDto> search(String keyword, Pageable pageable) {
 const xxxApi = {
   // 搜索接口：用于 autocomplete
   search(keyword: string) {
-    return client.get<PageResult<XxxDto>>("xxx.search", { keyword: keyword || "" })
+    return client.get<PageResult<XxxDto>>("xxx.search", { keyword: keyword })
   },
   
   getById(id: number) {

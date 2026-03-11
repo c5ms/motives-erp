@@ -40,7 +40,8 @@ public class CustomerService {
             .map(repo::require)
             .orElseGet(Customer::new);
         // 唯一性校验 → 设值 → save
-        return converter.toDto(repo.save(customer));
+        repo.save(customer);
+        return converter.toDto(customer);
     }
 }
 ```

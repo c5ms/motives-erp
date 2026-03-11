@@ -159,7 +159,7 @@ Converter **可注入 Repository**（仅用于 id→Vo 查库），**不依赖 S
 public class CustomerConverter {
     
     @Autowired
-    private CountryRepository countryRepo; // ✅ 允许
+    private CountryRepository countryRepository; // ✅ 允许
     
     // ❌ 禁止
     // @Autowired

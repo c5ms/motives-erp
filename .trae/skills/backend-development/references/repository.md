@@ -76,10 +76,10 @@ List<BulkOrder> available = repository.findAvailableForBudget(
 ```java
 public Page<Customer> query(CustomerQuery query, Pageable pageable) {
     Specification<Customer> spec = Specifications.query(Customer.class)
-        .and("code", query.getCode())      // LIKE 查询
-        .and("name", query.getName())      // LIKE 查询
-        .and("status", query.getStatus())  // = 查询
-        .and("country", query.getCountry())
+        .and(Customer.Fields.code, query.getCode())      // LIKE 查询
+        .and(Customer.Fields.name, query.getName())      // LIKE 查询
+        .and(Customer.Fields.status, query.getStatus())  // = 查询
+        .and(Customer.Fields.country, query.getCountry())
         .getSpec();
     
     return repository.findAll(spec, pageable);
