@@ -312,7 +312,6 @@ public class ExcelUtilsV2 {
         return cell == null ? -1 : cell.getColumnIndex();
     }
 
-
     /**
      * 读取一个区域为“行列表”，默认只在合并单元格的左上角放值，其它位置跳过。
      *
@@ -405,7 +404,6 @@ public class ExcelUtilsV2 {
         return new ExcelUtilsV2.CellPos(rowIndex, columnIndex);
     }
 
-
     /**
      * 列名转换为列索引（0-based）。
      *
@@ -417,7 +415,6 @@ public class ExcelUtilsV2 {
     }
 
     private static final Pattern A1_PATTERN = Pattern.compile("(?i)^\\s*([A-Z]+)\\s*(\\d+)\\s*$");
-
 
     /**
      * 单元格位置（行列索引均为 0-based）。

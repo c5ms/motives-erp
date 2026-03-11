@@ -148,19 +148,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     private Boolean isShipped = false;
 
     // 根据采购申请创建采购项
-    public static MaterialPurchaseSchedule create(MaterialRequest request) {
-        var purchaseSchedule = new MaterialPurchaseSchedule();
-        purchaseSchedule.setRequest(request);
-        purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
-        purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
-        purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
-        purchaseSchedule.setCustomer(request.getCustomer());
-        purchaseSchedule.setPurpose(request.getPurpose());
-        purchaseSchedule.setStyle(request.getStyle());
-        purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
-        purchaseSchedule.tidy();
-        return purchaseSchedule;
-    }
 
     // 取消合同关联
     public void clearContract() {
