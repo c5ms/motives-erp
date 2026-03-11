@@ -112,8 +112,8 @@ public class SasNptsEmlConsume extends AbstractDomainRoot {
     public void setMtpckUcnsQty() {
         if (this.netUseupQty != null && this.sasNptsEmlHead != null){
             if (!this.sasNptsEmlHead.getEmlNo().contains("C09")){
-                if (this.tgblLossRate != null && !Objects.equals(this.intgbLossRate, BigDecimal.ZERO)){
-                    this.mtpckUcnsQty = this.netUseupQty.divide((BigDecimal.ONE.subtract(this.tgblLossRate)), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                if (this.tgblLossRate != null && !Objects.equals(this.tgblLossRate, BigDecimal.ZERO)){
+                    this.mtpckUcnsQty = this.netUseupQty.divide((BigDecimal.ONE.subtract(this.tgblLossRate.divide(BigDecimal.valueOf(100)))), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 }
             }else {
                 this.mtpckUcnsQty = this.netUseupQty;
