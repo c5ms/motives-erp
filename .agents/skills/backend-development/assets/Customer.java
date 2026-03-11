@@ -34,8 +34,5 @@ public class Customer extends AbstractDomainRoot {
     
     // 领域方法：只做 tidy、find、remove、createXxx
     // 不写 submit/canXxx
-    
-    public boolean isActive() {
-        return this.status == PartnerStatus.ENABLED;
-    }
+   
 }

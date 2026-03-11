@@ -55,7 +55,8 @@ public class CustomerService {
         }
         
         // 5. 保存并转换
-        return converter.toDto(repository.save(customer));
+        repository.save(customer);
+        return converter.toDto(customer);
     }
     
     @Transactional(rollbackFor = Exception.class)

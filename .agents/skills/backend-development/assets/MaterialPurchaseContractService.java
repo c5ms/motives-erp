@@ -16,21 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class MaterialPurchaseContractService {
     
     private final MaterialPurchaseContractRepository repository;
     private final MaterialPurchaseContractConverter converter;
     private final DevelopManager developManager;
-    
-    public MaterialPurchaseContractService(
-        MaterialPurchaseContractRepository repository,
-        MaterialPurchaseContractConverter converter,
-        DevelopManager developManager
-    ) {
-        this.repository = repository;
-        this.converter = converter;
-        this.developManager = developManager;
-    }
     
     // ========== 写方法优先 ==========
     
@@ -44,20 +35,6 @@ public class MaterialPurchaseContractService {
         // 2. 设值
         contract.setSupplierId(dto.getSupplierId());
         contract.setCurrency(dto.getCurrency());
-        
-        // 3. 处理子项
-        if (dto.getItems() != null) {
-            for (var itemDto : dto.getItems()) {
-                var item = contract.findItem(itemDto.getId());
-                if (item == null) {
-                    item = new MaterialPurchaseContractItem();
-                }
-                item.setMaterialId(itemDto.getMaterialId());
-                item.setQuantity(itemDto.getQuantity());
-                item.setPrice(itemDto.getPrice());
-                contract.addItem(item);
-            }
-        }
         
         // 4. 整理并保存
         contract.tidy();
