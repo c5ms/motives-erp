@@ -19,6 +19,8 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.bulkOrder.id = :bulkOrderId")
     Optional<ProductionSchedule> findByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
 
+    boolean existsByBulkOrderId(Long bulkOrderId);
+
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
 
     @Query("SELECT COUNT(s) FROM ProductionSchedule s WHERE s.emlHead.id = :emlHeadId")

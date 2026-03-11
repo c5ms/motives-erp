@@ -62,11 +62,13 @@ public class ProductionScheduleService {
         schedule.setEmlHead(Optional.ofNullable(dto.getEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
         schedule.tidy();
         productionScheduleRepository.save(schedule);
+
         var bulkOrder = schedule.getBulkOrder();
         if (bulkOrder != null) {
-            bulkOrder.setProductionStatus(CompleteStatus.ONGOING);
+            bulkOrder.setProductionStatus(CompleteStatus.COMPLETED);
             bulkOrderRepository.save(bulkOrder);
         }
+
         return productionScheduleConverter.toDto(schedule);
     }
 

@@ -10,7 +10,7 @@
     <div class="text-xs text-gray-500">
       <span>{{ props.factory?.code }}</span>
     </div>
-    <div class="text-xs text-gray-500">
+    <div class="text-xs text-gray-500 truncate">
       <span>{{ props.factory?.name }}</span>
     </div>
     <factory-select-window v-model="showSelectWindow" @change="handleSelect"/>

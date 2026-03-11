@@ -52,6 +52,10 @@ const bulkOrderApi = {
     return client.post<BulkOrderDto>(`bulkOrder.submit?id=${id}`);
   },
 
+  revoke(id: number) {
+    return client.post<BulkOrderDto>(`bulkOrder.revoke?id=${id}`);
+  },
+
   changeStyle(bulkOrderId: number, styleId: number) {
     return client.post<BulkOrderDto>("bulkOrder.changeStyle", {bulkOrderId, styleId});
   },

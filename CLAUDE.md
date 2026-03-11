@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus MCP
 
-This project is indexed by GitNexus as **motives-erp** (6448 symbols, 18232 relationships, 300 execution flows).
+This project is indexed by GitNexus as **motives-erp** (6479 symbols, 18284 relationships, 300 execution flows).
 
 ## Always Start Here
 
