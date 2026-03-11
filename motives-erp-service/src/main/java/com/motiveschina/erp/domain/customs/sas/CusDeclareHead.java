@@ -1,0 +1,358 @@
+package com.motiveschina.erp.domain.customs.sas;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 报关单表头
+ */
+@Entity
+@Table(name = "cus_declare_head")
+@Getter
+@Setter
+@FieldNameConstants
+public class CusDeclareHead extends AbstractDomainRoot {
+
+    /** 录入单位名称 */
+    @Column(name = "INPUT_ETPS_NAME", length = 255)
+    private String inputEtpsName;
+
+    /** 录入企业 10 位海关编号 */
+    @Column(name = "INPUT_ETPS_CODE", length = 18)
+    private String inputEtpsCode;
+
+    /** 录入企业 18 位社会统一编码 */
+    @Column(name = "INPUT_ETPS_CODE_SCC", length = 10)
+    private String inputEtpsCodeScc;
+
+    /** 申报企业名称 */
+    @Column(name = "DCL_ETPS_NAME", length = 255)
+    private String dclEtpsName;
+
+    /** 申报企业 10 位海关编号 */
+    @Column(name = "DCL_ETPS_CODE", length = 10)
+    private String dclEtpsCode;
+
+    /** 申报企业 18 位社会统一编码 */
+    @Column(name = "DCL_ETPS_CODE_SCCD", length = 18)
+    private String dclEtpsCodeSccd;
+
+    /** 申报单位检验检疫编码 */
+    @Column(name = "DCL_ETPS_CODE_CIQ", length = 20)
+    private String dclEtpsCodeCiq;
+
+    /** 录入人名称 */
+    @Column(name = "INPUT_ER_NAME", length = 64)
+    private String inputErName;
+
+    /** 申报人标识 */
+    @Column(name = "DECLARE_ER_ID", length = 40)
+    private String declareErId;
+
+    /** 申报人员姓名 */
+    @Column(name = "DECLARE_ER_NAME", length = 100)
+    private String declareErName;
+
+    /** 申报人 IC 卡号 */
+    @Column(name = "DECLARE_ER_CARD", length = 20)
+    private String declareErCard;
+
+    /** 境内收发货人名称 */
+    @Column(name = "TRADE_NAME", length = 140)
+    private String tradeName;
+
+    /** 境内收发货人名称（外文） */
+    @Column(name = "TRADE_NAME_EN", length = 800)
+    private String tradeNameEn;
+
+    /** 境内收发货人 10 位海关编号 */
+    @Column(name = "TRADE_CODE", length = 100)
+    private String tradeCode;
+
+    /** 境内收发货人检验检疫编码 */
+    @Column(name = "TRADE_CODE_CIQ", length = 20)
+    private String tradeCodeCiq;
+
+    /** 境内收发货人 18 位社会统一编码 */
+    @Column(name = "TRADE_CODE_SCC", length = 36)
+    private String tradeCodeScc;
+
+    /** 境外收货人代码 */
+    @Column(name = "OVERSEAS_CONSIGNEE_CODE", length = 40)
+    private String overseasConsigneeCode;
+
+    /** 境外收货人名称 */
+    @Column(name = "OVERSEAS_CONSIGNEE_NAME", length = 300)
+    private String overseasConsigneeName;
+
+    /** 境外收货人名称 (外文) */
+    @Column(name = "OVERSEAS_CONSIGNEE_NAME_EN", length = 800)
+    private String overseasConsigneeNameEn;
+
+    /** 境外收货人地址 */
+    @Column(name = "OVERSEAS_CONSIGNEE_ADDRESS", length = 200)
+    private String overseasConsigneeAddress;
+
+    /** 境外发货人代码 */
+    @Column(name = "OVERSEAS_CONSIGNOR_CODE", length = 40)
+    private String overseasConsignorCode;
+
+    /** 境外发货人名称 */
+    @Column(name = "OVERSEAS_CONSIGNOR_NAME", length = 300)
+    private String overseasConsignorName;
+
+    /** 境外发货人名称（外文） */
+    @Column(name = "OVERSEAS_CONSIGNOR_NAME_EN", length = 200)
+    private String overseasConsignorNameEn;
+
+    /** 境外发货人地址 */
+    @Column(name = "OVERSEAS_CONSIGNOR_ADDRESS", length = 200)
+    private String overseasConsignorAddress;
+
+    /** 备案号 (账册号) */
+    @Column(name = "MANUAL_NO", length = 64)
+    private String manualNo;
+
+    /** 关联备案号 (账册号) */
+    @Column(name = "RLT_MANUAL_NO", length = 64)
+    private String rltManualNo;
+
+    /** 申报地海关 */
+    @Column(name = "CUSTOM_MASTER", length = 4)
+    private String customMaster;
+
+    /** 进出境海关 */
+    @Column(name = "IE_CUSTOM", length = 4)
+    private String ieCustom;
+
+    /** 进出口日期 */
+    @Column(name = "IE_DATE", length = 16)
+    private String ieDate;
+
+    /** 进出口标志 */
+    @Column(name = "IE_FLAG", length = 2)
+    private String ieFlag;
+
+    /** 许可证编号 */
+    @Column(name = "LICENSE_NO", length = 40)
+    private String licenseNo;
+
+    /** 合同号 */
+    @Column(name = "CONTR_NO", length = 400)
+    private String contrNo;
+
+    /** 批准文号 (外汇核销单号) */
+    @Column(name = "APPR_NO", length = 64)
+    private String apprNo;
+
+    /** 标记唛码 */
+    @Column(name = "MARK_NO", length = 1000)
+    private String markNo;
+
+    /** 贸易国别 */
+    @Column(name = "TRADE_AREA_CODE", length = 6)
+    private String tradeAreaCode;
+
+    /** 成交方式代码 */
+    @Column(name = "TRANS_MODE", length = 10)
+    private String transMode;
+
+    /** 征免性质代码 */
+    @Column(name = "CUT_MODE", length = 6)
+    private String cutMode;
+
+    /** 检验检疫受理机关 */
+    @Column(name = "CIQ_ORG_CODE", length = 20)
+    private String ciqOrgCode;
+
+    /** 检验检疫领证机关 */
+    @Column(name = "CIQ_VSA_ORG_CODE", length = 20)
+    private String ciqVsaOrgCode;
+
+    /** 检验检疫口岸检验检疫机关 */
+    @Column(name = "CIQ_INSP_ORG_CODE", length = 20)
+    private String ciqInspOrgCode;
+
+    /** 检验检疫目的地检验检疫机关 */
+    @Column(name = "CIQ_PURP_ORG_CODE", length = 20)
+    private String ciqPurpOrgCode;
+
+    /** 包装种类 */
+    @Column(name = "WRAP_TYPE", length = 4)
+    private String wrapType;
+
+    /** 件数 */
+    @Column(name = "PACK_NM")
+    private BigDecimal packNm;
+
+    /** 毛重 */
+    @Column(name = "GROSS_WET")
+    private BigDecimal grossWet;
+
+    /** 净重 */
+    @Column(name = "NET_WT")
+    private BigDecimal netWt;
+
+    /** 运输方式代码 */
+    @Column(name = "TRAF_MODE", length = 6)
+    private String trafMode;
+
+    /** 运输工具名称 */
+    @Column(name = "TRAF_NAME", length = 400)
+    private String trafName;
+
+    /** 航次号 */
+    @Column(name = "VOY_NO", length = 100)
+    private String voyNo;
+
+    /** 提单号 */
+    @Column(name = "BILL_NO", length = 64)
+    private String billNo;
+
+    /** 监管方式代码 */
+    @Column(name = "SUPE_MODE", length = 6)
+    private String supeMode;
+
+    /** 存放地点 */
+    @Column(name = "GOODS_PLACE", length = 400)
+    private String goodsPlace;
+
+    /** 保税/监管场地 */
+    @Column(name = "BON_NO", length = 50)
+    private String bonNo;
+
+    /** 启运日期 */
+    @Column(name = "DESP_DATE", length = 16)
+    private String despDate;
+
+    /** 启运国/运抵国 */
+    @Column(name = "TRADE_COUNTRY", length = 6)
+    private String tradeCountry;
+
+    /** 经停港/指运港 */
+    @Column(name = "DISTINATE_PORT", length = 12)
+    private String distinatePort;
+
+    /** 入境/出境口岸代码 */
+    @Column(name = "ENTY_PORT_CODE", length = 16)
+    private String entyPortCode;
+
+    /** 启运港代码 (进口独有) */
+    @Column(name = "DESP_PORT_CODE", length = 16)
+    private String despPortCode;
+
+    /** 运费币制 */
+    @Column(name = "FEE_CURR", length = 6)
+    private String feeCurr;
+
+    /** 运费标记 */
+    @Column(name = "FEE_MARK", length = 10)
+    private String feeMark;
+
+    /** 运费／率 */
+    @Column(name = "FEE_RATE")
+    private BigDecimal feeRate;
+
+    /** 保险费币制 */
+    @Column(name = "INSUR_CURR", length = 6)
+    private String insurCurr;
+
+    /** 保险费标记 */
+    @Column(name = "INSUR_MARK", length = 2)
+    private String insurMark;
+
+    /** 保险费／率 */
+    @Column(name = "INSUR_RATE")
+    private BigDecimal insurRate;
+
+    /** 杂费币制 */
+    @Column(name = "OTHER_CURR", length = 6)
+    private String otherCurr;
+
+    /** 杂费标志 */
+    @Column(name = "OTHER_MARK", length = 10)
+    private String otherMark;
+
+    /** 杂费／率 */
+    @Column(name = "OTHER_RATE")
+    private BigDecimal otherRate;
+
+    /** 备注 */
+    @Column(name = "REMARK", length = 255)
+    private String remark;
+
+    /** 其他包装 */
+    @Column(name = "OTHER_WRAP", length = 1000)
+    private String otherWrap;
+
+    /** 申请证书 */
+    @Column(name = "REQUEST_CERT", length = 2000)
+    private String requestCert;
+
+    /** 是否报关 */
+    @Column(name = "DCLCUS_FLAG", length = 10)
+    private String dclcusFlag;
+
+    /** 是否报关类型 */
+    @Column(name = "DCLCUS_TYPECD", length = 10)
+    private String dclcusTypecd;
+
+    /** 卸毕日期 */
+    @Column(name = "CMPL_DSCHRG_DT", length = 50)
+    private String cmplDschrgDt;
+
+    /** 原集装箱标识 */
+    @Column(name = "ORIG_BOX_FLAG", length = 50)
+    private String origBoxFlag;
+
+    /** B/L 号 */
+    @Column(name = "BL_NO", length = 50)
+    private String blNo;
+
+    /** 原产地证明 */
+    @Column(name = "LICENSE_DOCUS_Y", length = 255)
+    private String licenseDocusY;
+
+    /** 优惠贸易协定项下原产地 */
+    @Column(name = "RCEP_ORIG_PLACE_CODE", length = 255)
+    private String rcepOrigPlaceCode;
+
+    /** 核注清单编号 */
+    @Column(name = "INV_NO", length = 200)
+    private String invNo;
+
+    /** 报关单编号 */
+    @Column(name = "DEC_NO", length = 200)
+    private String decNo;
+
+    /** 报关单表体项 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareGood> cusDeclareGoods = new ArrayList<>();
+
+    /** 报关单集装箱 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareContainer> cusDeclareContainers = new ArrayList<>();
+
+    /** 报关单随附单证 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareLicenseDocus> cusDeclareLicenseDocus = new ArrayList<>();
+
+    /** 报关单企业资质 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareCopLimit> cusDeclareCopLimits = new ArrayList<>();
+
+    /** 报关单商品许可证 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareGoodLimit> cusDeclareGoodLimits = new ArrayList<>();
+
+    /** 报关单使用单位 */
+    @OneToMany(mappedBy = "cusDeclareHead", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusDeclareUser> cusDeclareUsers = new ArrayList<>();
+}
