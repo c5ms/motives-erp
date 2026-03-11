@@ -42,7 +42,7 @@ public class MaterialTransferService {
     @Transactional(readOnly = true)
     public Page<MaterialTransferDto> query(MaterialTransferQuery query, Pageable pageable) {
         var spec = buildTransferSpec(query.getSupplierId(), query.getBulkOrderId(), query.getBulkOrderNo(),
-            query.getDeliveryDateFrom(), query.getDeliveryDateTo(), query.getInventoryTransferOrderId(), null,
+            query.getInventoryTransferOrderId(), null,
             query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId());
         return materialTransferRepository.findAll(spec, pageable).map(materialTransferConverter::toDto);
     }
@@ -64,7 +64,7 @@ public class MaterialTransferService {
 
         var transfer = Optional.ofNullable(dto.getId())
             .flatMap(materialTransferRepository::findById)
-            .orElseGet(() -> MaterialTransfer.create(plan, unitPrice, dto.getDeliveryDate()))
+            .orElseGet(() -> MaterialTransfer.create(plan, unitPrice))
             .setMaterial(material)
             .setRemark(dto.getRemark())
             .setTransferQty(dto.getTransferQty())
@@ -95,14 +95,14 @@ public class MaterialTransferService {
     @Transactional(readOnly = true)
     public Page<MaterialTransferDto> queryAvailableForTransferOrder(MaterialTransferQuery query, Pageable pageable) {
         var spec = buildTransferSpec(query.getSupplierId(), query.getBulkOrderId(), query.getBulkOrderNo(),
-            query.getDeliveryDateFrom(), query.getDeliveryDateTo(), null, true,
+            null, true,
             query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId());
         return materialTransferRepository.findAll(spec, pageable).map(materialTransferConverter::toDto);
     }
 
     private org.springframework.data.jpa.domain.Specification<MaterialTransfer> buildTransferSpec(Long supplierId, Long bulkOrderId, String bulkOrderNo,
-                                                                                                  java.time.LocalDate deliveryDateFrom, java.time.LocalDate deliveryDateTo, Long inventoryTransferOrderId, Boolean inventoryTransferOrderIdIsNull,
-                                                                                                  Long materialId, Long sourceFactoryId, Long targetFactoryId) {
+                                                                                                   Long inventoryTransferOrderId, Boolean inventoryTransferOrderIdIsNull,
+                                                                                                   Long materialId, Long sourceFactoryId, Long targetFactoryId) {
         return Specifications.query(MaterialTransfer.class)
             .and(Objects.nonNull(supplierId), (root, q, b) -> b.equal(root.get(MaterialTransfer.Fields.supplier).get("id"), supplierId))
             .and(Objects.nonNull(bulkOrderId), (root, q, b) -> b.equal(root.get(MaterialTransfer.Fields.bulkOrderId), bulkOrderId))
@@ -113,8 +113,6 @@ public class MaterialTransferService {
                     .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialTransfer.Fields.bulkOrderId)));
                 return b.like(bulkOrderSubquery, "%" + bulkOrderNo + "%");
             })
-            .and(Objects.nonNull(deliveryDateFrom), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialTransfer.Fields.deliveryDate), deliveryDateFrom))
-            .and(Objects.nonNull(deliveryDateTo), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialTransfer.Fields.deliveryDate), deliveryDateTo))
             .and(Objects.nonNull(inventoryTransferOrderId), (root, q, b) -> b.equal(root.get(MaterialTransfer.Fields.inventoryTransferOrderId), inventoryTransferOrderId))
             .and(Boolean.TRUE.equals(inventoryTransferOrderIdIsNull), (root, q, b) -> b.isNull(root.get(MaterialTransfer.Fields.inventoryTransferOrderId)))
             .and(Objects.nonNull(materialId), (root, q, b) -> b.equal(root.get(MaterialTransfer.Fields.material).get("id"), materialId))

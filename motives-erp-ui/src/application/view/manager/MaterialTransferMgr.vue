@@ -12,13 +12,6 @@
         <app-grid-param label="订单编号">
           <el-input v-model.trim="transferGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
         </app-grid-param>
-        <app-grid-param label="调拨交期" label-width="4em">
-          <app-date-range
-            v-model:start="transferGridParams.query.deliveryDateFrom"
-            v-model:end="transferGridParams.query.deliveryDateTo"
-            picker-type="daterange"
-          />
-        </app-grid-param>
       </template>
 
       <template #title>
@@ -101,9 +94,6 @@
                 <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
               <div class="text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">交期：{{ row.deliveryDate }}</span>
-                </div>
                 <div class="flex items-center space-x-1">
                   <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
                     <span class="text-gray-500">数量：</span>

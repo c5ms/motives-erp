@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 @Data
 @Schema(description = "物料调拨")
@@ -66,9 +65,6 @@ public class MaterialTransferDto {
 
     @Schema(description = "收料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal receivedQty;
-
-    @Schema(description = "交期")
-    private LocalDate deliveryDate;
 
     @Schema(description = "原库存工厂")
     private Long originalFactoryId;

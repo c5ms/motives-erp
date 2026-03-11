@@ -336,9 +336,6 @@
                 <material-cell v-if="selectedInventory" :material="selectedInventory.material" :columns="1" show-main show-others border/>
               </div>
             </el-form-item>
-            <el-form-item label="调拨交期">
-              <el-date-picker v-model="transferEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="待定" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
-            </el-form-item>
             <el-form-item label="调拨数量" required>
               <el-input v-model="transferEditor.data.transferQty" :min="0" :precision="2" placeholder="调拨数量" type="number">
                 <template #suffix>
@@ -516,7 +513,6 @@ const handleSaveTransfer = async () => {
       materialId: selectedInventory.value?.material?.id || undefined,
       inventoryId: transferEditor.data.inventoryId || undefined,
       transferQty: transferEditor.data.transferQty || undefined,
-      deliveryDate: transferEditor.data.deliveryDate || undefined,
       receiveFactoryId: transferEditor.data.receiveFactoryId || undefined,
       remark: transferEditor.data.remark || undefined
     };

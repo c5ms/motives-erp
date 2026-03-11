@@ -89,7 +89,6 @@ public class ProductionContractService {
 
         if (contract.isNew()) {
             contract.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PRODUCTION_CONTRACT));
-            contract.setTaxRate(BigDecimal.valueOf(13));
         }
 
         contract.setPaymentFactory(dto.getPaymentFactoryId() != null ? factoryRepository.require(dto.getPaymentFactoryId()) : null);
