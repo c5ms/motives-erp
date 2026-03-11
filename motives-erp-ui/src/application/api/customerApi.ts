@@ -13,7 +13,7 @@ const customerApi = {
   },
 
   search(keyword: string) {
-    return client.get<PageResult<CustomerDto>>("customer.search", { keyword: keyword || "" });
+    return client.get<PageResult<CustomerDto>>("customer.search", { keyword });
   },
 
   save(customer: CustomerDto) {

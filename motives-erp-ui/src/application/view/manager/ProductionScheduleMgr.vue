@@ -40,13 +40,13 @@
           <el-table-column label="大货订单" v-slot="{row}" min-width="200">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border/>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" width="150">
+          <el-table-column label="客户" v-slot="{row}" width="200">
             <customer-cell :customer="row.customer" border/>
           </el-table-column>
-          <el-table-column label="款式" v-slot="{row}" width="150">
+          <el-table-column label="款式" v-slot="{row}" width="200">
             <style-cell :style="row.style" border/>
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{row}" width="150">
+          <el-table-column label="排产工厂" v-slot="{row}" width="200">
             <factory-cell v-if="row.factory" :factory="row.factory" border/>
             <div v-else class="rich-cell-box ">
               <span class="text-gray-500">尚未排产</span>
@@ -72,7 +72,7 @@
             </div>
           </el-table-column>
           <el-table-column label="排产情况" v-slot="{row}" width="240">
-            <div class="rich-cell-box">
+            <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <app-dict-render v-if="row.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.status"/>
                 <el-button v-if="row.$action?.schedule" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>

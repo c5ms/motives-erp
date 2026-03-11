@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -216,14 +217,12 @@ public class BulkOrder extends AbstractDomainRoot {
         this.tidy();
     }
 
-    public void applyQuotation(BulkQuotation quotation) {
-        this.quotation = quotation;
-        this.quotationStatus = CompleteStatus.COMPLETED;
-    }
-
     public boolean isEffective() {
         return this.status == BulkOrderStatus.EFFECTIVE;
     }
 
-
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkOrderStatus.EFFECTIVE, "只有已生效状态可撤销");
+        this.status = BulkOrderStatus.REVOKED;
+    }
 }

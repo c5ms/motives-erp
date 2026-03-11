@@ -17,6 +17,7 @@ export interface BulkOrderDto {
     edit: boolean;
     submit: boolean;
     delete: boolean;
+    revoke: boolean;
   };
   no?: string;
   orderDate?: string;

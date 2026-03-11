@@ -12,6 +12,8 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -52,6 +54,8 @@ public class BulkOrderService {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private final ProductionManager productionManager;
     private final BulkOrderConverter bulkOrderConverter;
@@ -90,7 +94,8 @@ public class BulkOrderService {
         }
 
         if (command.getQuotationId() != null) {
-            bulkOrder.applyQuotation(bulkQuotationRepository.require(command.getQuotationId()));
+            bulkOrder.setQuotation(bulkQuotationRepository.require(command.getQuotationId()));
+            bulkOrder.setQuotationStatus(CompleteStatus.COMPLETED);
         }
 
         var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
@@ -134,6 +139,22 @@ public class BulkOrderService {
         bulkOrder.setStatus(BulkOrderStatus.EFFECTIVE);
 
         productionManager.request(bulkOrder);
+        bulkOrderRepository.save(bulkOrder);
+        return bulkOrderConverter.toDto(bulkOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkOrderDto revoke(Long id) {
+        var bulkOrder = bulkOrderRepository.require(id);
+        
+        AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.EFFECTIVE, "只有已生效状态可撤销");
+        AssertionUtils.must(!productionScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已排产，不可撤销");
+        AssertionUtils.must(!materialPurchaseScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已采购，不可撤销");
+        
+        var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
+        permission.getRevoke().mustAllow();
+        
+        bulkOrder.revoke();
         bulkOrderRepository.save(bulkOrder);
         return bulkOrderConverter.toDto(bulkOrder);
     }
