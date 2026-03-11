@@ -25,6 +25,15 @@
                 <el-form-item label="计划编号" prop="no">
                   <span>{{ shipmentDetail.data.no || '-' }}</span>
                 </el-form-item>
+              </div>
+              <el-divider class="!mt-4 !mb-3" content-position="left">排产信息</el-divider>
+              <el-descriptions :column="3" border class="mb-3">
+                <el-descriptions-item label="出货工厂">{{ shipmentDetail.data?.outboundFactory?.shortName ?? shipmentDetail.data?.outboundFactory?.name ?? '-' }}</el-descriptions-item>
+                <el-descriptions-item label="接单工厂">{{ shipmentDetail.data?.takingFactory?.shortName ?? shipmentDetail.data?.takingFactory?.name ?? '-' }}</el-descriptions-item>
+                <el-descriptions-item label="手册工厂">{{ shipmentDetail.data?.emlFactory?.shortName ?? shipmentDetail.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>
+                <el-descriptions-item label="手册编号">{{ shipmentDetail.data?.emlHead?.emlNo ?? '-' }}</el-descriptions-item>
+              </el-descriptions>
+              <div class="grid grid-cols-6 gap-x-4">
                 <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
                   <customer-select-v2 v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.customerId" placeholder="请选择客户"/>
                   <span v-else>{{ shipmentDetail.data.customer?.shortName || '-' }}</span>
@@ -33,12 +42,6 @@
                   <bulk-order-link v-if="!shipmentDetail.isEditing && shipmentDetail.data.bulkOrder?.no" :no="shipmentDetail.data.bulkOrder.no"/>
                   <el-select v-else-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.bulkOrderId" disabled placeholder="关联订单"/>
                   <span v-else>-</span>
-                </el-form-item>
-                <el-form-item label="出货工厂">
-                  <span>{{ shipmentDetail.data?.outboundFactory?.shortName ?? shipmentDetail.data?.outboundFactory?.name ?? '-' }}</span>
-                </el-form-item>
-                <el-form-item label="接单工厂">
-                  <span>{{ shipmentDetail.data?.takingFactory?.shortName ?? shipmentDetail.data?.takingFactory?.name ?? '-' }}</span>
                 </el-form-item>
                 <el-form-item label="手册编号" prop="emlHeadId">
                   <sas-npts-eml-selector v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.emlHeadId" placeholder="请选择手册编号"/>

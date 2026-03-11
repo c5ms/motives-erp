@@ -25,6 +25,8 @@ export interface BulkShipmentDto {
   outboundFactory?: Partial<FactoryDto>;
   takingFactoryId?: number;
   takingFactory?: Partial<FactoryDto>;
+  emlFactoryId?: number;
+  emlFactory?: Partial<FactoryDto>;
   invoiceNo?: string;
   shipDate?: string;
   paymentMethod?: string;

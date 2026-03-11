@@ -101,6 +101,9 @@
             <el-table-column label="订单款描" prop="bulkOrder.styleDescription" width="100"/>
             <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
             <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
+            <el-table-column label="手册工厂" width="100" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.emlFactory?.shortName ?? row.emlFactory?.name ?? '-' }}</template>
+            </el-table-column>
             <el-table-column label="手册编号" prop="emlHead.emlNo" width="120"/>
             <el-table-column label="大货订单号" width="130" v-slot="{row}">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
@@ -180,6 +183,7 @@
                 <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="selectedScheduleDto.status"/>
               </el-descriptions-item>
               <el-descriptions-item label="出货工厂">{{ selectedScheduleDto.factory?.shortName ?? selectedScheduleDto.factory?.name ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="手册工厂">{{ selectedScheduleDto.emlFactory?.shortName ?? selectedScheduleDto.emlFactory?.name ?? shipmentEditor.data?.emlFactory?.shortName ?? shipmentEditor.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="加工合同号">
                 <bulk-order-link v-if="selectedScheduleDto.contract?.no" :no="selectedScheduleDto.contract.no"/>
                 <app-dict-render v-if="selectedScheduleDto.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="selectedScheduleDto.contract.status"/>

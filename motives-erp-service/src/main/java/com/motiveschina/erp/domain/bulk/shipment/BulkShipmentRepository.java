@@ -35,5 +35,6 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.status = ?2 and b.isFinal = true")
     boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
 
-    long countByEmlHeadId(Long emlHeadId);
+    @Query("SELECT COUNT(b) FROM BulkShipment b WHERE b.emlHead.id = :emlHeadId")
+    long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
 }

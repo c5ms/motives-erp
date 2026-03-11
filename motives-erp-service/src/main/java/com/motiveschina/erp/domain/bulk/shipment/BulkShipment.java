@@ -56,6 +56,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "taking_factory_id")
     private Factory takingFactory;
 
+    // 手册工厂（从大货排产读取并持久化）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "eml_factory_id")
+    private Factory emlFactory;
+
     // 发票号
     @Column(name = "invoice_no", length = 50)
     private String invoiceNo;

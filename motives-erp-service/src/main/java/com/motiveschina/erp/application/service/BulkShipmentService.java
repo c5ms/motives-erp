@@ -61,12 +61,17 @@ public class BulkShipmentService {
             shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setCustomer(schedule.getCustomer());
             shipment.setEmlHead(schedule.getEmlHead());
+            shipment.setEmlFactory(schedule.getEmlHead() != null ? schedule.getEmlHead().getFactory() : null);
             shipment.setBulkOrder(bulkOrder);
             shipment.setOutboundFactory(schedule.getFactory());
             shipment.setTakingFactory(bulkOrder.getTakingFactory());
             shipment.setProductionScheduleId(schedule.getId());
         } else {
             AssertionUtils.must(shipment.getStatus().ordinal() <= BulkShipmentStatus.ACCEPTED.ordinal(), "计划已受理，不可更改");
+            // 旧数据补全：若未持久化手册工厂但有关联手册，则从手册带出并持久化
+            if (shipment.getEmlFactory() == null && shipment.getEmlHead() != null) {
+                shipment.setEmlFactory(shipment.getEmlHead().getFactory());
+            }
         }
 
         shipment.setInvoiceNo(dto.getInvoiceNo());

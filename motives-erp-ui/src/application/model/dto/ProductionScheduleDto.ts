@@ -17,8 +17,6 @@ export interface ProductionScheduleDto {
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
-  sasNptsEmlHeadId?: number;
-  sasNptsEmlHeadRcvgdEtpsNm?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;
@@ -45,4 +43,6 @@ export interface ProductionScheduleDto {
   extraAmount?: number;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
+  /** 手册工厂（来自加贸手册的加工厂） */
+  emlFactory?: Partial<FactoryDto>;
 }

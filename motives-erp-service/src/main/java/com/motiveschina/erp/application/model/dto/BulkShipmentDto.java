@@ -60,6 +60,12 @@ public class BulkShipmentDto {
     @Schema(description = "结单工厂", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo takingFactory;
 
+    @Schema(description = "手册工厂ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long emlFactoryId;
+
+    @Schema(description = "手册工厂（来自排产关联加贸手册的加工厂）", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo emlFactory;
+
     @Schema(description = "发票号")
     private String invoiceNo;
 

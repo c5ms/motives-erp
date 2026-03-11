@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.actions.ProductionScheduleAction;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -30,6 +31,9 @@ public class ProductionScheduleConverter {
             emlVo.setEmlType(schedule.getEmlHead().getEmlType());
             emlVo.setBizopEtpsNm(schedule.getEmlHead().getBizopEtpsNm());
             dto.setEmlHead(emlVo);
+            if (schedule.getEmlHead().getFactory() != null) {
+                dto.setEmlFactory(modelMapper.map(schedule.getEmlHead().getFactory(), FactoryVo.class));
+            }
         }
 
         return dto;

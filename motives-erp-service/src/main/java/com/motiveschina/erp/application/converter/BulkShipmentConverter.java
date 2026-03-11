@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -34,11 +33,18 @@ public class BulkShipmentConverter {
         if (shipment == null) return null;
         var outbound = shipment.getOutboundFactory();
         var taking = shipment.getTakingFactory();
+        // 优先用持久化的手册工厂；未持久化（如旧数据）时从关联的加贸手册带出
+        var emlFactory = shipment.getEmlFactory();
+        if (emlFactory == null && shipment.getEmlHead() != null) {
+            emlFactory = shipment.getEmlHead().getFactory();
+        }
         var dto = modelMapper.map(shipment, BulkShipmentDto.class)
             .setOutboundFactoryId(outbound != null ? outbound.getId() : null)
             .setOutboundFactory(Optional.ofNullable(outbound).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setTakingFactoryId(taking != null ? taking.getId() : null)
             .setTakingFactory(Optional.ofNullable(taking).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null)
+            .setEmlFactory(Optional.ofNullable(emlFactory).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
             .setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> modelMapper.map(d, DeliveryBookingVo.class)).orElse(null))
             .setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> modelMapper.map(c, CusExpRequestVo.class)).orElse(null))

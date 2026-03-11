@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.command.UpdateScheduleProductionIn
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -20,7 +19,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -100,6 +98,7 @@ public class ProductionScheduleService {
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);
         schedule.setQuantity(null);
+        schedule.setEmlHead(null);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
