@@ -83,4 +83,7 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
+
+    @Schema(description = "供应商自报关")
+    private Boolean supplierCustoms;
 }

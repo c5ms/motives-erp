@@ -94,6 +94,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
 
+    // 供应商自报关
+    @Column(name = "supplier_customs", nullable = false)
+    private Boolean supplierCustoms = false;
+
     @PrePersist
     @PreUpdate
     public void tidy() {
