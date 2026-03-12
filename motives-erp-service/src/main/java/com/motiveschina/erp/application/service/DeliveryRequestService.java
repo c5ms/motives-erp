@@ -9,20 +9,19 @@ import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
-import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -47,6 +46,8 @@ public class DeliveryRequestService {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final CustomerRepository customerRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
@@ -233,6 +234,16 @@ public class DeliveryRequestService {
             shipment.setSupplier(schedule.getSupplier());
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
             shipment.setShipQuantity(schedule.getPurchaseQuantity());
+            // 大货物料：用关联订单排产的加贸手册；备料：用采购单计划加贸手册；项号默认空
+            if (schedule.getBulkOrderId() != null) {
+                var ps = productionScheduleRepository.findByBulkOrderId(schedule.getBulkOrderId()).orElse(null);
+                shipment.setEmlHead(ps != null ? ps.getEmlHead() : null);
+                shipment.setEmlItemNo(null);
+            } else if (schedule.getPurchaseOrderId() != null) {
+                var order = materialPurchaseOrderRepository.require(schedule.getPurchaseOrderId());
+                shipment.setEmlHead(order.getPlanEmlHead());
+                shipment.setEmlItemNo(null);
+            }
             shipment.tidy();
             materialPurchaseShipmentRepository.save(shipment);
         }

@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
@@ -26,7 +25,6 @@ public class BulkShipmentConverter {
     private final CusExpDecRepository cusExpDecRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
-    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ModelMapper modelMapper;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
@@ -71,6 +69,8 @@ public class BulkShipmentConverter {
             emlVo.setBizopEtpsNm(shipment.getEmlHead().getBizopEtpsNm());
             dto.setEmlHead(emlVo);
         }
+
+        dto.setEmlItemNo(shipment.getEmlItemNo());
 
         return dto;
     }

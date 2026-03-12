@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
@@ -93,6 +94,15 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     // 是否已到仓
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
+
+    // 加贸手册
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "eml_head_id")
+    private SasNptsEmlHead emlHead;
+
+    // 手册项号
+    @Column(name = "eml_item_no")
+    private Integer emlItemNo;
 
     @PrePersist
     @PreUpdate

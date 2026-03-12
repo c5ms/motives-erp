@@ -30,6 +30,10 @@
           <el-table-column label="款号" prop="style.styleNo" width="130"/>
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购原因" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderPurpose)"/>
+          <el-table-column label="计划排产工厂" min-width="120" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.planFactory?.shortName ?? row.planFactory?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="计划加贸手册" prop="planEmlHead.emlNo" width="140"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
@@ -44,7 +48,7 @@
 
   <app-editor-window :editor="editor" height="400px" title="创建物料采购单" width="600px">
     <app-editor-view :editor="editor" @save="save">
-      <el-form ref="FormRef" :model="editor.data" label-width="6em" @submit.prevent>
+      <el-form ref="FormRef" :model="editor.data" label-width="8em" @submit.prevent>
         <div class="p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="editor.data.customerId" placeholder="请选择客户"/>
@@ -57,6 +61,12 @@
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择采购原因'}]" label="采购原因" prop="purpose">
             <app-dict-select v-model="editor.data.purpose" :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" placeholder="请选择采购目的"/>
+          </el-form-item>
+          <el-form-item label="计划排产工厂" prop="planFactoryId">
+            <factory-select-v2 v-model="editor.data.planFactoryId" clearable placeholder="请选择计划排产工厂"/>
+          </el-form-item>
+          <el-form-item label="计划加贸手册" prop="planEmlHeadId">
+            <sas-npts-eml-selector v-model="editor.data.planEmlHeadId" clearable placeholder="请选择计划加贸手册"/>
           </el-form-item>
         </div>
       </el-form>
@@ -93,6 +103,8 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 
 const grid = useDataGrid<materialPurchaseOrderDto>();

@@ -91,6 +91,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "eml_head_id")
     private SasNptsEmlHead emlHead;
 
+    // 手册项号
+    @Column(name = "eml_item_no")
+    private Integer emlItemNo;
+
     // 出运委托 ID（关联 delivery_request）
     @Column(name = "delivery_request_id")
     private Long deliveryRequestId;

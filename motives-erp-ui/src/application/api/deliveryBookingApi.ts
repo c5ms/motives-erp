@@ -99,6 +99,18 @@ const deliveryBookingApi = {
   markMaterialShipmentStocked(materialPurchaseShipmentId: number, isStocked: boolean) {
     return client.post(`deliveryBooking.markMaterialShipmentStocked?materialPurchaseShipmentId=${materialPurchaseShipmentId}&isStocked=${isStocked}`);
   },
+
+  updateBulkShipmentEmlItemNo(bulkShipmentId: number, emlHeadId?: number, emlItemNo?: number) {
+    const head = emlHeadId ?? '';
+    const item = emlItemNo ?? '';
+    return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}`);
+  },
+
+  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number) {
+    const head = emlHeadId ?? '';
+    const item = emlItemNo ?? '';
+    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}`);
+  },
 };
 
 export default deliveryBookingApi;

@@ -28,6 +28,8 @@
       <el-table-column label="款式" width="100">
         <template #default="{ row }">{{ row.style?.styleNo ?? row.style?.styleName ?? '-' }}</template>
       </el-table-column>
+      <el-table-column label="加贸手册号" prop="emlHead.emlNo" width="130"/>
+      <el-table-column label="手册项号" prop="emlItemNo" width="90"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="送仓编号" prop="warehouseNo" width="120"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="采购数量" prop="purchaseSchedule.purchaseQuantity" width="95"/>
       <el-table-column label="海关编码" width="110">

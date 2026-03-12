@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderPurpose;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
@@ -60,6 +62,18 @@ public class MaterialPurchaseOrderDto {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "计划排产工厂ID")
+    private Long planFactoryId;
+
+    @Schema(description = "计划排产工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo planFactory;
+
+    @Schema(description = "计划加贸手册ID")
+    private Long planEmlHeadId;
+
+    @Schema(description = "计划加贸手册", accessMode = Schema.AccessMode.READ_ONLY)
+    private SasNptsEmlHeadVo planEmlHead;
 
     @Valid
     @Schema(description = "明细列表")

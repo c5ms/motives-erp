@@ -103,8 +103,10 @@
       </template>
     </app-grid-view>
 
-    <app-window v-model="requestScheduler.isVisible" title="物料采购规划" height="1000px" width="1380px" @close="requestScheduler.close()">
-      <material-scheduler :request="requestScheduler.data"/>
+    <app-window v-model="requestScheduler.isVisible" title="物料采购规划" height="1000px" width="1380px" @close="handleSchedulerClose">
+      <div>
+        <material-scheduler v-if="requestScheduler.data" :request="requestScheduler.data"/>
+      </div>
     </app-window>
 
   </app-page>
@@ -182,6 +184,12 @@ const handlePendingPurchase = async (row: MaterialRequestDto) => {
 
 const handleOpenScheduler = (row: MaterialRequestDto) => {
   requestScheduler.edit(row)
+};
+
+const handleSchedulerClose = () => {
+  // 先关闭弹窗，再异步清理 data，避免关闭过程 slot 变空导致 vnode 异常
+  requestScheduler.isVisible = false;
+  setTimeout(() => requestScheduler.close(), 0);
 };
 
 queryMaterialPlan();

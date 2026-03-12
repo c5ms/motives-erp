@@ -3,6 +3,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
 import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto.ts';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
@@ -29,4 +30,7 @@ export interface MaterialPurchaseShipmentDto {
   totalVolume?: number;
   totalAmount?: number;
   isStocked?: boolean;
+  emlHeadId?: number;
+  emlHead?: Partial<SasNptsEmlHeadDto>;
+  emlItemNo?: number;
 }

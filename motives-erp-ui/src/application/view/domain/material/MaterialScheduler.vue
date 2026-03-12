@@ -376,7 +376,7 @@ import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import sysDictionary from "@/application/dictionary/SysDictionary.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import InventorySelectV2 from "@/application/view/support/select/InventorySelectV2.vue";
@@ -392,6 +392,8 @@ import PurchaseContractCell from "@/application/view/support/cell/MaterialPurcha
 const props = defineProps<{
   request: MaterialRequestDto;
 }>();
+
+const request = computed(() => props.request);
 
 const emits = defineEmits<{
   saved: [];

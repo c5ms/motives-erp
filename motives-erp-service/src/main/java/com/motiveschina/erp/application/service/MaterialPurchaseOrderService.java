@@ -16,7 +16,9 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +43,8 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseOrderItemRepository materialPurchaseOrderItemRepository;
     private final MaterialManager materialManager;
+    private final FactoryRepository factoryRepository;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     private final MaterialPurchaseOrderConverter materialPurchaseOrderConverter;
 
@@ -53,6 +57,8 @@ public class MaterialPurchaseOrderService {
         order.setStyle(Optional.ofNullable(dto.getStyleId()).map(styleRepository::require).orElse(null));
         order.setCategory(dto.getCategory());
         order.setRemark(dto.getRemark());
+        order.setPlanFactory(Optional.ofNullable(dto.getPlanFactoryId()).map(factoryRepository::require).orElse(null));
+        order.setPlanEmlHead(Optional.ofNullable(dto.getPlanEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
 
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_ORDER));

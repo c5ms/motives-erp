@@ -32,6 +32,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,7 @@ public class DeliveryBookingService {
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
@@ -453,6 +455,22 @@ public class DeliveryBookingService {
     public void markMaterialShipmentStocked(Long materialPurchaseShipmentId, Boolean isStocked) {
         var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
         shipment.setIsStocked(isStocked);
+        materialPurchaseShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateBulkShipmentEmlItemNo(Long bulkShipmentId, Long emlHeadId, Integer emlItemNo) {
+        var shipment = bulkShipmentRepository.require(bulkShipmentId);
+        shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
+        shipment.setEmlItemNo(emlItemNo);
+        bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMaterialShipmentEmlItemNo(Long materialPurchaseShipmentId, Long emlHeadId, Integer emlItemNo) {
+        var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
+        shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
+        shipment.setEmlItemNo(emlItemNo);
         materialPurchaseShipmentRepository.save(shipment);
     }
 }

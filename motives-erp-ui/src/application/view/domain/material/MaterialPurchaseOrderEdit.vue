@@ -19,7 +19,7 @@
           <el-button v-if="detail.isEditing" :icon="CircleClose" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
         </template>
         <div v-if="detail.isReady">
-          <el-form ref="formRef" :model="detail.data" class="pr-8" label-width="6em">
+          <el-form ref="formRef" :model="detail.data" class="pr-8" label-width="8em">
             <div class="grid grid-cols-4 gap-x-12">
               <el-form-item label="采购单号" prop="no">
                 <span>{{ detail.data.no || '-' }}</span>
@@ -39,6 +39,14 @@
               </el-form-item>
               <el-form-item label="采购目的" prop="purpose">
                 <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" :value="detail.data.purpose"/>
+              </el-form-item>
+              <el-form-item label="计划排产工厂" prop="planFactoryId">
+                <factory-select-v2 v-if="detail.isEditing" v-model="detail.data.planFactoryId" clearable placeholder="请选择计划排产工厂"/>
+                <span v-else>{{ detail.data.planFactory?.shortName ?? detail.data.planFactory?.name ?? '-' }}</span>
+              </el-form-item>
+              <el-form-item label="计划加贸手册" prop="planEmlHeadId">
+                <sas-npts-eml-selector v-if="detail.isEditing" v-model="detail.data.planEmlHeadId" clearable placeholder="请选择计划加贸手册"/>
+                <span v-else>{{ detail.data.planEmlHead?.emlNo ?? '-' }}</span>
               </el-form-item>
             </div>
             <el-form-item class="col-span-4" label="备注" prop="remark">
@@ -70,6 +78,8 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import MaterialPurchaseOrderItems from "@/application/view/domain/material/MaterialPurchaseOrderItems.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 
 const props = defineProps<{
   id: number;

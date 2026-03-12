@@ -1,9 +1,11 @@
 package com.motiveschina.erp.domain.material.order;
 
+import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -48,6 +50,16 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    // 计划排产工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "plan_factory_id")
+    private Factory planFactory;
+
+    // 计划加贸手册
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "plan_eml_head_id")
+    private SasNptsEmlHead planEmlHead;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseOrderItem> items = new ArrayList<>();

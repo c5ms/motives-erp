@@ -170,4 +170,7 @@ public class BulkShipmentDto {
 
     @Schema(description = "加贸手册信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SasNptsEmlHeadVo emlHead;
+
+    @Schema(description = "手册项号")
+    private Integer emlItemNo;
 }

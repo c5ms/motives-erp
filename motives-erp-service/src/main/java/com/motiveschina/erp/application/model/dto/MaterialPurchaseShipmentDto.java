@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseScheduleVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -83,4 +84,13 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
+
+    @Schema(description = "加贸手册 ID")
+    private Long emlHeadId;
+
+    @Schema(description = "加贸手册信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SasNptsEmlHeadVo emlHead;
+
+    @Schema(description = "手册项号")
+    private Integer emlItemNo;
 }

@@ -183,4 +183,20 @@ public class DeliveryBookingController {
                                             @RequestParam Boolean isStocked) {
         deliveryBookingService.markMaterialShipmentStocked(materialPurchaseShipmentId, isStocked);
     }
+
+    @Operation(summary = "更新走货计划加贸手册/手册项号")
+    @PostMapping("deliveryBooking.updateBulkShipmentEmlItemNo")
+    public void updateBulkShipmentEmlItemNo(@Parameter(description = "走货计划 ID") @RequestParam Long bulkShipmentId,
+                                            @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
+                                            @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo) {
+        deliveryBookingService.updateBulkShipmentEmlItemNo(bulkShipmentId, emlHeadId, emlItemNo);
+    }
+
+    @Operation(summary = "更新物料出运加贸手册/手册项号")
+    @PostMapping("deliveryBooking.updateMaterialShipmentEmlItemNo")
+    public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
+                                                @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
+                                                @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo) {
+        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo);
+    }
 }

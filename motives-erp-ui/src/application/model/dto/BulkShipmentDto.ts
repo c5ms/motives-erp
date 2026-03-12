@@ -62,4 +62,5 @@ export interface BulkShipmentDto {
   cusExpRequestNo?: string;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
+  emlItemNo?: number;
 }
