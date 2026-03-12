@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.delivery.core.ContainerMode;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;

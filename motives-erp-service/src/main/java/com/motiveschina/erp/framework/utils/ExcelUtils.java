@@ -1019,6 +1019,43 @@ public class ExcelUtils {
     }
 
     /**
+     * 获取单元格值（字符串）。
+     *
+     * @param sheet 工作页
+     * @param rowIndex 行索引（0-based）
+     * @param cellIndex 列索引（0-based）
+     * @return 字符串值
+     */
+    public static String getCellValueAsString(Sheet sheet, int rowIndex, int cellIndex) {
+        return (String) getCellValue(sheet, rowIndex, cellIndex, DataType.string);
+    }
+
+    /**
+     * 获取单元格值（BigDecimal）。
+     *
+     * @param sheet 工作页
+     * @param rowIndex 行索引（0-based）
+     * @param cellIndex 列索引（0-based）
+     * @return BigDecimal 值
+     */
+    public static BigDecimal getCellValueAsBigDecimal(Sheet sheet, int rowIndex, int cellIndex) {
+        return (BigDecimal) getCellValue(sheet, rowIndex, cellIndex, DataType.decimal);
+    }
+
+    /**
+     * 获取单元格值（整数）。
+     *
+     * @param sheet 工作页
+     * @param rowIndex 行索引（0-based）
+     * @param cellIndex 列索引（0-based）
+     * @return 整数值
+     */
+    public static Integer getCellValueAsInteger(Sheet sheet, int rowIndex, int cellIndex) {
+        BigDecimal val = getCellValueAsBigDecimal(sheet, rowIndex, cellIndex);
+        return val != null ? val.intValue() : null;
+    }
+
+    /**
      * 获取单元格值（会自动处理合并单元格：若坐标位于合并区域内，会取合并区域左上角）。
      *
      * @param sheet 工作页

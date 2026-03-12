@@ -81,8 +81,8 @@
           </div>
         </div>
         <div>
-          <div class="text-gray-500 text-xs mb-1.5">排产工厂</div>
           <div class="bg-gray-50 rounded p-2.5">
+            <div class="text-gray-500 text-xs mb-1.5">排产工厂</div>
             <div class="text-gray-800 text-sm font-semibold">{{ productionSchedule?.factory?.name || '-' }}</div>
           </div>
         </div>
@@ -336,9 +336,6 @@
                 <material-cell v-if="selectedInventory" :material="selectedInventory.material" :columns="1" show-main show-others border/>
               </div>
             </el-form-item>
-            <el-form-item label="调拨交期">
-              <el-date-picker v-model="transferEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="待定" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
-            </el-form-item>
             <el-form-item label="调拨数量" required>
               <el-input v-model="transferEditor.data.transferQty" :min="0" :precision="2" placeholder="调拨数量" type="number">
                 <template #suffix>
@@ -516,7 +513,6 @@ const handleSaveTransfer = async () => {
       materialId: selectedInventory.value?.material?.id || undefined,
       inventoryId: transferEditor.data.inventoryId || undefined,
       transferQty: transferEditor.data.transferQty || undefined,
-      deliveryDate: transferEditor.data.deliveryDate || undefined,
       receiveFactoryId: transferEditor.data.receiveFactoryId || undefined,
       remark: transferEditor.data.remark || undefined
     };

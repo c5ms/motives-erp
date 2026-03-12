@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.delivery.request;
+package com.motiveschina.erp.domain.delivery.core;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 

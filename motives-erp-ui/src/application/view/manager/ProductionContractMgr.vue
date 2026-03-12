@@ -116,9 +116,6 @@
           <el-form-item label="签订日期" prop="signingDate">
             <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
-          <el-form-item label="税率" prop="taxRate">
-            <el-input type="number" v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
-          </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
           </el-form-item>
@@ -214,14 +211,12 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
 
 const handleCreateContract = async () => {
   contractCreator.edit({
-    taxRate: 13,
     signingDate: utils.formatter.date(new Date(), SystemFormats.date),
   });
 };
 
 onQuickAction<any>(SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT, (data) => {
     contractCreator.edit({
-      taxRate: 13,
       paymentCurrency: data?.currency ?? SystemDefaults.currency,
       productionFactoryId: data?.factoryId,
       paymentFactoryId: data?.factoryId,

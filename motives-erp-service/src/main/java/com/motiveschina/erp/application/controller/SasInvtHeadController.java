@@ -68,8 +68,8 @@ public class SasInvtHeadController {
             return "文件名不能为空";
         }
         String lower = name.toLowerCase();
-        if (!lower.endsWith(".pdf")) {
-            return "仅支持.pdf 格式";
+        if (!lower.endsWith(".pdf") && !lower.endsWith(".xls") && !lower.endsWith(".xlsx")) {
+            return "仅支持 .pdf, .xls, .xlsx 格式";
         }
         try {
             SasInvtHeadImportResult result = sasInvtHeadService.importFile(file.getInputStream(), name);

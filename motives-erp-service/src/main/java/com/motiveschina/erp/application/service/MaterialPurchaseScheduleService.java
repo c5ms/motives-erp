@@ -10,7 +10,6 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRep
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -31,11 +30,9 @@ import java.util.Optional;
 public class MaterialPurchaseScheduleService {
 
     private final MaterialManager materialManager;
-    private final ProductionScheduleService productionScheduleService;
 
     private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
-    private final StyleRepository styleRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
@@ -67,19 +64,25 @@ public class MaterialPurchaseScheduleService {
         AssertionUtils.must(request.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
         var material = materialRepository.require(dto.getMaterialId());
+
         var purchaseSchedule = Optional.ofNullable(dto.getId())
             .flatMap(materialPurchaseScheduleRepository::findById)
-            .orElseGet(() -> MaterialPurchaseSchedule.create(request));
+            .orElseGet(MaterialPurchaseSchedule::new);
 
+        purchaseSchedule.setRequest(request);
+        purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
+        purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
+        purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
+        purchaseSchedule.setCustomer(request.getCustomer());
+        purchaseSchedule.setPurpose(request.getPurpose());
+        purchaseSchedule.setStyle(request.getStyle());
+        purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
+        purchaseSchedule.tidy();
         purchaseSchedule.setMaterial(material);
         purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());
         purchaseSchedule.setDeliveryDate(dto.getDeliveryDate());
         purchaseSchedule.setRemark(dto.getRemark());
-
-        Optional.ofNullable(dto.getReceiveFactoryId())
-            .map(factoryRepository::require)
-            .ifPresent(purchaseSchedule::setReceiveFactory);
-
+        purchaseSchedule.setReceiveFactory(null != dto.getReceiveFactoryId() ? factoryRepository.require(dto.getReceiveFactoryId()) : null);
         purchaseSchedule.tidy();
         materialManager.createSchedule(purchaseSchedule);
         return materialPurchaseScheduleConverter.toDto(purchaseSchedule);
