@@ -1,0 +1,32 @@
+export interface LogisticsBillRequestItemDto {
+  id?: number;
+  deptId?: number;
+  deptName?: string;
+  customerId?: number;
+  customerShortName?: string;
+  forwarderId?: number;
+  forwarderShortName?: string;
+  waybillNo?: string;
+  sendDate?: string;
+  handler?: string;
+  origin?: string;
+  destination?: string;
+  sender?: string;
+  receiver?: string;
+  chargeWeight?: string;
+  actualWeight?: string;
+  volume?: string;
+  quantity?: number;
+  feeType?: string;
+  accountNo?: string;
+  productName?: string;
+  senderReference?: string;
+  senderCompany?: string;
+  receiverCompany?: string;
+  freightAmount?: number;
+  remoteFee?: number;
+  oversizeFee?: number;
+  otherFee?: number;
+  settleAmount?: number;
+  status?: string;
+}

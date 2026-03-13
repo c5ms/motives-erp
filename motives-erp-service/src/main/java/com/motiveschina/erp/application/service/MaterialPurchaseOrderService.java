@@ -96,7 +96,14 @@ public class MaterialPurchaseOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrderDto submit(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
-        order.submit();
+        AssertionUtils.must(!order.getItems().isEmpty(), "采购单不能为空，请添加物料明细");
+
+        // 检查所有明细的物料类型是否与采购单一致
+        for (var item : order.getItems()) {
+            AssertionUtils.must(item.getMaterial().getCategory() == order.getCategory(), "物料明细中的物料类型与采购单类型不匹配：" + item.getMaterial().getSupplierArticle() + " - " + item.getMaterial().getInvoiceName());
+        }
+
+        order.setStatus(MaterialPurchaseOrderStatus.EFFECTIVE);
         materialPurchaseOrderRepository.save(order);
 
         materialManager.requestFor(order);
@@ -106,7 +113,7 @@ public class MaterialPurchaseOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrderDto revoke(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
-        order.revoke();
+        order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
         materialPurchaseOrderRepository.save(order);
 
         materialManager.removeFor(order);

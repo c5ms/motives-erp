@@ -33,6 +33,8 @@
         <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="清单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenPlan)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
+          <el-table-column label="物料需求" align="center" width="110" :formatter="appGridFormatter.yesOrNo('需重新计算', '已计算',true)"/>
+          <el-table-column label="计算时间" prop="mrpCalculatedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="款名" prop="style.styleName" width="150"/>
@@ -115,7 +117,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import AppPageV2 from "@/framework/layout/AppPage.vue";
-import {SystemDefaults} from "@/application/common/const.ts";
+import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 
 const planGrid = useDataGrid<BulkBomDto>();

@@ -82,11 +82,4 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
         return removed;
     }
 
-    public void submit() {
-        this.status = MaterialPurchaseOrderStatus.EFFECTIVE;
-    }
-
-    public void revoke() {
-        this.status = MaterialPurchaseOrderStatus.DRAFT;
-    }
 }

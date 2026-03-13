@@ -13,7 +13,7 @@
       <div v-if="shouldShowHeader" class="app-panel-header" :class="{
         'app-panel-header-collapsible': props.allowCollapse,
         'app-panel-header-expanded': !isCollapsed
-      }" @click="props.allowCollapse && handleCollapse()">
+      }" >
         <div class="app-panel-title">
           <app-icon color="var(--el-color-primary)" v-if="props.icon" :icon="props.icon"/>
           <span v-if="props.title && !slots.title">{{ props.title }}</span>
@@ -26,7 +26,7 @@
             <el-button type="primary" link :icon="FullScreen" title="全屏" @click="handleFull" v-if="!isFullScreen"/>
             <el-button type="primary" link :icon="Aim" title="还原" @click="handleFull" v-if="isFullScreen"/>
           </template>
-          <el-button v-if="props.allowCollapse" class="app-panel-chevron" :class="{ expanded: !isCollapsed }" :icon="ArrowDown" link/>
+          <el-button v-if="props.allowCollapse" class="app-panel-chevron" :class="{ expanded: !isCollapsed }" :icon="ArrowDown" link @click="props.allowCollapse && handleCollapse()"/>
         </div>
       </div>
       <div v-show="!props.allowCollapse || !isCollapsed" class="app-panel-body">

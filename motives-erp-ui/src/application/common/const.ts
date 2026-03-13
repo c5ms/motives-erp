@@ -103,7 +103,7 @@ export const SystemPages = {
   payment_application_mgr:      'payment.application.manager',
   payment_execution_mgr:        'payment.execution.manager',
   financial_settlement_mgr:     'financial.settlement.manager',
-  share_bill_request_mgr:       'share.bill.request.manager',
+  logistics_bill_request_mgr:    'logistics.bill.request.manager',
 
   // 经营分析
   shipping_insurance_mgr:       'shipping.insurance.manager',

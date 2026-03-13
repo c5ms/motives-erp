@@ -80,6 +80,12 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商品号" prop="material.supplierArticle" width="110"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" label="采购单位" prop="material.purchaseUnit" width="85"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商" prop="supplier.shortName" width="100"/>
+      <el-table-column align="center" label="供应商自报关" width="110">
+        <template #default="{ row }">
+          <app-tag v-if="row.supplierCustoms" size="small" type="success">是</app-tag>
+          <app-tag v-else size="small" type="info">否</app-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="大货订单" width="100">
         <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>

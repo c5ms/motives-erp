@@ -25,7 +25,6 @@ export interface MaterialTransferDto {
   transferQty?: number;
   effectiveQty?: number;
   receivedQty?: number;
-  deliveryDate?: string;
   originalFactoryId?: number;
   originalFactory?: Partial<FactoryDto>;
   receiveFactoryId?: number;

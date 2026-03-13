@@ -37,7 +37,7 @@ import SampleGarmentInventory from "@/application/view/manager/SampleGarmentInve
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
-import ShareBillRequestMgr from "@/application/view/manager/ShareBillRequestMgr.vue";
+import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
@@ -140,8 +140,8 @@ export default createApplication({
       label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "采购单", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
+        {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
+        {label: "采购规划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
@@ -189,7 +189,7 @@ export default createApplication({
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
-        {label: "共享账单", name: SystemPages.share_bill_request_mgr, path: "/ShareBillRequestMgr", component: ShareBillRequestMgr},
+        {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
         {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", isDeveloping: true},
         {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", isDeveloping: true},
         {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", isDeveloping: true},

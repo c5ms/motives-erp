@@ -104,6 +104,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "eml_item_no")
     private Integer emlItemNo;
 
+    // 供应商自报关
+    @Column(name = "supplier_customs", nullable = false)
+    private Boolean supplierCustoms = false;
+
     @PrePersist
     @PreUpdate
     public void tidy() {

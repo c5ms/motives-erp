@@ -72,10 +72,10 @@ import SampleProductionScheduleStatus from "@/application/model/enums/SampleProd
 import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/enums/SampleUsagePurpose.ts";
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
-import ShareBillRequestFeeType from "@/application/model/enums/ShareBillRequestFeeType.ts";
-import ShareBillRequestPayeeType from "@/application/model/enums/ShareBillRequestPayeeType.ts";
-import ShareBillRequestStatus from "@/application/model/enums/ShareBillRequestStatus.ts";
-import ShareLogisticsBillStatus from "@/application/model/enums/ShareLogisticsBillStatus.ts";
+import LogisticsBillRequestFeeType from "@/application/model/enums/LogisticsBillRequestFeeType.ts";
+import LogisticsBillRequestPayeeType from "@/application/model/enums/LogisticsBillRequestPayeeType.ts";
+import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
+import LogisticsBillRequestItemStatus from "@/application/model/enums/LogisticsBillRequestItemStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -151,9 +151,9 @@ export default {
   SampleUsageStatus: Dictionary.fromObject(SampleUsageStatus),
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
-  ShareBillRequestFeeType: Dictionary.fromObject(ShareBillRequestFeeType),
-  ShareBillRequestPayeeType: Dictionary.fromObject(ShareBillRequestPayeeType),
-  ShareBillRequestStatus: Dictionary.fromObject(ShareBillRequestStatus),
-  ShareLogisticsBillStatus: Dictionary.fromObject(ShareLogisticsBillStatus),
+  LogisticsBillRequestFeeType: Dictionary.fromObject(LogisticsBillRequestFeeType),
+  LogisticsBillRequestPayeeType: Dictionary.fromObject(LogisticsBillRequestPayeeType),
+  LogisticsBillRequestStatus: Dictionary.fromObject(LogisticsBillRequestStatus),
+  LogisticsBillRequestItemStatus: Dictionary.fromObject(LogisticsBillRequestItemStatus),
 };
 

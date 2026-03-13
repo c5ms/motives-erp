@@ -1,19 +1,20 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.bulk.material.*;
+import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
-import com.motiveschina.erp.domain.material.receive.*;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
@@ -28,11 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j

@@ -85,6 +85,9 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 
+    @Schema(description = "供应商自报关")
+    private Boolean supplierCustoms;
+
     @Schema(description = "加贸手册 ID")
     private Long emlHeadId;
 

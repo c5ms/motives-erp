@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.bulk.material.BulkMaterialStatus;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -51,10 +51,10 @@ public class BulkMaterialVo {
     private Integer sortNum;
 
     @Schema(description = "采购进展")
-    private com.motiveschina.erp.domain.bulk.material.BulkMaterialProgress progress;
+    private com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress progress;
 
     @Schema(description = "获取方式")
-    private com.motiveschina.erp.domain.bulk.material.BulkMaterialAcquireType acquireType;
+    private com.motiveschina.erp.domain.bulk.bom.BulkMaterialAcquireType acquireType;
 
     @Schema(description = "客户物料编码")
     private String customerMaterialCode;

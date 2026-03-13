@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
+import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseContractService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;

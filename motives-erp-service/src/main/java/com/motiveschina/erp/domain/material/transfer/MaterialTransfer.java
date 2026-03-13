@@ -17,7 +17,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "material_transfer")
@@ -95,9 +94,6 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "purpose", length = 20)
     private MaterialRequestPurpose purpose;
 
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "original_factory_id")
     private Factory originalFactory;
@@ -109,7 +105,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    public static MaterialTransfer create(MaterialRequest plan, BigDecimal unitPrice, LocalDate deliveryDate) {
+    public static MaterialTransfer create(MaterialRequest plan, BigDecimal unitPrice) {
         var transfer = new MaterialTransfer();
         transfer.request = plan;
         transfer.unitPrice = unitPrice;
@@ -118,7 +114,6 @@ public class MaterialTransfer extends AbstractDomainRoot {
         transfer.purchaseOrderId = plan.getPurchaseOrderId();
         transfer.customer = plan.getCustomer();
 
-        transfer.deliveryDate = deliveryDate;
         transfer.purpose = plan.getPurpose();
         transfer.isCustomerSpecified = Boolean.TRUE.equals(plan.getIsCustomerSpecified());
         return transfer;

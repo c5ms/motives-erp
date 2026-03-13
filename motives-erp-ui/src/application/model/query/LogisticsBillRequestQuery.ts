@@ -1,0 +1,8 @@
+export interface LogisticsBillRequestQuery {
+  no?: string;
+  forwarderId?: number;
+  feeType?: string;
+  payeeType?: string;
+  advancePayment?: boolean;
+  status?: string;
+}

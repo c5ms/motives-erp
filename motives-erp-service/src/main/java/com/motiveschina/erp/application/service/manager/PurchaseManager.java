@@ -66,14 +66,6 @@ public class PurchaseManager {
         materialRequestRepository.save(request);
     }
 
-    public void saveContract(MaterialPurchaseContract contract) {
-        // 重新刷新合同内容
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
-
-        generateContractFileIfPossible(contract);
-        materialPurchaseContractRepository.save(contract);
-    }
 
     public void deleteContract(MaterialPurchaseContract contract) {
         // 取消采购计划与合同的关系

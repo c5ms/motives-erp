@@ -14,13 +14,15 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" text/>
         </hero-stat>
+        <hero-stat label="物料需求">
+            <app-tag v-if="planDetail.data?.mrpDirty" type="warning" text>需重新计算</app-tag>
+            <app-tag v-else type="success" text>已计算</app-tag>
+        </hero-stat>
       </template>
     </hero-header>
-    <template #buttons>
-      <el-button-group>
+      <template #buttons>
+        <el-button-group>
         <el-button v-if="BulkPlanService.canSubmit(planDetail.data!)" :icon="Check" :loading="planDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button v-if="BulkPlanService.canClose(planDetail.data!)" :icon="CircleCheck" :loading="planDetail.isWriting" type="warning" @click="handleClose()">完成</el-button>
-        <el-button v-if="BulkPlanService.canReopen(planDetail.data!)" :icon="VideoPlay" :loading="planDetail.isWriting" type="primary" @click="handleReopen()">继续执行</el-button>
         <el-button v-if="BulkPlanService.canDelete(planDetail.data!)" :icon="Delete" :loading="planDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </template>
@@ -77,9 +79,17 @@
         <template #title>
           <div class="flex items-center w-full justify-between space-x-2">
             <span>物料需求</span>
+            <el-button :loading="materialPlansLoading.isLoading" type="primary" @click="handleCalculateMaterialRequest()">
+              计算物料需求
+            </el-button>
           </div>
         </template>
-        <el-table :data="state.mrpPlans" border empty-text="暂无物料需求" row-key="id" show-overflow-tooltip>
+        <el-table v-loading="materialPlansLoading.isLoading"
+                  :data="state.mrpPlans"
+                  border
+                  empty-text="暂无物料需求（点击上方“计算物料需求”生成）"
+                  row-key="id"
+                  show-overflow-tooltip>
           <el-table-column v-slot="{row}" type="expand" width="50">
             <div class="p-4 pl-12 bg-sky-100">
               <el-table :data="row.items || []" border empty-text="该物料需求为空">
@@ -92,38 +102,53 @@
                     <span class="font-semibold">{{ item.bulkOrderItem.totalQuantity || 0 }}</span>
                   </div>
                 </el-table-column>
-                <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrderItem.totalQuantity" width="100"/>
-                <el-table-column :formatter="appGridFormatter.number(2)" label="订料单耗" prop="materialConsumption" width="60"/>
+                <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="订单数量" prop="bulkOrderItem.totalQuantity" width="110"/>
+                <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="订料单耗" prop="materialConsumption" width="110"/>
                 <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="100"/>
               </el-table>
             </div>
           </el-table-column>
           <el-table-column label="#" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="订单编号" width="130">
-            <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.po" width="130">
-            <span>{{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</span>
-          </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90"/>
-          <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <div class="flex items-center space-x-2">
-              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
-              <span class="font-semibold">{{ row.material?.name }}</span>
-              <span v-if="row.material?.color" class="text-xs text-gray-500">颜色: {{ row.material.color }}</span>
-              <span v-if="row.material?.construction" class="text-xs text-gray-500">纱织: {{ row.material.construction }}</span>
-              <span v-if="row.material?.density" class="text-xs text-gray-500">密度: {{ row.material.density }}</span>
+          <el-table-column v-slot="{row}" label="物料" min-width="320">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
+                <span class="font-semibold">{{ row.material?.name || '-' }}</span>
+                <app-tag v-if="row.isCustomerSpecified" type="warning">客户指定</app-tag>
+              </div>
+              <div class="text-xs text-gray-500 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span v-if="row.material?.code">编号：{{ row.material.code }}</span>
+                <span v-if="row.material?.supplierArticle">供应商品号：{{ row.material.supplierArticle }}</span>
+                <span v-if="(row.bulkMaterial?.customerMaterialCode || row.material?.customerArticle)">
+                  客户品号：{{ row.bulkMaterial?.customerMaterialCode || row.material?.customerArticle }}
+                </span>
+                <span v-if="row.material?.color">颜色：{{ row.material.color }}</span>
+                <span v-if="row.material?.construction">纱织：{{ row.material.construction }}</span>
+                <span v-if="row.material?.density">密度：{{ row.material.density }}</span>
+              </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="采购进度" prop="acquiredQty" width="160">
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="110"/>
+          <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="已获取" width="110">
+            <span>{{ (row.transferQty || 0) + (row.purchaseQty || 0) }}</span>
+          </el-table-column>
+          <el-table-column v-slot="{row}" align="right" label="采购进度" width="160">
             <progress-line :total="row.demandQty" :value="(row.transferQty||0)+(row.purchaseQty||0)" warning-if-overflow/>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="未采数量" prop="pendingQty" width="90"/>
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="未采数量" prop="pendingQty" width="110"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="90"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="90"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="80"/>
           <el-table-column v-slot="{row}" align="center" label="采购完成" width="100">
             <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
-            <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
+            <app-tag v-else type="primary">未完成</app-tag>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="订单" width="180">
+            <div class="space-y-0.5">
+              <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+              <div class="text-xs text-gray-500">
+                PO：{{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
+              </div>
+            </div>
           </el-table-column>
         </el-table>
       </app-panel>
@@ -134,7 +159,7 @@
 
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer, VideoPlay} from "@element-plus/icons-vue";
+import {Check, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
@@ -188,6 +213,25 @@ const loadMaterialPlans = async () => {
   }
 }
 
+const handleCalculateMaterialRequest = async () => {
+  if (!planDetail.data?.id) {
+    notifier.messageWarning('物料清单尚未保存，无法计算物料需求')
+    return
+  }
+  await notifier.messageConfirm('将根据当前订单与BOM配置重新计算物料需求，是否继续？')
+  try {
+    materialPlansLoading.startLoading()
+    state.mrpPlans = await bulkBomApi.calculateMaterialRequest(planDetail.data.id)
+    const updatedPlan = await bulkBomApi.getById(planDetail.data.id)
+    planDetail.load(updatedPlan)
+    notifier.messageSuccess('物料需求已计算完成')
+  } catch (e) {
+    notifier.messageError('计算物料需求失败: ' + (e as Error).message)
+  } finally {
+    materialPlansLoading.finishLoading()
+  }
+}
+
 const loadPlan = async () => {
   try {
     planDetail.startLoading();
@@ -227,38 +271,6 @@ const handleSubmit = async () => {
     notifier.messageSuccess('物料清单提交成功');
     emits('submit');
     await loadPlan()
-  } finally {
-    planDetail.finishWriting();
-  }
-};
-
-const handleClose = async () => {
-  try {
-    await notifier.messageConfirm('确认结束该物料清单吗？');
-    planDetail.startWriting();
-    const resp = await bulkBomApi.close(planDetail.data!.id!);
-    planDetail.merge(resp);
-    planDetail.endEdit()
-    notifier.messageSuccess('物料清单已结束');
-    await loadPlan()
-  } catch (error) {
-    console.error('结束物料清单失败:', error);
-  } finally {
-    planDetail.finishWriting();
-  }
-};
-
-const handleReopen = async () => {
-  try {
-    await notifier.messageConfirm('确认重新开启该物料清单吗？');
-    planDetail.startWriting();
-    const resp = await bulkBomApi.reopen(planDetail.data!.id!);
-    planDetail.merge(resp);
-    planDetail.endEdit()
-    notifier.messageSuccess('物料清单已重新开启');
-    await loadPlan()
-  } catch (error) {
-    console.error('重新开启物料清单失败:', error);
   } finally {
     planDetail.finishWriting();
   }

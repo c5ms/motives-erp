@@ -5,16 +5,15 @@ import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import {allTrue, isExisting, isStatusEqual, not} from "@/framework/util/Checks.ts";
 
 function isClosed(plan: BulkBomDto) {
-  return isStatusEqual(plan?.status, SalesOrderPlanStatus.CLOSED);
+  return false;
 }
 
 function canEdit(plan: BulkBomDto) {
-  return not(isClosed(plan));
+  return true;
 }
 
 function canDelete(plan: BulkBomDto) {
   return allTrue([
-    not(isClosed(plan)),
     isExisting(plan.id),
     isStatusEqual(plan.status, SalesOrderPlanStatus.DRAFT)
   ]);
@@ -22,31 +21,12 @@ function canDelete(plan: BulkBomDto) {
 
 function canSubmit(plan: BulkBomDto) {
   return allTrue([
-    not(isClosed(plan)),
     isExisting(plan?.id),
     isStatusEqual(plan?.status, SalesOrderPlanStatus.DRAFT)
   ]);
 }
 
-function canClose(plan: BulkBomDto) {
-  return allTrue([
-    not(isClosed(plan)),
-    isExisting(plan.id),
-    isStatusEqual(plan.status, SalesOrderPlanStatus.EFFECTIVE)
-  ]);
-}
-
-function canReopen(plan: BulkBomDto) {
-  return allTrue([
-    isClosed(plan),
-    isExisting(plan.id)
-  ]);
-}
-
 function canEditBudget(order: BulkOrderDto, plan?: BulkBomDto) {
-  if (plan && isClosed(plan)) {
-    return false;
-  }
   return not(isStatusEqual(order.budgetStatus, CompleteStatus.COMPLETED.name));
 }
 
@@ -55,7 +35,5 @@ export default {
   canEdit,
   canDelete,
   canSubmit,
-  canClose,
-  canReopen,
   canEditBudget,
 };

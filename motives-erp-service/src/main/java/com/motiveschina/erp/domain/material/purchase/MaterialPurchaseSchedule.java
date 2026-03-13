@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -148,19 +149,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     private Boolean isShipped = false;
 
     // 根据采购申请创建采购项
-    public static MaterialPurchaseSchedule create(MaterialRequest request) {
-        var purchaseSchedule = new MaterialPurchaseSchedule();
-        purchaseSchedule.setRequest(request);
-        purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
-        purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
-        purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
-        purchaseSchedule.setCustomer(request.getCustomer());
-        purchaseSchedule.setPurpose(request.getPurpose());
-        purchaseSchedule.setStyle(request.getStyle());
-        purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
-        purchaseSchedule.tidy();
-        return purchaseSchedule;
-    }
 
     // 取消合同关联
     public void clearContract() {
@@ -178,10 +166,10 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
             this.isCustomerSpecified = this.request != null ? this.request.getIsCustomerSpecified() : material.getIsCustomerSpecified();
             this.unitPrice = material.getPrice();
             this.currency = material.getPurchaseCurrency();
-            this.effectiveQty = this.purchaseQuantity.multiply(this.material.getConversionRate());
+            this.effectiveQty = NumberUtil.mul(this.purchaseQuantity, this.material.getConversionRate());
         }
 
-        this.purchaseAmount = this.unitPrice.multiply(this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        this.purchaseAmount = NumberUtil.mul(this.unitPrice,this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         this.extraAmount = this.purchaseFees.stream().map(MaterialPurchaseFee::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.status = MaterialPurchaseScheduleStatus.CONTRACT_PENDING;

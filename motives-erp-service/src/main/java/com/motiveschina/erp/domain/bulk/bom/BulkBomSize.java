@@ -1,0 +1,28 @@
+package com.motiveschina.erp.domain.bulk.bom;
+
+import lombok.Data;
+
+import java.io.Serializable;
+
+@Data
+public class BulkBomSize implements Serializable {
+
+    private String size;
+
+    private Integer quantity;
+
+    public BulkBomSize merge(BulkBomSize other) {
+        if (other == null) {
+            return this;
+        }
+        if (this.quantity == null) {
+            this.quantity = 0;
+        }
+        if (other.quantity == null) {
+            other.quantity = 0;
+        }
+        this.quantity = this.quantity + other.quantity;
+        return this;
+    }
+
+}

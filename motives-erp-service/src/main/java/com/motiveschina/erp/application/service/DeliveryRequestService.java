@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -152,7 +153,7 @@ public class DeliveryRequestService {
             bulkShipment.cancelDelivery();
             bulkShipmentRepository.save(bulkShipment);
         }
-        materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).forEach(materialPurchaseShipmentRepository::delete);
+        materialPurchaseShipmentRepository.deleteAll(materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId));
         deliveryRequestRepository.delete(request);
     }
 
@@ -273,7 +274,13 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        return materialPurchaseScheduleRepository.findAvailableForDeliveryRequest(request.getCustomer().getId(), requestId).stream()
+        var spec = Specifications.query(MaterialPurchaseSchedule.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("status"), MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE))
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("customer").get("id"), request.getCustomer().getId()))
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("isShipped"), false))
+            .getSpec();
+        return materialPurchaseScheduleRepository.findAll(spec)
+            .stream()
             .map(materialPurchaseScheduleConverter::toDto)
             .toList();
     }
@@ -290,6 +297,7 @@ public class DeliveryRequestService {
                 var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : java.math.BigDecimal.ZERO;
                 AssertionUtils.must(qty.compareTo(java.math.BigDecimal.ZERO) >= 0, "出运数量不能为负");
                 shipment.setHsCode(dto.getHsCode());
+                shipment.setSupplierCustoms(Boolean.TRUE.equals(dto.getSupplierCustoms()));
                 shipment.setShipQuantity(qty);
                 shipment.setTotalGrossWeight(dto.getTotalGrossWeight());
                 shipment.setTotalNetWeight(dto.getTotalNetWeight());

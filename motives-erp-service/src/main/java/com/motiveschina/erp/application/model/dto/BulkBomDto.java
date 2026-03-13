@@ -2,10 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.domain.bulk.material.BulkBomColor;
-import com.motiveschina.erp.domain.bulk.material.BulkBomPo;
-import com.motiveschina.erp.domain.bulk.material.BulkBomSize;
-import com.motiveschina.erp.domain.bulk.material.BulkBomStatus;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -56,6 +53,12 @@ public class BulkBomDto {
 
     @Schema(description = "已完成的数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal completedQty;
+
+    @Schema(description = "物料需求是否需重新计算", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean mrpDirty;
+
+    @Schema(description = "物料需求最近计算时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime mrpCalculatedAt;
 
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomSizeDto> sizes;

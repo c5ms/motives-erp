@@ -4,6 +4,7 @@ import type {MaterialPurchaseContractDto} from "@/application/model/dto/Material
 import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
+import type {MaterialPurchaseScheduleQuery} from "@/application/model/query/MaterialPurchaseScheduleQuery.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialPurchaseContractApi = {
@@ -49,6 +50,10 @@ const materialPurchaseContractApi = {
 
   queryAvailableSchedules(contractId: number) {
     return client.get<MaterialPurchaseScheduleDto[]>(`MaterialPurchaseContract.queryAvailableSchedules?contractId=${contractId}`)
+  },
+
+  queryAvailableSchedulesPage(contractId: number, params: MaterialPurchaseScheduleQuery, page: PageQuery) {
+    return client.get<PageResult<MaterialPurchaseScheduleDto>>('MaterialPurchaseContract.queryAvailableSchedulesPage', {contractId, ...params, ...page})
   },
 
   addItemsFromSchedules(contractId: number, scheduleIds: number[]) {

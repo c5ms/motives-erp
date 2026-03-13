@@ -18,6 +18,13 @@ public interface MaterialPurchaseShipmentRepository extends DomainRepository<Mat
 
     boolean existsByPurchaseScheduleId(Long purchaseScheduleId);
 
-    @Query("SELECT COALESCE(SUM(m.shipQuantity), 0) FROM MaterialPurchaseShipment m WHERE m.purchaseSchedule.id = :scheduleId AND m.deliveryRequestId IN (SELECT r.id FROM com.motiveschina.erp.domain.delivery.request.DeliveryRequest r WHERE r.status IN :statuses)")
+    // 采购物料出运的时候缺少一个状态属性表达出运的进展
+    @Query("SELECT COALESCE(SUM(m.shipQuantity), 0) FROM MaterialPurchaseShipment m WHERE m.purchaseSchedule.id = :scheduleId AND  m.deliveryRequestId IN (SELECT r.id FROM com.motiveschina.erp.domain.delivery.request.DeliveryRequest r WHERE r.status IN :statuses)")
     BigDecimal sumShipQuantityByPurchaseScheduleIdAndDeliveryRequestStatusIn(@Param("scheduleId") Long scheduleId, @Param("statuses") List<DeliveryRequestStatus> statuses);
+
+    @Query("SELECT COUNT(m) > 0 FROM MaterialPurchaseShipment m WHERE m.contract.id = :contractId")
+    boolean existsByContractId(@Param("contractId") Long contractId);
+
+    @Query("SELECT COUNT(m) > 0 FROM MaterialPurchaseShipment m WHERE m.contract.id = :contractId and m.purchaseSchedule.id = :scheduleId")
+    boolean existsByContractIdAndScheduleId(@Param("contractId") Long contractId, @Param("scheduleId") Long scheduleId);
 }

@@ -51,6 +51,9 @@ public class MaterialPurchaseReturnItem extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
+
     public static MaterialPurchaseReturnItem create(MaterialPurchaseReturn materialPurchaseReturn, MaterialPurchaseReceiptItem receiptItem, BigDecimal returnQty) {
         var item = new MaterialPurchaseReturnItem();
         item.materialPurchaseReturn = materialPurchaseReturn;
@@ -62,6 +65,7 @@ public class MaterialPurchaseReturnItem extends AbstractDomainRoot {
         item.returnQty = returnQty;
         item.bulkOrderId = receiptItem.getBulkOrderId();
         item.bulkMaterialId = receiptItem.getBulkMaterialId();
+        item.purchaseOrderId = receiptItem.getPurchaseOrderId();
         item.receiveFactory = receiptItem.getReceiveFactory();
         return item;
     }

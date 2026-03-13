@@ -23,6 +23,7 @@ export interface MaterialPurchaseShipmentDto {
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
   hsCode?: string;
+  supplierCustoms?: boolean;
   warehouseNo?: string;
   shipQuantity?: number;
   totalGrossWeight?: number;

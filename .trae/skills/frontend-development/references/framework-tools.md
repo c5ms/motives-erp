@@ -43,30 +43,116 @@
 | `AppDictRender` | 字典值渲染（带标签样式） | 状态显示、字典展示 |
 | `AppTag` | 标签组件（多状态样式） | 状态标签 |
 
-## 格式化器
+## 表格格式化工具
 
 ```typescript
 import appGridFormatter from '@/framework/component/AppGridFormatter'
-import SystemFormats from '@/application/common/const'
+import { SystemFormats } from '@/application/common/const'
+```
 
-// 链接
-appGridFormatter.link(handleOpen)
+### 方法总览
 
-// 字典
+| 方法 | 参数 | 用途 |
+|------|------|------|
+| `link` | `(handler)` | 可点击链接 |
+| `dict` | `(dictionary, empty?)` | 字典值渲染 |
+| `onEmpty` | `(label)` | 空值显示标签 |
+| `onTrue` | `(label, type?)` | 布尔值标签（true 时显示） |
+| `yesOrNo` | `(yes?, no?, yesIsWarning?)` | 是/否标签 |
+| `date` | `(format)` | 日期格式化 |
+| `timeAge` | `()` | 相对时间（多久之前） |
+| `number` | `(digits?)` | 数字格式化 |
+| `money` | `(currency?, digits?)` | 金额格式化 |
+| `prefix` | `(prefix)` | 添加前缀 |
+| `suffix` | `(suffix)` | 添加后缀 |
+| `array` | `(splitter?)` | 数组显示 |
+
+### 链接
+
+```typescript
+// 可点击跳转的链接列
+appGridFormatter.link((row) => handleOpen(row))
+```
+
+### 字典
+
+```typescript
+// 字典值渲染（带状态标签样式）
 appGridFormatter.dict(SysDictionary.BulkOrderStatus)
 
+// 空值时显示自定义文本
+appGridFormatter.dict(SysDictionary.BulkOrderStatus, '未设置')
+```
+
+### 布尔值
+
+```typescript
+// 是/否标签（默认：是-success，否-warning）
+appGridFormatter.yesOrNo()
+
+// 自定义文本
+appGridFormatter.yesOrNo('已启用', '未启用')
+
+// 反转颜色（是-warning，否-success）
+appGridFormatter.yesOrNo('是', '否', true)
+
+// 仅 true 时显示标签
+appGridFormatter.onTrue('已审核', 'success')
+```
+
+### 空值处理
+
+```typescript
+// 空值时显示标签
+appGridFormatter.onEmpty('暂无')
+```
+
+### 日期时间
+
+```typescript
 // 日期
 appGridFormatter.date(SystemFormats.date)
-appGridFormatter.datetime(SystemFormats.datetime)
 
-// 金额
+// 日期时间
+appGridFormatter.date(SystemFormats.datetime)
+
+// 相对时间（如"3天前"）
+appGridFormatter.timeAge()
+```
+
+### 数字金额
+
+```typescript
+// 数字（默认 2 位小数）
+appGridFormatter.number(2)
+
+// 金额（默认 CNY，2 位小数）
 appGridFormatter.money()
 
-// 数字
-appGridFormatter.number({ digits: 2 })
+// 指定币种
+appGridFormatter.money('USD', 2)
+```
 
-// 空值
-appGridFormatter.onEmpty('-')
+### 前后缀
+
+```typescript
+// 前缀
+appGridFormatter.prefix('¥')
+
+// 后缀
+appGridFormatter.suffix('%')
+appGridFormatter.suffix('件')
+```
+
+### 数组
+
+```typescript
+// 多个标签显示（默认样式）
+appGridFormatter.array()
+
+// 用分隔符连接
+appGridFormatter.array(', ')
+appGridFormatter.array(' / ')
 ```
 
 ## 常量

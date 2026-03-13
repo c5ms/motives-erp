@@ -52,7 +52,7 @@
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="库存信息" v-slot="{row}" width="300">
             <div class="rich-cell-box">
-              <div class="space-y-1 text-xs grid grid-cols-3">
+              <div class="space-y-1  grid grid-cols-3">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">状态:</span>
                   <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
@@ -121,28 +121,28 @@
             </div>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="数量信息" v-slot="{row}" width="200">
+          <el-table-column label="数量信息" v-slot="{row}" width="240">
             <div class="rich-cell-box">
-              <div class="space-y-1 ">
-                <div class="flex justify-between">
+              <div class="space-y-1 grid grid-cols-2 ">
+                <div class="flex space-x-1">
                   <span class="text-gray-500">总数量:</span>
                   <span class="text-orange-600 font-semibold">
                       {{ formatNumber(row.totalQty) }}
                       {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
                     </span>
                 </div>
-                <div class="flex justify-between">
+                <div class="flex space-x-1">
                   <span class="text-gray-500">可用数量:</span>
                   <span class="text-orange-600 font-semibold">
                       {{ formatNumber(row.availableQty) }}
                       {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
                     </span>
                 </div>
-                <div class="flex justify-between">
+                <div class="flex space-x-1">
                   <span class="text-gray-500">总量:</span>
                   <span>{{ formatNumber((row.totalQty || 0) * (row.material?.conversionRate ?? 1)) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="flex space-x-1">
                   <span class="text-gray-500">可用:</span>
                   <span>{{ formatNumber((row.availableQty || 0) * (row.material?.conversionRate ?? 1)) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>

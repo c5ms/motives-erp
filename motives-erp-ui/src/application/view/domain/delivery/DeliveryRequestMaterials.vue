@@ -19,6 +19,9 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商品号" prop="material.supplierArticle" width="110"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" label="采购单位" prop="material.purchaseUnit" width="85"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商" prop="supplier.shortName" width="100"/>
+      <el-table-column align="center" label="供应商自报关" width="110" v-slot="{row}">
+        <el-switch v-model="row.supplierCustoms" :disabled="!(isEditing && canEdit)" inline-prompt active-text="是" inactive-text="否"/>
+      </el-table-column>
       <el-table-column label="大货订单" width="100">
         <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
