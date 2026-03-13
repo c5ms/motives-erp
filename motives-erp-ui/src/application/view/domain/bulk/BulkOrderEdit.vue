@@ -55,7 +55,7 @@
               </div>
             </el-form-item>
             <el-form-item label="报价单" prop="quotationId">
-              <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId" :customer-id="bulkOrderDetail.data.customerId" @select="handleQuotationSelect"/>
+              <bulk-quotation-selector v-model="bulkOrderDetail.data.quotationId" :customer-id="bulkOrderDetail.data.customerId" />
             </el-form-item>
             <el-form-item class="col-span-1" label="接单工厂">
               <factory-select-v2 v-model="bulkOrderDetail.data.takingFactoryId" clearable placeholder="请选择加工厂"/>
@@ -252,17 +252,6 @@ const handleDelete = async () => {
     bulkOrderDetail.finishWriting();
   }
 };
-
-const handleQuotationSelect = (quotation: BulkQuotationDto | null) => {
-  if (!quotation) {
-    bulkOrderDetail.data!.quotation = undefined
-    return
-  }
-  bulkOrderDetail.data!.quotation = {...quotation}
-  bulkOrderDetail.data!.unitPrice = quotation.unitPrice ?? bulkOrderDetail.data!.unitPrice
-  bulkOrderDetail.data!.currency = quotation.currency ?? bulkOrderDetail.data!.currency
-  bulkOrderDetail.data!.color = quotation.color ?? bulkOrderDetail.data!.color
-}
 
 
 loadBulkOrder()

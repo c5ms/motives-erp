@@ -82,32 +82,26 @@ public class BulkBomController {
 
     @Operation(summary = "提交")
     @PostMapping("bulkBom.submit")
-    public BulkBomDto submit(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
+    public BulkBomDto submit(@Parameter(description = "物料清单 ID") @RequestParam Long planId) {
         return bulkBomService.submit(planId);
     }
 
-    @Operation(summary = "关闭")
-    @PostMapping("bulkBom.close")
-    public BulkBomDto close(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
-        return bulkBomService.close(planId);
-    }
-
-    @Operation(summary = "重新开启")
-    @PostMapping("bulkBom.reopen")
-    public BulkBomDto reopen(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
-        return bulkBomService.reopen(planId);
-    }
-
-    @Operation(summary = "列出物料需求V2")
+    @Operation(summary = "列出物料需求 V2")
     @GetMapping("bulkBom.listMaterialRequest")
     public List<MaterialRequestDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listMaterialRequest(planId);
     }
 
+    @Operation(summary = "计算物料需求")
+    @PostMapping("bulkBom.calculateMaterialRequest")
+    public List<MaterialRequestDto> calculateMaterialRequest(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
+        return bulkBomService.calculateMaterialRequest(planId);
+    }
+
     @Operation(summary = "创建BOM")
     @PostMapping("bulkBom.createBom")
     public BulkBomGroupDto createBom(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
-        return bulkBomService.createBom(planId);
+        return bulkBomService.createBomGroup(planId);
     }
 
     @Operation(summary = "保存BOM")

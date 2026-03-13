@@ -1,19 +1,21 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.bulk.bom;
 
 import lombok.Data;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 @Data
-public class BulkBomColor implements Serializable {
+public class BulkBomPo implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    private String color;
+    private String po;
 
     private Integer quantity;
 
-    public BulkBomColor merge(BulkBomColor other) {
+    public BulkBomPo merge(BulkBomPo other) {
         if (other == null) {
             return this;
         }

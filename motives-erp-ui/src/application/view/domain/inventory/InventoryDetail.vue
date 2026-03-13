@@ -3,7 +3,7 @@
     <div v-if="detail.isLoading" class="text-center py-12">加载中...</div>
     <div v-else-if="detail.isReady && detail.data" class="space-y-4 p-4">
       <app-panel title="库存信息" :icon="House">
-        <el-descriptions :column="2" border>
+        <el-descriptions :column="2" border label-width="7em">
           <el-descriptions-item label="库存ID">{{ detail.data.id }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="detail.data.status"/>
@@ -22,28 +22,28 @@
             <app-tag v-if="detail.data.shared" type="success">共享</app-tag>
             <app-tag v-else>不共享</app-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="物料" :span="2">
-            <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main border/>
-            <span v-else>-</span>
-          </el-descriptions-item>
           <el-descriptions-item label="供应商">
-            <supplier-cell v-if="detail.data.supplier" :supplier="detail.data.supplier" border/>
+            <supplier-cell v-if="detail.data.supplier" :supplier="detail.data.supplier" />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="所在位置">
             <template v-if="detail.data.locationType === 'FACTORY' && detail.data.factory">
-              <factory-cell :factory="detail.data.factory" border/>
+              <factory-cell :factory="detail.data.factory" />
             </template>
             <template v-else-if="detail.data.locationType === 'SUPPLIER' && detail.data.locationSupplier">
-              <supplier-cell :supplier="detail.data.locationSupplier" border/>
+              <supplier-cell :supplier="detail.data.locationSupplier" />
             </template>
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="相关业务" :span="2">
             <div v-if="detail.data.bulkOrder || detail.data.purchaseOrder" class="space-y-1">
-              <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type border/>
-              <material-purchase-order-cell v-if="detail.data.purchaseOrder" :order="detail.data.purchaseOrder" border/>
+              <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type />
+              <material-purchase-order-cell v-if="detail.data.purchaseOrder" :order="detail.data.purchaseOrder" />
             </div>
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="物料" :span="2">
+            <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main  showOthers/>
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="总数量">

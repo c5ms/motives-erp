@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.bulk.bom;
 
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;

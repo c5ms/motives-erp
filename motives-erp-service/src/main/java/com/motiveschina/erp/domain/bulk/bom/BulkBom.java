@@ -1,7 +1,7 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.bulk.bom;
 
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
@@ -16,6 +16,7 @@ import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,6 +52,12 @@ public class BulkBom extends AbstractDomainRoot {
     @Column(name = "completed_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal completedQty = BigDecimal.ZERO;
 
+    @Column(name = "mrp_dirty")
+    private Boolean mrpDirty = Boolean.TRUE;
+
+    @Column(name = "mrp_calculated_at")
+    private LocalDateTime mrpCalculatedAt;
+
     @Type(JsonType.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<BulkBomSize> sizes = new ArrayList<>();
@@ -63,10 +70,6 @@ public class BulkBom extends AbstractDomainRoot {
     @Column(name = "pos", columnDefinition = "JSON")
     private List<BulkBomPo> pos = new ArrayList<>();
 
-    @JoinColumn(name = "bom_id")
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<BulkOrder> orders = new ArrayList<>();
-
     @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL)
     private List<BulkBomGroup> groups = new ArrayList<>();
 
@@ -74,33 +77,30 @@ public class BulkBom extends AbstractDomainRoot {
         this.status = BulkBomStatus.EFFECTIVE;
     }
 
-    public void close() {
-        this.status = BulkBomStatus.CLOSED;
-    }
-
-    public void reopen() {
-        this.status = BulkBomStatus.EFFECTIVE;
-    }
-
-    public void boundOrders(List<BulkOrder> orders) {
-        for (BulkOrder addedOrder : orders) {
-            addedOrder.setBom(this);
-            this.orders.add(addedOrder);
-        }
-    }
-
-    public void unboundOrder(Long orderId) {
-        orders.removeIf(order -> Objects.equals(order.getId(), orderId));
-    }
-
     public boolean isEffective() {
         return this.status == BulkBomStatus.EFFECTIVE;
     }
 
-    public void tidy() {
-        this.colors = summaryColors();
-        this.sizes = summarySizes();
-        this.pos = calculatePo();
+    public boolean isMrpDirty() {
+        return Boolean.TRUE.equals(this.mrpDirty);
+    }
+
+    public void markMrpDirty() {
+        this.mrpDirty = Boolean.TRUE;
+        this.mrpCalculatedAt = null;
+    }
+
+    public void markMrpCalculated() {
+        this.mrpDirty = Boolean.FALSE;
+        this.mrpCalculatedAt = LocalDateTime.now();
+    }
+
+    public void tidy(List<BulkOrder> orders) {
+        var safeOrders = orders != null ? orders : Collections.<BulkOrder>emptyList();
+
+        this.colors = summaryColors(safeOrders);
+        this.sizes = summarySizes(safeOrders);
+        this.pos = calculatePo(safeOrders);
 
         // sort every lists
         this.sizes.sort(Comparator.comparing(BulkBomSize::getSize));
@@ -109,12 +109,12 @@ public class BulkBom extends AbstractDomainRoot {
 
         // update bom sku
         for (BulkBomGroup bom : groups) {
-            bom.update(orders);
+            bom.update(safeOrders);
         }
     }
 
-    private List<BulkBomColor> summaryColors() {
-        if (orders.isEmpty()) {
+    private List<BulkBomColor> summaryColors(List<BulkOrder> orders) {
+        if (orders == null || orders.isEmpty()) {
             return new ArrayList<>();
         }
 
@@ -143,8 +143,8 @@ public class BulkBom extends AbstractDomainRoot {
         return color;
     }
 
-    private List<BulkBomSize> summarySizes() {
-        if (orders.isEmpty()) {
+    private List<BulkBomSize> summarySizes(List<BulkOrder> orders) {
+        if (orders == null || orders.isEmpty()) {
             return new ArrayList<>();
         }
 
@@ -170,8 +170,8 @@ public class BulkBom extends AbstractDomainRoot {
         return size;
     }
 
-    private List<BulkBomPo> calculatePo() {
-        if (orders.isEmpty()) {
+    private List<BulkBomPo> calculatePo(List<BulkOrder> orders) {
+        if (orders == null || orders.isEmpty()) {
             return new ArrayList<>();
         }
 
@@ -196,11 +196,11 @@ public class BulkBom extends AbstractDomainRoot {
         return po;
     }
 
-    public BulkBomGroup createBom() {
-        return createBom(false);
+    public BulkBomGroup createGroup() {
+        return createGroup(false);
     }
 
-    public BulkBomGroup createBom(boolean isDefault) {
+    public BulkBomGroup createGroup(boolean isDefault) {
         var bom = new BulkBomGroup();
         bom.setBom(this);
         bom.setCustomer(this.customer);

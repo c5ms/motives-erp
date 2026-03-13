@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.bulk.bom;
 
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import lombok.Data;

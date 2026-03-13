@@ -121,14 +121,14 @@
     <app-editor-view :editor="contractCreator" show-logs @save="saveContract">
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
+          <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
+            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
+          </el-form-item>
           <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
             <supplier-select-v2 v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商" @select="handleSupplierSelect"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
-          </el-form-item>
-          <el-form-item :rules="[{required:true,message:'往来帐户必填'}]" label="往来帐户" prop="companyId">
-            <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'合同币种必填'}]" label="合同币种" prop="currency">
             <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种"/>

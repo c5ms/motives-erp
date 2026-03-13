@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestItemDto;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.material.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;

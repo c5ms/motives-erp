@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.bulk.bom;
 
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;

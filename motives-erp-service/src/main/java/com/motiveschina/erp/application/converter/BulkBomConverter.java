@@ -4,10 +4,10 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.domain.bulk.material.BulkBom;
-import com.motiveschina.erp.domain.bulk.material.BulkBomGroup;
-import com.motiveschina.erp.domain.bulk.material.BulkMaterial;
-import com.motiveschina.erp.domain.bulk.material.BulkMaterialSkuConfig;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialSkuConfig;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class BulkBomConverter {
 
     public BulkBomDto toQueryResult(BulkBom bom) {
         if (bom == null) return null;
-        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class, BulkBom.Fields.groups, BulkBom.Fields.orders);
+        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class, BulkBom.Fields.groups);
         fillupIds(bom, dto);
         return dto;
     }

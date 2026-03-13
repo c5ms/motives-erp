@@ -43,16 +43,12 @@ const bulkBomApi = {
     return client.post<BulkBomDto>(`bulkBom.submit?planId=${id}`)
   },
 
-  close(id: number) {
-    return client.post<BulkBomDto>(`bulkBom.close?planId=${id}`)
-  },
-
-  reopen(id: number) {
-    return client.post<BulkBomDto>(`bulkBom.reopen?planId=${id}`)
-  },
-
   listMaterialPlan(planId: number) {
     return client.get<MaterialRequestDto[]>(`bulkBom.listMaterialRequest?planId=${planId}`);
+  },
+
+  calculateMaterialRequest(planId: number) {
+    return client.post<MaterialRequestDto[]>(`bulkBom.calculateMaterialRequest?planId=${planId}`);
   },
 
   createBom(planId: number) {

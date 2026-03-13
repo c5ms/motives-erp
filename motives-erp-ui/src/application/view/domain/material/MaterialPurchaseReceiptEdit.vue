@@ -1,5 +1,23 @@
 <template>
   <app-page :is-loading="receiptDetail.isLoading" :is-ready="receiptDetail.isReady" use-scrollbar>
+    <hero-header :title="receiptDetail.data!.no ?? '新建采购收料单'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ receiptDetail.data?.supplier?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data?.materialCategory" text/>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="receiptDetail.data!.status" text/>
+        </hero-stat>
+        <hero-stat label="合同编号">
+          <span>{{ receiptDetail.data?.contract?.no ?? receiptDetail.data?.contractNo ?? '-' }}</span>
+        </hero-stat>
+      </template>
+    </hero-header>
+
     <template #buttons>
       <el-button-group>
         <el-button v-if="permissions.submit()" :icon="Check" :loading="receiptDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
@@ -9,13 +27,6 @@
     </template>
     <div class="space-y-1">
       <app-panel title="采购收料单信息" :icon="Document" :is-loading="receiptDetail.isLoading">
-        <template #title>
-          <div class="space-x-1 flex">
-            <span>收料单</span>
-            <span>{{ receiptDetail.data!.no }}</span>
-            <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="receiptDetail.data!.status"/>
-          </div>
-        </template>
         <template #buttons>
           <el-button v-if="receiptDetail.isEditing" :icon="Check" :loading="receiptDetail.isWriting" type="primary" @click="handleSaveReceipt()">保存</el-button>
           <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="receiptDetail.isWriting" type="primary" @click="receiptDetail.startEdit()">修改</el-button>
@@ -24,28 +35,16 @@
         <div v-if="receiptDetail.isReady">
           <el-form ref="receiptForm" :model="receiptDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">
             <div class="grid grid-cols-4">
-              <el-form-item label="收料单编号" prop="no">
-                {{ receiptDetail.data.no || '-' }}
-              </el-form-item>
-              <el-form-item label="合同编号" prop="contractNo">
-                {{ receiptDetail.data.contract?.no || receiptDetail.data.contractNo || '-' }}
-              </el-form-item>
-              <el-form-item label="供应商" prop="supplierId">
-                {{ receiptDetail.data.supplier?.shortName || '-' }}
-              </el-form-item>
-              <el-form-item label="物料类型" prop="materialCategory">
-                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data.materialCategory"/>
-              </el-form-item>
               <el-form-item label="收料日期" prop="receiveDate" :rules="[{required:true,message:'收料日期必填'}]">
                 <el-date-picker v-model="receiptDetail.data.receiveDate" type="date" value-format="YYYY-MM-DD" clearable format="YYYY-MM-DD" placeholder="选择日期"/>
               </el-form-item>
               <el-form-item label="收料人" prop="receiver">
                 <el-input v-model.trim="receiptDetail.data.receiver" maxlength="100" clearable/>
               </el-form-item>
-              <el-form-item label="备注" prop="remark" class="col-span-4">
-                <el-input v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
-              </el-form-item>
             </div>
+            <el-form-item label="备注" prop="remark" class="col-span-2">
+              <el-input v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
+            </el-form-item>
           </el-form>
         </div>
       </app-panel>
@@ -69,6 +68,8 @@ import MaterialPurchaseReceiptItems from "@/application/view/domain/material/Mat
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPurchaseReceiptService from "@/application/service/MaterialPurchaseReceiptService.ts";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 
 const props = defineProps<{
   id: number;

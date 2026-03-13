@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -148,7 +149,7 @@ public class DeliveryRequestService {
             bulkShipment.cancelDelivery();
             bulkShipmentRepository.save(bulkShipment);
         }
-        materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).forEach(materialPurchaseShipmentRepository::delete);
+        materialPurchaseShipmentRepository.deleteAll(materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId));
         deliveryRequestRepository.delete(request);
     }
 
@@ -259,7 +260,13 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        return materialPurchaseScheduleRepository.findAvailableForDeliveryRequest(request.getCustomer().getId(), requestId).stream()
+        var spec = Specifications.query(MaterialPurchaseSchedule.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("status"), MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE))
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("customer").get("id"), request.getCustomer().getId()))
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("isShipped"), false))
+            .getSpec();
+        return materialPurchaseScheduleRepository.findAll(spec)
+            .stream()
             .map(materialPurchaseScheduleConverter::toDto)
             .toList();
     }

@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
@@ -106,8 +107,8 @@ public class MaterialPurchaseReceiptService {
             receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
 
             // 检查合同状态权限
-            var contract = materialPurchaseContractRepository.findByNo(dto.getContractNo()).orElseThrow(()->BusinessException.of("采购合同不存在: " + dto.getContractNo()));
-            AssertionUtils.must(contract.getStatus()== MaterialPurchaseContractStatus.EFFECTIVE,"只有已生效状态的合同可收料");
+            var contract = materialPurchaseContractRepository.findByNo(dto.getContractNo()).orElseThrow(() -> BusinessException.of("采购合同不存在: " + dto.getContractNo()));
+            AssertionUtils.must(contract.getStatus() == MaterialPurchaseContractStatus.EFFECTIVE, "只有已生效状态的合同可收料");
 
             receipt.setContractId(contract.getId());
             receipt.setSupplier(contract.getSupplier());
@@ -158,7 +159,11 @@ public class MaterialPurchaseReceiptService {
     public List<MaterialPurchaseScheduleDto> listAvailablePurchase(Long receiptId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractId = receipt.getContractId();
-        return materialPurchaseScheduleRepository.findAvailableForReceipt(contractId).stream()
+        var spec = Specifications.query(MaterialPurchaseSchedule.class)
+            .and(Objects.nonNull(contractId), (root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("contract").get("id"), contractId))
+            .getSpec();
+        return materialPurchaseScheduleRepository.findAll(spec)
+            .stream()
             .map(materialPurchaseScheduleConverter::toDto)
             .toList();
     }

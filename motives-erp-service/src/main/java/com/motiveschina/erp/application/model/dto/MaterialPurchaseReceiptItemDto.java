@@ -67,4 +67,10 @@ public class MaterialPurchaseReceiptItemDto {
 
     @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseScheduleVo purchaseSchedule;
+
+    @Schema(description = "采购订单 ID")
+    private Long purchaseOrderId;
+
+    @Schema(description = "采购订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseOrderVo purchaseOrder;
 }

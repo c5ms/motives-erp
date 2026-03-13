@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.material.BulkBomRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
@@ -30,12 +30,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,14 +140,14 @@ public class BulkOrderService {
     @Transactional(rollbackFor = Exception.class)
     public BulkOrderDto revoke(Long id) {
         var bulkOrder = bulkOrderRepository.require(id);
-        
+
         AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.EFFECTIVE, "只有已生效状态可撤销");
         AssertionUtils.must(!productionScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已排产，不可撤销");
         AssertionUtils.must(!materialPurchaseScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已采购，不可撤销");
-        
+
         var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
         permission.getRevoke().mustAllow();
-        
+
         bulkOrder.revoke();
         bulkOrderRepository.save(bulkOrder);
         return bulkOrderConverter.toDto(bulkOrder);
@@ -239,8 +233,11 @@ public class BulkOrderService {
             productionManager.request(bulkOrder);
 
         if (null != bulkOrder.getBom()) {
-            bulkOrder.getBom().tidy();
-            bulkBomRepository.save(bulkOrder.getBom());
+            var bom = bulkOrder.getBom();
+            var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
+            bom.tidy(orders);
+            bom.markMrpDirty();
+            bulkBomRepository.save(bom);
         }
     }
 

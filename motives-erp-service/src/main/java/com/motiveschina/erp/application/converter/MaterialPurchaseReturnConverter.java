@@ -4,6 +4,8 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -29,6 +31,7 @@ public class MaterialPurchaseReturnConverter {
     private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final ModelMapper modelMapper;
 
     public MaterialPurchaseReturnDto toDto(MaterialPurchaseReturn materialPurchaseReturn) {
@@ -96,6 +99,11 @@ public class MaterialPurchaseReturnConverter {
             .setReturnQty(returnQty)
             .setBulkOrderId(bulkOrderId)
             .setBulkOrder(Optional.ofNullable(bulkOrderId).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setPurchaseSchedule(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseScheduleVo.class)).orElse(null));
+            .setPurchaseSchedule(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseScheduleVo.class)).orElse(null))
+            .setPurchaseOrderId(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(MaterialPurchaseSchedule::getPurchaseOrderId).orElse(null))
+            .setPurchaseOrder(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById)
+                .flatMap(p -> Optional.ofNullable(p.getPurchaseOrderId()))
+                .flatMap(materialPurchaseOrderRepository::findById)
+                .map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null));
     }
 }

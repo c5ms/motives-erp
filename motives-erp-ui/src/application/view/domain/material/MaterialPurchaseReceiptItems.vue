@@ -9,10 +9,11 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Calendar" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购条目</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无收料单条目" :row-key="(row) => row.item?.id ?? `p-${row.item?.purchaseId ?? 'new'}`" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" border empty-text="暂无收料单条目" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="center" label="ID" prop="item.id" width="80"/>
-      <el-table-column v-slot="{row}" label="业务" min-width="260">
-        <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
+      <el-table-column label="业务" prop="bulkOrder.no" width="250" v-slot="{row}">
+        <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+        <material-purchase-order-cell v-if="row.item.purchaseOrder" :order="row.item.purchaseOrder" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
         <material-cell v-if="row.item.material" :material="row.item.material" :columns="2" show-main border/>
@@ -70,21 +71,24 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showScheduleSelector" title="选择物料采购" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="showScheduleSelector" title="选择收料项目" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4 flex items-center gap-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
       <el-table row-key="id" ref="scheduleTable" border :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料采购计划" @selection-change="(selection: MaterialPurchaseScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="订单编号" prop="bulkOrder.no" width="250" v-slot="{row}">
+        <el-table-column label="业务" prop="bulkOrder.no" width="250" v-slot="{row}">
           <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+          <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border/>
         </el-table-column>
         <el-table-column label="物料" min-width="260">
           <template #default="{row}">
             <material-cell v-if="row.material" :material="row.material" show-main border :columns="2"/>
           </template>
         </el-table-column>
-        <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
+        <el-table-column label="供应商" v-slot="{row}" min-width="150">
+          <supplier-cell :supplier="row.supplier" border/>
+        </el-table-column>
         <el-table-column label="收料工厂" width="120" v-slot="{row}">
           <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
         </el-table-column>
@@ -131,6 +135,7 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 
 const unitLabel = (code?: string | null) => {
   if (!code) {

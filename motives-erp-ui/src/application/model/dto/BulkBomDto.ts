@@ -19,6 +19,8 @@ export interface BulkBomDto {
   remark?: string;
   demandQty?: number;
   completedQty?: number;
+  mrpDirty?: boolean;
+  mrpCalculatedAt?: string;
   sizes?: Array<BulkBomSizeDto>;
   colors?: Array<BulkBomColorDto>;
   pos?: Array<BulkBomPoDto>;

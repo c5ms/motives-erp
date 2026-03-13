@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
@@ -8,10 +9,12 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
+import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
@@ -19,6 +22,7 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +43,7 @@ public class MaterialPurchaseContractService {
 
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
@@ -93,8 +98,11 @@ public class MaterialPurchaseContractService {
         contract.setPaymentTerm(dto.getPaymentTerm());
         contract.setIncoterms(dto.getIncoterms());
         contract.setLightSource(dto.getLightSource());
-        contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
+
+        if(contract.getCurrency().equals(SystemConstants.COUNTRY_CN)){
+            contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
+        }
 
         if (contract.isNew()) {
             AssertionUtils.must(dto.getSupplierId() != null, "供应商ID不能为空");
@@ -107,8 +115,8 @@ public class MaterialPurchaseContractService {
         AssertionUtils.must(!contract.isNew() || (dto.getPaymentTerm() != null && !dto.getPaymentTerm().isBlank()), "合同账期必填");
         AssertionUtils.must(!contract.isNew() || (dto.getIncoterms() != null && !dto.getIncoterms().isBlank()), "价格条款必填");
 
-        purchaseManager.saveContract(contract);
-
+        materialPurchaseContractRepository.save(contract);
+        purchaseManager.generateContractFileIfPossible(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 
@@ -116,6 +124,13 @@ public class MaterialPurchaseContractService {
     public void delete(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
+        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByContractId(contract.getId()), "合同关联的物料已出运，无法删除");
+
+        var schedules = materialPurchaseScheduleRepository.findAllByContract(contract);
+        for (MaterialPurchaseSchedule schedule : schedules) {
+            purchaseManager.removeSchedule(contract, schedule);
+        }
+
         purchaseManager.deleteContract(contract);
     }
 
@@ -145,8 +160,7 @@ public class MaterialPurchaseContractService {
         var clause = Optional.ofNullable(command.getClauseId()).map(clauseRepository::require).orElse(null);
         contract.setClause(clause);
         contract.setClauseContent(StringUtils.firstNonBlank(command.getClauseContent(), clause != null ? clause.getContent() : ""));
-        purchaseManager.saveContract(contract);
-
+        materialPurchaseContractRepository.save(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 
@@ -155,6 +169,28 @@ public class MaterialPurchaseContractService {
         var contract = materialPurchaseContractRepository.require(id);
         purchaseManager.generateContractFileIfPossible(contract);
         return materialPurchaseContractConverter.toDto(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MaterialPurchaseScheduleDto> queryAvailableSchedulesPage(Long contractId, MaterialPurchaseScheduleQuery query, Pageable pageable) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        var spec = Specifications.query(MaterialPurchaseSchedule.class)
+            .and((root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), contract.getSupplier().getId()))
+            .and((root, q, b) -> b.isNull(root.get(MaterialPurchaseSchedule.Fields.contract)))
+            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.style).get("id"), query.getStyleId()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
+                var bulkOrderSubquery = q.subquery(String.class);
+                var bulkOrderRoot = bulkOrderSubquery.from(BulkOrder.class);
+                bulkOrderSubquery.select(bulkOrderRoot.get("no").as(String.class))
+                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrderId)));
+                return b.like(bulkOrderSubquery, "%" + query.getBulkOrderNo() + "%");
+            })
+            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateFrom()))
+            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateTo()))
+            .getSpec();
+        var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
+        return page.map(materialPurchaseScheduleConverter::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -185,6 +221,7 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
+        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByContractIdAndScheduleId(contract.getId(), purchaseSchedule.getId()), "该物料已出运，不可从合同移除");
         purchaseManager.removeSchedule(contract, purchaseSchedule);
         return materialPurchaseContractConverter.toDto(contract);
     }

@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.bulk.order;
 
 import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
-import com.motiveschina.erp.domain.bulk.material.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
