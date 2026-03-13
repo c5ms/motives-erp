@@ -196,7 +196,8 @@ public class DeliveryBookingController {
     @PostMapping("deliveryBooking.updateMaterialShipmentEmlItemNo")
     public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
                                                 @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
-                                                @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo) {
-        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo);
+                                                @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
+                                                @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel) {
+        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel);
     }
 }

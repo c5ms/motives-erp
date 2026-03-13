@@ -96,4 +96,7 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "手册项号")
     private Integer emlItemNo;
+
+    @Schema(description = "分票标注")
+    private String splitLabel;
 }

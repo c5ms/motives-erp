@@ -106,10 +106,11 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}`);
   },
 
-  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number) {
+  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string) {
     const head = emlHeadId ?? '';
     const item = emlItemNo ?? '';
-    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}`);
+    const label = encodeURIComponent(splitLabel ?? '');
+    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}`);
   },
 };
 

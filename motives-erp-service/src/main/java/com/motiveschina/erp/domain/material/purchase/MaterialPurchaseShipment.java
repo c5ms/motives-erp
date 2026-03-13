@@ -108,6 +108,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "supplier_customs", nullable = false)
     private Boolean supplierCustoms = false;
 
+    // 分票标注
+    @Column(name = "spilt_label")
+    private String splitLabel;
+
     @PrePersist
     @PreUpdate
     public void tidy() {

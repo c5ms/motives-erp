@@ -122,6 +122,21 @@
         </template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="送仓编号" prop="warehouseNo" width="120"/>
+      <el-table-column label="分票标注" width="140">
+        <template #default="{ row }">
+          <template v-if="isEditingItemNo">
+            <el-input
+              v-model.trim="row.splitLabel"
+              size="small"
+              clearable
+              placeholder="请输入分票标注"
+            />
+          </template>
+          <template v-else>
+            <span>{{ row.splitLabel ?? '-' }}</span>
+          </template>
+        </template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="采购数量" prop="purchaseSchedule.purchaseQuantity" width="95"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="海关编码" prop="hsCode" width="110"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="出运数量" prop="shipQuantity" width="95"/>
@@ -170,7 +185,7 @@ const materialShipments = ref<MaterialPurchaseShipmentDto[]>([]);
 // 手册号/项号编辑模式（按钮在表格右上角）
 const isEditingItemNo = ref(false);
 const savingItemNo = ref(false);
-const originalItemMap = ref<Record<number, { headId: number | null; itemNo: number | null }>>({});
+const originalItemMap = ref<Record<number, { headId: number | null; itemNo: number | null; splitLabel: string | null }>>({});
 
 const loadShipments = async () => {
   if (!props.booking?.id) return;
@@ -208,14 +223,14 @@ const handleToggleMaterialStocked = async (row: MaterialPurchaseShipmentDto) => 
 };
 
 const handleStartEditItemNo = () => {
-  const map: Record<number, { headId: number | null; itemNo: number | null }> = {};
+  const map: Record<number, { headId: number | null; itemNo: number | null; splitLabel: string | null }> = {};
   if (isMaterial.value) {
     for (const r of materialShipments.value) {
-      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, itemNo: r.emlItemNo ?? null };
+      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, itemNo: r.emlItemNo ?? null, splitLabel: r.splitLabel ?? null };
     }
   } else {
     for (const r of shipments.value) {
-      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, itemNo: r.emlItemNo ?? null };
+      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, itemNo: r.emlItemNo ?? null, splitLabel: null };
     }
   }
   originalItemMap.value = map;
@@ -237,16 +252,17 @@ const handleSaveItemNo = async () => {
     if (isMaterial.value) {
       for (const row of materialShipments.value) {
         if (row.id == null) continue;
-        const original = originalItemMap.value[row.id] ?? { headId: null, itemNo: null };
+        const original = originalItemMap.value[row.id] ?? { headId: null, itemNo: null, splitLabel: null };
         const nextHead = row.emlHeadId ?? null;
         const nextItem = row.emlItemNo ?? null;
-        if (original.headId === nextHead && original.itemNo === nextItem) continue;
-        updates.push(deliveryBookingApi.updateMaterialShipmentEmlItemNo(row.id, nextHead ?? undefined, nextItem ?? undefined));
+        const nextSplit = row.splitLabel?.trim() ?? null;
+        if (original.headId === nextHead && original.itemNo === nextItem && (original.splitLabel ?? '') === (nextSplit ?? '')) continue;
+        updates.push(deliveryBookingApi.updateMaterialShipmentEmlItemNo(row.id, nextHead ?? undefined, nextItem ?? undefined, nextSplit ?? undefined));
       }
     } else {
       for (const row of shipments.value) {
         if (row.id == null) continue;
-        const original = originalItemMap.value[row.id] ?? { headId: null, itemNo: null };
+        const original = originalItemMap.value[row.id] ?? { headId: null, itemNo: null, splitLabel: null };
         const nextHead = row.emlHeadId ?? null;
         const nextItem = row.emlItemNo ?? null;
         if (original.headId === nextHead && original.itemNo === nextItem) continue;

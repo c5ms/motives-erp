@@ -34,4 +34,5 @@ export interface MaterialPurchaseShipmentDto {
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
+  splitLabel?: string;
 }

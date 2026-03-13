@@ -467,10 +467,11 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateMaterialShipmentEmlItemNo(Long materialPurchaseShipmentId, Long emlHeadId, Integer emlItemNo) {
+    public void updateMaterialShipmentEmlItemNo(Long materialPurchaseShipmentId, Long emlHeadId, Integer emlItemNo, String splitLabel) {
         var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
         shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
         shipment.setEmlItemNo(emlItemNo);
+        shipment.setSplitLabel(splitLabel);
         materialPurchaseShipmentRepository.save(shipment);
     }
 }
