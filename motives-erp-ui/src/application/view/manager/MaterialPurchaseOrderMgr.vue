@@ -37,15 +37,13 @@
           <el-table-column label="款号" prop="style.styleNo" width="130"/>
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购目的" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderPurpose)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="150">
-          <el-table-column label="采购原因" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderPurpose)"/>
           <el-table-column label="计划排产工厂" min-width="120" show-overflow-tooltip>
             <template #default="{ row }">{{ row.planFactory?.shortName ?? row.planFactory?.name ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="计划加贸手册" prop="planEmlHead.emlNo" width="140"/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderStatus)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160"/>
+          <el-table-column label="计划加贸手册" width="140" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.planEmlHead?.emlNo ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`采购单评论 - ${row.no}`"/>
@@ -57,36 +55,6 @@
       </template>
     </app-grid-view>
   </app-page>
-
-  <app-editor-window :editor="editor" height="400px" title="创建物料采购单" width="600px">
-    <app-editor-view :editor="editor" @save="save">
-      <el-form ref="FormRef" :model="editor.data" label-width="8em" @submit.prevent>
-        <div class="p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select-v2 v-model="editor.data.customerId" placeholder="请选择客户"/>
-          </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请选择款式'}]" label="款式" prop="styleId">
-            <style-select-v2 v-model="editor.data.styleId" clearable placeholder="请选择款号"/>
-          </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请选择物料类型'}]" label="物料类型" prop="category">
-            <app-dict-select v-model="editor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型"/>
-          </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请选择采购原因'}]" label="采购原因" prop="purpose">
-            <app-dict-select v-model="editor.data.purpose" :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" placeholder="请选择采购目的"/>
-          </el-form-item>
-          <el-form-item label="计划排产工厂" prop="planFactoryId">
-            <factory-select-v2 v-model="editor.data.planFactoryId" clearable placeholder="请选择计划排产工厂"/>
-          </el-form-item>
-          <el-form-item label="计划加贸手册" prop="planEmlHeadId">
-            <sas-npts-eml-selector v-model="editor.data.planEmlHeadId" clearable placeholder="请选择计划加贸手册"/>
-          </el-form-item>
-        </div>
-      </el-form>
-      <div class="text-center">
-        <el-button :icon="Check" :loading="editor.isLoading" size="default" type="primary" @click="save">保存</el-button>
-      </div>
-    </app-editor-view>
-  </app-editor-window>
 
   <material-purchase-order-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
@@ -109,8 +77,6 @@ import type {MaterialPurchaseOrderQuery} from "@/application/model/query/Materia
 import MaterialPurchaseOrderEdit from "@/application/view/domain/material/MaterialPurchaseOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import {SystemFormats} from "@/application/common/const";
@@ -150,7 +116,7 @@ const handleDelete = async (row: MaterialPurchaseOrderDto) => {
   }
 };
 
-const handleRevoke = async (row: materialPurchaseOrderDto) => {
+const handleRevoke = async (row: MaterialPurchaseOrderDto) => {
   await Notifier.messageConfirm("确定撤销该采购单吗？");
   try {
     grid.startLoading();
