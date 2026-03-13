@@ -52,11 +52,11 @@
 import {computed, ref, useTemplateRef} from "vue";
 import {Delete, Download, Upload} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
+import logisticsBillRequestApi from "@/application/api/logisticsBillRequestApi.ts";
 
 const props = defineProps<{
   modelValue: boolean;
-  shareBillRequestId: number | undefined;
+  logisticsBillRequestId: number | undefined;
 }>();
 
 const emits = defineEmits<{
@@ -140,10 +140,10 @@ const handleDownloadTemplate = async () => {
 };
 
 const handleConfirm = async () => {
-  if (!selectedFile.value || props.shareBillRequestId == null) return;
+  if (!selectedFile.value || props.logisticsBillRequestId == null) return;
   try {
     importing.value = true;
-    const result = await shareBillRequestApi.importLogisticsBills(props.shareBillRequestId, selectedFile.value);
+    const result = await logisticsBillRequestApi.importLogisticsBills(props.logisticsBillRequestId, selectedFile.value);
     if (result.success) {
       Notifier.messageSuccess(result.message + (result.successCount > 0 ? `，共 ${result.successCount} 条` : ""));
       visible.value = false;

@@ -6,8 +6,8 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "共享账单-账单明细")
-public class ShareLogisticsBillDto {
+@Schema(description = "物流账单-账单明细")
+public class LogisticsBillRequestItemDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -33,8 +33,8 @@ public class ShareLogisticsBillDto {
     @Schema(description = "运单号")
     private String waybillNo;
 
-    @Schema(description = "业务日期")
-    private String businessDate;
+    @Schema(description = "发件日期")
+    private String sendDate;
 
     @Schema(description = "发货地")
     private String origin;
@@ -63,11 +63,35 @@ public class ShareLogisticsBillDto {
     @Schema(description = "费用类型/账单类型")
     private String feeType;
 
-    @Schema(description = "原始金额")
-    private BigDecimal originalAmount;
+    @Schema(description = "经手人")
+    private String handler;
 
-    @Schema(description = "折扣/促销金额")
-    private BigDecimal discountAmount;
+    @Schema(description = "账号")
+    private String accountNo;
+
+    @Schema(description = "产品名称")
+    private String productName;
+
+    @Schema(description = "发件人参考信息")
+    private String senderReference;
+
+    @Schema(description = "发件公司")
+    private String senderCompany;
+
+    @Schema(description = "收件公司")
+    private String receiverCompany;
+
+    @Schema(description = "运费")
+    private BigDecimal freightAmount;
+
+    @Schema(description = "偏远地区取件费/派送费")
+    private BigDecimal remoteFee;
+
+    @Schema(description = "超规格货件附加费")
+    private BigDecimal oversizeFee;
+
+    @Schema(description = "其他费用")
+    private BigDecimal otherFee;
 
     @Schema(description = "结算金额")
     private BigDecimal settleAmount;

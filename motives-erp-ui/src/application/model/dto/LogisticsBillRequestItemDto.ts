@@ -1,4 +1,4 @@
-export interface ShareLogisticsBillDto {
+export interface LogisticsBillRequestItemDto {
   id?: number;
   deptId?: number;
   deptName?: string;
@@ -7,7 +7,8 @@ export interface ShareLogisticsBillDto {
   forwarderId?: number;
   forwarderShortName?: string;
   waybillNo?: string;
-  businessDate?: string;
+  sendDate?: string;
+  handler?: string;
   origin?: string;
   destination?: string;
   sender?: string;
@@ -17,8 +18,15 @@ export interface ShareLogisticsBillDto {
   volume?: string;
   quantity?: number;
   feeType?: string;
-  originalAmount?: number;
-  discountAmount?: number;
+  accountNo?: string;
+  productName?: string;
+  senderReference?: string;
+  senderCompany?: string;
+  receiverCompany?: string;
+  freightAmount?: number;
+  remoteFee?: number;
+  oversizeFee?: number;
+  otherFee?: number;
   settleAmount?: number;
   status?: string;
 }

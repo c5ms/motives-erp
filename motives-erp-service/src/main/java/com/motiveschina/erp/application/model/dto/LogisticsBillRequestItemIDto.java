@@ -5,12 +5,9 @@ import lombok.Data;
 
 import java.io.Serializable;
 
-/**
- * 账单明细导入结果
- */
 @Data
 @Schema(description = "账单明细导入结果")
-public class ShareLogisticsBillIDto implements Serializable {
+public class LogisticsBillRequestItemIDto implements Serializable {
 
     @Schema(description = "是否成功")
     private boolean success;
@@ -24,11 +21,10 @@ public class ShareLogisticsBillIDto implements Serializable {
     @Schema(description = "失败数量")
     private int failCount;
 
-    public ShareLogisticsBillIDto(boolean success, String message, int successCount, int failCount) {
+    public LogisticsBillRequestItemIDto(boolean success, String message, int successCount, int failCount) {
         this.success = success;
         this.message = message;
         this.successCount = successCount;
         this.failCount = failCount;
     }
 }
-

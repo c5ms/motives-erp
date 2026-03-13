@@ -12,18 +12,15 @@
         <app-grid-param label="费用类型">
           <app-dict-select
             v-model="gridParams.query.feeType"
-            :dictionary="SysDictionary.ShareBillRequestFeeType"
+            :dictionary="SysDictionary.LogisticsBillRequestFeeType"
             clearable
             placeholder="全部"
           />
         </app-grid-param>
-        <app-grid-param label="付款方">
-          <company-select v-model="gridParams.query.companyId" clearable placeholder="全部"/>
-        </app-grid-param>
         <app-grid-param label="收款方类型">
           <app-dict-select
             v-model="gridParams.query.payeeType"
-            :dictionary="SysDictionary.ShareBillRequestPayeeType"
+            :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
             clearable
             placeholder="全部"
           />
@@ -40,7 +37,7 @@
         <app-grid-param label="状态">
           <app-dict-select
             v-model="gridParams.query.status"
-            :dictionary="SysDictionary.ShareBillRequestStatus"
+            :dictionary="SysDictionary.LogisticsBillRequestStatus"
             clearable
             placeholder="全部"
           />
@@ -65,20 +62,14 @@
             prop="feeType"
             width="120"
             align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.ShareBillRequestFeeType)"
-          />
-          <el-table-column
-            label="付款方"
-            prop="companyVo.name"
-            width="160"
-            :formatter="appGridFormatter.onEmpty('-')"
+            :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestFeeType)"
           />
           <el-table-column
             label="收款方类型"
             prop="payeeType"
             width="120"
             align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.ShareBillRequestPayeeType)"
+            :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestPayeeType)"
           />
           <el-table-column
             label="收款方"
@@ -91,7 +82,7 @@
             prop="status"
             width="100"
             align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.ShareBillRequestStatus)"
+            :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestStatus)"
           />
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: SystemDefaults.currency}) }}</span>
@@ -110,7 +101,7 @@
           <el-table-column label="操作" width="140" fixed="right" align="center" v-slot="{row}">
             <el-button-group>
               <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
-              <el-button :disabled="!ShareBillRequestService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)">删除</el-button>
+              <el-button :disabled="!LogisticsBillRequestService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)">删除</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -118,9 +109,9 @@
     </app-grid-view>
   </app-page>
 
-  <share-bill-request-edit v-if="id" :id="id!" @deleted="backToList"/>
+  <logistics-bill-request-edit v-if="id" :id="id!" @deleted="backToList"/>
 
-  <app-editor-window :editor="editor" height="420px" title="新建共享账单" width="800px">
+  <app-editor-window :editor="editor" height="420px" title="新建物流账单" width="800px">
     <app-editor-view :editor="editor" @save="saveCreated">
       <template #default>
         <div class="px-2 py-2">
@@ -134,19 +125,16 @@
             <el-form-item label="费用类型" prop="feeType" :rules="[{required: true, message: '费用类型必选'}]">
               <app-dict-select
                 v-model="editor.data.feeType"
-                :dictionary="SysDictionary.ShareBillRequestFeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestFeeType"
                 clearable
                 placeholder="请选择费用类型"
                 class="w-full"
               />
             </el-form-item>
-            <el-form-item label="付款方" prop="companyId" :rules="[{required: true, message: '付款方必填'}]">
-              <company-select v-model="editor.data.companyId" placeholder="请选择公司"/>
-            </el-form-item>
             <el-form-item label="收款方类型" prop="payeeType" :rules="[{required: true, message: '收款方类型必选'}]">
               <app-dict-select
                 v-model="editor.data.payeeType"
-                :dictionary="SysDictionary.ShareBillRequestPayeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
                 clearable
                 placeholder="请选择收款方类型"
                 class="w-full"
@@ -194,24 +182,23 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
-import type {ShareBillRequestDto} from "@/application/model/dto/ShareBillRequestDto.ts";
-import type {ShareBillRequestQuery} from "@/application/model/query/ShareBillRequestQuery.ts";
+import logisticsBillRequestApi from "@/application/api/logisticsBillRequestApi.ts";
+import type {LogisticsBillRequestDto} from "@/application/model/dto/LogisticsBillRequestDto.ts";
+import type {LogisticsBillRequestQuery} from "@/application/model/query/LogisticsBillRequestQuery.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import ShareBillRequestStatus from "@/application/model/enums/ShareBillRequestStatus.ts";
-import ShareBillRequestService from "@/application/service/ShareBillRequestService.ts";
+import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
+import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import ShareBillRequestEdit from "@/application/view/domain/financial/ShareBillRequestEdit.vue";
-import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
+import LogisticsBillRequestEdit from "@/application/view/domain/financial/LogisticsBillRequestEdit.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import XEUtils from "xe-utils/ctor";
 
-const grid = useDataGrid<ShareBillRequestDto>();
-const gridParams = useDataGridParams<ShareBillRequestQuery>({});
-const editor = useDataEditor<ShareBillRequestDto>();
+const grid = useDataGrid<LogisticsBillRequestDto>();
+const gridParams = useDataGridParams<LogisticsBillRequestQuery>({});
+const editor = useDataEditor<LogisticsBillRequestDto>();
 const createFormRef = useTemplateRef<FormInstance>("createFormRef");
 const {id, backToList, openById, onBackToList} = useOpenById();
 
@@ -219,14 +206,14 @@ const queryBills = async (reset: boolean = false) => {
   try {
     reset && gridParams.reset();
     grid.startLoading();
-    const result = await shareBillRequestApi.query(gridParams.query, grid.pagination);
+    const result = await logisticsBillRequestApi.query(gridParams.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
   }
 };
 
-const handleView = (row: ShareBillRequestDto) => {
+const handleView = (row: LogisticsBillRequestDto) => {
   if (!row?.id) return;
   openById(row.id);
 };
@@ -234,31 +221,31 @@ const handleView = (row: ShareBillRequestDto) => {
 const handleCreate = () => {
   editor.edit({
     advancePayment: false,
-    status: ShareBillRequestStatus.DRAFT.name,
-  } as ShareBillRequestDto);
+    status: LogisticsBillRequestStatus.DRAFT.name,
+  } as LogisticsBillRequestDto);
 };
 
-const handleCopy = (row: ShareBillRequestDto) => {
+const handleCopy = (row: LogisticsBillRequestDto) => {
   try {
-    const copy = XEUtils.clone(row, true) as ShareBillRequestDto;
+    const copy = XEUtils.clone(row, true) as LogisticsBillRequestDto;
     delete copy.id;
     delete copy.version;
     copy.no = undefined;
     copy.createAt = undefined;
     copy.updateAt = undefined;
-    copy.status = ShareBillRequestStatus.DRAFT.name;
-    copy.logisticsBills = [];
+    copy.status = LogisticsBillRequestStatus.DRAFT.name;
+    copy.logisticsBillRequestItems = [];
     editor.edit(copy);
   } catch (e) {
     editor.addError(e as Error);
   }
 };
 
-const handleDelete = async (row: ShareBillRequestDto) => {
+const handleDelete = async (row: LogisticsBillRequestDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确认删除该共享账单吗？");
-  await shareBillRequestApi.delete(row.id);
-  Notifier.messageSuccess("共享账单已删除");
+  await Notifier.messageConfirm("确认删除该物流账单吗？");
+  await logisticsBillRequestApi.delete(row.id);
+  Notifier.messageSuccess("物流账单已删除");
   await queryBills();
 };
 
@@ -268,8 +255,8 @@ const saveCreated = async () => {
   await get(createFormRef)?.validate();
   try {
     editor.startWriting();
-    const saved = await shareBillRequestApi.save(editor.data as ShareBillRequestDto);
-    Notifier.messageSuccess("共享账单已创建");
+    const saved = await logisticsBillRequestApi.save(editor.data as LogisticsBillRequestDto);
+    Notifier.messageSuccess("物流账单已创建");
     editor.close();
     await queryBills();
     if (saved?.id) {

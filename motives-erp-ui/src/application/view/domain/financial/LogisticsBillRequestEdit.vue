@@ -8,7 +8,7 @@
             <span>{{ detail.data.no }}</span>
             <div class="flex gap-3 justify-center pl-4">
               <div class="flex items-center space-x-1">
-                <app-dict-render :dictionary="SysDictionary.ShareBillRequestStatus" :value="detail.data.status"/>
+                <app-dict-render :dictionary="SysDictionary.LogisticsBillRequestStatus" :value="detail.data.status"/>
               </div>
             </div>
           </div>
@@ -18,16 +18,16 @@
             <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">
               保存
             </el-button>
-            <el-button v-if="!detail.isEditing && ShareBillRequestService.canEdit(detail.data)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">
+            <el-button v-if="!detail.isEditing && LogisticsBillRequestService.canEdit(detail.data)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">
               编辑
             </el-button>
             <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">
               取消
             </el-button>
-            <el-button :disabled="!ShareBillRequestService.canSubmit(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">
+            <el-button :disabled="!LogisticsBillRequestService.canSubmit(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">
               提交
             </el-button>
-            <el-button :disabled="!ShareBillRequestService.canDelete(detail.data)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">
+            <el-button :disabled="!LogisticsBillRequestService.canDelete(detail.data)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">
               删除
             </el-button>
           </el-button-group>
@@ -38,33 +38,29 @@
               <app-dict-select
                 v-if="detail.isEditing"
                 v-model="detail.data.feeType"
-                :dictionary="SysDictionary.ShareBillRequestFeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestFeeType"
                 clearable
                 placeholder="请选择费用类型"
                 class="w-full"
               />
               <app-dict-render
                 v-else
-                :dictionary="SysDictionary.ShareBillRequestFeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestFeeType"
                 :value="detail.data.feeType"
               />
-            </el-form-item>
-            <el-form-item label="付款方" prop="companyId" :rules="[{required: true, message: '付款方必填'}]">
-              <company-select v-if="detail.isEditing" v-model="detail.data.companyId" placeholder="请选择公司"/>
-              <span v-else>{{ detail.data.companyVo?.name || "-" }}</span>
             </el-form-item>
             <el-form-item label="收款方类型" prop="payeeType">
               <app-dict-select
                 v-if="detail.isEditing"
                 v-model="detail.data.payeeType"
-                :dictionary="SysDictionary.ShareBillRequestPayeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
                 clearable
                 placeholder="请选择收款方类型"
                 class="w-full"
               />
               <app-dict-render
                 v-else
-                :dictionary="SysDictionary.ShareBillRequestPayeeType"
+                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
                 :value="detail.data.payeeType"
               />
             </el-form-item>
@@ -118,6 +114,11 @@
               <span v-else>{{ row.customerShortName }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="类型" prop="type" min-width="80">
+            <template #default="{ row }">
+              <span>{{ row.type === 'TAX' ? '税金' : '运费' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="金额" prop="amount" width="140" align="right">
             <template #default="{ row }">{{ utils.formatter.money(row.amount ?? 0, {currency: SystemDefaults.currency}) }}</template>
           </el-table-column>
@@ -128,7 +129,7 @@
       <app-panel :icon="List" title="账单明细" class="mb-8">
         <template #buttons>
           <el-button
-            :disabled="!ShareBillRequestService.canEdit(detail.data)"
+            :disabled="!LogisticsBillRequestService.canEdit(detail.data)"
             :icon="Upload"
             type="primary"
             @click="importDialogVisible = true"
@@ -154,7 +155,7 @@
           </el-button>
         </template>
         <el-table
-          :data="detail.data.logisticsBills || []"
+          :data="detail.data.logisticsBillRequestItems || []"
           :row-class-name="logisticsRowClassName"
           :row-key="getLogisticsRowKey"
           border
@@ -165,7 +166,7 @@
           <el-table-column label="#" type="index" width="50" fixed="left"/>
           <el-table-column label="状态" width="100" fixed="left">
             <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.ShareLogisticsBillStatus" :value="row.status || 'UNCONFIRMED'"/>
+              <app-dict-render :dictionary="SysDictionary.LogisticsBillRequestItemStatus" :value="row.status || 'UNCONFIRMED'"/>
             </template>
           </el-table-column>
           <el-table-column label="部门" width="150" fixed="left">
@@ -199,24 +200,54 @@
               <span v-else>{{ row.forwarderShortName || "-" }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="费用类型" width="100">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.feeType" clearable/>
+              <span v-else>{{ row.feeType || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="账号" width="120">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.accountNo" clearable/>
+              <span v-else>{{ row.accountNo || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="产品名称" width="140">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.productName" clearable/>
+              <span v-else>{{ row.productName || "-" }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="运单号" min-width="120">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model="row.waybillNo" clearable/>
               <span v-else>{{ row.waybillNo || "-" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="业务日期" width="120">
+          <el-table-column label="经手人" width="100">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.handler" clearable/>
+              <span v-else>{{ row.handler || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="发件日期" width="120">
             <template #default="{ row }">
               <el-date-picker
                 v-if="detail.isEditing"
-                v-model="row.businessDate"
+                v-model="row.sendDate"
                 :format="SystemFormats.date"
                 :value-format="SystemFormats.date"
                 clearable
                 placeholder="日期"
                 type="date"
               />
-              <span v-else>{{ row.businessDate || "-" }}</span>
+              <span v-else>{{ row.sendDate || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="发件人" width="90">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.sender" clearable/>
+              <span v-else>{{ row.sender || "-" }}</span>
             </template>
           </el-table-column>
           <el-table-column label="发货地" min-width="100">
@@ -225,22 +256,34 @@
               <span v-else>{{ row.origin || "-" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="目的地" min-width="100">
+          <el-table-column label="发件人参考信息" min-width="140">
             <template #default="{ row }">
-              <el-input v-if="detail.isEditing" v-model="row.destination" clearable/>
-              <span v-else>{{ row.destination || "-" }}</span>
+              <el-input v-if="detail.isEditing" v-model="row.senderReference" clearable/>
+              <span v-else>{{ row.senderReference || "-" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="寄件人" width="90">
+          <el-table-column label="发件公司" min-width="140">
             <template #default="{ row }">
-              <el-input v-if="detail.isEditing" v-model="row.sender" clearable/>
-              <span v-else>{{ row.sender || "-" }}</span>
+              <el-input v-if="detail.isEditing" v-model="row.senderCompany" clearable/>
+              <span v-else>{{ row.senderCompany || "-" }}</span>
             </template>
           </el-table-column>
           <el-table-column label="收件人" width="90">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model="row.receiver" clearable/>
               <span v-else>{{ row.receiver || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="目的地" min-width="100">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.destination" clearable/>
+              <span v-else>{{ row.destination || "-" }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="收件公司" min-width="140">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model="row.receiverCompany" clearable/>
+              <span v-else>{{ row.receiverCompany || "-" }}</span>
             </template>
           </el-table-column>
           <el-table-column label="计费重量" width="90">
@@ -267,22 +310,28 @@
               <span v-else>{{ row.quantity ?? "-" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="费用类型" width="100">
+          <el-table-column label="运费" width="110" align="right">
             <template #default="{ row }">
-              <el-input v-if="detail.isEditing" v-model="row.feeType" clearable/>
-              <span v-else>{{ row.feeType || "-" }}</span>
+              <el-input v-if="detail.isEditing" v-model.number="row.freightAmount" type="number"/>
+              <span v-else>{{ utils.formatter.money(row.freightAmount ?? 0, {currency: SystemDefaults.currency}) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="原始金额" width="110" align="right">
+          <el-table-column label="偏远地区费" width="120" align="right">
             <template #default="{ row }">
-              <el-input v-if="detail.isEditing" v-model.number="row.originalAmount" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.originalAmount ?? 0, {currency: SystemDefaults.currency}) }}</span>
+              <el-input v-if="detail.isEditing" v-model.number="row.remoteFee" type="number"/>
+              <span v-else>{{ utils.formatter.money(row.remoteFee ?? 0, {currency: SystemDefaults.currency}) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="折扣金额" width="110" align="right">
+          <el-table-column label="超规格附加费" width="130" align="right">
             <template #default="{ row }">
-              <el-input v-if="detail.isEditing" v-model.number="row.discountAmount" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.discountAmount ?? 0, {currency: SystemDefaults.currency}) }}</span>
+              <el-input v-if="detail.isEditing" v-model.number="row.oversizeFee" type="number"/>
+              <span v-else>{{ utils.formatter.money(row.oversizeFee ?? 0, {currency: SystemDefaults.currency}) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="其他费用" width="110" align="right">
+            <template #default="{ row }">
+              <el-input v-if="detail.isEditing" v-model.number="row.otherFee" type="number"/>
+              <span v-else>{{ utils.formatter.money(row.otherFee ?? 0, {currency: SystemDefaults.currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="结算金额" width="110" align="right">
@@ -295,7 +344,7 @@
             <template #default="{ row, $index }">
               <el-button-group>
                 <el-button
-                  v-if="ShareBillRequestService.canSubmitLogisticsBill(detail.data, row)"
+                  v-if="LogisticsBillRequestService.canSubmitLogisticsBill(detail.data, row)"
                   size="small"
                   type="success"
                   @click="handleSubmitLogisticsBill(row)"
@@ -303,7 +352,7 @@
                   确认
                 </el-button>
                 <el-button
-                  v-if="ShareBillRequestService.canRevokeLogisticsBill(detail.data, row)"
+                  v-if="LogisticsBillRequestService.canRevokeLogisticsBill(detail.data, row)"
                   size="small"
                   type="warning"
                   @click="handleRevokeLogisticsBill(row)"
@@ -311,7 +360,7 @@
                   撤销
                 </el-button>
                 <el-button
-                  :disabled="!ShareBillRequestService.canEdit(detail.data) || row.status === 'CONFIRMED'"
+                  :disabled="!LogisticsBillRequestService.canEdit(detail.data) || row.status === 'CONFIRMED'"
                   size="small"
                   type="danger"
                   @click="removeLogisticsRow(row, $index)"
@@ -325,9 +374,9 @@
       </app-panel>
     </div>
 
-    <share-bill-request-import-dialog
+    <logistics-bill-request-import-dialog
       v-model="importDialogVisible"
-      :share-bill-request-id="detail.data?.id"
+      :logistics-bill-request-id="detail.data?.id"
       @success="load()"
     />
   </app-page>
@@ -343,19 +392,18 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import shareBillRequestApi from "@/application/api/shareBillRequestApi.ts";
-import type {ShareBillRequestDto} from "@/application/model/dto/ShareBillRequestDto.ts";
-import type {ShareLogisticsBillDto} from "@/application/model/dto/ShareLogisticsBillDto.ts";
+import logisticsBillRequestApi from "@/application/api/logisticsBillRequestApi.ts";
+import type {LogisticsBillRequestDto} from "@/application/model/dto/LogisticsBillRequestDto.ts";
+import type {LogisticsBillRequestItemDto} from "@/application/model/dto/LogisticsBillRequestItemDto.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import ShareBillRequestService from "@/application/service/ShareBillRequestService.ts";
+import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import DeptSelect from "@/application/view/support/select/DeptSelect.vue";
-import ShareBillRequestImportDialog from "@/application/view/domain/financial/ShareBillRequestImportDialog.vue";
+import LogisticsBillRequestImportDialog from "@/application/view/domain/financial/LogisticsBillRequestImportDialog.vue";
 
 const props = defineProps<{
   id: number;
@@ -365,42 +413,25 @@ const emits = defineEmits<{
   (e: "deleted"): void;
 }>();
 
-const detail = useDataDetail<ShareBillRequestDto>();
+const detail = useDataDetail<LogisticsBillRequestDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
 const importDialogVisible = ref(false);
 const editingLogisticsRowIndex = ref<number | null>(null);
 const logisticsEditing = computed(() => editingLogisticsRowIndex.value != null);
 
 const summaryList = computed(() => {
-  const bills = detail.data?.logisticsBills ?? [];
-  const map = new Map<
-    string,
-    { deptId?: number; deptName?: string; customerShortName?: string; amount: number; ticketCount: number }
-  >();
-  for (const b of bills) {
-    const deptId = b.deptId;
-    const deptName = (b as any).deptName as string | undefined;
-    const customerShortName = b.customerShortName;
-    // 部门或客户未填写的行，统一汇总到一个“未填写”分组
-    const key =
-      deptId == null || !customerShortName
-        ? "__UNFILLED__"
-        : `${deptId ?? ""}__${customerShortName ?? ""}`;
-    const cur = map.get(key);
-    const amount = (b.settleAmount ?? 0) as number;
-    if (cur) {
-      cur.amount += amount;
-      cur.ticketCount += 1;
-    } else {
-      map.set(key, {deptId, deptName, customerShortName, amount, ticketCount: 1});
-    }
-  }
-  const list = Array.from(map.values());
-  // 先按部门排序，再按客户排序
+  const entries = detail.data?.entries ?? [];
+  const list = [...entries];
+  // 先按部门排序，再按客户、类型排序，方便前端合并同部门单元格
   list.sort((a, b) => {
     if (a.deptId === b.deptId) {
       const ac = a.customerShortName ?? "";
       const bc = b.customerShortName ?? "";
+      if (ac === bc) {
+        const at = a.type ?? "";
+        const bt = b.type ?? "";
+        return at.localeCompare(bt, "zh-CN");
+      }
       return ac.localeCompare(bc, "zh-CN");
     }
     if (a.deptId == null) return 1;
@@ -483,15 +514,15 @@ const logisticsRowClassName = ({row}: any) => {
 const load = async () => {
   if (!props.id || props.id < 0) {
     detail.load({
-      logisticsBills: [],
+      logisticsBillRequestItems: [],
       advancePayment: false,
-    } as ShareBillRequestDto);
+    } as LogisticsBillRequestDto);
     detail.startEdit();
     return;
   }
   try {
     detail.startLoading();
-    const data = await shareBillRequestApi.getById(props.id);
+    const data = await logisticsBillRequestApi.getById(props.id);
     if (data) {
       detail.load(data);
     }
@@ -509,10 +540,10 @@ const handleSave = async () => {
   await get(formRef)?.validate();
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.save(detail.data as ShareBillRequestDto);
+    const saved = await logisticsBillRequestApi.save(detail.data as LogisticsBillRequestDto);
     detail.load(saved);
     detail.endEdit();
-    Notifier.messageSuccess("共享账单已保存");
+    Notifier.messageSuccess("物流账单已保存");
   } finally {
     detail.finishWriting();
   }
@@ -520,11 +551,11 @@ const handleSave = async () => {
 
 const handleDelete = async () => {
   if (!detail.data?.id || detail.isWriting) return;
-  await Notifier.messageConfirm("确认删除该共享账单吗？删除后不可恢复。");
+  await Notifier.messageConfirm("确认删除该物流账单吗？删除后不可恢复。");
   try {
     detail.startWriting();
-    await shareBillRequestApi.delete(detail.data.id);
-    Notifier.messageSuccess("共享账单已删除");
+    await logisticsBillRequestApi.delete(detail.data.id);
+    Notifier.messageSuccess("物流账单已删除");
     emits("deleted");
   } finally {
     detail.finishWriting();
@@ -532,34 +563,34 @@ const handleDelete = async () => {
 };
 
 const handleSubmit = async () => {
-  if (!detail.data?.id || !ShareBillRequestService.canSubmit(detail.data)) return;
-  await Notifier.messageConfirm("确认提交该共享账单吗？提交后不可修改和删除。");
+  if (!detail.data?.id || !LogisticsBillRequestService.canSubmit(detail.data)) return;
+  await Notifier.messageConfirm("确认提交该物流账单吗？提交后不可修改和删除。");
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.submit(detail.data.id);
+    const saved = await logisticsBillRequestApi.submit(detail.data.id);
     detail.load(saved);
-    Notifier.messageSuccess("共享账单已提交");
+    Notifier.messageSuccess("物流账单已提交");
   } finally {
     detail.finishWriting();
   }
 };
 
-const getLogisticsRowKey = (row: ShareLogisticsBillDto, index: number) => row.id ?? `new-${index}`;
+const getLogisticsRowKey = (row: LogisticsBillRequestItemDto, index: number) => row.id ?? `new-${index}`;
 
 const removeLogisticsRow = async (row: { id?: number }, index: number) => {
-  if (!detail.data?.logisticsBills || !detail.data.id) return;
+  if (!detail.data?.logisticsBillRequestItems || !detail.data.id) return;
   if (row.id != null) {
     await Notifier.messageConfirm("确认删除该账单明细吗？");
     try {
       detail.startWriting();
-      const saved = await shareBillRequestApi.removeLogisticsBill(detail.data.id, row.id);
+      const saved = await logisticsBillRequestApi.removeLogisticsBill(detail.data.id, row.id);
       detail.load(saved);
       Notifier.messageSuccess("已删除");
     } finally {
       detail.finishWriting();
     }
   } else {
-    detail.data.logisticsBills.splice(index, 1);
+    detail.data.logisticsBillRequestItems.splice(index, 1);
     if (editingLogisticsRowIndex.value === index) editingLogisticsRowIndex.value = null;
     else if (editingLogisticsRowIndex.value != null && editingLogisticsRowIndex.value > index) editingLogisticsRowIndex.value--;
   }
@@ -576,7 +607,7 @@ const handleSubmitLogisticsBill = async (row: any) => {
   await Notifier.messageConfirm("确认提交该账单明细吗？提交后部门和客户不可修改。");
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.submitLogisticsBill(detail.data.id, row.id);
+    const saved = await logisticsBillRequestApi.submitLogisticsBill(detail.data.id, row.id);
     detail.load(saved);
     Notifier.messageSuccess("账单明细已提交");
   } finally {
@@ -589,7 +620,7 @@ const handleRevokeLogisticsBill = async (row: any) => {
   await Notifier.messageConfirm("确认撤回该账单明细吗？撤回后可再次修改。");
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.revokeLogisticsBill(detail.data.id, row.id);
+    const saved = await logisticsBillRequestApi.revokeLogisticsBill(detail.data.id, row.id);
     detail.load(saved);
     Notifier.messageSuccess("账单明细已撤回");
   } finally {
@@ -598,15 +629,15 @@ const handleRevokeLogisticsBill = async (row: any) => {
 };
 
 const handleSaveLogistics = async () => {
-  if (!detail.data?.id || editingLogisticsRowIndex.value == null || !detail.data.logisticsBills) return;
-  const row = detail.data.logisticsBills[editingLogisticsRowIndex.value];
+  if (!detail.data?.id || editingLogisticsRowIndex.value == null || !detail.data.logisticsBillRequestItems) return;
+  const row = detail.data.logisticsBillRequestItems[editingLogisticsRowIndex.value];
   if (!row) {
     editingLogisticsRowIndex.value = null;
     return;
   }
   try {
     detail.startWriting();
-    const saved = await shareBillRequestApi.saveLogisticsBill(detail.data.id, row as ShareLogisticsBillDto);
+    const saved = await logisticsBillRequestApi.saveLogisticsBill(detail.data.id, row as LogisticsBillRequestItemDto);
     detail.load(saved);
     editingLogisticsRowIndex.value = null;
     Notifier.messageSuccess("账单明细已保存");
@@ -616,7 +647,7 @@ const handleSaveLogistics = async () => {
 };
 
 const canEditLogisticsRow = (row: any) => {
-  if (!ShareBillRequestService.canEdit(detail.data)) {
+  if (!LogisticsBillRequestService.canEdit(detail.data)) {
     return false;
   }
   // 明细状态为已提交时不允许修改
@@ -625,7 +656,7 @@ const canEditLogisticsRow = (row: any) => {
 
 const handleLogisticsRowDblclick = (row: any) => {
   if (!canEditLogisticsRow(row)) return;
-  const idx = detail.data?.logisticsBills?.indexOf(row) ?? -1;
+  const idx = detail.data?.logisticsBillRequestItems?.indexOf(row) ?? -1;
   if (idx >= 0) editingLogisticsRowIndex.value = idx;
 };
 

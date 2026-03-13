@@ -1,6 +1,5 @@
-export interface ShareBillRequestQuery {
+export interface LogisticsBillRequestQuery {
   no?: string;
-  companyId?: number;
   forwarderId?: number;
   feeType?: string;
   payeeType?: string;

@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.ShareBillRequestFeeType;
-import com.motiveschina.erp.domain.financial.ShareBillRequestPayeeType;
-import com.motiveschina.erp.domain.financial.ShareBillRequestStatus;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestFeeType;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestPayeeType;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -11,8 +11,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Schema(description = "共享账单")
-public class ShareBillRequestDto {
+@Schema(description = "物流账单")
+public class LogisticsBillRequestDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -30,16 +30,10 @@ public class ShareBillRequestDto {
     private String no;
 
     @Schema(description = "费用类型")
-    private ShareBillRequestFeeType feeType;
+    private LogisticsBillRequestFeeType feeType;
 
     @Schema(description = "费用总金额")
     private BigDecimal totalAmount;
-
-    @Schema(description = "付款方ID")
-    private Long companyId;
-
-    @Schema(description = "付款方", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyDto companyVo;
 
     @Schema(description = "收款方ID")
     private Long forwarderId;
@@ -48,7 +42,7 @@ public class ShareBillRequestDto {
     private ForwarderDto forwarderVo;
 
     @Schema(description = "收款方类型")
-    private ShareBillRequestPayeeType payeeType;
+    private LogisticsBillRequestPayeeType payeeType;
 
     @Schema(description = "是否垫付")
     private Boolean advancePayment;
@@ -57,9 +51,11 @@ public class ShareBillRequestDto {
     private String remark;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShareBillRequestStatus status;
+    private LogisticsBillRequestStatus status;
 
     @Schema(description = "物流明细列表")
-    private List<ShareLogisticsBillDto> logisticsBills;
-}
+    private List<LogisticsBillRequestItemDto> logisticsBillRequestItems;
 
+    @Schema(description = "汇总条目列表")
+    private List<LogisticsBillRequestEntryDto> entries;
+}

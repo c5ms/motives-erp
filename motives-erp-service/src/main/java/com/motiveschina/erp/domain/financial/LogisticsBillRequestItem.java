@@ -11,126 +11,107 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "share_logistics_bill")
+@Table(name = "logistics_bill_request_item")
 @Getter
 @Setter
 @FieldNameConstants
-public class ShareLogisticsBill extends AbstractDomainRoot {
+public class LogisticsBillRequestItem extends AbstractDomainRoot {
 
-    //共享账单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "share_bill_request_id")
-    private ShareBillRequest shareBillRequest;
+    @JoinColumn(name = "logistics_bill_request_id")
+    private LogisticsBillRequest logisticsBillRequest;
 
-    /**
-     * 部门
-     */
     @Column(name = "dept_id")
     private Long deptId;
 
-    /**
-     * 客户
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    /**
-     * 物流公司
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "forwarder_id")
     private Forwarder forwarder;
 
-    /**
-     * 运单号
-     */
     @Column(name = "waybill_no", length = 64)
     private String waybillNo;
 
-    /**
-     * 业务日期
-     */
-    @Column(name = "business_date", length = 32)
-    private String businessDate;
+    // 发件日期
+    @Column(name = "send_date", length = 32)
+    private String sendDate;
 
-    /**
-     * 发货地
-     */
     @Column(name = "origin", length = 128)
     private String origin;
 
-    /**
-     * 目的地
-     */
     @Column(name = "destination", length = 128)
     private String destination;
 
-    /**
-     * 寄件人
-     */
+    // 发件人
     @Column(name = "sender", length = 64)
     private String sender;
 
-    /**
-     * 收件人
-     */
+    // 收件人
     @Column(name = "receiver", length = 64)
     private String receiver;
 
-    /**
-     * 计费重量
-     */
     @Column(name = "charge_weight", length = 32)
     private String chargeWeight;
 
-    /**
-     * 实际重量
-     */
     @Column(name = "actual_weight", length = 32)
     private String actualWeight;
 
-    /**
-     * 体积
-     */
     @Column(name = "volume", length = 32)
     private String volume;
 
-    /**
-     * 数量
-     */
     @Column(name = "quantity")
     private Integer quantity;
 
-    /**
-     * 费用类型/账单类型（可能存在税金）
-     */
     @Column(name = "fee_type", length = 64)
     private String feeType;
 
-    /**
-     * 原始金额
-     */
-    @Column(name = "original_amount")
-    private BigDecimal originalAmount;
+    // 经手人
+    @Column(name = "handler", length = 64)
+    private String handler;
 
-    /**
-     * 折扣/促销金额
-     */
-    @Column(name = "discount_amount")
-    private BigDecimal discountAmount;
+    // 账号
+    @Column(name = "account_no", length = 64)
+    private String accountNo;
 
-    /**
-     * 结算金额
-     */
+    // 产品名称
+    @Column(name = "product_name", length = 128)
+    private String productName;
+
+    // 发件人参考信息
+    @Column(name = "sender_reference", length = 128)
+    private String senderReference;
+
+    // 发件公司
+    @Column(name = "sender_company", length = 128)
+    private String senderCompany;
+
+    // 收件公司
+    @Column(name = "receiver_company", length = 128)
+    private String receiverCompany;
+
+    // 运费
+    @Column(name = "freight_amount")
+    private BigDecimal freightAmount;
+
+    // 偏远地区取件费/派送费
+    @Column(name = "remote_fee")
+    private BigDecimal remoteFee;
+
+    // 超规格货件附加费
+    @Column(name = "oversize_fee")
+    private BigDecimal oversizeFee;
+
+    // 其他费用
+    @Column(name = "other_fee")
+    private BigDecimal otherFee;
+
     @Column(name = "settle_amount")
     private BigDecimal settleAmount;
 
-    /**
-     * 状态
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 32)
-    private ShareLogisticsBillStatus status;
-
+    private LogisticsBillRequestItemStatus status;
 }

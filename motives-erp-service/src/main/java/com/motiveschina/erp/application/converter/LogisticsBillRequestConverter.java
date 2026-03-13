@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.ShareBillRequestDto;
-import com.motiveschina.erp.application.model.dto.ShareLogisticsBillDto;
-import com.motiveschina.erp.domain.financial.ShareBillRequest;
-import com.motiveschina.erp.domain.financial.ShareLogisticsBill;
+import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDto;
+import com.motiveschina.erp.application.model.dto.LogisticsBillRequestEntryDto;
+import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemDto;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestEntry;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestItem;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -14,13 +16,13 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class ShareBillRequestConverter {
+public class LogisticsBillRequestConverter {
 
     private final DingDeptRepository dingDeptRepository;
 
-    public ShareBillRequestDto toQueryResult(ShareBillRequest entity) {
+    public LogisticsBillRequestDto toQueryResult(LogisticsBillRequest entity) {
         if (entity == null) return null;
-        var dto = new ShareBillRequestDto();
+        var dto = new LogisticsBillRequestDto();
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
@@ -29,13 +31,6 @@ public class ShareBillRequestConverter {
         dto.setFeeType(entity.getFeeType());
         dto.setTotalAmount(entity.getTotalAmount());
         dto.setPayeeType(entity.getPayeeType());
-        if (entity.getCompany() != null) {
-            dto.setCompanyId(entity.getCompany().getId());
-            var companyVo = new com.motiveschina.erp.application.model.dto.CompanyDto();
-            companyVo.setId(entity.getCompany().getId());
-            companyVo.setName(entity.getCompany().getName());
-            dto.setCompanyVo(companyVo);
-        }
         if (entity.getForwarder() != null) {
             dto.setForwarderId(entity.getForwarder().getId());
             var forwarderVo = new com.motiveschina.erp.application.model.dto.ForwarderDto();
@@ -50,23 +45,24 @@ public class ShareBillRequestConverter {
         return dto;
     }
 
-    public ShareBillRequestDto toDto(ShareBillRequest entity) {
+    public LogisticsBillRequestDto toDto(LogisticsBillRequest entity) {
         var dto = toQueryResult(entity);
         if (dto == null) return null;
-        dto.setLogisticsBills(toLogisticsDtos(entity.getLogisticsBills()));
+        dto.setLogisticsBillRequestItems(toLogisticsDtos(entity.getItems()));
+        dto.setEntries(toEntryDtos(entity.getEntries()));
         return dto;
     }
 
-    public List<ShareLogisticsBillDto> toLogisticsDtos(List<ShareLogisticsBill> items) {
+    public List<LogisticsBillRequestItemDto> toLogisticsDtos(List<LogisticsBillRequestItem> items) {
         if (CollectionUtils.isEmpty(items)) {
             return Collections.emptyList();
         }
         return items.stream().map(this::toLogisticsDto).toList();
     }
 
-    private ShareLogisticsBillDto toLogisticsDto(ShareLogisticsBill item) {
+    private LogisticsBillRequestItemDto toLogisticsDto(LogisticsBillRequestItem item) {
         if (item == null) return null;
-        var dto = new ShareLogisticsBillDto();
+        var dto = new LogisticsBillRequestItemDto();
         dto.setId(item.getId());
         dto.setDeptId(item.getDeptId());
         if (item.getDeptId() != null) {
@@ -82,7 +78,7 @@ public class ShareBillRequestConverter {
             dto.setForwarderShortName(item.getForwarder().getShortName());
         }
         dto.setWaybillNo(item.getWaybillNo());
-        dto.setBusinessDate(item.getBusinessDate());
+        dto.setSendDate(item.getSendDate());
         dto.setOrigin(item.getOrigin());
         dto.setDestination(item.getDestination());
         dto.setSender(item.getSender());
@@ -92,13 +88,45 @@ public class ShareBillRequestConverter {
         dto.setVolume(item.getVolume());
         dto.setQuantity(item.getQuantity());
         dto.setFeeType(item.getFeeType());
-        dto.setOriginalAmount(item.getOriginalAmount());
-        dto.setDiscountAmount(item.getDiscountAmount());
         dto.setSettleAmount(item.getSettleAmount());
+        dto.setHandler(item.getHandler());
+        dto.setAccountNo(item.getAccountNo());
+        dto.setProductName(item.getProductName());
+        dto.setSenderReference(item.getSenderReference());
+        dto.setSenderCompany(item.getSenderCompany());
+        dto.setReceiverCompany(item.getReceiverCompany());
+        dto.setFreightAmount(item.getFreightAmount());
+        dto.setRemoteFee(item.getRemoteFee());
+        dto.setOversizeFee(item.getOversizeFee());
+        dto.setOtherFee(item.getOtherFee());
         if (item.getStatus() != null) {
             dto.setStatus(item.getStatus().name());
         }
         return dto;
     }
-}
 
+    public List<LogisticsBillRequestEntryDto> toEntryDtos(List<LogisticsBillRequestEntry> entries) {
+        if (CollectionUtils.isEmpty(entries)) {
+            return Collections.emptyList();
+        }
+        return entries.stream().map(this::toEntryDto).toList();
+    }
+
+    private LogisticsBillRequestEntryDto toEntryDto(LogisticsBillRequestEntry entry) {
+        if (entry == null) return null;
+        var dto = new LogisticsBillRequestEntryDto();
+        dto.setDeptId(entry.getDeptId());
+        if (entry.getDeptId() != null) {
+            dingDeptRepository.findByDeptId(entry.getDeptId())
+                .ifPresent(dept -> dto.setDeptName(dept.getName()));
+        }
+        if (entry.getCustomer() != null) {
+            dto.setCustomerId(entry.getCustomer().getId());
+            dto.setCustomerShortName(entry.getCustomer().getShortName());
+        }
+        dto.setType(entry.getType());
+        dto.setAmount(entry.getAmount());
+        dto.setTicketCount(entry.getQuantity());
+        return dto;
+    }
+}
