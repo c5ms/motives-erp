@@ -41,12 +41,12 @@ public class MaterialPurchaseScheduleService {
     public Page<MaterialPurchaseScheduleDto> query(MaterialPurchaseScheduleQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialPurchaseSchedule.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), query.getSupplierId()))
-            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var bulkOrderSubquery = q.subquery(String.class);
                 var bulkOrderRoot = bulkOrderSubquery.from(BulkOrder.class);
                 bulkOrderSubquery.select(bulkOrderRoot.get("no").as(String.class))
-                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrderId)));
+                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id")));
                 return b.like(bulkOrderSubquery, "%" + query.getBulkOrderNo() + "%");
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
@@ -70,9 +70,9 @@ public class MaterialPurchaseScheduleService {
             .orElseGet(MaterialPurchaseSchedule::new);
 
         purchaseSchedule.setRequest(request);
-        purchaseSchedule.setBulkOrderId(request.getBulkOrderId());
-        purchaseSchedule.setBulkMaterialId(request.getBulkMaterialId());
-        purchaseSchedule.setPurchaseOrderId(request.getPurchaseOrderId());
+        purchaseSchedule.setBulkOrder(request.getBulkOrder());
+        purchaseSchedule.setBulkMaterial(request.getBulkMaterial());
+        purchaseSchedule.setPurchaseOrder(request.getPurchaseOrder());
         purchaseSchedule.setCustomer(request.getCustomer());
         purchaseSchedule.setPurpose(request.getPurpose());
         purchaseSchedule.setStyle(request.getStyle());

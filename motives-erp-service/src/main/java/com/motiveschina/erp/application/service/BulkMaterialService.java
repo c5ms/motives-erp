@@ -50,7 +50,6 @@ public class BulkMaterialService {
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
 
-                bulkMaterial.setName(dto.getName());
                 bulkMaterial.setPart(dto.getPart());
                 bulkMaterial.setSortNum(sortNum.intValue());
                 bulkMaterial.setAcquireType(dto.getAcquireType());
@@ -59,16 +58,13 @@ public class BulkMaterialService {
                 bulkMaterial.setCustomerSpecified(BooleanUtils.isTrue(dto.getIsCustomerSpecified()));
                 bulkMaterial.setProgress(dto.getProgress());
                 bulkMaterial.setQuotationConsumption(dto.getQuotationConsumption());
-                bulkMaterial.setOrderConsumption(dto.getOrderConsumption());
-                bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
+                bulkMaterial.setPurchaseConsumption(dto.getPurchaseConsumption());
+                bulkMaterial.setBulkConsumption(dto.getBulkConsumption());
                 bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
                 bulkMaterial.setBom(bom);
 
                 if (bulkMaterial.isNew()) {
                     bulkMaterial.setCategory(dto.getCategory());
-                }
-                if (!group.isConsumptionSeparated()) {
-                    bulkMaterial.setConsumptionSeparated(false);
                 }
                 if (CollectionUtils.isEmpty(group.getSkus())) {
                     bulkMaterial.setSkuBased(false);
@@ -78,7 +74,6 @@ public class BulkMaterialService {
                     bulkMaterial.setMaterial(material);
                 } else {
                     bulkMaterial.setMaterial(null);
-                    bulkMaterial.setType(null);
                 }
 
                 if (!bulkMaterial.isSkuBased()) {
@@ -97,25 +92,6 @@ public class BulkMaterialService {
                             })
                             .toList()
                     );
-                }
-
-                if (!bulkMaterial.isConsumptionSeparated()) {
-                    bulkMaterial.getConsumptions().clear();
-                } else {
-                    var sizes = bom.getSizes().stream().map(BulkBomSize::getSize).collect(Collectors.toSet());
-                    bulkMaterial.setConsumptions(
-                        CollectionUtils.emptyIfNull(dto.getConsumptions())
-                            .stream()
-                            .filter(consumptionDto -> sizes.contains(consumptionDto.getGarmentSize()))
-                            .map(consumptionDto -> {
-                                var consumption = new BulkMaterialConsumption();
-                                consumption.setGarmentSize(consumptionDto.getGarmentSize());
-                                consumption.setOrderConsumption(consumptionDto.getOrderConsumption());
-                                return consumption;
-                            })
-                            .toList()
-                    );
-
                 }
 
                 return bulkMaterial;
@@ -137,7 +113,7 @@ public class BulkMaterialService {
 
         for (BulkMaterial material : materials) {
             var bom = material.getBom();
-            var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterialId(material.getId());
+            var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterial_Id(material.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
             bulkMaterialRepository.delete(material);
             materialManager.removeFor(material);
@@ -163,14 +139,13 @@ public class BulkMaterialService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkMaterialDto revokeMaterial(Long materialId) {
-        var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterialId(materialId);
+        var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterial_Id(materialId);
         AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
 
         var material = bulkMaterialRepository.require(materialId);
         material.revoke();
         bulkMaterialRepository.save(material);
 
-        materialManager.removeFor(material);
         if (material.getBom() != null) {
             material.getBom().markMrpDirty();
             bulkBomRepository.save(material.getBom());

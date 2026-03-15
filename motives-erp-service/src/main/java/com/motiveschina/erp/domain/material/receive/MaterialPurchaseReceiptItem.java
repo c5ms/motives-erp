@@ -68,9 +68,9 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
         item.material = purchaseSchedule.getMaterial();
         item.supplier = purchaseSchedule.getSupplier();
         item.receiveFactory = purchaseSchedule.getReceiveFactory();
-        item.bulkOrderId = purchaseSchedule.getBulkOrderId();
-        item.bulkMaterialId = purchaseSchedule.getBulkMaterialId();
-        item.purchaseOrderId = purchaseSchedule.getPurchaseOrderId();
+        item.bulkOrderId = purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null;
+        item.bulkMaterialId = purchaseSchedule.getBulkMaterial() != null ? purchaseSchedule.getBulkMaterial().getId() : null;
+        item.purchaseOrderId = purchaseSchedule.getPurchaseOrder() != null ? purchaseSchedule.getPurchaseOrder().getId() : null;
         item.setReceiveQty(purchaseSchedule.getPurchaseQuantity().subtract(purchaseSchedule.getReceivedQty()));
         return item;
     }

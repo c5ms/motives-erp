@@ -14,11 +14,11 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
 
     List<MaterialPurchaseSchedule> findByRequestId(Long requestId);
 
-    long countByBulkMaterialId(Long bulkMaterialId);
+    long countByBulkMaterial_Id(Long bulkMaterialId);
 
-    boolean existsByBulkOrderId(Long bulkOrderId);
+    boolean existsByBulkOrder_Id(Long bulkOrderId);
 
-    boolean existsByBulkMaterialId(Long bulkMaterialId);
+    boolean existsByBulkMaterial_Id(Long bulkMaterialId);
 
     List<MaterialPurchaseSchedule> findByContractId(Long contractId);
 

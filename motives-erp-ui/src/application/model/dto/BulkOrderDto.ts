@@ -28,6 +28,7 @@ export interface BulkOrderDto {
   poItem?: string;
   unitPrice?: number;
   deliveryDate?: string;
+  lastShipmentPlanDate?: string;
   deliveryAddress?: string;
   image?: string;
   customerId?: number;
@@ -52,6 +53,7 @@ export interface BulkOrderDto {
   takingFactoryId?: number;
   takingFactory?: Partial<FactoryDto>;
   status?: string;
+  isDelivered?: boolean;
   remark?: string;
   items?: Array<BulkOrderItemDto>;
   quotationStatus?: string;

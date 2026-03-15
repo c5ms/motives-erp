@@ -116,8 +116,8 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
         entry.setReceiveFactory(schedule.getReceiveFactory());
         entry.setCurrency(schedule.getCurrency());
         entry.setUnitPrice(schedule.getUnitPrice());
-        entry.setBulkOrderId(schedule.getBulkOrderId());
-        entry.setPurchaseOrderId(schedule.getPurchaseOrderId());
+        entry.setBulkOrderId(schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null);
+        entry.setPurchaseOrderId(schedule.getPurchaseOrder() != null ? schedule.getPurchaseOrder().getId() : null);
         return entry;
     }
 

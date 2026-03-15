@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,9 +25,6 @@ public class BulkShipmentDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
-
-    @Schema(description = "编号")
-    private OrderNo no;
 
     @Schema(description = "客户ID")
     private Long customerId;

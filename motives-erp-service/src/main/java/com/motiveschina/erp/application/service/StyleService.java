@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.StyleConverter;
 import com.motiveschina.erp.application.model.dto.StyleDto;
 import com.motiveschina.erp.application.model.query.StyleQuery;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -27,24 +28,30 @@ public class StyleService {
 
     private final StyleRepository styleRepository;
     private final CustomerRepository customerRepository;
+    private final SysFileRepository sysFileRepository;
     private final StyleConverter styleConverter;
-    private final ModelMapper modelMapper;
 
     @Transactional(readOnly = true)
     public Optional<StyleDto> getById(Long id) {
-        return styleRepository.findById(id).map(styleConverter::toDto);
+        return styleRepository.findByIdWithStyleImageFile(id).map(styleConverter::toDto);
     }
 
     @Transactional(readOnly = true)
     public Page<StyleDto> query(StyleQuery query, Pageable pageable) {
         var spec = Specifications.query(Style.class)
-            .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleName()), (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
-            .and(StringUtils.isNotBlank(query.getStyleSeason()), (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
-            .and(Objects.nonNull(query.getStyleYear()), (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
-            .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(Style.Fields.status), query.getStatus()))
-            .getSpec();
+                .and(Objects.nonNull(query.getCustomerId()),
+                        (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
+                .and(StringUtils.isNotBlank(query.getStyleNo()),
+                        (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+                .and(StringUtils.isNotBlank(query.getStyleName()),
+                        (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
+                .and(StringUtils.isNotBlank(query.getStyleSeason()),
+                        (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
+                .and(Objects.nonNull(query.getStyleYear()),
+                        (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
+                .and(Objects.nonNull(query.getStatus()),
+                        (r, q, b) -> b.equal(r.get(Style.Fields.status), query.getStatus()))
+                .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
     }
 
@@ -52,26 +59,32 @@ public class StyleService {
     public Page<StyleDto> search(@NonNull String keyword, Pageable pageable) {
         var kw = "%" + keyword + "%";
         var spec = Specifications.query(Style.class)
-            .and((root, q, b) -> b.or(
-                b.like(root.get(Style.Fields.styleNo), kw),
-                b.like(root.get(Style.Fields.styleName), kw),
-                b.like(root.get(Style.Fields.styleSeason), kw)
-            )).getSpec();
+                .and((root, q, b) -> b.or(
+                        b.like(root.get(Style.Fields.styleNo), kw),
+                        b.like(root.get(Style.Fields.styleName), kw),
+                        b.like(root.get(Style.Fields.styleSeason), kw)))
+                .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public StyleDto save(StyleDto dto) {
         var style = java.util.Optional.ofNullable(dto.getId()).map(styleRepository::require).orElseGet(Style::new);
-        modelMapper.map(dto, style);
+        style.setStyleName(dto.getStyleName());
+        style.setStyleSeason(dto.getStyleSeason());
+        style.setStyleYear(dto.getStyleYear());
+        style.setGarmentUnit(dto.getGarmentUnit());
+        style.setStyleDescription(dto.getStyleDescription());
+        style.setRemark(dto.getRemark());
         style.setCustomer(customerRepository.require(dto.getCustomerId()));
+        style.setStyleImageFile(
+                dto.getStyleImageFileId() != null ? sysFileRepository.require(dto.getStyleImageFileId()) : null);
         if (style.isNew()) {
             style.setStatus(StyleStatus.DRAFT);
-            styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(
-                dto.getCustomerId(), dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()
-            ).ifPresent(existing -> {
-                throw new IllegalArgumentException("该客户、款号、季节、年份的组合已存在，不能重复创建");
-            });
+            AssertionUtils.mustNot(
+                    styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(dto.getCustomerId(),
+                            dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()).isPresent(),
+                    "该客户、款号、季节、年份的组合已存在，不能重复创建");
         }
         styleRepository.save(style);
         return styleConverter.toDto(style);

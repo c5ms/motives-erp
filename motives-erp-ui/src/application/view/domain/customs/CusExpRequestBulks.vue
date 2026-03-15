@@ -8,7 +8,7 @@
       <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showBulkSelector = true">添加走货计划</el-button>
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
-      <el-table-column label="走货编号" prop="no" width="140"/>
+      <el-table-column label="走货发票号" prop="invoiceNo" width="140"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100"/>
       <el-table-column label="订单" width="130">
         <template #default="{ row }">
@@ -18,7 +18,6 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="出货工厂" prop="outboundFactory.shortName" width="100"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="接单工厂" prop="takingFactory.shortName" width="100"/>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>

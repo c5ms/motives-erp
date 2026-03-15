@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
@@ -80,7 +81,9 @@ public class ProductionManager {
 
     public void delivery(DeliveryBooking booking) {
         for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
-            var schedule = productionScheduleRepository.require(bulkShipment.getProductionScheduleId());
+            var scheduleRef = bulkShipment.getProductionSchedule();
+            if (scheduleRef == null) continue;
+            var schedule = productionScheduleRepository.require(scheduleRef.getId());
 
             var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.SHIPPED);
             schedule.setDeliveredQty(totalDelivered);
@@ -93,8 +96,14 @@ public class ProductionManager {
             if (hasAnyShipment) {
                 schedule.setDeliveryStatus(CompleteStatus.ONGOING);
             }
+
+            // 订单状态更新
+            var bulkOrder = schedule.getBulkOrder();
+            bulkOrder.setStatus(BulkOrderStatus.EFFECTIVE);
             if (hasFinalShipment) {
                 schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
+                bulkOrder.setStatus(BulkOrderStatus.DELIVERED);
+                bulkOrderRepository.save(bulkOrder);
             }
 
             productionScheduleRepository.save(schedule);

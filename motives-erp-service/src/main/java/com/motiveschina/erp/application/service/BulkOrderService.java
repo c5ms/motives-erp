@@ -141,14 +141,14 @@ public class BulkOrderService {
     public BulkOrderDto revoke(Long id) {
         var bulkOrder = bulkOrderRepository.require(id);
 
-        AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.EFFECTIVE, "只有已生效状态可撤销");
+        AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.EFFECTIVE || bulkOrder.getStatus() == BulkOrderStatus.DELIVERED, "只有已生效或已走货状态可撤销");
         AssertionUtils.must(!productionScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已排产，不可撤销");
-        AssertionUtils.must(!materialPurchaseScheduleRepository.existsByBulkOrderId(bulkOrder.getId()), "订单已采购，不可撤销");
+        AssertionUtils.must(!materialPurchaseScheduleRepository.existsByBulkOrder_Id(bulkOrder.getId()), "订单已采购，不可撤销");
 
         var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
         permission.getRevoke().mustAllow();
 
-        bulkOrder.revoke();
+        bulkOrder.setStatus(BulkOrderStatus.REVOKED);
         bulkOrderRepository.save(bulkOrder);
         return bulkOrderConverter.toDto(bulkOrder);
     }
@@ -235,7 +235,7 @@ public class BulkOrderService {
         if (null != bulkOrder.getBom()) {
             var bom = bulkOrder.getBom();
             var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-            bom.tidy(orders);
+            bom.update(orders);
             bom.markMrpDirty();
             bulkBomRepository.save(bom);
         }

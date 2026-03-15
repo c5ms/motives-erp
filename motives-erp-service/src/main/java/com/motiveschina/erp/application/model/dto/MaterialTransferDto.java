@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.inventory.InventoryLocationType;
-import com.motiveschina.erp.domain.inventory.InventoryTransferOrderStatus;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -54,8 +53,8 @@ public class MaterialTransferDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Schema(description = "库存 ID")
-    private Long inventoryId;
+    @Schema(description = "库存 v2 ID，调拨来源库存")
+    private Long stockId;
 
     @Schema(description = "调拨数量")
     private BigDecimal transferQty;
@@ -65,6 +64,9 @@ public class MaterialTransferDto {
 
     @Schema(description = "收料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal receivedQty;
+
+    @Schema(description = "调拨状态：待入调拨单/已入调拨单/已收料")
+    private MaterialTransferScheduleStatus transferStatus;
 
     @Schema(description = "原库存工厂")
     private Long originalFactoryId;
@@ -77,27 +79,6 @@ public class MaterialTransferDto {
 
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiveFactory;
-
-    @Schema(description = "库存调拨单ID")
-    private Long inventoryTransferOrderId;
-
-    @Schema(description = "库存调拨单号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String inventoryTransferOrderNo;
-
-    @Schema(description = "库存调拨状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private InventoryTransferOrderStatus inventoryTransferOrderStatus;
-
-    @Schema(description = "库存调拨源工厂", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo inventorySourceFactory;
-
-    @Schema(description = "库存调拨目标工厂", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo inventoryTargetFactory;
-
-    @Schema(description = "库存调拨所在位置类型", accessMode = Schema.AccessMode.READ_ONLY)
-    private InventoryLocationType locationType;
-
-    @Schema(description = "库存调拨调入到的位置类型", accessMode = Schema.AccessMode.READ_ONLY)
-    private InventoryLocationType targetLocationType;
 
     @Schema(description = "币种")
     private String currency;

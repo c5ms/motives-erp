@@ -9,7 +9,6 @@ export const SystemDefaults={
 
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
   QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
-  QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order',
   QUICK_ACTION_CREATE_BULK_BOM:'quick-action-create-bulk-bom',
   QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget'
 }
@@ -81,6 +80,7 @@ export const SystemPages = {
 
   // 物料库存
   material_inventory_mgr:       'material.inventory',
+  bulk_material_stock_mgr:      'bulk.material.stock',
   garment_inventory_mgr:        'garment.inventory',
   sample_garment_inventory_mgr: 'sample.garment.inventory',
   material_inbound:             'material.inbound',
@@ -89,9 +89,8 @@ export const SystemPages = {
   garment_outbound:             'garment.outbound',
   surplus_recovery:             'surplus.recovery',
   surplus_offset:               'surplus.offset',
-  inventory_transfer_order:     'inventory.transfer.order',
-  inventory_collate_order_mgr:  'inventory.collate.order.manager',
-  inventory_check:              'inventory.check',
+  stock_transfer_order_mgr:     'stock.transfer.order.manager',
+  stock_collate_order_mgr:      'stock.collate.order.manager',
   warehouse_sorting:            'warehouse.sorting',
 
   // 财务管理

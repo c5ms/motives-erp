@@ -47,8 +47,9 @@
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
+              <el-button :disabled="!canRevoke(row)" type="warning" @click="handleRevokeReturn(row)">撤销</el-button>
               <el-button :disabled="!canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteReturn(row)"/>
             </el-button-group>
           </el-table-column>
@@ -131,6 +132,28 @@ const queryReturn = async (reset = false) => {
 
 const canDelete = (row: MaterialPurchaseReturnDto) => {
   return !!row?.id && MaterialPurchaseReturnService.canDelete(row);
+};
+
+const canRevoke = (row: MaterialPurchaseReturnDto) => {
+  return !!row?.id && MaterialPurchaseReturnService.canRevoke(row);
+};
+
+const handleRevokeReturn = async (row: MaterialPurchaseReturnDto) => {
+  if (!canRevoke(row)) {
+    Notifier.messageWarning('只有已生效的退料单可撤销');
+    return;
+  }
+  await Notifier.messageConfirm('确认撤销该退料单吗？撤销后将回滚库存。');
+  try {
+    returnGrid.startLoading();
+    await materialPurchaseReturnApi.revoke(row.id!);
+    Notifier.messageSuccess('退料单已撤销');
+    await queryReturn();
+  } catch (e) {
+    Notifier.messageError((e as Error).message || '撤销失败');
+  } finally {
+    returnGrid.finishLoading();
+  }
 };
 
 const handleDeleteReturn = async (row: MaterialPurchaseReturnDto) => {

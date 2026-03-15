@@ -63,7 +63,7 @@ public class ProductionMaterialReturnConverter {
     private ProductionMaterialReturnItemDto toItemDto(ProductionMaterialReturnItem item) {
         return new ProductionMaterialReturnItemDto()
             .setId(item.getId())
-            .setInventoryId(item.getInventoryId())
+            .setStockId(item.getStockId())
             .setMaterialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
             .setMaterial(Optional.ofNullable(item.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
             .setReceivedQty(item.getReceivedQty())

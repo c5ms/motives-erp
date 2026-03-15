@@ -71,11 +71,12 @@
             <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
             <el-button v-else :icon="Document" link @click="handleCreateBudget(row)">去创建</el-button>
           </el-table-column>
-          <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">
-            <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
-          </el-table-column>
+<!--          <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">-->
+<!--            <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>-->
+<!--          </el-table-column>-->
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="计划最后走后日期" prop="lastShipmentPlanDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="操作" align="center" fixed="right" width="140" v-slot="{row}">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>

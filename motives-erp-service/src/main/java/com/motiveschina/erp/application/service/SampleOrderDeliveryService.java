@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleOrderDeliveryConverter;
 import com.motiveschina.erp.application.model.dto.SampleOrderDeliveryDto;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDeliveryRepository;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDeliveryStatus;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
@@ -20,7 +20,7 @@ public class SampleOrderDeliveryService {
 
     private final SampleOrderDeliveryRepository deliveryRepository;
     private final SampleOrderRepository sampleOrderRepository;
-    private final InventoryManager inventoryManager;
+    private final StockManager stockManager;
     private final SampleOrderDeliveryConverter sampleOrderDeliveryConverter;
 
     @Transactional(readOnly = true)
@@ -58,7 +58,7 @@ public class SampleOrderDeliveryService {
         AssertionUtils.must(delivery.getStatus() == SampleOrderDeliveryStatus.DRAFT, "只有草稿状态可提交");
         AssertionUtils.must(delivery.getQuantity() != null && delivery.getQuantity() > 0, "请填写有效数量");
         delivery.deliver();
-        inventoryManager.confirmSampleDelivery(delivery);
+        stockManager.confirmSampleDelivery(delivery);
         var order = delivery.getSampleOrder();
         order.tidy();
         sampleOrderRepository.save(order);
@@ -70,7 +70,7 @@ public class SampleOrderDeliveryService {
         var delivery = deliveryRepository.require(id);
         AssertionUtils.must(delivery.getStatus() == SampleOrderDeliveryStatus.DELIVERED, "只有已交付状态可撤销");
         delivery.setStatus(SampleOrderDeliveryStatus.DRAFT);
-        inventoryManager.cancelSampleDelivery(delivery);
+        stockManager.cancelSampleDelivery(delivery);
         return sampleOrderDeliveryConverter.toDto(deliveryRepository.save(delivery));
     }
 

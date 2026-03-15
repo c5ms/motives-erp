@@ -84,13 +84,9 @@
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="单据" v-slot="{row}" width="220">
             <div class="rich-cell-box h-17">
-              <div v-if="row.inventoryTransferOrderNo" class="font-semibold space-x-2">
-                <inventory-transfer-order-link :transfer-id="row.inventoryTransferOrderId" :transfer-no="row.inventoryTransferOrderNo"/>
-                <app-dict-render v-if="row.inventoryTransferOrderStatus" :dictionary="SysDictionary.InventoryTransferOrderStatus" :value="row.inventoryTransferOrderStatus"/>
-              </div>
-              <div v-else class="flex items-center space-x-2">
-                <span class="text-gray-500">未做调拨</span>
-                <el-button v-if="!request.isCompleted" :icon="Sort" link size="small" type="primary" @click="handleCreateTransfer(row)">做调拨</el-button>
+              <div class="font-semibold">
+                <span v-if="row.transferStatus === 'ORDER_DRAFT' || row.transferStatus === 'ORDER_EFFECTIVE'">已入调拨单</span>
+                <span v-else class="text-gray-500">未做调拨</span>
               </div>
               <div v-if="row.unitPrice" class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -110,21 +106,11 @@
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
           <el-table-column label="调出位置" v-slot="{row}" width="150">
-            <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.inventorySourceFactory">
-              <factory-cell :factory="row.inventorySourceFactory" show-biz-type border/>
-            </div>
-            <div v-else-if="row.originalFactory">
-              <factory-cell :factory="row.originalFactory" show-biz-type border/>
-            </div>
+            <factory-cell v-if="row.originalFactory" :factory="row.originalFactory" show-biz-type border/>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="收料位置" v-slot="{row}" width="150">
-            <div v-if="row.targetLocationType === InventoryLocationType.FACTORY.name && row.inventoryTargetFactory">
-              <factory-cell :factory="row.inventoryTargetFactory" show-biz-type border/>
-            </div>
-            <div v-else-if="row.receiveFactory">
-              <factory-cell :factory="row.receiveFactory" show-biz-type border/>
-            </div>
+            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" show-biz-type border/>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="到料情况" v-slot="{row}" width="260">
@@ -192,12 +178,7 @@ import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {useRouter} from "vue-router";
-import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
-
 const props = defineProps<{
   request: MaterialRequestDto;
 }>();
@@ -267,28 +248,6 @@ const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => 
     scheduleId: purchaseSchedule.id
   });
   router.push({name: SystemPages.purchase_contract_mgr});
-};
-
-const handleCreateTransfer = (row: MaterialTransferDto) => {
-  if (props.request.isCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许创建调拨');
-    return;
-  }
-  const targetFactoryId = row.receiveFactoryId;
-  const sourceFactoryId = row.inventorySourceFactory?.id || row.originalFactory?.id;
-
-  const quickActionData: any = {};
-  if (targetFactoryId) {
-    quickActionData.targetFactoryId = targetFactoryId;
-  }
-  if (sourceFactoryId) {
-    quickActionData.sourceFactoryId = sourceFactoryId;
-  }
-
-  if (Object.keys(quickActionData).length > 0) {
-    putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER, quickActionData);
-  }
-  router.push({name: SystemPages.inventory_transfer_order});
 };
 
 onMounted(async () => {

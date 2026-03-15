@@ -17,9 +17,6 @@ import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -224,7 +221,7 @@ public class DeliveryRequestService {
             shipment.setDeliveryRequestId(requestId);
             shipment.setPurchaseSchedule(schedule);
             shipment.setContract(schedule.getContract());
-            shipment.setBulkOrderId(schedule.getBulkOrderId());
+            shipment.setBulkOrderId(schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null);
             shipment.setCustomer(schedule.getCustomer());
             shipment.setStyle(schedule.getStyle());
             shipment.setMaterial(schedule.getMaterial());

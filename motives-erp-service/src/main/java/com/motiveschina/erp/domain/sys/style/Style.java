@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.style;
 
+import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -43,8 +44,9 @@ public class Style extends AbstractDomainRoot {
     @Column(name = "remark", length = 2000)
     private String remark;
 
-    @Column(name = "style_image_url", length = 500)
-    private String styleImageUrl;
+    @ManyToOne(fetch = LAZY)
+    @JoinColumn(name = "style_image_file_id")
+    private SysFile styleImageFile;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

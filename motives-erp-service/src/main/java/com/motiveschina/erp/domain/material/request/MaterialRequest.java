@@ -1,8 +1,11 @@
 package com.motiveschina.erp.domain.material.request;
 
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
-import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -26,11 +29,6 @@ import java.util.Objects;
 @Setter
 @FieldNameConstants
 public class MaterialRequest extends AbstractDomainRoot {
-    /**
-     * 物料采购计划最小完成百分比（97% = 100% - 3%）
-     * 用于：判断物料采购计划是否可以标记为完成状态
-     */
-    public static final BigDecimal MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE = new BigDecimal("97");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
@@ -44,17 +42,21 @@ public class MaterialRequest extends AbstractDomainRoot {
     @NonNull
     private MaterialRequestQuantity quantity = MaterialRequestQuantity.empty();
 
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
-    @Column(name = "bulk_bom_id")
-    private Long bulkBomId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_bom_id")
+    private BulkBom bulkBom;
 
-    @Column(name = "bulk_material_id")
-    private Long bulkMaterialId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_material_id")
+    private BulkMaterial bulkMaterial;
 
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "purchase_order_id")
+    private MaterialPurchaseOrder purchaseOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -75,37 +77,11 @@ public class MaterialRequest extends AbstractDomainRoot {
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
-    @Column(name = "is_completable", columnDefinition = "boolean default false")
-    private Boolean isCompletable = false;
-
     @Column(name = "is_completed", columnDefinition = "boolean default false")
     private Boolean isCompleted = false;
 
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
-
-    public static MaterialRequest create(Material material) {
-        var request = new MaterialRequest();
-        request.material = material;
-        request.supplier = material.getSupplier();
-        request.isCustomerSpecified = Boolean.TRUE.equals(material.getIsCustomerSpecified());
-        request.tidy();
-        return request;
-    }
-
-    public MaterialRequest forBulkOrder(Long bulkOrderId, Long bulkBomId, Long bulkMaterialId) {
-        this.bulkOrderId = bulkOrderId;
-        this.bulkMaterialId = bulkMaterialId;
-        this.bulkBomId = bulkBomId;
-        this.purpose = MaterialRequestPurpose.PURCHASE_FOR_BULK;
-        return this;
-    }
-
-    public MaterialRequest forPurchaseOrder(Long purchaseOrderId, MaterialRequestPurpose purpose) {
-        this.purchaseOrderId = purchaseOrderId;
-        this.purpose = purpose;
-        return this;
-    }
 
 
     public MaterialRequest setItems(List<MaterialRequestItem> items) {
@@ -160,7 +136,6 @@ public class MaterialRequest extends AbstractDomainRoot {
         }
     }
 
-
     /**
      * 批量更新采购数量
      *
@@ -169,7 +144,6 @@ public class MaterialRequest extends AbstractDomainRoot {
     public void updateQuantity(List<MaterialPurchaseSchedule> purchases) {
         if (purchases == null || purchases.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO, this.quantity.getTransferQty());
-            this.isCompletable = false;
             return;
         }
 
@@ -179,8 +153,6 @@ public class MaterialRequest extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty, this.quantity.getTransferQty());
-
-        this.isCompletable = purchases.stream().allMatch(purchaseSchedule -> purchaseSchedule.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE);
     }
 
     /**
@@ -188,21 +160,18 @@ public class MaterialRequest extends AbstractDomainRoot {
      *
      * @param transfers 已经安排的所有物料调拨
      */
-    public void updateTransferQuantity(List<MaterialTransfer> transfers) {
+    public void updateTransferQuantity(List<MaterialTransferSchedule> transfers) {
         if (transfers == null || transfers.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), BigDecimal.ZERO);
-            this.isCompletable = false;
             return;
         }
 
         var totalTransferQty = transfers.stream()
-            .map(MaterialTransfer::getEffectiveQty)
+            .map(MaterialTransferSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), totalTransferQty);
-        // todo 部考虑使用数量决定是否可完成
-        this.isCompletable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0;
     }
 
 }

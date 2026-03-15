@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -73,6 +74,14 @@ public class BulkBom extends AbstractDomainRoot {
     @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL)
     private List<BulkBomGroup> groups = new ArrayList<>();
 
+    @OneToMany
+    @JoinTable(name = "bulk_bom_image",
+        joinColumns = @JoinColumn(name = "bulk_bom_id", referencedColumnName = "id"),
+        inverseJoinColumns = @JoinColumn(name = "sys_file_id", referencedColumnName = "id")
+    )
+    @OrderColumn(name = "sort_order")
+    private List<SysFile> images = new ArrayList<>();
+
     public void submit() {
         this.status = BulkBomStatus.EFFECTIVE;
     }
@@ -95,7 +104,7 @@ public class BulkBom extends AbstractDomainRoot {
         this.mrpCalculatedAt = LocalDateTime.now();
     }
 
-    public void tidy(List<BulkOrder> orders) {
+    public void update(List<BulkOrder> orders) {
         var safeOrders = orders != null ? orders : Collections.<BulkOrder>emptyList();
 
         this.colors = summaryColors(safeOrders);
@@ -119,21 +128,20 @@ public class BulkBom extends AbstractDomainRoot {
         }
 
         var colors = orders.stream()
-            .flatMap(order -> order.getItems().stream())
-            .map(this::createColor)
-            .filter(color -> color.getColor() != null && !color.getColor().isEmpty())
-            .toList();
+                .flatMap(order -> order.getItems().stream())
+                .map(this::createColor)
+                .filter(color -> color.getColor() != null && !color.getColor().isEmpty())
+                .toList();
 
         return colors.stream()
-            .collect(Collectors.groupingBy(
-                BulkBomColor::getColor,
-                Collectors.reducing(BulkBomColor::merge)
-            ))
-            .values()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toList());
+                .collect(Collectors.groupingBy(
+                        BulkBomColor::getColor,
+                        Collectors.reducing(BulkBomColor::merge)))
+                .values()
+                .stream()
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toList());
     }
 
     private BulkBomColor createColor(BulkOrderItem item) {
@@ -149,18 +157,17 @@ public class BulkBom extends AbstractDomainRoot {
         }
 
         return orders.stream()
-            .flatMap(order -> order.getItems().stream())
-            .map(this::createSize)
-            .filter(size -> size.getSize() != null && !size.getSize().isEmpty())
-            .collect(Collectors.groupingBy(
-                BulkBomSize::getSize,
-                Collectors.reducing(BulkBomSize::merge)
-            ))
-            .values()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toList());
+                .flatMap(order -> order.getItems().stream())
+                .map(this::createSize)
+                .filter(size -> size.getSize() != null && !size.getSize().isEmpty())
+                .collect(Collectors.groupingBy(
+                        BulkBomSize::getSize,
+                        Collectors.reducing(BulkBomSize::merge)))
+                .values()
+                .stream()
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toList());
     }
 
     private BulkBomSize createSize(BulkOrderItem item) {
@@ -176,17 +183,16 @@ public class BulkBom extends AbstractDomainRoot {
         }
 
         return orders.stream()
-            .map(this::summaryOrders)
-            .filter(no -> no.getPo() != null && !no.getPo().isEmpty())
-            .collect(Collectors.groupingBy(
-                BulkBomPo::getPo,
-                Collectors.reducing(BulkBomPo::merge)
-            ))
-            .values()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toList());
+                .map(this::summaryOrders)
+                .filter(no -> no.getPo() != null && !no.getPo().isEmpty())
+                .collect(Collectors.groupingBy(
+                        BulkBomPo::getPo,
+                        Collectors.reducing(BulkBomPo::merge)))
+                .values()
+                .stream()
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toList());
     }
 
     private BulkBomPo summaryOrders(BulkOrder order) {
@@ -207,7 +213,6 @@ public class BulkBom extends AbstractDomainRoot {
         bom.setConfigByOrder(false);
         bom.setConfigByColor(false);
         bom.setConfigBySize(false);
-        bom.setConsumptionSeparated(false);
         bom.setDefault(isDefault);
         this.groups.add(bom);
         return bom;

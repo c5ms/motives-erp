@@ -100,10 +100,9 @@ public class MaterialPurchaseReturnConverter {
             .setBulkOrderId(bulkOrderId)
             .setBulkOrder(Optional.ofNullable(bulkOrderId).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setPurchaseSchedule(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(p -> modelMapper.map(p, MaterialPurchaseScheduleVo.class)).orElse(null))
-            .setPurchaseOrderId(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(MaterialPurchaseSchedule::getPurchaseOrderId).orElse(null))
+            .setPurchaseOrderId(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById).map(s -> s.getPurchaseOrder() != null ? s.getPurchaseOrder().getId() : null).orElse(null))
             .setPurchaseOrder(Optional.ofNullable(purchaseId).flatMap(materialPurchaseScheduleRepository::findById)
-                .flatMap(p -> Optional.ofNullable(p.getPurchaseOrderId()))
-                .flatMap(materialPurchaseOrderRepository::findById)
+                .flatMap(p -> Optional.ofNullable(p.getPurchaseOrder()))
                 .map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null));
     }
 }

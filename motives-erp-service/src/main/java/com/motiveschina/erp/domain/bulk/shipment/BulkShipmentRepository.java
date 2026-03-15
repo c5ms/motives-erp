@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BulkShipmentRepository extends DomainRepository<BulkShipment, Long> {
@@ -29,11 +30,18 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")
     void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentStatus status);
 
-    @Query("select coalesce(sum(b.shipQuantity), 0) from BulkShipment b where b.productionScheduleId = :scheduleId and b.status = :status")
+    @Query("select coalesce(sum(b.shipQuantity), 0) from BulkShipment b where b.productionSchedule.id = :scheduleId and b.status = :status")
     Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
 
-    @Query("select count(b) > 0 from BulkShipment b where b.productionScheduleId = ?1 and b.status = ?2 and b.isFinal = true")
+    @Query("select count(b) > 0 from BulkShipment b where b.productionSchedule.id = ?1 and b.status = ?2 and b.isFinal = true")
     boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
+
+    /** 该大货订单下是否已有「最后一次走货」（excludeId 为当前编辑的走货 id，新建传 null） */
+    @Query("select count(b) > 0 from BulkShipment b where b.bulkOrder.id = :bulkOrderId and b.isFinal = true and (:excludeId is null or b.id != :excludeId)")
+    boolean existsFinalByBulkOrderIdExcept(@Param("bulkOrderId") Long bulkOrderId, @Param("excludeId") Long excludeId);
+
+    /** 该大货订单下标记为「最后一次走货」的那条（至多一条） */
+    Optional<BulkShipment> findFirstByBulkOrder_IdAndIsFinalTrue(Long bulkOrderId);
 
     long countByEmlHeadId(Long emlHeadId);
 }

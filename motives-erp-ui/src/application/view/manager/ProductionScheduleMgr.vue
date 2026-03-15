@@ -119,12 +119,14 @@
                   <progress-line :total="row.quantity || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
                 </div>
               </div>
-              <div class="flex justify-between items-center  pt-1">
+              <div class="flex justify-between items-center pt-1">
                 <div class="space-x-1">
-                  <span class="text-gray-500 ">出运</span>
+                  <span class="text-gray-500">出运</span>
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.deliveryStatus" text/>
                 </div>
-                <div>
+                <div class="space-x-1">
+                  <span class="text-gray-500">最后走货</span>
+                  <span>{{ row.bulkOrder?.lastShipmentPlanDate ? utils.formatter.date(row.bulkOrder.lastShipmentPlanDate, SystemFormats.date) : '-' }}</span>
                 </div>
               </div>
             </div>

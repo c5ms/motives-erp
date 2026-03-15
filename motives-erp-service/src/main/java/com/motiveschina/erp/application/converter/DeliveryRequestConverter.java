@@ -30,7 +30,7 @@ public class DeliveryRequestConverter {
         String bulkShipmentNo = null;
         for (BulkShipment s : bulks) {
             firstBulkShipmentId = s.getId();
-            bulkShipmentNo = s.getNo() != null ? s.getNo().toString() : null;
+            bulkShipmentNo = s.getInvoiceNo();
             break;
         }
         var invoiceNos = request.getInvoiceNos();

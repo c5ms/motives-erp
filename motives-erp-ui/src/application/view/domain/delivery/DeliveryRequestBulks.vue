@@ -9,7 +9,7 @@
       <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadBulks">刷新</el-button>
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
-      <el-table-column label="走货编号" prop="no" width="140"/>
+      <el-table-column label="走货发票号" prop="invoiceNo" width="140"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100"/>
       <el-table-column label="订单" width="130">
         <template #default="{ row }">
@@ -19,7 +19,6 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="出货工厂" prop="outboundFactory.shortName" width="100"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="接单工厂" prop="takingFactory.shortName" width="100"/>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>
@@ -48,8 +47,7 @@
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
       <el-table ref="bulkShipmentTable" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => selectedBulks = rows">
         <el-table-column align="center" type="selection" width="55"/>
-        <el-table-column label="走货编号" prop="no" min-width="130"/>
-        <el-table-column label="发票号" prop="invoiceNo" min-width="110"/>
+        <el-table-column label="走货发票号" prop="invoiceNo" min-width="130"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="95"/>
         <el-table-column label="大货订单" width="130">
           <template #default="{ row }">

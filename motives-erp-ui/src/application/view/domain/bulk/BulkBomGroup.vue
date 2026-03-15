@@ -8,7 +8,6 @@
           <el-checkbox v-model="props.group.configByOrder" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分订单</el-checkbox>
           <el-checkbox v-model="props.group.configByColor" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分颜色</el-checkbox>
           <el-checkbox v-model="props.group.configBySize" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分尺码</el-checkbox>
-          <el-checkbox v-model="props.group.isConsumptionSeparated" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分用量</el-checkbox>
         </div>
       </div>
     </template>
@@ -70,72 +69,61 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="部位" width="240">
+      <el-table-column v-slot="{row}" fixed="left" label="部位" width="200">
         <div class="rich-cell-box h-32">
           <rich-cell-editor v-model="row.item.part" :is-editing="row.isEditing" type="textarea" @change="markChanged(row)"/>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="描述" width="240">
-        <div class="rich-cell-box h-32 space-y-0.5  ">
+      <el-table-column v-slot="{row}" fixed="left" label="描述" width="200">
+        <div class="rich-cell-box h-32 space-y-0.5">
           <div class="flex space-x-1">
-            <div class="w-12 text-gray-500">描述</div>
+            <div class="w-16 text-gray-500">客户品号</div>
             <div class="grow">
-              <rich-cell-editor v-model="row.item.name" :is-editing="row.isEditing" @change="markChanged(row)"/>
+              <rich-cell-editor v-model="row.item.customerMaterialCode" :is-editing="row.isEditing" @change="markChanged(row)"/>
             </div>
           </div>
           <div class="flex space-x-1">
-            <div class="w-12 text-gray-500">获取</div>
+            <div class="w-16 text-gray-500">获取方式</div>
             <div class="grow">
-              <el-select v-if="row.isEditing" v-model="row.item.acquireType" class="w-full" size="small" @change="markChanged(row)">
+              <el-select v-if="row.isEditing" v-model="row.item.acquireType" class="w-full"  @change="markChanged(row)">
                 <el-option v-for="(value, key) in BulkMaterialAcquireType" :key="key" :label="value.label" :value="value.name"/>
               </el-select>
               <app-dict-render v-else :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>
             </div>
           </div>
           <div class="flex space-x-1">
-            <div class="w-12 text-gray-500">配置</div>
-            <div class="grow grid grid-cols-2">
+            <div class="grow">
+              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)">客户指定</el-checkbox>
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing || !group.skus?.length" @change="markChanged(row)">分用料</el-checkbox>
-              <el-checkbox v-if="props.group.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 space-x-1 ">
-            <div class="flex space-x-1">
-              <div class="w-16 text-gray-500">报价单耗</div>
-              <div class="grow">
-                <rich-cell-editor v-model="row.item.quotationConsumption"
-                                  :is-editing="row.isEditing "
-                                  :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
-                                  type="number"
-                                  @change="markChanged(row)"/>
-              </div>
-            </div>
-            <div class="flex space-x-1">
-              <div class="w-16 text-gray-500">订料单耗</div>
-              <div class="grow">
-                <rich-cell-editor v-model="row.item.orderConsumption"
-                                  :is-editing="row.isEditing "
-                                  :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
-                                  type="number"
-                                  @change="markChanged(row)"/>
-              </div>
             </div>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="客户物料" width="200">
-        <div class="rich-cell-box h-32 space-y-0.5  ">
-          <div class="flex space-x-1">
-            <div class="w-20 text-gray-500">客户品号</div>
-            <div class="grow">
-              <rich-cell-editor v-model="row.item.customerMaterialCode" :is-editing="row.isEditing" @change="markChanged(row)"/>
-            </div>
+      <el-table-column v-slot="{row}" fixed="left" label="单耗" width="100">
+        <div class="rich-cell-box h-32">
+          <div class="flex space-x-1 ">
+            <div class="w-16 text-gray-500">报价</div>
+            <rich-cell-editor v-model="row.item.quotationConsumption"
+                              :is-editing="row.isEditing "
+                              :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                              type="number"
+                              @change="markChanged(row)"/>
           </div>
           <div class="flex space-x-1">
-            <div class="w-20 text-gray-500">客户指定</div>
-            <div class="grow">
-              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)">客户指定物料</el-checkbox>
-            </div>
+            <div class="w-16 text-gray-500">采购</div>
+            <rich-cell-editor v-model="row.item.purchaseConsumption"
+                              :is-editing="row.isEditing "
+                              :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                              type="number"
+                              @change="markChanged(row)"/>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-16 text-gray-500">大货</div>
+            <rich-cell-editor v-model="row.item.bulkConsumption"
+                              :is-editing="row.isEditing "
+                              :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                              type="number"
+                              @change="markChanged(row)"/>
           </div>
         </div>
       </el-table-column>
@@ -171,34 +159,6 @@
                          show-id
                          show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
-        </template>
-      </el-table-column>
-      <el-table-column v-for="(size) in bomSizes" v-if="props.group.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
-        <template #header>
-          <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
-            <div>尺码：{{ size.size }}</div>
-            <div>件数：{{ size.quantity }}</div>
-          </div>
-        </template>
-        <template #default="{row}">
-          <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
-            <div class="flex space-x-1">
-              <div class="w-16  text-gray-500">报价单耗</div>
-              <div class="grow"> {{ row.item.quotationConsumption }}</div>
-            </div>
-            <div class="flex space-x-1">
-              <div class="w-16  text-gray-500">订料单耗</div>
-              <div class="grow">
-                <rich-cell-editor :display="readConfigConsumption(row, size.size!)"
-                                  :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.group.isConsumptionSeparated"
-                                  :precision="2"
-                                  border
-                                  class="bg-sky-100 p-1 border border-gray-200"
-                                  type="number"
-                                  @input="(value)=>handleConfigConsumption(row,value as number,size.size!)"/>
-              </div>
-            </div>
-          </div>
         </template>
       </el-table-column>
 
@@ -285,7 +245,7 @@ const saveAll = async () => {
 
     if (changed.length > 0) {
       if (!props.group.id) {
-        Notifier.messageError('无法确定BOM ID，请先保存BOM后再操作物料');
+        Notifier.messageError('无法确定分组 ID，请先保存分组后再操作物料');
         return;
       }
       const savedMaterials = await bulkMaterialApi.saveMaterials(props.group.id, changed);
@@ -368,7 +328,6 @@ const addFabric = () => {
     lossRate: 3,
     isSkuBased: false,
     skuConfigs: [],
-    consumptions: [],
     status: BulkMaterialStatus.DRAFT.name,
     acquireType: BulkMaterialAcquireType.SELF_PURCHASE.name,
     progress: BulkMaterialProgress.PENDING.name
@@ -381,7 +340,6 @@ const addAccessory = () => {
     lossRate: 3,
     isSkuBased: false,
     skuConfigs: [],
-    consumptions: [],
     status: BulkMaterialStatus.DRAFT.name,
     acquireType: BulkMaterialAcquireType.SELF_PURCHASE.name,
     progress: BulkMaterialProgress.PENDING.name
@@ -431,56 +389,22 @@ const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkBomS
   markChanged(row)
 }
 
-const handleConfigConsumption = (row: EditableItem<BulkMaterialDto>, value: number, garmentSize: string) => {
-  markChanged(row)
-  if (!row.item.consumptions) {
-    row.item.consumptions = []
-  }
-  const cfg = row.item.consumptions.filter(item => item.garmentSize === garmentSize)[0]
-  if (!cfg) {
-    row.item.consumptions.push({
-      garmentSize,
-      orderConsumption: value
-    })
-    return
-  }
-  cfg.orderConsumption = value
-}
-
-const readConfigConsumption = (row: EditableItem<BulkMaterialDto>, garmentSize: string) => {
-  if (!row.item.isConsumptionSeparated) {
-    return row.item.orderConsumption
-  }
-  if (!row.item.consumptions) {
-    row.item.consumptions = []
-  }
-  const cfg = row.item.consumptions.filter(item => item.garmentSize === garmentSize)[0]
-  if (!cfg) {
-    row.item.consumptions.push({
-      garmentSize,
-      orderConsumption: undefined
-    })
-    return ''
-  }
-  return cfg.orderConsumption || ''
-}
-
 const getRowClass = ({row}: { row: EditableItem<BulkMaterialDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 
 const handleSaveBomConfig = async () => {
   if (!props.group.id) {
-    Notifier.messageWarning('BOM尚未保存，无法更新配置')
+    Notifier.messageWarning('分组尚未保存，无法更新配置')
     return
   }
   try {
     loading.startLoading()
     const savedBom = await bulkBomApi.saveBom(props.group)
     Object.assign(props.group, savedBom)
-    Notifier.messageSuccess('BOM配置已保存')
+    Notifier.messageSuccess('分组配置已保存')
   } catch (e) {
-    Notifier.messageError('保存BOM配置失败: ' + (e as Error).message)
+    Notifier.messageError('保存分组配置失败: ' + (e as Error).message)
   } finally {
     loading.finishLoading()
   }
@@ -488,17 +412,17 @@ const handleSaveBomConfig = async () => {
 
 const handleDeleteBom = async () => {
   if (!props.group.id) {
-    Notifier.messageWarning('BOM尚未保存，无法删除')
+    Notifier.messageWarning('分组尚未保存，无法删除')
     return
   }
   try {
-    await Notifier.messageConfirm('确认删除该BOM吗？删除后将同时删除该BOM下的所有物料。')
+    await Notifier.messageConfirm('确认删除该分组吗？删除后将同时删除该分组下的所有物料。')
     loading.startLoading()
     await bulkBomApi.deleteBom(props.group.id)
-    Notifier.messageSuccess('BOM删除成功')
+    Notifier.messageSuccess('分组删除成功')
     emits('deleted')
   } catch (e) {
-    Notifier.messageError('删除BOM失败: ' + (e as Error).message)
+    Notifier.messageError('删除分组失败: ' + (e as Error).message)
   } finally {
     loading.finishLoading()
   }
@@ -508,10 +432,10 @@ const handleCreateBom = async () => {
   try {
     loading.startLoading()
     await bulkBomApi.createBom(props.plan.id!)
-    Notifier.messageSuccess('BOM创建成功')
+    Notifier.messageSuccess('分组创建成功')
     emits('created')
   } catch (e) {
-    Notifier.messageError('创建BOM失败: ' + (e as Error).message)
+    Notifier.messageError('创建分组失败: ' + (e as Error).message)
   } finally {
     loading.finishLoading()
   }

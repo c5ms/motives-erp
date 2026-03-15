@@ -5,11 +5,10 @@ import com.motiveschina.erp.application.model.command.CreateProductionMaterialRe
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.inventory.Inventory;
-import com.motiveschina.erp.domain.inventory.InventoryRepository;
-import com.motiveschina.erp.domain.inventory.InventoryStatus;
+import com.motiveschina.erp.domain.inventory.stock.Stock;
+import com.motiveschina.erp.domain.inventory.stock.StockRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
@@ -37,8 +36,8 @@ public class ProductionMaterialReturnService {
 
     private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final InventoryRepository inventoryRepository;
-    private final InventoryManager inventoryManager;
+    private final StockRepository stockRepository;
+    private final StockManager stockManager;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
 
     @Transactional(rollbackFor = Exception.class)
@@ -58,15 +57,15 @@ public class ProductionMaterialReturnService {
         returnDoc.setBulkOrderId(bulkOrder.getId());
         returnDoc.setProductionScheduleId(schedule.getId());
 
-        var inventories = inventoryRepository.findBulkMaterial(bulkOrder.getId(), factory.getId(), InventoryStatus.NORMAL);
+        var stocks = stockRepository.findNormalByBulkOrderIdAndFactoryId(bulkOrder.getId(), factory.getId());
 
-        AssertionUtils.mustNot(inventories.isEmpty(), "该排产未登记任何收料，无法做核料");
+        AssertionUtils.mustNot(stocks.isEmpty(), "该排产未登记任何收料（v2 库存），无法做核料");
 
-        for (Inventory inventory : inventories) {
+        for (Stock stock : stocks) {
             var item = new ProductionMaterialReturnItem();
-            item.setMaterial(inventory.getUnit().getMaterial());
-            item.setInventoryId(inventory.getId());
-            item.setReceivedQty(inventory.getQuantity().getTotalQty());
+            item.setMaterial(stock.getMaterial());
+            item.setStockId(stock.getId());
+            item.setReceivedQty(stock.getQuantity() != null ? stock.getQuantity().getTotalQty() : BigDecimal.ZERO);
             item.setExpectedConsumeQty(BigDecimal.ZERO);
             returnDoc.addItem(item);
         }
@@ -139,7 +138,7 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.COMPLETED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        inventoryManager.confirmProductionMaterialReturn(returnDoc);
+        stockManager.confirmProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.setStockStatus(CompleteStatus.COMPLETED);
@@ -154,7 +153,7 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.CANCELED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        inventoryManager.cancelProductionMaterialReturn(returnDoc);
+        stockManager.cancelProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.setStockStatus(CompleteStatus.ONGOING);

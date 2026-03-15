@@ -8,7 +8,7 @@
     <div class="space-y-1">
       <app-panel :icon="Document" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
-          <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
+          <span v-if="shipmentDetail.data!.invoiceNo || shipmentDetail.data!.bulkOrder?.no" class="ml-2">{{ [shipmentDetail.data!.bulkOrder?.no, shipmentDetail.data!.invoiceNo].filter(Boolean).join(' ') }}</span>
           <app-dict-render v-if="shipmentDetail.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentDetail.data.status" class="ml-2"/>
         </template>
         <template #buttons>
@@ -22,9 +22,6 @@
             <div class="pr-24">
               <el-divider class="!mt-1 !mb-3" content-position="left">基本信息</el-divider>
               <div class="grid grid-cols-6 gap-x-4">
-                <el-form-item label="计划编号" prop="no">
-                  <span>{{ shipmentDetail.data.no || '-' }}</span>
-                </el-form-item>
                 <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
                   <customer-select-v2 v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.customerId" placeholder="请选择客户"/>
                   <span v-else>{{ shipmentDetail.data.customer?.shortName || '-' }}</span>

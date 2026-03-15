@@ -13,8 +13,8 @@ public class ProductionMaterialReturnItemDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "库存ID")
-    private Long inventoryId;
+    @Schema(description = "库存 v2 Stock ID")
+    private Long stockId;
 
     @Schema(description = "物料ID")
     private Long materialId;

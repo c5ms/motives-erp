@@ -113,7 +113,7 @@ import type { CusExpRequestDto } from "@/application/model/dto/CusExpRequestDto.
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto.ts";
 import cusExpDecApi from "@/application/api/cusExpDecApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
 import utils from "@/framework/util/Utils.ts";

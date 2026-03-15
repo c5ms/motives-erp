@@ -1,10 +1,9 @@
 import client from "@/framework/util/apiClient.ts";
 import type {ProductionContractQuery} from "@/application/model/query/ProductionContractQuery";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
-import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
 import type { ProductionContractFeeDto } from "@/application/model/dto/ProductionContractFeeDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto.ts";
 
 const productionContractApi = {
   query(params: ProductionContractQuery, page: PageQuery) {

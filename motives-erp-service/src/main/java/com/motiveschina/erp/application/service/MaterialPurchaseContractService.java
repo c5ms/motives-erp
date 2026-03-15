@@ -182,7 +182,7 @@ public class MaterialPurchaseContractService {
                 var bulkOrderSubquery = q.subquery(String.class);
                 var bulkOrderRoot = bulkOrderSubquery.from(BulkOrder.class);
                 bulkOrderSubquery.select(bulkOrderRoot.get("no").as(String.class))
-                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrderId)));
+                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id")));
                 return b.like(bulkOrderSubquery, "%" + query.getBulkOrderNo() + "%");
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
@@ -237,7 +237,7 @@ public class MaterialPurchaseContractService {
             .orElseGet(() -> {
                 var newFee = new MaterialPurchaseFee();
                 newFee.setPurchaseSchedule(purchaseSchedule);
-                newFee.setBulkOrderId(purchaseSchedule.getBulkOrderId());
+                newFee.setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null);
                 purchaseSchedule.getPurchaseFees().add(newFee);
                 return newFee;
             });

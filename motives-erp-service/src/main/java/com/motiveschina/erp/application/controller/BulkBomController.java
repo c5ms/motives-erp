@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
@@ -86,7 +87,7 @@ public class BulkBomController {
         return bulkBomService.submit(planId);
     }
 
-    @Operation(summary = "列出物料需求 V2")
+    @Operation(summary = "列出物料需求")
     @GetMapping("bulkBom.listMaterialRequest")
     public List<MaterialRequestDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listMaterialRequest(planId);
@@ -114,6 +115,26 @@ public class BulkBomController {
     @PostMapping("bulkBom.deleteBom")
     public void deleteBom(@Parameter(description = "BOM ID") @RequestParam Long bomId) {
         bulkBomService.deleteBom(bomId);
+    }
+
+    @Operation(summary = "列出 BOM 图片")
+    @GetMapping("bulkBom.listImages")
+    public List<SysFileVo> listImages(@Parameter(description = "物料清单ID") @RequestParam Long bomId) {
+        return bulkBomService.listImages(bomId);
+    }
+
+    @Operation(summary = "添加 BOM 图片")
+    @PostMapping("bulkBom.addImage")
+    public SysFileVo addImage(@Parameter(description = "物料清单ID") @RequestParam Long bomId,
+                             @Parameter(description = "文件ID") @RequestParam Long sysFileId) {
+        return bulkBomService.addImage(bomId, sysFileId);
+    }
+
+    @Operation(summary = "删除 BOM 图片")
+    @PostMapping("bulkBom.removeImage")
+    public void removeImage(@Parameter(description = "物料清单ID") @RequestParam Long bomId,
+                           @Parameter(description = "文件ID") @RequestParam Long sysFileId) {
+        bulkBomService.removeImage(bomId, sysFileId);
     }
 
 }

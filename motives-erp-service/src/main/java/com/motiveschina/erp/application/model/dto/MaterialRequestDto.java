@@ -41,6 +41,9 @@ public class MaterialRequestDto {
     @Schema(description = "大货物料", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkMaterialVo bulkMaterial;
 
+    @Schema(description = "大货物料清单", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkBomVo bulkBom;
+
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
@@ -58,9 +61,6 @@ public class MaterialRequestDto {
 
     @Schema(description = "是否采购完成")
     private Boolean isCompleted;
-
-    @Schema(description = "是否可完成")
-    private Boolean isCompletable;
 
     @Schema(description = "需求目的")
     private MaterialRequestPurpose purpose;

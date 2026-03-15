@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
@@ -47,7 +47,7 @@ public class MaterialPurchaseReceiptService {
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
-    private final InventoryManager inventoryManager;
+    private final StockManager stockManager;
     private final PurchaseManager purchaseManager;
 
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
@@ -136,7 +136,7 @@ public class MaterialPurchaseReceiptService {
         AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "收料数量必须大于0");
         receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
-        inventoryManager.confirmMaterialPurchaseReceipt(receipt);
+        stockManager.confirmMaterialPurchaseReceipt(receipt);
         purchaseManager.materialPurchaseReceive(receipt);
         return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
@@ -149,7 +149,7 @@ public class MaterialPurchaseReceiptService {
         receipt.setStatus(MaterialPurchaseReceiptStatus.CANCELED);
         materialPurchaseReceiptRepository.save(receipt);
 
-        inventoryManager.cancelMaterialPurchaseReceipt(receipt);
+        stockManager.cancelMaterialPurchaseReceipt(receipt);
         purchaseManager.materialPurchaseReceive(receipt);
 
         return materialPurchaseReceiptConverter.toDto(receipt);

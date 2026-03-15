@@ -10,14 +10,13 @@
 
     <el-table v-if="!isMaterial" :data="shipments" border empty-text="暂无大货出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
       <el-table-column label="出运委托号" prop="deliveryRequest.no" width="140"/>
-      <el-table-column label="走货编号" prop="no" width="140"/>
+      <el-table-column label="走货发票号" prop="invoiceNo" width="140"/>
       <el-table-column label="客户" prop="customer.shortName" width="100"/>
       <el-table-column v-slot="{row}" label="订单" width="130">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
       <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100"/>
       <el-table-column label="接单工厂" prop="takingFactory.shortName" width="100"/>
-      <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="走货船期" prop="shipDate" width="105"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>

@@ -8,7 +8,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <header class="shrink-0 text-gray-50 bg-gray-700">
+  <header class="shrink-0 text-gray-50 bg-gray-700 mb-1">
     <div class="flex flex-wrap items-center justify-between  p-3">
       <div class="flex items-center  min-w-0 flex-1">
         <div class="min-w-0 flex-1">

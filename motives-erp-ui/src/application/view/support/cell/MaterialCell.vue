@@ -28,14 +28,14 @@
             </span>
             <span v-else>-</span>
           </div>
-          <div v-if="showOthers" class="text-nowrap">
+         <!--  <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">纱织：</span>
             <span>{{ material?.construction || '-' }}</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">密度：</span>
             <span>{{ material?.density || '-' }}</span>
-          </div>
+          </div> -->
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">克重：</span>
             <span>{{ material?.weight }}</span>

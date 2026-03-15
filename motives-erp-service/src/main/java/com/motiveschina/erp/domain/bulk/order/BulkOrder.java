@@ -12,7 +12,6 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -71,6 +70,10 @@ public class BulkOrder extends AbstractDomainRoot {
     // 大货交期日期
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
+
+    // 最后一次走货计划日期（由标记为「最后一次走货」的走货计划同步）
+    @Column(name = "last_shipment_plan_date")
+    private LocalDate lastShipmentPlanDate;
 
     // 交货地址
     @Column(name = "delivery_address")
@@ -221,8 +224,8 @@ public class BulkOrder extends AbstractDomainRoot {
         return this.status == BulkOrderStatus.EFFECTIVE;
     }
 
-    public void revoke() {
-        AssertionUtils.must(this.status == BulkOrderStatus.EFFECTIVE, "只有已生效状态可撤销");
-        this.status = BulkOrderStatus.REVOKED;
+    public boolean isDelivered() {
+        return this.status == BulkOrderStatus.DELIVERED;
     }
+
 }

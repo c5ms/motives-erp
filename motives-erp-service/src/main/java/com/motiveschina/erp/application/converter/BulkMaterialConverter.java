@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
@@ -29,7 +28,6 @@ public class BulkMaterialConverter {
         return modelMapper.map(material, BulkMaterialDto.class)
             .setMaterial(toMaterialVo(material.getMaterial()))
             .setSkuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
-            .setConsumptions(material.getConsumptions() != null ? material.getConsumptions().stream().map(c -> modelMapper.map(c, BulkMaterialConsumptionDto.class)).toList() : null)
             .setBomId(material.getGroup() != null ? material.getGroup().getId() : null);
     }
 

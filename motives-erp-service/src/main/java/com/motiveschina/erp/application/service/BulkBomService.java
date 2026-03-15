@@ -10,11 +10,14 @@ import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -22,6 +25,7 @@ import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import cn.hutool.core.bean.BeanUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -43,6 +47,7 @@ public class BulkBomService {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkBomGroupRepository bulkBomGroupRepository;
+    private final SysFileRepository sysFileRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
@@ -70,7 +75,7 @@ public class BulkBomService {
         bom.setRemark(dto.getRemark());
 
         var orders = bom.getId() != null ? bulkOrderRepository.findByBulkBomId(bom.getId()) : List.<BulkOrder>of();
-        bom.tidy(orders);
+        bom.update(orders);
         bulkBomRepository.save(bom);
         return bulkBomConverter.toDto(bom);
     }
@@ -92,7 +97,35 @@ public class BulkBomService {
 
     @Transactional(readOnly = true)
     public Optional<BulkBomDto> getById(Long id) {
-        return bulkBomRepository.findById(id).map(bulkBomConverter::toDto);
+        return bulkBomRepository.findByIdWithImages(id).map(bulkBomConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SysFileVo> listImages(Long bomId) {
+        BulkBom bom = bulkBomRepository.findByIdWithImages(bomId).orElse(null);
+        if (bom == null || bom.getImages() == null) return List.of();
+        return bom.getImages().stream()
+            .map(f -> BeanUtil.copyProperties(f, SysFileVo.class))
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SysFileVo addImage(Long bomId, Long sysFileId) {
+        BulkBom bom = bulkBomRepository.findByIdWithImages(bomId).orElseGet(() -> bulkBomRepository.require(bomId));
+        AssertionUtils.must(bom.getStatus() == BulkBomStatus.DRAFT, "只有草稿状态的 BOM 可编辑图片");
+        if (bom.getImages() == null) bom.setImages(new java.util.ArrayList<>());
+        var sysFile = sysFileRepository.require(sysFileId);
+        bom.getImages().add(sysFile);
+        bulkBomRepository.save(bom);
+        return BeanUtil.copyProperties(sysFile, SysFileVo.class);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void removeImage(Long bomId, Long sysFileId) {
+        BulkBom bom = bulkBomRepository.findByIdWithImages(bomId).orElseThrow();
+        AssertionUtils.must(bom.getStatus() == BulkBomStatus.DRAFT, "只有草稿状态的 BOM 可删除图片");
+        bom.getImages().removeIf(sf -> Objects.equals(sf.getId(), sysFileId));
+        bulkBomRepository.save(bom);
     }
 
     @Transactional(readOnly = true)
@@ -116,7 +149,7 @@ public class BulkBomService {
         bulkOrderRepository.saveAll(addedOrders);
 
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(orders);
+        bom.update(orders);
         bom.markMrpDirty();
         bulkBomRepository.save(bom);
         return bulkBomConverter.toDto(bom);
@@ -128,16 +161,15 @@ public class BulkBomService {
         BulkBom bom = bulkBomRepository.require(planId);
 
         for (BulkOrder order : orders) {
-            boolean hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkOrderId(order.getId());
+            boolean hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkOrder_Id(order.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该订单已有物料正在采购，不可移除！");
-            materialManager.removeFor(order);
             order.setBom(null);
         }
 
         bulkOrderRepository.saveAll(orders);
 
         var boundOrders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(boundOrders);
+        bom.update(boundOrders);
         bom.markMrpDirty();
         bulkBomRepository.save(bom);
         return bulkBomConverter.toDto(bom);
@@ -149,7 +181,7 @@ public class BulkBomService {
         return bulkOrderRepository.findAvailableOrdersForBom(bom.getCustomer().getId(), bom.getStyle().getId(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
             .map(bulkOrderConverter::toDto)
-            .collect(Collectors.toList());
+            .toList();
     }
 
     @Transactional(readOnly = true)
@@ -161,16 +193,8 @@ public class BulkBomService {
 
     @Transactional(readOnly = true)
     public List<MaterialRequestDto> listMaterialRequest(Long planId) {
-        BulkBom bom = bulkBomRepository.require(planId);
-        List<Long> materials = bom.getGroups().stream()
-            .flatMap(group -> group.getMaterials().stream())
-            .map(BulkMaterial::getId)
-            .toList();
-        if (materials.isEmpty()) {
-            return List.of();
-        }
-        return materialRequestRepository.findAll().stream()
-            .filter(p -> materials.contains(p.getBulkMaterialId()))
+        return materialRequestRepository.findByBulkBom_Id(planId)
+            .stream()
             .map(materialRequestConverter::toDto)
             .toList();
     }
@@ -180,8 +204,20 @@ public class BulkBomService {
         var bom = bulkBomRepository.require(planId);
 
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(orders);
+        bom.update(orders);
         bulkBomRepository.save(bom);
+
+        var boundOrderIds = orders.stream().map(BulkOrder::getId).collect(Collectors.toSet());
+        var requests = materialRequestRepository.findByBulkBom_Id(bom.getId());
+        var orphanOrderIds = requests.stream()
+            .map(r -> r.getBulkOrder() != null ? r.getBulkOrder().getId() : null)
+            .filter(Objects::nonNull)
+            .filter(id -> !boundOrderIds.contains(id))
+            .distinct()
+            .toList();
+        for (var orderId : orphanOrderIds) {
+            materialManager.removeFor(bulkOrderRepository.require(orderId));
+        }
 
         var effectiveOrders = orders.stream().filter(BulkOrder::isEffective).toList();
         var invalidOrders = orders.stream().filter(o -> !o.isEffective()).toList();
@@ -210,7 +246,7 @@ public class BulkBomService {
         BulkBom bom = bulkBomRepository.require(planId);
         BulkBomGroup group = bom.createGroup();
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(orders);
+        bom.update(orders);
         bulkBomRepository.save(bom);
         return bulkBomConverter.toDto(group);
     }
@@ -230,10 +266,9 @@ public class BulkBomService {
         group.setConfigByOrder(dto.getConfigByOrder() != null && dto.getConfigByOrder());
         group.setConfigByColor(dto.getConfigByColor() != null && dto.getConfigByColor());
         group.setConfigBySize(dto.getConfigBySize() != null && dto.getConfigBySize());
-        group.setConsumptionSeparated(dto.getIsConsumptionSeparated() != null && dto.getIsConsumptionSeparated());
 
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(orders);
+        bom.update(orders);
         bulkBomRepository.save(bom);
         return bulkBomConverter.toDto(group);
     }
@@ -248,7 +283,7 @@ public class BulkBomService {
 
         BulkBom bom = bomGroup.getBom();
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
-        bom.tidy(orders);
+        bom.update(orders);
         bulkBomRepository.save(bom);
     }
 

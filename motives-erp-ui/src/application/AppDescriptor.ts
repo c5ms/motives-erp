@@ -31,9 +31,10 @@ import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vu
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
-import MaterialInventory from "@/application/view/manager/MaterialInventoryMgr.vue";
-import GarmentInventory from "@/application/view/manager/GarmentInventoryMgr.vue";
-import SampleGarmentInventory from "@/application/view/manager/SampleGarmentInventoryMgr.vue";
+import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
+import BulkMaterialStockMgr from "@/application/view/manager/BulkMaterialStockMgr.vue";
+import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
+import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
@@ -58,12 +59,12 @@ import ProductionOverview from "@/application/view/analysis/ProductionOverview.v
 import ShipmentOverview from "@/application/view/analysis/ShipmentOverview.vue";
 import CostOverview from "@/application/view/analysis/CostOverview.vue";
 import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCenter.vue";
-import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTransferOrderMgr.vue";
+import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
 import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
 import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
 import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
-import InventoryCollateOrderMgr from "@/application/view/manager/InventoryCollateOrderMgr.vue";
+import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMgr.vue";
 import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
 
 export default createApplication({
@@ -122,7 +123,7 @@ export default createApplication({
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
-        {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
+        // {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "走货计划", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },
@@ -166,17 +167,18 @@ export default createApplication({
       label: "库存",
       icon: markRaw(House),
       children: [
-        {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
-        {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
-        {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentInventory", component: SampleGarmentInventory},
+        {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialStock", component: MaterialStockMgr},
+        {label: "大货物料", name: SystemPages.bulk_material_stock_mgr, path: "/BulkMaterialStock", component: BulkMaterialStockMgr},
+        {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
+        {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
         // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},
         // {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound",  isDeveloping: true},
         // {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound",  isDeveloping: true},
         // {label: "成衣出库", name: SystemPages.garment_outbound, path: "/GarmentOutbound",  isDeveloping: true},
         // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery",  isDeveloping: true},
         // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset",  isDeveloping: true},
-        {label: "库存调拨", name: SystemPages.inventory_transfer_order, path: "/InventoryTransferOrder", component: InventoryTransferOrderMgr},
-        {label: "库存盘点", name: SystemPages.inventory_collate_order_mgr, path: "/InventoryCollateOrder", component: InventoryCollateOrderMgr},
+        {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
+        {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},
         // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting",  isDeveloping: true},
       ]
     },

@@ -24,9 +24,6 @@ public class MaterialTransferQuery {
     @Schema(description = "调拨交期止")
     private LocalDate deliveryDateTo;
 
-    @Schema(description = "库存调拨单ID")
-    private Long inventoryTransferOrderId;
-
     @Schema(description = "物料ID")
     private Long materialId;
 

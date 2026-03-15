@@ -14,7 +14,6 @@ export interface BulkBomGroupDto {
   configByOrder?: boolean;
   configByColor?: boolean;
   configBySize?: boolean;
-  isConsumptionSeparated?: boolean;
   isDefault?: boolean;
   skus?: Array<BulkBomSkuDto>;
   materialCount?: number;

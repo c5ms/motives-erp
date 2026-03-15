@@ -1,0 +1,23 @@
+package com.motiveschina.erp.domain.inventory.transfer;
+
+import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface MaterialTransferScheduleRepository extends DomainRepository<MaterialTransferSchedule, Long> {
+
+    List<MaterialTransferSchedule> findByRequestId(Long planId);
+
+    long countByBulkMaterialId(Long bulkMaterialId);
+
+    List<MaterialTransferSchedule> findByStockTransferOrder_Id(Long stockTransferOrderId);
+
+    /** 未关联到任何库存v2调拨单的调拨计划 */
+    List<MaterialTransferSchedule> findByStockTransferOrderIsNull();
+
+    /** 未关联调拨单且调出/调入工厂匹配的可加入计划 */
+    List<MaterialTransferSchedule> findByStockTransferOrderIsNullAndOriginalFactory_IdAndReceiveFactory_Id(Long originalFactoryId, Long receiveFactoryId);
+
+}

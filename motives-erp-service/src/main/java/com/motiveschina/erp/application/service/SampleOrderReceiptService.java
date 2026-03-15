@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleOrderReceiptConverter;
 import com.motiveschina.erp.application.model.dto.SampleOrderReceiptDto;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceiptRepository;
@@ -24,7 +24,7 @@ public class SampleOrderReceiptService {
 
     private final SampleOrderReceiptRepository receiptRepository;
     private final SampleOrderRepository sampleOrderRepository;
-    private final InventoryManager inventoryManager;
+    private final StockManager stockManager;
     private final SampleOrderReceiptConverter sampleOrderReceiptConverter;
 
     @Transactional(readOnly = true)
@@ -67,7 +67,7 @@ public class SampleOrderReceiptService {
         receipt.setStatus(SampleOrderReceiptStatus.EFFECTIVE);
         receiptRepository.save(receipt);
 
-        inventoryManager.confirmSampleReceipt(receipt);
+        stockManager.confirmSampleReceipt(receipt);
 
         var order = receipt.getSampleOrder();
         order.tidy();
@@ -81,7 +81,7 @@ public class SampleOrderReceiptService {
         var receipt = receiptRepository.findById(id).orElseThrow();
         AssertionUtils.must(receipt.getStatus() == SampleOrderReceiptStatus.EFFECTIVE, "只有已生效状态可撤销");
         receipt.setStatus(SampleOrderReceiptStatus.DRAFT);
-        inventoryManager.cancelSampleReceipt(receipt);
+        stockManager.cancelSampleReceipt(receipt);
         return sampleOrderReceiptConverter.toDto(receiptRepository.save(receipt));
     }
 

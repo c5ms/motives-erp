@@ -9,9 +9,6 @@ import java.time.LocalDate;
 @Schema(description = "走货计划查询条件")
 public class BulkShipmentQuery {
 
-    @Schema(description = "计划编号")
-    private String no;
-
     @Schema(description = "客户ID")
     private Long customerId;
 

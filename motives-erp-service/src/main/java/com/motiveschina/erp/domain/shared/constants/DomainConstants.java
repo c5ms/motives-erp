@@ -56,8 +56,8 @@ public class DomainConstants {
     public static final String BIZ_MATERIAL_SHIPMENT = "WLSC";
     // 结算单
     public static final String BIZ_SETTLEMENT_ORDER = "JSD";
-    // 调拨单
-    public static final String BIZ_INVENTORY_TRANSFER_ORDER = "TBD";
+    // 库存v2调拨单
+    public static final String BIZ_STOCK_TRANSFER_ORDER = "KCTBD";
     // 盘点单
     public static final String INVENTORY_COLLATE_ORDER = "PDD";
     // 样衣登记

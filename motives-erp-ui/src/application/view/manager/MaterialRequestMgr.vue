@@ -62,18 +62,18 @@
           <el-table-column label="需求物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="采购情况" v-slot="{row}" width="300">
+          <el-table-column label="规划情况" v-slot="{row}" width="300">
             <div class="space-y-2 rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
-                  <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
-                  <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
+                  <app-tag v-if="row.isCompleted" type="success">已规划</app-tag>
+                  <app-tag v-if="!row.isCompleted" type="primary">待规划</app-tag>
                 </div>
                 <div class="grow">
                   <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" percentage-mode warning-if-overflow/>
                 </div>
                 <div>
-                  <el-button v-if="!row.isCompleted" :disabled="!row.isCompletable" :icon="CircleCheck" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
+                  <el-button v-if="!row.isCompleted" :icon="CircleCheck" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
                   <el-button v-if="row.isCompleted" :icon="VideoPlay" type="primary" @click="handlePendingPurchase(row)">继续</el-button>
                 </div>
               </div>
@@ -156,12 +156,12 @@ const queryMaterialPlan = async (reset: boolean = false) => {
 
 const handleCompletePurchase = async (row: MaterialRequestDto) => {
   try {
-    await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
+    await Notifier.messageConfirm('确认完成规划吗？完成后将标记该物料计划的规划状态为已完成。');
     // materialPlanGrid.startLoading();
     const updated = await materialRequestApi.completePurchase(row.id!);
     Object.assign(row, updated);
     // await queryMaterialPlan();
-    Notifier.messageSuccess('采购已完成');
+    Notifier.messageSuccess('规划已完成');
   } finally {
     materialPlanGrid.finishLoading();
   }
@@ -169,12 +169,12 @@ const handleCompletePurchase = async (row: MaterialRequestDto) => {
 
 const handlePendingPurchase = async (row: MaterialRequestDto) => {
   try {
-    // await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
+    await Notifier.messageConfirm('确认继续规划吗？继续后将允许修改该物料计划的规划记录。');
     // materialPlanGrid.startLoading();
     const updated = await materialRequestApi.pendingPurchase(row.id!);
     Object.assign(row, updated);
     // await queryMaterialPlan();
-    Notifier.messageSuccess('已继续采购');
+    Notifier.messageSuccess('已继续规划');
   } finally {
     materialPlanGrid.finishLoading();
   }
