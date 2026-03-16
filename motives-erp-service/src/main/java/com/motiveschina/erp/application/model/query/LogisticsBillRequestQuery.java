@@ -27,4 +27,7 @@ public class LogisticsBillRequestQuery {
 
     @Schema(description = "状态")
     private LogisticsBillRequestStatus status;
+
+    @Schema(description = "币种")
+    private String currency;
 }

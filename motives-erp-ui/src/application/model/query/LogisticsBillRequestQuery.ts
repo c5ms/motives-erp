@@ -5,4 +5,5 @@ export interface LogisticsBillRequestQuery {
   payeeType?: string;
   advancePayment?: boolean;
   status?: string;
+  currency?: string;
 }

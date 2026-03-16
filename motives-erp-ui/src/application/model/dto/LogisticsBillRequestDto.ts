@@ -24,6 +24,7 @@ export interface LogisticsBillRequestDto {
   payeeType?: string;
   advancePayment?: boolean;
   remark?: string;
+  currency?: string;
   status?: string;
   logisticsBillRequestItems?: Array<LogisticsBillRequestItemDto>;
   entries?: Array<LogisticsBillRequestEntryDto>;
