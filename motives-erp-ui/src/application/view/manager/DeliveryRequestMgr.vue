@@ -50,7 +50,7 @@
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
           <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="发票号" prop="invoiceNos" min-width="140" :formatter="appGridFormatter.array('/')"/>
+          <el-table-column label="发票号" prop="invoiceNo" min-width="140" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="总毛重" prop="totalGrossWeight" width="85" align="right"/>
           <el-table-column label="总净重" prop="totalNetWeight" width="85" align="right"/>
           <el-table-column label="总纸箱" prop="totalCarton" width="75" align="right"/>

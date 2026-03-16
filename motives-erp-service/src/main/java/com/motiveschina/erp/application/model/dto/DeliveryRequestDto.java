@@ -13,7 +13,6 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Schema(description = "出运委托")
@@ -115,16 +114,13 @@ public class DeliveryRequestDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "发票号汇总（来自所有走货计划）", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<String> invoiceNos;
-
     @Schema(description = "大货出运单ID（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bulkShipmentId;
 
     @Schema(description = "大货出运单编号（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
     private String bulkShipmentNo;
 
-    @Schema(description = "走货发票号（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "发票号（物料可编辑；大货为走货计划汇总，多条用/连接）")
     private String invoiceNo;
 
     @Schema(description = "货运单ID（受理后）", accessMode = Schema.AccessMode.READ_ONLY)

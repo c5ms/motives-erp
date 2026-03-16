@@ -92,16 +92,27 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择可出运的采购计划" width="960px">
+    <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择可出运的采购计划" width="1000px">
       <p class="mb-3 text-gray-600">仅展示与当前委托客户一致、<strong>合同已生效</strong>且未加入本委托的采购计划。</p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableSchedules">刷新</el-button>
       <el-table ref="scheduleTable" :data="availableSchedules" border empty-text="暂无可添加的采购计划" row-key="id" show-overflow-tooltip @row-click="handleScheduleRowClick" @selection-change="(rows: MaterialPurchaseScheduleDto[]) => selectedSchedules = rows">
         <el-table-column align="center" type="selection" width="55"/>
-        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="物料" prop="material.code" min-width="120"/>
-        <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商" prop="supplier.shortName" width="100"/>
-        <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="采购数量" prop="purchaseQuantity" width="95"/>
-        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购金额" prop="purchaseAmount" width="95"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>
+        <el-table-column label="物料" min-width="160" show-overflow-tooltip>
+          <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
+        </el-table-column>
+        <el-table-column label="供应商" min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.supplier?.shortName ?? row.supplier?.name ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="供应商品号" min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.material?.supplierArticle ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" label="采购单位" prop="material.purchaseUnit" width="90" show-overflow-tooltip/>
+        <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="采购数量" prop="purchaseQuantity" width="100"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购金额" prop="purchaseAmount" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="110"/>
+        <el-table-column label="采购单/合同" min-width="140" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.purchaseOrder?.no ?? row.contract?.no ?? '-' }}</template>
+        </el-table-column>
       </el-table>
       <template #footer>
         <div class="flex justify-end gap-2">
@@ -145,6 +156,13 @@ const availableSchedules = ref<MaterialPurchaseScheduleDto[]>([]);
 const availableLoading = ref(false);
 const selectedSchedules = ref<MaterialPurchaseScheduleDto[]>([]);
 const scheduleTable = useTemplateRef<TableInstance>('scheduleTable');
+
+/** 物料列展示：优先 code，其次 invoiceName/internalArticle/supplierArticle，空字符串也视为无值 */
+function materialDisplay(material: MaterialPurchaseScheduleDto['material']) {
+  if (!material) return '-';
+  const s = material.code || material.invoiceName || material.internalArticle || material.supplierArticle;
+  return (s && String(s).trim()) || '-';
+}
 
 async function loadMaterials() {
   if (!props.requestId) return;

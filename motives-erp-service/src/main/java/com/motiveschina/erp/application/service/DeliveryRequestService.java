@@ -27,6 +27,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -38,6 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -134,6 +137,10 @@ public class DeliveryRequestService {
         request.setActualPackingNo(dto.getActualPackingNo());
         request.setRemark(dto.getRemark());
         request.setTradeMode(dto.getTradeMode());
+        // 走货发票号：仅物料类型允许手工维护，大货保持来自走货计划的汇总
+        if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
+            request.setInvoiceNo(dto.getInvoiceNo());
+        }
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
@@ -274,10 +281,26 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
+        // 已加入本委托的采购计划 ID，不再在可选项中展示
+        Set<Long> alreadyAddedScheduleIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(MaterialPurchaseShipment::getPurchaseSchedule)
+            .filter(Objects::nonNull)
+            .map(MaterialPurchaseSchedule::getId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
         var spec = Specifications.query(MaterialPurchaseSchedule.class)
+            .and((root, query, criteriaBuilder) -> {
+                if (query.getResultType() == MaterialPurchaseSchedule.class) {
+                    root.fetch("material", JoinType.LEFT);
+                    root.fetch("supplier", JoinType.LEFT);
+                    query.distinct(true);
+                }
+                return criteriaBuilder.conjunction();
+            })
             .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("status"), MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE))
             .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("customer").get("id"), request.getCustomer().getId()))
             .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("isShipped"), false))
+            .and(!alreadyAddedScheduleIds.isEmpty(), (root, query, criteriaBuilder) -> criteriaBuilder.not(root.get("id").in(alreadyAddedScheduleIds)))
             .getSpec();
         return materialPurchaseScheduleRepository.findAll(spec)
             .stream()

@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.Optional;
 
 @Component
@@ -33,16 +32,20 @@ public class DeliveryRequestConverter {
             bulkShipmentNo = s.getNo() != null ? s.getNo().toString() : null;
             break;
         }
-        var invoiceNos = request.getInvoiceNos();
-        var invoiceNosList = invoiceNos != null && !invoiceNos.isEmpty() ? new ArrayList<>(invoiceNos) : null;
-        var invoiceNo = invoiceNos != null && !invoiceNos.isEmpty() ? invoiceNos.get(0) : null;
+        String invoiceNo;
+        if (request.getGoodType() == com.motiveschina.erp.domain.delivery.core.DeliveryGoodType.MATERIAL) {
+            invoiceNo = request.getInvoiceNo();
+        } else {
+            var invoiceNos = request.getInvoiceNos();
+            invoiceNo = (invoiceNos != null && !invoiceNos.isEmpty())
+                ? String.join("/", invoiceNos) : null;
+        }
         var deliveryBookingId = request.getDeliveryBookingId();
         return modelMapper.map(request, DeliveryRequestDto.class)
             .setDeliveryType(request.getGoodType())
             .setTradeMode(request.getTradeMode())
             .setCustomerVo(Optional.ofNullable(request.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setNo(request.getNo() != null ? request.getNo().toString() : null)
-            .setInvoiceNos(invoiceNosList)
             .setBulkShipmentId(firstBulkShipmentId)
             .setBulkShipmentNo(bulkShipmentNo)
             .setInvoiceNo(invoiceNo)

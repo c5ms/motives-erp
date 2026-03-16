@@ -40,8 +40,13 @@
         </template>
         <div class="px-2 py-2">
           <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
-            <el-form-item class="col-span-4" label="发票号汇总">
-              <div>{{ invoiceNosList.join("/") }}</div>
+            <el-form-item label="发票号" prop="invoiceNo">
+              <template v-if="detail.data?.deliveryType === 'MATERIAL'">
+                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100" placeholder="请输入发票号"/>
+              </template>
+              <template v-else>
+                <div>{{ invoiceNoDisplay }}</div>
+              </template>
             </el-form-item>
             <el-form-item label="报关模式" prop="tradeMode">
               <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable/>
@@ -166,10 +171,8 @@ const isDeleting = ref(false);
 
 const formDisabled = computed(() => !detail.isEditing);
 
-const invoiceNosList = computed(() => {
-  const nos = detail.data?.invoiceNos;
-  return Array.isArray(nos) ? nos : [];
-});
+/** 发票号展示：大货为只读（后端已汇总为单字符串），物料为可编辑由表单项直接绑定 */
+const invoiceNoDisplay = computed(() => detail.data?.invoiceNo ?? '-');
 
 const canEdit = computed(() => DeliveryRequestService.canEdit(detail.data));
 const canDelete = computed(() => DeliveryRequestService.canDelete(detail.data));

@@ -34,7 +34,6 @@ export interface DeliveryRequestDto {
   prePackingNo?: string;
   actualPackingNo?: string;
   remark?: string;
-  invoiceNos?: Array<string>;
   bulkShipmentId?: number;
   bulkShipmentNo?: string;
   invoiceNo?: string;

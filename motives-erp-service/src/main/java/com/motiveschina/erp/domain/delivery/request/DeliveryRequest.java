@@ -56,6 +56,10 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "ship_date")
     private LocalDate shipDate;
 
+    // 走货发票号（物料可手工维护，大货来自走货计划汇总的首条）
+    @Column(name = "invoice_no", length = 100)
+    private String invoiceNo;
+
     // 相关发票
     @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
@@ -184,6 +188,8 @@ public class DeliveryRequest extends AbstractDomainRoot {
             .map(BulkShipment::getInvoiceNo)
             .filter(java.util.Objects::nonNull)
             .toList();
+        // 兼容字段：取首条走货发票号
+        this.invoiceNo = this.invoiceNos != null && !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
     }
 
     public void updateFromMaterialShipments(Collection<MaterialPurchaseShipment> materialShipments) {
