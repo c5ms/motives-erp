@@ -85,6 +85,9 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @OneToMany(mappedBy = "deliveryBooking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DeliveryBookingFee> fees = new ArrayList<>();
 
+    @OneToMany(mappedBy = "deliveryBooking", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DeliveryBookingFile> files = new ArrayList<>();
+
     // 费用分摊方式
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)

@@ -1,14 +1,11 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.*;
-import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
-import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
 import com.motiveschina.erp.framework.core.PageResult;
+import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,8 +15,11 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -109,6 +109,26 @@ public class DeliveryBookingController {
     @GetMapping("deliveryBooking.listMaterialShipments")
     public List<MaterialPurchaseShipmentDto> listMaterialShipments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.listMaterialShipments(bookingId);
+    }
+
+    @Operation(summary = "订舱单据列表")
+    @GetMapping("deliveryBooking.listDocuments")
+    public List<DeliveryBookingFileDto> listDocuments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.listDocuments(bookingId);
+    }
+
+    @Operation(summary = "生成订舱单据")
+    @PostMapping("deliveryBooking.generateDocuments")
+    public List<DeliveryBookingFileDto> generateDocuments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.generateDocuments(bookingId);
+    }
+
+    @Operation(summary = "导出订舱单据")
+    @GetMapping(value = "deliveryBooking.exportDocument", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public Download exportDocument(@Parameter(description = "单据ID") @RequestParam Long id) throws IOException {
+        var result = deliveryBookingService.exportDocument(id);
+        return Download.of(result.filename(), new ByteArrayInputStream(result.bytes()))
+            .setContentLength((long) result.bytes().length);
     }
 
     @Operation(summary = "更新订舱费用预计")

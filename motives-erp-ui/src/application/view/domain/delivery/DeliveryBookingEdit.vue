@@ -58,10 +58,19 @@
         </el-form>
       </app-panel>
 
-      <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
-      <delivery-booking-shipments :booking="detail.data"/>
-      <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail"/>
-      <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail"/>
+      <app-panel title="出运委托">
+        <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
+      </app-panel>
+      <app-panel title="出运明细">
+        <delivery-booking-shipments :booking="detail.data"/>
+      </app-panel>
+      <app-panel title="费用预计">
+        <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail"/>
+      </app-panel>
+      <delivery-booking-documents :booking-id="detail.data?.id"/>
+      <app-panel title="跟踪信息">
+        <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail"/>
+      </app-panel>
     </div>
   </app-page>
 </template>
@@ -83,6 +92,7 @@ import DeliveryBookingTracking from "@/application/view/domain/delivery/Delivery
 import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";
 import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
+import DeliveryBookingDocuments from "@/application/view/domain/delivery/DeliveryBookingDocuments.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";

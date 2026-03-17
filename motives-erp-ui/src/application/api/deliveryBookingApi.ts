@@ -12,6 +12,42 @@ import type { DeliveryBookingMarkShippedCommand } from "@/application/model/comm
 import type { DeliveryBookingMarkDeliveredCommand } from "@/application/model/command/DeliveryBookingMarkDeliveredCommand"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
+export interface DeliveryBookingFileDto {
+  id: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
+  deliveryBookingId?: number;
+
+  fileId?: number;
+  fileName?: string;
+  sourceType?: string;
+  groupInvoiceNo?: string;
+  groupSplitLabel?: string;
+  groupEmlHeadId?: number;
+  remark?: string;
+
+  invoiceNo?: string;
+  currency?: string;
+  amount?: string;
+  buyerName?: string;
+  sellerName?: string;
+
+  packingNo?: string;
+  packageQuantity?: number;
+  totalGrossWeight?: string;
+  totalNetWeight?: string;
+  totalVolume?: string;
+
+  contractNo?: string;
+  signedAt?: string;
+
+  declarationNo?: string;
+  declarationDate?: string;
+  customsOffice?: string;
+  declaredAmount?: string;
+}
+
 const deliveryBookingApi = {
   query(params: DeliveryBookingQuery, page: PageQuery) {
     return client.get<PageResult<DeliveryBookingDto>>("deliveryBooking.query", { ...params, ...page });
@@ -63,6 +99,21 @@ const deliveryBookingApi = {
 
   listMaterialShipments(bookingId: number) {
     return client.get<MaterialPurchaseShipmentDto[]>(`deliveryBooking.listMaterialShipments?bookingId=${bookingId}`);
+  },
+
+  /** 订舱单据列表 */
+  listDocuments(bookingId: number) {
+    return client.get<DeliveryBookingFileDto[]>(`deliveryBooking.listDocuments?bookingId=${bookingId}`);
+  },
+
+  /** 生成订舱单据 */
+  generateDocuments(bookingId: number) {
+    return client.post<DeliveryBookingFileDto[]>(`deliveryBooking.generateDocuments?bookingId=${bookingId}`);
+  },
+
+  /** 导出订舱单据 */
+  exportDocument(id: number) {
+    return client.download(`deliveryBooking.exportDocument?id=${id}`);
   },
 
   updateFees(bookingId: number, fees: DeliveryBookingFeeDto[]) {
