@@ -621,7 +621,7 @@ public class DeliveryBookingService {
     }
 
     /** 发票导出上下文：表头区 11 项 + 表体行（每行 13 列：序号、货物描述、规格、成分、HS编码、原产国、数量、计量单位、单价、总价、报关品名、单位、境内货源地） */
-    private record InvoiceExportContext(
+    private record DeliveryBookingExportContext(
         String supplierName,
         String invoiceDate,
         String supplierTaxNo,
@@ -633,12 +633,19 @@ public class DeliveryBookingService {
         String shipFrom,
         String destination,
         String transportMode,
-        List<String[]> lineRows
+        List<String[]> lineRows,
+        // 箱单：B15~J15（9列：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数）
+        List<String[]> packingRows,
+        // 箱单合计：G29/H29/I29/J29
+        String packingTotalNetWeight,
+        String packingTotalGrossWeight,
+        String packingTotalVolume,
+        String packingTotalCartonQty
     ) {}
 
     /** 按订舱发票分组获取导出用表头与表体行数据。 */
     @Transactional(readOnly = true)
-    public InvoiceExportContext getInvoiceExportContext(Long invoiceId) {
+    public DeliveryBookingExportContext getInvoiceExportContext(Long invoiceId) {
         DeliveryBookingFileDto dto = getInvoiceForExport(invoiceId);
         var file = deliveryBookingFileRepository.require(invoiceId);
         var booking = file.getDeliveryBooking();
@@ -656,6 +663,11 @@ public class DeliveryBookingService {
         String destination = null;
         String transportMode = null;
         List<String[]> lineRows = new ArrayList<>();
+        List<String[]> packingRows = new ArrayList<>();
+        var packingNetTotal = BigDecimal.ZERO;
+        var packingGrossTotal = BigDecimal.ZERO;
+        var packingVolumeTotal = BigDecimal.ZERO;
+        var packingCartonTotal = BigDecimal.ZERO;
 
         if (DeliveryGoodType.MATERIAL.equals(file.getGoodType())) {
             // MATERIAL 分组 key：与 buildMaterialGroupKey 一致 = bookingId + ":MATERIAL:" + invoiceNo + ":" + splitLabel
@@ -692,6 +704,17 @@ public class DeliveryBookingService {
                     lineRows.add(new String[]{
                         String.valueOf(i + 1), desc, spec, comp, hs, country, qty, unit, unitPrice, total, customsName, unit, domesticSource
                     });
+
+                    // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
+                    String width = spec;
+                    String netW = s.getTotalNetWeight() != null ? s.getTotalNetWeight().toPlainString() : null;
+                    String grossW = s.getTotalGrossWeight() != null ? s.getTotalGrossWeight().toPlainString() : null;
+                    String vol = s.getTotalVolume() != null ? s.getTotalVolume().toPlainString() : null;
+                    String cartons = null; // 物料出运暂无箱数字段
+                    packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, cartons});
+                    if (s.getTotalNetWeight() != null) packingNetTotal = packingNetTotal.add(s.getTotalNetWeight());
+                    if (s.getTotalGrossWeight() != null) packingGrossTotal = packingGrossTotal.add(s.getTotalGrossWeight());
+                    if (s.getTotalVolume() != null) packingVolumeTotal = packingVolumeTotal.add(s.getTotalVolume());
                 }
             }
         } else {
@@ -720,6 +743,17 @@ public class DeliveryBookingService {
                     lineRows.add(new String[]{
                         String.valueOf(i + 1), desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
                     });
+
+                    // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
+                    String netW = s.getTotalNetWeight() != null ? s.getTotalNetWeight().toPlainString() : null;
+                    String grossW = s.getTotalGrossWeight() != null ? s.getTotalGrossWeight().toPlainString() : null;
+                    String vol = s.getTotalVolume() != null ? s.getTotalVolume().toPlainString() : null;
+                    String cartons = s.getCartonQuantity() != null ? String.valueOf(s.getCartonQuantity()) : null;
+                    packingRows.add(new String[]{desc, null, null, qty, unit, netW, grossW, vol, cartons});
+                    if (s.getTotalNetWeight() != null) packingNetTotal = packingNetTotal.add(s.getTotalNetWeight());
+                    if (s.getTotalGrossWeight() != null) packingGrossTotal = packingGrossTotal.add(s.getTotalGrossWeight());
+                    if (s.getTotalVolume() != null) packingVolumeTotal = packingVolumeTotal.add(s.getTotalVolume());
+                    if (s.getCartonQuantity() != null) packingCartonTotal = packingCartonTotal.add(new java.math.BigDecimal(s.getCartonQuantity()));
                 }
             }
         }
@@ -750,18 +784,23 @@ public class DeliveryBookingService {
                 .reduce((a, b) -> a + "/" + b)
                 .orElse(null);
         }
-        return new InvoiceExportContext(
+        return new DeliveryBookingExportContext(
             supplierName, invoiceDate, supplierTaxNo, incoterms, supplierAddress, paymentMethod,
             dto.getInvoiceNo(), booking.getCurrency(),
             shipFrom, destination, transportMode,
-            lineRows
+            lineRows,
+            packingRows,
+            packingNetTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingNetTotal.toPlainString(),
+            packingGrossTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingGrossTotal.toPlainString(),
+            packingVolumeTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingVolumeTotal.toPlainString(),
+            packingCartonTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingCartonTotal.toPlainString()
         );
     }
 
     /** 校验并在内存中生成发票 Excel，返回字节数组。模板 excel/DeliveryBooking.xlsx「发票」sheet：表头 C4/G4/C5/I5/C6/H7/C8/H8，表体从 A16 起 13 列。 */
     @Transactional(readOnly = true)
     public byte[] buildInvoiceExcelBytes(Long invoiceId) throws IOException {
-        InvoiceExportContext ctx = getInvoiceExportContext(invoiceId);
+        DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
         try (var templateStream = getClass().getResourceAsStream("/templates/excel/DeliveryBooking.xlsx")) {
             if (templateStream == null) {
                 throw new IllegalStateException("未找到发票模板：/excel/DeliveryBooking.xlsx");
@@ -784,8 +823,15 @@ public class DeliveryBookingService {
                 setCellValue(sheet, 10, 2, ctx.shipFrom());
                 setCellValue(sheet, 10, 4, ctx.destination());
                 setCellValue(sheet, 10, 9, ctx.transportMode());
-                // 表体：A16 为表头行，数据从第 17 行（0-based 16）起，A~M 共 13 列
+                // 发票表体预留行：Excel 15~27（共 13 行），数据从第 15 行开始写入（0-based 14）。
+                // 当明细超过预留行数时，先将底部固定区整体下移，避免覆盖合计/签章等固定内容。
                 int bodyStartRow = 15;
+                int reservedCount = 13;
+                int fixedStartRow = bodyStartRow + reservedCount; // 0-based：从 Excel 第 28 行开始视为固定区
+                int extra = Math.max(0, ctx.lineRows().size() - reservedCount);
+                if (extra > 0) {
+                    sheet.shiftRows(fixedStartRow, sheet.getLastRowNum(), extra, true, false);
+                }
                 for (int i = 0; i < ctx.lineRows().size(); i++) {
                     Row row = sheet.getRow(bodyStartRow + i);
                     if (row == null) row = sheet.createRow(bodyStartRow + i);
@@ -804,7 +850,47 @@ public class DeliveryBookingService {
                         }
                     }
                 }
-                setCellValue(sheet, 33, 9, totalAmount.compareTo(java.math.BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+                // 合计行属于固定区，需要随 extra 下移
+                setCellValue(sheet, 33 + extra, 9, totalAmount.compareTo(java.math.BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+
+                // 箱单 sheet：按模板坐标写表头与表体（若模板无该 sheet，则跳过）
+                Sheet packingSheet = workbook.getSheet("箱单");
+                if (packingSheet != null) {
+                    // 箱单表体预留行：Excel 14~26（共 13 行），数据从第 14 行开始写入（0-based 13）。
+                    // 当明细超过预留行数时，先将底部固定区整体下移，避免覆盖合计/签章等固定内容。
+                    int packingBodyStartRow = 14;
+                    int packingReservedCount = 13;
+                    int packingFixedStartRow = packingBodyStartRow + packingReservedCount; // 0-based：从 Excel 第 27 行开始视为固定区
+                    int packingExtra = Math.max(0, ctx.packingRows().size() - packingReservedCount);
+                    if (packingExtra > 0) {
+                        packingSheet.shiftRows(packingFixedStartRow, packingSheet.getLastRowNum(), packingExtra, true, false);
+                    }
+
+                    // 表头：C4/C5/I5/C6/H7/C8/H8（0-based）
+                    setCellValue(packingSheet, 3, 2, ctx.supplierName());      // C4
+                    setCellValue(packingSheet, 4, 2, ctx.supplierTaxNo());     // C5
+                    setCellValue(packingSheet, 4, 8, ctx.incoterms());         // I5
+                    setCellValue(packingSheet, 5, 2, ctx.supplierAddress());   // C6
+                    setCellValue(packingSheet, 6, 7, ctx.paymentMethod());     // H7
+                    setCellValue(packingSheet, 7, 2, ctx.invoiceNo());         // C8
+                    setCellValue(packingSheet, 7, 7, ctx.currency());          // H8
+
+                    for (int i = 0; i < ctx.packingRows().size(); i++) {
+                        Row row = packingSheet.getRow(packingBodyStartRow + i);
+                        if (row == null) row = packingSheet.createRow(packingBodyStartRow + i);
+                        String[] line = ctx.packingRows().get(i);
+                        for (int c = 0; c < line.length && c < 9; c++) {
+                            setCellValue(row, 1 + c, line[c]); // 从 B 列开始
+                        }
+                    }
+
+                    // 合计：G29/H29/I29/J29（固定区），需要随 packingExtra 下移
+                    int totalRow = 28 + packingExtra;
+                    setCellValue(packingSheet, totalRow, 6, ctx.packingTotalNetWeight());
+                    setCellValue(packingSheet, totalRow, 7, ctx.packingTotalGrossWeight());
+                    setCellValue(packingSheet, totalRow, 8, ctx.packingTotalVolume());
+                    setCellValue(packingSheet, totalRow, 9, ctx.packingTotalCartonQty());
+                }
                 var baos = new ByteArrayOutputStream();
                 workbook.write(baos);
                 return baos.toByteArray();
