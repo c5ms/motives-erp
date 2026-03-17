@@ -672,6 +672,8 @@ public class DeliveryBookingService {
                     supplierTaxNo = supplier.getTaxNumber();
                     supplierAddress = supplier.getAddress();
                 }
+                // 物料出运价格条款：取自物料出运单（已在生成时从采购合同回填）
+                incoterms = first.getIncoterms();
                 for (int i = 0; i < group.size(); i++) {
                     var s = group.get(i);
                     var mat = s.getMaterial();
