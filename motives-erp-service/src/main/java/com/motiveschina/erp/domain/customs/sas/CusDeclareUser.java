@@ -25,14 +25,14 @@ public class CusDeclareUser extends AbstractDomainRoot {
     private CusDeclareHead cusDeclareHead;
 
     /** 序号 */
-    @Column(name = "SEQ_NO")
+    @Column(name = "seq_no")
     private Integer seqNo;
 
     /** 使用单位联系人 */
-    @Column(name = "USE_ORG_PERSON_CODE", length = 20)
+    @Column(name = "use_org_person_code", length = 20)
     private String useOrgPersonCode;
 
     /** 使用单位联系电话 */
-    @Column(name = "USE_ORG_PERSON_TEL", length = 20)
+    @Column(name = "use_org_person_tel", length = 20)
     private String useOrgPersonTel;
 }

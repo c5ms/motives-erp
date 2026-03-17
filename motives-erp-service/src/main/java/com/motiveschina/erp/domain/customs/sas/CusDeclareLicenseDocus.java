@@ -25,14 +25,14 @@ public class CusDeclareLicenseDocus extends AbstractDomainRoot {
     private CusDeclareHead cusDeclareHead;
 
     /** 序号 */
-    @Column(name = "SEQ_NO")
+    @Column(name = "seq_no")
     private Integer seqNo;
 
     /** 单证代码 */
-    @Column(name = "DOCU_CODE", length = 1)
+    @Column(name = "docu_code", length = 1)
     private String docuCode;
 
     /** 单证编号 */
-    @Column(name = "CERT_CODE", length = 32)
+    @Column(name = "cert_code", length = 32)
     private String certCode;
 }

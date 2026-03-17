@@ -25,14 +25,14 @@ public class CusDeclareCopLimit extends AbstractDomainRoot {
     private CusDeclareHead cusDeclareHead;
 
     /** 序号 */
-    @Column(name = "SEQ_NO")
+    @Column(name = "seq_no")
     private Integer seqNo;
 
     /** 企业资质编号 */
-    @Column(name = "ENT_QUALIF_NO", length = 100)
+    @Column(name = "ent_qualif_no", length = 100)
     private String entQualifNo;
 
     /** 企业资质类别代码 */
-    @Column(name = "ENT_QUALIF_TYPE_CODE", length = 100)
+    @Column(name = "ent_qualif_type_code", length = 100)
     private String entQualifTypeCode;
 }

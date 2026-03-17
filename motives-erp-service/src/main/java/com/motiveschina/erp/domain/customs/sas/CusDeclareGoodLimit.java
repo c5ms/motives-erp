@@ -25,30 +25,30 @@ public class CusDeclareGoodLimit extends AbstractDomainRoot {
     private CusDeclareHead cusDeclareHead;
 
     /** 序号 */
-    @Column(name = "SEQ_NO")
+    @Column(name = "seq_no")
     private Integer seqNo;
 
     /** 商品序号 */
-    @Column(name = "GOODS_NO")
+    @Column(name = "goods_no")
     private Integer goodsNo;
 
     /** 许可证类别代码 */
-    @Column(name = "LIC_TYPE_CODE", length = 50)
+    @Column(name = "lic_type_code", length = 50)
     private String licTypeCode;
 
     /** 许可证编号 */
-    @Column(name = "LICENCE_NO", length = 100)
+    @Column(name = "licence_no", length = 100)
     private String licenceNo;
 
     /** 许可证核销明细序号 */
-    @Column(name = "LIC_WRTOF_DETAIL_NO", length = 100)
+    @Column(name = "lic_wrtof_detail_no", length = 100)
     private String licWrtofDetailNo;
 
     /** 许可证核销数量 */
-    @Column(name = "LIC_WRTOF_QTY", length = 50)
+    @Column(name = "lic_wrtof_qty", length = 50)
     private String licWrtofQty;
 
     /** 许可证核销数量单位 */
-    @Column(name = "LIC_WRTOF_QTY_UNIT", length = 20)
+    @Column(name = "lic_wrtof_qty_unit", length = 20)
     private String licWrtofQtyUnit;
 }

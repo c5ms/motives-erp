@@ -27,30 +27,30 @@ public class CusDeclareContainer extends AbstractDomainRoot {
     private CusDeclareHead cusDeclareHead;
 
     /** 序号 */
-    @Column(name = "SEQ_NO")
+    @Column(name = "seq_no")
     private Integer seqNo;
 
     /** 集装箱号 */
-    @Column(name = "CONTAINER_ID", length = 32)
+    @Column(name = "container_id", length = 32)
     private String containerId;
 
     /** 集装箱规格 */
-    @Column(name = "CONTAINER_MD", length = 32)
+    @Column(name = "container_md", length = 32)
     private String containerMd;
 
     /** 商品项号 */
-    @Column(name = "GOODS_NO", length = 255)
+    @Column(name = "goods_no", length = 255)
     private String goodsNo;
 
     /** 拼箱标识 */
-    @Column(name = "LCL_FLAG", length = 32)
+    @Column(name = "lcl_flag", length = 32)
     private String lclFlag;
 
     /** 箱货重量 */
-    @Column(name = "GOODS_CONTA_WT", precision = 19, scale = 5)
+    @Column(name = "goods_conta_wt", precision = 19, scale = 5)
     private BigDecimal goodsContaWt;
 
     /** 自重 */
-    @Column(name = "CONTAINER_WT", precision = 19, scale = 5)
+    @Column(name = "container_wt", precision = 19, scale = 5)
     private BigDecimal containerWt;
 }
