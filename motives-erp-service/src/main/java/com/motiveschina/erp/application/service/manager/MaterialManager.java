@@ -19,8 +19,8 @@ import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
-import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -46,11 +46,9 @@ public class MaterialManager {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
-    private final MaterialTransferRepository materialTransferRepository;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
 
     public void requestFor(MaterialPurchaseOrder order) {
-        var customer = order.getCustomer();
-        var style = order.getStyle();
         var items = order.getItems();
 
         if (items == null || items.isEmpty()) {
@@ -67,25 +65,26 @@ public class MaterialManager {
             return;
         }
 
-        var itemGroup = allItems.stream().collect(Collectors.groupingBy(MaterialRequestItem::buildGroupKey));
-        var existingRequests = materialRequestRepository.findByPurchaseOrderId(order.getId());
+        var itemGroup = allItems.stream().collect(Collectors.groupingBy(MaterialRequestItem::groupKey));
+        var existingRequests = materialRequestRepository.findByPurchaseOrder_Id(order.getId());
         var invalidRequests = new HashSet<>(existingRequests);
 
         for (var entry : itemGroup.entrySet()) {
             var requestItems = entry.getValue();
             var material = requestItems.get(0).getMaterial();
 
-            var purpose = MaterialRequestPurpose.valueOf(order.getPurpose().name());
-
             var request = existingRequests.stream()
                 .filter(ep -> ep.getMaterial().hasTheSameId(material))
                 .findFirst()
-                .orElseGet(() -> MaterialRequest.create(material))
-                .forPurchaseOrder(order.getId(), purpose)
-                .setStyle(style)
-                .setCustomer(customer)
+                .orElseGet(MaterialRequest::new)
+                .setMaterial(material)
+                .setSupplier(material.getSupplier())
+                .setIsCustomerSpecified(material.getIsCustomerSpecified())
+                .setPurchaseOrder(order)
+                .setPurpose(MaterialRequestPurpose.valueOf(order.getPurpose().name()))
+                .setStyle(order.getStyle())
+                .setCustomer(order.getCustomer())
                 .setItems(requestItems);
-            request.setIsCustomerSpecified(Boolean.TRUE.equals(material.getIsCustomerSpecified()));
 
             materialRequestRepository.save(request);
             invalidRequests.remove(request);
@@ -98,8 +97,6 @@ public class MaterialManager {
 
     public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
         var bulkBom = bulkMaterial.getGroup().getBom();
-        var customer = bulkBom.getCustomer();
-        var style = bulkBom.getStyle();
 
         var allItems = order.getItems()
             .stream()
@@ -110,7 +107,7 @@ public class MaterialManager {
             .toList();
 
         if (allItems.isEmpty()) {
-            var existingRequests = materialRequestRepository.findByBulkOrderIdAndBulkMaterialId(order.getId(), bulkMaterial.getId());
+            var existingRequests = materialRequestRepository.findByBulkOrder_IdAndBulkMaterial_Id(order.getId(), bulkMaterial.getId());
             for (MaterialRequest request : existingRequests) {
                 removeInvalidMaterialRequest(request);
             }
@@ -118,23 +115,29 @@ public class MaterialManager {
             return;
         }
 
-        var existingRequests = materialRequestRepository.findByBulkOrderIdAndBulkMaterialId(order.getId(), bulkMaterial.getId());
-        var itemGroup = allItems.stream().collect(Collectors.groupingBy(MaterialRequestItem::buildGroupKey));
+        var existingRequests = materialRequestRepository.findByBulkOrder_IdAndBulkMaterial_Id(order.getId(), bulkMaterial.getId());
+        var itemGroup = allItems.stream().collect(Collectors.groupingBy(MaterialRequestItem::groupKey));
         var invalidRequests = new HashSet<>(existingRequests);
 
         for (var entry : itemGroup.entrySet()) {
             var items = entry.getValue();
-            var bomMaterial = items.get(0).getMaterial();
+            var material = items.get(0).getMaterial();
 
             var request = existingRequests.stream()
-                .filter(ep -> ep.getMaterial().hasTheSameId(bomMaterial))
+                .filter(ep -> ep.getMaterial().hasTheSameId(material))
                 .findFirst()
-                .orElseGet(() -> MaterialRequest.create(bomMaterial))
-                .forBulkOrder(order.getId(), bulkMaterial.getBom().getId(), bulkMaterial.getId())
-                .setStyle(style)
-                .setCustomer(customer)
-                .setItems(items);
-            request.setIsCustomerSpecified(bulkMaterial.isCustomerSpecified());
+                .orElseGet(MaterialRequest::new)
+                .setItems(items)
+                .setMaterial(material)
+                .setSupplier(material.getSupplier())
+                .setIsCustomerSpecified(bulkMaterial.isCustomerSpecified())
+                .setBulkOrder(order)
+                .setBulkBom(bulkMaterial.getBom())
+                .setStyle(order.getStyle())
+                .setCustomer(order.getCustomer())
+                .setBulkMaterial(bulkMaterial)
+                .setPurpose(MaterialRequestPurpose.PURCHASE_FOR_BULK);
+            ;
 
             materialRequestRepository.save(request);
             invalidRequests.remove(request);
@@ -147,14 +150,14 @@ public class MaterialManager {
     }
 
     public void removeFor(MaterialPurchaseOrder order) {
-        var requests = materialRequestRepository.findByPurchaseOrderId(order.getId());
+        var requests = materialRequestRepository.findByPurchaseOrder_Id(order.getId());
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
     }
 
     public void removeFor(BulkOrder order) {
-        var requests = materialRequestRepository.findByBulkOrderId(order.getId());
+        var requests = materialRequestRepository.findByBulkOrder_Id(order.getId());
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
@@ -164,7 +167,7 @@ public class MaterialManager {
     }
 
     public void removeFor(BulkMaterial bulkMaterial) {
-        var requests = materialRequestRepository.findByBulkMaterialId(bulkMaterial.getId());
+        var requests = materialRequestRepository.findByBulkMaterial_Id(bulkMaterial.getId());
         for (MaterialRequest request : requests) {
             removeInvalidMaterialRequest(request);
         }
@@ -206,17 +209,16 @@ public class MaterialManager {
         request.completePurchase();
         materialRequestRepository.save(request);
 
-        if (null != request.getBulkMaterialId()) {
-            var hasUnCompleted = materialRequestRepository.existsByBulkMaterialIdAndIsCompleted(request.getBulkMaterialId(), false);
+        if (request.getBulkMaterial() != null) {
+            var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsCompleted(request.getBulkMaterial().getId(), false);
             if (!hasUnCompleted) {
-                var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
+                var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
                 bomMaterial.setProgress(BulkMaterialProgress.COMPLETED);
                 bulkMaterialRepository.save(bomMaterial);
             }
         }
-        if (request.getBulkBomId() != null) {
-            var bulkBom = bulkBomRepository.require(request.getBulkBomId());
-            refreshBulkBomPurchaseProgress(bulkBom);
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
     }
 
@@ -224,10 +226,10 @@ public class MaterialManager {
         request.pendingPurchase();
         materialRequestRepository.save(request);
 
-        if (null != request.getBulkMaterialId()) {
-            var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
-            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterialId(bomMaterial.getId());
-            var transferCount = materialTransferRepository.countByBulkMaterialId(bomMaterial.getId());
+        if (request.getBulkMaterial() != null) {
+            var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
+            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
+            var transferCount = materialTransferScheduleRepository.countByBulkMaterialId(bomMaterial.getId());
             if (purchaseCount > 0 || transferCount > 0) {
                 bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
             } else {
@@ -235,28 +237,27 @@ public class MaterialManager {
             }
             bulkMaterialRepository.save(bomMaterial);
         }
-        if (request.getBulkBomId() != null) {
-            var bulkBom = bulkBomRepository.require(request.getBulkBomId());
-            refreshBulkBomPurchaseProgress(bulkBom);
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
     }
 
-    public void createTransfer(MaterialTransfer transfer) {
+    public void createTransferSchedule(MaterialTransferSchedule transfer) {
         var request = transfer.getRequest();
         //必须先执行,否则下面的allTransfers查询不到
-        materialTransferRepository.save(transfer);
-        var allTransfers = materialTransferRepository.findByRequestId(request.getId());
+        materialTransferScheduleRepository.save(transfer);
+        var allTransfers = materialTransferScheduleRepository.findByRequestId(request.getId());
         request.updateTransferQuantity(allTransfers);
         materialRequestRepository.save(request);
 
         this.pendingPurchase(request);
     }
 
-    public void deleteTransfer(MaterialTransfer transfer) {
+    public void deleteTransferSchedule(MaterialTransferSchedule transfer) {
         var request = transfer.getRequest();
-        materialTransferRepository.delete(transfer);
+        materialTransferScheduleRepository.delete(transfer);
 
-        var allTransfers = materialTransferRepository.findByRequestId(request.getId());
+        var allTransfers = materialTransferScheduleRepository.findByRequestId(request.getId());
         request.updateTransferQuantity(allTransfers);
         materialRequestRepository.save(request);
 
@@ -286,6 +287,7 @@ public class MaterialManager {
 
             return MaterialRequestItem
                 .create(actuallyMaterial.material(), demandQty)
+                .setSupplier(actuallyMaterial.material().getSupplier())
                 .setBulkOrderItemId(bulkOrderItem.getId())
                 .setConsumption(materialConsumption);
         });
@@ -333,7 +335,7 @@ public class MaterialManager {
     }
 
     private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
-        List<MaterialRequest> requests = materialRequestRepository.findByBulkBomId(bulkBom.getId());
+        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
         long demandCount = requests.size();
         long completedCount = requests.stream().filter(MaterialRequest::getIsCompleted).count();
         bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));

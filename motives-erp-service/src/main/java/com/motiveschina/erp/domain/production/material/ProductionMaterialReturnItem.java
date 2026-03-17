@@ -22,9 +22,9 @@ public class ProductionMaterialReturnItem extends AbstractDomainRoot {
     @JoinColumn(name = "production_material_return_id")
     private ProductionMaterialReturn productionMaterialReturn;
 
-    // 对应库存记录
-    @Column(name = "inventory_id")
-    private Long inventoryId;
+    /** 库存 v2 Stock 主键 */
+    @Column(name = "stock_id")
+    private Long stockId;
 
     // 对应物料
     @ManyToOne(fetch = FetchType.LAZY)

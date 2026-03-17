@@ -2,10 +2,9 @@ package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.TransportType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -25,11 +24,6 @@ import java.time.LocalDate;
 @Setter
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
-
-    // 编号
-    @Convert(converter = OrderNoJpaConverter.class)
-    @Column(name = "no", unique = true, length = 50)
-    private OrderNo no;
 
     // 客户
     @ManyToOne(fetch = FetchType.LAZY)
@@ -82,9 +76,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
-    // 生产排产 ID
-    @Column(name = "production_schedule_id")
-    private Long productionScheduleId;
+    // 大货排产（多对一）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
 
     // 加贸手册
     @ManyToOne(fetch = FetchType.LAZY)

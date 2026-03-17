@@ -60,6 +60,9 @@ public class BulkOrderVo {
     @Schema(description = "大货交期日期")
     private LocalDate deliveryDate;
 
+    @Schema(description = "最后走货计划日期")
+    private LocalDate lastShipmentPlanDate;
+
     @Size(max = 500, message = "交货地址长度不能超过500个字符")
     @Schema(description = "交货地址")
     private String deliveryAddress;
@@ -114,7 +117,10 @@ public class BulkOrderVo {
     @Schema(description = "订单状态")
     private BulkOrderStatus status;
 
-    @Size(max = 500, message = "备注长度不能超过500个字符")
+    @Schema(description = "是否已走货")
+    private Boolean isDelivered;
+
+    @Size(max = 500, message = "备注长度不能超过 500 个字符")
     @Schema(description = "备注")
     private String remark;
 

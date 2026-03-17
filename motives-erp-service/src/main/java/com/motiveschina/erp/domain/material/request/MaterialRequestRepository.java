@@ -1,23 +1,70 @@
 package com.motiveschina.erp.domain.material.request;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MaterialRequestRepository extends DomainRepository<MaterialRequest, Long> {
 
-    List<MaterialRequest> findByBulkOrderIdAndBulkMaterialId(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
+    List<MaterialRequest> findByBulkOrder_IdAndBulkMaterial_Id(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
 
-    List<MaterialRequest> findByPurchaseOrderId(@Param("purchaseOrderId") Long purchaseOrderId);
+    List<MaterialRequest> findByPurchaseOrder_Id(@Param("purchaseOrderId") Long purchaseOrderId);
 
-    List<MaterialRequest> findByBulkOrderId(Long id);
+    List<MaterialRequest> findByBulkOrder_Id(Long id);
 
-    List<MaterialRequest> findByBulkMaterialId(Long id);
+    List<MaterialRequest> findByBulkMaterial_Id(Long id);
 
-    List<MaterialRequest> findByBulkBomId(@Param("bulkBomId") Long bulkBomId);
+    @EntityGraph(attributePaths = {
+        MaterialRequest.Fields.material,
+        MaterialRequest.Fields.supplier,
+        MaterialRequest.Fields.customer,
+        MaterialRequest.Fields.style,
+        MaterialRequest.Fields.bulkOrder,
+        MaterialRequest.Fields.bulkBom,
+        MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.purchaseOrder,
+        MaterialRequest.Fields.items
+    })
+    List<MaterialRequest> findByBulkBom_Id(@Param("bulkBomId") Long bulkBomId);
 
-    boolean existsByBulkMaterialIdAndIsCompleted(Long bulkMaterialId, boolean isCompleted);
+    boolean existsByBulkMaterial_IdAndIsCompleted(Long bulkMaterialId, boolean isCompleted);
+
+    @NotNull
+    @EntityGraph(attributePaths = {
+        MaterialRequest.Fields.material,
+        MaterialRequest.Fields.supplier,
+        MaterialRequest.Fields.customer,
+        MaterialRequest.Fields.style,
+        MaterialRequest.Fields.bulkOrder,
+        MaterialRequest.Fields.bulkBom,
+        MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.purchaseOrder,
+        MaterialRequest.Fields.items
+    })
+    Page<MaterialRequest> findAll(@Nullable Specification<MaterialRequest> spec, @NotNull Pageable pageable);
+
+    @EntityGraph(attributePaths = {
+        MaterialRequest.Fields.material,
+        MaterialRequest.Fields.supplier,
+        MaterialRequest.Fields.customer,
+        MaterialRequest.Fields.style,
+        MaterialRequest.Fields.bulkOrder,
+        MaterialRequest.Fields.bulkBom,
+        MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.purchaseOrder,
+        MaterialRequest.Fields.items
+    })
+    @Query("SELECT r FROM MaterialRequest r WHERE r.id = :id")
+    Optional<MaterialRequest> findByIdWithDetail(@Param("id") Long id);
 }

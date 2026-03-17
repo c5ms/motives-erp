@@ -44,10 +44,7 @@ public class BulkBomGroupDto {
     @Schema(description = "按尺码配置")
     private Boolean configBySize;
 
-    @Schema(description = "分用量")
-    private Boolean isConsumptionSeparated;
-
-    @Schema(description = "是否默认BOM", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "是否默认 BOM", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isDefault;
 
     @Schema(description = "SKU列表", accessMode = Schema.AccessMode.READ_ONLY)

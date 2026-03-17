@@ -1,6 +1,6 @@
 <template>
   <div :class="{'rich-cell-box':border}">
-    <div class="font-semibold">
+    <div class="font-semibold space-x-1">
       <app-tag v-if="showBizType" plain>供应商</app-tag>
       <span>{{ props.supplier?.shortName }}</span>
     </div>

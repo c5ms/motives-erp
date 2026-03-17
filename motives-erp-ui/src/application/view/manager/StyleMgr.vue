@@ -73,7 +73,8 @@
                 </div>
               </div>
               <div class="shrink-0 w-24 h-24 border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden rounded">
-                <img :alt="style.styleName" :src="style.styleImageUrl || `https://picsum.photos/seed/${style.id ?? 0}/200/200`" class="w-full h-full object-cover" @error="(e: Event) => (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${style.id ?? 0}/200/200`"/>
+                <img v-if="styleImageUrl(style)" :src="styleImageUrl(style)" :alt="style.styleName" class="w-full h-full object-cover rounded"/>
+                <div v-else class="w-full h-full flex items-center justify-center text-gray-400 text-xs">暂无图片</div>
               </div>
             </div>
             <template #footer>
@@ -124,10 +125,16 @@
               <el-form-item label="备注说明" prop="remark" class="col-span-2">
                 <el-input v-model.trim="styleEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
               </el-form-item>
-              <el-form-item label="款式图" prop="styleImageUrl" class="col-span-2">
-                <el-input v-model.trim="styleEditor.data.styleImageUrl" clearable maxlength="500" placeholder="图片URL，暂支持粘贴链接；未填时显示随机占位图"/>
-                <div class="mt-2">
-                  <img :src="styleEditor.data.styleImageUrl || `https://picsum.photos/seed/${styleEditor.data.id ?? 'new'}/200/200`" alt="款式图" class="w-32 h-32 object-cover rounded border border-gray-200"/>
+              <el-form-item label="款式图" prop="styleImageFileId" class="col-span-2">
+                <div class="flex items-start gap-4">
+                  <div>
+                    <el-button type="primary" @click="selectAndUploadImage">选择图片</el-button>
+                    <el-button v-if="styleEditor.data.styleImageFileId" type="danger" @click="clearImage">清除图片</el-button>
+                  </div>
+                  <div class="shrink-0">
+                    <img v-if="styleImagePreviewUrl" :src="styleImagePreviewUrl" alt="款式图预览" class="w-32 h-32 object-cover rounded border border-gray-200"/>
+                    <div v-else class="w-32 h-32 flex items-center justify-center bg-gray-100 border border-gray-200 rounded text-gray-400 text-xs">暂无款式图片</div>
+                  </div>
                 </div>
               </el-form-item>
             </el-form>
@@ -145,6 +152,7 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import styleApi from '@/application/api/styleApi.ts';
+import sysFileApi from '@/application/api/sysFileApi.ts';
 import type {StyleDto} from '@/application/model/dto/StyleDto';
 import type {StyleQuery} from '@/application/model/query/StyleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -163,11 +171,47 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import utils from "@/framework/util/Utils.ts";
+import {computed} from "vue";
 
 const styleForm = useTemplateRef<FormInstance>('styleForm');
 const styleEditor = useDataEditor<StyleDto>();
 const styleGrid = useDataGrid<StyleDto>();
 const styleGridParams = useDataGridParams<StyleQuery>({});
+
+const STYLE_IMAGE_DIRECTORY = '/style';
+
+const styleImageUrl = (style: StyleDto) => {
+  const id = style?.styleImageFileId ?? style?.styleImageFile?.id;
+  return id ? sysFileApi.getPreviewUrl(id) : '';
+};
+
+const styleImagePreviewUrl = computed(() => {
+  const id = styleEditor.data.styleImageFileId ?? styleEditor.data.styleImageFile?.id;
+  return id ? sysFileApi.getPreviewUrl(id) : '';
+});
+
+const selectAndUploadImage = async () => {
+  try {
+    const files = await utils.files.select({ accept: 'image/*' });
+    const file = files[0];
+    if (!file) return;
+    const result = await sysFileApi.upload(STYLE_IMAGE_DIRECTORY, file).await();
+    if (result?.id != null) {
+      styleEditor.data.styleImageFileId = result.id;
+      styleEditor.data.styleImageFile = result;
+    }
+  } catch (e) {
+    if ((e as Error)?.message !== '未选择文件') {
+      Notifier.messageError('图片上传失败');
+    }
+  }
+};
+
+const clearImage = () => {
+  styleEditor.data.styleImageFileId = undefined;
+  styleEditor.data.styleImageFile = undefined;
+};
 
 const queryStyle = async (reset: boolean = false) => {
   try {

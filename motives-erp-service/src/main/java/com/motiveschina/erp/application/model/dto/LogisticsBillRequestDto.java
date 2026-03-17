@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.financial.LogisticsBillRequestFeeType;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestPayeeType;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -49,6 +50,10 @@ public class LogisticsBillRequestDto {
 
     @Schema(description = "备注")
     private String remark;
+
+    @NotBlank(message = "币种不能为空")
+    @Schema(description = "币种", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String currency;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private LogisticsBillRequestStatus status;

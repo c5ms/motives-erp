@@ -34,11 +34,9 @@ import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import MaterialPurchaseScheduleStatus from "@/application/model/enums/MaterialPurchaseScheduleStatus.ts";
+import MaterialTransferScheduleStatus from "@/application/model/enums/MaterialTransferScheduleStatus.ts";
 import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
-import InventoryType from "@/application/model/enums/InventoryType.ts";
-import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
-import InventorySource from "@/application/model/enums/InventorySource.ts";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import MaterialPurchaseOrderPurpose from "@/application/model/enums/MaterialPurchaseOrderPurpose.ts";
 import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
@@ -53,15 +51,14 @@ import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
 import TransportType from "@/application/model/enums/TransportType.ts";
-import InventoryTransferOrderStatus from "@/application/model/enums/InventoryTransferOrderStatus.ts";
-import InventoryTransferOrderBusinessType from "@/application/model/enums/InventoryTransferOrderBusinessType.ts";
-import InventoryTransferOrderType from "@/application/model/enums/InventoryTransferOrderType.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import ProductionMaterialReturnStatus from "@/application/model/enums/ProductionMaterialReturnStatus.ts";
 import WarehouseType from "@/application/model/enums/WarehouseType.ts";
-import InventoryLogWay from "@/application/model/enums/InventoryLogWay.ts";
-import InventoryLogOperation from "@/application/model/enums/InventoryLogOperation.ts";
-import InventoryCollateOrderStatus from "@/application/model/enums/InventoryCollateOrderStatus.ts";
+import StockCollateOrderStatus from "@/application/model/enums/StockCollateOrderStatus.ts";
+import StockStatus from "@/application/model/enums/StockStatus.ts";
+import StockType from "@/application/model/enums/StockType.ts";
+import StockTransactionType from "@/application/model/enums/StockTransactionType.ts";
+import StockTransactionBiz from "@/application/model/enums/StockTransactionBiz.ts";
+import StockTransferOrderStatus from "@/application/model/enums/StockTransferOrderStatus.ts";
 import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import SampleOrderStatus from "@/application/model/enums/SampleOrderStatus.ts";
 import SampleOrderType from "@/application/model/enums/SampleOrderType.ts";
@@ -92,6 +89,7 @@ export default {
   MaterialNature: Dictionary.fromObject(MaterialNature),
   MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
   MaterialPurchaseScheduleStatus: Dictionary.fromObject(MaterialPurchaseScheduleStatus),
+  MaterialTransferScheduleStatus: Dictionary.fromObject(MaterialTransferScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
@@ -117,9 +115,6 @@ export default {
   SettlementRequestOrderFeeDetailType: Dictionary.fromObject(SettlementRequestOrderFeeDetailType),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
-  InventoryType: Dictionary.fromObject(InventoryType),
-  InventoryStatus: Dictionary.fromObject(InventoryStatus),
-  InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
   MaterialPurchaseOrderPurpose: Dictionary.fromObject(MaterialPurchaseOrderPurpose),
   MaterialSampleOrderStatus: Dictionary.fromObject(MaterialSampleOrderStatus),
@@ -132,15 +127,14 @@ export default {
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),
   TransportType: Dictionary.fromObject(TransportType),
-  InventoryTransferOrderStatus: Dictionary.fromObject(InventoryTransferOrderStatus),
-  InventoryTransferOrderBusinessType: Dictionary.fromObject(InventoryTransferOrderBusinessType),
-  InventoryTransferOrderType: Dictionary.fromObject(InventoryTransferOrderType),
-  InventoryLocationType: Dictionary.fromObject(InventoryLocationType),
   ProductionMaterialReturnStatus: Dictionary.fromObject(ProductionMaterialReturnStatus),
   WarehouseType: Dictionary.fromObject(WarehouseType),
-  InventoryLogWay: Dictionary.fromObject(InventoryLogWay),
-  InventoryLogOperation: Dictionary.fromObject(InventoryLogOperation),
-  InventoryCollateOrderStatus: Dictionary.fromObject(InventoryCollateOrderStatus),
+  StockCollateOrderStatus: Dictionary.fromObject(StockCollateOrderStatus),
+  StockStatus: Dictionary.fromObject(StockStatus),
+  StockType: Dictionary.fromObject(StockType),
+  StockTransactionType: Dictionary.fromObject(StockTransactionType),
+  StockTransactionBiz: Dictionary.fromObject(StockTransactionBiz),
+  StockTransferOrderStatus: Dictionary.fromObject(StockTransferOrderStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
   SampleOrderStatus: Dictionary.fromObject(SampleOrderStatus),
   SampleOrderType: Dictionary.fromObject(SampleOrderType),

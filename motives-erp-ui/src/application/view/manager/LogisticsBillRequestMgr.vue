@@ -42,6 +42,14 @@
             placeholder="全部"
           />
         </app-grid-param>
+        <app-grid-param label="币种">
+          <app-dict-select
+            v-model="gridParams.query.currency"
+            :dictionary="BizDictionary.Currency"
+            clearable
+            placeholder="全部"
+          />
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -78,6 +86,13 @@
             :formatter="appGridFormatter.onEmpty('-')"
           />
           <el-table-column
+            label="币种"
+            prop="currency"
+            width="80"
+            align="center"
+            :formatter="appGridFormatter.dict(BizDictionary.Currency)"
+          />
+          <el-table-column
             label="状态"
             prop="status"
             width="100"
@@ -85,7 +100,7 @@
             :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestStatus)"
           />
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: SystemDefaults.currency}) }}</span>
+            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemDefaults.currency}) }}</span>
           </el-table-column>
           <el-table-column label="是否垫付" prop="advancePayment" width="90" align="center" v-slot="{row}">
             <span>{{ row.advancePayment ? '是' : '否' }}</span>
@@ -143,6 +158,15 @@
             <el-form-item label="收款方" prop="forwarderId" :rules="[{required: true, message: '收款方必填'}]">
               <forwarder-select-v2 v-model="editor.data.forwarderId"/>
             </el-form-item>
+            <el-form-item label="币种" prop="currency" :rules="[{required: true, message: '币种必选'}]">
+              <app-dict-select
+                v-model="editor.data.currency"
+                :dictionary="BizDictionary.Currency"
+                clearable
+                placeholder="请选择币种"
+                class="w-full"
+              />
+            </el-form-item>
             <el-form-item label="是否垫付" prop="advancePayment">
               <el-switch v-model="editor.data.advancePayment"/>
             </el-form-item>
@@ -186,6 +210,7 @@ import logisticsBillRequestApi from "@/application/api/logisticsBillRequestApi.t
 import type {LogisticsBillRequestDto} from "@/application/model/dto/LogisticsBillRequestDto.ts";
 import type {LogisticsBillRequestQuery} from "@/application/model/query/LogisticsBillRequestQuery.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
 import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
@@ -222,6 +247,7 @@ const handleCreate = () => {
   editor.edit({
     advancePayment: false,
     status: LogisticsBillRequestStatus.DRAFT.name,
+    currency: undefined,
   } as LogisticsBillRequestDto);
 };
 

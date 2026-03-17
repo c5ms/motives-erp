@@ -1,6 +1,9 @@
 package com.motiveschina.erp.domain.material.purchase;
 
 import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -29,7 +32,7 @@ import java.util.List;
 @FieldNameConstants
 public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
-    // 采购申请来源
+    // 物料需求
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "request_id")
     private MaterialRequest request;
@@ -49,16 +52,19 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     private Supplier supplier;
 
     // 关联大货订单
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
     // 关联大货物料
-    @Column(name = "bulk_material_id")
-    private Long bulkMaterialId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_material_id")
+    private BulkMaterial bulkMaterial;
 
     // 关联采购单
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "purchase_order_id")
+    private MaterialPurchaseOrder purchaseOrder;
 
     // 用途 大货采购/客户备料/自主备料/物料销售
     @Enumerated(EnumType.STRING)

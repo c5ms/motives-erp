@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -71,4 +72,7 @@ public class BulkBomDto {
 
     @Schema(description = "分组列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomGroupDto> groups;
+
+    @Schema(description = "图片列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<SysFileVo> images;
 }

@@ -48,6 +48,7 @@ public class LogisticsBillRequestService {
             .and(query.getPayeeType() != null, (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.payeeType), query.getPayeeType()))
             .and(query.getAdvancePayment() != null, (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.advancePayment), query.getAdvancePayment()))
             .and(query.getStatus() != null, (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.status), query.getStatus()))
+            .and(StringUtils.isNotBlank(query.getCurrency()), (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.currency), query.getCurrency()))
             .getSpec();
         return logisticsBillRequestRepository.findAll(spec, pageable).map(converter::toQueryResult);
     }
@@ -65,6 +66,7 @@ public class LogisticsBillRequestService {
         bill.setAdvancePayment(dto.getAdvancePayment());
         bill.setRemark(dto.getRemark());
         bill.setPayeeType(dto.getPayeeType());
+        bill.setCurrency(dto.getCurrency());
 
         if (bill.isNew()) {
             bill.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_LOGISTICS_BILL_ORDER));

@@ -3,6 +3,7 @@ import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import type { BulkBomQuery } from "@/application/model/query/BulkBomQuery"
 import type { BulkBomDto } from "@/application/model/dto/BulkBomDto"
 import type { BulkBomGroupDto } from "@/application/model/dto/BulkBomGroupDto"
+import type { SysFileDto } from "@/application/model/dto/SysFileDto"
 import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
@@ -61,6 +62,18 @@ const bulkBomApi = {
 
   deleteBom(bomId: number) {
     return client.post(`bulkBom.deleteBom?bomId=${bomId}`);
+  },
+
+  listImages(bomId: number) {
+    return client.get<SysFileDto[]>(`bulkBom.listImages?bomId=${bomId}`);
+  },
+
+  addImage(bomId: number, sysFileId: number) {
+    return client.post<SysFileDto>(`bulkBom.addImage?bomId=${bomId}&sysFileId=${sysFileId}`);
+  },
+
+  removeImage(bomId: number, sysFileId: number) {
+    return client.post(`bulkBom.removeImage?bomId=${bomId}&sysFileId=${sysFileId}`);
   }
 };
 

@@ -8,7 +8,6 @@ import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -23,7 +22,6 @@ public class BulkShipmentConverter {
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final CusExpRequestRepository cusExpRequestRepository;
     private final CusExpDecRepository cusExpDecRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ModelMapper modelMapper;
 
@@ -48,16 +46,15 @@ public class BulkShipmentConverter {
             .setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> modelMapper.map(c, CusExpRequestVo.class)).orElse(null))
             .setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> modelMapper.map(c, CusExpDecVo.class)).orElse(null));
 
-        if (shipment.getProductionScheduleId() != null) {
-            var schedule = productionScheduleRepository.findById(shipment.getProductionScheduleId()).orElse(null);
-            if (schedule != null) {
-                var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
-                var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
-                    .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
-                    .sum();
-                scheduleVo.setProducedQty(producedQty);
-                dto.setProductionSchedule(scheduleVo);
-            }
+        var schedule = shipment.getProductionSchedule();
+        if (schedule != null) {
+            dto.setProductionScheduleId(schedule.getId());
+            var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
+            var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+                .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
+                .sum();
+            scheduleVo.setProducedQty(producedQty);
+            dto.setProductionSchedule(scheduleVo);
         }
 
         if (shipment.getEmlHead() != null) {

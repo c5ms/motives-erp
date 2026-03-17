@@ -12,8 +12,8 @@
     <el-table :data="editableItems" border empty-text="暂无收料单条目" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="center" label="ID" prop="item.id" width="80"/>
       <el-table-column label="业务" prop="bulkOrder.no" width="250" v-slot="{row}">
-        <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-        <material-purchase-order-cell v-if="row.item.purchaseOrder" :order="row.item.purchaseOrder" border/>
+        <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
+        <material-purchase-order-cell v-else-if="row.item.purchaseOrder" :order="row.item.purchaseOrder" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
         <material-cell v-if="row.item.material" :material="row.item.material" :columns="2" show-main border/>

@@ -14,9 +14,6 @@ public class BulkMaterialVo {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "名称")
-    private String name;
-
     @Schema(description = "类型")
     private MaterialCategory category;
 
@@ -35,13 +32,13 @@ public class BulkMaterialVo {
     @Schema(description = "报价单耗")
     private BigDecimal quotationConsumption;
 
-    @Schema(description = "订料单耗")
-    private BigDecimal orderConsumption;
+    @Schema(description = "采购单耗")
+    private BigDecimal purchaseConsumption;
 
-    @Schema(description = "是否分用量")
-    private Boolean isConsumptionSeparated;
+    @Schema(description = "大货单耗")
+    private BigDecimal bulkConsumption;
 
-    @Schema(description = "是否按SKU配置物料")
+    @Schema(description = "是否按 SKU 配置物料")
     private Boolean isSkuBased;
 
     @Schema(description = "备注")

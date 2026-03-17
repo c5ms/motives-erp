@@ -50,9 +50,6 @@ public class BulkBomGroup extends AbstractDomainRoot {
     @Column(name = "config_by_size")
     private boolean configBySize;
 
-    @Column(name = "is_consumption_separated")
-    private boolean isConsumptionSeparated = false;
-
     @Column(name = "is_default")
     private boolean isDefault = false;
 

@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 @Schema(description = "可用样衣库存（供领用选择）")
 public class SampleUsageInventoryVo {
 
-    @Schema(description = "库存ID")
-    private Long inventoryId;
+    @Schema(description = "库存 v2 Stock ID")
+    private Long stockId;
 
 
     @Schema(description = "颜色")

@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
@@ -31,11 +32,14 @@ public class BulkBomConverter {
 
     public BulkBomDto toDto(BulkBom bom) {
         if (bom == null) return null;
-        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class);
+        var dto = BeanUtil.copyProperties(bom, BulkBomDto.class, BulkBom.Fields.groups, BulkBom.Fields.images);
         dto.setCustomer(Optional.ofNullable(bom.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
         dto.setStyleId(bom.getStyle() != null ? bom.getStyle().getId() : null);
         dto.setStyle(Optional.ofNullable(bom.getStyle()).map(s -> BeanUtil.copyProperties(s, com.motiveschina.erp.application.model.vo.StyleVo.class)).orElse(null));
         dto.setGroups(CollectionUtils.emptyIfNull(bom.getGroups()).stream().map(this::toDto).toList());
+        dto.setImages(CollectionUtils.emptyIfNull(bom.getImages()).stream()
+            .map(f -> BeanUtil.copyProperties(f, SysFileVo.class))
+            .toList());
         return dto;
     }
 
@@ -70,7 +74,6 @@ public class BulkBomConverter {
         dto.setMaterial(Optional.ofNullable(material.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
         dto.setBomId(Optional.ofNullable(material.getBom()).map(DomainRoot::getId).orElse(null));
         dto.setSkuConfigs(CollectionUtils.emptyIfNull(material.getSkuConfigs()).stream().map(this::toBulkMaterialSkuConfigDto).toList());
-        dto.setConsumptions(BeanUtil.copyToList(CollectionUtils.emptyIfNull(material.getConsumptions()), BulkMaterialConsumptionDto.class));
         return dto;
     }
 

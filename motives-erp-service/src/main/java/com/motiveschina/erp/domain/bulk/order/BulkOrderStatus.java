@@ -12,6 +12,10 @@ public enum BulkOrderStatus implements DomainEnum {
      */
     EFFECTIVE,
     /**
+     * 已走货
+     */
+    DELIVERED,
+    /**
      * 已撤销
      */
     REVOKED

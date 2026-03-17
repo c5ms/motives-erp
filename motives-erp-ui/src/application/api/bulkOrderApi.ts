@@ -14,6 +14,10 @@ const bulkOrderApi = {
     return client.get<BulkOrderDto>(`bulkOrder.getById?id=${id}`);
   },
 
+  search(keyword: string) {
+    return client.get<PageResult<BulkOrderDto>>("bulkOrder.query", { no: keyword || "", page: 0, size: 20 }).then(r => r?.items ?? []);
+  },
+
   getByNo(no: string) {
     return client.get<BulkOrderDto>(`bulkOrder.getByNo?no=${no}`);
   },

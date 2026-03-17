@@ -44,9 +44,10 @@
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
               <el-button :icon="CopyDocument" title="复制" type="primary" @click="handleCopyReceipt(row)"/>
+              <el-button :disabled="!canRevoke(row)" title="撤销" type="warning" @click="handleRevokeReceipt(row)">撤销</el-button>
               <el-button :disabled="!canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteReceipt(row)"/>
             </el-button-group>
           </el-table-column>
@@ -128,6 +129,28 @@ const queryReceipt = async (reset: boolean = false) => {
 
 const canDelete = (receipt: MaterialPurchaseReceiptDto) => {
   return !!receipt?.id && MaterialPurchaseReceiptService.canDelete(receipt);
+};
+
+const canRevoke = (receipt: MaterialPurchaseReceiptDto) => {
+  return !!receipt?.id && MaterialPurchaseReceiptService.canRevoke(receipt);
+};
+
+const handleRevokeReceipt = async (receipt: MaterialPurchaseReceiptDto) => {
+  if (!canRevoke(receipt)) {
+    Notifier.messageWarning('只有已生效的收料单可撤销');
+    return;
+  }
+  await Notifier.messageConfirm('确认撤销该收料单吗？撤销后将回滚库存。');
+  try {
+    receiptGrid.startLoading();
+    await materialPurchaseReceiptApi.revoke(receipt.id!);
+    Notifier.messageSuccess('收料单已撤销');
+    await queryReceipt();
+  } catch (e) {
+    Notifier.messageError((e as Error).message || '撤销失败');
+  } finally {
+    receiptGrid.finishLoading();
+  }
 };
 
 const handleCopyReceipt = (receipt: MaterialPurchaseReceiptDto) => {

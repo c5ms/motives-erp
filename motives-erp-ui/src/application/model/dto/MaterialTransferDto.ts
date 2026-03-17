@@ -21,21 +21,17 @@ export interface MaterialTransferDto {
   purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
-  inventoryId?: number;
+  /** 库存 v2 ID，调拨来源库存 */
+  stockId?: number | null;
   transferQty?: number;
   effectiveQty?: number;
   receivedQty?: number;
+  /** 调拨状态：ORDER_PENDING / ORDER_DRAFT / ORDER_EFFECTIVE */
+  transferStatus?: string;
   originalFactoryId?: number;
   originalFactory?: Partial<FactoryDto>;
   receiveFactoryId?: number;
   receiveFactory?: Partial<FactoryDto>;
-  inventoryTransferOrderId?: number;
-  inventoryTransferOrderNo?: string;
-  inventoryTransferOrderStatus?: string;
-  inventorySourceFactory?: Partial<FactoryDto>;
-  inventoryTargetFactory?: Partial<FactoryDto>;
-  locationType?: string;
-  targetLocationType?: string;
   currency?: string;
   unitPrice?: number;
   remark?: string;

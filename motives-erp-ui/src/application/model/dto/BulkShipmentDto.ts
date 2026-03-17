@@ -14,7 +14,6 @@ export interface BulkShipmentDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
-  no?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   styleId?: number;

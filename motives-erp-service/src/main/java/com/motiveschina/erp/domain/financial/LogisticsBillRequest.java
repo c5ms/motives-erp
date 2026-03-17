@@ -51,6 +51,9 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
+    @Column(name = "currency", length = 20)
+    private String currency;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private LogisticsBillRequestStatus status = LogisticsBillRequestStatus.DRAFT;

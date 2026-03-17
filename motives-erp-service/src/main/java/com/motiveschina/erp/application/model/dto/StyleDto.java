@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.sys.style.StyleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -65,7 +66,9 @@ public class StyleDto {
     @Schema(description = "备注说明")
     private String remark;
 
-    @Size(max = 500)
-    @Schema(description = "款式图URL")
-    private String styleImageUrl;
+    @Schema(description = "款式图文件ID")
+    private Long styleImageFileId;
+
+    @Schema(description = "款式图文件", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileVo styleImageFile;
 }

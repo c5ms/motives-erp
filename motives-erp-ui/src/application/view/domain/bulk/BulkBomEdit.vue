@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="planDetail.isLoading" :is-ready="planDetail.isReady" use-scrollbar>
+  <app-page :is-ready="planDetail.isReady" use-scrollbar>
     <hero-header :title="planDetail.data!.no ?? '物料清单'">
       <template #meta>
         <div class="space-x-1">
@@ -31,7 +31,7 @@
         <app-panel :icon="InfoFilled" title="款式" class="w-55">
           <style-card :style="planDetail.data?.style"/>
         </app-panel>
-        <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息" class="grow">
+        <app-panel :icon="Odometer"  title="物料清单信息" class="grow">
           <template #buttons>
             <el-button v-if="planDetail.isEditing" :icon="Document" :loading="planDetail.isWriting" type="success" @click="handleSavePlan()">保存</el-button>
             <el-button v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :icon="Edit" :loading="planDetail.isWriting" type="primary" @click="planDetail.startEdit()">修改</el-button>
@@ -61,6 +61,32 @@
                 <el-input v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
               </el-form-item>
             </el-form>
+          </template>
+        </app-panel>
+        <app-panel v-if="planDetail.data?.id" :icon="Picture" title="图片集" class="w-70 shrink-0 hidden" >
+          <template #buttons>
+            <el-button v-if="planDetail.isEditing" size="small" type="primary" @click="selectAndUploadBomImage">上传图片</el-button>
+          </template>
+          <template #default>
+            <div class="grid grid-cols-2 gap-2">
+              <div v-for="img in planDetail.data?.images" :key="img.id" class="relative group ">
+                <el-image  :src="bomImageUrl(img)"
+                  class="w-30 h-30 rounded border border-gray-200 object-cover"
+                  fit="cover"  />
+                <el-button v-if="planDetail.isEditing"
+                  :icon="Delete"
+                  class="absolute -top-1 -right-1 opacity-90 group-hover:opacity-100"
+                  circle
+                  size="small"
+                  type="danger"
+                  @click="handleRemoveBomImage(img)"  />
+              </div>
+            </div>
+            <el-empty v-if="!planDetail.data?.images?.length" class="h-50">
+              <template #description>
+                <div class="text-center text-xs">暂无图片，在编辑状态下可上传</div>
+              </template>
+            </el-empty>
           </template>
         </app-panel>
       </div>
@@ -129,19 +155,15 @@
             </div>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="110"/>
-          <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="已获取" width="110">
+          <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="已规划" width="110">
             <span>{{ (row.transferQty || 0) + (row.purchaseQty || 0) }}</span>
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="采购进度" width="160">
             <progress-line :total="row.demandQty" :value="(row.transferQty||0)+(row.purchaseQty||0)" warning-if-overflow/>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="未采数量" prop="pendingQty" width="110"/>
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="90"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="90"/>
-          <el-table-column v-slot="{row}" align="center" label="采购完成" width="100">
-            <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
-            <app-tag v-else type="primary">未完成</app-tag>
-          </el-table-column>
+          <el-table-column prop="isCompleted" v-slot="{row}" align="center" label="采购完成" width="100" :formatter="appGridFormatter.yesOrNo('已完成', '未完成')"/>
           <el-table-column v-slot="{row}" label="订单" width="180">
             <div class="space-y-0.5">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
@@ -159,12 +181,14 @@
 
 <script lang="ts" setup>
 import {reactive, useTemplateRef} from "vue";
-import {Check, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer} from "@element-plus/icons-vue";
+import {Check, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer, Picture} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
+import sysFileApi from "@/application/api/sysFileApi.ts";
+import utils from "@/framework/util/Utils.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -200,6 +224,47 @@ const state = reactive({
 })
 
 const materialPlansLoading = useLoading()
+
+const BOM_IMAGE_DIRECTORY = '/bulkBom'
+
+const bomImageUrl = (img: { id?: number }) => {
+  const id = img?.id
+  return id ? sysFileApi.getPreviewUrl(id) : ''
+}
+
+const selectAndUploadBomImage = async () => {
+  if (!planDetail.data?.id) return
+  try {
+    const files = await utils.files.select({ accept: 'image/*' })
+    const file = files[0]
+    if (!file) return
+    const result = await sysFileApi.upload(BOM_IMAGE_DIRECTORY, file).await()
+    if (result?.id != null) {
+      const added = await bulkBomApi.addImage(planDetail.data.id, result.id)
+      if (!planDetail.data.images) planDetail.data.images = []
+      planDetail.data.images.push(added)
+      notifier.messageSuccess('图片已添加')
+    }
+  } catch (e) {
+    if ((e as Error)?.message !== '未选择文件') {
+      notifier.messageError('上传失败: ' + (e as Error).message)
+    }
+  }
+}
+
+const handleRemoveBomImage = async (img: { id?: number }) => {
+  if (img?.id == null || !planDetail.data?.id) return
+  try {
+    await notifier.messageConfirm('确定删除该图片吗？')
+    await bulkBomApi.removeImage(planDetail.data.id, img.id)
+    if (planDetail.data?.images) {
+      planDetail.data.images = planDetail.data.images.filter((i) => i.id !== img.id)
+    }
+    notifier.messageSuccess('已删除')
+  } catch (e) {
+    if (e !== 'cancel') notifier.messageError('删除失败')
+  }
+}
 
 const loadMaterialPlans = async () => {
   if (!planDetail.data?.id) return

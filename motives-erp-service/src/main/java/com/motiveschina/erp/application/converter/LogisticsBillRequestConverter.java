@@ -41,6 +41,7 @@ public class LogisticsBillRequestConverter {
         }
         dto.setAdvancePayment(entity.getAdvancePayment());
         dto.setRemark(entity.getRemark());
+        dto.setCurrency(entity.getCurrency());
         dto.setStatus(entity.getStatus());
         return dto;
     }

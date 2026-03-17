@@ -25,9 +25,7 @@ public class MaterialPurchaseScheduleConverter {
 
     private final ModelMapper modelMapper;
 
-    private final BulkOrderRepository bulkOrderRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
 
     public Optional<MaterialPurchaseScheduleDto> toDto(Long id) {
         if (id == null) {
@@ -45,14 +43,9 @@ public class MaterialPurchaseScheduleConverter {
             .setMaterial(Optional.ofNullable(purchaseSchedule.getMaterial()).map(this::toMaterialVo).orElse(null))
             .setSupplier(Optional.ofNullable(purchaseSchedule.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomer(Optional.ofNullable(purchaseSchedule.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setBulkOrder(Optional.ofNullable(purchaseSchedule.getBulkOrderId())
-                .flatMap(bulkOrderRepository::findById)
-                .map((element) -> modelMapper.map(element, BulkOrderVo.class))
-                .orElse(null))
-            .setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrderId())
-                .flatMap(materialPurchaseOrderRepository::findById)
-                .map((element) -> modelMapper.map(element, MaterialPurchaseOrderVo.class))
-                .orElse(null))
+            .setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null)
+            .setBulkOrder(Optional.ofNullable(purchaseSchedule.getBulkOrder()).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrder()).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
             .setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null)
             .setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setContract(Optional.ofNullable(purchaseSchedule.getContract()).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null));

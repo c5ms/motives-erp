@@ -4,13 +4,12 @@ import com.motiveschina.erp.application.converter.SampleUsageConverter;
 import com.motiveschina.erp.application.model.dto.SampleUsageDto;
 import com.motiveschina.erp.application.model.query.SampleUsageQuery;
 import com.motiveschina.erp.application.model.vo.SampleUsageInventoryVo;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageRepository;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageStatus;
-import com.motiveschina.erp.domain.inventory.Inventory;
-import com.motiveschina.erp.domain.inventory.InventoryRepository;
+import com.motiveschina.erp.domain.inventory.stock.StockRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -35,8 +34,8 @@ public class SampleUsageService {
     private final SampleUsageRepository sampleUsageRepository;
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
-    private final InventoryRepository inventoryRepository;
-    private final InventoryManager inventoryManager;
+    private final StockManager stockManager;
+    private final StockRepository stockRepository;
     private final SampleUsageConverter sampleUsageConverter;
     private final ModelMapper modelMapper;
 
@@ -65,7 +64,7 @@ public class SampleUsageService {
         AssertionUtils.must(usage.getQuantity() != null && usage.getQuantity() > 0, "请填写领用数量");
         usage.setStatus(SampleUsageStatus.EFFECTIVE);
         sampleUsageRepository.save(usage);
-        inventoryManager.deductForSampleUsage(usage);
+        stockManager.deductForSampleUsage(usage);
         return sampleUsageConverter.toDto(sampleUsageRepository.findWithItemsById(id).orElseThrow());
     }
 
@@ -80,7 +79,7 @@ public class SampleUsageService {
     public SampleUsageDto revoke(Long id) {
         var usage = sampleUsageRepository.require(id);
         AssertionUtils.must(usage.getStatus() == SampleUsageStatus.EFFECTIVE, "只有已生效状态可撤销");
-        inventoryManager.cancelSampleUsage(usage);
+        stockManager.cancelSampleUsage(usage);
         usage.setStatus(SampleUsageStatus.CANCELED);
         return sampleUsageConverter.toDto(sampleUsageRepository.save(usage));
     }
@@ -98,23 +97,17 @@ public class SampleUsageService {
 
 
     @Transactional(readOnly = true)
-    public List<Inventory> listAvailableInventory(Long usageId) {
-        var usage = sampleUsageRepository.require(usageId);
-        AssertionUtils.must(usage.getStatus() == SampleUsageStatus.DRAFT || usage.getStatus() == SampleUsageStatus.CANCELED, "只有草稿或已撤销状态可查询可用库存");
-        return inventoryRepository.findAvailableSampleGarment(usage.getCustomer().getId(), usage.getStyle().getId());
-    }
-
-    @Transactional(readOnly = true)
     public List<SampleUsageInventoryVo> listAvailableInventory(Long customerId, Long styleId) {
-        var style = styleRepository.require(styleId);
-        return inventoryRepository.findAvailableSampleGarment(customerId, style.getId()).stream()
-            .map(inv -> {
-                if (inv == null) return null;
-                var vo = modelMapper.map(inv, SampleUsageInventoryVo.class);
-                vo.setAvailableQty(inv.getQuantity().getAvailableQty());
+        var stocks = stockRepository.findSampleGarmentByStyleId(styleId).stream()
+            .filter(s -> customerId == null ? s.getCustomer() == null : s.getCustomer() != null && s.getCustomer().getId().equals(customerId))
+            .toList();
+        return stocks.stream()
+            .map(s -> {
+                var vo = new SampleUsageInventoryVo();
+                vo.setStockId(s.getId());
+                vo.setAvailableQty(s.getQuantity() != null ? s.getQuantity().getAvailableQty() : null);
                 return vo;
             })
-            .filter(Objects::nonNull)
             .toList();
     }
 

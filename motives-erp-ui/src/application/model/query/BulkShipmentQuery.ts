@@ -1,5 +1,4 @@
 export interface BulkShipmentQuery {
-  no?: string;
   customerId?: number;
   invoiceNo?: string;
   status?: string;

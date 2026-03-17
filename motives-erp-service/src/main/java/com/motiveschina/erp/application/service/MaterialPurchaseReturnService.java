@@ -6,8 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReturnItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReturnQuery;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.receive.*;
@@ -38,7 +37,7 @@ public class MaterialPurchaseReturnService {
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
 
     private final PurchaseManager purchaseManager;
-    private final InventoryManager inventoryManager;
+    private final StockManager stockManager;
     private final MaterialPurchaseReturnConverter materialPurchaseReturnConverter;
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
 
@@ -119,7 +118,7 @@ public class MaterialPurchaseReturnService {
             materialPurchaseReceiptItemRepository.save(receiptItem);
         }
 
-        inventoryManager.confirmMaterialPurchaseReturn(materialPurchaseReturn);
+        stockManager.confirmMaterialPurchaseReturn(materialPurchaseReturn);
         purchaseManager.materialPurchaseReturn(materialPurchaseReturn);
         return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }
@@ -135,7 +134,8 @@ public class MaterialPurchaseReturnService {
             receiptItem.setReturnedQty(returnedQty);
             materialPurchaseReceiptItemRepository.save(receiptItem);
         }
-        inventoryManager.cancelMaterialPurchaseReturn(materialPurchaseReturn);
+        stockManager.cancelMaterialPurchaseReturn(materialPurchaseReturn);
+        stockManager.cancelMaterialPurchaseReturn(materialPurchaseReturn);
         purchaseManager.materialPurchaseReturn(materialPurchaseReturn);
         return materialPurchaseReturnConverter.toDto(materialPurchaseReturn);
     }

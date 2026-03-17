@@ -1,8 +1,8 @@
 <template>
-  <app-panel :icon="List" :is-loading="loading.isLoading" title="">
+  <app-panel :icon="List" title="">
     <template #title>
       <span>相关订单</span>
-      （<span>{{ orderGrid.rows.length }}个</span>）
+      （<span>{{ orders?.length ?? 0 }}个</span>）
     </template>
     <template #buttons>
       <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" type="primary" @click="showOrderSelector = true">添加订单</el-button>
@@ -18,11 +18,10 @@
       <el-table-column v-slot="{row}" label="客户订单号" prop="po" width="130">
         <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
       </el-table-column>
-      <el-table-column label="款号" prop="style.styleNo" width="100"/>
-      <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60"/>
       <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
         <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
       </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60"/>
       <el-table-column label="颜色" prop="color" width="90"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
       <el-table-column label="备注" min-width="200" prop="remark"/>
@@ -106,10 +105,10 @@ let orders = ref<Array<BulkOrderDto>>()
 
 const loadOrders = async () => {
   try {
-    loading.startLoading()
+    // loading.startLoading()
     orders.value = await bulkBomApi.listBoundOrders(props.plan.id!)
   } finally {
-    loading.finishLoading()
+    // loading.finishLoading()
   }
 }
 

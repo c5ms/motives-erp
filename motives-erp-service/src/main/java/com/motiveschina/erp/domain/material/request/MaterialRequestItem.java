@@ -6,18 +6,16 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.FieldNameConstants;
+import org.springframework.lang.NonNull;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "material_request_item")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class MaterialRequestItem {
 
@@ -29,6 +27,7 @@ public class MaterialRequestItem {
     @JoinColumn(name = "plan_id")
     private MaterialRequest plan;
 
+    @NonNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
@@ -56,10 +55,6 @@ public class MaterialRequestItem {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "style_id")
-    private Style style;
-
     public static MaterialRequestItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialRequestItem();
         item.material = material;
@@ -80,8 +75,8 @@ public class MaterialRequestItem {
 
     public MaterialRequestItem setPlan(MaterialRequest plan) {
         this.plan = plan;
-        this.bulkMaterialId = plan.getBulkMaterialId();
-        this.bulkOrderId = plan.getBulkOrderId();
+        this.bulkMaterialId = plan.getBulkMaterial() != null ? plan.getBulkMaterial().getId() : null;
+        this.bulkOrderId = plan.getBulkOrder() != null ? plan.getBulkOrder().getId() : null;
         this.customer = plan.getCustomer();
         return this;
     }
@@ -90,22 +85,7 @@ public class MaterialRequestItem {
         return this.demandQty != null && this.demandQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
-    public GroupKey buildGroupKey() {
-        return new GroupKey(material.getId());
-    }
-
-
-    @Getter
-    @EqualsAndHashCode(of = "value")
-    public static class GroupKey {
-        private final Long materialId;
-
-        private final String value;
-
-        public GroupKey(Long materialId) {
-            this.materialId = materialId;
-            this.value = String.valueOf(materialId);
-        }
-
+    public String groupKey() {
+        return this.material.getId() + ":" + this.supplier.getId();
     }
 }

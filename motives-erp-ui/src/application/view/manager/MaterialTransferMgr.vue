@@ -38,13 +38,9 @@
           <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="单据" v-slot="{row}" min-width="200">
             <div class="rich-cell-box h-17">
-              <div v-if="row.inventoryTransferOrderNo" class="font-semibold space-x-2">
-                <inventory-transfer-order-link :transfer-id="row.inventoryTransferOrderId" :transfer-no="row.inventoryTransferOrderNo"/>
-                <app-dict-render v-if="row.inventoryTransferOrderStatus" :dictionary="SysDictionary.InventoryTransferOrderStatus" :value="row.inventoryTransferOrderStatus"/>
-              </div>
-              <div v-else class="flex items-center space-x-2">
-                <span class="text-gray-500">未做调拨</span>
-                <el-button :icon="Sort" link size="small" type="primary" @click="handleCreateTransfer(row)">做调拨</el-button>
+              <div class="font-semibold">
+                <span v-if="row.transferStatus === 'ORDER_DRAFT' || row.transferStatus === 'ORDER_EFFECTIVE'">已入调拨单</span>
+                <span v-else class="text-gray-500">未做调拨</span>
               </div>
               <div v-if="row.unitPrice" class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -71,21 +67,14 @@
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
           <el-table-column label="调拨位置" v-slot="{row}" min-width="150">
-            <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.inventorySourceFactory">
-              <factory-cell :factory="row.inventorySourceFactory" show-biz-type border/>
-            </div>
-            <div v-else-if="row.originalFactory">
-              <factory-cell :factory="row.originalFactory" show-biz-type border/>
+            <div v-if="row.originalFactory || row.receiveFactory" class="space-y-1">
+              <div v-if="row.originalFactory"><factory-cell :factory="row.originalFactory" show-biz-type border/></div>
+              <div v-if="row.receiveFactory"><factory-cell :factory="row.receiveFactory" show-biz-type border/></div>
             </div>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column label="收料位置" v-slot="{row}" min-width="150">
-            <div v-if="row.targetLocationType === InventoryLocationType.FACTORY.name && row.inventoryTargetFactory">
-              <factory-cell :factory="row.inventoryTargetFactory" show-biz-type border/>
-            </div>
-            <div v-else-if="row.receiveFactory">
-              <factory-cell :factory="row.receiveFactory" show-biz-type border/>
-            </div>
+            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" show-biz-type border/>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column label="收料情况" v-slot="{row}" width="280">
@@ -133,7 +122,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Delete, RefreshLeft, Search, ShoppingCart, Sort} from "@element-plus/icons-vue";
+import {Delete, RefreshLeft, Search, ShoppingCart} from "@element-plus/icons-vue";
 import {ref} from "vue";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/layout/AppPage.vue";
@@ -158,17 +147,12 @@ import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import utils from "@/framework/util/Utils.ts";
 import MaterialTransferService from "@/application/service/MaterialTransferService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
-import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
-import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const transferGrid = useDataGrid<MaterialTransferDto>();
 const transferGridParams = useDataGridParams<MaterialTransferQuery>({});
 const current = ref<MaterialTransferDto>();
-const router = useRouter();
 
 const getReceivedQtyInPurchaseUnit = (row: MaterialTransferDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
@@ -209,26 +193,6 @@ const handleDelete = async (row: MaterialTransferDto) => {
   } finally {
     transferGrid.finishLoading();
   }
-};
-
-const handleCreateTransfer = (row: MaterialTransferDto) => {
-
-  const targetFactoryId = row.receiveFactoryId;
-  // 获取调出工厂ID：优先使用 inventorySourceFactory，否则使用 originalFactory
-  const sourceFactoryId = row.inventorySourceFactory?.id || row.originalFactory?.id;
-
-  const quickActionData: any = {};
-  if (targetFactoryId) {
-    quickActionData.targetFactoryId = targetFactoryId;
-  }
-  if (sourceFactoryId) {
-    quickActionData.sourceFactoryId = sourceFactoryId;
-  }
-
-  if (Object.keys(quickActionData).length > 0) {
-    putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER, quickActionData);
-  }
-  router.push({name: SystemPages.inventory_transfer_order});
 };
 
 queryTransfer();

@@ -42,14 +42,10 @@ public class SysFileDto {
     @Schema(description = "存储路径")
     private String storePath;
 
-    @Schema(description = "文件路径")
-    private String path;
-
     @Schema(description = "文件哈希值（MD5）")
     private String hash;
 
     @Schema(description = "原始文件名")
     private String originalName;
-
 
 }

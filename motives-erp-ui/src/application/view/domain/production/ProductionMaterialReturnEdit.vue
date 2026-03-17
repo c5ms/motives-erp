@@ -1,37 +1,55 @@
 <template>
   <app-page :is-loading="orderDetail.isLoading" :is-ready="orderDetail.isReady" use-scrollbar>
+    <hero-header :title="orderDetail.data?.no ?? '核料单'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ orderDetail.data?.factory?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ orderDetail.data?.customer?.shortName ?? '-' }}</span>
+          <span v-if="orderDetail.data?.bulkOrder?.no">·</span>
+          <span>{{ orderDetail.data?.bulkOrder?.no ?? '' }}</span>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data?.status" text/>
+        </hero-stat>
+        <hero-stat label="订单编号">
+          <bulk-order-link v-if="orderDetail.data?.bulkOrder?.no" :no="orderDetail.data.bulkOrder.no"/>
+          <span v-else>-</span>
+        </hero-stat>
+      </template>
+    </hero-header>
+
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canEditAndSubmit" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button v-if="isCompleted" :icon="Close" :loading="orderDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="canEditAndSubmit" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button v-if="permissions.submit()" :icon="Check" :loading="orderDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="permissions.revoke()" :icon="Close" :loading="orderDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="permissions.delete()" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
+
     <div class="space-y-1">
-      <app-panel :icon="DataLine" :is-loading="orderDetail.isLoading" title="核料单信息">
-        <template #title>
-          <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
-          <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data!.status" class="ml-2"/>
-        </template>
+      <app-panel :icon="DataLine" title="核料单信息" :is-loading="orderDetail.isLoading">
         <template #buttons>
-          <el-button v-if="canEditAndSubmit" :icon="Check" :loading="orderDetail.isWriting" type="success" @click="handleSaveItems">保存明细</el-button>
+          <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
         </template>
-        <div class="grid grid-cols-4 gap-x-8 gap-y-2">
+        <div v-if="orderDetail.isReady" class="grid grid-cols-4 gap-x-8 gap-y-2">
           <el-form-item label="加工厂">
-            <span>{{ orderDetail.data!.factory?.shortName }}</span>
+            <span>{{ orderDetail.data?.factory?.shortName ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="客户">
-            <span>{{ orderDetail.data!.customer?.shortName }}</span>
+            <span>{{ orderDetail.data?.customer?.shortName ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="订单编号">
-            <bulk-order-link v-if="orderDetail.data!.bulkOrder?.no" :no="orderDetail.data!.bulkOrder.no"/>
+            <bulk-order-link v-if="orderDetail.data?.bulkOrder?.no" :no="orderDetail.data.bulkOrder.no"/>
             <span v-else>-</span>
           </el-form-item>
         </div>
       </app-panel>
 
       <app-panel :icon="List" title="核料明细">
-        <el-table :data="orderDetail.data!.items || []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
+        <el-table :data="orderDetail.data?.items ?? []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
           <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{row}">
             <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>
           </el-table-column>
@@ -55,20 +73,20 @@
           <el-table-column label="理论余料" prop="expectedRemainQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="实际余料" align="right" width="120">
             <template v-slot="{row}">
-              <el-input-number v-if="canEditAndSubmit" v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="w-full"/>
+              <el-input-number v-if="permissions.canEdit()" v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="w-full"/>
               <span v-else>{{ formatQty(row.actualRemainQty) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="实际消耗" prop="actualConsumeQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="业务备注" min-width="120">
             <template v-slot="{row}">
-              <el-input v-if="canEditAndSubmit" v-model="row.businessRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
+              <el-input v-if="permissions.canEdit()" v-model="row.businessRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
               <span v-else>{{ row.businessRemark }}</span>
             </template>
           </el-table-column>
           <el-table-column label="工厂备注" min-width="120">
             <template v-slot="{row}">
-              <el-input v-if="canEditAndSubmit" v-model="row.factoryRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
+              <el-input v-if="permissions.canEdit()" v-model="row.factoryRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
               <span v-else>{{ row.factoryRemark }}</span>
             </template>
           </el-table-column>
@@ -79,10 +97,10 @@
 </template>
 
 <script lang="ts" setup>
-import {computed} from "vue";
-import {Check, Close, DataLine, Delete, List} from "@element-plus/icons-vue";
+import { onMounted } from "vue";
+import { Check, Close, DataLine, Delete, List } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
-import type {ProductionMaterialReturnDto} from "@/application/model/dto/ProductionMaterialReturnDto"
+import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -90,22 +108,33 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
+import ProductionMaterialReturnService from "@/application/service/ProductionMaterialReturnService.ts";
 
-const props = defineProps<{
-  id: number;
-}>();
-
-const emits = defineEmits(['deleted', 'saved']);
+const props = defineProps<{ id: number }>();
+const emits = defineEmits(["deleted", "saved"]);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
-const isPending = computed(() => orderDetail.data?.status === 'PENDING');
-const isCompleted = computed(() => orderDetail.data?.status === 'COMPLETED');
-const isCanceled = computed(() => orderDetail.data?.status === 'CANCELED');
-const canEditAndSubmit = computed(() => isPending.value || isCanceled.value);
 
-const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, {digits: 2}) : '-');
+const permissions = {
+  canEdit() {
+    return !!orderDetail.data?.id && ProductionMaterialReturnService.canEdit(orderDetail.data);
+  },
+  submit() {
+    return !!orderDetail.data?.id && ProductionMaterialReturnService.canSubmit(orderDetail.data);
+  },
+  revoke() {
+    return !!orderDetail.data?.id && ProductionMaterialReturnService.canRevoke(orderDetail.data);
+  },
+  delete() {
+    return !!orderDetail.data?.id && ProductionMaterialReturnService.canDelete(orderDetail.data);
+  },
+};
+
+const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : "-");
 
 const loadOrder = async () => {
   try {
@@ -120,63 +149,63 @@ const loadOrder = async () => {
 const handleSaveItems = async () => {
   const items = orderDetail.data?.items;
   if (!items?.length) {
-    Notifier.messageWarning('暂无核料明细');
+    Notifier.messageWarning("暂无核料明细");
     return;
   }
-  const payload = items.map(i => ({
+  const payload = items.map((i) => ({
     id: i.id,
     actualRemainQty: i.actualRemainQty,
     businessRemark: i.businessRemark,
-    factoryRemark: i.factoryRemark
+    factoryRemark: i.factoryRemark,
   }));
   try {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.updateItems(props.id, payload);
     orderDetail.merge(saved);
-    Notifier.messageSuccess('明细已保存');
-    emits('saved');
+    Notifier.messageSuccess("明细已保存");
+    emits("saved");
   } finally {
     orderDetail.finishWriting();
   }
 };
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm('确认提交核料单吗？提交后将按实际余量计算消耗并扣减库存。');
+  await Notifier.messageConfirm("确认提交核料单吗？提交后将按实际余量计算消耗并扣减库存。");
   try {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.submit(props.id);
     orderDetail.merge(saved);
-    Notifier.messageSuccess('核料单已提交');
-    emits('saved');
+    Notifier.messageSuccess("核料单已提交");
+    emits("saved");
   } finally {
     orderDetail.finishWriting();
   }
 };
 
 const handleRevoke = async () => {
-  await Notifier.messageConfirm('确认撤销该核料单吗？撤销后将恢复为待完成状态。');
+  await Notifier.messageConfirm("确认撤销该核料单吗？撤销后将恢复为待完成状态。");
   try {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.revoke(props.id);
     orderDetail.merge(saved);
-    Notifier.messageSuccess('核料单已撤销');
-    emits('saved');
+    Notifier.messageSuccess("核料单已撤销");
+    emits("saved");
   } finally {
     orderDetail.finishWriting();
   }
 };
 
 const handleDelete = async () => {
-  await Notifier.messageConfirm('确认删除该核料单吗？删除后将恢复排产的核料状态。');
+  await Notifier.messageConfirm("确认删除该核料单吗？删除后将恢复排产的核料状态。");
   try {
     orderDetail.startWriting();
     await productionMaterialReturnApi.delete(props.id);
-    Notifier.messageSuccess('核料单已删除');
-    emits('deleted');
+    Notifier.messageSuccess("核料单已删除");
+    emits("deleted");
   } finally {
     orderDetail.finishWriting();
   }
 };
 
-loadOrder();
+onMounted(loadOrder);
 </script>

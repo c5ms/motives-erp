@@ -31,9 +31,6 @@ public class BulkMaterialDto {
     @Schema(description = "类型")
     private MaterialCategory category;
 
-    @Schema(description = "物料描述")
-    private String name;
-
     @Schema(description = "部位")
     private String part;
 
@@ -58,20 +55,17 @@ public class BulkMaterialDto {
     @Schema(description = "报价单耗")
     private BigDecimal quotationConsumption;
 
-    @Schema(description = "订料单耗")
-    private BigDecimal orderConsumption;
+    @Schema(description = "采购单耗")
+    private BigDecimal purchaseConsumption;
 
-    @Schema(description = "是否分用量")
-    private Boolean isConsumptionSeparated;
+    @Schema(description = "大货单耗")
+    private BigDecimal bulkConsumption;
 
-    @Schema(description = "是否按SKU配置物料")
+    @Schema(description = "是否按 SKU 配置物料")
     private Boolean isSkuBased;
 
-    @Schema(description = "SKU物料配置")
+    @Schema(description = "SKU 物料配置")
     private List<BulkMaterialSkuConfigDto> skuConfigs;
-
-    @Schema(description = "物料分用量明细")
-    private List<BulkMaterialConsumptionDto> consumptions;
 
     @Schema(description = "客户物料编码")
     private String customerMaterialCode;

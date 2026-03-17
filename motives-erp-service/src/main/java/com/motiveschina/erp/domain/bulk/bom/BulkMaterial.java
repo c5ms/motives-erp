@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.bulk.bom;
 
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -11,13 +12,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.Strings;
 import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Entity
@@ -42,12 +41,6 @@ public class BulkMaterial extends AbstractDomainRoot {
     private MaterialCategory category;
 
     /**
-     * 物料分类
-     */
-    @Column(name = "type")
-    private String type;
-
-    /**
      * 物料分组
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -60,12 +53,6 @@ public class BulkMaterial extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bom_id")
     private BulkBom bom;
-
-    /**
-     * 物料描述
-     */
-    @Column(name = "name", length = 200)
-    private String name;
 
     /**
      * 部位
@@ -82,46 +69,39 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * 报价单耗
      */
-    @Column(name = "quotation_consumption", precision = 18, scale = 8)
+    @Column(name = "quotation_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quotationConsumption;
 
     /**
-     * 订料单耗（如果是分用量,此值无效）
+     * 采购单耗
      */
-    @Column(name = "order_consumption", precision = 18, scale = 8)
-    private BigDecimal orderConsumption;
+    @Column(name = "purchase_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseConsumption;
 
     /**
-     * 是否分用量
+     * 大货单耗
      */
-    @Column(name = "is_consumption_separated")
-    private boolean isConsumptionSeparated = false;
+    @Column(name = "bulk_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal bulkConsumption;
 
     /**
-     * 是否按SKU配置物料
+     * 是否按 SKU 配置物料
      */
     @Column(name = "is_sku_based")
     private boolean isSkuBased = false;
 
     /**
-     * SKU物料配置（当isSkuBased为true时使用）
+     * SKU 物料配置（当 isSkuBased 为 true 时使用）
      */
     @Type(JsonType.class)
     @Column(name = "sku_configs", columnDefinition = "JSON")
-    private List<BulkMaterialSkuConfig> skuConfigs = Lists.newArrayList();
+    private List<BulkMaterialSkuConfig> skuConfigs = new ArrayList<>();
 
     /**
      * 排序
      */
     @Column(name = "sort_num")
     private Integer sortNum;
-
-    /**
-     * 物料用量配置（按尺码）
-     */
-    @Type(JsonType.class)
-    @Column(name = "consumptions", columnDefinition = "JSON")
-    private List<BulkMaterialConsumption> consumptions = Lists.newArrayList();
 
     /**
      * 采购进展
@@ -162,29 +142,14 @@ public class BulkMaterial extends AbstractDomainRoot {
         if (skuCode == null || skuCode.isEmpty()) {
             return Optional.empty();
         }
-        return this.skuConfigs.stream()
+        return Optional.ofNullable(this.skuConfigs).orElse(Lists.newArrayList()).stream()
             .filter(config -> skuCode.equals(config.getSkuCode()))
             .findFirst()
             .map(BulkMaterialSkuConfig::getMaterialId);
     }
 
     public BigDecimal getConsumptionBy(String garmentSize) {
-        if (!this.isConsumptionSeparated) {
-            return Optional.ofNullable(this.orderConsumption)
-                .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
-                .orElse(BigDecimal.ZERO);
-        }
-
-        if (garmentSize == null || garmentSize.isEmpty()) {
-            return Optional.ofNullable(this.orderConsumption)
-                .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
-                .orElse(BigDecimal.ZERO);
-        }
-
-        return this.consumptions.stream()
-            .filter(c -> Strings.CI.equals(garmentSize, c.getGarmentSize()))
-            .findFirst()
-            .map(BulkMaterialConsumption::getOrderConsumption)
+        return Optional.ofNullable(this.purchaseConsumption)
             .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
             .orElse(BigDecimal.ZERO);
     }
@@ -203,18 +168,10 @@ public class BulkMaterial extends AbstractDomainRoot {
     }
 
     private boolean hasConsumption() {
-        if (this.isConsumptionSeparated) {
-            if (CollectionUtils.isEmpty(this.consumptions)) {
-                return false;
-            }
-            return this.consumptions.stream()
-                .map(BulkMaterialConsumption::getOrderConsumption)
-                .anyMatch(c -> Objects.nonNull(c) && NumberUtil.isGreater(c, BigDecimal.ZERO));
-        }
-        if (null == this.orderConsumption) {
+        if (null == this.purchaseConsumption) {
             return false;
         }
-        return NumberUtil.isGreater(this.orderConsumption, BigDecimal.ZERO);
+        return NumberUtil.isGreater(this.purchaseConsumption, BigDecimal.ZERO);
     }
 
     public boolean isCompleted() {

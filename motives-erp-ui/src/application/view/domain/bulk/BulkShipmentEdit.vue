@@ -8,7 +8,7 @@
     <div class="space-y-1">
       <app-panel :icon="Document" :is-loading="shipmentDetail.isLoading" title="走货计划信息">
         <template #title>
-          <span v-if="shipmentDetail.data!.no" class="ml-2">{{ shipmentDetail.data!.no }}</span>
+          <span v-if="shipmentDetail.data!.invoiceNo || shipmentDetail.data!.bulkOrder?.no" class="ml-2">{{ [shipmentDetail.data!.bulkOrder?.no, shipmentDetail.data!.invoiceNo].filter(Boolean).join(' ') }}</span>
           <app-dict-render v-if="shipmentDetail.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentDetail.data.status" class="ml-2"/>
         </template>
         <template #buttons>

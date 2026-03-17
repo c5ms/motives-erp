@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
 export interface StyleDto {
   id?: number;
@@ -15,5 +16,6 @@ export interface StyleDto {
   status?: string;
   styleDescription?: string;
   remark?: string;
-  styleImageUrl?: string;
+  styleImageFileId?: number;
+  styleImageFile?: Partial<SysFileDto>;
 }
