@@ -41,6 +41,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -174,9 +175,13 @@ public class DeliveryRequestService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryRequestDto addBulks(Long requestId, List<Long> bulkShipmentIds) {
         var request = deliveryRequestRepository.require(requestId);
+        var requiredIncoterms = getRequiredIncotermsForRequest(requestId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
         for (var ship : bulkShipments) {
             AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提出运委托的走货计划");
+            if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), ship.getIncoterms())) {
+                AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选走货计划价格条款为：" + (ship.getIncoterms() != null ? ship.getIncoterms() : "未填"));
+            }
             ship.requestDelivery(requestId);
             bulkShipmentRepository.save(ship);
         }
@@ -223,18 +228,37 @@ public class DeliveryRequestService {
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
+    /** 本委托下已有走货/采购物料出运的价格条款（一致时返回唯一值，无或空则 empty） */
+    private Optional<String> getRequiredIncotermsForRequest(Long requestId) {
+        var bulkIncoterms = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(BulkShipment::getIncoterms).filter(StringUtils::isNotBlank);
+        var materialIncoterms = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(MaterialPurchaseShipment::getIncoterms).filter(StringUtils::isNotBlank);
+        var distinct = Stream.concat(bulkIncoterms, materialIncoterms).distinct().toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "出运委托中走货计划与采购物料出运的价格条款必须一致，当前存在多种：" + String.join("、", distinct));
+        }
+        return distinct.isEmpty() ? Optional.empty() : Optional.of(distinct.get(0));
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public DeliveryRequestDto addMaterials(Long requestId, List<Long> purchaseScheduleIds) {
         var request = deliveryRequestRepository.require(requestId);
         AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可添加物料");
         AssertionUtils.must(request.getGoodType() == DeliveryGoodType.MATERIAL, "仅物料类型委托可添加采购物料");
+        var requiredIncoterms = getRequiredIncotermsForRequest(requestId);
         var schedules = materialPurchaseScheduleRepository.findAllById(purchaseScheduleIds);
         for (var schedule : schedules) {
+            var contractIncoterms = schedule.getContract() != null ? schedule.getContract().getIncoterms() : null;
+            if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), contractIncoterms)) {
+                AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选采购计划合同价格条款为：" + (contractIncoterms != null ? contractIncoterms : "未填"));
+            }
             AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndPurchaseScheduleId(requestId, schedule.getId()), "采购计划已加入本委托");
             var shipment = new MaterialPurchaseShipment();
             shipment.setDeliveryRequestId(requestId);
             shipment.setPurchaseSchedule(schedule);
             shipment.setContract(schedule.getContract());
+            shipment.setIncoterms(schedule.getContract() != null ? schedule.getContract().getIncoterms() : null);
             shipment.setBulkOrderId(schedule.getBulkOrderId());
             shipment.setCustomer(schedule.getCustomer());
             shipment.setStyle(schedule.getStyle());
@@ -293,6 +317,7 @@ public class DeliveryRequestService {
                 if (query.getResultType() == MaterialPurchaseSchedule.class) {
                     root.fetch("material", JoinType.LEFT);
                     root.fetch("supplier", JoinType.LEFT);
+                    root.fetch("contract", JoinType.LEFT);
                     query.distinct(true);
                 }
                 return criteriaBuilder.conjunction();

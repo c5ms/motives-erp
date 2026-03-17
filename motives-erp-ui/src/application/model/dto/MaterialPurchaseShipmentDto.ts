@@ -35,4 +35,6 @@ export interface MaterialPurchaseShipmentDto {
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
   splitLabel?: string;
+  /** 价格条款（取自采购合同） */
+  incoterms?: string;
 }

@@ -64,7 +64,7 @@ public class DeliveryBookingService {
     private final MaterialManager materialManager;
     private final SettlementManager settlementManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
-    private final DeliveryBookingDocConverter deliveryBookingDocConverter;
+    private final DeliveryBookingFileConverter deliveryBookingFileConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
@@ -134,7 +134,7 @@ public class DeliveryBookingService {
     public List<DeliveryBookingFileDto> listDocuments(Long bookingId) {
         var files = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
         return files.stream()
-            .map(deliveryBookingDocConverter::toFileDto)
+            .map(deliveryBookingFileConverter::toDto)
             .toList();
     }
 
@@ -378,7 +378,7 @@ public class DeliveryBookingService {
         var request = deliveryRequestRepository.require(first.getDeliveryRequestId());
         var dto = new DeliveryBookingFileDto();
         dto.setDeliveryBookingId(request.getDeliveryBookingId());
-        dto.setSourceType("MATERIAL");
+        dto.setGoodType(DeliveryGoodType.MATERIAL);
         dto.setGroupInvoiceNo(request.getInvoiceNo());
         dto.setGroupSplitLabel(first.getSplitLabel());
         dto.setGroupEmlHeadId(first.getEmlHead() != null ? first.getEmlHead().getId() : null);
@@ -391,7 +391,7 @@ public class DeliveryBookingService {
         var first = group.get(0);
         var dto = new DeliveryBookingFileDto();
         dto.setDeliveryBookingId(first.getDeliveryBookingId());
-        dto.setSourceType("BULK");
+        dto.setGoodType(DeliveryGoodType.BULK);
         dto.setGroupInvoiceNo(first.getInvoiceNo());
         dto.setGroupSplitLabel(null);
         dto.setGroupEmlHeadId(first.getEmlHead() != null ? first.getEmlHead().getId() : null);
@@ -407,9 +407,10 @@ public class DeliveryBookingService {
     }
 
     private Map<String, DeliveryBookingFile> buildFileDocMap(java.util.List<DeliveryBookingFile> docs) {
-        Map<String, DeliveryBookingFile> docMap = new java.util.HashMap<>();
+        Map<String, DeliveryBookingFile> docMap = new HashMap<>();
         for (var d : docs) {
-            docMap.put(docKey(d.getSourceType(), d.getGroupInvoiceNo(), d.getGroupSplitLabel(), d.getGroupEmlHeadId()), d);
+            String sourceType = d.getGoodType() != null ? d.getGoodType().name() : null;
+            docMap.put(docKey(sourceType, d.getGroupInvoiceNo(), d.getGroupSplitLabel(), d.getGroupEmlHeadId()), d);
         }
         return docMap;
     }
@@ -440,7 +441,7 @@ public class DeliveryBookingService {
             var entity = new DeliveryBookingFile();
             entity.setDeliveryBooking(booking);
             booking.getFiles().add(entity);
-            entity.setSourceType(dto.getSourceType());
+            entity.setGoodType(dto.getGoodType());
             entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
             entity.setGroupSplitLabel(dto.getGroupSplitLabel());
             entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
@@ -457,7 +458,7 @@ public class DeliveryBookingService {
             var entity = new DeliveryBookingFile();
             entity.setDeliveryBooking(booking);
             booking.getFiles().add(entity);
-            entity.setSourceType(dto.getSourceType());
+            entity.setGoodType(dto.getGoodType());
             entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
             entity.setGroupSplitLabel(dto.getGroupSplitLabel());
             entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
@@ -466,7 +467,7 @@ public class DeliveryBookingService {
             saveList.add(entity);
         }
         deliveryBookingFileRepository.saveAll(saveList);
-        result = saveList.stream().map(deliveryBookingDocConverter::toFileDto).toList();
+        result = saveList.stream().map(deliveryBookingFileConverter::toDto).toList();
         recalcAggregation(bookingId);
         return result;
     }
@@ -606,7 +607,7 @@ public class DeliveryBookingService {
         Map<String, DeliveryBookingFile> docMap = buildFileDocMap(docs);
 
         for (var dto : baseList) {
-            String key = docKey(dto.getSourceType(), dto.getGroupInvoiceNo(), dto.getGroupSplitLabel(), dto.getGroupEmlHeadId());
+            String key = docKey(dto.getGoodType() != null ? dto.getGoodType().name() : null, dto.getGroupInvoiceNo(), dto.getGroupSplitLabel(), dto.getGroupEmlHeadId());
             var d = docMap.get(key);
             if (d != null) {
                 dto.setId(d.getId());
@@ -656,7 +657,7 @@ public class DeliveryBookingService {
         String transportMode = null;
         List<String[]> lineRows = new ArrayList<>();
 
-        if ("MATERIAL".equals(file.getSourceType())) {
+        if (DeliveryGoodType.MATERIAL.equals(file.getGoodType())) {
             // MATERIAL 分组 key：与 buildMaterialGroupKey 一致 = bookingId + ":MATERIAL:" + invoiceNo + ":" + splitLabel
             String key = bookingId + ":MATERIAL:"
                 + Optional.ofNullable(file.getGroupInvoiceNo()).orElse("")
@@ -829,7 +830,7 @@ public class DeliveryBookingService {
         AssertionUtils.must(booking != null, "订舱信息不存在，无法导出发票");
         Long bookingId = Objects.requireNonNull(booking).getId();
         var list = getBookingFiles(bookingId);
-        DeliveryBookingFileDto dto = list.stream().filter(d -> Objects.equals(d.getSourceType(), file.getSourceType())
+        DeliveryBookingFileDto dto = list.stream().filter(d -> Objects.equals(d.getGoodType(), file.getGoodType())
             && Objects.equals(d.getGroupInvoiceNo(), file.getGroupInvoiceNo())
             && Objects.equals(d.getGroupSplitLabel(), file.getGroupSplitLabel())
             && Objects.equals(d.getGroupEmlHeadId(), file.getGroupEmlHeadId()))

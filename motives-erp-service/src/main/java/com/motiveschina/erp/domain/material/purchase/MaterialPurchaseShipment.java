@@ -112,6 +112,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "spilt_label")
     private String splitLabel;
 
+    // 价格条款（如 FOB、CIF）
+    @Column(name = "incoterms", length = 50)
+    private String incoterms;
+
     @PrePersist
     @PreUpdate
     public void tidy() {

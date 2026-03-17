@@ -21,7 +21,8 @@ export interface DeliveryBookingFileDto {
 
   fileId?: number;
   fileName?: string;
-  sourceType?: string;
+  /** 货物类型：MATERIAL=物料，BULK=大货 */
+  goodType?: "MATERIAL" | "BULK";
   groupInvoiceNo?: string;
   groupSplitLabel?: string;
   groupEmlHeadId?: number;

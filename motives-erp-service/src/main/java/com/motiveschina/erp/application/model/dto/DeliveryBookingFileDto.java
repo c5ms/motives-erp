@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -30,8 +31,8 @@ public class DeliveryBookingFileDto {
     @Schema(description = "文件名")
     private String fileName;
 
-    @Schema(description = "来源类型（MATERIAL/BULK）", accessMode = Schema.AccessMode.READ_ONLY)
-    private String sourceType;
+    @Schema(description = "货物类型（MATERIAL=物料/BULK=大货）", accessMode = Schema.AccessMode.READ_ONLY)
+    private DeliveryGoodType goodType;
 
     @Schema(description = "分组用发票号", accessMode = Schema.AccessMode.READ_ONLY)
     private String groupInvoiceNo;

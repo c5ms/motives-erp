@@ -7,10 +7,9 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class DeliveryBookingDocConverter {
+public class DeliveryBookingFileConverter {
 
-    /** 统一 File -> DeliveryBookingFileDto 映射（含通用字段与分组锚点） */
-    public DeliveryBookingFileDto toFileDto(DeliveryBookingFile file) {
+    public DeliveryBookingFileDto toDto(DeliveryBookingFile file) {
         if (file == null) return null;
         DeliveryBookingFileDto dto = new DeliveryBookingFileDto();
         dto.setId(file.getId());
@@ -21,7 +20,7 @@ public class DeliveryBookingDocConverter {
             dto.setDeliveryBookingId(file.getDeliveryBooking().getId());
         }
         dto.setInvoiceNo(file.getInvoiceNo());
-        dto.setSourceType(file.getSourceType());
+        dto.setGoodType(file.getGoodType());
         dto.setGroupInvoiceNo(file.getGroupInvoiceNo());
         dto.setGroupSplitLabel(file.getGroupSplitLabel());
         dto.setGroupEmlHeadId(file.getGroupEmlHeadId());

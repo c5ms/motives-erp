@@ -13,6 +13,7 @@
     </template>
     <el-table :data="materialsList" border empty-text="暂无采购物料出运" row-key="id" show-overflow-tooltip>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
+      <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
       <el-table-column label="物料名称" min-width="120">
         <template #default="{ row }">{{ row.material?.invoiceName ?? row.material?.code ?? '-' }}</template>
       </el-table-column>
@@ -112,6 +113,12 @@
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="110"/>
         <el-table-column label="采购单/合同" min-width="140" show-overflow-tooltip>
           <template #default="{ row }">{{ row.purchaseOrder?.no ?? row.contract?.no ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="价格条款" width="100" show-overflow-tooltip>
+          <template #default="{ row }">
+            <app-dict-render v-if="row.contract?.incoterms" :dictionary="BizDictionary.Incoterms" :value="row.contract.incoterms"/>
+            <span v-else class="text-gray-400">—</span>
+          </template>
         </el-table-column>
       </el-table>
       <template #footer>

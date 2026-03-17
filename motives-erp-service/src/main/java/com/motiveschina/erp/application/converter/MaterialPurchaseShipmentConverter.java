@@ -43,6 +43,7 @@ public class MaterialPurchaseShipmentConverter {
         }
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setSplitLabel(shipment.getSplitLabel());
+        dto.setIncoterms(shipment.getIncoterms());
 
         return dto;
     }

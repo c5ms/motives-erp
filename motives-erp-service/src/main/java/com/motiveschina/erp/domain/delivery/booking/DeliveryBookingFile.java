@@ -49,16 +49,4 @@ public class DeliveryBookingFile extends AbstractDomainRoot {
     @JoinColumn(name = "cus_declare_head_id")
     private CusDeclareHead cusDeclareHead;
 
-    /** 分组键中的 sourceType 字符串，与 goodType 对应：BULK/MATERIAL */
-    public String getSourceType() {
-        return goodType == null ? null : goodType.name();
-    }
-
-    public void setSourceType(String sourceType) {
-        if (sourceType == null || sourceType.isBlank()) {
-            this.goodType = null;
-            return;
-        }
-        this.goodType = "MATERIAL".equalsIgnoreCase(sourceType) ? DeliveryGoodType.MATERIAL : DeliveryGoodType.BULK;
-    }
 }

@@ -99,4 +99,7 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "分票标注")
     private String splitLabel;
+
+    @Schema(description = "价格条款（取自采购合同）")
+    private String incoterms;
 }

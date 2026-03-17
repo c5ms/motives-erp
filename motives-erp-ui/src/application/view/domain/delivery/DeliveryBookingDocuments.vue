@@ -24,7 +24,7 @@
     >
       <el-table-column prop="invoiceNo" label="发票号" min-width="120" />
       <el-table-column prop="groupInvoiceNo" label="分组发票号" min-width="120" />
-      <el-table-column prop="sourceType" label="来源" width="90" />
+      <el-table-column prop="goodType" label="来源" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
       <el-table-column prop="remark" label="备注" min-width="140" />
       <el-table-column label="操作" width="100" fixed="right">
         <template #default="{ row }">
@@ -39,7 +39,9 @@
 import { ref, watch } from "vue";
 import { Document, DocumentAdd, Download, Refresh } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import notifier from "@/framework/util/Notifier.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import type { DeliveryBookingFileDto } from "@/application/api/deliveryBookingApi";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 
