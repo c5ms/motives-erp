@@ -775,7 +775,6 @@ public class DeliveryBookingService {
             String netW = s.getTotalNetWeight() != null ? s.getTotalNetWeight().toPlainString() : null;
             String grossW = s.getTotalGrossWeight() != null ? s.getTotalGrossWeight().toPlainString() : null;
             String vol = s.getTotalVolume() != null ? s.getTotalVolume().toPlainString() : null;
-            String cartons = null; // 物料出运暂无箱数字段
             packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, null});
             if (s.getTotalNetWeight() != null) packingNetTotal = packingNetTotal.add(s.getTotalNetWeight());
             if (s.getTotalGrossWeight() != null) packingGrossTotal = packingGrossTotal.add(s.getTotalGrossWeight());
@@ -900,7 +899,7 @@ public class DeliveryBookingService {
         int bodyStartRow = 15;
         int reservedCount = 13;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 13);
+        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 13, null);
 
         // J37 合计金额（固定区）：随 extra 下移
         var totalAmount = sumLineAmount(ctx.lineRows());
@@ -924,8 +923,8 @@ public class DeliveryBookingService {
         setCellValue(packingSheet, 7, 2, ctx.invoiceNo());         // C8
         setCellValue(packingSheet, 7, 7, ctx.currency());          // H8
 
-        // 表体：B~J 共 9 列
-        writeTableRows(packingSheet, bodyStartRow, 1, ctx.packingRows(), 9);
+        // 表体：A 列序号 + B~J 共 9 列
+        writeTableRows(packingSheet, bodyStartRow, 1, ctx.packingRows(), 9, 0);
 
         // 合计：G29/H29/I29/J29（固定区），需要随 extra 下移
         int totalRow = 28 + extra;
@@ -1034,13 +1033,25 @@ public class DeliveryBookingService {
         return extra;
     }
 
-    private void writeTableRows(Sheet sheet, int startRow, int startCol, List<String[]> rows, int maxCols) {
+    /**
+     * 写入表体行数据。
+     *
+     * @param startRow    起始行（0-based）
+     * @param dataStartCol 数据起始列（0-based）
+     * @param rows        行数据
+     * @param maxCols     每行最多写入列数
+     * @param indexCol    序号列（0-based），为空则不写序号
+     */
+    private void writeTableRows(Sheet sheet, int startRow, int dataStartCol, List<String[]> rows, int maxCols, Integer indexCol) {
         for (int i = 0; i < rows.size(); i++) {
             Row row = sheet.getRow(startRow + i);
             if (row == null) row = sheet.createRow(startRow + i);
+            if (indexCol != null) {
+                setCellValue(row, indexCol, String.valueOf(i + 1));
+            }
             String[] line = rows.get(i);
             for (int c = 0; c < line.length && c < maxCols; c++) {
-                setCellValue(row, startCol + c, line[c]);
+                setCellValue(row, dataStartCol + c, line[c]);
             }
         }
     }

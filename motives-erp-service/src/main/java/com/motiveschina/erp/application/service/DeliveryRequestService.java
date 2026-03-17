@@ -264,12 +264,12 @@ public class DeliveryRequestService {
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
             shipment.setShipQuantity(schedule.getPurchaseQuantity());
             // 大货物料：用关联订单排产的加贸手册；备料：用采购单计划加贸手册；项号默认空
-            if (schedule.getBulkOrderId() != null) {
-                var ps = productionScheduleRepository.findByBulkOrderId(schedule.getBulkOrderId()).orElse(null);
+            if (schedule.getBulkOrder() != null) {
+                var ps = productionScheduleRepository.findByBulkOrderId(schedule.getBulkOrder().getId()).orElse(null);
                 shipment.setEmlHead(ps != null ? ps.getEmlHead() : null);
                 shipment.setEmlItemNo(null);
-            } else if (schedule.getPurchaseOrderId() != null) {
-                var order = materialPurchaseOrderRepository.require(schedule.getPurchaseOrderId());
+            } else if (schedule.getPurchaseOrder() != null) {
+                var order = schedule.getPurchaseOrder();
                 shipment.setEmlHead(order.getPlanEmlHead());
                 shipment.setEmlItemNo(null);
             }
