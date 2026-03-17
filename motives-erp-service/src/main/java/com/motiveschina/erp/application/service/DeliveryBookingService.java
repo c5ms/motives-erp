@@ -49,6 +49,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -234,12 +235,18 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(bookingId);
         var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
         booking.updateFromRequests(requests);
-        // 发票号汇总：以当前分组逻辑生成的订舱单据为准，汇总唯一发票号列表到订舱基本信息
-        var invoiceDtos = listDocuments(bookingId);
-        var invoiceNos = invoiceDtos.stream()
-            .map(DeliveryBookingFileDto::getInvoiceNo)
+        // 发票号汇总：直接以订舱下的明细数据为准（避免受“订舱单据按手册分组”等逻辑影响导致遗漏）
+        // - 大货：来自 BulkShipment.invoiceNo
+        // - 物料：来自 DeliveryRequest.invoiceNo（物料委托的发票号口径）
+        var invoiceNos = Stream.concat(
+                bulkShipmentRepository.findByDeliveryBookingId(bookingId).stream()
+                    .map(BulkShipment::getInvoiceNo),
+                requests.stream().map(DeliveryRequest::getInvoiceNo)
+            )
             .filter(no -> no != null && !no.isBlank())
+            .map(String::trim)
             .distinct()
+            .sorted()
             .toList();
         booking.setInvoiceNos(invoiceNos);
         deliveryBookingRepository.save(booking);
