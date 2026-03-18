@@ -3,12 +3,15 @@ import type { PurchaseSettlementQuery } from "@/application/model/query/Purchase
 import type { PurchaseSettlementDto } from "@/application/model/dto/PurchaseSettlementDto";
 import type { PurchaseSettlementItemDto } from "@/application/model/dto/PurchaseSettlementItemDto";
 import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto";
-import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
+import type { SettlementRequestOrderUpdateItemsCommand } from "@/application/model/command/SettlementRequestOrderUpdateItemsCommand";
 import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
-import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
+import type { SettlementRequestOrderUpdateFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderUpdateFeeDetailsCommand";
 import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
+import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
+import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -47,7 +50,7 @@ const purchaseSettlementApi = {
     return client.post<PurchaseSettlementDto>(`purchaseSettlement.rollback?settlementId=${settlementId}`);
   },
 
-  saveOrderItems(command: SettlementRequestOrderItemsCommand) {
+  saveOrderItems(command: SettlementRequestOrderUpdateItemsCommand) {
     return client.post<void>("purchaseSettlement.saveOrderItems", command);
   },
 
@@ -59,7 +62,7 @@ const purchaseSettlementApi = {
     return client.get<SettlementRequestOrderFeeDetailDto[]>("purchaseSettlement.feeDetails", {settlementOrderId});
   },
 
-  saveOrderFeeDetails(command: SettlementRequestOrderFeeDetailsCommand) {
+  saveOrderFeeDetails(command: SettlementRequestOrderUpdateFeeDetailsCommand) {
     return client.post<void>("purchaseSettlement.saveOrderFeeDetails", command);
   },
 
@@ -73,7 +76,7 @@ const purchaseSettlementApi = {
 
   otherFees(settlementId: number) {
     return client.get<PurchaseSettlementOtherFeeDto[]>("purchaseSettlement.otherFees", {settlementId});
-  }
+  },
 };
 
 export default purchaseSettlementApi;

@@ -98,7 +98,7 @@ export const SystemPages = {
   production_settlement_mgr:    'production.settlement.mgr',
   payment_production_mgr:       'payment.production.manager',
   payment_delivery_mgr:         'payment.delivery.manager',
-  payment_register_mgr:         'payment.register.manager',
+  bill_fee_mgr:                 'bill.fee.manager',
   payment_application_mgr:      'payment.application.manager',
   payment_execution_mgr:        'payment.execution.manager',
   financial_settlement_mgr:     'financial.settlement.manager',

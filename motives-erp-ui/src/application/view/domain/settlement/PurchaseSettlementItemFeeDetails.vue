@@ -61,7 +61,7 @@ import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettle
 import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
-import type {SettlementRequestOrderFeeDetailsCommand} from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand"
+import type {SettlementRequestOrderUpdateFeeDetailsCommand} from "@/application/model/command/SettlementRequestOrderUpdateFeeDetailsCommand.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -164,7 +164,7 @@ const saveAll = async () => {
     }
 
     if (changed && changed.length > 0) {
-      const command: SettlementRequestOrderFeeDetailsCommand = {
+      const command: SettlementRequestOrderUpdateFeeDetailsCommand = {
         settlementId: props.settlement.id,
         settlementOrderId: props.settlementOrderId,
         items: changed.map((item: SettlementRequestOrderFeeDetailDto) => ({
