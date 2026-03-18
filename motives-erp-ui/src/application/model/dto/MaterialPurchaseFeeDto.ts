@@ -5,7 +5,9 @@ export interface MaterialPurchaseFeeDto {
   updateAt?: string;
   bulkOrderId?: number;
   purchaseContractId?: number;
+  purchaseContractNo?: string;
   purchaseId?: number;
+  currency?: string;
   feeType?: string;
   amount?: number;
   remark?: string;

@@ -81,7 +81,18 @@ public class MaterialPurchaseContractConverter {
 
     public MaterialPurchaseFeeDto toDto(MaterialPurchaseFee purchaseFee) {
         if (purchaseFee == null) return null;
-        return modelMapper.map(purchaseFee, MaterialPurchaseFeeDto.class);
+        var dto = modelMapper.map(purchaseFee, MaterialPurchaseFeeDto.class);
+        var schedule = purchaseFee.getPurchaseSchedule();
+        if (schedule != null) {
+            dto.setPurchaseId(schedule.getId());
+            dto.setCurrency(schedule.getCurrency());
+            var contract = schedule.getContract();
+            if (contract != null) {
+                dto.setPurchaseContractId(contract.getId());
+                dto.setPurchaseContractNo(contract.getNo() != null ? contract.getNo().toString() : null);
+            }
+        }
+        return dto;
     }
 
 }

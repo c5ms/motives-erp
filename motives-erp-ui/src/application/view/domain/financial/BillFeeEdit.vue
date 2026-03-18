@@ -136,6 +136,21 @@
             show-summary
           >
             <el-table-column
+              label="合同号"
+              prop="purchaseContractNo"
+              width="160"
+              header-align="center"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              label="币种"
+              prop="currency"
+              width="90"
+              align="center"
+              header-align="center"
+              :formatter="appGridFormatter.dict(BizDictionary.Currency)"
+            />
+            <el-table-column
               label="费用类型"
               prop="feeType"
               width="160"
@@ -150,7 +165,7 @@
               header-align="center"
             >
               <template #default="{ row }">
-                <span>{{ formatOtherFeeMoney(row.amount) }}</span>
+                <span>{{ formatOtherFeeMoney(row.amount, row.currency) }}</span>
               </template>
             </el-table-column>
             <el-table-column
@@ -220,9 +235,9 @@ const onSave = async () => {
 
 const editor = props.editor;
 
-const formatOtherFeeMoney = (amount?: number | null) => {
-  const currency = editor.data?.currency || "CNY";
-  return utils.formatter.money(amount || 0, { currency });
+const formatOtherFeeMoney = (amount?: number | null, currency?: string | null) => {
+  const ccy = currency || editor.data?.currency || "CNY";
+  return utils.formatter.money(amount || 0, { currency: ccy });
 };
 
 const loadOtherFees = async () => {

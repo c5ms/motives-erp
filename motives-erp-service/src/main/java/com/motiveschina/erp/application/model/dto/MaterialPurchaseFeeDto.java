@@ -29,8 +29,14 @@ public class MaterialPurchaseFeeDto {
     @Schema(description = "采购合同ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long purchaseContractId;
 
+    @Schema(description = "采购合同号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String purchaseContractNo;
+
     @Schema(description = "采购计划ID")
     private Long purchaseId;
+
+    @Schema(description = "币种", accessMode = Schema.AccessMode.READ_ONLY)
+    private String currency;
 
     @Schema(description = "费用类型")
     private String feeType;
