@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -21,6 +21,18 @@ public class DeliveryBookingVo {
 
     @Schema(description = "订舱编号")
     private OrderNo no;
+
+    @Schema(description = "买方ID")
+    private Long buyerId;
+
+    @Schema(description = "买方")
+    private CompanyVo buyer;
+
+    @Schema(description = "卖方ID")
+    private Long sellerId;
+
+    @Schema(description = "卖方")
+    private CompanyVo seller;
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;

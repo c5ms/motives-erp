@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
@@ -39,6 +40,18 @@ public class DeliveryBookingDto {
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
+
+    @Schema(description = "买方ID")
+    private Long buyerId;
+
+    @Schema(description = "买方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyer;
+
+    @Schema(description = "卖方ID")
+    private Long sellerId;
+
+    @Schema(description = "卖方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo seller;
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;

@@ -24,6 +24,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -57,6 +58,7 @@ public class DeliveryBookingService {
 
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyRepository companyRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
@@ -93,6 +95,8 @@ public class DeliveryBookingService {
             AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "已生效的订舱不允许修改");
         }
         booking.setCustomer(customerRepository.require(dto.getCustomerId()));
+        booking.setBuyer(dto.getBuyerId() != null ? companyRepository.require(dto.getBuyerId()) : null);
+        booking.setSellers(dto.getSellerId() != null ? companyRepository.require(dto.getSellerId()) : null);
         booking.setGoodType(dto.getGoodType());
         booking.setTradeMode(dto.getTradeMode());
         booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());

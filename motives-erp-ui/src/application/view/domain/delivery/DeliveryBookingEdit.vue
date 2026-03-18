@@ -38,9 +38,17 @@
           <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
         </template>
 
-        <el-form ref="bookingForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4 " label-width="7em">
-          <el-form-item class="col-span-2" label="发票号汇总" prop="invoiceNos">
+        <el-form ref="bookingForm" :disabled="formDisabled" :model="detail.data" class="pr-24 grid grid-cols-4" label-width="7em">
+          <el-form-item label="发票号汇总" prop="invoiceNos">
             {{ detail.data?.invoiceNos?.join('/') }}
+          </el-form-item>
+          <el-form-item label="买方" prop="buyerId">
+            <company-select v-if="detail.isEditing" v-model="detail.data!.buyerId" />
+            <span v-else>{{ detail.data?.buyer?.name ?? '-' }}</span>
+          </el-form-item>
+          <el-form-item label="卖方" prop="sellerId">
+            <company-select v-if="detail.isEditing" v-model="detail.data!.sellerId" />
+            <span v-else>{{ detail.data?.seller?.name ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="货物类型" prop="goodType">
             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择"/>
@@ -97,6 +105,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "deleted"): void }>();

@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -48,6 +49,17 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    // 买方
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id")
+    private Company buyer;
+
+    // 卖方
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sellers_id")
+    private Company sellers;
+
 
     @Column(name = "currency", length = 20)
     private String currency;

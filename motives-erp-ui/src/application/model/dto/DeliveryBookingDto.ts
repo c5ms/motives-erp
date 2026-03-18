@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto.ts';
 
 export interface DeliveryBookingDto {
@@ -9,6 +10,10 @@ export interface DeliveryBookingDto {
   no?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
+  buyerId?: number | null;
+  buyer?: Partial<CompanyDto>;
+  sellerId?: number | null;
+  seller?: Partial<CompanyDto>;
   goodType?: string;
   tradeMode?: string;
   feeAllocationMethod?: string;

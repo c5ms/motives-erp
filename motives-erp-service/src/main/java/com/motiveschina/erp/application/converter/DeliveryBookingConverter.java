@@ -1,18 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.ForwarderVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -23,7 +16,16 @@ public class DeliveryBookingConverter {
 
     public DeliveryBookingDto toDto(DeliveryBooking booking) {
         if (booking == null) return null;
-        return modelMapper.map(booking, DeliveryBookingDto.class);
+        var dto = modelMapper.map(booking, DeliveryBookingDto.class);
+        if (booking.getBuyer() != null) {
+            dto.setBuyerId(booking.getBuyer().getId());
+            dto.setBuyer(modelMapper.map(booking.getBuyer(), CompanyVo.class));
+        }
+        if (booking.getSellers() != null) {
+            dto.setSellerId(booking.getSellers().getId());
+            dto.setSeller(modelMapper.map(booking.getSellers(), CompanyVo.class));
+        }
+        return dto;
     }
 
 }
