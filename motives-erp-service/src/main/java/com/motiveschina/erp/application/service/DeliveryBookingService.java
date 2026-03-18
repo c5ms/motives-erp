@@ -426,8 +426,6 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public List<DeliveryBookingFileDto> generateDocuments(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
-        var materialGroups = buildMaterialGroups(bookingId);
-        var bulkGroups = buildBulkGroups(bookingId);
         var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
 
         // 先清理当前订舱下已有的订舱单据记录（历史 CusDeclareHead 如需级联清理，可后续补充策略）
@@ -439,39 +437,45 @@ public class DeliveryBookingService {
 
         List<DeliveryBookingFile> saveList = new ArrayList<>();
         List<DeliveryBookingFileDto> result;
-        for (var entry : materialGroups.entrySet()) {
-            var group = entry.getValue();
-            var dto = buildFileDtoFromMaterialGroup(group);
-            if (dto == null) continue;
-            var head = buildCusDeclareHeadFromMaterialGroup(booking, group, requests);
-            head = cusDeclareHeadRepository.save(head);
-            var entity = new DeliveryBookingFile();
-            entity.setDeliveryBooking(booking);
-            booking.getFiles().add(entity);
-            entity.setGoodType(dto.getGoodType());
-            entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
-            entity.setGroupSplitLabel(dto.getGroupSplitLabel());
-            entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
-            entity.setInvoiceNo(dto.getInvoiceNo());
-            entity.setCusDeclareHead(head);
-            saveList.add(entity);
-        }
-        for (var entry : bulkGroups.entrySet()) {
-            var group = entry.getValue();
-            var dto = buildFileDtoFromBulkGroup(group);
-            if (dto == null) continue;
-            var head = buildCusDeclareHeadFromBulkGroup(booking, group, requests);
-            head = cusDeclareHeadRepository.save(head);
-            var entity = new DeliveryBookingFile();
-            entity.setDeliveryBooking(booking);
-            booking.getFiles().add(entity);
-            entity.setGoodType(dto.getGoodType());
-            entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
-            entity.setGroupSplitLabel(dto.getGroupSplitLabel());
-            entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
-            entity.setInvoiceNo(dto.getInvoiceNo());
-            entity.setCusDeclareHead(head);
-            saveList.add(entity);
+        // 按订舱货物类型生成对应单据，避免物料/大货混在一起导致数量不准确
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            var materialGroups = buildMaterialGroups(bookingId);
+            for (var entry : materialGroups.entrySet()) {
+                var group = entry.getValue();
+                var dto = buildFileDtoFromMaterialGroup(group);
+                if (dto == null) continue;
+                var head = buildCusDeclareHeadFromMaterialGroup(booking, group, requests);
+                head = cusDeclareHeadRepository.save(head);
+                var entity = new DeliveryBookingFile();
+                entity.setDeliveryBooking(booking);
+                booking.getFiles().add(entity);
+                entity.setGoodType(dto.getGoodType());
+                entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
+                entity.setGroupSplitLabel(dto.getGroupSplitLabel());
+                entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
+                entity.setInvoiceNo(dto.getInvoiceNo());
+                entity.setCusDeclareHead(head);
+                saveList.add(entity);
+            }
+        } else if (booking.getGoodType() == DeliveryGoodType.BULK) {
+            var bulkGroups = buildBulkGroups(bookingId);
+            for (var entry : bulkGroups.entrySet()) {
+                var group = entry.getValue();
+                var dto = buildFileDtoFromBulkGroup(group);
+                if (dto == null) continue;
+                var head = buildCusDeclareHeadFromBulkGroup(booking, group, requests);
+                head = cusDeclareHeadRepository.save(head);
+                var entity = new DeliveryBookingFile();
+                entity.setDeliveryBooking(booking);
+                booking.getFiles().add(entity);
+                entity.setGoodType(dto.getGoodType());
+                entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
+                entity.setGroupSplitLabel(dto.getGroupSplitLabel());
+                entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
+                entity.setInvoiceNo(dto.getInvoiceNo());
+                entity.setCusDeclareHead(head);
+                saveList.add(entity);
+            }
         }
         deliveryBookingFileRepository.saveAll(saveList);
         result = saveList.stream().map(deliveryBookingFileConverter::toDto).toList();
