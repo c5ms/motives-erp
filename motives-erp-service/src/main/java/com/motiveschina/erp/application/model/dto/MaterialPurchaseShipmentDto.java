@@ -104,6 +104,12 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "价格条款（取自采购合同）")
     private String incoterms;
 
+    @Schema(description = "品牌")
+    private String brand;
+
+    @Schema(description = "境内货源地")
+    private String inlandOrigin;
+
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;
 }

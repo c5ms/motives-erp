@@ -40,4 +40,6 @@ export interface MaterialPurchaseShipmentDto {
   incoterms?: string;
   /** 往来账户（公司抬头/卖方） */
   company?: Partial<CompanyDto>;
+  brand?: string;
+  inlandOrigin?: string;
 }

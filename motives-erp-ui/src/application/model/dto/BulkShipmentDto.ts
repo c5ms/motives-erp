@@ -32,6 +32,8 @@ export interface BulkShipmentDto {
   paymentMethod?: string;
   transportType?: string;
   incoterms?: string;
+  brand?: string;
+  inlandOrigin?: string;
   /** 往来账户（公司抬头/卖方） */
   company?: Partial<CompanyDto>;
   productionScheduleId?: number;

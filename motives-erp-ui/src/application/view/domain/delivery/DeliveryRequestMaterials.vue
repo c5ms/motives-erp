@@ -15,6 +15,16 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
       <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
       <el-table-column label="往来账户" prop="company.name" width="140" show-overflow-tooltip/>
+      <el-table-column label="品牌" width="120">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.brand" :is-editing="isEditing && canEdit" type="text"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="境内货源地" width="140" show-overflow-tooltip>
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.inlandOrigin" :is-editing="isEditing && canEdit" type="text"/>
+        </template>
+      </el-table-column>
       <el-table-column label="物料名称" min-width="120">
         <template #default="{ row }">{{ row.material?.invoiceName ?? row.material?.code ?? '-' }}</template>
       </el-table-column>

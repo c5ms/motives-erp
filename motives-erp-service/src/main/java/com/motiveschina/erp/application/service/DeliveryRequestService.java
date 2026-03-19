@@ -34,10 +34,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -459,6 +457,8 @@ public class DeliveryRequestService {
                 AssertionUtils.must(qty.compareTo(java.math.BigDecimal.ZERO) >= 0, "出运数量不能为负");
                 shipment.setHsCode(dto.getHsCode());
                 shipment.setSupplierCustoms(Boolean.TRUE.equals(dto.getSupplierCustoms()));
+                shipment.setBrand(dto.getBrand());
+                shipment.setInlandOrigin(dto.getInlandOrigin());
                 shipment.setShipQuantity(qty);
                 shipment.setTotalGrossWeight(dto.getTotalGrossWeight());
                 shipment.setTotalNetWeight(dto.getTotalNetWeight());
@@ -469,6 +469,32 @@ public class DeliveryRequestService {
         }
         var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
         request.updateFromMaterialShipments(materialShipments);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto updateBulkShipments(Long requestId, List<BulkShipmentDto> list) {
+        var request = deliveryRequestRepository.require(requestId);
+        AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改走货计划");
+        if (list != null) {
+            var dtoMap = list.stream()
+                .filter(Objects::nonNull)
+                .filter(dto -> dto.getId() != null)
+                .collect(Collectors.toMap(BulkShipmentDto::getId, Function.identity(), (a, b) -> b));
+            if (!dtoMap.isEmpty()) {
+                var bulkShipments = bulkShipmentRepository.findAllById(dtoMap.keySet());
+                for (BulkShipment bulkShipment : bulkShipments) {
+                    AssertionUtils.must(Objects.equals(bulkShipment.getDeliveryRequestId(), requestId), "该走货计划不属于本委托");
+                    var dto = dtoMap.get(bulkShipment.getId());
+                    if (dto == null) continue;
+                    bulkShipment.setBrand(dto.getBrand());
+                    bulkShipment.setInlandOrigin(dto.getInlandOrigin());
+                }
+                bulkShipmentRepository.saveAll(bulkShipments);
+            }
+        }
+        var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
+        request.update(added);
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 }

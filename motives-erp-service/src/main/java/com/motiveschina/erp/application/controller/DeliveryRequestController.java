@@ -130,4 +130,11 @@ public class DeliveryRequestController {
                                                     @RequestBody List<MaterialPurchaseShipmentDto> list) {
         return deliveryRequestService.updateMaterialShipment(requestId, list);
     }
+
+    @Operation(summary = "批量更新走货计划（品牌/境内货源地）")
+    @PostMapping("deliveryRequest.updateBulkShipments")
+    public DeliveryRequestDto updateBulkShipments(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
+                                                  @RequestBody List<BulkShipmentDto> list) {
+        return deliveryRequestService.updateBulkShipments(requestId, list);
+    }
 }

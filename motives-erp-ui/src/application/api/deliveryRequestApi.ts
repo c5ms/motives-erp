@@ -55,6 +55,10 @@ const deliveryRequestApi = {
     return client.post<DeliveryRequestDto>(`deliveryRequest.updateMaterialShipment?requestId=${requestId}`, list);
   },
 
+  updateBulkShipments(requestId: number, list: BulkShipmentDto[]) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.updateBulkShipments?requestId=${requestId}`, list);
+  },
+
   submit(requestId: number) {
     return client.post<DeliveryRequestDto>(`deliveryRequest.submit?requestId=${requestId}`);
   },

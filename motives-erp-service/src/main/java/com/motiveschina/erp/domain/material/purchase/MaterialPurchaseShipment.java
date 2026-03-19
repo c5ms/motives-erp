@@ -116,6 +116,14 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
+    // 品牌
+    @Column(name = "brand", length = 100)
+    private String brand;
+
+    // 境内货源地
+    @Column(name = "inland_origin", length = 100)
+    private String inlandOrigin;
+
     @PrePersist
     @PreUpdate
     public void tidy() {
