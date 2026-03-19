@@ -59,6 +59,7 @@ public class ProductionScheduleService {
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());
+        schedule.setScheduleQty(dto.getScheduleQty());
         schedule.setEmlHead(Optional.ofNullable(dto.getEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
         schedule.tidy();
         productionScheduleRepository.save(schedule);
@@ -99,7 +100,7 @@ public class ProductionScheduleService {
         schedule.setDeliveryDate(null);
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);
-        schedule.setQuantity(null);
+        schedule.setScheduleQty(null);
         schedule.setEmlHead(null);
         schedule.tidy();
         productionScheduleRepository.save(schedule);

@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractSta
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
@@ -125,7 +126,7 @@ public class MaterialPurchaseReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
-        AssertionUtils.must(receipt.canDelete(), "只有草稿或撤销状态的收料单可以删除");
+        AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "只有草稿或撤销状态的收料单可以删除");
         materialPurchaseReceiptRepository.delete(receipt);
     }
 
@@ -133,8 +134,13 @@ public class MaterialPurchaseReceiptService {
     public MaterialPurchaseReceiptDto submit(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
-        AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
+        AssertionUtils.must(receipt.getReceiveDate() != null, "收料单必须指定收料日期");
+        AssertionUtils.must(receipt.getSupplier() != null, "收料单必须指定供应商");
+        AssertionUtils.must(receipt.getMaterialCategory() != null, "收料单必须指定物料类别");
+        AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
+        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveFactory() != null), "提交收料时每条明细必须指定收料工厂");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "收料数量必须大于0");
+        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getBookQty() != null && item.getBookQty().compareTo(BigDecimal.ZERO) >= 0), "记账数量不能为负");
         receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
         stockManager.confirmMaterialPurchaseReceipt(receipt);
         purchaseManager.materialPurchaseReceive(receipt);
@@ -198,6 +204,9 @@ public class MaterialPurchaseReceiptService {
                         if (itemDto.getReceiveQty() != null) {
                             item.setReceiveQty(itemDto.getReceiveQty());
                         }
+                        if (itemDto.getBookQty() != null) {
+                            item.setBookQty(itemDto.getBookQty());
+                        }
                         if (itemDto.getRemark() != null) {
                             item.setRemark(itemDto.getRemark());
                         }
@@ -210,6 +219,7 @@ public class MaterialPurchaseReceiptService {
                     });
             }
         }
+        receipt.getItems().forEach(MaterialPurchaseReceiptItem::tidy);
         return materialPurchaseReceiptConverter.toDto(materialPurchaseReceiptRepository.save(receipt));
     }
 

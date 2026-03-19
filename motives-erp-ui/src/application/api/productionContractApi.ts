@@ -64,12 +64,16 @@ const productionContractApi = {
     })))
   },
 
-  saveItemFee(contractId: number, fee: ProductionContractFeeDto) {
-    return client.post<ProductionContractFeeDto>(`productionContract.saveItemFee?contractId=${contractId}`, fee)
+  listScheduleFees(scheduleId: number) {
+    return client.get<ProductionContractFeeDto[]>(`productionContract.listScheduleFees?scheduleId=${scheduleId}`)
   },
 
-  deleteItemFee(contractId: number, itemId: number, feeId: number) {
-    return client.post(`productionContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
+  saveScheduleFee(scheduleId: number, fee: ProductionContractFeeDto) {
+    return client.post<ProductionContractFeeDto>(`productionContract.saveScheduleFee?scheduleId=${scheduleId}`, fee)
+  },
+
+  deleteScheduleFee(scheduleId: number, feeId: number) {
+    return client.post(`productionContract.deleteScheduleFee?scheduleId=${scheduleId}&feeId=${feeId}`)
   },
 };
 

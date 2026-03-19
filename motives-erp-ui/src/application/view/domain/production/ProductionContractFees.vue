@@ -1,7 +1,8 @@
 <template>
   <app-panel :icon="Document" title="附加费用">
     <template #buttons>
-      <el-button :disabled="!canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd()">新增</el-button>
+      <el-button :icon="Refresh" :loading="loading.isLoading" type="primary" @click="loadExtraFees()">刷新</el-button>
+      <el-button  :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd()">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
@@ -10,21 +11,21 @@
         <app-array-editor-state :item="row"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" label="费用类型">
-        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)"/>
+        <app-dict-select v-if="row.isEditing" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="费用金额">
-        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
         <span v-else>{{ row.item.amount != null ? utils.formatter.money(row.item.amount, {currency: currency}) : '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" label="备注">
-        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
         <el-button-group>
-          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
-          <el-button :disabled="!canEdit" :icon="Delete" type="danger" @click="markDeleted(row)"/>
+          <el-button :disabled="row.isEditing" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
+          <el-button  :icon="Delete" type="danger" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -33,7 +34,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Check, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
+import {Back, Check, Delete, Document, Edit, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {ProductionContractFeeDto} from "@/application/model/dto/ProductionContractFeeDto"
 import productionContractApi from "@/application/api/productionContractApi.ts";
@@ -46,16 +47,14 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
+import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
 
 const props = defineProps<{
-  contract: ProductionContractDto;
-  scheduleId: number;
+  schedule: ProductionScheduleDto;
 }>()
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const canEdit = computed(() => props.contract?.$action?.edit === true)
 
 const {
   markChanged,
@@ -71,28 +70,25 @@ const {
   isAnyChange
 } = useArrayEditor<ProductionContractFeeDto>([])
 
-const currency = computed(() => props.contract?.paymentCurrency || 'CNY')
+const currency = computed(() => props.schedule?.currency || props.schedule.contract?.paymentCurrency || 'CNY')
 
 const loadExtraFees = async () => {
-  if (!props.scheduleId) {
+  if (!props.schedule?.id) {
     initial([])
     return
   }
-  const schedule = props.contract?.items?.find(i => i.id === props.scheduleId)
-  if (schedule?.fees) {
-    initial(schedule.fees)
-  } else {
+  try {
+    loading.startLoading()
+    const fees = await productionContractApi.listScheduleFees(props.schedule.id)
+    initial(fees || [])
+  } catch (e) {
+    console.error('加载附加费用失败:', e)
     initial([])
+  } finally {
+    loading.finishLoading()
   }
 }
 
-watch(() => props.scheduleId, () => {
-  loadExtraFees()
-}, {immediate: true})
-
-watch(() => props.contract?.items, () => {
-  loadExtraFees()
-}, {deep: true})
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
@@ -113,7 +109,7 @@ const saveAll = async () => {
 
         const item = editableItem.item
         if (item.amount == null || item.amount < 0) {
-          Notifier.messageError(`第${i + 1}行：附加费用必填且必须大于等于0`)
+          Notifier.messageError(`第${i + 1}行：附加费用必填且必须大于等于 0`)
           return
         }
       }
@@ -121,17 +117,17 @@ const saveAll = async () => {
 
     if (deleted && deleted.length > 0) {
       for (const item of deleted) {
-        if (item && item.id && props.contract?.id) {
-          await productionContractApi.deleteItemFee(props.contract.id, props.scheduleId, item.id)
+        if (item && item.id && props.schedule?.id) {
+          await productionContractApi.deleteScheduleFee(props.schedule.id, item.id)
         }
       }
     }
 
     if (changed && changed.length > 0) {
-      if (props.contract?.id) {
+      if (props.schedule?.id) {
         for (const item of changed) {
-          item.scheduleId = props.scheduleId
-          await productionContractApi.saveItemFee(props.contract.id, item)
+          item.scheduleId = props.schedule.id
+          await productionContractApi.saveScheduleFee(props.schedule.id, item)
         }
       }
     }
@@ -142,7 +138,7 @@ const saveAll = async () => {
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存附加费用失败:', e)
-      Notifier.messageError("保存失败: " + (e as Error).message)
+      Notifier.messageError("保存失败：" + (e as Error).message)
     }
   } finally {
     loading.finishLoading()
@@ -151,7 +147,7 @@ const saveAll = async () => {
 
 const handleAdd = () => {
   const newFee: ProductionContractFeeDto = {
-    scheduleId: props.scheduleId,
+    scheduleId: props.schedule?.id,
     feeType: undefined,
     amount: undefined,
     remark: undefined
@@ -168,7 +164,7 @@ const handleStartEdit = (row: EditableItem<ProductionContractFeeDto>) => {
 }
 
 const handleRowDblClick = (row: EditableItem<ProductionContractFeeDto>) => {
-  if (!row.isEditing && canEdit.value) {
+  if (!row.isEditing.value) {
     handleStartEdit(row)
   }
 }
@@ -176,4 +172,8 @@ const handleRowDblClick = (row: EditableItem<ProductionContractFeeDto>) => {
 const getRowClass = ({row}: { row: EditableItem<ProductionContractFeeDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
+
+watch(() => props.schedule?.id, () => {
+  loadExtraFees()
+}, {immediate: true})
 </script>

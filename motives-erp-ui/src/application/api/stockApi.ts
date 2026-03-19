@@ -9,10 +9,6 @@ const stockApi = {
     return client.get<PageResult<StockDto>>('stock.queryBulkMaterial', { ...params, ...page });
   },
 
-  queryMaterial(params: StockQuery, page: PageQuery) {
-    return client.get<PageResult<StockDto>>('stock.queryMaterial', { ...params, ...page });
-  },
-
   querySampleGarment(params: StockQuery, page: PageQuery) {
     return client.get<PageResult<StockDto>>('stock.querySampleGarment', { ...params, ...page });
   },

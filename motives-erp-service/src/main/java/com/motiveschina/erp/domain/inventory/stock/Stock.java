@@ -19,6 +19,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -26,7 +27,8 @@ import java.time.LocalDateTime;
  * 库存主实体 - 记录物料的存储状态
  */
 @Getter
-@Setter(AccessLevel.PUBLIC)
+@Setter
+@FieldNameConstants
 @Entity
 @Table(name = "stock")
 public class Stock extends AbstractDomainRoot {
@@ -152,15 +154,6 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    public static StockType toStockType(MaterialRequestPurpose purpose) {
-        if (purpose == null) return StockType.BULK_MATERIAL;
-        return switch (purpose) {
-            case PREPARE_FOR_CUSTOMER -> StockType.CUSTOMER_PREPARE_MATERIAL;
-            case PREPARE_FOR_INTERNAL -> StockType.INTERNAL_PREPARE_MATERIAL;
-            default -> StockType.BULK_MATERIAL;
-        };
-    }
-
     /**
      * 样衣库存：签收入库时创建，按款+客户维度
      */
@@ -216,10 +209,6 @@ public class Stock extends AbstractDomainRoot {
         status = quantity.isEmpty() ? StockStatus.EMPTY : StockStatus.NORMAL;
     }
 
-    public void updateStockOutTime(LocalDateTime time) {
-        this.stockOutTime = time;
-    }
-
     public boolean isEmpty() {
         return quantity != null && quantity.isEmpty();
     }
@@ -228,5 +217,14 @@ public class Stock extends AbstractDomainRoot {
         AssertionUtils.must(!isEmpty(), "当前库存已被使用，无法退回");
         AssertionUtils.must(!Boolean.TRUE.equals(locked), "库存已被锁定，无法操作");
         AssertionUtils.must(quantity == null || quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
+    }
+
+    public static StockType toStockType(MaterialRequestPurpose purpose) {
+        if (purpose == null) return StockType.BULK_MATERIAL;
+        return switch (purpose) {
+            case PREPARE_FOR_CUSTOMER -> StockType.CUSTOMER_PREPARE_MATERIAL;
+            case PREPARE_FOR_INTERNAL -> StockType.INTERNAL_PREPARE_MATERIAL;
+            default -> StockType.BULK_MATERIAL;
+        };
     }
 }

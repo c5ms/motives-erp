@@ -24,16 +24,12 @@
       <el-table-column v-slot="{row}" label="收料工厂" min-width="150">
         <factory-cell :factory="row.item.receiveFactory" :selectable="row.isEditing && permissions.edit()" border @select="(f) => handleReceiveFactorySelect(row, f)"/>
       </el-table-column>
-      <el-table-column label="收料情况" v-slot="{row}" width="450">
+      <el-table-column label="收料情况" v-slot="{row}" width="500">
         <div class="rich-cell-box">
           <progress-line :total="toNum(row.item.purchaseSchedule?.purchaseQuantity)" :value="getProgressValue(row.item)" warning-if-overflow/>
           <div class="mt-0.5 p-0.5 px-1  flex justify-between  rounded bg-blue-100">
             <div class="flex items-center space-x-1">
-              <span class="text-gray-500">采购</span>
-              <span class=" text-gray-800 "> {{ utils.formatter.number(toNum(row.item.purchaseSchedule?.purchaseQuantity), {digits: 2}) }} {{ row.item.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) : '' }} </span>
-            </div>
-            <div class="flex items-center space-x-1">
-              <span class="text-gray-500">收料</span>
+              <span class="text-gray-500">入库</span>
               <template v-if="row.isEditing && permissions.edit()">
                 <div class="flex items-center justify-end gap-1">
                   <span class="w-20">
@@ -44,6 +40,20 @@
               </template>
               <template v-else>
                 <span class="text-orange-600 font-semibold">{{ utils.formatter.number(toNum(row.item.receiveQty), {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}</span>
+              </template>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">记账</span>
+              <template v-if="row.isEditing && permissions.edit()">
+                <div class="flex items-center justify-end gap-1">
+                  <span class="w-20">
+                    <rich-cell-editor v-model="row.item.bookQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
+                  </span>
+                  <span v-if="row.item.material?.purchaseUnit">{{ unitLabel(row.item.material.purchaseUnit) }}</span>
+                </div>
+              </template>
+              <template v-else>
+                <span class="text-orange-600 font-semibold">{{ utils.formatter.number(toNum(row.item.bookQty), {digits: 2}) }}{{ row.item.material?.purchaseUnit ? ' ' + unitLabel(row.item.material.purchaseUnit) : '' }}</span>
               </template>
             </div>
             <div class="flex items-center space-x-1">
@@ -209,6 +219,9 @@ watch(() => props.items, (newItems) => {
     const scheduleQty = i?.purchaseSchedule?.purchaseQuantity
     if (scheduleQty != null && i.receiveQty == null) {
       i.receiveQty = scheduleQty
+    }
+    if (i.bookQty == null && i.receiveQty != null) {
+      i.bookQty = i.receiveQty
     }
     return i
   })

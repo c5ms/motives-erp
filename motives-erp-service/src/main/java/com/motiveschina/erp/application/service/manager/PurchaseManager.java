@@ -127,8 +127,10 @@ public class PurchaseManager {
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
         var totalReceivedQty = materialPurchaseReceiptRepository.sumReceivedQty(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
         var totalReturnedQty = materialPurchaseReturnRepository.sumReturnedQty(purchaseSchedule.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);
+        var totalBookedQty = materialPurchaseReceiptRepository.sumBookedQty(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
         purchaseSchedule.setReturnedQty(totalReturnedQty);
         purchaseSchedule.setReceivedQty(totalReceivedQty);
+        purchaseSchedule.setBookedQty(totalBookedQty);
         var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
         purchaseSchedule.setIsReceived(hasFinalReceipt);
         materialPurchaseScheduleRepository.save(purchaseSchedule);

@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="List" title="调拨明细">
     <template #buttons>
-      <el-button :disabled="!canAdd" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd">添加调拨计划</el-button>
+      <el-button :disabled="!canAdd()" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd">添加调拨计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无调拨明细" row-key="id" show-overflow-tooltip>
       <el-table-column label="ID" prop="id" align="center" width="70"/>
@@ -28,7 +28,7 @@
           {{ row.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
         </template>
       </el-table-column>
-      <el-table-column v-if="canRemove" align="center" fixed="right" label="操作" width="90">
+      <el-table-column v-if="canRemove()" align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">
           <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
         </template>

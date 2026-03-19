@@ -62,6 +62,9 @@ public class MaterialPurchaseScheduleVo {
     @Schema(description = "退料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal returnedQty;
 
+    @Schema(description = "已记账数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal bookedQty;
+
     @Schema(description = "是否已收货")
     private boolean isReceived;
 

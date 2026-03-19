@@ -76,10 +76,6 @@ public class BulkOrderDto {
     private LocalDate deliveryDate;
 
 
-    @Schema(description = "最后走货计划日期")
-    private LocalDate lastShipmentPlanDate;
-
-
     @Schema(description = "交货地址")
     private String deliveryAddress;
 

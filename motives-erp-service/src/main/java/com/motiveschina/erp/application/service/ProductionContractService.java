@@ -13,7 +13,6 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -32,7 +31,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -142,7 +140,7 @@ public class ProductionContractService {
         AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
 
         for (ProductionSchedule schedule : schedules) {
-            AssertionUtils.must(schedule.getQuantity() != null && schedule.getQuantity() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
+            AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
             AssertionUtils.must(schedule.getCurrency().equals(contract.getPaymentCurrency()), "排产 [" + schedule.getId() + "] 币种不一致");
             AssertionUtils.must(schedule.getUnitPrice() != null, "排产单价不能未空");
             AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
@@ -252,8 +250,8 @@ public class ProductionContractService {
                 .filter(schedule -> Objects.equals(schedule.getId(), itemDto.getId()))
                 .findFirst()
                 .ifPresent(schedule -> {
-                    if (itemDto.getQuantity() != null) {
-                        schedule.setQuantity(itemDto.getQuantity());
+                    if (itemDto.getScheduleQty() != null) {
+                        schedule.setScheduleQty(itemDto.getScheduleQty());
                     }
                     if (itemDto.getUnitPrice() != null) {
                         schedule.setUnitPrice(itemDto.getUnitPrice());
@@ -290,14 +288,17 @@ public class ProductionContractService {
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
+    @Transactional(readOnly = true)
+    public List<ProductionContractFeeDto> listScheduleFees(Long scheduleId) {
+        var schedule = productionScheduleRepository.require(scheduleId);
+        return schedule.getFees().stream()
+            .map(productionContractConverter::toDto)
+            .collect(Collectors.toList());
+    }
+
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractFeeDto saveItemFee(Long contractId, ProductionContractFeeDto dto) {
-        var contract = productionContractRepository.require(contractId);
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        var schedule = schedules.stream()
-            .filter(s -> Objects.equals(s.getId(), dto.getScheduleId()))
-            .findFirst()
-            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "排产必须属于指定的合同"));
+    public ProductionContractFeeDto saveScheduleFee(Long scheduleId, ProductionContractFeeDto dto) {
+        var schedule = productionScheduleRepository.require(scheduleId);
 
         var fee = Optional.ofNullable(dto.getId())
             .flatMap(id -> schedule.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
@@ -316,36 +317,27 @@ public class ProductionContractService {
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
-        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
-        contract.tidy(allSchedules);
-        productionContractRepository.save(contract);
+        if (schedule.getContract() != null) {
+            var allSchedules = productionScheduleRepository.findByContractId(schedule.getContract().getId());
+            schedule.getContract().tidy(allSchedules);
+            productionContractRepository.save(schedule.getContract());
+        }
+
         return productionContractConverter.toDto(fee);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteItemFee(Long contractId, Long scheduleId, Long feeId) {
-        var contract = productionContractRepository.require(contractId);
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        var schedule = schedules.stream()
-            .filter(s -> Objects.equals(s.getId(), scheduleId))
-            .findFirst()
-            .orElseThrow(() -> new com.motiveschina.erp.framework.core.BusinessException("ERROR", "排产必须属于指定的合同"));
+    public void deleteScheduleFee(Long scheduleId, Long feeId) {
+        var schedule = productionScheduleRepository.require(scheduleId);
 
         schedule.removeFee(feeId);
         productionScheduleRepository.save(schedule);
 
-        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
-        contract.tidy(allSchedules);
-        productionContractRepository.save(contract);
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductionContractFeeDto> listItemFees(Long contractId) {
-        var schedules = productionScheduleRepository.findByContractId(contractId);
-        return schedules.stream()
-            .flatMap(schedule -> schedule.getFees() != null ? schedule.getFees().stream() : Stream.empty())
-            .map(productionContractConverter::toDto)
-            .collect(Collectors.toList());
+        if (schedule.getContract() != null) {
+            var allSchedules = productionScheduleRepository.findByContractId(schedule.getContract().getId());
+            schedule.getContract().tidy(allSchedules);
+            productionContractRepository.save(schedule.getContract());
+        }
     }
 
     @Transactional(readOnly = true)

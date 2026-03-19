@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.command.ProductionContractUpdateCl
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.ProductionContractService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -31,7 +30,7 @@ public class ProductionContractController {
 
     @Operation(summary = "保存条款")
     @PostMapping("productionContract.saveClause")
-    public ProductionContractDto saveClause(@Parameter(description = "合同ID") @RequestParam Long contractId,
+    public ProductionContractDto saveClause(@Parameter(description = "合同 ID") @RequestParam Long contractId,
                                             @Valid @RequestBody ProductionContractUpdateClauseCommand command) throws Exception {
         return productionContractService.saveClause(contractId, command);
     }
@@ -42,7 +41,7 @@ public class ProductionContractController {
         return productionContractService.save(dto);
     }
 
-    @Operation(summary = "根据ID获取")
+    @Operation(summary = "根据 ID 获取")
     @GetMapping("productionContract.getById")
     public Optional<ProductionContractDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
         return productionContractService.getById(id);
@@ -88,21 +87,21 @@ public class ProductionContractController {
 
     @Operation(summary = "从排产添加合同项")
     @PostMapping("productionContract.addItemsFromSchedules")
-    public ProductionContractDto addItemsFromSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId,
+    public ProductionContractDto addItemsFromSchedules(@Parameter(description = "合同 ID") @RequestParam Long contractId,
                                                        @RequestBody List<Long> scheduleIds) {
         return productionContractService.addItemsFromSchedules(contractId, scheduleIds);
     }
 
     @Operation(summary = "删除合同项")
     @PostMapping("productionContract.removeItem")
-    public ProductionContractDto removeItem(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                            @Parameter(description = "合同项ID") @RequestParam Long itemId) {
+    public ProductionContractDto removeItem(@Parameter(description = "合同 ID") @RequestParam Long contractId,
+                                            @Parameter(description = "合同项 ID") @RequestParam Long itemId) {
         return productionContractService.removeItem(contractId, itemId);
     }
 
     @Operation(summary = "重新生成合同文件")
     @PostMapping("productionContract.regenerateContract")
-    public ProductionContractDto regenerateContract(@Parameter(description = "合同ID") @RequestParam Long contractId) throws Exception {
+    public ProductionContractDto regenerateContract(@Parameter(description = "合同 ID") @RequestParam Long contractId) throws Exception {
         return productionContractService.regenerateContract(contractId);
     }
 
@@ -113,24 +112,23 @@ public class ProductionContractController {
         return productionContractService.updateItems(contractId, itemDtos);
     }
 
-    @Operation(summary = "保存附加费用")
-    @PostMapping("productionContract.saveItemFee")
-    public ProductionContractFeeDto saveItemFee(@Parameter(description = "合同 ID") @RequestParam Long contractId,
-                                                    @Valid @RequestBody ProductionContractFeeDto dto) {
-        return productionContractService.saveItemFee(contractId, dto);
+    @Operation(summary = "查询排产的附加费用")
+    @GetMapping("productionContract.listScheduleFees")
+    public List<ProductionContractFeeDto> listScheduleFees(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
+        return productionContractService.listScheduleFees(scheduleId);
     }
 
-    @Operation(summary = "删除附加费用")
-    @PostMapping("productionContract.deleteItemFee")
-    public void deleteItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                              @Parameter(description = "合同项ID") @RequestParam Long itemId,
-                              @Parameter(description = "费用ID") @RequestParam Long feeId) {
-        productionContractService.deleteItemFee(contractId, itemId, feeId);
+    @Operation(summary = "保存排产的附加费用")
+    @PostMapping("productionContract.saveScheduleFee")
+    public ProductionContractFeeDto saveScheduleFee(@Parameter(description = "排产 ID") @RequestParam Long scheduleId,
+                                                     @Valid @RequestBody ProductionContractFeeDto dto) {
+        return productionContractService.saveScheduleFee(scheduleId, dto);
     }
 
-    @Operation(summary = "查询附加费用列表")
-    @GetMapping("productionContract.listItemFees")
-    public List<ProductionContractFeeDto> listItemFees(@Parameter(description = "合同 ID") @RequestParam Long contractId) {
-        return productionContractService.listItemFees(contractId);
+    @Operation(summary = "删除排产的附加费用")
+    @PostMapping("productionContract.deleteScheduleFee")
+    public void deleteScheduleFee(@Parameter(description = "排产 ID") @RequestParam Long scheduleId,
+                                  @Parameter(description = "费用 ID") @RequestParam Long feeId) {
+        productionContractService.deleteScheduleFee(scheduleId, feeId);
     }
 }

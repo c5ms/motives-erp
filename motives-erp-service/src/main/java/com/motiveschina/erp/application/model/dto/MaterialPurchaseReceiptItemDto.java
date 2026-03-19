@@ -47,6 +47,18 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "收料数量")
     private BigDecimal receiveQty;
 
+    @Schema(description = "记账数量（用于与供应商结算）")
+    private BigDecimal bookQty;
+
+    @Schema(description = "入账数量（记账数量中已走货并分摊到成本的数量）")
+    private BigDecimal postedQty;
+
+    @Schema(description = "合同单价（收料时从采购计划快照）")
+    private BigDecimal contractUnitPrice;
+
+    @Schema(description = "成本单价 = (记账数量 × 合同单价) / 入库数量")
+    private BigDecimal costPrice;
+
     @Schema(description = "已退料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal returnedQty;
 

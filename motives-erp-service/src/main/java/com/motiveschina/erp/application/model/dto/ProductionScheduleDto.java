@@ -52,8 +52,8 @@ public class ProductionScheduleDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Schema(description = "总排产数量")
-    private Integer quantity;
+    @Schema(description = "排产数量")
+    private Integer scheduleQty;
 
     @Schema(description = "已生产数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer producedQty;

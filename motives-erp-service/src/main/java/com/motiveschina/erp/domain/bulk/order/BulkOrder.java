@@ -71,10 +71,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
-    // 最后一次走货计划日期（由标记为「最后一次走货」的走货计划同步）
-    @Column(name = "last_shipment_plan_date")
-    private LocalDate lastShipmentPlanDate;
-
     // 交货地址
     @Column(name = "delivery_address")
     private String deliveryAddress;
@@ -168,10 +164,6 @@ public class BulkOrder extends AbstractDomainRoot {
     // 大货件数总数(根据订单明细自动计算)
     @Column(name = "total_quantity")
     private Integer totalOrderQuantity = 0;
-
-    // 生产计划id
-    @Column(name = "production_schedule_id")
-    private Long productionScheduleId;
 
     // 生产状态
     @Enumerated(EnumType.STRING)

@@ -39,7 +39,8 @@ public class ProductionMaterialReturnConverter {
             .setBulkOrder(Optional.ofNullable(returnDoc.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
             .setItems(toItemDtos(returnDoc.getItems()))
             .setCreateAt(returnDoc.getCreateAt())
-            .setUpdateAt(returnDoc.getUpdateAt());
+            .setUpdateAt(returnDoc.getUpdateAt())
+            .setStatus(returnDoc.getStatus());
 
         if (returnDoc.getProductionScheduleId() != null) {
             var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);

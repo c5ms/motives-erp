@@ -58,6 +58,7 @@ export const SystemPages = {
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
   production_material_return_mgr: 'production.material.return.manager',
+  production_transfer_mgr: 'production.transfer.manager',
 
   // 采购管理
   material_purchase_order_mgr: 'material.purchase.order.manager',
@@ -78,8 +79,7 @@ export const SystemPages = {
   sas_npts_eml_mgr:            'sas.npts.eml.manager',
   sas_invt_head_mgr:           'sas.invt.head.manager',
 
-  // 物料库存
-  material_inventory_mgr:       'material.inventory',
+  // 库存
   bulk_material_stock_mgr:      'bulk.material.stock',
   garment_inventory_mgr:        'garment.inventory',
   sample_garment_inventory_mgr: 'sample.garment.inventory',

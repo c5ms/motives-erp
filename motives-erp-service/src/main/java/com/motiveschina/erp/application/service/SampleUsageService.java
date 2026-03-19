@@ -64,7 +64,7 @@ public class SampleUsageService {
         AssertionUtils.must(usage.getQuantity() != null && usage.getQuantity() > 0, "请填写领用数量");
         usage.setStatus(SampleUsageStatus.EFFECTIVE);
         sampleUsageRepository.save(usage);
-        stockManager.deductForSampleUsage(usage);
+        stockManager.confirmSampleUsage(usage);
         return sampleUsageConverter.toDto(sampleUsageRepository.findWithItemsById(id).orElseThrow());
     }
 

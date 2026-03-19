@@ -106,7 +106,7 @@ public class ProductionSettlementRequestConverter {
                     .setBulkOrderId(item.getBulkOrderId())
                     .setProductionItemId(item.getProductionItemId())
                     .setSettledQuantity(item.getSettledQuantity())
-                    .setQuantity(productionSchedule != null ? BigDecimal.valueOf(productionSchedule.getQuantity()) : null)
+                    .setQuantity(productionSchedule != null ? BigDecimal.valueOf(productionSchedule.getScheduleQty()) : null)
                     .setPrice(productionSchedule != null ? productionSchedule.getUnitPrice() : null)
                     .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
 

@@ -85,11 +85,11 @@
             <div class="rich-cell-box">
               <div class="space-y-1">
                 <div class="flex justify-between">
-                  <span class="text-gray-500">单价:</span>
+                  <span class="text-gray-500">成本价:</span>
                   <span class="text-right">{{ formatMoney(row.unitPrice) }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-gray-500">总值:</span>
+                  <span class="text-gray-500">总成本:</span>
                   <span class="text-right">{{ formatMoney(row.totalValue) }}</span>
                 </div>
               </div>

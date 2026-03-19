@@ -63,17 +63,6 @@ public class MaterialPurchaseReceipt extends AbstractDomainRoot {
         return receipt;
     }
 
-    public boolean isCompleted() {
-        if (this.receiveDate == null) {
-            return false;
-        }
-        return this.supplier != null && this.materialCategory != null && this.items != null && !this.items.isEmpty();
-    }
-
-    public boolean canDelete() {
-        return this.status == MaterialPurchaseReceiptStatus.DRAFT || this.status == MaterialPurchaseReceiptStatus.CANCELED;
-    }
-
     public void addItems(List<MaterialPurchaseSchedule> purchaseSchedules) {
         AssertionUtils.must(this.status == MaterialPurchaseReceiptStatus.DRAFT || this.status == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
         if (CollectionUtils.isEmpty(purchaseSchedules)) {

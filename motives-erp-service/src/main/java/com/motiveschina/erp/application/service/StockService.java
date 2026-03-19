@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.StockTransactionDto;
 import com.motiveschina.erp.application.model.query.StockQuery;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;
+import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionRepository;
 import com.motiveschina.erp.domain.inventory.stock.StockType;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -19,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -30,30 +30,12 @@ public class StockService {
     private final StockConverter stockConverter;
     private final StockTransactionConverter stockTransactionConverter;
 
-    private static final Set<StockType> MATERIAL_TYPES = Set.of(
-        StockType.BULK_MATERIAL,
-        StockType.CUSTOMER_PREPARE_MATERIAL,
-        StockType.INTERNAL_PREPARE_MATERIAL,
-        StockType.BULK_LEFTOVER,
-        StockType.SAMPLE_MATERIAL
-    );
-
     /**
      * 分页查询大货物料库存（stockType = BULK_MATERIAL）
      */
     @Transactional(readOnly = true)
     public Page<StockDto> queryBulkMaterial(StockQuery query, Pageable pageable) {
         var spec = buildBaseSpec(query).and((root, q, b) -> b.equal(root.get("stockType"), StockType.BULK_MATERIAL)).getSpec();
-        return stockRepository.findAll(spec, pageable).map(stockConverter::toDto);
-    }
-
-    /**
-     * 分页查询物料库存（多类型：大货物料、备料、余料、样料等，不含成衣/样衣）
-     */
-    @Transactional(readOnly = true)
-    public Page<StockDto> queryMaterial(StockQuery query, Pageable pageable) {
-        var types = query.getStockTypes() != null && !query.getStockTypes().isEmpty() ? query.getStockTypes() : MATERIAL_TYPES;
-        var spec = buildBaseSpec(query).and((root, q, b) -> root.get("stockType").in(types)).getSpec();
         return stockRepository.findAll(spec, pageable).map(stockConverter::toDto);
     }
 
@@ -89,7 +71,7 @@ public class StockService {
 
     @Transactional(readOnly = true)
     public StockDto getById(Long id) {
-        return stockConverter.toDto(stockRepository.require(id));
+        return stockConverter.toDto(stockRepository.findByIdForDetail(id).orElseThrow(NotFoundException::empty));
     }
 
     @Transactional(readOnly = true)

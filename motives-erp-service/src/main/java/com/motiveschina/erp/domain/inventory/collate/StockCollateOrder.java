@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Entity
-@Table(name = "inventory_collate_order")
+@Table(name = "stock_collate_order")
 @Getter
 @Setter
 @FieldNameConstants

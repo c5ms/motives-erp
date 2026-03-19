@@ -179,6 +179,8 @@ import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransfer
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {useRouter} from "vue-router";
+import {putQuickActions} from "@/framework/util/QuickActions.ts";
+import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 const props = defineProps<{
   request: MaterialRequestDto;
 }>();

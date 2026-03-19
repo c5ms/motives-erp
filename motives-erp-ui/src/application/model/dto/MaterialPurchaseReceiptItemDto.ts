@@ -18,6 +18,7 @@ export interface MaterialPurchaseReceiptItemDto {
   receiveFactoryId?: number;
   receiveFactory?: Partial<FactoryDto>;
   receiveQty?: number;
+  bookQty?: number;
   returnedQty?: number;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;

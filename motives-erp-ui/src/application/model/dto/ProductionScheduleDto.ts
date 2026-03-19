@@ -22,10 +22,11 @@ export interface ProductionScheduleDto {
   bulkOrder?: Partial<BulkOrderDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
-  quantity?: number;
+  scheduleQty?: number;
   producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;
+  contractNo?:string;
   actualCuttingDate?: string;
   materialReadyDate?: string;
   materialReleaseDate?: string;

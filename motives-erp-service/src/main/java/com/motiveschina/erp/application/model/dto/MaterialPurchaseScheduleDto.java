@@ -72,6 +72,9 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "退料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal returnedQty;
 
+    @Schema(description = "已记账数量（根据收料单汇总，用于与供应商结算）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal bookedQty;
+
     @Schema(description = "收料完成", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isReceived;
 

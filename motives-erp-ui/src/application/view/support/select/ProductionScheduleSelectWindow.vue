@@ -24,7 +24,7 @@
             <el-table-column label="排产工厂" width="120">
               <template #default="{ row }">{{ row.factory?.shortName ?? row.factory?.name ?? '–' }}</template>
             </el-table-column>
-            <el-table-column label="排产数量" prop="quantity" align="right" width="95" :formatter="appGridFormatter.number(0)"/>
+            <el-table-column label="排产数量" prop="scheduleQty" align="right" width="95" :formatter="appGridFormatter.number(0)"/>
             <el-table-column label="已走货" prop="deliveredQty" align="right" width="85" :formatter="appGridFormatter.number(0)"/>
           </el-table>
         </template>

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service.manager;
 
+import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
@@ -11,18 +12,19 @@ import com.motiveschina.erp.domain.inventory.transaction.StockTransaction;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionBiz;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionRepository;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -59,86 +62,71 @@ public class StockManager {
             return;
         }
         var lastOut = stockTransactionRepository.findTopByStock_IdAndDirectionOrderByIdDesc(stockId, StockTransactionType.OUT);
-        stock.updateStockOutTime(lastOut.map(StockTransaction::getTransactionTime).orElse(null));
+        stock.setStockOutTime(lastOut.map(StockTransaction::getTransactionTime).orElse(null));
         stockRepository.save(stock);
     }
 
+    // ==================== 采购 ====================
+
     /**
-     * 确认采购收料：按收料单条目创建/合并 Stock，记录入库交易，再 tidyStock 汇总数量
+     * 确认采购收料：按收料单条目创建独立 Stock（不合并），记录入库交易，再 tidyStock 汇总数量
      */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
             return;
         }
-        var businessTime = receipt.getReceiveDate() != null ? receipt.getReceiveDate().atStartOfDay() : null;
+        LocalDate businessDate = receipt.getReceiveDate();
 
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            var purchaseSchedule = materialPurchaseScheduleRepository.require(item.getPurchaseId());
-            var unitPrice = purchaseSchedule.getUnitPrice() != null ? purchaseSchedule.getUnitPrice() : BigDecimal.ZERO;
-            var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
+            MaterialPurchaseSchedule purchaseSchedule = materialPurchaseScheduleRepository.require(item.getPurchaseId());
+            BigDecimal unitPrice = item.getCostPrice();
+            BigDecimal receiveQty = item.getReceiveQty();
 
-            AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于0");
+            AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于 0");
 
-            Long materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
-            Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
-            Long factoryId = item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null;
+            Stock stock = Stock.createForPurchase(purchaseSchedule, item.getReceiveFactory(), unitPrice, businessDate.atStartOfDay());
+            stock.setMaterial(item.getMaterial());
+            stock.setSupplier(item.getSupplier());
+            stockRepository.save(stock);
 
-            var stockType = Stock.toStockType(purchaseSchedule.getPurpose());
-            Optional<Stock> existingOpt = stockRepository.findForPurchaseReceipt(item.getPurchaseId(), stockType, materialId, supplierId, factoryId);
-
-            Stock stock;
-            if (existingOpt.isPresent()) {
-                stock = existingOpt.get();
-            } else {
-                stock = Stock.createForPurchase(purchaseSchedule, item.getReceiveFactory(), unitPrice, businessTime);
-                stockRepository.save(stock);
-            }
-
-            var transaction = StockTransaction.createPurchaseIn(stock, receipt, item, receiveQty);
-            if (businessTime != null) {
-                transaction.setTransactionTime(businessTime);
-            }
+            StockTransaction transaction = StockTransaction.in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiveQty, businessDate);
+            transaction.setPurchaseReceipt(receipt);
+            transaction.setPurchaseReceiptItem(item);
             stockTransactionRepository.save(transaction);
             tidyStock(stock);
         }
     }
 
     /**
-     * 确认采购退料：按退料单明细扣减对应 Stock，记录出库交易，再 tidyStock 汇总数量
+     * 确认采购退料：按退料单明细的 receiptItemId 找到对应 Stock，扣减并记录出库交易
      */
     public void confirmMaterialPurchaseReturn(MaterialPurchaseReturn purchaseReturn) {
         if (purchaseReturn == null || CollectionUtils.isEmpty(purchaseReturn.getItems())) {
             return;
         }
-        var businessTime = purchaseReturn.getReturnDate() != null ? purchaseReturn.getReturnDate().atStartOfDay() : null;
+        LocalDate businessDate = purchaseReturn.getReturnDate();
 
         for (MaterialPurchaseReturnItem item : purchaseReturn.getItems()) {
-            var returnQty = item.getReturnQty() != null ? item.getReturnQty() : BigDecimal.ZERO;
+            BigDecimal returnQty = item.getReturnQty() != null ? item.getReturnQty() : BigDecimal.ZERO;
             if (returnQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-            var purchaseSchedule = materialPurchaseScheduleRepository.require(item.getPurchaseId());
-            var stockType = Stock.toStockType(purchaseSchedule.getPurpose());
-            Long materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
-            Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
-            Long factoryId = item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null;
+            Long receiptItemId = item.getReceiptItemId();
+            AssertionUtils.must(receiptItemId != null, "退料条目必须关联收料条目");
 
-            Optional<Stock> existingOpt = stockRepository.findForPurchaseReceipt(
-                item.getPurchaseId(), stockType, materialId, supplierId, factoryId);
-            if (existingOpt.isEmpty()) {
-                continue;
-            }
-            Stock stock = existingOpt.get();
-            AssertionUtils.must(!Boolean.TRUE.equals(stock.getLocked()), "库存已被锁定，无法退料");
-            AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null
-                && stock.getQuantity().getAvailableQty().compareTo(returnQty) >= 0, "可用数量不足，无法退料");
+            Optional<StockTransaction> txOpt = stockTransactionRepository.findByDirectionAndBizAndPurchaseReceiptItem_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiptItemId);
 
-            var transaction = StockTransaction.createPurchaseReturnOut(stock, purchaseReturn, item, returnQty);
-            if (businessTime != null) {
-                transaction.setTransactionTime(businessTime);
-            }
-            stockTransactionRepository.save(transaction);
-            tidyStock(stock);
+            txOpt.ifPresent(stockTransaction -> {
+                Stock stock = stockTransaction.getStock();
+                AssertionUtils.must(!BooleanUtil.isTrue(stock.getLocked()), "库存已被锁定，无法退料");
+                AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null && stock.getQuantity().getAvailableQty().compareTo(returnQty) >= 0, "可用数量不足，无法退料");
+
+                StockTransaction transaction = StockTransaction.out(stock, StockTransactionBiz.MATERIAL_PURCHASE_RETURN, returnQty, businessDate);
+                transaction.setPurchaseReturn(purchaseReturn);
+                transaction.setPurchaseReturnItem(item);
+                stockTransactionRepository.save(transaction);
+                tidyStock(stock);
+            });
         }
     }
 
@@ -168,10 +156,7 @@ public class StockManager {
         if (receipt == null) {
             return;
         }
-        var logs = stockTransactionRepository.findByDirectionAndBizAndPurchaseReceipt_Id(
-            StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
-
-        AssertionUtils.must(CollectionUtils.isNotEmpty(logs), "未查询到对应的收料记录，不能取消收料");
+        var logs = stockTransactionRepository.findByDirectionAndBizAndPurchaseReceipt_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
 
         for (StockTransaction tx : logs) {
             var stock = stockRepository.require(tx.getStock().getId());
@@ -184,6 +169,8 @@ public class StockManager {
             tidyStock(stock);
         }
     }
+
+    // ==================== 调拨 ====================
 
     /**
      * 确认库存 v2 调拨单：按调拨计划从源 Stock 出库
@@ -205,72 +192,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 调拨确认：源 Stock 出库，目标工厂查/建库存并入库
-     */
-    public void confirmTransfer(MaterialTransferSchedule materialTransfer) {
-        if (materialTransfer == null || materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
-            || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
-            return;
-        }
-        var sourceStock = stockRepository.require(materialTransfer.getStockId());
-        var transferQty = materialTransfer.getTransferQty();
-        AssertionUtils.must(!Boolean.TRUE.equals(sourceStock.getLocked()), "库存已被锁定，无法调拨");
-        AssertionUtils.must(sourceStock.getQuantity() != null && sourceStock.getQuantity().getAvailableQty() != null
-            && sourceStock.getQuantity().getAvailableQty().compareTo(transferQty) >= 0,
-            "调拨扣减失败：源库存可用数量不足，stockId=%s 需数量=%s".formatted(sourceStock.getId(), transferQty));
-
-        Factory receiveFactory = materialTransfer.getReceiveFactory();
-        AssertionUtils.must(receiveFactory != null, "调拨计划缺少收料工厂");
-
-        var transferOrder = materialTransfer.getStockTransferOrder();
-        var businessTime = LocalDateTime.now();
-
-        var outTx = StockTransaction.createTransferOut(sourceStock, transferOrder, materialTransfer, transferQty);
-        outTx.setTransactionTime(businessTime);
-        stockTransactionRepository.save(outTx);
-        tidyStock(sourceStock);
-
-        Long materialId = sourceStock.getMaterial() != null ? sourceStock.getMaterial().getId() : null;
-        Long supplierId = sourceStock.getSupplier() != null ? sourceStock.getSupplier().getId() : null;
-        Long bulkOrderId = sourceStock.getBulkOrder() != null ? sourceStock.getBulkOrder().getId() : null;
-        Long customerId = sourceStock.getCustomer() != null ? sourceStock.getCustomer().getId() : null;
-        AssertionUtils.must(materialId != null && supplierId != null, "源库存缺少物料或供应商信息");
-
-        Stock destStock = stockRepository.findForTransferReceive(
-            receiveFactory.getId(), materialId, supplierId, sourceStock.getStockType(), bulkOrderId, customerId)
-            .orElseGet(() -> {
-                var newStock = Stock.createForTransferReceive(sourceStock, materialTransfer, receiveFactory, businessTime);
-                return stockRepository.save(newStock);
-            });
-
-        var inTx = StockTransaction.createTransferIn(destStock, transferOrder, materialTransfer, transferQty, businessTime);
-        stockTransactionRepository.save(inTx);
-        tidyStock(destStock);
-    }
-
-    /**
-     * 撤销单条调拨计划：删除该计划产生的出库与入库交易
-     */
-    public void cancelTransfer(MaterialTransferSchedule materialTransfer) {
-        if (materialTransfer == null || materialTransfer.getId() == null) {
-            return;
-        }
-        var outLogs = stockTransactionRepository.findByDirectionAndBizAndMaterialTransfer_Id(
-            StockTransactionType.OUT, StockTransactionBiz.MATERIAL_TRANSFER, materialTransfer.getId());
-        for (StockTransaction tx : outLogs) {
-            var stock = stockRepository.require(tx.getStock().getId());
-            stockTransactionRepository.delete(tx);
-            tidyStock(stock);
-        }
-        var inLogs = stockTransactionRepository.findByDirectionAndBizAndMaterialTransfer_Id(
-            StockTransactionType.IN, StockTransactionBiz.MATERIAL_TRANSFER, materialTransfer.getId());
-        for (StockTransaction tx : inLogs) {
-            var stock = stockRepository.require(tx.getStock().getId());
-            stockTransactionRepository.delete(tx);
-            tidyStock(stock);
-        }
-    }
 
     /**
      * 撤销库存 v2 调拨单：删除该调拨单产生的出库与入库交易，按 sum 重算源/目标库存数量
@@ -295,6 +216,68 @@ public class StockManager {
         }
     }
 
+    /**
+     * 调拨确认：源 Stock 出库，目标工厂查/建库存并入库
+     */
+    public void confirmTransfer(MaterialTransferSchedule materialTransfer) {
+        if (materialTransfer == null || materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
+            || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
+        var sourceStock = stockRepository.require(materialTransfer.getStockId());
+        var transferQty = materialTransfer.getTransferQty();
+        AssertionUtils.must(!Boolean.TRUE.equals(sourceStock.getLocked()), "库存已被锁定，无法调拨");
+        AssertionUtils.must(sourceStock.getQuantity() != null && sourceStock.getQuantity().getAvailableQty() != null
+                && sourceStock.getQuantity().getAvailableQty().compareTo(transferQty) >= 0,
+            "调拨扣减失败：源库存可用数量不足，stockId=%s 需数量=%s".formatted(sourceStock.getId(), transferQty));
+
+        Factory receiveFactory = materialTransfer.getReceiveFactory();
+        AssertionUtils.must(receiveFactory != null, "调拨计划缺少收料工厂");
+
+        var transferOrder = materialTransfer.getStockTransferOrder();
+        var stockInTime = LocalDateTime.now();
+
+        var outTx = StockTransaction.out(sourceStock, StockTransactionBiz.MATERIAL_TRANSFER, transferQty);
+        outTx.setStockTransferOrder(transferOrder);
+        outTx.setMaterialTransfer(materialTransfer);
+        stockTransactionRepository.save(outTx);
+        tidyStock(sourceStock);
+
+        Long materialId = sourceStock.getMaterial() != null ? sourceStock.getMaterial().getId() : null;
+        Long supplierId = sourceStock.getSupplier() != null ? sourceStock.getSupplier().getId() : null;
+        AssertionUtils.must(materialId != null && supplierId != null, "源库存缺少物料或供应商信息");
+
+        var destStock = Stock.createForTransferReceive(sourceStock, materialTransfer, receiveFactory, stockInTime);
+        stockRepository.save(destStock);
+
+        var inTx = StockTransaction.in(destStock, StockTransactionBiz.MATERIAL_TRANSFER, transferQty);
+        inTx.setStockTransferOrder(transferOrder);
+        inTx.setMaterialTransfer(materialTransfer);
+        stockTransactionRepository.save(inTx);
+        tidyStock(destStock);
+    }
+
+    /**
+     * 撤销单条调拨计划：删除该计划产生的出库与入库交易
+     */
+    public void cancelTransfer(MaterialTransferSchedule materialTransfer) {
+        if (materialTransfer == null || materialTransfer.getId() == null) {
+            return;
+        }
+        var outLogs = stockTransactionRepository.findByDirectionAndBizAndMaterialTransfer_Id(StockTransactionType.OUT, StockTransactionBiz.MATERIAL_TRANSFER, materialTransfer.getId());
+        for (StockTransaction tx : outLogs) {
+            var stock = stockRepository.require(tx.getStock().getId());
+            stockTransactionRepository.delete(tx);
+            tidyStock(stock);
+        }
+        var inLogs = stockTransactionRepository.findByDirectionAndBizAndMaterialTransfer_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_TRANSFER, materialTransfer.getId());
+        for (StockTransaction tx : inLogs) {
+            var stock = stockRepository.require(tx.getStock().getId());
+            stockTransactionRepository.delete(tx);
+            tidyStock(stock);
+        }
+    }
+
     // ==================== 盘点 ====================
 
     /**
@@ -304,7 +287,7 @@ public class StockManager {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
             return;
         }
-        var businessTime = LocalDateTime.now();
+        LocalDate businessDate = order.getActualEndDate() != null ? order.getActualEndDate() : order.getPlanEndDate();
         for (StockCollateOrderItem item : order.getItems()) {
             if (item.getStockId() == null) {
                 continue;
@@ -323,7 +306,11 @@ public class StockManager {
                 continue;
             }
             BigDecimal changeQty = newQty.subtract(currentQty);
-            var transaction = StockTransaction.createCollate(stock, order, item, changeQty, businessTime);
+            StockTransaction transaction = changeQty.compareTo(BigDecimal.ZERO) >= 0
+                ? StockTransaction.in(stock, StockTransactionBiz.COLLATE, changeQty, businessDate)
+                : StockTransaction.out(stock, StockTransactionBiz.COLLATE, changeQty.abs(), businessDate);
+            transaction.setCollateOrder(order);
+            transaction.setCollateOrderItem(item);
             stockTransactionRepository.save(transaction);
             tidyStock(stock);
         }
@@ -343,17 +330,20 @@ public class StockManager {
         Customer customer = order != null ? order.getCustomer() : null;
         AssertionUtils.must(style != null, "样衣签收需关联款式");
         var qty = BigDecimal.valueOf(receipt.getQuantity());
-        var businessTime = receipt.getReceiptDate() != null ? receipt.getReceiptDate().atStartOfDay() : null;
+        LocalDate businessDate = receipt.getReceiptDate();
+        var stockInTime = businessDate != null ? businessDate.atStartOfDay() : null;
         Long customerId = customer != null ? customer.getId() : null;
         Optional<Stock> existingOpt = stockRepository.findSampleGarmentByStyleIdAndCustomerId(style.getId(), customerId);
         Stock stock;
         if (existingOpt.isPresent()) {
             stock = existingOpt.get();
         } else {
-            stock = Stock.createForSampleReceipt(order, receipt, style, customer, businessTime);
+            stock = Stock.createForSampleReceipt(order, receipt, style, customer, stockInTime);
             stockRepository.save(stock);
         }
-        var transaction = StockTransaction.createSampleReceiptIn(stock, receipt, qty, businessTime);
+        var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_RECEIPT, qty, businessDate);
+        transaction.setSampleOrder(receipt.getSampleOrder());
+        transaction.setSampleOrderReceipt(receipt);
         stockTransactionRepository.save(transaction);
         tidyStock(stock);
     }
@@ -380,7 +370,7 @@ public class StockManager {
     /**
      * 样衣领用出库：按款查样衣 Stock，按可用量扣减，记 OUT
      */
-    public void deductForSampleUsage(SampleUsage usage) {
+    public void confirmSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getQuantity() == null || usage.getQuantity() <= 0) {
             return;
         }
@@ -403,7 +393,8 @@ public class StockManager {
             if (available == null) available = BigDecimal.ZERO;
             BigDecimal deduct = remaining.min(available);
             if (deduct.compareTo(BigDecimal.ZERO) > 0) {
-                var transaction = StockTransaction.createSampleUsageOut(stock, usage, deduct);
+                var transaction = StockTransaction.out(stock, StockTransactionBiz.SAMPLE_GARMENT_USAGE, deduct);
+                transaction.setSampleUsage(usage);
                 stockTransactionRepository.save(transaction);
                 tidyStock(stock);
                 remaining = remaining.subtract(deduct);
@@ -439,7 +430,7 @@ public class StockManager {
         var style = order.getStyle();
         AssertionUtils.must(style != null, "样衣交付需关联款式");
         var qty = BigDecimal.valueOf(delivery.getQuantity());
-        var businessTime = delivery.getDeliveryDate() != null ? delivery.getDeliveryDate().atStartOfDay() : null;
+        LocalDate businessDate = delivery.getDeliveryDate();
         List<Stock> stocks = stockRepository.findSampleGarmentByStyleId(style.getId());
         AssertionUtils.mustNot(CollectionUtils.isEmpty(stocks), "未找到对应的样衣库存");
         BigDecimal totalAvailable = stocks.stream()
@@ -456,7 +447,9 @@ public class StockManager {
             if (available == null) available = BigDecimal.ZERO;
             BigDecimal deduct = remaining.min(available);
             if (deduct.compareTo(BigDecimal.ZERO) > 0) {
-                var transaction = StockTransaction.createSampleDeliveryOut(stock, delivery, deduct, businessTime);
+                var transaction = StockTransaction.out(stock, StockTransactionBiz.SAMPLE_GARMENT_DELIVERY, deduct, businessDate);
+                transaction.setSampleOrder(delivery.getSampleOrder());
+                transaction.setSampleOrderDelivery(delivery);
                 stockTransactionRepository.save(transaction);
                 tidyStock(stock);
                 remaining = remaining.subtract(deduct);
@@ -505,9 +498,10 @@ public class StockManager {
                 continue;
             }
             AssertionUtils.must(!Boolean.TRUE.equals(stock.getLocked()), "库存已被锁定，无法操作");
-            AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null
-                && stock.getQuantity().getAvailableQty().compareTo(qty) >= 0, "可用数量不足");
-            var transaction = StockTransaction.createProductionMaterialReturnOut(stock, doc, item, qty);
+            AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null && stock.getQuantity().getAvailableQty().compareTo(qty) >= 0, "可用数量不足");
+            var transaction = StockTransaction.out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, qty);
+            transaction.setProductionReturn(doc);
+            transaction.setProductionReturnItem(item);
             stockTransactionRepository.save(transaction);
             tidyStock(stock);
         }

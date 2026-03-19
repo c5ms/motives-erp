@@ -25,13 +25,13 @@ import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
 import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
+import ProductionTransferMgr from "@/application/view/manager/ProductionTransferMgr.vue";
 import MaterialPurchaseScheduleMgr from "@/application/view/manager/MaterialPurchaseScheduleMgr.vue";
 import MaterialTransferMgr from "@/application/view/manager/MaterialTransferMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
-import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
 import BulkMaterialStockMgr from "@/application/view/manager/BulkMaterialStockMgr.vue";
 import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
 import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
@@ -136,6 +136,7 @@ export default createApplication({
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
         {label: "生产核料", name: SystemPages.production_material_return_mgr, path: "/ProductionMaterialReturnMgr", component: ProductionMaterialReturnMgr},
+        {label: "调厂申请", name: SystemPages.production_transfer_mgr, path: "/ProductionTransferMgr", component: ProductionTransferMgr},
       ]
     },
     {
@@ -145,7 +146,6 @@ export default createApplication({
         {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
         {label: "采购规划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
-        {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
         {label: "采购退料", name: SystemPages.material_return_mgr, path: "/MaterialPurchaseReturnMgr", component: MaterialPurchaseReturnMgr},
@@ -168,7 +168,6 @@ export default createApplication({
       label: "库存",
       icon: markRaw(House),
       children: [
-        {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialStock", component: MaterialStockMgr},
         {label: "大货物料", name: SystemPages.bulk_material_stock_mgr, path: "/BulkMaterialStock", component: BulkMaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
@@ -178,6 +177,7 @@ export default createApplication({
         // {label: "成衣出库", name: SystemPages.garment_outbound, path: "/GarmentOutbound",  isDeveloping: true},
         // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery",  isDeveloping: true},
         // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset",  isDeveloping: true},
+        {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},
         // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting",  isDeveloping: true},

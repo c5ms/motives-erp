@@ -104,6 +104,10 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "returned_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal returnedQty = BigDecimal.ZERO;
 
+    // 已记账数量 根据收料单汇总，用于与供应商结算
+    @Column(name = "booked_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal bookedQty = BigDecimal.ZERO;
+
     // 关联采购合同
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")

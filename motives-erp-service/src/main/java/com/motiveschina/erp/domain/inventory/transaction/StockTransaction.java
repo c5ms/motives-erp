@@ -5,28 +5,29 @@ import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
+import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
+import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
+import com.motiveschina.erp.domain.inventory.stock.Stock;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
-import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
-import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.lang.Nullable;
+import org.springframework.lang.NonNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -39,11 +40,14 @@ import java.time.LocalDateTime;
 public class StockTransaction extends AbstractDomainRoot {
 
     // 关联库存
+    @NonNull
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "stock_id")
     private Stock stock;
 
-    /** 变动方向：入库 / 出库 */
+    /**
+     * 变动方向：入库 / 出库
+     */
     @Column(name = "direction")
     @Enumerated(EnumType.STRING)
     private StockTransactionType direction;
@@ -53,9 +57,15 @@ public class StockTransaction extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     private StockTransactionBiz biz;
 
-    // 操作时间
+    // 操作时间（记录写入时间）
     @Column(name = "transaction_time")
     private LocalDateTime transactionTime;
+
+    /**
+     * 业务日期：业务实际发生日期，仅部分业务可填（如收料取收料日期）
+     */
+    @Column(name = "business_date")
+    private LocalDate businessDate;
 
     // 变动数量（入库为正，出库为负）
     @Column(name = "change_qty")
@@ -157,125 +167,39 @@ public class StockTransaction extends AbstractDomainRoot {
     @Column(name = "sample_usage_item_id")
     private Long sampleUsageItemId;
 
+    public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty){
+        return in(stock, biz, qty, null);
+    }
+
+    public static StockTransaction out(Stock stock, StockTransactionBiz biz, BigDecimal qty){
+        return out(stock, biz, qty, null);
+    }
+
     /**
-     * 入库
+     * 入库。业务日期仅记到年月日，操作时间默认当前时间（时分秒）。
      */
-    public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty, LocalDateTime time) {
+    public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty, LocalDate businessDate) {
         var transaction = new StockTransaction();
         transaction.stock = stock;
         transaction.direction = StockTransactionType.IN;
         transaction.biz = biz;
-        transaction.changeQty = qty.abs();
-        transaction.transactionTime = time != null ? time : LocalDateTime.now();
+        transaction.changeQty = qty != null ? qty.abs() : BigDecimal.ZERO;
+        transaction.businessDate = businessDate;
+        transaction.transactionTime =LocalDateTime.now();
         return transaction;
     }
 
     /**
-     * 出库（数量为负）
+     * 出库（数量为负）。业务日期仅记到年月日，操作时间默认当前时间（时分秒）。
      */
-    public static StockTransaction out(Stock stock, StockTransactionBiz biz, BigDecimal qty, LocalDateTime time) {
+    public static StockTransaction out(Stock stock, StockTransactionBiz biz, BigDecimal qty, LocalDate businessDate) {
         var transaction = new StockTransaction();
         transaction.stock = stock;
         transaction.direction = StockTransactionType.OUT;
         transaction.biz = biz;
         transaction.changeQty = qty != null ? qty.abs().negate() : BigDecimal.ZERO;
-        transaction.transactionTime = time != null ? time : LocalDateTime.now();
-        return transaction;
-    }
-
-    /**
-     * 采购收料
-     */
-    public static StockTransaction createPurchaseIn(Stock stock, MaterialPurchaseReceipt receipt, MaterialPurchaseReceiptItem item, BigDecimal qty) {
-        var transaction = in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, qty, null);
-        transaction.purchaseReceipt = receipt;
-        transaction.purchaseReceiptItem = item;
-        return transaction;
-    }
-
-    /**
-     * 采购退料
-     */
-    public static StockTransaction createPurchaseReturnOut(Stock stock, MaterialPurchaseReturn purchaseReturn,
-                                                          MaterialPurchaseReturnItem item, BigDecimal returnQty) {
-        var transaction = out(stock, StockTransactionBiz.MATERIAL_PURCHASE_RETURN, returnQty, null);
-        transaction.purchaseReturn = purchaseReturn;
-        transaction.purchaseReturnItem = item;
-        return transaction;
-    }
-
-    /**
-     * 采购调拨出库（库存 v2 调拨单 StockTransferOrder）
-     */
-    public static StockTransaction createTransferOut(Stock stock, @Nullable StockTransferOrder stockTransferOrder,
-                                                    MaterialTransferSchedule materialTransfer, BigDecimal qty) {
-        var transaction = out(stock, StockTransactionBiz.MATERIAL_TRANSFER, qty, null);
-        transaction.stockTransferOrder = stockTransferOrder;
-        transaction.materialTransfer = materialTransfer;
-        return transaction;
-    }
-
-    /**
-     * 采购调拨入库（目标工厂产生新库存）
-     */
-    public static StockTransaction createTransferIn(Stock destStock, @Nullable StockTransferOrder stockTransferOrder,
-                                                    MaterialTransferSchedule materialTransfer, BigDecimal qty, LocalDateTime time) {
-        var transaction = in(destStock, StockTransactionBiz.MATERIAL_TRANSFER, qty, time);
-        transaction.stockTransferOrder = stockTransferOrder;
-        transaction.materialTransfer = materialTransfer;
-        return transaction;
-    }
-
-    /**
-     * 盘点（入或出，changeQty 已带正负）
-     */
-    public static StockTransaction createCollate(Stock stock, StockCollateOrder collateOrder, StockCollateOrderItem collateOrderItem,
-                                                BigDecimal changeQty, LocalDateTime time) {
-        StockTransaction transaction = changeQty.compareTo(BigDecimal.ZERO) >= 0
-            ? in(stock, StockTransactionBiz.COLLATE, changeQty, time)
-            : out(stock, StockTransactionBiz.COLLATE, changeQty.abs(), time);
-        transaction.collateOrder = collateOrder;
-        transaction.collateOrderItem = collateOrderItem;
-        return transaction;
-    }
-
-    /**
-     * 样衣签收入库
-     */
-    public static StockTransaction createSampleReceiptIn(Stock stock, SampleOrderReceipt receipt, BigDecimal qty, LocalDateTime time) {
-        var transaction = in(stock, StockTransactionBiz.SAMPLE_GARMENT_RECEIPT, qty, time);
-        transaction.sampleOrder = receipt.getSampleOrder();
-        transaction.sampleOrderReceipt = receipt;
-        return transaction;
-    }
-
-    /**
-     * 样衣领用出库
-     */
-    public static StockTransaction createSampleUsageOut(Stock stock, SampleUsage usage, BigDecimal qty) {
-        var transaction = out(stock, StockTransactionBiz.SAMPLE_GARMENT_USAGE, qty, null);
-        transaction.sampleUsage = usage;
-        return transaction;
-    }
-
-    /**
-     * 样衣交付出库
-     */
-    public static StockTransaction createSampleDeliveryOut(Stock stock, SampleOrderDelivery delivery, BigDecimal qty, LocalDateTime time) {
-        var transaction = out(stock, StockTransactionBiz.SAMPLE_GARMENT_DELIVERY, qty, time);
-        transaction.sampleOrder = delivery.getSampleOrder();
-        transaction.sampleOrderDelivery = delivery;
-        return transaction;
-    }
-
-    /**
-     * 工厂核料出库
-     */
-    public static StockTransaction createProductionMaterialReturnOut(Stock stock, ProductionMaterialReturn productionMaterialReturn,
-                                                                    ProductionMaterialReturnItem returnItem, BigDecimal qty) {
-        StockTransaction transaction = out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, qty, null);
-        transaction.productionReturn = productionMaterialReturn;
-        transaction.productionReturnItem = returnItem;
+        transaction.businessDate = businessDate;
+        transaction.transactionTime =  LocalDateTime.now();
         return transaction;
     }
 

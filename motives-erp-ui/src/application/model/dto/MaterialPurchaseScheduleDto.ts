@@ -27,6 +27,7 @@ export interface MaterialPurchaseScheduleDto {
   effectiveQty?: number;
   receivedQty?: number;
   returnedQty?: number;
+  bookedQty?: number;
   isReceived?: boolean;
   shippedQty?: number;
   unitPrice?: number;

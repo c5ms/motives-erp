@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
-
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -30,10 +29,10 @@ import java.util.List;
 public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
-     * 大货订单（一订单一排产，1:1）
+     * 大货订单
      */
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_order_id", unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
     /**
@@ -58,10 +57,10 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private Style style;
 
     /**
-     * 总排产数量
+     * 排产数量
      */
     @Column(name = "schedule_qty")
-    private Integer quantity = 0;
+    private Integer scheduleQty = 0;
 
     /**
      * 已出运数量
@@ -201,7 +200,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
         schedule.setBulkOrder(bulkOrder);
         schedule.setCustomer(bulkOrder.getCustomer());
         schedule.setStyle(bulkOrder.getStyle());
-        schedule.setQuantity(bulkOrder.getTotalOrderQuantity() != null ? bulkOrder.getTotalOrderQuantity() : 0);
+        schedule.setScheduleQty(bulkOrder.getTotalOrderQuantity() != null ? bulkOrder.getTotalOrderQuantity() : 0);
         return schedule;
     }
 
@@ -213,11 +212,11 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
+        if (this.unitPrice == null || this.scheduleQty == null || this.scheduleQty == 0) {
             this.setProductionAmount(BigDecimal.ZERO);
             this.setExtraAmount(BigDecimal.ZERO);
         } else {
-            var productionAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
+            var productionAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.scheduleQty))
                 .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
             var extraAmount = this.fees != null ? this.fees.stream()
                 .map(ProductionContractFee::getAmount)
@@ -228,26 +227,30 @@ public class ProductionSchedule extends AbstractDomainRoot {
             this.setExtraAmount(extraAmount);
         }
 
-        if (this.factory == null) {
-            this.status = ProductionScheduleStatus.PENDING;
-            this.contractAmount = ContractAmount.empty();
-            return;
+        if (this.status != ProductionScheduleStatus.TRANSFERRED) {
+
+            if (this.factory == null) {
+                this.status = ProductionScheduleStatus.PENDING;
+                this.contractAmount = ContractAmount.empty();
+                return;
+            }
+
+            if (this.contract == null) {
+                this.status = ProductionScheduleStatus.CONTRACT_PENDING;
+                this.contractAmount = ContractAmount.empty();
+                return;
+            }
+
+            var taxRate = this.getContract().getTaxRate();
+            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+            this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+
+            this.status = switch (this.contract.getStatus()) {
+                case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
+                case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
+            };
+
         }
-
-        if (this.contract == null) {
-            this.status = ProductionScheduleStatus.CONTRACT_PENDING;
-            this.contractAmount = ContractAmount.empty();
-            return;
-        }
-
-        var taxRate = this.getContract().getTaxRate();
-        var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-        this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-
-        this.status = switch (this.contract.getStatus()) {
-            case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
-            case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
-        };
     }
 
     public void removeFee(Long feeId) {

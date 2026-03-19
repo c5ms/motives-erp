@@ -231,7 +231,7 @@
           <template #buttons>
             <el-button :icon="Check" :loading="purchaseEditor.isWriting" type="primary" @click="handleSave">{{ purchaseEditor.data.id ? '更新' : '保存' }}</el-button>
             <el-button v-if="purchaseEditor.data.id" :icon="Delete" type="danger" @click="handleDeletePurchase(purchaseEditor.data)">删除</el-button>
-            <el-button v-if="purchaseEditor.data.id" :icon="Close" @click="initlizePurchaseEdit">取消修改</el-button>
+            <el-button v-if="purchaseEditor.data.id" :icon="Close" @click="initializePurchaseEdit">新建计划</el-button>
           </template>
           <el-form :model="purchaseEditor.data" label-width="6em" class="pr-2">
             <el-form-item label="采购物料" required>
@@ -321,7 +321,7 @@
           <template #buttons>
             <el-button :icon="Check" :loading="transferEditor.isWriting" type="primary" @click="handleSaveTransfer">{{ transferEditor.data.id ? '更新' : '保存' }}</el-button>
             <el-button v-if="transferEditor.data.id" :icon="Delete" type="danger" @click="handleDeleteTransfer(transferEditor.data)">删除</el-button>
-            <el-button v-if="transferEditor.data.id" :icon="Close" @click="initlizeTransferEdit">取消修改</el-button>
+            <el-button v-if="transferEditor.data.id" :icon="Close" @click="initializeTransferEdit">新建调拨</el-button>
           </template>
           <el-form :model="transferEditor.data" label-width="6em" class="p-2">
             <el-form-item label="库存物料" required>
@@ -479,7 +479,7 @@ const handleDeletePurchase = async (purchaseSchedule: MaterialPurchaseScheduleDt
     purchaseEditor.edit({});
     await queryPurchases();
     await refreshRequest();
-    initlizePurchaseEdit();
+    initializePurchaseEdit();
   } finally {
     isPurchaseLoading.value = false;
   }
@@ -553,7 +553,7 @@ const handleDeleteTransfer = async (transfer: MaterialTransferDto) => {
     transferEditor.edit({});
     await queryTransfers();
     await refreshRequest();
-    initlizeTransferEdit()
+    initializeTransferEdit()
   } finally {
     isTransferLoading.value = false;
   }
@@ -611,7 +611,7 @@ const handleSave = async () => {
   }
 };
 
-const initlizeTransferEdit = () => {
+const initializeTransferEdit = () => {
   selectedStock.value = null;
   transferEditor.edit({
     stockId: undefined,
@@ -622,7 +622,7 @@ const initlizeTransferEdit = () => {
 };
 
 
-const initlizePurchaseEdit = () => {
+const initializePurchaseEdit = () => {
   purchaseEditor.edit({
     materialId: props.request.material?.id,
     material: props.request.material,
@@ -685,8 +685,8 @@ onMounted(async () => {
   await loadProductionSchedule();
   await queryPurchases();
   await queryTransfers();
-  initlizePurchaseEdit();
-  initlizeTransferEdit();
+  initializePurchaseEdit();
+  initializeTransferEdit();
 });
 
 </script>

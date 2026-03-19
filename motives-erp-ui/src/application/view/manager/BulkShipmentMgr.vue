@@ -119,7 +119,7 @@
                 </el-descriptions-item>
                 <el-descriptions-item label="手册工厂">{{ displaySchedule?.emlFactory?.shortName ?? displaySchedule?.emlFactory?.name ?? shipmentEditor.data?.emlFactory?.shortName ?? shipmentEditor.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="加工合同号">{{ displaySchedule?.contract?.no ?? '–' }}</el-descriptions-item>
-                <el-descriptions-item label="排产数量">{{ displaySchedule?.quantity != null ? utils.formatter.number(displaySchedule.quantity, { digits: 0 }) : '–' }}</el-descriptions-item>
+                <el-descriptions-item label="排产数量">{{ displaySchedule?.scheduleQty != null ? utils.formatter.number(displaySchedule.scheduleQty, { digits: 0 }) : '–' }}</el-descriptions-item>
                 <el-descriptions-item label="已走货">{{ displaySchedule?.deliveredQty != null ? utils.formatter.number(displaySchedule.deliveredQty, { digits: 0 }) : '–' }}</el-descriptions-item>
               </el-descriptions>
             </template>
@@ -253,7 +253,7 @@ async function onScheduleSelect(schedule: ProductionScheduleDto | null) {
     const full = await productionScheduleApi.getById(schedule.id);
     if (!full?.id) return;
     selectedScheduleRef.value = full;
-    const qty = full.quantity ?? 0;
+    const qty = full.scheduleQty ?? 0;
     const delivered = full.deliveredQty ?? 0;
     shipmentEditor.data.productionScheduleId = full.id;
     shipmentEditor.data.bulkOrderId = full.bulkOrderId ?? full.bulkOrder?.id;

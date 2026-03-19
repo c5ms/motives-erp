@@ -12,12 +12,11 @@ import java.util.Optional;
 @Repository
 public interface ProductionReportRepository extends DomainRepository<ProductionReport, Long> {
 
-    @Query("select r from ProductionReport r where r.bulkOrder.id = :bulkOrderId order by r.reportDate desc,r.factory.id asc")
-    List<ProductionReport> findByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
-
     Optional<ProductionReport> findByBulkOrderIdAndReportDateAndFactoryIdAndScheduleId(@Param("bulkOrderId") Long bulkOrderId, @Param("reportDate") LocalDate reportDate, @Param("factoryId") Long factoryId, @Param("scheduleId") Long scheduleId);
 
     List<ProductionReport> findByScheduleId(Long scheduleId);
+
+    boolean existsByScheduleId(Long scheduleId);
 
 
 }

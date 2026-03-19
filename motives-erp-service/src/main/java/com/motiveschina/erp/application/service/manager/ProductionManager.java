@@ -46,7 +46,6 @@ public class ProductionManager {
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
-        order.setProductionScheduleId(schedule.getId());
         order.setProductionStatus(CompleteStatus.PENDING);
         bulkOrderRepository.save(order);
     }

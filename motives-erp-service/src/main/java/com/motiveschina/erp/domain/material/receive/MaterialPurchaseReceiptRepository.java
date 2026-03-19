@@ -13,6 +13,9 @@ public interface MaterialPurchaseReceiptRepository extends DomainRepository<Mate
     @Query("select coalesce(sum(item.receiveQty), 0) from MaterialPurchaseReceiptItem item where item.purchaseId = :purchaseId and item.receipt.status = :status")
     BigDecimal sumReceivedQty(@Param("purchaseId") Long purchaseId, @Param("status") MaterialPurchaseReceiptStatus status);
 
+    @Query("select coalesce(sum(item.bookQty), 0) from MaterialPurchaseReceiptItem item where item.purchaseId = :purchaseId and item.receipt.status = :status")
+    BigDecimal sumBookedQty(@Param("purchaseId") Long purchaseId, @Param("status") MaterialPurchaseReceiptStatus status);
+
     @Query("select count(item) > 0 from MaterialPurchaseReceiptItem item where item.purchaseId = :purchaseId and item.receipt.status = :status and item.isFinal = true")
     boolean existsByPurchaseIdAndStatusAndIsFinal(@Param("purchaseId") Long purchaseId, @Param("status") MaterialPurchaseReceiptStatus status);
 

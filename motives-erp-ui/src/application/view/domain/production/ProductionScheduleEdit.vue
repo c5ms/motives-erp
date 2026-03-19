@@ -6,7 +6,7 @@
         <span>·</span>
         <span>{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
         <span>·</span>
-        <span>{{ utils.formatter.number(scheduleDetail.data?.quantity || 0) }} 件</span>
+        <span>{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }} 件</span>
       </template>
       <template #stats>
         <hero-stat label="排产状态">
@@ -35,7 +35,7 @@
           <el-descriptions-item label="工厂交期">
             {{ scheduleDetail.data?.deliveryDate ? utils.formatter.date(scheduleDetail.data.deliveryDate, SystemFormats.date) : '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="加工数量">{{ utils.formatter.number(scheduleDetail.data?.quantity || 0) }}</el-descriptions-item>
+          <el-descriptions-item label="加工数量">{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }}</el-descriptions-item>
           <el-descriptions-item label="加工费单价">
             {{ scheduleDetail.data?.unitPrice && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.unitPrice, {currency: scheduleDetail.data.currency}) : '-' }}
           </el-descriptions-item>
@@ -248,7 +248,7 @@ const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
 
 const progressPercent = computed(() => {
-  const quantity = scheduleDetail.data?.quantity || 0;
+  const quantity = scheduleDetail.data?.scheduleQty || 0;
   const producedQty = scheduleDetail.data?.producedQty || 0;
   return quantity > 0 ? Math.round((producedQty / quantity) * 100) : 0;
 });

@@ -34,14 +34,6 @@ public class StockController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "物料库存分页查询（大货/备料/余料/样料等）")
-    @GetMapping("stock.queryMaterial")
-    public PageResult<StockDto> queryMaterial(@ParameterObject StockQuery query,
-                                              @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = stockService.queryMaterial(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
-    }
-
     @Operation(summary = "样衣库存分页查询")
     @GetMapping("stock.querySampleGarment")
     public PageResult<StockDto> querySampleGarment(@ParameterObject StockQuery query,

@@ -122,7 +122,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 var extraAmount = schedule.getExtraAmount() != null ? schedule.getExtraAmount() : BigDecimal.ZERO;
                 var totalAmountWithFee = totalAmount.add(extraAmount);
                 totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
-                totalQuantitySum += schedule.getQuantity() != null ? schedule.getQuantity() : 0;
+                totalQuantitySum += schedule.getScheduleQty() != null ? schedule.getScheduleQty() : 0;
 
                 itemViewList.add(new ItemViewModel(rowIndex++, schedule, bulkOrder, bulkBom,
                     unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
@@ -249,7 +249,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.season = style != null ? style.getStyleSeason() : null;
             this.customer = bulkOrder != null ? bulkOrder.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
-            this.quantity = schedule.getQuantity();
+            this.quantity = schedule.getScheduleQty();
             this.unitPrice = unitPrice;
             this.unitPriceWithoutTax = unitPriceWithoutTax;
             this.currency = currency;

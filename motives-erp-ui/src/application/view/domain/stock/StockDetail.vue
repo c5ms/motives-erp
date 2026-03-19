@@ -43,8 +43,8 @@
           <el-descriptions-item label="总量(基本)">
             <span>{{ formatNumber((detail.data.totalQty ?? 0) * (detail.data.material?.conversionRate ?? 1)) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
           </el-descriptions-item>
-          <el-descriptions-item label="单价">{{ formatMoney(detail.data.unitPrice) }}</el-descriptions-item>
-          <el-descriptions-item label="总价值">{{ formatMoney(detail.data.totalValue) }}</el-descriptions-item>
+          <el-descriptions-item label="成本价">{{ formatMoney(detail.data.unitPrice) }}</el-descriptions-item>
+          <el-descriptions-item label="总成本">{{ formatMoney(detail.data.totalValue) }}</el-descriptions-item>
           <el-descriptions-item label="入库时间">
             {{ detail.data.stockInTime ? utils.formatter.date(detail.data.stockInTime, SystemFormats.datetime) : '-' }}
           </el-descriptions-item>
@@ -57,12 +57,12 @@
       <app-panel title="库存交易记录" :icon="List">
         <el-table :data="transactionRows" border empty-text="暂无交易记录" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="70" align="center"/>
-          <el-table-column label="方向" prop="direction" width="80">
+          <el-table-column label="库存影响" prop="direction" width="80">
             <template #default="{row}">
               <app-dict-render :dictionary="SysDictionary.StockTransactionType" :value="row.direction"/>
             </template>
           </el-table-column>
-          <el-table-column label="操作类型" prop="operation" width="140">
+          <el-table-column label="业务场景" prop="operation" width="100">
             <template #default="{row}">
               <app-dict-render :dictionary="SysDictionary.StockTransactionBiz" :value="row.operation"/>
             </template>
@@ -72,6 +72,11 @@
               <span :class="(row.changeQty ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'">
                 {{ formatNumber(row.changeQty) }}
               </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="业务日期" prop="businessDate" width="120">
+            <template #default="{row}">
+              {{ row.businessDate ? utils.formatter.date(row.businessDate, SystemFormats.date) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="操作时间" prop="transactionTime" width="170">

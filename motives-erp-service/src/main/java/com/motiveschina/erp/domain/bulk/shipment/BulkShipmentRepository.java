@@ -36,6 +36,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("select count(b) > 0 from BulkShipment b where b.productionSchedule.id = ?1 and b.status = ?2 and b.isFinal = true")
     boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
 
+    @Query("select count(b) > 0 from BulkShipment b where b.productionSchedule.id = ?1")
+    boolean existsByProductionScheduleId(Long productionScheduleId);
+
     /** 该大货订单下是否已有「最后一次走货」（excludeId 为当前编辑的走货 id，新建传 null） */
     @Query("select count(b) > 0 from BulkShipment b where b.bulkOrder.id = :bulkOrderId and b.isFinal = true and (:excludeId is null or b.id != :excludeId)")
     boolean existsFinalByBulkOrderIdExcept(@Param("bulkOrderId") Long bulkOrderId, @Param("excludeId") Long excludeId);

@@ -17,7 +17,9 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
 
     List<StockTransaction> findByDirectionAndBizAndPurchaseReceipt_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReceiptId);
 
-    @Query("SELECT COUNT(t) > 0 FROM StockTransaction t WHERE t.stock.id = :stockId AND t.direction = com.motiveschina.erp.domain.inventory.transaction.StockTransactionType.OUT AND t.id > :afterTransactionId")
+    @Query("SELECT COUNT(t) > 0 FROM StockTransaction t WHERE t.stock.id = :stockId " +
+        "AND t.direction = com.motiveschina.erp.domain.inventory.transaction.StockTransactionType.OUT " +
+        "AND t.id > :afterTransactionId")
     boolean hasOutTransactionAfter(@Param("stockId") Long stockId, @Param("afterTransactionId") Long afterTransactionId);
 
     @Query("SELECT COALESCE(SUM(t.changeQty), 0) FROM StockTransaction t WHERE t.stock.id = :stockId")
@@ -49,4 +51,7 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
 
     /** 工厂核料：按退料单查 OUT 交易（撤销用） */
     List<StockTransaction> findByDirectionAndBizAndProductionReturn_Id(StockTransactionType direction, StockTransactionBiz biz, Long productionMaterialReturnId);
+
+    /** 采购退料：按收料条目 ID 查找对应的入库交易（用于找到对应 Stock） */
+    Optional<StockTransaction> findByDirectionAndBizAndPurchaseReceiptItem_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReceiptItemId);
 }

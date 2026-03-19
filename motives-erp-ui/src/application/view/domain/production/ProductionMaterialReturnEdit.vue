@@ -31,9 +31,6 @@
 
     <div class="space-y-1">
       <app-panel :icon="DataLine" title="核料单信息" :is-loading="orderDetail.isLoading">
-        <template #buttons>
-          <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
-        </template>
         <div v-if="orderDetail.isReady" class="grid grid-cols-4 gap-x-8 gap-y-2">
           <el-form-item label="加工厂">
             <span>{{ orderDetail.data?.factory?.shortName ?? '-' }}</span>
@@ -49,6 +46,9 @@
       </app-panel>
 
       <app-panel :icon="List" title="核料明细">
+        <template #buttons>
+          <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
+        </template>
         <el-table :data="orderDetail.data?.items ?? []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
           <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{row}">
             <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>

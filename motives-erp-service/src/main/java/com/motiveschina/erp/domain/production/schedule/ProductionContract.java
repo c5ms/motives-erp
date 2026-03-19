@@ -129,7 +129,7 @@ public class ProductionContract extends AbstractDomainRoot {
         this.amount = ContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
 
         this.totalQuantity = schedules.stream()
-            .map(ProductionSchedule::getQuantity)
+            .map(ProductionSchedule::getScheduleQty)
             .filter(java.util.Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -26,4 +27,7 @@ public class StockTransactionDto {
 
     @Schema(description = "操作时间")
     private LocalDateTime transactionTime;
+
+    @Schema(description = "业务日期（业务实际发生日期，如收料日期）")
+    private LocalDate businessDate;
 }

@@ -80,7 +80,7 @@
               <div class="grid grid-cols-2">
                 <div class="text-xs space-x-1 col-span-2">
                   <span class="text-gray-500">数量</span>
-                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.quantity || 0) }}</span>
+                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.scheduleQty || 0) }}</span>
                 </div>
                 <div class="text-xs space-x-1">
                   <span class="text-gray-500">交期</span>
@@ -97,7 +97,7 @@
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <div class="grow">
-                  <progress-line :total="row.quantity || 0" :value="row.producedQty || 0" warning-if-overflow/>
+                  <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" warning-if-overflow/>
                 </div>
                 <div>
                   <el-button :disabled="!row.$action?.report" :icon="List" type="primary" @click="handleTrack(row)" link>去报工</el-button>
@@ -116,17 +116,13 @@
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <div class="grow">
-                  <progress-line :total="row.quantity || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
+                  <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
                 </div>
               </div>
-              <div class="flex justify-between items-center pt-1">
+                <div class="flex justify-between items-center pt-1">
                 <div class="space-x-1">
                   <span class="text-gray-500">出运</span>
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.deliveryStatus" text/>
-                </div>
-                <div class="space-x-1">
-                  <span class="text-gray-500">最后走货</span>
-                  <span>{{ row.bulkOrder?.lastShipmentPlanDate ? utils.formatter.date(row.bulkOrder.lastShipmentPlanDate, SystemFormats.date) : '-' }}</span>
                 </div>
               </div>
             </div>
@@ -164,8 +160,8 @@
         <el-form-item label="加工费单价" prop="unitPrice">
           <el-input type="number" v-model="scheduleEditor.data.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价"/>
         </el-form-item>
-        <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="quantity">
-          <el-input type="number" v-model="scheduleEditor.data.quantity" :controls="false" :min="1" :precision="0" placeholder="请输入排产数量">
+        <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="scheduleQty">
+          <el-input type="number" v-model="scheduleEditor.data.scheduleQty" :controls="false" :min="1" :precision="0" placeholder="请输入排产数量">
             <template #append>
               <div class="text-gray-400 text-sm mt-1">订单件数 {{ currentSchedule?.bulkOrder?.totalOrderQuantity || 0 }}</div>
             </template>
@@ -239,10 +235,10 @@ const currentSchedule = ref<ProductionScheduleDto | null>(null);
 const {id: scheduleEditId, backToList: backToScheduleList, openById: openScheduleEdit} = useOpenById();
 
 const calculateEstimatedAmount = computed(() => {
-  if (!scheduleEditor.data?.unitPrice || !scheduleEditor.data?.quantity) {
+  if (!scheduleEditor.data?.unitPrice || !scheduleEditor.data?.scheduleQty) {
     return '金额待定';
   }
-  const amount = Number(scheduleEditor.data.unitPrice) * Number(scheduleEditor.data.quantity);
+  const amount = Number(scheduleEditor.data.unitPrice) * Number(scheduleEditor.data.scheduleQty);
   return formatScheduleMoney(amount, scheduleEditor.data.currency);
 });
 
@@ -272,8 +268,8 @@ const handleOpenSchedule = async (row: ProductionScheduleDto) => {
     const editData = {...row};
 
     // 如果没有排产数量，默认使用订单数量
-    if (!editData.quantity && row.bulkOrder?.totalOrderQuantity) {
-      editData.quantity = row.bulkOrder.totalOrderQuantity;
+    if (!editData.scheduleQty && row.bulkOrder?.totalOrderQuantity) {
+      editData.scheduleQty = row.bulkOrder.totalOrderQuantity;
     }
 
     // 编辑现有排产信息
@@ -329,7 +325,7 @@ const handleScheduleSave = async () => {
       Notifier.messageError('请选择工厂交期');
       return;
     }
-    if (!scheduleEditor.data!.quantity || scheduleEditor.data!.quantity <= 0) {
+    if (!scheduleEditor.data!.scheduleQty || scheduleEditor.data!.scheduleQty <= 0) {
       Notifier.messageError('排产数量必须大于 0');
       return;
     }

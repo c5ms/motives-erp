@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "inventory_collate_order_item")
+@Table(name = "stock_collate_order_item")
 @FieldNameConstants
 public class StockCollateOrderItem extends AbstractDomainRoot {
 

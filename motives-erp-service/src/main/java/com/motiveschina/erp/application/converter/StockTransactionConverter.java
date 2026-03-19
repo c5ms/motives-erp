@@ -15,6 +15,7 @@ public class StockTransactionConverter {
         dto.setOperation(tx.getBiz());
         dto.setChangeQty(tx.getChangeQty());
         dto.setTransactionTime(tx.getTransactionTime());
+        dto.setBusinessDate(tx.getBusinessDate());
         return dto;
     }
 }

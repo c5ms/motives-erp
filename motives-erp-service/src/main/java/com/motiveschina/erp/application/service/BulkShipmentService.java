@@ -114,9 +114,6 @@ public class BulkShipmentService {
             AssertionUtils.must(!bulkShipmentRepository.existsFinalByBulkOrderIdExcept(order.getId(), shipment.getId()), "该大货订单已有最后一次走货");
         }
 
-        // 找到该订单下最后一次走货，同步其船期到订单；没有则置空
-        Optional<BulkShipment> finalShipment = bulkShipmentRepository.findFirstByBulkOrder_IdAndIsFinalTrue(order.getId());
-        order.setLastShipmentPlanDate(finalShipment.map(BulkShipment::getShipDate).orElse(null));
         bulkOrderRepository.save(order);
 
         return bulkShipmentConverter.toDto(shipment);

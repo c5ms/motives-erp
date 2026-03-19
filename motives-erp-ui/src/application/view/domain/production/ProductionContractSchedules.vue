@@ -32,9 +32,9 @@
           <div class="flex  justify-between gap-1">
             <span class="text-gray-500 shrink-0">数量</span>
             <template v-if="isEditingItems">
-              <el-input v-model.number="row.quantity" type="number"/>
+              <el-input v-model.number="row.scheduleQty" type="number"/>
             </template>
-            <span v-else class="text-gray-800">{{ utils.formatter.number(row.quantity, {digits: 0}) || '-' }} 件</span>
+            <span v-else class="text-gray-800">{{ utils.formatter.number(row.scheduleQty, {digits: 0}) || '-' }} 件</span>
           </div>
           <div class="flex  justify-between gap-1">
             <span class="text-gray-500 shrink-0">交期</span>
@@ -82,10 +82,9 @@
     </el-table>
 
     <el-dialog v-model="showFeesWindow.visible" :title="`附加费用管理 - ${showFeesWindow.item?.bulkOrder?.no || ''}`">
-      <production-contract-fees v-if="showFeesWindow.item?.id && contract"
+      <production-contract-fees v-if="showFeesWindow.item"
                                 class="h-64"
-                                :contract="contract"
-                                :schedule-id="showFeesWindow.item.id"
+                                :schedule="showFeesWindow.item"
                                 @saved="handleFeesWindowSaved"/>
     </el-dialog>
 
@@ -109,7 +108,7 @@
           <span>{{ row.customer?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="center" label="数量" width="80">
-          <span>{{ utils.formatter.number(row.quantity, {digits: 0}) || '-' }}</span>
+          <span>{{ utils.formatter.number(row.scheduleQty, {digits: 0}) || '-' }}</span>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="排产交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
@@ -301,7 +300,7 @@ const handleSaveItems = async () => {
   if (!props.contractId) return
   const payload = items.value.filter(row => row.id != null).map(row => ({
     id: row.id,
-    quantity: row.quantity != null && row.quantity !== '' ? Number(row.quantity) : null,
+    scheduleQty: row.scheduleQty != null && row.scheduleQty !== '' ? Number(row.scheduleQty) : null,
     unitPrice: row.unitPrice != null && row.unitPrice !== '' ? Number(row.unitPrice) : null,
     currency: row.currency || null,
     deliveryDate: row.deliveryDate || null
