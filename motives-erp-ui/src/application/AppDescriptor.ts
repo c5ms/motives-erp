@@ -39,6 +39,7 @@ import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchas
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
 import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
+import BillFeeMgr from "@/application/view/manager/BillFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
@@ -192,7 +193,7 @@ export default createApplication({
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
-        {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", isDeveloping: true},
+        {label: "费用登记", name: SystemPages.bill_fee_mgr, path: "/BillFeeMgr", component: BillFeeMgr},
         {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", isDeveloping: true},
         {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", isDeveloping: true},
         {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", isDeveloping: true},

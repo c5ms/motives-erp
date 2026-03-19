@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
-import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseContractService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -134,6 +133,12 @@ public class MaterialPurchaseContractController {
     @GetMapping("MaterialPurchaseContract.listItemFees")
     public List<MaterialPurchaseFeeDto> listItemFees(@Parameter(description = "合同ID") @RequestParam Long contractId) {
         return materialPurchaseContractService.listItemFees(contractId);
+    }
+
+    @Operation(summary = "按大货订单ID查询采购附加费用列表")
+    @GetMapping("MaterialPurchaseContract.listMaterialPurchaseFees")
+    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(@Parameter(description = "大货订单ID") @RequestParam Long bulkOrderId) {
+        return materialPurchaseContractService.listMaterialPurchaseFees(bulkOrderId);
     }
 
     @Operation(summary = "保存物料采购收料方")

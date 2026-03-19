@@ -10,7 +10,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
-import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -22,7 +21,6 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -49,10 +47,10 @@ public class MaterialPurchaseContractService {
     private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
     private final SettlementManager settlementManager;
-    private final ApprovalManager approvalManager;
     private final PurchaseManager purchaseManager;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
+    private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -276,6 +274,17 @@ public class MaterialPurchaseContractService {
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
         return purchaseSchedules.stream()
             .flatMap(purchaseSchedule -> purchaseSchedule.getPurchaseFees() != null ? purchaseSchedule.getPurchaseFees().stream() : java.util.stream.Stream.empty())
+            .map(materialPurchaseContractConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(Long bulkOrderId) {
+        if (bulkOrderId == null) {
+            return List.of();
+        }
+        return materialPurchaseFeeRepository.findByBulkOrderIdOrderByIdDesc(bulkOrderId)
+            .stream()
             .map(materialPurchaseContractConverter::toDto)
             .toList();
     }

@@ -132,7 +132,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
 
     // 增加采购数量
     public void merge(MaterialPurchaseSchedule schedule) {
-        this.purchaseQuantity = this.purchaseQuantity.add(schedule.getPurchaseQuantity());
+        this.purchaseQuantity = this.purchaseQuantity.add(schedule.getPurchaseQuantity()== null?BigDecimal.ZERO:schedule.getPurchaseQuantity());
         this.extraAmount = this.extraAmount.add(schedule.getExtraAmount());
         this.receivedQty = this.receivedQty.add(schedule.getReceivedQty());
         this.returnedQty = this.returnedQty.add(schedule.getReturnedQty());

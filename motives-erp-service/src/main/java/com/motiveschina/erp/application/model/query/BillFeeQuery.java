@@ -1,0 +1,25 @@
+package com.motiveschina.erp.application.model.query;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Data
+@Schema(description = "费用登记查询条件")
+public class BillFeeQuery {
+
+    @Schema(description = "单据编号")
+    private String no;
+
+    @Schema(description = "付款方公司ID")
+    private Long companyId;
+
+    @Schema(description = "收款方供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "业务人员ID")
+    private Long userId;
+
+    @Schema(description = "部门ID")
+    private Long deptId;
+}
+

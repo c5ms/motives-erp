@@ -111,10 +111,10 @@ import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import type {SettlementRequestOrderItemsCommand} from "@/application/model/command/SettlementRequestOrderItemsCommand"
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import PurchaseSettlementItemFeeDetails from "@/application/view/domain/settlement/PurchaseSettlementItemFeeDetails.vue";
+import type {SettlementRequestOrderUpdateItemsCommand} from "@/application/model/command/SettlementRequestOrderUpdateItemsCommand.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -277,7 +277,7 @@ const saveAll = async () => {
       return
     }
 
-    const command: SettlementRequestOrderItemsCommand = {
+    const command: SettlementRequestOrderUpdateItemsCommand = {
       settlementId: settlement.value.id,
       settlementOrderId: props.settlementOrderId,
       items: validItems.map((item: PurchaseSettlementItemDto) => ({

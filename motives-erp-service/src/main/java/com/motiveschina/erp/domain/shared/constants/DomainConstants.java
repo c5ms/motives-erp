@@ -68,5 +68,7 @@ public class DomainConstants {
     public static final String BIZ_SAMPLE_DELIVERY = "SD";
     // 共享账单
     public static final String BIZ_LOGISTICS_BILL_ORDER = "LBO";
+    // 共享账单
+    public static final String BIZ_BILL_FEE_ORDER = "BFO";
 
 }
