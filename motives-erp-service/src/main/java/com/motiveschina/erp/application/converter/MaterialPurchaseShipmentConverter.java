@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseScheduleVo;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
@@ -44,6 +45,7 @@ public class MaterialPurchaseShipmentConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setSplitLabel(shipment.getSplitLabel());
         dto.setIncoterms(shipment.getIncoterms());
+        dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
 
         return dto;
     }

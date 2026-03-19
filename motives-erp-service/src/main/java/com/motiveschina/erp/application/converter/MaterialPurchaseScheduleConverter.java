@@ -8,8 +8,6 @@ import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -39,6 +37,13 @@ public class MaterialPurchaseScheduleConverter {
             return null;
         }
 
+        var contract = purchaseSchedule.getContract();
+        var contractVo = Optional.ofNullable(contract).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null);
+        if (contractVo != null) {
+            contractVo.setCompanyId(contract.getCompany() != null ? contract.getCompany().getId() : null);
+            contractVo.setCompany(Optional.ofNullable(contract.getCompany()).map(c -> modelMapper.map(c, com.motiveschina.erp.application.model.vo.CompanyVo.class)).orElse(null));
+        }
+
         return modelMapper.map(purchaseSchedule, MaterialPurchaseScheduleDto.class)
             .setMaterial(Optional.ofNullable(purchaseSchedule.getMaterial()).map(this::toMaterialVo).orElse(null))
             .setSupplier(Optional.ofNullable(purchaseSchedule.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
@@ -48,7 +53,7 @@ public class MaterialPurchaseScheduleConverter {
             .setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrder()).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
             .setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null)
             .setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
-            .setContract(Optional.ofNullable(purchaseSchedule.getContract()).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null));
+            .setContract(contractVo);
     }
 
     /** 转为 MaterialVo 并显式设置展示用字段，避免懒加载或 ModelMapper 导致前端物料列为空 */

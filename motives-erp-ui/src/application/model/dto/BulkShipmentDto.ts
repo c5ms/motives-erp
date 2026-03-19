@@ -5,6 +5,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
@@ -31,6 +32,8 @@ export interface BulkShipmentDto {
   paymentMethod?: string;
   transportType?: string;
   incoterms?: string;
+  /** 往来账户（公司抬头/卖方） */
+  company?: Partial<CompanyDto>;
   productionScheduleId?: number;
   deliveryRequestId?: number;
   deliveryRequest?: Partial<DeliveryRequestDto>;

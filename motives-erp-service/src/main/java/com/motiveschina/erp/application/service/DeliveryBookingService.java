@@ -23,6 +23,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -74,6 +75,7 @@ public class DeliveryBookingService {
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
+    private final CompanyConverter companyConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
@@ -180,6 +182,38 @@ public class DeliveryBookingService {
             .map(DeliveryRequest::getId)
             .filter(Objects::nonNull)
             .toList();
+
+        // 批量添加校验：本次选择的委托卖方必须一致，并且与订舱卖方一致
+        var candidateRequests = deliveryRequestIds.stream()
+            .filter(Objects::nonNull)
+            .filter(id -> !existingRequestIds.contains(id))
+            .map(id -> deliveryRequestRepository.findById(id).orElse(null))
+            .filter(Objects::nonNull)
+            .filter(r -> r.getStatus() == DeliveryRequestStatus.PENDING)
+            .filter(r -> r.getCustomer() != null && booking.getCustomer() != null
+                && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
+            .filter(r -> Objects.equals(r.getGoodType(), booking.getGoodType()))
+            .toList();
+
+        var distinctSellerCompanyIds = candidateRequests.stream()
+            .map(this::resolveSellerCompanyIdFromRequestStrict)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+        if (distinctSellerCompanyIds.size() > 1) {
+            AssertionUtils.must(false, "本次选择的出运委托涉及多个卖方公司抬头（不一致），请先拆分选择：" + companyNames(distinctSellerCompanyIds));
+        }
+        if (booking.getSellers() != null && !distinctSellerCompanyIds.isEmpty()
+            && !Objects.equals(booking.getSellers().getId(), distinctSellerCompanyIds.get(0))) {
+            AssertionUtils.must(false,
+                "该订舱涉及多个卖方公司抬头：当前订舱卖方为「" + booking.getSellers().getName()
+                    + "」，本次选择卖方为「" + companyName(distinctSellerCompanyIds.get(0))
+                    + "」。请检查并拆分订舱/委托后再添加。");
+        }
+        if (booking.getSellers() == null && distinctSellerCompanyIds.size() == 1) {
+            booking.setSellers(companyRepository.require(distinctSellerCompanyIds.get(0)));
+        }
+
         for (Long requestId : deliveryRequestIds) {
             if (requestId == null || existingRequestIds.contains(requestId)) continue;
             var request = deliveryRequestRepository.findById(requestId).orElse(null);
@@ -187,6 +221,10 @@ public class DeliveryBookingService {
             if (request.getCustomer() == null || booking.getCustomer() == null
                 || !Objects.equals(request.getCustomer().getId(), booking.getCustomer().getId())) continue;
             AssertionUtils.must(Objects.equals(request.getGoodType(), booking.getGoodType()), "货物类型与订舱不一致");
+
+            // 卖方初始值/一致性校验：已在循环前完成批量校验，这里仅保证单条委托本身卖方可解析（多公司会抛异常）
+            resolveSellerCompanyIdFromRequestStrict(request);
+
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
                 ship.setDeliveryBookingId(bookingId);
                 ship.setStatus(BulkShipmentStatus.ACCEPTED);
@@ -195,8 +233,44 @@ public class DeliveryBookingService {
             request.assignTo(bookingId);
             deliveryRequestRepository.save(request);
         }
+        // 可能在循环中设置了 sellers，需要保存订舱
+        deliveryBookingRepository.save(booking);
         recalcAggregation(bookingId);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.findById(bookingId).orElseThrow());
+    }
+
+    private String companyName(Long companyId) {
+        if (companyId == null) return null;
+        var c = companyRepository.require(companyId);
+        return c.getName() != null ? c.getName() : String.valueOf(companyId);
+    }
+
+    private String companyNames(List<Long> companyIds) {
+        if (companyIds == null || companyIds.isEmpty()) return "";
+        var ids = companyIds.stream().filter(Objects::nonNull).distinct().toList();
+        var map = companyRepository.findAllById(ids).stream()
+            .collect(Collectors.toMap(com.motiveschina.erp.domain.sys.company.Company::getId,
+                c -> c.getName() != null ? c.getName() : String.valueOf(c.getId()),
+                (a, b) -> a));
+        return ids.stream().map(id -> map.getOrDefault(id, String.valueOf(id))).collect(Collectors.joining("、"));
+    }
+
+    /** 添加委托用：严格解析卖方 companyId。多卖方时直接抛出提示，阻止添加。 */
+    private Long resolveSellerCompanyIdFromRequestStrict(DeliveryRequest request) {
+        if (request == null || request.getId() == null) return null;
+        if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
+            var companyIds = resolveSellerCompanyIdsFromRequest(request);
+            if (companyIds.isEmpty()) return null;
+            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个采购合同公司抬头（卖方不一致），请先拆分委托/订舱");
+            return companyIds.get(0);
+        }
+        if (request.getGoodType() == DeliveryGoodType.BULK) {
+            var companyIds = resolveSellerCompanyIdsFromRequest(request);
+            if (companyIds.isEmpty()) return null;
+            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个加工合同公司抬头（卖方不一致），请先拆分委托/订舱");
+            return companyIds.get(0);
+        }
+        return null;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -292,7 +366,11 @@ public class DeliveryBookingService {
     @Transactional(readOnly = true)
     public List<DeliveryRequestDto> listBoundDeliveryRequests(Long bookingId) {
         return deliveryRequestRepository.findByDeliveryBookingId(bookingId).stream()
-            .map(deliveryRequestConverter::toDto)
+            .map(r -> {
+                var dto = deliveryRequestConverter.toDto(r);
+                fillSellerForRequestDto(r, dto);
+                return dto;
+            })
             .toList();
     }
 
@@ -314,8 +392,51 @@ public class DeliveryBookingService {
                 }
                 return false;
             })
-            .map(deliveryRequestConverter::toDto)
+            .map(r -> {
+                var dto = deliveryRequestConverter.toDto(r);
+                fillSellerForRequestDto(r, dto);
+                return dto;
+            })
             .toList();
+    }
+
+    private void fillSellerForRequestDto(DeliveryRequest request, DeliveryRequestDto dto) {
+        if (request == null || dto == null) return;
+        var sellerCompanyIds = resolveSellerCompanyIdsFromRequest(request);
+        if (sellerCompanyIds.size() != 1) return;
+        var companyId = sellerCompanyIds.get(0);
+        var company = companyRepository.require(companyId);
+        dto.setSellerId(companyId);
+        dto.setSeller(companyConverter.toVo(company));
+    }
+
+    /** 列表展示用：解析委托涉及的卖方 companyId 列表（允许多值）。 */
+    private List<Long> resolveSellerCompanyIdsFromRequest(DeliveryRequest request) {
+        if (request == null || request.getId() == null) return List.of();
+        Long requestId = request.getId();
+        if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
+            return materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+                .map(MaterialPurchaseShipment::getContract)
+                .filter(Objects::nonNull)
+                .map(c -> c.getCompany() != null ? c.getCompany().getId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+        }
+        if (request.getGoodType() == DeliveryGoodType.BULK) {
+            return bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
+                .map(BulkShipment::getProductionSchedule)
+                .filter(Objects::nonNull)
+                .map(ProductionSchedule::getContract)
+                .filter(Objects::nonNull)
+                .map(c -> c.getCompany() != null ? c.getCompany().getId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+        }
+        return List.of();
     }
 
     @Transactional(readOnly = true)
@@ -971,8 +1092,8 @@ public class DeliveryBookingService {
         // 买卖方（固定抬头/签字）
         setCellValue(contractSheet, 3, 2, ctx.sellerNameEn());  // C4
         setCellValue(contractSheet, 4, 2, ctx.buyerNameEn());   // C5
-        setCellValue(contractSheet, 23, 1, ctx.sellerNameEn()); // B24
-        setCellValue(contractSheet, 23, 4, ctx.buyerNameEn());  // E24
+        setCellValue(contractSheet, 34, 1, ctx.sellerNameEn()); // B24
+        setCellValue(contractSheet, 34, 4, ctx.buyerNameEn());  // E24
 
         // 表头：C3=走货发票号, F3=发票日期, E10=价格条款（0-based）
         setCellValue(contractSheet, 2, 2, ctx.invoiceNo());     // C3

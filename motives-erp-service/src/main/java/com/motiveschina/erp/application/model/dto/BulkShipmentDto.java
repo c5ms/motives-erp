@@ -77,6 +77,9 @@ public class BulkShipmentDto {
     @Schema(description = "价格条款")
     private String incoterms;
 
+    @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo company;
+
     @Schema(description = "生产排产ID")
     private Long productionScheduleId;
 

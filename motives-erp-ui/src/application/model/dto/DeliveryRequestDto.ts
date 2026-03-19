@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto.ts';
 
 export interface DeliveryRequestDto {
@@ -10,6 +11,8 @@ export interface DeliveryRequestDto {
   tradeMode?: string;
   customerId?: number;
   customerVo?: Partial<CustomerDto>;
+  sellerId?: number;
+  seller?: Partial<CompanyDto>;
   shipDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;

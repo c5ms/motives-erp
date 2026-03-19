@@ -55,6 +55,9 @@ public class BulkShipmentConverter {
                 .sum();
             scheduleVo.setProducedQty(producedQty);
             dto.setProductionSchedule(scheduleVo);
+            if (schedule.getContract() != null && schedule.getContract().getCompany() != null) {
+                dto.setCompany(modelMapper.map(schedule.getContract().getCompany(), CompanyVo.class));
+            }
         }
 
         if (shipment.getEmlHead() != null) {

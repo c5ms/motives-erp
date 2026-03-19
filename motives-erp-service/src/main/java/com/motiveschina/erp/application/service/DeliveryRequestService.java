@@ -18,9 +18,10 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -49,8 +50,8 @@ public class DeliveryRequestService {
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyRepository companyRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
@@ -173,11 +174,21 @@ public class DeliveryRequestService {
     public DeliveryRequestDto addBulks(Long requestId, List<Long> bulkShipmentIds) {
         var request = deliveryRequestRepository.require(requestId);
         var requiredIncoterms = getRequiredIncotermsForRequest(requestId);
+        var requiredCompanyId = getRequiredCompanyIdForRequest(requestId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
+
+        // 批量选择校验：所选走货计划内部也必须一致
+        validateCompanyConsistencyForBulkSelection(requiredCompanyId, bulkShipments);
+        validateIncotermsConsistencyForBulkSelection(requiredIncoterms, bulkShipments);
+
         for (var ship : bulkShipments) {
             AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提出运委托的走货计划");
             if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), ship.getIncoterms())) {
                 AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选走货计划价格条款为：" + (ship.getIncoterms() != null ? ship.getIncoterms() : "未填"));
+            }
+            var companyId = resolveCompanyId(ship);
+            if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
+                AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选走货计划往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
             ship.requestDelivery(requestId);
             bulkShipmentRepository.save(ship);
@@ -238,17 +249,122 @@ public class DeliveryRequestService {
         return distinct.isEmpty() ? Optional.empty() : Optional.of(distinct.get(0));
     }
 
+    /** 本委托下已有走货/采购物料出运的往来账户（公司抬头）ID（一致时返回唯一值；多值直接抛错） */
+    private Optional<Long> getRequiredCompanyIdForRequest(Long requestId) {
+        var bulkCompanyIds = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(this::resolveCompanyId)
+            .filter(Objects::nonNull);
+        var materialCompanyIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(this::resolveCompanyId)
+            .filter(Objects::nonNull);
+        var distinct = Stream.concat(bulkCompanyIds, materialCompanyIds).distinct().toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "出运委托中走货计划与采购物料出运的往来账户必须一致，当前存在多个公司抬头：" + companyNames(distinct));
+        }
+        return distinct.isEmpty() ? Optional.empty() : Optional.of(distinct.get(0));
+    }
+
+    private Long resolveCompanyId(BulkShipment ship) {
+        if (ship == null) return null;
+        var schedule = ship.getProductionSchedule();
+        var contract = schedule != null ? schedule.getContract() : null;
+        var company = contract != null ? contract.getCompany() : null;
+        return company != null ? company.getId() : null;
+    }
+
+    private Long resolveCompanyId(MaterialPurchaseSchedule schedule) {
+        if (schedule == null) return null;
+        var contract = schedule.getContract();
+        var company = contract != null ? contract.getCompany() : null;
+        return company != null ? company.getId() : null;
+    }
+
+    private Long resolveCompanyId(MaterialPurchaseShipment shipment) {
+        if (shipment == null) return null;
+        var contract = shipment.getContract();
+        var company = contract != null ? contract.getCompany() : null;
+        return company != null ? company.getId() : null;
+    }
+
+    private void validateCompanyConsistencyForBulkSelection(Optional<Long> requiredCompanyId, List<BulkShipment> selections) {
+        var distinct = selections.stream().map(this::resolveCompanyId).filter(Objects::nonNull).distinct().toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "本次选择的走货计划涉及多个往来账户（公司抬头不一致），请先拆分选择：" + companyNames(distinct));
+        }
+        if (requiredCompanyId.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredCompanyId.get(), distinct.get(0))) {
+            AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），本次选择为：" + companyNames(distinct));
+        }
+    }
+
+    private void validateCompanyConsistencyForScheduleSelection(Optional<Long> requiredCompanyId, List<MaterialPurchaseSchedule> selections) {
+        var distinct = selections.stream().map(this::resolveCompanyId).filter(Objects::nonNull).distinct().toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "本次选择的采购计划涉及多个往来账户（公司抬头不一致），请先拆分选择：" + companyNames(distinct));
+        }
+        if (requiredCompanyId.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredCompanyId.get(), distinct.get(0))) {
+            AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），本次选择为：" + companyNames(distinct));
+        }
+    }
+
+    private void validateIncotermsConsistencyForBulkSelection(Optional<String> requiredIncoterms, List<BulkShipment> selections) {
+        var distinct = selections.stream().map(BulkShipment::getIncoterms).filter(StringUtils::isNotBlank).distinct().toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "本次选择的走货计划存在多种价格条款，请先拆分选择：" + String.join("、", distinct));
+        }
+        if (requiredIncoterms.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredIncoterms.get(), distinct.get(0))) {
+            AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），本次选择为：" + String.join("、", distinct));
+        }
+    }
+
+    private void validateIncotermsConsistencyForScheduleSelection(Optional<String> requiredIncoterms, List<MaterialPurchaseSchedule> selections) {
+        var distinct = selections.stream()
+            .map(s -> s.getContract() != null ? s.getContract().getIncoterms() : null)
+            .filter(StringUtils::isNotBlank)
+            .distinct()
+            .toList();
+        if (distinct.size() > 1) {
+            AssertionUtils.must(false, "本次选择的采购计划存在多种价格条款，请先拆分选择：" + String.join("、", distinct));
+        }
+        if (requiredIncoterms.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredIncoterms.get(), distinct.get(0))) {
+            AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），本次选择为：" + String.join("、", distinct));
+        }
+    }
+
+    private String companyName(Long companyId) {
+        if (companyId == null) return null;
+        var c = companyRepository.require(companyId);
+        return c.getName() != null ? c.getName() : String.valueOf(companyId);
+    }
+
+    private String companyNames(List<Long> companyIds) {
+        if (companyIds == null || companyIds.isEmpty()) return "";
+        var ids = companyIds.stream().filter(Objects::nonNull).distinct().toList();
+        var map = companyRepository.findAllById(ids).stream()
+            .collect(Collectors.toMap(Company::getId, c -> c.getName() != null ? c.getName() : String.valueOf(c.getId()), (a, b) -> a));
+        return ids.stream().map(id -> map.getOrDefault(id, String.valueOf(id))).collect(Collectors.joining("、"));
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public DeliveryRequestDto addMaterials(Long requestId, List<Long> purchaseScheduleIds) {
         var request = deliveryRequestRepository.require(requestId);
         AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可添加物料");
         AssertionUtils.must(request.getGoodType() == DeliveryGoodType.MATERIAL, "仅物料类型委托可添加采购物料");
         var requiredIncoterms = getRequiredIncotermsForRequest(requestId);
+        var requiredCompanyId = getRequiredCompanyIdForRequest(requestId);
         var schedules = materialPurchaseScheduleRepository.findAllById(purchaseScheduleIds);
+
+        // 批量选择校验：所选采购计划内部也必须一致
+        validateCompanyConsistencyForScheduleSelection(requiredCompanyId, schedules);
+        validateIncotermsConsistencyForScheduleSelection(requiredIncoterms, schedules);
+
         for (var schedule : schedules) {
             var contractIncoterms = schedule.getContract() != null ? schedule.getContract().getIncoterms() : null;
             if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), contractIncoterms)) {
                 AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选采购计划合同价格条款为：" + (contractIncoterms != null ? contractIncoterms : "未填"));
+            }
+            var companyId = resolveCompanyId(schedule);
+            if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
+                AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选采购计划往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
             AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndPurchaseScheduleId(requestId, schedule.getId()), "采购计划已加入本委托");
             var shipment = new MaterialPurchaseShipment();

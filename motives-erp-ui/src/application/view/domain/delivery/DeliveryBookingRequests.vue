@@ -12,6 +12,9 @@
     <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip>
       <el-table-column label="出运委托号" prop="no" width="130"/>
       <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
+      <el-table-column label="卖方" min-width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.seller?.name ?? '-' }}</template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
       <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
@@ -105,6 +108,9 @@
         <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="出运委托号" prop="no" width="130"/>
         <el-table-column label="客户" prop="customerVo.shortName" width="95"/>
+        <el-table-column label="卖方" min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.seller?.name ?? '-' }}</template>
+        </el-table-column>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
@@ -197,7 +203,6 @@ const handleConfirmAdd = async () => {
     await loadRequests();
     emits("requests-changed");
   } catch (e) {
-    Notifier.messageError((e as Error)?.message ?? "添加失败");
   }
 };
 

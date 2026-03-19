@@ -10,6 +10,7 @@
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
       <el-table-column label="走货发票号" prop="invoiceNo" width="140"/>
+      <el-table-column label="往来账户" prop="company.name" width="140" show-overflow-tooltip/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100"/>
       <el-table-column label="订单" width="130">
         <template #default="{ row }">
@@ -50,6 +51,7 @@
       <el-table ref="bulkShipmentTable" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => selectedBulks = rows">
         <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="走货发票号" prop="invoiceNo" min-width="130"/>
+        <el-table-column label="往来账户" prop="company.name" width="140" show-overflow-tooltip/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="95"/>
         <el-table-column label="大货订单" width="130">
           <template #default="{ row }">
@@ -155,7 +157,6 @@ async function confirmAddBulks() {
     await loadBulks();
     emit("updated", saved);
   } catch (e) {
-    notifier.messageError((e as Error)?.message ?? "添加失败");
   } finally {
     loading.finishLoading();
   }

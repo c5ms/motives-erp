@@ -6,6 +6,7 @@ import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/Materi
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 
 export interface MaterialPurchaseShipmentDto {
   id?: number;
@@ -37,4 +38,6 @@ export interface MaterialPurchaseShipmentDto {
   splitLabel?: string;
   /** 价格条款（取自采购合同） */
   incoterms?: string;
+  /** 往来账户（公司抬头/卖方） */
+  company?: Partial<CompanyDto>;
 }

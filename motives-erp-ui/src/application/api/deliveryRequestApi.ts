@@ -69,7 +69,7 @@ const deliveryRequestApi = {
 
   updateActualPackingNo(requestId: number, actualPackingNo?: string) {
     const value = actualPackingNo ?? '';
-    return http.post<DeliveryRequestDto>(`deliveryRequest.updateActualPackingNo?requestId=${requestId}&actualPackingNo=${encodeURIComponent(value)}`);
+    return client.post<DeliveryRequestDto>(`deliveryRequest.updateActualPackingNo?requestId=${requestId}&actualPackingNo=${encodeURIComponent(value)}`);
   },
 };
 
