@@ -648,6 +648,12 @@ public class DeliveryBookingService {
         String shipFrom,
         String destination,
         String transportMode,
+        // 卖方/买方信息（用于各 sheet 固定表头字段）
+        String sellerNameEn,
+        String sellerAddressEn,
+        String sellerNameCn,
+        String buyerNameEn,
+        String buyerNameCn,
         List<String[]> lineRows,
         // 箱单：B15~J15（9列：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数）
         List<String[]> packingRows,
@@ -677,10 +683,17 @@ public class DeliveryBookingService {
             : buildFromBulkGroup(bookingId, file, bulkGroups);
 
         String invoiceDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        var seller = booking.getSellers();
+        var buyer = booking.getBuyer();
         return new DeliveryBookingExportContext(
             groupResult.supplierName(), invoiceDate, groupResult.supplierTaxNo(), groupResult.incoterms(), groupResult.supplierAddress(), groupResult.paymentMethod(),
             dto.getInvoiceNo(), booking.getCurrency(),
             requestAgg.shipFrom(), requestAgg.destination(), requestAgg.transportMode(),
+            seller != null ? seller.getNameEn() : null,
+            seller != null ? seller.getAddressEn() : null,
+            seller != null ? seller.getName() : null,
+            buyer != null ? buyer.getNameEn() : null,
+            buyer != null ? buyer.getName() : null,
             groupResult.lineRows(),
             groupResult.packingRows(),
             groupResult.packingTotalNetWeight(),
@@ -889,6 +902,11 @@ public class DeliveryBookingService {
     }
 
     private void fillInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        // 卖方/买方（固定抬头）
+        setCellValue(sheet, 0, 0, ctx.sellerNameEn());     // A1
+        setCellValue(sheet, 1, 0, ctx.sellerAddressEn());  // A2
+        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9
+
         // 表头区：C4=供应商名称, G4=发票日期, C5=供应商税号, I5=价格条款, C6=供应商地址, H7=付款方式,
         //         C8=走货发票号, H8=币种, C11=发货地点, E11=最终目的地, J11=运输方式（行列为 0-based）
         setCellValue(sheet, 3, 2, ctx.supplierName());
@@ -917,6 +935,11 @@ public class DeliveryBookingService {
     private void fillPackingSheet(DeliveryBookingExportContext ctx, Sheet packingSheet) {
         if (packingSheet == null) return;
 
+        // 卖方/买方（固定抬头）
+        setCellValue(packingSheet, 0, 1, ctx.sellerNameEn());     // B1
+        setCellValue(packingSheet, 1, 1, ctx.sellerAddressEn());  // B2
+        setCellValue(packingSheet, 8, 6, ctx.buyerNameEn());      // G9
+
         // 箱单表体预留行：Excel 14~26（共 13 行），数据从第 14 行开始写入（0-based 14）。
         int bodyStartRow = 14;
         int reservedCount = 13;
@@ -944,6 +967,12 @@ public class DeliveryBookingService {
 
     private void fillContractSheet(DeliveryBookingExportContext ctx, Sheet contractSheet) {
         if (contractSheet == null) return;
+
+        // 买卖方（固定抬头/签字）
+        setCellValue(contractSheet, 3, 2, ctx.sellerNameEn());  // C4
+        setCellValue(contractSheet, 4, 2, ctx.buyerNameEn());   // C5
+        setCellValue(contractSheet, 23, 1, ctx.sellerNameEn()); // B24
+        setCellValue(contractSheet, 23, 4, ctx.buyerNameEn());  // E24
 
         // 表头：C3=走货发票号, F3=发票日期, E10=价格条款（0-based）
         setCellValue(contractSheet, 2, 2, ctx.invoiceNo());     // C3
