@@ -117,7 +117,7 @@
                   <app-dict-render v-if="displaySchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="displaySchedule.status" text/>
                   <span v-else>–</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="手册工厂">{{ selectedScheduleDto.emlFactory?.shortName ?? selectedScheduleDto.emlFactory?.name ?? shipmentEditor.data?.emlFactory?.shortName ?? shipmentEditor.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>
+                <el-descriptions-item label="手册工厂">{{ displaySchedule?.emlFactory?.shortName ?? displaySchedule?.emlFactory?.name ?? shipmentEditor.data?.emlFactory?.shortName ?? shipmentEditor.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>
               <el-descriptions-item label="加工合同号">{{ displaySchedule?.contract?.no ?? '–' }}</el-descriptions-item>
                 <el-descriptions-item label="排产数量">{{ displaySchedule?.quantity != null ? utils.formatter.number(displaySchedule.quantity, { digits: 0 }) : '–' }}</el-descriptions-item>
                 <el-descriptions-item label="已走货">{{ displaySchedule?.deliveredQty != null ? utils.formatter.number(displaySchedule.deliveredQty, { digits: 0 }) : '–' }}</el-descriptions-item>
