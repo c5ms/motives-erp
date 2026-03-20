@@ -208,8 +208,9 @@ public class DeliveryBookingController {
     @PostMapping("deliveryBooking.updateBulkShipmentEmlItemNo")
     public void updateBulkShipmentEmlItemNo(@Parameter(description = "走货计划 ID") @RequestParam Long bulkShipmentId,
                                             @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
-                                            @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo) {
-        deliveryBookingService.updateBulkShipmentEmlItemNo(bulkShipmentId, emlHeadId, emlItemNo);
+                                            @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
+                                            @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
+        deliveryBookingService.updateBulkShipmentEmlItemNo(bulkShipmentId, emlHeadId, emlItemNo, itemNo);
     }
 
     @Operation(summary = "更新物料出运加贸手册/手册项号")
@@ -217,7 +218,8 @@ public class DeliveryBookingController {
     public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
                                                 @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
                                                 @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
-                                                @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel) {
-        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel);
+                                                @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel,
+                                                @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
+        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
     }
 }

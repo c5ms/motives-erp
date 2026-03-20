@@ -46,6 +46,7 @@ public class MaterialPurchaseShipmentConverter {
         dto.setSplitLabel(shipment.getSplitLabel());
         dto.setIncoterms(shipment.getIncoterms());
         dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
+        dto.setItemNo(shipment.getItemNo());
 
         return dto;
     }

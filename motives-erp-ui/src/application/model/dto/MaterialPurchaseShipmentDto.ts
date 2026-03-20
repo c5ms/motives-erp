@@ -42,4 +42,6 @@ export interface MaterialPurchaseShipmentDto {
   company?: Partial<CompanyDto>;
   brand?: string;
   inlandOrigin?: string;
+  /** 项号（订舱导出排序/合并） */
+  itemNo?: number;
 }

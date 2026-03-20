@@ -166,6 +166,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "inland_origin", length = 100)
     private String inlandOrigin;
 
+    // 项号
+    @Column(name = "item_no")
+    private Integer itemNo;
+
     // 运输状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)

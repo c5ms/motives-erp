@@ -71,6 +71,7 @@ public class BulkShipmentConverter {
         }
 
         dto.setEmlItemNo(shipment.getEmlItemNo());
+        dto.setItemNo(shipment.getItemNo());
 
         return dto;
     }

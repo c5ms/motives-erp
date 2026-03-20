@@ -178,4 +178,7 @@ public class BulkShipmentDto {
 
     @Schema(description = "手册项号")
     private Integer emlItemNo;
+
+    @Schema(description = "项号（报关/发票等排序合并用）")
+    private Integer itemNo;
 }

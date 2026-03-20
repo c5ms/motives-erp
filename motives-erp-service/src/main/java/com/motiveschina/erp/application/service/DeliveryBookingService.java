@@ -46,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -617,7 +618,8 @@ public class DeliveryBookingService {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
         }
-        var first = group.get(0);
+        List<MaterialExportAgg> aggs = buildMaterialExportAggs(group);
+        var first = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
         var request = deliveryRequestRepository.require(first.getDeliveryRequestId());
         var supplier = first.getSupplier();
         var head = new CusDeclareHead();
@@ -637,8 +639,9 @@ public class DeliveryBookingService {
         BigDecimal totalPack = BigDecimal.ZERO;
         BigDecimal totalGross = BigDecimal.ZERO;
         BigDecimal totalNet = BigDecimal.ZERO;
-        for (int i = 0; i < group.size(); i++) {
-            var s = group.get(i);
+        for (int i = 0; i < aggs.size(); i++) {
+            var a = aggs.get(i);
+            var s = a.first();
             var mat = s.getMaterial();
             var schedule = s.getPurchaseSchedule();
             var good = new CusDeclareGood();
@@ -647,18 +650,24 @@ public class DeliveryBookingService {
             good.setGdsNo(i + 1);
             good.setGdsName(mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : null);
             good.setGdsHsCode(s.getHsCode());
-            good.setDeclQty(s.getShipQuantity());
+            good.setDeclQty(a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? a.shipQty() : null);
             good.setDeclUnit(mat != null ? mat.getBaseUnit() : null);
             good.setDeclCurr(booking.getCurrency());
-            good.setDeclPrice(schedule != null ? schedule.getUnitPrice() : null);
-            good.setDeclPriceTotal(s.getTotalAmount());
+            BigDecimal declUnitPrice = null;
+            if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                declUnitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            } else if (schedule != null) {
+                declUnitPrice = schedule.getUnitPrice();
+            }
+            good.setDeclPrice(declUnitPrice);
+            good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
             good.setOriginCountry(supplier != null ? supplier.getCountry() : null);
             good.setStuff(mat != null ? mat.getComposition() : null);
             good.setGdsModelDesc(mat != null ? mat.getSpecification() : null);
             head.getCusDeclareGoods().add(good);
-            if (s.getShipQuantity() != null) totalPack = totalPack.add(s.getShipQuantity());
-            if (s.getTotalGrossWeight() != null) totalGross = totalGross.add(s.getTotalGrossWeight());
-            if (s.getTotalNetWeight() != null) totalNet = totalNet.add(s.getTotalNetWeight());
+            totalPack = totalPack.add(a.shipQty());
+            totalGross = totalGross.add(a.totalGross());
+            totalNet = totalNet.add(a.totalNet());
         }
         head.setPackNm(totalPack.compareTo(BigDecimal.ZERO) == 0 ? null : totalPack);
         head.setGrossWet(totalGross.compareTo(BigDecimal.ZERO) == 0 ? null : totalGross);
@@ -675,7 +684,8 @@ public class DeliveryBookingService {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
         }
-        var first = group.get(0);
+        List<BulkExportAgg> aggs = buildBulkExportAggs(group);
+        var first = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
         var factory = first.getOutboundFactory();
         var head = new CusDeclareHead();
         head.setInvNo(first.getInvoiceNo());
@@ -695,8 +705,9 @@ public class DeliveryBookingService {
         BigDecimal totalPack = BigDecimal.ZERO;
         BigDecimal totalGross = BigDecimal.ZERO;
         BigDecimal totalNet = BigDecimal.ZERO;
-        for (int i = 0; i < group.size(); i++) {
-            var s = group.get(i);
+        for (int i = 0; i < aggs.size(); i++) {
+            var a = aggs.get(i);
+            var s = a.first();
             var style = s.getStyle();
             var order = s.getBulkOrder();
             var good = new CusDeclareGood();
@@ -704,16 +715,22 @@ public class DeliveryBookingService {
             good.setRegisterNo(String.valueOf(i + 1));
             good.setGdsNo(i + 1);
             good.setGdsName(style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : null);
-            good.setDeclQty(s.getShipQuantity() != null ? BigDecimal.valueOf(s.getShipQuantity().longValue()) : null);
+            good.setDeclQty(a.shipQty() > 0 ? BigDecimal.valueOf(a.shipQty()) : null);
             good.setDeclUnit(style != null ? style.getGarmentUnit() : null);
             good.setDeclCurr(booking.getCurrency());
-            good.setDeclPrice(order != null ? order.getUnitPrice() : null);
-            good.setDeclPriceTotal(s.getTotalAmount());
+            BigDecimal declUnitPrice = null;
+            if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                declUnitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            } else if (order != null) {
+                declUnitPrice = order.getUnitPrice();
+            }
+            good.setDeclPrice(declUnitPrice);
+            good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
             good.setOriginCountry(factory != null ? factory.getCountry() : null);
             head.getCusDeclareGoods().add(good);
-            if (s.getShipQuantity() != null) totalPack = totalPack.add(BigDecimal.valueOf(s.getShipQuantity().longValue()));
-            if (s.getTotalGrossWeight() != null) totalGross = totalGross.add(s.getTotalGrossWeight());
-            if (s.getTotalNetWeight() != null) totalNet = totalNet.add(s.getTotalNetWeight());
+            if (a.shipQty() > 0) totalPack = totalPack.add(BigDecimal.valueOf(a.shipQty()));
+            totalGross = totalGross.add(a.totalGross());
+            totalNet = totalNet.add(a.totalNet());
         }
         head.setPackNm(totalPack.compareTo(BigDecimal.ZERO) == 0 ? null : totalPack);
         head.setGrossWet(totalGross.compareTo(BigDecimal.ZERO) == 0 ? null : totalGross);
@@ -869,6 +886,166 @@ public class DeliveryBookingService {
         String packingTotalCartonQty
     ) {}
 
+    /** 导出用：按项号排序；相同非空项号合并数量与金额 */
+    private record MaterialExportAgg(
+        Integer itemNo,
+        MaterialPurchaseShipment first,
+        BigDecimal shipQty,
+        BigDecimal totalAmount,
+        BigDecimal totalNet,
+        BigDecimal totalGross,
+        BigDecimal totalVol
+    ) {
+        static MaterialExportAgg from(MaterialPurchaseShipment s) {
+            return new MaterialExportAgg(
+                s.getItemNo(),
+                s,
+                nzDec(s.getShipQuantity()),
+                nzDec(s.getTotalAmount()),
+                nzDec(s.getTotalNetWeight()),
+                nzDec(s.getTotalGrossWeight()),
+                nzDec(s.getTotalVolume())
+            );
+        }
+
+        MaterialExportAgg merge(MaterialPurchaseShipment s) {
+            return new MaterialExportAgg(
+                itemNo,
+                first,
+                shipQty.add(nzDec(s.getShipQuantity())),
+                totalAmount.add(nzDec(s.getTotalAmount())),
+                totalNet.add(nzDec(s.getTotalNetWeight())),
+                totalGross.add(nzDec(s.getTotalGrossWeight())),
+                totalVol.add(nzDec(s.getTotalVolume()))
+            );
+        }
+
+        private static BigDecimal nzDec(BigDecimal b) {
+            return b != null ? b : BigDecimal.ZERO;
+        }
+    }
+
+    private List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialPurchaseShipment> group) {
+        if (group == null || group.isEmpty()) {
+            return List.of();
+        }
+        boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
+        List<MaterialPurchaseShipment> sorted = new ArrayList<>(group);
+        if (anyItemNo) {
+            sorted.sort(Comparator
+                .comparing((MaterialPurchaseShipment s) -> s.getItemNo() != null ? 0 : 1)
+                .thenComparing(MaterialPurchaseShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
+                .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
+        }
+        List<MaterialExportAgg> aggs = new ArrayList<>();
+        MaterialExportAgg current = null;
+        for (MaterialPurchaseShipment s : sorted) {
+            if (!anyItemNo || s.getItemNo() == null) {
+                if (current != null) {
+                    aggs.add(current);
+                    current = null;
+                }
+                aggs.add(MaterialExportAgg.from(s));
+                continue;
+            }
+            if (current == null) {
+                current = MaterialExportAgg.from(s);
+            } else if (Objects.equals(current.itemNo(), s.getItemNo())) {
+                current = current.merge(s);
+            } else {
+                aggs.add(current);
+                current = MaterialExportAgg.from(s);
+            }
+        }
+        if (current != null) {
+            aggs.add(current);
+        }
+        return aggs;
+    }
+
+    private record BulkExportAgg(
+        Integer itemNo,
+        BulkShipment first,
+        int shipQty,
+        BigDecimal totalAmount,
+        BigDecimal totalNet,
+        BigDecimal totalGross,
+        BigDecimal totalVol,
+        int cartonQty
+    ) {
+        static BulkExportAgg from(BulkShipment s) {
+            int q = s.getShipQuantity() != null ? s.getShipQuantity() : 0;
+            int c = s.getCartonQuantity() != null ? s.getCartonQuantity() : 0;
+            return new BulkExportAgg(
+                s.getItemNo(),
+                s,
+                q,
+                nzDec(s.getTotalAmount()),
+                nzDec(s.getTotalNetWeight()),
+                nzDec(s.getTotalGrossWeight()),
+                nzDec(s.getTotalVolume()),
+                c
+            );
+        }
+
+        BulkExportAgg merge(BulkShipment s) {
+            int q = s.getShipQuantity() != null ? s.getShipQuantity() : 0;
+            int c = s.getCartonQuantity() != null ? s.getCartonQuantity() : 0;
+            return new BulkExportAgg(
+                itemNo,
+                first,
+                shipQty + q,
+                totalAmount.add(nzDec(s.getTotalAmount())),
+                totalNet.add(nzDec(s.getTotalNetWeight())),
+                totalGross.add(nzDec(s.getTotalGrossWeight())),
+                totalVol.add(nzDec(s.getTotalVolume())),
+                cartonQty + c
+            );
+        }
+
+        private static BigDecimal nzDec(BigDecimal b) {
+            return b != null ? b : BigDecimal.ZERO;
+        }
+    }
+
+    private List<BulkExportAgg> buildBulkExportAggs(List<BulkShipment> group) {
+        if (group == null || group.isEmpty()) {
+            return List.of();
+        }
+        boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
+        List<BulkShipment> sorted = new ArrayList<>(group);
+        if (anyItemNo) {
+            sorted.sort(Comparator
+                .comparing((BulkShipment s) -> s.getItemNo() != null ? 0 : 1)
+                .thenComparing(BulkShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
+                .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
+        }
+        List<BulkExportAgg> aggs = new ArrayList<>();
+        BulkExportAgg current = null;
+        for (BulkShipment s : sorted) {
+            if (!anyItemNo || s.getItemNo() == null) {
+                if (current != null) {
+                    aggs.add(current);
+                    current = null;
+                }
+                aggs.add(BulkExportAgg.from(s));
+                continue;
+            }
+            if (current == null) {
+                current = BulkExportAgg.from(s);
+            } else if (Objects.equals(current.itemNo(), s.getItemNo())) {
+                current = current.merge(s);
+            } else {
+                aggs.add(current);
+                current = BulkExportAgg.from(s);
+            }
+        }
+        if (current != null) {
+            aggs.add(current);
+        }
+        return aggs;
+    }
+
     private GroupBuildResult buildFromMaterialGroup(Long bookingId, DeliveryBookingFile file, Map<String, List<MaterialPurchaseShipment>> materialGroups) {
         // MATERIAL 分组 key：与 buildMaterialGroupKey 一致 = bookingId + ":MATERIAL:" + invoiceNo + ":" + splitLabel
         String key = bookingId + ":MATERIAL:"
@@ -880,12 +1057,13 @@ public class DeliveryBookingService {
             return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
         }
 
-        var first = group.get(0);
-        var supplier = first.getSupplier();
+        List<MaterialExportAgg> aggs = buildMaterialExportAggs(group);
+        var headerSrc = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
+        var supplier = headerSrc.getSupplier();
         String supplierName = supplier != null ? supplier.getName() : null;
         String supplierTaxNo = supplier != null ? supplier.getTaxNumber() : null;
         String supplierAddress = supplier != null ? supplier.getAddress() : null;
-        String incoterms = first.getIncoterms(); // 物料：从出运单回填的价格条款
+        String incoterms = headerSrc.getIncoterms(); // 物料：从出运单回填的价格条款
 
         List<String[]> lineRows = new ArrayList<>();
         List<String[]> packingRows = new ArrayList<>();
@@ -893,34 +1071,41 @@ public class DeliveryBookingService {
         BigDecimal packingGrossTotal = BigDecimal.ZERO;
         BigDecimal packingVolumeTotal = BigDecimal.ZERO;
 
-        for (int i = 0; i < group.size(); i++) {
-            var s = group.get(i);
+        for (int i = 0; i < aggs.size(); i++) {
+            var a = aggs.get(i);
+            var s = a.first();
             var mat = s.getMaterial();
             var schedule = s.getPurchaseSchedule();
+            String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : "";
             String spec = mat != null ? mat.getSpecification() : null;
             String comp = mat != null ? mat.getComposition() : null;
             String hs = s.getHsCode();
             String country = supplier != null ? supplier.getCountry() : null;
-            String qty = s.getShipQuantity() != null ? s.getShipQuantity().toPlainString() : null;
+            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? a.shipQty().toPlainString() : null;
             String unit = mat != null ? mat.getBaseUnit() : null;
-            String unitPrice = schedule != null && schedule.getUnitPrice() != null ? schedule.getUnitPrice().toPlainString() : null;
-            String total = s.getTotalAmount() != null ? s.getTotalAmount().toPlainString() : null;
+            String unitPrice = null;
+            if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                unitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).toPlainString();
+            } else if (schedule != null && schedule.getUnitPrice() != null) {
+                unitPrice = schedule.getUnitPrice().toPlainString();
+            }
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount().toPlainString() : null;
             String customsName = mat != null ? mat.getInvoiceName() : null;
             String domesticSource = supplier != null ? supplier.getAddress() : null;
             lineRows.add(new String[]{
-                String.valueOf(i + 1), desc, spec, comp, hs, country, qty, unit, unitPrice, total, customsName, unit, domesticSource
+                itemNoStr, desc, spec, comp, hs, country, qty, unit, unitPrice, total, customsName, unit, domesticSource
             });
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
             String width = spec;
-            String netW = s.getTotalNetWeight() != null ? s.getTotalNetWeight().toPlainString() : null;
-            String grossW = s.getTotalGrossWeight() != null ? s.getTotalGrossWeight().toPlainString() : null;
-            String vol = s.getTotalVolume() != null ? s.getTotalVolume().toPlainString() : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? a.totalNet().toPlainString() : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? a.totalGross().toPlainString() : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? a.totalVol().toPlainString() : null;
             packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, null});
-            if (s.getTotalNetWeight() != null) packingNetTotal = packingNetTotal.add(s.getTotalNetWeight());
-            if (s.getTotalGrossWeight() != null) packingGrossTotal = packingGrossTotal.add(s.getTotalGrossWeight());
-            if (s.getTotalVolume() != null) packingVolumeTotal = packingVolumeTotal.add(s.getTotalVolume());
+            packingNetTotal = packingNetTotal.add(a.totalNet());
+            packingGrossTotal = packingGrossTotal.add(a.totalGross());
+            packingVolumeTotal = packingVolumeTotal.add(a.totalVol());
         }
 
         return new GroupBuildResult(
@@ -946,13 +1131,14 @@ public class DeliveryBookingService {
             return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
         }
 
-        var first = group.get(0);
-        var factory = first.getOutboundFactory();
+        List<BulkExportAgg> bulkAggs = buildBulkExportAggs(group);
+        var headerBulk = bulkAggs.isEmpty() ? group.get(0) : bulkAggs.get(0).first();
+        var factory = headerBulk.getOutboundFactory();
         String supplierName = factory != null ? factory.getName() : null;
         String supplierTaxNo = factory != null ? factory.getTaxNumber() : null;
         String supplierAddress = factory != null ? factory.getAddress() : null;
-        String incoterms = first.getIncoterms();
-        String paymentMethod = first.getPaymentMethod();
+        String incoterms = headerBulk.getIncoterms();
+        String paymentMethod = headerBulk.getPaymentMethod();
 
         List<String[]> lineRows = new ArrayList<>();
         List<String[]> packingRows = new ArrayList<>();
@@ -961,29 +1147,36 @@ public class DeliveryBookingService {
         BigDecimal packingVolumeTotal = BigDecimal.ZERO;
         BigDecimal packingCartonTotal = BigDecimal.ZERO;
 
-        for (int i = 0; i < group.size(); i++) {
-            var s = group.get(i);
+        for (int i = 0; i < bulkAggs.size(); i++) {
+            var a = bulkAggs.get(i);
+            var s = a.first();
             var style = s.getStyle();
             var order = s.getBulkOrder();
+            String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : "";
             String unit = style != null ? style.getGarmentUnit() : null;
-            String qty = s.getShipQuantity() != null ? String.valueOf(s.getShipQuantity()) : null;
-            String unitPrice = order != null && order.getUnitPrice() != null ? order.getUnitPrice().toPlainString() : null;
-            String total = s.getTotalAmount() != null ? s.getTotalAmount().toPlainString() : null;
+            String qty = a.shipQty() > 0 ? String.valueOf(a.shipQty()) : null;
+            String unitPrice = null;
+            if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
+                unitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).toPlainString();
+            } else if (order != null && order.getUnitPrice() != null) {
+                unitPrice = order.getUnitPrice().toPlainString();
+            }
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount().toPlainString() : null;
             lineRows.add(new String[]{
-                String.valueOf(i + 1), desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
+                itemNoStr, desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
             });
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
-            String netW = s.getTotalNetWeight() != null ? s.getTotalNetWeight().toPlainString() : null;
-            String grossW = s.getTotalGrossWeight() != null ? s.getTotalGrossWeight().toPlainString() : null;
-            String vol = s.getTotalVolume() != null ? s.getTotalVolume().toPlainString() : null;
-            String cartons = s.getCartonQuantity() != null ? String.valueOf(s.getCartonQuantity()) : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? a.totalNet().toPlainString() : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? a.totalGross().toPlainString() : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? a.totalVol().toPlainString() : null;
+            String cartons = a.cartonQty() > 0 ? String.valueOf(a.cartonQty()) : null;
             packingRows.add(new String[]{desc, null, null, qty, unit, netW, grossW, vol, cartons});
-            if (s.getTotalNetWeight() != null) packingNetTotal = packingNetTotal.add(s.getTotalNetWeight());
-            if (s.getTotalGrossWeight() != null) packingGrossTotal = packingGrossTotal.add(s.getTotalGrossWeight());
-            if (s.getTotalVolume() != null) packingVolumeTotal = packingVolumeTotal.add(s.getTotalVolume());
-            if (s.getCartonQuantity() != null) packingCartonTotal = packingCartonTotal.add(new java.math.BigDecimal(s.getCartonQuantity()));
+            packingNetTotal = packingNetTotal.add(a.totalNet());
+            packingGrossTotal = packingGrossTotal.add(a.totalGross());
+            packingVolumeTotal = packingVolumeTotal.add(a.totalVol());
+            if (a.cartonQty() > 0) packingCartonTotal = packingCartonTotal.add(BigDecimal.valueOf(a.cartonQty()));
         }
 
         return new GroupBuildResult(
@@ -1421,19 +1614,21 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateBulkShipmentEmlItemNo(Long bulkShipmentId, Long emlHeadId, Integer emlItemNo) {
+    public void updateBulkShipmentEmlItemNo(Long bulkShipmentId, Long emlHeadId, Integer emlItemNo, Integer itemNo) {
         var shipment = bulkShipmentRepository.require(bulkShipmentId);
         shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
         shipment.setEmlItemNo(emlItemNo);
+        shipment.setItemNo(itemNo);
         bulkShipmentRepository.save(shipment);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateMaterialShipmentEmlItemNo(Long materialPurchaseShipmentId, Long emlHeadId, Integer emlItemNo, String splitLabel) {
+    public void updateMaterialShipmentEmlItemNo(Long materialPurchaseShipmentId, Long emlHeadId, Integer emlItemNo, String splitLabel, Integer itemNo) {
         var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
         shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
         shipment.setEmlItemNo(emlItemNo);
         shipment.setSplitLabel(splitLabel);
+        shipment.setItemNo(itemNo);
         materialPurchaseShipmentRepository.save(shipment);
     }
 }

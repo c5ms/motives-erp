@@ -152,17 +152,19 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.markMaterialShipmentStocked?materialPurchaseShipmentId=${materialPurchaseShipmentId}&isStocked=${isStocked}`);
   },
 
-  updateBulkShipmentEmlItemNo(bulkShipmentId: number, emlHeadId?: number, emlItemNo?: number) {
+  updateBulkShipmentEmlItemNo(bulkShipmentId: number, emlHeadId?: number, emlItemNo?: number, itemNo?: number) {
     const head = emlHeadId ?? '';
     const item = emlItemNo ?? '';
-    return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}`);
+    const bookingItem = itemNo ?? '';
+    return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}&itemNo=${bookingItem}`);
   },
 
-  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string) {
+  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string, itemNo?: number) {
     const head = emlHeadId ?? '';
     const item = emlItemNo ?? '';
+    const bookingItem = itemNo ?? '';
     const label = encodeURIComponent(splitLabel ?? '');
-    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}`);
+    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}&itemNo=${bookingItem}`);
   },
 };
 

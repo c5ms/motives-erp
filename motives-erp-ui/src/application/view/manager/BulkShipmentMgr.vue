@@ -152,6 +152,9 @@
                 <el-form-item label="境内货源地" prop="inlandOrigin">
                   <el-input v-model.trim="shipmentEditor.data.inlandOrigin" clearable maxlength="100"/>
                 </el-form-item>
+                <el-form-item label="项号" prop="itemNo">
+                  <el-input-number v-model="shipmentEditor.data.itemNo" :controls="false" :min="0" clearable class="w-full" placeholder="报关/发票行序"/>
+                </el-form-item>
                 <el-form-item label="走货数量" prop="shipQuantity" :rules="[{ required: true, message: '请输入走货数量' }]">
                   <el-input type="number" v-model="shipmentEditor.data.shipQuantity" :min="0" :precision="0" controls-position="right"/>
                 </el-form-item>

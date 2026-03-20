@@ -124,6 +124,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "inland_origin", length = 100)
     private String inlandOrigin;
 
+    // 项号
+    @Column(name = "item_no")
+    private Integer itemNo;
+
     @PrePersist
     @PreUpdate
     public void tidy() {

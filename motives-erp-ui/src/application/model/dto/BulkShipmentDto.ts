@@ -67,4 +67,6 @@ export interface BulkShipmentDto {
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
+  /** 项号（订舱导出排序/合并） */
+  itemNo?: number;
 }

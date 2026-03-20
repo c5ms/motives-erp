@@ -459,6 +459,7 @@ public class DeliveryRequestService {
                 shipment.setSupplierCustoms(Boolean.TRUE.equals(dto.getSupplierCustoms()));
                 shipment.setBrand(dto.getBrand());
                 shipment.setInlandOrigin(dto.getInlandOrigin());
+                shipment.setItemNo(dto.getItemNo());
                 shipment.setShipQuantity(qty);
                 shipment.setTotalGrossWeight(dto.getTotalGrossWeight());
                 shipment.setTotalNetWeight(dto.getTotalNetWeight());
@@ -489,6 +490,7 @@ public class DeliveryRequestService {
                     if (dto == null) continue;
                     bulkShipment.setBrand(dto.getBrand());
                     bulkShipment.setInlandOrigin(dto.getInlandOrigin());
+                    bulkShipment.setItemNo(dto.getItemNo());
                 }
                 bulkShipmentRepository.saveAll(bulkShipments);
             }

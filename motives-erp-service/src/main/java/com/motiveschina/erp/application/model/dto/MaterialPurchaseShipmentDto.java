@@ -112,4 +112,7 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;
+
+    @Schema(description = "项号（报关/发票等排序合并用）")
+    private Integer itemNo;
 }

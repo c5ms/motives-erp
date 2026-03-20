@@ -93,6 +93,7 @@ public class BulkShipmentService {
         shipment.setIncoterms(dto.getIncoterms());
         shipment.setBrand(dto.getBrand());
         shipment.setInlandOrigin(dto.getInlandOrigin());
+        shipment.setItemNo(dto.getItemNo());
         shipment.setShipQuantity(dto.getShipQuantity());
         shipment.setStockedQuantity(dto.getStockedQuantity());
         shipment.setGrossWeight(dto.getGrossWeight());
