@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 public class PurchaseSettlementRequestService {
 
     private final SettlementRequestRepository settlementRequestRepository;
+    private final SettlementRequestItemRepository settlementRequestItemRepository;
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
@@ -41,6 +43,13 @@ public class PurchaseSettlementRequestService {
         var spec = Specifications.query(SettlementRequest.class)
             .and(Objects.nonNull(query.getPurchaseId()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.purchaseId), query.getPurchaseId()))
             .and(StringUtils.isNotBlank(query.getPurchaseContractNo()), (root, q, b) -> b.like(root.get(SettlementRequest.Fields.purchaseContractNo), "%" + query.getPurchaseContractNo() + "%"))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> {
+                var sq = q.subquery(Long.class);
+                var contractRoot = sq.from(MaterialPurchaseContract.class);
+                sq.select(contractRoot.get("id"))
+                    .where(b.equal(contractRoot.get(MaterialPurchaseContract.Fields.supplier).get("id"), query.getSupplierId()));
+                return root.get(SettlementRequest.Fields.purchaseId).in(sq);
+            })
             .and(CollectionUtils.isNotEmpty(query.getType()), (root, q, b) -> root.get(SettlementRequest.Fields.type).in(query.getType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(SettlementRequest.Fields.status), query.getStatus()))
             .getSpec();
@@ -57,6 +66,22 @@ public class PurchaseSettlementRequestService {
         return settlementRequestRepository.findById(settlementId)
             .map(settlement -> purchaseSettlementRequestConverter.toItemDtos(settlement, settlementOrderId))
             .orElse(Collections.emptyList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseSettlementItemDto> itemsBySettlementItemIds(List<Long> settlementItemIds) {
+        if (CollectionUtils.isEmpty(settlementItemIds)) {
+            return Collections.emptyList();
+        }
+        var distinct = settlementItemIds.stream().distinct().toList();
+        var entities = settlementRequestItemRepository.findAllById(distinct);
+        AssertionUtils.must(entities.size() == distinct.size(), "存在无效的结算项");
+        var byId = entities.stream().collect(Collectors.toMap(SettlementRequestItem::getId, Function.identity()));
+        return distinct.stream()
+            .map(byId::get)
+            .filter(Objects::nonNull)
+            .map(item -> purchaseSettlementRequestConverter.toItemDto(item.getSettlementRequest(), item, null))
+            .toList();
     }
 
 

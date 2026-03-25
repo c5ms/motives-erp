@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Component
@@ -62,7 +63,21 @@ public class PurchaseSettlementRequestConverter {
         if (settlement == null || CollectionUtils.isEmpty(settlement.getItems())) {
             return Collections.emptyList();
         }
-        java.util.Map<Long, SettlementRequestOrderItem> orderItemMap = new HashMap<>();
+        Map<Long, SettlementRequestOrderItem> orderItemMap = orderItemMapFor(settlementOrderId);
+        return settlement.getItems().stream()
+            .map(item -> toItemDto(settlement, item, orderItemMap))
+            .toList();
+    }
+
+    public PurchaseSettlementItemDto toItemDto(SettlementRequest settlement, SettlementRequestItem item, Long settlementOrderId) {
+        if (settlement == null || item == null) {
+            return null;
+        }
+        return toItemDto(settlement, item, orderItemMapFor(settlementOrderId));
+    }
+
+    private Map<Long, SettlementRequestOrderItem> orderItemMapFor(Long settlementOrderId) {
+        Map<Long, SettlementRequestOrderItem> orderItemMap = new HashMap<>();
         if (settlementOrderId != null) {
             settlementRequestOrderItemRepository.findByOrderId(settlementOrderId).forEach(orderItem -> {
                 if (orderItem.getPurchaseItemId() != null) {
@@ -70,32 +85,32 @@ public class PurchaseSettlementRequestConverter {
                 }
             });
         }
+        return orderItemMap;
+    }
 
-        return settlement.getItems().stream()
-            .map(item -> {
-                var entry = Optional.ofNullable(item.getPurchaseItemId())
-                    .flatMap(materialPurchaseContractEntryRepository::findById)
-                    .orElse(null);
-                var dto = modelMapper.map(item, PurchaseSettlementItemDto.class)
-                    .setSettlementId(settlement.getId())
-                    .setQuantity(entry != null ? entry.getPurchaseQuantity() : null)
-                    .setPrice(entry != null ? entry.getUnitPrice() : null)
-                    .setReceivedQty(entry != null ? entry.getReceivedQty() : null)
-                    .setReturnedQty(entry != null ? entry.getReturnedQty() : null)
-                    .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
-                    .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
-                if (settlementOrderId != null && item.getPurchaseItemId() != null) {
-                    var orderItem = orderItemMap.get(item.getPurchaseItemId());
-                    if (orderItem != null) {
-                        dto.setSettlementOrderItemId(orderItem.getId())
-                            .setAdjustedPrice(orderItem.getPrice())
-                            .setAdjustedQuantity(orderItem.getQuantity())
-                            .setAdjustedRemark(orderItem.getRemark());
-                    }
-                }
-                return dto;
-            })
-            .toList();
+    private PurchaseSettlementItemDto toItemDto(SettlementRequest settlement, SettlementRequestItem item,
+                                                  Map<Long, SettlementRequestOrderItem> orderItemMap) {
+        var entry = Optional.ofNullable(item.getPurchaseItemId())
+            .flatMap(materialPurchaseContractEntryRepository::findById)
+            .orElse(null);
+        var dto = modelMapper.map(item, PurchaseSettlementItemDto.class)
+            .setSettlementId(settlement.getId())
+            .setQuantity(entry != null ? entry.getPurchaseQuantity() : null)
+            .setPrice(entry != null ? entry.getUnitPrice() : null)
+            .setReceivedQty(entry != null ? entry.getReceivedQty() : null)
+            .setReturnedQty(entry != null ? entry.getReturnedQty() : null)
+            .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
+            .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+        if (!orderItemMap.isEmpty() && item.getPurchaseItemId() != null) {
+            var orderItem = orderItemMap.get(item.getPurchaseItemId());
+            if (orderItem != null) {
+                dto.setSettlementOrderItemId(orderItem.getId())
+                    .setAdjustedPrice(orderItem.getPrice())
+                    .setAdjustedQuantity(orderItem.getQuantity())
+                    .setAdjustedRemark(orderItem.getRemark());
+            }
+        }
+        return dto;
     }
 
     public SettlementRequestOrderDto toOrderDto(SettlementRequestOrder order) {

@@ -41,8 +41,11 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromObject(obj: Object): Dictionary {
+  public static fromObject(obj: Object | null | undefined): Dictionary {
     const entries: DictionaryEntry[] = []
+    if (obj == null) {
+      return new Dictionary(entries)
+    }
     for (const [key, value] of Object.entries(obj)) {
       const {name, label, type, ...rest} = value
       const entry: DictionaryEntry = {

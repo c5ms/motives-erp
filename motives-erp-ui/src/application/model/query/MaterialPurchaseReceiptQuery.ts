@@ -6,4 +6,5 @@ export interface MaterialPurchaseReceiptQuery {
   status?: string;
   bulkOrderNo?: string;
   styleId?: number;
+  supplierId?: number;
 }

@@ -8,7 +8,7 @@
                    highlight-first-item
                    clearable
                    @clear="clear"
-                   placeholder="请选择收料单"
+                   placeholder="请选择结算单"
                    @dblclick.stop.prevent="showSelectWindow = true"
                    @select="select"
   >

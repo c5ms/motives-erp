@@ -54,6 +54,12 @@ public class PurchaseSettlementRequestController {
         return purchaseSettlementRequestService.items(settlementId, settlementOrderId);
     }
 
+    @Operation(summary = "按结算项 ID 批量查询明细")
+    @PostMapping("purchaseSettlement.itemsByIds")
+    public List<PurchaseSettlementItemDto> itemsByIds(@RequestBody List<Long> settlementItemIds) {
+        return purchaseSettlementRequestService.itemsBySettlementItemIds(settlementItemIds);
+    }
+
     @Operation(summary = "创建结算单")
     @PostMapping("purchaseSettlement.createOrder")
     public SettlementRequestOrderDto createOrder(@Valid @RequestBody SettlementRequestOrderCreateCommand command) {

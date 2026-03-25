@@ -138,7 +138,8 @@ function upload<T>(url: string, data?: unknown): HttpProgress<T> {
     .then((resp) => {
       progress.response = resp.data;
       return resp.data;
-    });
+    })
+    .catch((e) => handleException(e));
   return progress;
 }
 

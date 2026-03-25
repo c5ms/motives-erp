@@ -6,9 +6,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Repository
 public interface MaterialPurchaseReceiptRepository extends DomainRepository<MaterialPurchaseReceipt, Long> {
+
+    @Query("select distinct r from MaterialPurchaseReceipt r left join fetch r.items where r.id = :id")
+    Optional<MaterialPurchaseReceipt> findWithItemsById(@Param("id") Long id);
 
     @Query("select coalesce(sum(item.receiveQty), 0) from MaterialPurchaseReceiptItem item where item.purchaseId = :purchaseId and item.receipt.status = :status")
     BigDecimal sumReceivedQty(@Param("purchaseId") Long purchaseId, @Param("status") MaterialPurchaseReceiptStatus status);

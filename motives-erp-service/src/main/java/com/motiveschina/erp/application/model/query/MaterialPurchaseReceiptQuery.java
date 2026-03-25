@@ -31,4 +31,7 @@ public class MaterialPurchaseReceiptQuery {
 
     @Schema(description = "款式ID")
     private Long styleId;
+
+    @Schema(description = "供应商 ID")
+    private Long supplierId;
 }

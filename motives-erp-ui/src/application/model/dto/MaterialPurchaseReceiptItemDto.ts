@@ -19,6 +19,10 @@ export interface MaterialPurchaseReceiptItemDto {
   receiveFactory?: Partial<FactoryDto>;
   receiveQty?: number;
   bookQty?: number;
+  postedQty?: number;
+  /** 合同单价（收料时从采购计划快照） */
+  contractUnitPrice?: number;
+  costPrice?: number;
   returnedQty?: number;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;

@@ -37,6 +37,11 @@ html {
 
 .el-table .el-table__cell.rich-cell {
   vertical-align: top;
+
+  .cell {
+    white-space: normal;
+    line-height: 1.35;
+  }
 }
 
 .rich-cell-box {

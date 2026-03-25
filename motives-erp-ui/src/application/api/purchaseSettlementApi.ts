@@ -30,6 +30,10 @@ const purchaseSettlementApi = {
     return client.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", params);
   },
 
+  itemsByIds(settlementItemIds: number[]) {
+    return client.post<PurchaseSettlementItemDto[]>("purchaseSettlement.itemsByIds", settlementItemIds);
+  },
+
   createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
     return client.post<SettlementRequestOrderDto>("purchaseSettlement.createOrder", command);
   },

@@ -17,6 +17,9 @@ public class PurchaseSettlementQuery {
     @Schema(description = "采购单合同号")
     private String purchaseContractNo;
 
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
     @Schema(description = "结算业务类型")
     private List<SettlementRequestBizType> type;
 

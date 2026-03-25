@@ -70,6 +70,7 @@ public class MaterialPurchaseReceiptService {
             .and(Objects.nonNull(query.getReceiveDateStart()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateStart()))
             .and(Objects.nonNull(query.getReceiveDateEnd()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseReceipt.Fields.receiveDate), query.getReceiveDateEnd()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseReceipt.Fields.supplier).get("id"), query.getSupplierId()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var sub = q.subquery(Long.class);
                 var subRoot = sub.from(com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract.class);

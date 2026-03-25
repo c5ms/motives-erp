@@ -34,14 +34,11 @@
             {{ row.item.bulkOrder.po + (row.item.bulkOrder.poItem ? '-' + row.item.bulkOrder.poItem : '') }}
           </span>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="物料" prop="item.supplierMaterial.name" width="130">
-          <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
+        <el-table-column v-slot="{row}" fixed="left" label="物料" min-width="200" prop="item.material.invoiceName" show-overflow-tooltip>
+          <span>{{ materialDisplayLabel(row.item.material) }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.supplierMaterial.color" width="130">
-          <span>{{ row.item.supplierMaterial?.color || '-' }}</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="纱织/密度" prop="item.supplierMaterial.construction" width="160">
-          <span>{{ [row.item.supplierMaterial?.construction, row.item.supplierMaterial?.density].filter(Boolean).join(' / ') || '-' }}</span>
+        <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.material.color" min-width="120" show-overflow-tooltip>
+          <span>{{ materialColorLabel(row.item.material) }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="已结数量" prop="item.settledQuantity" width="100">
           <span>{{ row.item.settledQuantity ?? 0 }}</span>
@@ -104,6 +101,7 @@ import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto"
 import type {PurchaseSettlementItemDto} from "@/application/model/dto/PurchaseSettlementItemDto"
+import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -142,6 +140,17 @@ const formatMoney = (amount?: number | null) => {
   const currency = settlement.value?.currency || 'CNY'
   return utils.formatter.money(amount || 0, {currency})
 }
+
+const materialDisplayLabel = (m?: Partial<MaterialDto> | null) => {
+  const base = m?.invoiceName?.trim() || m?.invoiceNameEn?.trim() || "-";
+  const art = m?.supplierArticle?.trim();
+  if (art) return `${base}（${art}）`;
+  return base;
+};
+
+const materialColorLabel = (m?: Partial<MaterialDto> | null) => {
+  return m?.color?.trim() || m?.colorEn?.trim() || "-";
+};
 
 const {
   markChanged,

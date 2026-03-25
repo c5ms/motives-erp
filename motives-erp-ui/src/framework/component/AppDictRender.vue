@@ -12,7 +12,7 @@ import {Dictionary, type DictionaryEntry, type DictionaryType} from "@/framework
 import AppTag from "@/framework/component/AppTag.vue";
 
 const props = withDefaults(defineProps<{
-  dictionary: Dictionary | Array<DictionaryEntry> | Object,
+  dictionary?: Dictionary | Array<DictionaryEntry> | Object | null,
   value?: string | null | undefined,
   showValue?: boolean,
   plain?: boolean,
@@ -23,20 +23,22 @@ const props = withDefaults(defineProps<{
   showValue: false,
 })
 
-let dict = props.dictionary instanceof Dictionary
-  ? props.dictionary
-  : props.dictionary instanceof Array
-    ? Dictionary.fromEntries(props.dictionary)
-    : Dictionary.fromObject(props.dictionary)
+const dict = computed(() => {
+  const d = props.dictionary;
+  if (d == null) return Dictionary.fromEntries([]);
+  if (d instanceof Dictionary) return d;
+  if (Array.isArray(d)) return Dictionary.fromEntries(d);
+  return Dictionary.fromObject(d);
+});
 
 const entry = computed<DictionaryEntry>(() => {
-  if (!props.dictionary) {
+  if (props.dictionary == null) {
     return {
       code: '',
       label: props.value,
     } as DictionaryEntry;
   }
-  let entry = dict.findEntry(props.value!);
+  let entry = dict.value.findEntry(props.value!);
   if (!entry) {
     return {
       code: '',
