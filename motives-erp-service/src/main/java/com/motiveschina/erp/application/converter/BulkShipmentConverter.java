@@ -103,10 +103,11 @@ public class BulkShipmentConverter {
                 .collect(Collectors.toList()));
         }
 
-        dto.setMaterialCost(shipment.getMaterialCost());
+        dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setProcessingCost(shipment.getProcessingCost());
+        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
         dto.setShippingCost(shipment.getShippingCost());
-        dto.setTotalCost(shipment.getTotalCost());
+        dto.setTotalCostUsd(shipment.getTotalCostUsd());
         dto.setCurrency(shipment.getCurrency());
 
         return dto;

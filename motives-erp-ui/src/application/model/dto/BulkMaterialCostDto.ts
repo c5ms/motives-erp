@@ -19,6 +19,7 @@ export interface BulkMaterialCostDto {
   baseUnit?: string
   invoiceUnitPrice?: number
   consumeAmount?: number
+  consumeAmountUsd?: number
   currency?: string
   shipDate?: string
   shipmentId?: number

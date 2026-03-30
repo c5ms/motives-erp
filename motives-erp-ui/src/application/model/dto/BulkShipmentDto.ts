@@ -79,14 +79,16 @@ export interface BulkShipmentDto {
   costNo?: string;
   /** 成本单状态 */
   costStatus?: string;
-  /** 物料成本 */
-  materialCost?: number;
-  /** 加工成本 */
+  /** 物料成本（美元） */
+  materialCostUsd?: number;
+  /** 加工成本（原币） */
   processingCost?: number;
+  /** 加工成本（美元） */
+  processingCostUsd?: number;
   /** 运输成本 */
   shippingCost?: number;
-  /** 总成本 */
-  totalCost?: number;
+  /** 总成本（美元） */
+  totalCostUsd?: number;
   currency?: string;
   /** 是否已完成加工费结算 */
   isSettled?: boolean;

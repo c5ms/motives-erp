@@ -196,17 +196,20 @@ public class BulkShipmentDto {
     @Schema(description = "成本单状态")
     private String costStatus;
 
-    @Schema(description = "物料成本")
-    private BigDecimal materialCost;
+    @Schema(description = "物料成本（美元）")
+    private BigDecimal materialCostUsd;
 
-    @Schema(description = "加工成本")
+    @Schema(description = "加工成本（原币）")
     private BigDecimal processingCost;
+
+    @Schema(description = "加工成本（美元）")
+    private BigDecimal processingCostUsd;
 
     @Schema(description = "运输成本")
     private BigDecimal shippingCost;
 
-    @Schema(description = "总成本")
-    private BigDecimal totalCost;
+    @Schema(description = "总成本（美元）")
+    private BigDecimal totalCostUsd;
 
     @Schema(description = "货币")
     private String currency;
