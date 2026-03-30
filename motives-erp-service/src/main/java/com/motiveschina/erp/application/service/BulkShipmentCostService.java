@@ -183,7 +183,117 @@ public class BulkShipmentCostService {
         );
 
         var shipments = shipmentRepository.findByCostId(costId);
-collectCurrencies(cost, shipments);
+        collectCurrencies(cost, shipments);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto submit(Long id) {
+        var cost = costRepository.require(id, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可提交");
+        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+        AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
+
+        for (var mc : cost.getMaterialCosts()) {
+            if (mc.getBulkShipment() != null) {
+                shipmentCostManager.effectShipmentCost(
+                    List.of(mc),
+                    mc.getBulkShipment().getShipDate()
+                );
+            }
+        }
+
+        cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto revoke(Long id) {
+        var cost = costRepository.require(id, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE, "只有生效可撤销");
+
+        shipmentCostManager.revokeShipmentCost(cost.getMaterialCosts());
+
+        cost.setStatus(BulkShipmentCostStatus.CANCELLED);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        if (id == null) return;
+
+        var cost = costRepository.findById(id).orElse(null);
+        if (cost == null) return;
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "仅草稿状态可删除");
+
+        var shipments = shipmentRepository.findByCostId(id);
+        for (var shipment : shipments) {
+            shipment.setCost(null);
+            shipment.setIsCost(false);
+        }
+
+        for (var mc : cost.getMaterialCosts()) {
+            mc.setBulkShipment(null);
+        }
+
+        costRepository.delete(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto updateCosts(BulkShipmentCostSaveCommand command) {
+        AssertionUtils.must(command.getId() != null, "ID不能为空");
+
+        var cost = costRepository.require(command.getId(), "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
+
+        cost.setShippingCost(command.getShippingCost() != null ? command.getShippingCost() : BigDecimal.ZERO);
+        cost.setCustomsCost(command.getCustomsCost() != null ? command.getCustomsCost() : BigDecimal.ZERO);
+        cost.setCommissionCost(command.getCommissionCost() != null ? command.getCommissionCost() : BigDecimal.ZERO);
+
+        cost.calculateUsdTotals();
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto recalculate(Long costId) {
+        AssertionUtils.must(costId != null, "成本单ID不能为空");
+
+        var cost = costRepository.require(costId, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可重新计算");
+
+        var shipments = shipmentRepository.findByCostId(costId);
+
+        cost.getMaterialCosts().clear();
+
+        for (var shipment : shipments) {
+            var materialCosts = shipmentCostManager.calculateMaterialCosts(
+                shipment,
+                Boolean.TRUE.equals(shipment.getIsFinal())
+            );
+
+            for (var mc : materialCosts) {
+                mc.setBulkShipment(shipment);
+                mc.setShipDate(shipment.getShipDate());
+                cost.addMaterialCost(mc);
+            }
+
+            shipmentRepository.save(shipment);
+        }
+
+        collectCurrencies(cost, shipments);
         calculateUsdCosts(cost);
         costRepository.save(cost);
         entityManager.flush();
