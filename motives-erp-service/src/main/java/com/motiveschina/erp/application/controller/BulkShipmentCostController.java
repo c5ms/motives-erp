@@ -94,12 +94,6 @@ public class BulkShipmentCostController {
         return service.submit(id);
     }
 
-    @Operation(summary = "生效")
-    @PostMapping("bulkShipmentCost.effect")
-    public BulkShipmentCostDto effect(@Parameter(description = "ID") @RequestParam Long id) {
-        return service.effect(id);
-    }
-
     @Operation(summary = "撤销")
     @PostMapping("bulkShipmentCost.revoke")
     public BulkShipmentCostDto revoke(@Parameter(description = "ID") @RequestParam Long id) {

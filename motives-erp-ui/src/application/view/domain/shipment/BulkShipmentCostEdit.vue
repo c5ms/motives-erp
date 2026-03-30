@@ -1,10 +1,9 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
     <template #buttons>
-      <el-button-group>
+<el-button-group>
         <el-button v-if="canRecalculate" :icon="Refresh" :loading="recalculating" type="primary" @click="handleRecalculate">重新计算</el-button>
         <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" :loading="detail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="!detail.data?.$action?.effect" :icon="Check" :loading="detail.isWriting" type="success" @click="handleEffect">生效</el-button>
         <el-button :disabled="!detail.data?.$action?.revoke" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -372,24 +371,12 @@ const handleRecalculate = async () => {
 }
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm('确定提交？')
+  await Notifier.messageConfirm('确定提交？提交后生效并将扣除台账余额')
   try {
     detail.startWriting()
     await bulkShipmentCostApi.submit(props.id)
     await load()
     Notifier.messageSuccess('已提交')
-  } finally {
-    detail.finishWriting()
-  }
-}
-
-const handleEffect = async () => {
-  await Notifier.messageConfirm('确定生效？生效后将扣除台账余额')
-  try {
-    detail.startWriting()
-    await bulkShipmentCostApi.effect(props.id)
-    await load()
-    Notifier.messageSuccess('已生效')
   } finally {
     detail.finishWriting()
   }

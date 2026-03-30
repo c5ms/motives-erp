@@ -12,13 +12,11 @@ public class BulkShipmentCostActionChecker extends AbstractActionChecker<BulkShi
     @Override
     protected BulkShipmentCostAction doAuthorize(BulkShipmentCost cost) {
         boolean isDraft = cost.getStatus() == BulkShipmentCostStatus.DRAFT;
-        boolean isSubmitted = cost.getStatus() == BulkShipmentCostStatus.SUBMITTED;
         boolean isEffective = cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE;
 
         var action = new BulkShipmentCostAction();
         action.setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"));
-        action.setSubmit(Allow.allowWhen(isDraft, "只有草稿可提交"));
-        action.setEffect(Allow.allowWhen(isSubmitted, "只有已提交可生效"));
+        action.setSubmit(Allow.allowWhen(isDraft && !cost.getMaterialCosts().isEmpty(), "只有草稿可提交"));
         action.setRevoke(Allow.allowWhen(isEffective, "只有生效可撤销"));
         action.setDelete(Allow.allowWhen(isDraft, "只有草稿可删除"));
         return action;

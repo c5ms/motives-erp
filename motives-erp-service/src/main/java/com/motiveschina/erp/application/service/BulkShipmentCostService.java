@@ -198,18 +198,6 @@ public class BulkShipmentCostService {
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可提交");
         AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
 
-        cost.setStatus(BulkShipmentCostStatus.SUBMITTED);
-        costRepository.save(cost);
-
-        return converter.toDto(cost);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public BulkShipmentCostDto effect(Long id) {
-        var cost = costRepository.require(id, "成本单不存在");
-
-        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.SUBMITTED, "只有已提交可生效");
-
         for (var mc : cost.getMaterialCosts()) {
             if (mc.getBulkShipment() != null) {
                 shipmentCostManager.effectShipmentCost(
@@ -289,7 +277,6 @@ public class BulkShipmentCostService {
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可重新计算");
 
         var shipments = shipmentRepository.findByCostId(costId);
-        System.out.println("=== DEBUG recalculate: shipments size = " + shipments.size());
 
         cost.getMaterialCosts().clear();
 
@@ -298,8 +285,6 @@ public class BulkShipmentCostService {
                 shipment,
                 Boolean.TRUE.equals(shipment.getIsFinal())
             );
-
-            System.out.println("=== DEBUG recalculate: shipment " + shipment.getId() + " materialCosts size = " + materialCosts.size());
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -312,8 +297,6 @@ public class BulkShipmentCostService {
                 .filter(amount -> amount != null)
                 .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
 
-            System.out.println("=== DEBUG recalculate: shipment " + shipment.getId() + " materialCost = " + materialCost);
-
             shipment.setMaterialCost(materialCost);
             shipment.calculateTotalCost();
             shipmentRepository.save(shipment);
@@ -324,16 +307,8 @@ public class BulkShipmentCostService {
         entityManager.flush();
         entityManager.clear();
 
-        var result = costRepository.findByIdWithDetails(costId)
+        return costRepository.findByIdWithDetails(costId)
             .map(converter::toDto)
             .orElse(null);
-
-        if (result != null && result.getShipments() != null) {
-            for (var s : result.getShipments()) {
-                System.out.println("=== DEBUG result: shipment " + s.getId() + " materialCost = " + s.getMaterialCost());
-            }
-        }
-
-        return result;
     }
 }

@@ -29,7 +29,6 @@ export interface BulkShipmentCostDto {
   $action?: {
     edit?: Allow
     submit?: Allow
-    effect?: Allow
     revoke?: Allow
     delete?: Allow
   }

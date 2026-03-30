@@ -47,10 +47,6 @@ const bulkShipmentCostApi = {
     return client.post<BulkShipmentCostDto>('bulkShipmentCost.submit', { id })
   },
 
-  effect(id: number) {
-    return client.post<BulkShipmentCostDto>('bulkShipmentCost.effect', { id })
-  },
-
   revoke(id: number) {
     return client.post<BulkShipmentCostDto>('bulkShipmentCost.revoke', { id })
   },
