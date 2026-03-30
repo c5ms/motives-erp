@@ -311,6 +311,7 @@ public class BulkShipmentCostService {
         }
 
         cost.calculateTotalCostFromShipments(shipments);
+        collectCurrencies(cost, shipments);
         costRepository.save(cost);
         entityManager.flush();
         entityManager.clear();

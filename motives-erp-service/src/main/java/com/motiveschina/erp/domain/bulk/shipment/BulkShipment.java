@@ -274,12 +274,12 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
 
-    // 往来账户（结算时从结算单继承）
+    // 往来账户（从加工合同继承）
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "settlement_company_id")
     private Company settlementCompany;
 
-    // 收款工厂（结算时从结算单继承）
+    // 收款工厂（从加工合同继承）
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_factory_id")
     private Factory paymentFactory;

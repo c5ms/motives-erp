@@ -232,10 +232,10 @@ public class BulkShipmentDto {
     @Schema(description = "结算备注/差异原因")
     private String settlementRemark;
 
-    @Schema(description = "往来账户（结算时从结算单继承）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "往来账户（从加工合同继承）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo settlementCompany;
 
-    @Schema(description = "收款工厂（结算时从结算单继承）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "收款工厂（从加工合同继承）", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo paymentFactory;
 
     @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
