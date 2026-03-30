@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import com.motiveschina.erp.application.actions.ProductionSettlementV2Action;
+import com.motiveschina.erp.application.actions.ProductionSettlementAction;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
-import com.motiveschina.erp.application.model.dto.ProductionSettlementV2Dto;
+import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
@@ -25,18 +25,18 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class ProductionSettlementV2Converter {
+public class ProductionSettlementConverter {
 
     private final BulkShipmentConverter shipmentConverter;
-    private final ProductionSettlementV2FeeConverter feeConverter;
+    private final ProductionSettlementFeeConverter feeConverter;
     private final BulkShipmentRepository shipmentRepository;
     private final ProductionSettlementFeeRepository feeRepository;
     private final ProductionContractFeeRepository contractFeeRepository;
     private final ActionManager actionManager;
 
-    public ProductionSettlementV2Dto toQueryResult(ProductionSettlement entity) {
+    public ProductionSettlementDto toQueryResult(ProductionSettlement entity) {
         if (entity == null) return null;
-        var dto = BeanUtil.copyProperties(entity, ProductionSettlementV2Dto.class,
+        var dto = BeanUtil.copyProperties(entity, ProductionSettlementDto.class,
             ProductionSettlement.Fields.contract,
             ProductionSettlement.Fields.productionFactory,
             ProductionSettlement.Fields.customer,
@@ -69,16 +69,16 @@ public class ProductionSettlementV2Converter {
         dto.setPaymentFactory(Optional.ofNullable(entity.getPaymentFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
-        dto.setAction(actionManager.getPermission(entity, ProductionSettlementV2Action.class));
+        dto.setAction(actionManager.getPermission(entity, ProductionSettlementAction.class));
 
         return dto;
     }
 
-    public ProductionSettlementV2Dto toDto(ProductionSettlement entity) {
+    public ProductionSettlementDto toDto(ProductionSettlement entity) {
         return toDtoWithContractFees(entity, loadContractFees(entity));
     }
 
-    public ProductionSettlementV2Dto toDtoWithContractFees(ProductionSettlement entity, List<ProductionContractFee> contractFees) {
+    public ProductionSettlementDto toDtoWithContractFees(ProductionSettlement entity, List<ProductionContractFee> contractFees) {
         var dto = toQueryResult(entity);
 
         var shipments = shipmentRepository.findBySettlementId(entity.getId());

@@ -1,9 +1,7 @@
 export interface ProductionSettlementQuery {
-  productionId?: number;
-  productionContractNo?: string;
-  type?: Array<string>;
+  no?: string;
+  keyword?: string;
   status?: string;
-  customerId?: number;
-  factoryId?: number;
-  bulkOrderNo?: string;
+  contractId?: number;
+  contractNo?: string;
 }

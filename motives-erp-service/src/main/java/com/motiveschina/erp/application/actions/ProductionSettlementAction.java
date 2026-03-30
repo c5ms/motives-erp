@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class ProductionSettlementV2Action implements Action {
+public class ProductionSettlementAction implements Action {
 
     private Allow edit = Allow.deny();
     private Allow submit = Allow.deny();

@@ -50,14 +50,14 @@ import { ref, watch, withDefaults, useTemplateRef } from "vue";
 import { Back, Check, Document, Edit } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
 import Notifier from "@/framework/util/Notifier";
-import type { ProductionSettlementV2Dto } from "@/application/model/dto/ProductionSettlementV2Dto";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import { get } from "@vueuse/core";
 import dayjs from "dayjs";
 
 const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementV2Dto;
+  settlement?: ProductionSettlementDto;
   canEdit: boolean;
 }>(), {
   settlement: undefined,
@@ -115,13 +115,13 @@ const handleSave = async () => {
   if (!settlementId) return;
   try {
     saving.value = true;
-    await productionSettlementV2Api.save({
+    await productionSettlementApi.save({
       id: settlementId,
       settler: form.value.settler,
       settlementDate: form.value.settlementDate,
       remark: form.value.remark,
       invoiceRemark: form.value.invoiceRemark,
-    } as ProductionSettlementV2Dto);
+    } as ProductionSettlementDto);
     Notifier.messageSuccess("结算信息已保存");
     isEditing.value = false;
     emits("changed");

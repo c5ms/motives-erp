@@ -126,19 +126,50 @@ public OrderDto save(OrderDto dto) {
 
 ---
 
-## 状态变更（提交/启用/禁用）
+## 状态变更（提交/撤销）
+
+### 领域方法 vs 应用用例
+
+**领域方法**（聚合根自身状态流转，写在实体中）：
+- `submit()` — DRAFT → EFFECTIVE
+- `revoke()` — EFFECTIVE → CANCELED/REVOKED
+- `tidy()` — 整理子项、计算汇总
 
 ```java
+// 实体中的领域方法
+public class BulkOrder extends AbstractDomainRoot {
+    
+    public void submit() {
+        AssertionUtils.must(this.status == BulkOrderStatus.DRAFT, "只有草稿可提交");
+        this.status = BulkOrderStatus.SUBMITTED;
+    }
+    
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkOrderStatus.SUBMITTED, "只有已提交可撤销");
+        this.status = BulkOrderStatus.REVOKED;
+    }
+}
+```
+
+**应用用例**（跨聚合编排，写在 Service/Manager 中）：
+
+```java
+// Service 中调用领域方法 + 跨聚合逻辑
 @Transactional(rollbackFor = Exception.class)
 public void submit(Long id) {
-    Order order = repo.require(id,"订单不存在");
-    AssertionUtils.must(order.getStatus() == OrderStatus.DRAFT, "只有草稿可提交");
-    order.setStatus(OrderStatus.SUBMITTED);
+    BulkOrder order = repo.require(id, "订单不存在");
+    order.submit(); // 调用领域方法
+    developManager.submit(order); // 跨聚合逻辑
     repo.save(order);
 }
 ```
 
-**不在实体里写 submit 方法**，状态变更逻辑在 Service 层完成。
+### 区分原则
+
+| 类型 | 位置 | 职责 |
+|------|------|------|
+| 领域方法 | 实体中 | 单聚合状态变更、内部校验 |
+| 应用用例 | Service/Manager | 跨聚合编排、外部调用、事务边界 |
 
 ---
 

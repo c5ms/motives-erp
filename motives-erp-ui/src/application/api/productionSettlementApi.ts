@@ -1,76 +1,68 @@
 import client from "@/framework/util/apiClient.ts";
-import type { ProductionSettlementQuery } from "@/application/model/query/ProductionSettlementQuery";
-import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
-import type { ProductionSettlementItemDto } from "@/application/model/dto/ProductionSettlementItemDto";
-import type { SettlementRequestOrderDto } from "@/application/model/dto/SettlementRequestOrderDto";
-import type { SettlementRequestOrderItemsCommand } from "@/application/model/command/SettlementRequestOrderItemsCommand";
-import type { SettlementRequestOrderFeeDetailDto } from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
-import type { SettlementRequestOrderFeeDetailsCommand } from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
-import type { ProductionSettlementOtherFeeDto } from "@/application/model/dto/ProductionSettlementOtherFeeDto";
-import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto.ts";
+import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto.ts";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto.ts";
+import type { ProductionSettlementQuery } from "@/application/model/query/ProductionSettlementQuery.ts";
+import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
 
 const productionSettlementApi = {
   query(params: ProductionSettlementQuery, page: PageQuery) {
-    return client.get<PageResult<ProductionSettlementDto>>("productionSettlement.query", {...params, ...page});
+    return client.get<PageResult<ProductionSettlementDto>>("productionSettlement.query", { ...params, ...page });
   },
 
   getById(id: number) {
-    return client.get<ProductionSettlementDto>("productionSettlement.getById", {id});
+    return client.get<ProductionSettlementDto>("productionSettlement.getById", { id });
   },
 
-  items(settlementId: number, settlementOrderId?: number) {
-    const params: {settlementId: number; settlementOrderId?: number} = {settlementId};
-    if (settlementOrderId != null) {
-      params.settlementOrderId = settlementOrderId;
-    }
-    return client.get<ProductionSettlementItemDto[]>("productionSettlement.items", params);
+  create(contractId: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.create?contractId=${contractId}`);
   },
 
-  createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
-    return client.post<SettlementRequestOrderDto>("productionSettlement.createOrder", command);
+  save(dto: ProductionSettlementDto) {
+    return client.post<ProductionSettlementDto>("productionSettlement.save", dto);
   },
 
-  submitOrder(orderId: number) {
-    return client.post<SettlementRequestOrderDto>(`productionSettlement.submitOrder?orderId=${orderId}`);
+  delete(id: number) {
+    return client.post<void>(`productionSettlement.delete?id=${id}`);
   },
 
-  deleteOrder(orderId: number, settlementId: number) {
-    return client.post<void>(`productionSettlement.deleteOrder?orderId=${orderId}&settlementId=${settlementId}`);
+  listAvailableShipments(settlementId: number) {
+    return client.get<BulkShipmentDto[]>("productionSettlement.listAvailableShipments", { settlementId });
   },
 
-  complete(settlementId: number) {
-    return client.post<ProductionSettlementDto>(`productionSettlement.complete?settlementId=${settlementId}`);
+  listBoundShipments(settlementId: number) {
+    return client.get<BulkShipmentDto[]>("productionSettlement.listBoundShipments", { settlementId });
   },
 
-  rollback(settlementId: number) {
-    return client.post<ProductionSettlementDto>(`productionSettlement.rollback?settlementId=${settlementId}`);
+  addShipment(settlementId: number, shipmentId: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.addShipment?settlementId=${settlementId}&shipmentId=${shipmentId}`);
   },
 
-  saveOrderItems(command: SettlementRequestOrderItemsCommand) {
-    return client.post<void>("productionSettlement.saveOrderItems", command);
+  removeShipment(settlementId: number, shipmentId: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.removeShipment?settlementId=${settlementId}&shipmentId=${shipmentId}`);
   },
 
-  updateOtherFeeSettled(command: {settlementId: number; orderId: number; hasOtherFee: boolean}) {
-    return client.post<void>("productionSettlement.updateOtherFeeSettled", command);
+  updateSettlementInfo(settlementId: number, shipmentId: number, settledUnitPrice: number, settlementRemark?: string) {
+    const params = `settlementId=${settlementId}&shipmentId=${shipmentId}&settledUnitPrice=${settledUnitPrice}`;
+    const remarkParam = settlementRemark ? `&settlementRemark=${encodeURIComponent(settlementRemark)}` : '';
+    return client.post<ProductionSettlementDto>(`productionSettlement.updateSettlementInfo?${params}${remarkParam}`);
   },
 
-  feeDetails(settlementOrderId: number) {
-    return client.get<SettlementRequestOrderFeeDetailDto[]>("productionSettlement.feeDetails", {settlementOrderId});
+  updateShipmentFees(settlementId: number, shipmentId: number, fees: ProductionSettlementFeeDto[]) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.updateShipmentFees?settlementId=${settlementId}&shipmentId=${shipmentId}`, fees);
   },
 
-  saveOrderFeeDetails(command: SettlementRequestOrderFeeDetailsCommand) {
-    return client.post<void>("productionSettlement.saveOrderFeeDetails", command);
+  selectContractFees(id: number, contractFeeIds: number[]) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.selectContractFees?id=${id}`, contractFeeIds);
   },
 
-  bulkOrders(settlementId: number) {
-    return client.get<BulkOrderDto[]>("productionSettlement.bulkOrders", {settlementId});
+  submit(id: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.submit?id=${id}`);
   },
 
-  otherFees(settlementId: number) {
-    return client.get<ProductionSettlementOtherFeeDto[]>("productionSettlement.otherFees", {settlementId});
-  }
+  revoke(id: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.revoke?id=${id}`);
+  },
 };
 
 export default productionSettlementApi;
-

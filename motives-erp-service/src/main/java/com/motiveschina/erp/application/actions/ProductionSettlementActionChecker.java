@@ -7,15 +7,15 @@ import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ProductionSettlementV2ActionChecker extends AbstractActionChecker<ProductionSettlement, ProductionSettlementV2Action> {
+public class ProductionSettlementActionChecker extends AbstractActionChecker<ProductionSettlement, ProductionSettlementAction> {
 
     @Override
-    protected ProductionSettlementV2Action doAuthorize(ProductionSettlement settlement) {
+    protected ProductionSettlementAction doAuthorize(ProductionSettlement settlement) {
         boolean isDraft = settlement.getStatus() == ProductionSettlementStatus.DRAFT;
         boolean isCanceled = settlement.getStatus() == ProductionSettlementStatus.CANCELED;
         boolean isEffective = settlement.getStatus() == ProductionSettlementStatus.EFFECTIVE;
 
-        var action = new ProductionSettlementV2Action();
+        var action = new ProductionSettlementAction();
         action.setEdit(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可编辑"));
         action.setSubmit(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可提交"));
         action.setDelete(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可删除"));

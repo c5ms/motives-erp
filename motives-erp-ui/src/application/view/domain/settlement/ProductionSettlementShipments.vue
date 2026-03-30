@@ -166,15 +166,15 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import { SystemFormats, SystemPages } from "@/application/common/const";
 import utils from "@/framework/util/Utils";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
-import type { ProductionSettlementV2Dto } from "@/application/model/dto/ProductionSettlementV2Dto";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 import Notifier from "@/framework/util/Notifier";
 import { useLoading } from "@/framework/util/UseLoading";
 import BulkShipmentFeeEditor from "./BulkShipmentFeeEditor.vue";
 
 const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementV2Dto;
+  settlement?: ProductionSettlementDto;
   canEdit?: boolean;
 }>(), {
   settlement: undefined,
@@ -209,7 +209,7 @@ const loadShipments = async () => {
   if (!settlementId.value) return;
   try {
     loading.startLoading();
-    shipments.value = await productionSettlementV2Api.listBoundShipments(settlementId.value);
+    shipments.value = await productionSettlementApi.listBoundShipments(settlementId.value);
   } finally {
     loading.finishLoading();
   }
@@ -268,7 +268,7 @@ const handleSaveShipment = async (row: BulkShipmentDto) => {
   if (!settlementId.value || row.id == null) return;
   try {
     savingId.value = row.id;
-    await productionSettlementV2Api.updateSettlementInfo(
+    await productionSettlementApi.updateSettlementInfo(
       settlementId.value,
       row.id,
       row.settledUnitPrice || 0,
@@ -286,7 +286,7 @@ const loadAvailable = async () => {
   if (!settlementId.value) return;
   try {
     loadingAvailable.value = true;
-    availableShipments.value = await productionSettlementV2Api.listAvailableShipments(settlementId.value);
+    availableShipments.value = await productionSettlementApi.listAvailableShipments(settlementId.value);
   } finally {
     loadingAvailable.value = false;
   }
@@ -305,7 +305,7 @@ const confirmAddShipments = async () => {
   try {
     addingShipments.value = true;
     for (const shipmentId of selectedShipmentIds.value) {
-      await productionSettlementV2Api.addShipment(settlementId.value, shipmentId);
+      await productionSettlementApi.addShipment(settlementId.value, shipmentId);
     }
     Notifier.messageSuccess("已添加出货单");
     showSelector.value = false;
@@ -320,7 +320,7 @@ const handleRemoveShipment = async (row: BulkShipmentDto) => {
   if (!settlementId.value || row.id == null) return;
   await Notifier.messageConfirm("确认移除该出货单吗？移除后该出货单将从结算单中解绑。");
   try {
-    await productionSettlementV2Api.removeShipment(settlementId.value, row.id);
+    await productionSettlementApi.removeShipment(settlementId.value, row.id);
     Notifier.messageSuccess("已移除出货单");
     emits("changed");
   } catch {

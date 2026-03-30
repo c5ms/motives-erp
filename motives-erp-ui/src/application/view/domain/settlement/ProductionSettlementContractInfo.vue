@@ -37,11 +37,11 @@ import SysDictionary from "@/application/dictionary/SysDictionary";
 import { SystemPages } from "@/application/common/const";
 import utils from "@/framework/util/Utils";
 import productionContractApi from "@/application/api/productionContractApi";
-import type { ProductionSettlementV2Dto } from "@/application/model/dto/ProductionSettlementV2Dto";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
 
 const props = defineProps<{
-  settlement?: ProductionSettlementV2Dto | null;
+  settlement?: ProductionSettlementDto | null;
 }>();
 
 const loading = ref(false);

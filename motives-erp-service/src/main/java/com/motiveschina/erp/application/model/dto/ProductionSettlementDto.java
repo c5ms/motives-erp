@@ -1,19 +1,23 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.application.actions.ProductionSettlementAction;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
-import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
+import com.motiveschina.erp.application.model.vo.ProductionContractVo;
+import com.motiveschina.erp.domain.settlement.ProductionSettlementStatus;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Schema(description = "加工结算")
+@Schema(description = "加工费结算单")
 public class ProductionSettlementDto {
 
     @Schema(description = "ID")
@@ -28,63 +32,82 @@ public class ProductionSettlementDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "加工单ID")
-    private Long productionId;
+    @Schema(description = "结算单编号")
+    private OrderNo no;
 
-    @Schema(description = "加工单合同号")
-    @Size(max = 50, message = "加工单合同号长度不能超过50个字符")
-    private String productionContractNo;
+    @Schema(description = "合同ID")
+    private Long contractId;
 
-    @Schema(description = "加工自定义合同号")
-    @Size(max = 50, message = "加工自定义合同号长度不能超过50个字符")
-    private String productionCustomContractNo;
+    @Schema(description = "合同信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionContractVo contract;
 
-    @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "加工工厂ID")
+    private Long productionFactoryId;
 
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "加工工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo productionFactory;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "结算业务类型")
-    private SettlementRequestBizType type;
+    @Schema(description = "公司ID")
+    private Long companyId;
 
-    @Schema(description = "合同金额")
-    private BigDecimal contractAmount;
+    @Schema(description = "公司", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo company;
 
-    @Schema(description = "应付总金额")
+    @Schema(description = "收款工厂ID")
+    private Long paymentFactoryId;
+
+    @Schema(description = "收款工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo paymentFactory;
+
+    @Schema(description = "状态")
+    private ProductionSettlementStatus status;
+
+    @Schema(description = "总结算数量")
+    private Integer totalSettledQty;
+
+    @Schema(description = "加工费结算金额")
+    private BigDecimal totalSettledAmount;
+
+    @Schema(description = "合同费用合计")
+    private BigDecimal totalContractFeeAmount;
+
+    @Schema(description = "扣补款总额")
+    private BigDecimal totalSettlementFeeAmount;
+
+    @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
-    @Schema(description = "结算总金额")
-    private BigDecimal settlementAmount;
+    @Schema(description = "已选择的合同费用ID列表")
+    private List<Long> contractFeeIds;
 
-    @Schema(description = "其他费用金额")
-    private BigDecimal otherAmount;
+    @Schema(description = "合同费用列表（供选择）", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionContractFeeDto> contractFees;
 
-    @Schema(description = "扣款金额")
-    private BigDecimal deductionAmount;
+    @Schema(description = "备注")
+    private String remark;
 
-    @Schema(description = "补款金额")
-    private BigDecimal additionAmount;
+    @Schema(description = "开票备注")
+    private String invoiceRemark;
 
-    @Schema(description = "已付金额")
-    private BigDecimal paidAmount;
+    @Schema(description = "结算日期")
+    private LocalDate settlementDate;
 
-    @Schema(description = "结算状态")
-    private SettlementRequestStatus status;
+    @Schema(description = "结算人")
+    private String settler;
 
-    @Schema(description = "付款币种")
-    @Size(max = 20, message = "付款币种长度不能超过20个字符")
-    private String currency;
+    @Schema(description = "关联的出货单列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<BulkShipmentDto> shipments;
 
-    @Schema(description = "结汇方式")
-    @Size(max = 50, message = "结汇方式长度不能超过50个字符")
-    private String paymentMethod;
+    @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionSettlementFeeDto> settlementFees;
 
-    @Schema(description = "其他费用是否已结算")
-    private Boolean otherFeeSettled;
-
-
-    @Schema(description = "结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<SettlementRequestOrderDto> orders;
+    @JsonProperty("$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionSettlementAction action;
 }
-

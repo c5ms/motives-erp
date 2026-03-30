@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.ProductionSettlementV2Converter;
-import com.motiveschina.erp.application.converter.ProductionSettlementV2FeeConverter;
+import com.motiveschina.erp.application.converter.ProductionSettlementConverter;
+import com.motiveschina.erp.application.converter.ProductionSettlementFeeConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.ProductionSettlementV2Dto;
+import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
-import com.motiveschina.erp.application.model.query.ProductionSettlementV2Query;
+import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -40,18 +40,18 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class ProductionSettlementV2Service {
+public class ProductionSettlementService {
 
     private final ProductionSettlementRepository settlementRepository;
     private final ProductionSettlementFeeRepository feeRepository;
     private final BulkShipmentRepository shipmentRepository;
     private final ProductionContractRepository contractRepository;
     private final ProductionContractFeeRepository contractFeeRepository;
-    private final ProductionSettlementV2Converter converter;
-    private final ProductionSettlementV2FeeConverter feeConverter;
+    private final ProductionSettlementConverter converter;
+    private final ProductionSettlementFeeConverter feeConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto create(Long contractId) {
+    public ProductionSettlementDto create(Long contractId) {
         var contract = contractRepository.require(contractId);
         var settlement = ProductionSettlement.create(contract);
         settlement.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PRODUCTION_SETTLEMENT));
@@ -62,7 +62,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto save(ProductionSettlementV2Dto dto) {
+    public ProductionSettlementDto save(ProductionSettlementDto dto) {
         var settlement = settlementRepository.require(dto.getId());
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -104,7 +104,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto addShipment(Long settlementId, Long shipmentId) {
+    public ProductionSettlementDto addShipment(Long settlementId, Long shipmentId) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -131,7 +131,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto removeShipment(Long settlementId, Long shipmentId) {
+    public ProductionSettlementDto removeShipment(Long settlementId, Long shipmentId) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -151,7 +151,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto updateSettlementInfo(Long settlementId, Long shipmentId, BigDecimal settledUnitPrice, String settlementRemark) {
+    public ProductionSettlementDto updateSettlementInfo(Long settlementId, Long shipmentId, BigDecimal settledUnitPrice, String settlementRemark) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -171,7 +171,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto updateShipmentFees(Long settlementId, Long shipmentId, List<ProductionSettlementFeeDto> feeDtos) {
+    public ProductionSettlementDto updateShipmentFees(Long settlementId, Long shipmentId, List<ProductionSettlementFeeDto> feeDtos) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -204,7 +204,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto selectContractFees(Long settlementId, List<Long> contractFeeIds) {
+    public ProductionSettlementDto selectContractFees(Long settlementId, List<Long> contractFeeIds) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
@@ -226,7 +226,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto submit(Long id) {
+    public ProductionSettlementDto submit(Long id) {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
             || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可提交");
@@ -253,7 +253,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSettlementV2Dto revoke(Long id) {
+    public ProductionSettlementDto revoke(Long id) {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.EFFECTIVE, "只有生效状态可撤销");
 
@@ -298,7 +298,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(readOnly = true)
-    public Optional<ProductionSettlementV2Dto> getById(Long id) {
+    public Optional<ProductionSettlementDto> getById(Long id) {
         return settlementRepository.findById(id)
             .map(settlement -> {
                 var contractFees = settlement.getContract() != null
@@ -309,7 +309,7 @@ public class ProductionSettlementV2Service {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductionSettlementV2Dto> query(ProductionSettlementV2Query query, Pageable pageable) {
+    public Page<ProductionSettlementDto> query(ProductionSettlementQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionSettlement.class)
             .and(Objects.nonNull(query.getNo()),
                 (root, q, b) -> b.equal(root.get(ProductionSettlement.Fields.no), query.getNo().toString()))

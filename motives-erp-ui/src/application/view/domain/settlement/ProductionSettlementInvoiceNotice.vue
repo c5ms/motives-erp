@@ -122,8 +122,8 @@
 import { computed, ref, toRef, watch, withDefaults } from "vue";
 import { Tickets } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
-import type { ProductionSettlementV2Dto } from "@/application/model/dto/ProductionSettlementV2Dto";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto";
 import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
@@ -132,7 +132,7 @@ import BizDictionary from "@/application/dictionary/BizDictionary";
 import Notifier from "@/framework/util/Notifier";
 
 const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementV2Dto;
+  settlement?: ProductionSettlementDto;
 }>(), {
   settlement: undefined,
 });
@@ -187,7 +187,7 @@ const n = (v: unknown): number => (typeof v === "number" && !Number.isNaN(v) ? v
 const s = (v: unknown): string => (v == null ? "" : String(v));
 
 const buildNotice = (
-  settlement: ProductionSettlementV2Dto,
+  settlement: ProductionSettlementDto,
   shipments: BulkShipmentDto[]
 ): Notice => {
   const company = settlement.company;
@@ -262,7 +262,7 @@ watch(
     }
     try {
       loading.value = true;
-      shipments.value = await productionSettlementV2Api.listBoundShipments(settlementId);
+      shipments.value = await productionSettlementApi.listBoundShipments(settlementId);
     } catch {
       shipments.value = [];
     } finally {

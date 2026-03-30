@@ -40,14 +40,14 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import utils from "@/framework/util/Utils";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
 import { useLoading } from "@/framework/util/UseLoading";
-import type { ProductionSettlementV2Dto } from "@/application/model/dto/ProductionSettlementV2Dto";
+import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 
 const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementV2Dto;
+  settlement?: ProductionSettlementDto;
 }>(), {
   settlement: undefined,
 });
@@ -80,7 +80,7 @@ const loadShipments = async () => {
   if (!settlementId) return;
   try {
     loading.startLoading();
-    shipments.value = await productionSettlementV2Api.listBoundShipments(settlementId);
+    shipments.value = await productionSettlementApi.listBoundShipments(settlementId);
   } finally {
     loading.finishLoading();
   }

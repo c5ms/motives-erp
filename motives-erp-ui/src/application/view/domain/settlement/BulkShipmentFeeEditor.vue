@@ -78,7 +78,7 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import utils from "@/framework/util/Utils";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
 import Notifier from "@/framework/util/Notifier";
 import { EditableItem, useArrayEditor } from "@/framework/util/useArrayEditor";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
@@ -184,7 +184,7 @@ const handleSave = async () => {
 
   try {
     saving.value = true;
-    await productionSettlementV2Api.updateShipmentFees(
+    await productionSettlementApi.updateShipmentFees(
       props.settlementId,
       props.shipment.id,
       fees

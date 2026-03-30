@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class ProductionSettlementV2FeeConverter {
+public class ProductionSettlementFeeConverter {
 
     public ProductionSettlementFeeDto toDto(ProductionSettlementFee fee) {
         if (fee == null) return null;

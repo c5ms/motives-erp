@@ -36,7 +36,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import utils from "@/framework/util/Utils";
-import productionSettlementV2Api from "@/application/api/productionSettlementV2Api";
+import productionSettlementApi from "@/application/api/productionSettlementApi";
 import Notifier from "@/framework/util/Notifier";
 import type { ProductionContractFeeDto } from "@/application/model/dto/ProductionContractFeeDto";
 
@@ -73,7 +73,7 @@ const handleSelectContractFee = async (feeId: number, selected: boolean) => {
   selectedContractFeeIds.value = newIds;
 
   try {
-    await productionSettlementV2Api.selectContractFees(props.settlementId, newIds);
+    await productionSettlementApi.selectContractFees(props.settlementId, newIds);
     Notifier.messageSuccess("已选择合同附加费用");
     emits("changed");
   } catch {
