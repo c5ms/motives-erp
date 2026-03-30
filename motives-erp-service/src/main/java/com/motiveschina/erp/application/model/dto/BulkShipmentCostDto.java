@@ -45,11 +45,21 @@ public class BulkShipmentCostDto {
 
     private BigDecimal totalCost;
 
+    private BigDecimal materialCostUsd;
+
+    private BigDecimal processingCostUsd;
+
+    private BigDecimal totalCostUsd;
+
+    private BigDecimal unitCostUsd;
+
     private Integer totalShipQuantity;
 
     private BigDecimal unitCost;
 
     private String status;
+
+    private List<CurrencyExchangeRateDto> exchangeRates;
 
     private List<BulkShipmentDto> shipments;
 

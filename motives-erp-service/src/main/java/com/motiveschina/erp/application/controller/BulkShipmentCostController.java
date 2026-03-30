@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
 import com.motiveschina.erp.application.service.BulkShipmentCostService;
@@ -116,5 +117,20 @@ public class BulkShipmentCostController {
     @PostMapping("bulkShipmentCost.recalculate")
     public BulkShipmentCostDto recalculate(@Parameter(description = "成本单ID") @RequestParam Long costId) {
         return service.recalculate(costId);
+    }
+
+    @Operation(summary = "更新汇率")
+    @PostMapping("bulkShipmentCost.updateExchangeRates")
+    public BulkShipmentCostDto updateExchangeRates(
+            @Parameter(description = "成本单ID") @RequestParam Long costId,
+            @RequestBody List<CurrencyExchangeRateDto> rates) {
+        return service.updateExchangeRates(costId, rates.stream()
+            .map(dto -> {
+                var er = new com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate();
+                er.setCurrency(dto.getCurrency());
+                er.setRate(dto.getRate());
+                return er;
+            })
+            .toList());
     }
 }

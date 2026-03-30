@@ -23,8 +23,8 @@
         </hero-stat>
         <hero-stat label="出货单数">{{ detail.data?.totalShipQuantity ?? detail.data?.shipments?.length ?? 0 }}</hero-stat>
         <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }}</hero-stat>
-        <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCost, {digits: 2}) }}</hero-stat>
-        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.unitCost, {digits: 2}) }}</hero-stat>
+        <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCostUsd, {digits: 2}) }} USD</hero-stat>
+        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.unitCostUsd, {digits: 2}) }} USD</hero-stat>
       </template>
     </hero-header>
 
@@ -66,6 +66,46 @@
           </el-table-column>
         </el-table>
         <div v-else class="text-center py-8 text-gray-400">暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效</div>
+      </app-panel>
+
+      <app-panel v-if="detail.data?.exchangeRates?.length" :icon="Coin" title="币种汇率">
+        <template #buttons>
+          <el-button v-if="canEditCost" :icon="Check" :loading="savingRates" type="primary" @click="handleSaveRates">保存汇率</el-button>
+        </template>
+        <div class="mb-2 text-gray-500 text-sm">请输入各币种对美元的汇率</div>
+        <el-table :data="detail.data.exchangeRates" border size="small" row-key="id">
+          <el-table-column label="币种" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+            </template>
+          </el-table-column>
+          <el-table-column label="物料成本（原币）" width="140" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.materialCostLocal, {digits: 2}) }}</template>
+          </el-table-column>
+          <el-table-column label="加工成本（原币）" width="140" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.processingCostLocal, {digits: 2}) }}</template>
+          </el-table-column>
+          <el-table-column label="原币合计" width="130" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.totalCostLocal, {digits: 2}) }}</template>
+          </el-table-column>
+          <el-table-column label="汇率" width="120" align="center">
+            <template #default="{row}">
+              <el-input-number
+                v-if="canEditCost"
+                v-model="row.rate"
+                :precision="4"
+                :min="0"
+                :step="0.0001"
+                size="small"
+                style="width: 100px"
+              />
+              <span v-else>{{ row.rate?.toFixed(4) ?? '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="美元金额" width="130" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.totalCostUsd, {digits: 2}) }}</template>
+          </el-table-column>
+        </el-table>
       </app-panel>
 
       <app-panel :icon="Wallet" title="物料成本明细">
@@ -115,6 +155,12 @@
           <el-table-column label="消耗金额" width="120" align="right">
             <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {digits: 2}) : '-' }}</template>
           </el-table-column>
+          <el-table-column label="币种" width="60" align="center">
+            <template #default="{row}">
+              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
         </el-table>
         <div v-else class="text-center py-8 text-gray-400">暂无物料成本明细</div>
       </app-panel>
@@ -126,9 +172,6 @@
           </el-table-column>
           <el-table-column label="收款工厂" width="100">
             <template #default="{row}">{{ row.paymentFactory?.shortName ?? row.paymentFactory?.name ?? '-' }}</template>
-          </el-table-column>
-          <el-table-column label="加工厂" width="100">
-            <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="出货单号" prop="no" width="120"/>
           <el-table-column label="发票号" prop="invoiceNo" width="120"/>
@@ -175,33 +218,33 @@
 
         <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
           <el-form-item label="物料成本">
-            <el-input :model-value="detail.data?.materialCost" disabled>
-              <template #append>元</template>
+            <el-input :model-value="detail.data?.materialCostUsd" disabled>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item label="加工成本">
-            <el-input :model-value="detail.data?.processingCost" disabled>
-              <template #append>元</template>
+            <el-input :model-value="detail.data?.processingCostUsd" disabled>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="出运成本" prop="shippingCost">
             <el-input v-model.number="detail.data!.shippingCost" :disabled="!detail.isEditing">
-              <template #append>元</template>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="报关成本" prop="customsCost">
             <el-input v-model.number="detail.data!.customsCost" :disabled="!detail.isEditing">
-              <template #append>元</template>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="佣金成本" prop="commissionCost">
             <el-input v-model.number="detail.data!.commissionCost" :disabled="!detail.isEditing">
-              <template #append>元</template>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item label="总成本">
-            <el-input :model-value="detail.data?.totalCost" disabled>
-              <template #append>元</template>
+            <el-input :model-value="detail.data?.totalCostUsd" disabled>
+              <template #append>USD</template>
             </el-input>
           </el-form-item>
           <el-form-item label="总数量">
@@ -210,8 +253,8 @@
             </el-input>
           </el-form-item>
           <el-form-item label="单位成本">
-            <el-input :model-value="detail.data?.unitCost" disabled>
-              <template #append>元/件</template>
+            <el-input :model-value="detail.data?.unitCostUsd" disabled>
+              <template #append>USD/件</template>
             </el-input>
           </el-form-item>
         </el-form>
@@ -278,6 +321,7 @@ import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
+import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
 import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus'
 import { get } from '@vueuse/core'
 
@@ -294,6 +338,7 @@ const selectedShipmentIds = ref<number[]>([])
 const loadingAvailable = ref(false)
 const addingShipments = ref(false)
 const recalculating = ref(false)
+const savingRates = ref(false)
 
 const canAddShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
 const canRemoveShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
@@ -409,6 +454,20 @@ const handleSaveCost = async () => {
     Notifier.messageSuccess('已保存')
   } finally {
     detail.finishWriting()
+  }
+}
+
+const handleSaveRates = async () => {
+  if (!detail.data?.exchangeRates?.length) return
+  try {
+    savingRates.value = true
+    const saved = await bulkShipmentCostApi.updateExchangeRates(props.id, detail.data.exchangeRates)
+    detail.merge(saved)
+    Notifier.messageSuccess('汇率已保存')
+  } catch (error) {
+    console.error('保存汇率失败:', error)
+  } finally {
+    savingRates.value = false
   }
 }
 

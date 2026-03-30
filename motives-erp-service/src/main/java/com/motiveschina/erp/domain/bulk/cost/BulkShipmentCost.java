@@ -14,6 +14,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,12 +55,27 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCost = BigDecimal.ZERO;
 
+    @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "unit_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitCostUsd = BigDecimal.ZERO;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkShipmentCostStatus status = BulkShipmentCostStatus.DRAFT;
 
     @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkMaterialCost> materialCosts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CurrencyExchangeRate> exchangeRates = new ArrayList<>();
 
     public void addMaterialCost(BulkMaterialCost cost) {
         if (!this.materialCosts.contains(cost)) {
@@ -110,5 +126,69 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             this.customsCost,
             this.commissionCost
         );
+    }
+
+    public CurrencyExchangeRate findOrCreateExchangeRate(String currency) {
+        return this.exchangeRates.stream()
+            .filter(er -> er.getCurrency().equals(currency))
+            .findFirst()
+            .orElseGet(() -> {
+                var er = new CurrencyExchangeRate();
+                er.setShipmentCost(this);
+                er.setCurrency(currency);
+                this.exchangeRates.add(er);
+                return er;
+            });
+    }
+
+    public void updateExchangeRate(String currency, BigDecimal rate) {
+        var er = findOrCreateExchangeRate(currency);
+        er.setRate(rate);
+        er.calculateUsdCost();
+        calculateUsdTotals();
+    }
+
+    public void calculateUsdTotals() {
+        this.materialCostUsd = this.exchangeRates.stream()
+            .filter(CurrencyExchangeRate::hasRate)
+            .map(CurrencyExchangeRate::getMaterialCostUsd)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.processingCostUsd = this.exchangeRates.stream()
+            .filter(CurrencyExchangeRate::hasRate)
+            .map(CurrencyExchangeRate::getProcessingCostUsd)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.totalCostUsd = NumberUtil.add(
+            this.materialCostUsd,
+            this.processingCostUsd,
+            this.shippingCost,
+            this.customsCost,
+            this.commissionCost
+        );
+    }
+
+    public void calculateUnitCostUsd(Integer totalQuantity) {
+        if (totalQuantity != null && totalQuantity > 0 && this.totalCostUsd != null) {
+            this.unitCostUsd = this.totalCostUsd.divide(
+                BigDecimal.valueOf(totalQuantity),
+                2,
+                RoundingMode.HALF_UP
+            );
+        } else {
+            this.unitCostUsd = BigDecimal.ZERO;
+        }
+    }
+
+    public boolean hasAllExchangeRates() {
+        return this.exchangeRates.stream().allMatch(CurrencyExchangeRate::hasRate);
+    }
+
+    public void clearExchangeRates() {
+        this.exchangeRates.clear();
+        this.materialCostUsd = BigDecimal.ZERO;
+        this.processingCostUsd = BigDecimal.ZERO;
+        this.totalCostUsd = BigDecimal.ZERO;
+        this.unitCostUsd = BigDecimal.ZERO;
     }
 }

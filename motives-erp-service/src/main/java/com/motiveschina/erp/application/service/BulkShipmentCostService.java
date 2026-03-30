@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
+import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -31,6 +32,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.HashSet;
 
 @Service
 @RequiredArgsConstructor
@@ -159,6 +162,7 @@ public class BulkShipmentCostService {
 
         var allShipments = shipmentRepository.findByCostId(costId);
         cost.calculateTotalCostFromShipments(allShipments);
+        collectCurrencies(cost, allShipments);
         costRepository.save(cost);
 
         return converter.toDto(cost);
@@ -200,6 +204,8 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可提交");
         AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+        AssertionUtils.must(!cost.getExchangeRates().isEmpty(), "请先添加出货单以收集币种");
+        AssertionUtils.must(cost.hasAllExchangeRates(), "请输入所有币种的汇率");
 
         for (var mc : cost.getMaterialCosts()) {
             if (mc.getBulkShipment() != null) {
@@ -312,5 +318,63 @@ public class BulkShipmentCostService {
         return costRepository.findByIdWithDetails(costId)
             .map(converter::toDto)
             .orElse(null);
+    }
+
+    private void collectCurrencies(BulkShipmentCost cost, List<com.motiveschina.erp.domain.bulk.shipment.BulkShipment> shipments) {
+        cost.clearExchangeRates();
+
+        for (var shipment : shipments) {
+            if (shipment.getProductionSchedule() != null && shipment.getProductionSchedule().getCurrency() != null) {
+                var currency = shipment.getProductionSchedule().getCurrency();
+                var er = cost.findOrCreateExchangeRate(currency);
+                er.setProcessingCostLocal(er.getProcessingCostLocal().add(
+                    shipment.getProcessingCost() != null ? shipment.getProcessingCost() : BigDecimal.ZERO
+                ));
+            }
+        }
+
+        for (var mc : cost.getMaterialCosts()) {
+            if (mc.getCurrency() != null) {
+                var currency = mc.getCurrency();
+                var er = cost.findOrCreateExchangeRate(currency);
+                er.setMaterialCostLocal(er.getMaterialCostLocal().add(
+                    mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO
+                ));
+            }
+        }
+
+        for (var er : cost.getExchangeRates()) {
+            er.calculateUsdCost();
+        }
+        cost.calculateUsdTotals();
+
+        int totalQty = shipments.stream()
+            .mapToInt(s -> s.getShipQuantity() != null ? s.getShipQuantity() : 0)
+            .sum();
+        cost.calculateUnitCostUsd(totalQty);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto updateExchangeRates(Long costId, List<CurrencyExchangeRate> rates) {
+        AssertionUtils.must(costId != null, "成本单ID不能为空");
+        AssertionUtils.must(rates != null && !rates.isEmpty(), "汇率列表不能为空");
+
+        var cost = costRepository.require(costId, "成本单不存在");
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可编辑汇率");
+
+        for (var rateDto : rates) {
+            if (rateDto.getCurrency() != null && rateDto.getRate() != null) {
+                cost.updateExchangeRate(rateDto.getCurrency(), rateDto.getRate());
+            }
+        }
+
+        var shipments = shipmentRepository.findByCostId(costId);
+        int totalQty = shipments.stream()
+            .mapToInt(s -> s.getShipQuantity() != null ? s.getShipQuantity() : 0)
+            .sum();
+        cost.calculateUnitCostUsd(totalQty);
+
+        costRepository.save(cost);
+        return converter.toDto(cost);
     }
 }
