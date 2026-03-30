@@ -25,7 +25,7 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">生效</el-button>
+        <el-button v-if="detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
         <el-button v-if="detail.data?.$action?.revoke" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -124,12 +124,12 @@ const handleSubmit = async () => {
     Notifier.messageWarning('请先添加出货单');
     return;
   }
-  await Notifier.messageConfirm('确认生效该结算单吗？生效后将锁定结算信息。');
-  try {
-    detail.startWriting();
-    const saved = await productionSettlementApi.submit(props.id);
-    detail.merge(saved);
-    Notifier.messageSuccess('结算单已生效');
+await Notifier.messageConfirm('确认提交该结算单吗？提交后将锁定结算信息。');
+    try {
+      detail.startWriting();
+      const saved = await productionSettlementApi.submit(props.id);
+      detail.merge(saved);
+      Notifier.messageSuccess('结算单已提交');
     emits('saved');
   } finally {
     detail.finishWriting();
@@ -137,7 +137,7 @@ const handleSubmit = async () => {
 };
 
 const handleRevoke = async () => {
-  await Notifier.messageConfirm('确认撤销该结算单吗？撤销后可重新编辑和生效。');
+  await Notifier.messageConfirm('确认撤销该结算单吗？撤销后可重新编辑和提交。');
   try {
     detail.startWriting();
     const saved = await productionSettlementApi.revoke(props.id);
