@@ -64,7 +64,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <div v-else class="text-center py-8 text-gray-400">请点击"添加出货单"按钮选择出货单</div>
+        <div v-else class="text-center py-8 text-gray-400">暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效</div>
       </app-panel>
 
       <app-panel :icon="Wallet" title="物料成本明细">
@@ -171,7 +171,7 @@
         ref="availableTableRef"
         :data="availableShipments"
         border
-        empty-text="暂无可添加的出货单"
+        empty-text="暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效"
         row-key="id"
         @selection-change="handleSelectionChange"
       >

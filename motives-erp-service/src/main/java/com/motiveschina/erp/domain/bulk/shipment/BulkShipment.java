@@ -196,6 +196,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_cost", columnDefinition = "boolean default false")
     private Boolean isCost = false;
 
+    // 是否已完成加工费结算
+    @Column(name = "is_settled", columnDefinition = "boolean default false")
+    private Boolean isSettled = false;
+
     // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cost_id")
@@ -315,6 +319,10 @@ public class BulkShipment extends AbstractDomainRoot {
         calculateSettlementAmount();
     }
 
+    public void markSettled() {
+        this.isSettled = true;
+    }
+
     public void revokeSettlement() {
         this.settlementId = null;
         this.settledQty = null;
@@ -323,6 +331,7 @@ public class BulkShipment extends AbstractDomainRoot {
         this.totalFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
+        this.isSettled = false;
     }
 
     public void calculateSettlementAmount() {

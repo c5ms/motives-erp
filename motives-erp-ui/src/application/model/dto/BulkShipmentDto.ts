@@ -88,6 +88,8 @@ export interface BulkShipmentDto {
   /** 总成本 */
   totalCost?: number;
   currency?: string;
+  /** 是否已完成加工费结算 */
+  isSettled?: boolean;
   settlementId?: number;
   settledQty?: number;
   settledUnitPrice?: number;

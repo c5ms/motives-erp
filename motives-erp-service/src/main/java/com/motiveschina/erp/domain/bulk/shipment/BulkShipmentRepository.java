@@ -56,4 +56,12 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     List<BulkShipment> findAvailableForSettlementByContractId(@Param("contractId") Long contractId);
 
     List<BulkShipment> findBySettlementId(Long settlementId);
+
+    @Query("SELECT s FROM BulkShipment s " +
+           "WHERE s.customer.id = :customerId " +
+           "AND s.style.id = :styleId " +
+           "AND s.cost.id IS NULL " +
+           "AND s.status = 'EFFECTIVE' " +
+           "AND s.isSettled = true")
+    List<BulkShipment> findAvailableForCost(@Param("customerId") Long customerId, @Param("styleId") Long styleId);
 }

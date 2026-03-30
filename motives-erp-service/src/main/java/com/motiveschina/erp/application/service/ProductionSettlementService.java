@@ -238,6 +238,11 @@ public class ProductionSettlementService {
         var shipments = shipmentRepository.findBySettlementId(id);
         AssertionUtils.must(CollUtil.isNotEmpty(shipments), "请先添加出货单");
 
+        for (var shipment : shipments) {
+            shipment.markSettled();
+            shipmentRepository.save(shipment);
+        }
+
         if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
             var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
             for (var fee : fees) {

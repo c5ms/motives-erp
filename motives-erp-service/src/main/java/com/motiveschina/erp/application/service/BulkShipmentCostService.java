@@ -83,7 +83,7 @@ public class BulkShipmentCostService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableShipments(Long customerId, Long styleId) {
-        return shipmentRepository.findByCustomerIdAndStyleIdAndCostIdIsNullAndStatus(customerId, styleId, BulkShipmentStatus.EFFECTIVE)
+        return shipmentRepository.findAvailableForCost(customerId, styleId)
             .stream()
             .map(converter::toShipmentDto)
             .toList();
@@ -129,6 +129,9 @@ public class BulkShipmentCostService {
                 shipment.getStyle() != null &&
                 shipment.getStyle().getId().equals(cost.getStyle().getId()),
                 "出货单款式不匹配: " + shipment.getId()
+            );
+            AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsSettled()),
+                "出货单尚未完成加工费结算: " + shipment.getNo()
             );
 
             shipment.setCost(cost);
