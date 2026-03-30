@@ -32,7 +32,9 @@ import java.util.Optional;
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
 
-    // 出货单号（系统生成，规则同大货订单单号）
+    // ====== 基本信息 ======
+
+    // 出货单号
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", length = 50)
     private OrderNo no;
@@ -42,30 +44,37 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // 款式信息
+    // 款式
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "style_id")
     private Style style;
 
-    // 订单
+    // 大货订单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 出货工厂（从排产读取并持久化）
+    // 大货排产
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
+
+    // 出货工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outbound_factory_id")
     private Factory outboundFactory;
 
-    // 接单工厂（从大货订单读取并持久化）
+    // 接单工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "taking_factory_id")
     private Factory takingFactory;
 
-    // 手册工厂（从大货排产读取并持久化）
+    // 手册工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "eml_factory_id")
     private Factory emlFactory;
+
+    // ====== 出运信息 ======
 
     // 发票号
     @Column(name = "invoice_no", length = 50)
@@ -84,39 +93,38 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "transport_type", length = 30)
     private TransportType transportType;
 
-    // 价格条款（如 FOB、CIF）
+    // 价格条款（FOB、CIF 等）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
-
-    // 大货排产（多对一）
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_schedule_id")
-    private ProductionSchedule productionSchedule;
 
     // 加贸手册
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "eml_head_id")
     private SasNptsEmlHead emlHead;
 
-    // 手册项号
+    // 手册项号（加贸手册对应项号）
     @Column(name = "eml_item_no")
     private Integer emlItemNo;
 
-    // 出运委托 ID（关联 delivery_request）
+    // ====== 出运委托/订舱/报关关联 ======
+
+    // 出运委托ID
     @Column(name = "delivery_request_id")
     private Long deliveryRequestId;
 
-    // 订舱 ID（关联 delivery_booking）
+    // 订舱ID
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
-    // 报关委托 ID（关联 cus_exp_request）
+    // 报关委托ID
     @Column(name = "cus_exp_request_id")
     private Long cusExpRequestId;
 
-    // 报关受理 ID（关联 cus_exp_dec）
+    // 报关受理ID
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
+
+    // ====== 数量与重量 ======
 
     // 走货数量
     @Column(name = "ship_quantity")
@@ -134,17 +142,19 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal netWeight;
 
-    // 总毛重（单件毛重×数量，tidy 自动计算）
+    // 总毛重（单件毛重×数量）
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
 
-    // 总净重（单件净重×数量，tidy 自动计算）
+    // 总净重（单件净重×数量）
     @Column(name = "total_net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalNetWeight;
 
     // 总体积
     @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalVolume;
+
+    // ====== 包装信息 ======
 
     // 挂法
     @Column(name = "hanging_method", length = 100)
@@ -158,17 +168,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "carton_quantity")
     private Integer cartonQuantity;
 
-    // 总价（订单单价×数量，tidy 自动计算）
-    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalAmount;
-
     // 包装方式
     @Column(name = "packing_packing", length = 100)
     private String packing;
 
-    // 备注
-    @Column(name = "remark", length = 1000)
-    private String remark;
+    // ====== 报关信息 ======
 
     // 品牌
     @Column(name = "brand", length = 100)
@@ -178,17 +182,32 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "inland_origin", length = 100)
     private String inlandOrigin;
 
-    // 项号
+    // 报关项号（订舱时用户标记，用于报关单对应项号）
     @Column(name = "item_no")
     private Integer itemNo;
 
-    // 业务状态：DRAFT=草稿中，EFFECTIVE=已走货
+    // 备注
+    @Column(name = "remark", length = 1000)
+    private String remark;
+
+    // ====== 金额信息 ======
+
+    // 总价（订单单价×数量）
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
+
+    // 货币
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    // ====== 状态与标识 ======
+
+    // 业务状态：DRAFT=草稿，EFFECTIVE=已走货
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
 
-
-    // 是否最后一票走货（该产线最后一次走货）
+    // 是否最后走货（该产线最后一次走货）
     @Column(name = "is_final", columnDefinition = "boolean default false")
     private Boolean isFinal = false;
 
@@ -200,12 +219,14 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_settled", columnDefinition = "boolean default false")
     private Boolean isSettled = false;
 
+    // ====== 成本相关 ======
+
     // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cost_id")
     private BulkShipmentCost cost;
 
-    // 物料成本（从 BulkMaterialCost 汇总）
+    // 物料成本
     @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal materialCost = BigDecimal.ZERO;
 
@@ -221,34 +242,43 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCost = BigDecimal.ZERO;
 
-    // 货币
-    @Column(name = "currency", length = 20)
-    private String currency;
+    // ====== 加工费结算 ======
 
+    // 结算单ID
     @Column(name = "settlement_id")
     private Long settlementId;
 
+    // 结算数量
     @Column(name = "settled_qty")
     private Integer settledQty;
 
+    // 结算单价
     @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledUnitPrice;
 
+    // 结算金额
     @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledAmount;
 
+    // 扣补款总额
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
 
+    // 发票单价
     @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceUnitPrice;
 
+    // 结算备注
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
+
+    // ====== 出货明细 ======
 
     // 出货明细
     @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
+
+    // ====== 业务方法 ======
 
     public void ship() {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交走货");
