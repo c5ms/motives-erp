@@ -39,6 +39,91 @@
         </el-descriptions>
       </app-panel>
 
+      <app-panel :icon="Coin" title="成本汇总">
+        <template #buttons>
+          <el-button-group>
+            <el-button v-if="!detail.isEditing && canEditCost" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveCost">保存</el-button>
+            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+          </el-button-group>
+        </template>
+
+        <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
+          <el-form-item label="物料成本">
+            <el-input :model-value="detail.data?.materialCostUsd" disabled>
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="加工成本">
+            <el-input :model-value="detail.data?.processingCostUsd" disabled>
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="出运成本" prop="shippingCost">
+            <el-input v-model.number="detail.data!.shippingCost" :disabled="!detail.isEditing">
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="报关成本" prop="customsCost">
+            <el-input v-model.number="detail.data!.customsCost" :disabled="!detail.isEditing">
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="佣金成本" prop="commissionCost">
+            <el-input v-model.number="detail.data!.commissionCost" :disabled="!detail.isEditing">
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="总成本">
+            <el-input :model-value="detail.data?.totalCostUsd" disabled>
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="总数量">
+            <el-input :model-value="detail.data?.totalShipQuantity" disabled>
+              <template #append>件</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="单位成本">
+            <el-input :model-value="detail.data?.unitCostUsd" disabled>
+              <template #append>USD/件</template>
+            </el-input>
+          </el-form-item>
+        </el-form>
+      </app-panel>
+
+      <app-panel v-if="detail.data?.exchangeRates?.length" :icon="Coin" title="币种汇率">
+        <template #buttons>
+          <el-button v-if="canEditCost" :icon="Check" :loading="savingRates" type="primary" @click="handleSaveRates">保存汇率</el-button>
+        </template>
+        <div class="mb-2 text-gray-500 text-sm">请输入各币种对美元的汇率，保存后将计算美元成本</div>
+        <el-table :data="detail.data.exchangeRates" border size="small" row-key="id">
+          <el-table-column label="币种" width="100" align="center">
+            <template #default="{row}">
+              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+            </template>
+          </el-table-column>
+          <el-table-column label="汇率" width="150" align="center">
+            <template #default="{row}">
+              <el-input-number
+                v-if="canEditCost"
+                v-model="row.rate"
+                :precision="4"
+                :min="0"
+                :step="0.0001"
+                size="small"
+                style="width: 120px"
+              />
+              <span v-else>{{ row.rate?.toFixed(4) ?? '-' }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </app-panel>
+
+      <app-panel v-else-if="canEditCost" :icon="Coin" title="币种汇率">
+        <div class="text-center py-4 text-gray-500">所有成本均为美元，无需输入汇率</div>
+      </app-panel>
+
       <app-panel :icon="List" title="出货单明细">
         <template #buttons>
           <el-button v-if="canAddShipment" :icon="Plus" size="small" type="primary" @click="openShipmentSelector">添加出货单</el-button>
@@ -70,9 +155,12 @@
 
       <app-panel v-if="detail.data?.exchangeRates?.length" :icon="Coin" title="币种汇率">
         <template #buttons>
-          <el-button v-if="canEditCost" :icon="Check" :loading="savingRates" type="primary" @click="handleSaveRates">保存汇率</el-button>
+          <el-button v-if="canEditCost && !isOnlyUsd" :icon="Check" :loading="savingRates" type="primary" @click="handleSaveRates">保存汇率</el-button>
         </template>
-        <div class="mb-2 text-gray-500 text-sm">请输入各币种对美元的汇率</div>
+        <div class="mb-2 text-gray-500 text-sm">
+          <span v-if="isOnlyUsd">所有成本均为美元，无需汇率转换</span>
+          <span v-else>请输入各币种对美元的汇率</span>
+        </div>
         <el-table :data="detail.data.exchangeRates" border size="small" row-key="id">
           <el-table-column label="币种" width="80" align="center">
             <template #default="{row}">
@@ -91,7 +179,7 @@
           <el-table-column label="汇率" width="120" align="center">
             <template #default="{row}">
               <el-input-number
-                v-if="canEditCost"
+                v-if="canEditCost && !isOnlyUsd"
                 v-model="row.rate"
                 :precision="4"
                 :min="0"
@@ -344,6 +432,11 @@ const canAddShipment = computed(() => detail.data?.status === BulkShipmentCostSt
 const canRemoveShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
 const canEditCost = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
 const canRecalculate = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name && (detail.data?.shipments?.length ?? 0) > 0)
+
+const isOnlyUsd = computed(() => {
+  const rates = detail.data?.exchangeRates ?? []
+  return rates.length === 1 && rates[0]?.currency === 'USD'
+})
 
 const processingCosts = computed(() => {
   return detail.data?.shipments?.filter(s => s.processingCost != null && s.processingCost > 0) ?? []

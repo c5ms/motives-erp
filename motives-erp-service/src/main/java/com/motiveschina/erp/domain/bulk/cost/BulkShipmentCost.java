@@ -16,7 +16,9 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Table(name = "bulk_shipment_cost")
 @Entity
@@ -144,21 +146,33 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     public void updateExchangeRate(String currency, BigDecimal rate) {
         var er = findOrCreateExchangeRate(currency);
         er.setRate(rate);
-        er.calculateUsdCost();
-        calculateUsdTotals();
     }
 
-    public void calculateUsdTotals() {
-        this.materialCostUsd = this.exchangeRates.stream()
-            .filter(CurrencyExchangeRate::hasRate)
-            .map(CurrencyExchangeRate::getMaterialCostUsd)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    public void calculateUsdCosts() {
+        Map<String, BigDecimal> rateMap = new HashMap<>();
+        for (var er : this.exchangeRates) {
+            if (er.hasRate()) {
+                rateMap.put(er.getCurrency(), er.getRate());
+            }
+        }
 
-        this.processingCostUsd = this.exchangeRates.stream()
-            .filter(CurrencyExchangeRate::hasRate)
-            .map(CurrencyExchangeRate::getProcessingCostUsd)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal usdMaterialCost = BigDecimal.ZERO;
+        BigDecimal usdProcessingCost = BigDecimal.ZERO;
 
+        for (var er : this.exchangeRates) {
+            var rate = rateMap.get(er.getCurrency());
+            if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
+                usdMaterialCost = usdMaterialCost.add(
+                    er.getMaterialCostLocal().multiply(rate).setScale(2, RoundingMode.HALF_UP)
+                );
+                usdProcessingCost = usdProcessingCost.add(
+                    er.getProcessingCostLocal().multiply(rate).setScale(2, RoundingMode.HALF_UP)
+                );
+            }
+        }
+
+        this.materialCostUsd = usdMaterialCost;
+        this.processingCostUsd = usdProcessingCost;
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,
             this.processingCostUsd,

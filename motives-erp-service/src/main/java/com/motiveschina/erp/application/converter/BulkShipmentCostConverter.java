@@ -105,12 +105,6 @@ public class BulkShipmentCostConverter {
         dto.setId(entity.getId());
         dto.setCurrency(entity.getCurrency());
         dto.setRate(entity.getRate());
-        dto.setMaterialCostLocal(entity.getMaterialCostLocal());
-        dto.setProcessingCostLocal(entity.getProcessingCostLocal());
-        dto.setMaterialCostUsd(entity.getMaterialCostUsd());
-        dto.setProcessingCostUsd(entity.getProcessingCostUsd());
-        dto.setTotalCostLocal(entity.getTotalCostLocal());
-        dto.setTotalCostUsd(entity.getTotalCostUsd());
 
         return dto;
     }

@@ -327,32 +327,26 @@ public class BulkShipmentCostService {
         for (var shipment : shipments) {
             if (shipment.getProductionSchedule() != null && shipment.getProductionSchedule().getCurrency() != null) {
                 var currency = shipment.getProductionSchedule().getCurrency();
-                var er = cost.findOrCreateExchangeRate(currency);
-                er.setProcessingCostLocal(er.getProcessingCostLocal().add(
-                    shipment.getProcessingCost() != null ? shipment.getProcessingCost() : BigDecimal.ZERO
-                ));
+                if (!"USD".equals(currency)) {
+                    var er = cost.findOrCreateExchangeRate(currency);
+                    er.setProcessingCostLocal(er.getProcessingCostLocal().add(
+                        shipment.getProcessingCost() != null ? shipment.getProcessingCost() : BigDecimal.ZERO
+                    ));
+                }
             }
         }
 
         for (var mc : cost.getMaterialCosts()) {
             if (mc.getCurrency() != null) {
                 var currency = mc.getCurrency();
-                var er = cost.findOrCreateExchangeRate(currency);
-                er.setMaterialCostLocal(er.getMaterialCostLocal().add(
-                    mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO
-                ));
+                if (!"USD".equals(currency)) {
+                    var er = cost.findOrCreateExchangeRate(currency);
+                    er.setMaterialCostLocal(er.getMaterialCostLocal().add(
+                        mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO
+                    ));
+                }
             }
         }
-
-        for (var er : cost.getExchangeRates()) {
-            er.calculateUsdCost();
-        }
-        cost.calculateUsdTotals();
-
-        int totalQty = shipments.stream()
-            .mapToInt(s -> s.getShipQuantity() != null ? s.getShipQuantity() : 0)
-            .sum();
-        cost.calculateUnitCostUsd(totalQty);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -368,6 +362,8 @@ public class BulkShipmentCostService {
                 cost.updateExchangeRate(rateDto.getCurrency(), rateDto.getRate());
             }
         }
+
+        cost.calculateUsdCosts();
 
         var shipments = shipmentRepository.findByCostId(costId);
         int totalQty = shipments.stream()
