@@ -6,7 +6,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
@@ -16,10 +15,9 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
 
     List<ProductionSchedule> findByContractId(@Param("contractId") Long contractId);
 
-    @Query("SELECT s FROM ProductionSchedule s WHERE s.bulkOrder.id = :bulkOrderId")
-    Optional<ProductionSchedule> findByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
-
     boolean existsByBulkOrderId(Long bulkOrderId);
+
+    List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
 
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
 

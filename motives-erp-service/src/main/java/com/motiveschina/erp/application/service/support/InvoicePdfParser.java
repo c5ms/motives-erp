@@ -6,10 +6,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Files;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +58,7 @@ public final class InvoicePdfParser {
         }
         String pdfText = preProcessText(rawText);
 
-        Invoice invoice = new Invoice();
+        Invoice invoice = Invoice.create();
 
         Matcher invoiceNoMatcher = INVOICE_NO_PATTERN.matcher(pdfText);
         if (invoiceNoMatcher.find()) {
@@ -111,7 +109,7 @@ public final class InvoicePdfParser {
         Matcher totalMatcher = TOTAL_PRICE_TAX_PATTERN.matcher(pdfText);
         if (totalMatcher.find()) {
             BigDecimal total = parseDecimal(totalMatcher.group(1));
-            invoice.setTotalPrice(total);
+            invoice.setTotalAmount(total);
             invoice.setSurplusAmount(total);
         }
         return new InvoicePdfParseResult(invoice, itemList);
@@ -210,7 +208,7 @@ public final class InvoicePdfParser {
 //            System.out.println("购买方税号：" + invoice.getBuyNo());
 //            System.out.println("销售方名称：" + invoice.getSellName());
 //            System.out.println("销售方税号：" + invoice.getSellNo());
-//            System.out.println("价税合计：" + invoice.getTotalPrice());
+//            System.out.println("价税合计：" + invoice.getTotalAmount());
 //
 //            System.out.println("\n===== 发票明细 =====");
 //            List<InvoiceItem> items = result.items();

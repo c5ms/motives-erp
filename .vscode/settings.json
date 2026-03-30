@@ -19,5 +19,6 @@
     "java.dependency.packagePresentation": "hierarchical",
     "java.dependency.syncWithFolderExplorer": false,
     "explorer.autoReveal": false,
-    "java.debug.settings.onBuildFailureProceed": true
+    "java.debug.settings.onBuildFailureProceed": true,
+    "java.format.settings.url": ".vscode/java-formatter.xml"
 }

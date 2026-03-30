@@ -1,13 +1,19 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -19,8 +25,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,8 +38,10 @@ public class ProductionScheduleService {
     private final FactoryRepository factoryRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionScheduleConverter productionScheduleConverter;
-
+    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final BulkOrderItemRepository bulkOrderItemRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
     @Transactional(readOnly = true)
@@ -50,17 +61,60 @@ public class ProductionScheduleService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(Long bulkOrderId, ProductionScheduleDto dto) {
+    public ProductionScheduleDto saveSchedule(ProductionScheduleDto dto) {
+        AssertionUtils.must(dto.getId() != null, "排产 ID 不能为空");
+
         var schedule = productionScheduleRepository.require(dto.getId());
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许修改");
 
-        var factory = factoryRepository.require(dto.getFactoryId());
-        schedule.setFactory(factory);
+        schedule.setFactory(factoryRepository.require(dto.getFactoryId()));
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());
-        schedule.setScheduleQty(dto.getScheduleQty());
         schedule.setEmlHead(Optional.ofNullable(dto.getEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
+
+        var itemDtos = dto.getItems();
+        if (itemDtos != null) {
+            if (itemDtos.isEmpty()) {
+                productionMaterialRequestRepository.deleteByScheduleId(schedule.getId());
+                schedule.getItems().clear();
+            } else {
+                var orderId = Optional.ofNullable(schedule.getBulkOrder())
+                    .orElseThrow(() -> new IllegalArgumentException("排产未关联订单"))
+                    .getId();
+
+                Set<Long> dtoBulkOrderItemIds = itemDtos.stream()
+                    .map(ProductionScheduleItemDto::getBulkOrderItemId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+                schedule.getItems().stream()
+                    .filter(item -> item.getBulkOrderItem() != null
+                        && !dtoBulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
+                    .toList()
+                    .forEach(item -> {
+                        productionMaterialRequestRepository.deleteItemsByProductionScheduleItemId(item.getId());
+                        schedule.getItems().remove(item);
+                    });
+
+                for (var itemDto : itemDtos) {
+                    var orderItem = bulkOrderItemRepository.require(itemDto.getBulkOrderItemId());
+                    AssertionUtils.must(Objects.equals(orderItem.getBulkOrder().getId(), orderId), "订单明细不属于该排产订单");
+
+                    var existingItem = schedule.findItemByBulkOrderItemId(itemDto.getBulkOrderItemId());
+                    if (existingItem.isPresent()) {
+                        existingItem.get().setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
+                    } else {
+                        var newItem = new ProductionScheduleItem();
+                        newItem.setSchedule(schedule);
+                        newItem.setBulkOrderItem(orderItem);
+                        newItem.setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
+                        schedule.addItem(newItem);
+                    }
+                }
+            }
+        }
+
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
@@ -72,7 +126,6 @@ public class ProductionScheduleService {
 
         return productionScheduleConverter.toDto(schedule);
     }
-
 
     @Transactional(readOnly = true)
     public Optional<ProductionScheduleDto> getById(Long id) {
@@ -96,12 +149,14 @@ public class ProductionScheduleService {
     public ProductionScheduleDto cancelSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
+
+        productionMaterialRequestRepository.deleteByScheduleId(schedule.getId());
+
         schedule.setFactory(null);
         schedule.setDeliveryDate(null);
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);
-        schedule.setScheduleQty(null);
-        schedule.setEmlHead(null);
+        schedule.getItems().clear();
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
@@ -112,6 +167,18 @@ public class ProductionScheduleService {
         }
 
         return productionScheduleConverter.toDto(schedule);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listByBulkOrderId(Long bulkOrderId) {
+        var schedules = productionScheduleRepository.findByBulkOrderId(bulkOrderId);
+        return schedules.stream().map(productionScheduleConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionMaterialRequestDto> listMaterialRequests(Long scheduleId) {
+        var requests = productionMaterialRequestRepository.findByScheduleId(scheduleId);
+        return productionMaterialRequestConverter.toDtoList(requests);
     }
 
 }

@@ -227,8 +227,11 @@ public class DeliveryBookingService {
             resolveSellerCompanyIdFromRequestStrict(request);
 
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
+                AssertionUtils.must(
+                    ship.getStatus() == BulkShipmentStatus.EFFECTIVE,
+                    "走货计划「" + ship.getInvoiceNo() + "」未走货，请先提交走货后再添加到订舱"
+                );
                 ship.setDeliveryBookingId(bookingId);
-                ship.setStatus(BulkShipmentStatus.ACCEPTED);
                 bulkShipmentRepository.save(ship);
             }
             request.assignTo(bookingId);
@@ -284,8 +287,6 @@ public class DeliveryBookingService {
             if (request == null || !Objects.equals(request.getDeliveryBookingId(), bookingId)) continue;
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
                 ship.setDeliveryBookingId(null);
-                ship.setStatus(BulkShipmentStatus.REQUESTED);
-                ship.setIsStocked(false);
                 bulkShipmentRepository.save(ship);
             }
             request.unassign();
@@ -302,7 +303,6 @@ public class DeliveryBookingService {
             if (reqId == null) continue;
             for (var ship : bulkShipmentRepository.findByDeliveryRequestId(reqId)) {
                 ship.setDeliveryBookingId(null);
-                ship.setStatus(BulkShipmentStatus.REQUESTED);
                 bulkShipmentRepository.save(ship);
             }
             req.unassign();
@@ -385,7 +385,7 @@ public class DeliveryBookingService {
             .filter(r -> {
                 if (goodType == DeliveryGoodType.BULK) {
                     var bulks = bulkShipmentRepository.findByDeliveryRequestId(r.getId());
-                    return !bulks.isEmpty() && bulks.stream().allMatch(b -> b.getStatus() == BulkShipmentStatus.REQUESTED);
+                    return !bulks.isEmpty() && bulks.stream().allMatch(b -> b.getStatus() == BulkShipmentStatus.EFFECTIVE);
                 }
                 if (goodType == DeliveryGoodType.MATERIAL) {
                     var materials = materialPurchaseShipmentRepository.findByDeliveryRequestId(r.getId());
@@ -643,7 +643,7 @@ public class DeliveryBookingService {
             var a = aggs.get(i);
             var s = a.first();
             var mat = s.getMaterial();
-            var schedule = s.getPurchaseSchedule();
+            var item = s.getReceiptItem();
             var good = new CusDeclareGood();
             good.setCusDeclareHead(head);
             good.setRegisterNo(String.valueOf(i + 1));
@@ -653,11 +653,13 @@ public class DeliveryBookingService {
             good.setDeclQty(a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? a.shipQty() : null);
             good.setDeclUnit(mat != null ? mat.getBaseUnit() : null);
             good.setDeclCurr(booking.getCurrency());
+            good.setDeclPrice(item != null ? item.getContractUnitPrice() : null);
+            good.setDeclPriceTotal(s.getTotalAmount());
             BigDecimal declUnitPrice = null;
             if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
                 declUnitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            } else if (schedule != null) {
-                declUnitPrice = schedule.getUnitPrice();
+            } else if (item != null) {
+                declUnitPrice = item.getContractUnitPrice();
             }
             good.setDeclPrice(declUnitPrice);
             good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
@@ -1075,7 +1077,7 @@ public class DeliveryBookingService {
             var a = aggs.get(i);
             var s = a.first();
             var mat = s.getMaterial();
-            var schedule = s.getPurchaseSchedule();
+            var item = s.getReceiptItem();
             String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : "";
             String spec = mat != null ? mat.getSpecification() : null;
@@ -1087,8 +1089,8 @@ public class DeliveryBookingService {
             String unitPrice = null;
             if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
                 unitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).toPlainString();
-            } else if (schedule != null && schedule.getUnitPrice() != null) {
-                unitPrice = schedule.getUnitPrice().toPlainString();
+            } else if (item != null && item.getContractUnitPrice() != null) {
+                unitPrice = item.getContractUnitPrice().toPlainString();
             }
             String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount().toPlainString() : null;
             String customsName = mat != null ? mat.getInvoiceName() : null;
@@ -1471,7 +1473,6 @@ public class DeliveryBookingService {
         booking.setBookingRemark(remark);
         booking.setStatus(DeliveryBookingStatus.BOOKED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -1491,7 +1492,7 @@ public class DeliveryBookingService {
         } else {
             var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
             for (BulkShipment shipment : shipments) {
-                AssertionUtils.must(shipment.getIsStocked(), "有货物未到仓");
+                AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "有货物未走货");
             }
         }
         LocalDate cargoReadyAt = command != null ? command.getCargoReadyAt() : null;
@@ -1501,7 +1502,6 @@ public class DeliveryBookingService {
         booking.setCargoReadyRemark(remark);
         booking.setStatus(DeliveryBookingStatus.CARGO_READY);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -1516,7 +1516,6 @@ public class DeliveryBookingService {
         booking.setShippedRemark(remark);
         booking.setStatus(DeliveryBookingStatus.SHIPPED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
         if (booking.getGoodType() == DeliveryGoodType.BULK) productionManager.delivery(booking);
         else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) materialManager.delivery(booking);
@@ -1533,7 +1532,6 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(remark);
         booking.setStatus(DeliveryBookingStatus.DELIVERED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.COMPLETED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.DELIVERED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -1547,7 +1545,6 @@ public class DeliveryBookingService {
         booking.setBookingRemark(null);
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.ACCEPTED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.ONGOING);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -1564,7 +1561,6 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.BOOKED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.BOOKED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.BOOKED);
         return deliveryBookingConverter.toDto(booking);
     }
@@ -1579,7 +1575,6 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.CARGO_READY);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.CARGO_READY);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.CARGO_READY);
         if (booking.getGoodType() == DeliveryGoodType.BULK) productionManager.delivery(booking);
         else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) materialManager.delivery(booking);
@@ -1594,16 +1589,8 @@ public class DeliveryBookingService {
         booking.setDeliveredRemark(null);
         booking.setStatus(DeliveryBookingStatus.SHIPPED);
         deliveryBookingRepository.save(booking);
-        bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
         return deliveryBookingConverter.toDto(booking);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void markStocked(Long bulkShipmentId, Boolean isStocked) {
-        var shipment = bulkShipmentRepository.require(bulkShipmentId);
-        shipment.setIsStocked(isStocked);
-        bulkShipmentRepository.save(shipment);
     }
 
     @Transactional(rollbackFor = Exception.class)

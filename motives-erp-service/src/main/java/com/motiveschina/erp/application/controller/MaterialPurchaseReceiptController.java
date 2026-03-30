@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemAddRequest;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseReceiptService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -17,6 +19,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,17 +63,29 @@ public class MaterialPurchaseReceiptController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "查询可做收料单的物料采购计划")
-    @GetMapping("materialPurchaseReceipt.listAvailablePurchase")
-    public List<MaterialPurchaseScheduleDto> listAvailablePurchase(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
-        return materialPurchaseReceiptService.listAvailablePurchase(receiptId);
+    @Operation(summary = "查询可做收料单的合同条目")
+    @GetMapping("materialPurchaseReceipt.listAvailableContractEntries")
+    public List<MaterialPurchaseContractEntryDto> listAvailableContractEntries(@Parameter(description = "收料单 ID") @RequestParam Long receiptId) {
+        return materialPurchaseReceiptService.listAvailableContractEntries(receiptId);
     }
 
-    @Operation(summary = "从物料采购计划添加收料单条目")
-    @PostMapping("materialPurchaseReceipt.addItemsFromPurchases")
-    public MaterialPurchaseReceiptDto addItemsFromPurchases(@Parameter(description = "收料单ID") @RequestParam Long receiptId,
-                                                            @RequestBody List<Long> purchaseIds) {
-        return materialPurchaseReceiptService.addItemsFromPurchases(receiptId, purchaseIds);
+    @Operation(summary = "添加收料记录")
+    @PostMapping("materialPurchaseReceipt.addItem")
+    public MaterialPurchaseReceiptDto addItem(
+        @Parameter(description = "收料单ID") @RequestParam Long receiptId,
+        @Parameter(description = "合同条目ID") @RequestParam Long contractEntryId,
+        @Parameter(description = "产线物料需求ID") @RequestParam Long productionMaterialRequestId,
+        @Parameter(description = "发料数量") @RequestParam(required = false) BigDecimal dispatchQty) {
+        return materialPurchaseReceiptService.addItem(receiptId, contractEntryId, productionMaterialRequestId, dispatchQty);
+    }
+
+    @Operation(summary = "批量添加收料记录")
+    @PostMapping("materialPurchaseReceipt.addItems")
+    public MaterialPurchaseReceiptDto addItems(
+        @Parameter(description = "收料单ID") @RequestParam Long receiptId,
+        @Parameter(description = "合同条目ID") @RequestParam Long contractEntryId,
+        @RequestBody List<MaterialPurchaseReceiptItemAddRequest> requests) {
+        return materialPurchaseReceiptService.addItems(receiptId, contractEntryId, requests);
     }
 
     @Operation(summary = "删除收料单条目")
@@ -82,9 +97,9 @@ public class MaterialPurchaseReceiptController {
 
     @Operation(summary = "批量更新收料单条目")
     @PostMapping("materialPurchaseReceipt.updateItems")
-    public MaterialPurchaseReceiptDto updateItems(@Parameter(description = "收料单ID") @RequestParam Long receiptId,
-                                                  @Valid @RequestBody List<MaterialPurchaseReceiptItemDto> itemDtos) {
-        return materialPurchaseReceiptService.updateItems(receiptId, itemDtos);
+    public List<MaterialPurchaseReceiptItemDto> updateItems(@Parameter(description = "收料单 ID") @RequestParam Long receiptId,
+                                                   @Valid @RequestBody List<MaterialPurchaseReceiptItemDto> itemDtoList) {
+        return materialPurchaseReceiptService.updateItems(receiptId, itemDtoList);
     }
 
     @Operation(summary = "提交")
@@ -97,5 +112,20 @@ public class MaterialPurchaseReceiptController {
     @PostMapping("materialPurchaseReceipt.revoke")
     public MaterialPurchaseReceiptDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
         return materialPurchaseReceiptService.revoke(id);
+    }
+
+    @Operation(summary = "查询可选的产线物料需求")
+    @GetMapping("materialPurchaseReceipt.listAvailableProductionMaterialRequests")
+    public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(
+        @Parameter(description = "合同条目ID") @RequestParam Long contractEntryId) {
+        return materialPurchaseReceiptService.listAvailableProductionMaterialRequests(contractEntryId);
+    }
+
+    @Operation(summary = "保存发货信息")
+    @PostMapping("materialPurchaseReceipt.saveDeliveryInfos")
+    public MaterialPurchaseReceiptDto saveDeliveryInfos(
+        @Parameter(description = "收料单ID") @RequestParam Long receiptId,
+        @RequestBody List<MaterialPurchaseReceiptDto.DeliveryInfo> deliveryInfos) {
+        return materialPurchaseReceiptService.saveDeliveryInfos(receiptId, deliveryInfos);
     }
 }

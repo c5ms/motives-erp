@@ -8,10 +8,8 @@ import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.framework.core.NotFoundException;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.sys.style.StyleRepository;
+import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +29,8 @@ public class MaterialRequestService {
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialManager materialManager;
     private final MaterialRequestConverter materialRequestConverter;
+    private final FactoryConverter factoryConverter;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     @Transactional(readOnly = true)
     public Optional<MaterialRequestDto> getById(Long id) {
@@ -64,6 +64,15 @@ public class MaterialRequestService {
         var plan = materialRequestRepository.findByIdWithDetail(planId).orElseThrow(NotFoundException::empty);
         materialManager.pendingPurchase(plan);
         return materialRequestConverter.toDto(plan);
+    }
+
+    @Transactional(readOnly = true)
+    public List<FactoryDto> getReceiveFactories(Long requestId) {
+        var request = materialRequestRepository.require(requestId, "采购需求不存在");
+        return productionScheduleRepository.
+            findByBulkOrderId(request.getBulkOrder().getId())
+            .stream()
+            .map(schedule -> factoryConverter.toDto(schedule.getFactory())).toList();
     }
 
 }

@@ -33,8 +33,9 @@ import factoryApi from "@/application/api/factoryApi.ts";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto";
 import {useDebounceFn} from "@vueuse/core";
 
-defineProps<{
+const props = defineProps<{
   disabled?: boolean
+  factories?: FactoryDto[]
 }>()
 
 const body = window.document.body;
@@ -89,8 +90,18 @@ const search = async (queryString: string, cb: (list: FactoryDto[]) => void) => 
   }
   try {
     loading.value = true
-    const res = await factoryApi.search(queryString.trim())
-    const list = res?.items ?? []
+    let list: FactoryDto[]
+    if (props.factories && props.factories.length > 0) {
+      const keyword = queryString.trim().toLowerCase()
+      list = props.factories.filter(f => 
+        (f.shortName?.toLowerCase().includes(keyword) ?? false) ||
+        (f.name?.toLowerCase().includes(keyword) ?? false) ||
+        (f.code?.toLowerCase().includes(keyword) ?? false)
+      )
+    } else {
+      const res = await factoryApi.search(queryString.trim())
+      list = res?.items ?? []
+    }
     cb(list)
   } catch {
     cb([])

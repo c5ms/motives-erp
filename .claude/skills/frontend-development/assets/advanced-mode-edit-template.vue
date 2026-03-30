@@ -2,6 +2,7 @@
   高级模式模板：详情页
   适用：BulkOrderEdit、MaterialPurchaseContractEdit 等
   参考：BulkOrderEdit.vue
+  子组件 props 规范：优先传聚合根 DTO；子组件若有本地编辑态/缓存，需 watch 聚合根变化刷新（见 references/dto-props-and-refresh.md）
 -->
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
@@ -57,6 +58,7 @@
       </app-panel>
       
       <!-- 子面板 -->
+      <!-- 子组件优先只接收聚合根 DTO（避免散装 props），保存后通过事件通知父组件决定是否 reload -->
       <xxx-items :xxx="detail.data!" @saved="load"/>
     </div>
   </app-page>

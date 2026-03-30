@@ -10,7 +10,7 @@
 | `application/view/domain/*` | 详情与子组件 | `XxxEdit.vue`（详情页）+ 子面板（如 `XxxItems.vue`） |
 | `application/view/support` | 可复用组件 | 选择器、链接、单元格等 |
 | `application/view/common` | 通用布局 | HeroHeader、HeroStat 等 |
-| `application/api` | API 封装 | 按资源分文件，如 `bulkOrderApi.ts` |
+| `application/api` | API 封装 | 按资源分文件，如 `bulkOrderApi.ts`；写法见 `references/api-layer.md` |
 | `application/model` | DTO/Query/VO/Enums | 一个聚合根一个文件，全部命名导出 |
 | `application/dictionary` | 字典定义 | SysDictionary（系统枚举）、BizDictionary（业务字典） |
 | `application/service` | 前端业务规则 | `XxxService.canEdit`、`canSubmit`、`canDelete` |

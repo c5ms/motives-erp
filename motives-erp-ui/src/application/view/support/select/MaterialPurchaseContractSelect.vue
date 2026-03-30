@@ -10,8 +10,7 @@
                    @clear="clear"
                    placeholder="请选择采购合同"
                    @dblclick.stop.prevent="showSelectWindow = true"
-                   @select="select"
-  >
+                   @select="select">
     <template #default="{ item }">
       <div class="flex items-center justify-center">
         <span class="grow">{{ item.no || '-' }}</span>
@@ -38,7 +37,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
   effectiveOnly?: boolean;
 }>(), {
-  effectiveOnly: true
+  effectiveOnly: true,
 });
 
 const body = window.document.body;
@@ -97,9 +96,9 @@ const search = async (queryString: string, cb: (list: MaterialPurchaseContractDt
   try {
     loading.value = true;
     const res = await materialPurchaseContractApi.search(queryString.trim());
-    const list = res?.items ?? [];
-    const filtered = props.effectiveOnly ? list.filter(c => c.status === 'EFFECTIVE') : list;
-    cb(filtered);
+    let list = res?.items ?? [];
+    if (props.effectiveOnly) list = list.filter(c => c.status === 'EFFECTIVE');
+    cb(list);
   } catch {
     cb([]);
   } finally {

@@ -18,7 +18,7 @@
         v-model="invoiceFilterSellName"
         clearable
         placeholder="销售方"
-        style="width: 260px"
+        style="width: 220px"
         @keyup.enter="loadInvoicePage(true)"
       />
       <el-button :icon="Search" type="primary" @click="loadInvoicePage(true)">查询</el-button>
@@ -44,6 +44,11 @@
           {{ moneyCn(row.amount) }}
         </template>
       </el-table-column>
+      <el-table-column align="right" label="税率(%)" width="90">
+        <template #default="{ row }">
+          {{ row.taxRate != null ? utils.formatter.number(Number(row.taxRate), { digits: 2 }) + "%" : "-" }}
+        </template>
+      </el-table-column>
       <el-table-column align="right" label="税额" width="100">
         <template #default="{ row }">
           {{ moneyCn(row.tax) }}
@@ -51,7 +56,7 @@
       </el-table-column>
       <el-table-column align="right" label="价税合计" width="110">
         <template #default="{ row }">
-          {{ moneyCn(row.totalPrice) }}
+          {{ moneyCn(row.totalAmount) }}
         </template>
       </el-table-column>
       <el-table-column align="right" label="发票余量" width="110">
@@ -78,7 +83,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref } from "vue";
+import { ref } from "vue";
 import { Search } from "@element-plus/icons-vue";
 import type { ElTable } from "element-plus";
 import invoiceApi from "@/application/api/invoiceApi.ts";
@@ -114,7 +119,7 @@ const loadInvoicePage = async (reset = false) => {
     const no = invoiceFilterNo.value?.trim();
     const sell = invoiceFilterSellName.value?.trim();
     const ex = props.excludeInvoiceIds?.filter((id) => id != null) ?? [];
-    const result = await invoiceApi.query(
+    const result = await invoiceApi.queryForInvoiceMatchRequest(
       {
         invoiceNo: no || undefined,
         sellName: sell || undefined,

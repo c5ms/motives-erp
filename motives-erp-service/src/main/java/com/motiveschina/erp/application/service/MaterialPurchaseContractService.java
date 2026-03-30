@@ -5,8 +5,7 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseContractConver
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
@@ -41,6 +40,7 @@ public class MaterialPurchaseContractService {
 
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
@@ -50,7 +50,6 @@ public class MaterialPurchaseContractService {
     private final PurchaseManager purchaseManager;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
-    private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -170,28 +169,6 @@ public class MaterialPurchaseContractService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialPurchaseScheduleDto> queryAvailableSchedulesPage(Long contractId, MaterialPurchaseScheduleQuery query, Pageable pageable) {
-        var contract = materialPurchaseContractRepository.require(contractId);
-        var spec = Specifications.query(MaterialPurchaseSchedule.class)
-            .and((root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), contract.getSupplier().getId()))
-            .and((root, q, b) -> b.isNull(root.get(MaterialPurchaseSchedule.Fields.contract)))
-            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.style).get("id"), query.getStyleId()))
-            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
-                var bulkOrderSubquery = q.subquery(String.class);
-                var bulkOrderRoot = bulkOrderSubquery.from(BulkOrder.class);
-                bulkOrderSubquery.select(bulkOrderRoot.get("no").as(String.class))
-                    .where(b.equal(bulkOrderRoot.get("id"), root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id")));
-                return b.like(bulkOrderSubquery, "%" + query.getBulkOrderNo() + "%");
-            })
-            .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateFrom()))
-            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateTo()))
-            .getSpec();
-        var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
-        return page.map(materialPurchaseScheduleConverter::toDto);
-    }
-
-    @Transactional(readOnly = true)
     public List<MaterialPurchaseScheduleDto> queryAvailableSchedules(Long contractId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var filteredSchedules = materialPurchaseScheduleRepository.findBySupplierIdAndContractIsNull(contract.getSupplier().getId());
@@ -201,16 +178,14 @@ public class MaterialPurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContractDto addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = materialPurchaseContractRepository.require(contractId);
-        var schedules = materialPurchaseScheduleRepository.findAllById(scheduleIds)
+        var newSchedules = materialPurchaseScheduleRepository.findAllById(scheduleIds)
             .stream()
             .filter(contract::isMatch)
             .toList();
-        contract.signup(schedules);
-        materialPurchaseScheduleRepository.saveAll(schedules);
-
-        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(allPurchaseSchedules);
-
+        var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        allSchedules.addAll(newSchedules);
+        contract.signup(allSchedules);
+        materialPurchaseScheduleRepository.saveAll(allSchedules);
         materialPurchaseContractRepository.save(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
@@ -219,46 +194,8 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByContractIdAndScheduleId(contract.getId(), purchaseSchedule.getId()), "该物料已出运，不可从合同移除");
         purchaseManager.removeSchedule(contract, purchaseSchedule);
         return materialPurchaseContractConverter.toDto(contract);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseFeeDto saveItemFee(Long contractId, MaterialPurchaseFeeDto dto) {
-        var contract = materialPurchaseContractRepository.require(contractId);
-        var purchaseSchedule = materialPurchaseScheduleRepository.require(dto.getPurchaseId());
-        AssertionUtils.must(Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
-
-        var purchaseFee = Optional.ofNullable(dto.getId())
-            .flatMap(id -> purchaseSchedule.getPurchaseFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
-            .orElseGet(() -> {
-                var newFee = new MaterialPurchaseFee();
-                newFee.setPurchaseSchedule(purchaseSchedule);
-                newFee.setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null);
-                purchaseSchedule.getPurchaseFees().add(newFee);
-                return newFee;
-            });
-
-        purchaseFee.setFeeType(dto.getFeeType());
-        purchaseFee.setAmount(dto.getAmount());
-        purchaseFee.setRemark(dto.getRemark());
-
-        purchaseSchedule.tidy();
-        materialPurchaseScheduleRepository.save(purchaseSchedule);
-
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
-        materialPurchaseContractRepository.save(contract);
-        return materialPurchaseContractConverter.toDto(purchaseFee);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteItemFee(Long contractId, Long purchaseId, Long feeId) {
-        var contract = materialPurchaseContractRepository.require(contractId);
-        var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        AssertionUtils.must(Objects.equals(purchaseSchedule.getContract().getId(), contractId), "采购计划不属于该合同");
-        purchaseManager.removeFee(contract, purchaseSchedule, feeId);
     }
 
     @Transactional(readOnly = true)
@@ -269,55 +206,76 @@ public class MaterialPurchaseContractService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseFeeDto> listItemFees(Long contractId) {
+    public List<MaterialPurchaseContractEntryDto> listEntries(Long contractId) {
         var contract = materialPurchaseContractRepository.require(contractId);
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        return purchaseSchedules.stream()
-            .flatMap(purchaseSchedule -> purchaseSchedule.getPurchaseFees() != null ? purchaseSchedule.getPurchaseFees().stream() : java.util.stream.Stream.empty())
-            .map(materialPurchaseContractConverter::toDto)
-            .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(Long bulkOrderId) {
-        if (bulkOrderId == null) {
-            return List.of();
-        }
-        return materialPurchaseFeeRepository.findByBulkOrderIdOrderByIdDesc(bulkOrderId)
-            .stream()
-            .map(materialPurchaseContractConverter::toDto)
-            .toList();
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseContractDto saveReceivers(Long contractId, List<MaterialPurchaseReceiverDto> dtos) {
-        var contract = materialPurchaseContractRepository.require(contractId);
-        AssertionUtils.must(contract.getStatus() == MaterialPurchaseContractStatus.DRAFT || contract.getStatus() == MaterialPurchaseContractStatus.REVOKED, "合同状态无效");
-
-        var receivers = dtos != null ? dtos.stream()
-            .map(dto -> {
-                if (dto == null) {
-                    return null;
-                }
-                var receiver = new MaterialPurchaseContractReceiver();
-                receiver.setFactoryId(dto.getFactoryId());
-                receiver.setContactName(dto.getContactName());
-                receiver.setContactPhone(dto.getContactPhone());
-                receiver.setAddress(dto.getAddress());
-                receiver.setRemark(dto.getRemark());
-                return receiver;
-            })
-            .filter(Objects::nonNull)
-            .toList() : List.<MaterialPurchaseContractReceiver>of();
-        contract.setReceivers(receivers);
-
-        materialPurchaseContractRepository.save(contract);
-        return materialPurchaseContractConverter.toDto(contract);
+        var entries = materialPurchaseContractEntryRepository.findByContractId(contract.getId());
+        return entries.stream().map(materialPurchaseContractConverter::toEntryDto).toList();
     }
 
     @Transactional(readOnly = true)
     public Optional<MaterialPurchaseContractDto> getById(Long id) {
         return materialPurchaseContractRepository.findById(id).map(materialPurchaseContractConverter::toDto);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseContractEntryDto markEntryCompleted(Long entryId, Boolean completed) {
+        var entry = materialPurchaseContractEntryRepository.require(entryId);
+        entry.setIsCompleted(completed);
+        materialPurchaseContractEntryRepository.save(entry);
+        return materialPurchaseContractConverter.toEntryDto(entry);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MaterialPurchaseContractDto> listAvailableForReceipt(String keyword, Pageable pageable) {
+        var spec = Specifications.query(MaterialPurchaseContract.class)
+            .and((root, q, builder) -> builder.equal(root.get(MaterialPurchaseContract.Fields.status), MaterialPurchaseContractStatus.EFFECTIVE))
+            .and(StringUtils.isNotBlank(keyword), (root, q, builder) -> builder.or(
+                builder.like(root.get(MaterialPurchaseContract.Fields.no), "%" + keyword + "%"),
+                builder.like(root.get(MaterialPurchaseContract.Fields.supplier).get("shortName"), "%" + keyword + "%")
+            ))
+            .getSpec();
+        return materialPurchaseContractRepository.findAll(spec, pageable).map(materialPurchaseContractConverter::toQueryResult);
+    }
+
+    private final MaterialPurchaseContractFeeRepository contractFeeRepository;
+    private final com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter contractFeeConverter;
+
+    @Transactional(readOnly = true)
+    public List<com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto> listContractFees(Long contractId) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        return contract.getFees().stream().map(contractFeeConverter::toDto).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto saveContractFee(Long contractId, com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto dto) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        var fee = contract.getFees().stream()
+            .filter(f -> f.hasTheSameId(dto.getId()))
+            .findFirst()
+            .orElseGet(() -> {
+                var newFee = new MaterialPurchaseContractFee();
+                contract.addFee(newFee);
+                return newFee;
+            });
+
+        fee.setFeeType(dto.getFeeType());
+        fee.setAmount(dto.getAmount());
+        fee.setRemark(dto.getRemark());
+
+        materialPurchaseContractRepository.save(contract);
+        return contractFeeConverter.toDto(fee);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteContractFee(Long contractId, Long feeId) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        var fee = contract.getFees().stream()
+            .filter(f -> f.hasTheSameId(feeId))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("费用不存在"));
+        AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()), "已结算的附加费用不能删除");
+        contract.removeFee(feeId);
+        materialPurchaseContractRepository.save(contract);
     }
 
 }

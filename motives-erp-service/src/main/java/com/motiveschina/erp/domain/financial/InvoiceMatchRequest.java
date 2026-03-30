@@ -17,6 +17,7 @@ import org.hibernate.annotations.Type;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "invoice_match_request")
@@ -33,22 +34,20 @@ public class InvoiceMatchRequest extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    /** 入库总金额 */
-    @Column(name = "receipt_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal receiptTotalAmount = BigDecimal.ZERO;
+    @Column(name = "settlement_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settlementTotalAmount = BigDecimal.ZERO;
 
     /** 发票总金额 */
     @Column(name = "invoice_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceTotalAmount = BigDecimal.ZERO;
 
+    /** 已匹配发票总额 */
+    @Column(name = "matched_invoice_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal matchedInvoiceTotalAmount = BigDecimal.ZERO;
+
     @Column(name = "invoice_ids", columnDefinition = "JSON")
     @Type(JsonType.class)
     private List<Long> invoiceIds = new ArrayList<>();
-
-    /** settlement_request_item.id 列表 */
-    @Column(name = "settlement_item_ids", columnDefinition = "JSON")
-    @Type(JsonType.class)
-    private List<Long> settlementItemIds = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20, nullable = false)
@@ -57,4 +56,31 @@ public class InvoiceMatchRequest extends AbstractDomainRoot {
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 32)
     private List<InvoiceMatchRequestItem> items = Lists.newArrayList();
+
+    public boolean removeInvoiceId(Long invoiceId) {
+        if (invoiceIds == null || invoiceIds.isEmpty()) {
+            return false;
+        }
+        return invoiceIds.removeIf(i -> i != null && Objects.equals(i, invoiceId));
+    }
+
+    public void summaryMatchedInvoiceAmount() {
+        BigDecimal total = BigDecimal.ZERO;
+        if (items == null || items.isEmpty()) {
+            this.matchedInvoiceTotalAmount = total;
+            return;
+        }
+        for (InvoiceMatchRequestItem item : items) {
+            if (item == null || item.getInvoiceDetails() == null || item.getInvoiceDetails().isEmpty()) {
+                continue;
+            }
+            for (InvoiceUsageDetail detail : item.getInvoiceDetails()) {
+                if (detail == null || detail.getUsedAmountWithTax() == null) {
+                    continue;
+                }
+                total = total.add(detail.getUsedAmountWithTax());
+            }
+        }
+        this.matchedInvoiceTotalAmount = total;
+    }
 }

@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Column;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -47,20 +46,24 @@ public class MaterialPurchaseContractEntryDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
+    // ==================== 数量字段 ====================
+
     @Schema(description = "采购数量")
-    private BigDecimal purchaseQuantity = BigDecimal.ZERO;
+    private BigDecimal purchaseQty = BigDecimal.ZERO;
 
-    @Schema(description = "已收货数量")
-    private BigDecimal receivedQty = BigDecimal.ZERO;
+    @Schema(description = "已结算数量")
+    private BigDecimal settledQty = BigDecimal.ZERO;
 
-    @Schema(description = "已退货数量")
-    private BigDecimal returnedQty = BigDecimal.ZERO;
+    // ==================== 金额字段 ====================
+
+    @Schema(description = "合同单价")
+    private BigDecimal contractUnitPrice;
+
+    @Schema(description = "采购金额")
+    private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
     @Schema(description = "币种")
     private String currency;
-
-    @Schema(description = "单价", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal unitPrice;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
@@ -71,23 +74,12 @@ public class MaterialPurchaseContractEntryDto {
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
 
-    @Schema(description = "大货订单ID")
-    private Long bulkOrderId;
-
-    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkOrderVo bulkOrder;
-
-    @Schema(description = "物料采购单ID")
-    private Long purchaseOrderId;
-
-    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo purchaseOrder;
-
-    @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo receiveFactory;
+    // ==================== 其他字段 ====================
 
     @Schema(description = "到料日期", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDate deliveryDate;
 
-}
+    @Schema(description = "收料完成")
+    private Boolean isCompleted;
 
+}

@@ -5,6 +5,9 @@ const InvoiceMatchRequestService = {
   canDelete(row: InvoiceMatchRequestDto) {
     return row.status === InvoiceMatchRequestStatus.DRAFT.name;
   },
+  canRevoke(row: InvoiceMatchRequestDto) {
+    return row.status === InvoiceMatchRequestStatus.EFFECTIVE.name;
+  },
   isDraft(row: InvoiceMatchRequestDto | undefined) {
     return row?.status === InvoiceMatchRequestStatus.DRAFT.name;
   },

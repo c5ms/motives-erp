@@ -33,6 +33,8 @@
           <el-table-column label="编码" prop="code" width="130"/>
           <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="状态" prop="status" :formatter="appGridFormatter.dict(SysDictionary.XxxStatus)"/>
+          <!-- 关联对象单列文本：优先 prop 路径，与 appGridFormatter 并列使用 -->
+          <!-- <el-table-column label="客户" prop="customer.shortName" width="130"/> -->
           
           <!-- 操作列 -->
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">

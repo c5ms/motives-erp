@@ -1,91 +1,215 @@
 <template>
-  <div class="px-2 py-2 overflow-auto">
-    <el-form :model="editor.data" label-width="8em" class="grid grid-cols-2 gap-x-4 gap-y-2" @submit.prevent>
-      <el-form-item label="状态" prop="status">
-        <span class="text-gray-900">{{ editor.data.status ? SysDictionary.InvoiceStatus.findLabel(editor.data.status) : '-' }}</span>
-      </el-form-item>
-      <el-form-item label="发票号" prop="invoiceNo">
-        <span class="text-gray-900">{{ editor.data.invoiceNo || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="发票日期" prop="invoiceDate">
-        <span class="text-gray-900">{{ editor.data.invoiceDate ? utils.formatter.date(editor.data.invoiceDate, SystemFormats.date) : '-' }}</span>
-      </el-form-item>
-      <el-form-item label="发票余量" prop="surplusAmount">
-        <span class="text-red-600 font-semibold">{{ editor.data.surplusAmount != null ? utils.formatter.money(Number(editor.data.surplusAmount), InvoiceCnyMoney) : '-' }}</span>
-      </el-form-item>
+  <div class="invoice-edit p-4">
+    <!-- 发票基本信息 -->
+    <div class="border border-gray-200 mb-4">
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">发票信息</div>
+      <div class="p-4 grid grid-cols-4 gap-4">
+        <div>
+          <div class="text-gray-500 text-xs mb-1">发票号码</div>
+          <div class="font-medium">{{ editor.data.invoiceNo || '-' }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-xs mb-1">开票日期</div>
+          <div>{{ editor.data.invoiceDate ? utils.formatter.date(editor.data.invoiceDate, SystemFormats.date) : '-' }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-xs mb-1">状态</div>
+          <app-dict-render :dictionary="SysDictionary.InvoiceStatus" :value="editor.data.status" text />
+        </div>
+        <div>
+          <div class="text-gray-500 text-xs mb-1">价税合计</div>
+          <div class="text-red-600 font-semibold">{{ moneyCn(editor.data.totalAmount) }}</div>
+        </div>
+      </div>
+    </div>
 
-      <el-form-item label="购买方" prop="buyName">
-        <span class="text-gray-900">{{ editor.data.buyName || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="购买方编号" prop="buyNo">
-        <span class="text-gray-900 break-all">{{ editor.data.buyNo || '-' }}</span>
-      </el-form-item>
+    <!-- 购买方/销售方 -->
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="border border-gray-200">
+        <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">购买方</div>
+        <div class="p-4 space-y-2">
+          <div class="flex">
+            <span class="text-gray-500 w-20 shrink-0 text-sm">名称</span>
+            <span class="text-sm break-all">{{ editor.data.buyName || '-' }}</span>
+          </div>
+          <div class="flex">
+            <span class="text-gray-500 w-20 shrink-0 text-sm">税号</span>
+            <span class="text-sm break-all font-mono">{{ editor.data.buyNo || '-' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="border border-gray-200">
+        <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">销售方</div>
+        <div class="p-4 space-y-2">
+          <div class="flex">
+            <span class="text-gray-500 w-20 shrink-0 text-sm">名称</span>
+            <span class="text-sm break-all">{{ editor.data.sellName || '-' }}</span>
+          </div>
+          <div class="flex">
+            <span class="text-gray-500 w-20 shrink-0 text-sm">税号</span>
+            <span class="text-sm break-all font-mono">{{ editor.data.sellNo || '-' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <el-form-item label="销售方" prop="sellName">
-        <span class="text-gray-900">{{ editor.data.sellName || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="销售方编号" prop="sellNo">
-        <span class="text-gray-900 break-all">{{ editor.data.sellNo || '-' }}</span>
-      </el-form-item>
+    <!-- 发票金额 -->
+    <div class="border border-gray-200 mb-4">
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">发票金额</div>
+      <div class="p-4">
+        <div class="grid grid-cols-4 gap-4 mb-4">
+          <div>
+            <div class="text-gray-500 text-xs mb-1">金额(不含税)</div>
+            <div class="font-medium">{{ moneyCn(editor.data.amount) }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 text-xs mb-1">税率</div>
+            <div class="font-medium">{{ editor.data.taxRate != null ? utils.formatter.number(Number(editor.data.taxRate), { digits: 2 }) + '%' : '-' }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 text-xs mb-1">税额</div>
+            <div class="font-medium">{{ moneyCn(editor.data.tax) }}</div>
+          </div>
+          <div>
+            <div class="text-gray-500 text-xs mb-1">价税合计</div>
+            <div class="text-red-600 font-semibold">{{ moneyCn(editor.data.totalAmount) }}</div>
+          </div>
+        </div>
+        <div class="border-t border-gray-200 pt-4 flex gap-8">
+          <div>
+            <span class="text-gray-500 text-sm">已使用：</span>
+            <span class="font-medium">{{ moneyCn(editor.data.matchedAmount) }}</span>
+          </div>
+          <div>
+            <span class="text-gray-500 text-sm">余量：</span>
+            <span :class="surplusClass" class="font-medium">{{ moneyCn(editor.data.surplusAmount) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-      <el-form-item label="金额(不含税)" prop="amount">
-        <span class="text-gray-900">{{ editor.data.amount != null ? utils.formatter.money(Number(editor.data.amount), InvoiceCnyMoney) : '-' }}</span>
-      </el-form-item>
-      <el-form-item label="税额" prop="tax">
-        <span class="text-gray-900">{{ editor.data.tax != null ? utils.formatter.money(Number(editor.data.tax), InvoiceCnyMoney) : '-' }}</span>
-      </el-form-item>
+    <!-- 发票明细 -->
+    <div class="border border-gray-200 mb-4">
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">发票明细</div>
+      <div class="p-4">
+        <el-table :data="editor.data.items || []" border size="small" max-height="280" show-overflow-tooltip>
+          <el-table-column label="项目名称" min-width="140" prop="name" />
+          <el-table-column label="规格型号" min-width="100" prop="size" />
+          <el-table-column label="单位" width="60" prop="unit" align="center" />
+          <el-table-column label="数量" width="80" align="right">
+            <template #default="{ row }">{{ row.number != null ? utils.formatter.number(row.number, { digits: 4 }) : '-' }}</template>
+          </el-table-column>
+          <el-table-column label="单价" min-width="100" align="right" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.priceText || (row.price != null ? utils.formatter.number(Number(row.price), { digits: 14 }) : '-') }}</template>
+          </el-table-column>
+          <el-table-column label="金额" width="100" align="right">
+            <template #default="{ row }">{{ moneyCn(row.amount) }}</template>
+          </el-table-column>
+          <el-table-column label="税率" width="70" align="center">
+            <template #default="{ row }">{{ row.rate != null ? utils.formatter.number(row.rate, { digits: 2 }) + '%' : '-' }}</template>
+          </el-table-column>
+          <el-table-column label="税额" width="90" align="right">
+            <template #default="{ row }">{{ moneyCn(row.tax) }}</template>
+          </el-table-column>
+          <el-table-column label="数量余量" width="80" align="right">
+            <template #default="{ row }">
+              <span :class="(row.surplusQty ?? 0) > 0 ? 'text-orange-600' : 'text-gray-400'">
+                {{ row.surplusQty != null ? utils.formatter.number(row.surplusQty, { digits: 4 }) : '-' }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="金额余量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="(row.surplusAmount ?? 0) > 0 ? 'text-orange-600' : 'text-gray-400'">
+                {{ moneyCn(row.surplusAmount) }}
+              </span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </div>
 
-      <el-form-item label="价税合计" prop="totalPrice">
-        <span class="text-gray-900">{{ editor.data.totalPrice != null ? utils.formatter.money(Number(editor.data.totalPrice), InvoiceCnyMoney) : '-' }}</span>
-      </el-form-item>
+    <!-- 使用情况 -->
+    <div class="border border-gray-200 mb-4">
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700 flex justify-between items-center">
+        <span>使用情况</span>
+        <span class="text-sm font-normal text-gray-500">
+          共 {{ usageCount }} 笔，合计 <span class="font-medium">{{ moneyCn(totalUsedAmount) }}</span>
+        </span>
+      </div>
+      <div class="p-4">
+        <div v-if="!editor.data.usageDetails?.length" class="text-center text-gray-400 py-6 text-sm">
+          暂无使用记录
+        </div>
+        <el-table v-else :data="editor.data.usageDetails" border size="small" max-height="200">
+          <el-table-column label="结算单号" min-width="120">
+            <template #default="{ row }">{{ row.settlementNo || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="收料单号" min-width="120">
+            <template #default="{ row }">{{ row.receiptNo || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="供应商" min-width="140">
+            <template #default="{ row }">{{ row.supplierName || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="使用金额" align="right" min-width="120">
+            <template #default="{ row }">
+              <span class="text-red-600 font-medium">{{ moneyCn(row.usedAmountWithTax) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="登记时间" width="160">
+            <template #default="{ row }">{{ row.createAt ? utils.formatter.datetime(row.createAt, SystemFormats.datetime) : '-' }}</template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </div>
 
-      <el-form-item label="文件名" prop="fileName" class="col-span-2">
-        <span class="text-gray-900 break-all">{{ editor.data.fileName || '-' }}</span>
-      </el-form-item>
+    <!-- 备注 -->
+    <div class="border border-gray-200 mb-4">
+      <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">备注</div>
+      <div class="p-4">
+        <el-input
+          v-model.trim="editor.data.remarks"
+          :disabled="!canEdit"
+          clearable
+          maxlength="500"
+          placeholder="请输入备注"
+          type="textarea"
+          :rows="2"
+          show-word-limit
+        />
+      </div>
+    </div>
 
-      <el-form-item label="备注" prop="remarks" class="col-span-2 max-w-4xl">
-        <el-input v-model.trim="editor.data.remarks" clearable type="textarea" :rows="3" />
-      </el-form-item>
-    </el-form>
-
-    <div class="mt-4">
-      <div class="mb-2 text-sm font-medium text-gray-700">发票明细</div>
-      <el-table :data="editor.data.items || []" border size="small" max-height="360" show-overflow-tooltip>
-        <el-table-column label="项目名称" min-width="140" prop="name"/>
-        <el-table-column label="规格型号" min-width="120" prop="size"/>
-        <el-table-column label="单位" width="80" prop="unit"/>
-        <el-table-column label="数量" width="100" align="right" v-slot="{row}">
-          <span>{{ row.number != null ? utils.formatter.number(row.number, {digits: 4}) : '-' }}</span>
-        </el-table-column>
-        <el-table-column label="单价" min-width="120" align="right" show-overflow-tooltip v-slot="{row}">
-          <span>{{ row.priceText || (row.price != null ? utils.formatter.number(Number(row.price), {digits: 14}) : '-') }}</span>
-        </el-table-column>
-        <el-table-column label="金额" width="110" align="right" v-slot="{row}">
-          <span>{{ row.amount != null ? utils.formatter.money(Number(row.amount), InvoiceCnyMoney) : '-' }}</span>
-        </el-table-column>
-        <el-table-column label="税率(%)" width="90" align="right" v-slot="{row}">
-          <span>{{ row.rate != null ? utils.formatter.number(row.rate, {digits: 2}) + '%' : '-' }}</span>
-        </el-table-column>
-        <el-table-column label="税额" width="100" align="right" v-slot="{row}">
-          <span>{{ row.tax != null ? utils.formatter.money(Number(row.tax), InvoiceCnyMoney) : '-' }}</span>
-        </el-table-column>
-        <el-table-column label="数量余量" width="100" align="right" v-slot="{row}">
-          <span class="text-red-600 font-semibold">{{ row.surplusQty != null ? utils.formatter.number(row.surplusQty, {digits: 4}) : '-' }}</span>
-        </el-table-column>
-        <el-table-column label="金额余量" width="110" align="right" v-slot="{row}">
-          <span class="text-red-600 font-semibold">{{ row.surplusAmount != null ? utils.formatter.money(Number(row.surplusAmount), InvoiceCnyMoney) : '-' }}</span>
-        </el-table-column>
-      </el-table>
+    <!-- 文件信息 -->
+    <div v-if="editor.data.fileName" class="text-sm text-gray-500 mb-4">
+      <span class="text-gray-700">源文件：</span>{{ editor.data.fileName }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type {UseDataEditor} from "@/framework/util/useDataEditor.ts";
-import type {InvoiceDto} from "@/application/model/dto/InvoiceDto.ts";
-import {InvoiceCnyMoney, SystemFormats} from "@/application/common/const.ts";
+import { computed } from "vue";
+import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
+import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
+import { InvoiceCnyMoney, SystemFormats } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
+import InvoiceService from "@/application/service/InvoiceService.ts";
 
-defineProps<{ editor: UseDataEditor<InvoiceDto> }>()
+const props = defineProps<{ editor: UseDataEditor<InvoiceDto> }>();
+
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+
+const canEdit = computed(() => InvoiceService.isDraft(props.editor.data));
+
+const surplusClass = computed(() => {
+  const surplus = props.editor.data?.surplusAmount ?? 0;
+  return surplus <= 0 ? "text-green-600" : "text-orange-600";
+});
+
+const usageCount = computed(() => props.editor.data?.usageDetails?.length ?? 0);
+
+const totalUsedAmount = computed(() => {
+  return (props.editor.data?.usageDetails ?? []).reduce((sum, d) => sum + (d.usedAmountWithTax ?? 0), 0);
+});
 </script>

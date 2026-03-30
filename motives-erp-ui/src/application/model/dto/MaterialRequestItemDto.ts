@@ -5,7 +5,7 @@ export interface MaterialRequestItemDto {
   id?: number;
   planId?: number;
   demandQty?: number;
-  materialConsumption?: number;
+  purchaseConsumption?: number;
   bulkOrderId?: number;
   bulkMaterialId?: number;
   bulkOrderItemId?: number;

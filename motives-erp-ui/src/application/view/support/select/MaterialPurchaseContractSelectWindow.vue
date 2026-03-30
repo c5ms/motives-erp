@@ -24,7 +24,7 @@
             <el-table-column label="客户" prop="customer.shortName" width="150"/>
             <el-table-column label="物料类型" prop="materialCategory" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
             <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseContractStatus)"/>
-            <el-table-column label="合同金额" prop="totalAmountWithTax" width="120" :formatter="(_, __, v) => v != null ? utils.formatter.money(v) : '-'"/>
+            <el-table-column label="合同金额" prop="totalAmountWithTax" width="120" :formatter="appGridFormatter.money()"/>
           </el-table>
         </template>
       </app-grid-view>
@@ -46,7 +46,6 @@ import type {MaterialPurchaseContractDto} from "@/application/model/dto/Material
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
-import utils from "@/framework/util/Utils.ts";
 
 const emits = defineEmits<{
   change: [contract: MaterialPurchaseContractDto | null]
@@ -57,7 +56,7 @@ const visible = defineModel<boolean>();
 const props = withDefaults(defineProps<{
   effectiveOnly?: boolean;
 }>(), {
-  effectiveOnly: true
+  effectiveOnly: true,
 });
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();

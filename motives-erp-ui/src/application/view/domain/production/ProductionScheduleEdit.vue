@@ -21,103 +21,184 @@
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="InfoFilled" title="排产信息">
-        <el-descriptions :column="3" border>
-          <el-descriptions-item label="排产 ID">{{ scheduleDetail.data?.id }}</el-descriptions-item>
-          <el-descriptions-item label="加工厂">{{ scheduleDetail.data?.factory?.shortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="订单编号">
-            <bulk-order-link v-if="scheduleDetail.data?.bulkOrder?.no" :no="scheduleDetail.data.bulkOrder.no"/>
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="客户订单号">
-            {{ scheduleDetail.data?.bulkOrder?.po || '-' }}{{ scheduleDetail.data?.bulkOrder?.poItem ? '-' + scheduleDetail.data.bulkOrder.poItem : '' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="工厂交期">
-            {{ scheduleDetail.data?.deliveryDate ? utils.formatter.date(scheduleDetail.data.deliveryDate, SystemFormats.date) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="加工数量">{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }}</el-descriptions-item>
-          <el-descriptions-item label="加工费单价">
-            {{ scheduleDetail.data?.unitPrice && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.unitPrice, {currency: scheduleDetail.data.currency}) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="加工费合计">
-            {{ scheduleDetail.data?.productionAmount && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.productionAmount, {currency: scheduleDetail.data.currency}) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="电子手册编号">
-            <span v-if="scheduleDetail.data?.emlHead?.emlNo" class="font-medium">{{ scheduleDetail.data.emlHead.emlNo }}</span>
-            <span v-else class="text-gray-400">未选择</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="合同状态">
-            <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" text/>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="scheduleDetail.data?.contract?.no" label="合同编号">
-            <production-contract-link v-if="scheduleDetail.data?.contract?.id" :contract-id="scheduleDetail.data.contract.id" :contract-no="scheduleDetail.data.contract.no">
-              {{ scheduleDetail.data.contract.no }}
-            </production-contract-link>
-          </el-descriptions-item>
-        </el-descriptions>
+      <div class="flex gap-1">
+        <app-panel :icon="InfoFilled" class="w-55" title="款式">
+          <style-card :style="scheduleDetail.data?.style"/>
+        </app-panel>
+
+        <app-panel :icon="Document" class="grow" title="订单及排产">
+          <div class="space-y-2">
+            <el-descriptions :column="5" border label-width="7em" >
+              <el-descriptions-item label="订单编号">
+                <bulk-order-link v-if="scheduleDetail.data?.bulkOrder?.no" :no="scheduleDetail.data.bulkOrder.no"/>
+                <span v-else>-</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="客户订单号">
+                {{ scheduleDetail.data?.bulkOrder?.po || '-' }}{{ scheduleDetail.data?.bulkOrder?.poItem ? '-' + scheduleDetail.data.bulkOrder.poItem : '' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="客户">{{ scheduleDetail.data?.customer?.shortName || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="订单数量">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</el-descriptions-item>
+              <el-descriptions-item label="订单交期">
+                {{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemFormats.date) : '-' }}
+              </el-descriptions-item>
+
+              <el-descriptions-item label="加工厂">{{ scheduleDetail.data?.factory?.shortName || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="工厂交期">
+                {{ scheduleDetail.data?.deliveryDate ? utils.formatter.date(scheduleDetail.data.deliveryDate, SystemFormats.date) : '-' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="加工数量">{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }}</el-descriptions-item>
+              <el-descriptions-item label="加工费单价">
+                {{ scheduleDetail.data?.unitPrice && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.unitPrice, {currency: scheduleDetail.data.currency}) : '-' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="加工费合计">
+                {{ scheduleDetail.data?.productionAmount && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.productionAmount, {currency: scheduleDetail.data.currency}) : '-' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="手册编号">
+                <span v-if="scheduleDetail.data?.emlHead?.emlNo" class="font-medium">{{ scheduleDetail.data.emlHead.emlNo }}</span>
+                <span v-else class="text-gray-400">未选择</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="合同状态">
+                <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" text/>
+              </el-descriptions-item>
+              <el-descriptions-item v-if="scheduleDetail.data?.contract?.no" label="合同编号">
+                <production-contract-link v-if="scheduleDetail.data?.contract?.id" :contract-id="scheduleDetail.data.contract.id" :contract-no="scheduleDetail.data.contract.no">
+                  {{ scheduleDetail.data.contract.no }}
+                </production-contract-link>
+              </el-descriptions-item>
+            </el-descriptions>
+
+            <div>
+              <div class="text-sm text-gray-500 mb-1">排产件数明细</div>
+              <el-table :data="scheduleDetail.data?.items || []" border size="small" max-height="200">
+                <el-table-column label="颜色" prop="color" width="120">
+                  <template #default="{row}">
+                    <span class="text-blue-600">{{ row.color || '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="尺码" prop="size" width="100">
+                  <template #default="{row}">
+                    <span class="text-green-600">{{ row.size || '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.number()"/>
+              </el-table>
+            </div>
+          </div>
+        </app-panel>
+      </div>
+
+      <app-panel :icon="List" title="用料情况">
+        <template #buttons>
+          <el-button :icon="Refresh" :loading="materialLoading.isLoading" @click="loadMaterialRequests()">刷新</el-button>
+        </template>
+
+        <el-table :data="materialRequests" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column type="expand" width="50">
+            <template #default="{row}">
+              <div class="p-4 pl-12 bg-sky-50">
+                <el-table :data="row.items || []" border empty-text="暂无 SKU 明细" size="small">
+                  <el-table-column label="颜色/尺码" min-width="150">
+                    <template #default="{row: item}">
+                      <div v-if="item.bulkOrderItem" class="space-x-1">
+                        <span class="text-blue-600">{{ item.bulkOrderItem.color || '-' }}</span>
+                        <span>/</span>
+                        <span class="text-green-600">{{ item.bulkOrderItem.size || '-' }}</span>
+                      </div>
+                      <span v-else>-</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="排产数量" prop="bulkOrderItem.totalQuantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
+                  <el-table-column label="大货单耗" prop="productionConsumption" width="100" align="right" :formatter="appGridFormatter.number(4)"/>
+                  <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+                </el-table>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="用料部位" prop="bulkMaterial.part" width="100"/>
+          <el-table-column label="开票品名" prop="material.invoiceName" width="100"/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+          <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+          <el-table-column label="规格" prop="material.specification" />
+          <el-table-column label="成分" prop="material.composition" />
+          <el-table-column label="颜色" prop="material.color" width="80"/>
+          <el-table-column label="分类" prop="bulkMaterial.category" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="采购单位" prop="material.purchaseUnit" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)"/>
+          <el-table-column label="使用单位" prop="material.baseUnit" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)"/>
+          <el-table-column label="转换比率" prop="material.conversionRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="采购单耗" prop="bulkMaterial.purchaseConsumption" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="到料情况" width="240">
+            <template #default="{row}">
+              <progress-line :total="row.productionDemandQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
+            </template>
+          </el-table-column>
+          <el-table-column label="齐料状态" width="140" align="center" fixed="right" v-slot="{row}">
+            <div class="flex items-center justify-center gap-2">
+              <app-tag v-if="row.isReady" type="success">已齐料</app-tag>
+              <app-tag v-else type="warning">未齐料</app-tag>
+              <el-button v-if="!row.isReady" size="small" type="primary" @click="handleMarkReady(row, true)">标记</el-button>
+              <el-button v-else size="small" type="warning" @click="handleMarkReady(row, false)">取消</el-button>
+            </div>
+          </el-table-column>
+        </el-table>
       </app-panel>
 
-      <app-panel :icon="Edit" title="生产信息">
+      <app-panel :icon="Edit" title="生产情况">
         <template #buttons>
           <el-button v-if="!scheduleDetail.isEditing" :disabled="!scheduleDetail.data?.id" :icon="Edit" type="primary" @click="scheduleDetail.startEdit()">编辑</el-button>
           <el-button v-if="scheduleDetail.isEditing" :icon="Check" :loading="scheduleDetail.isWriting" type="success" @click="saveProductionInfo()">保存</el-button>
           <el-button v-if="scheduleDetail.isEditing" :icon="Close" type="primary" @click="scheduleDetail.cancelEdit()">取消</el-button>
-        </template>
-        <el-form ref="productionInfoFormRef" :disabled="!scheduleDetail.isEditing" :model="scheduleDetail.data" class="grid grid-cols-6" label-width="7em">
-          <el-form-item label="手册编号" prop="emlHeadId">
-            <sas-npts-eml-selector v-model="scheduleDetail.data.emlHeadId" placeholder="请选择手册编号"/>
-          </el-form-item>
-          <el-form-item label="齐料日" prop="materialReadyDate">
-            <el-date-picker v-model="scheduleDetail.data.materialReadyDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择齐料日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
-          </el-form-item>
-          <el-form-item label="放料日" prop="materialReleaseDate">
-            <el-date-picker v-model="scheduleDetail.data.materialReleaseDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择放料日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
-          </el-form-item>
-          <el-form-item label="开裁日" prop="actualCuttingDate">
-            <el-date-picker v-model="scheduleDetail.data.actualCuttingDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择实际裁剪日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
-          </el-form-item>
-          <el-form-item label="投产日" prop="productionStartDate">
-            <el-date-picker v-model="scheduleDetail.data.productionStartDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择投产日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
-          </el-form-item>
-          <el-form-item label="第一周产能" prop="firstWeekCapacity">
-            <el-input v-model.number="scheduleDetail.data.firstWeekCapacity" :disabled="!scheduleDetail.isEditing" placeholder="请输入日产量" type="number"/>
-          </el-form-item>
-          <el-form-item label="第二周产能" prop="secondWeekCapacity">
-            <el-input v-model.number="scheduleDetail.data.secondWeekCapacity" :disabled="!scheduleDetail.isEditing" placeholder="请输入日产量" type="number"/>
-          </el-form-item>
-        </el-form>
-      </app-panel>
-
-      <app-panel :icon="Document" title="生产日报">
-        <template #buttons>
-          <el-button :icon="Plus" type="primary" @click="openReportDialog()">新建日报</el-button>
-          <el-button :icon="Refresh" :loading="reportLoading.isLoading" @click="loadReports()">刷新</el-button>
+          <el-divider v-if="!scheduleDetail.isEditing" direction="vertical"/>
+          <el-button v-if="!scheduleDetail.isEditing" :icon="Plus" type="primary" @click="openReportDialog()">新建日报</el-button>
+          <el-button v-if="!scheduleDetail.isEditing" :icon="Refresh" :loading="reportLoading.isLoading" @click="loadReports()">刷新</el-button>
         </template>
 
-        <production-report-chart :reports="reports" class="mb-2"/>
+        <div class="flex gap-2 items-stretch">
+          <div class="w-90 shrink-0">
+            <el-form ref="productionInfoFormRef" :disabled="!scheduleDetail.isEditing" :model="scheduleDetail.data" label-width="7em">
+              <el-form-item label="齐料日" prop="materialReadyDate">
+                <el-date-picker v-model="scheduleDetail.data.materialReadyDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择齐料日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
+              </el-form-item>
+              <el-form-item label="放料日" prop="materialReleaseDate">
+                <el-date-picker v-model="scheduleDetail.data.materialReleaseDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择放料日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
+              </el-form-item>
+              <el-form-item label="开裁日" prop="actualCuttingDate">
+                <el-date-picker v-model="scheduleDetail.data.actualCuttingDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择实际裁剪日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
+              </el-form-item>
+              <el-form-item label="投产日" prop="productionStartDate">
+                <el-date-picker v-model="scheduleDetail.data.productionStartDate" :disabled="!scheduleDetail.isEditing" format="YYYY-MM-DD" placeholder="选择投产日" style="width: 100%;" type="date" value-format="YYYY-MM-DD"/>
+              </el-form-item>
+              <el-form-item label="第一周产能" prop="firstWeekCapacity">
+                <el-input v-model.number="scheduleDetail.data.firstWeekCapacity" :disabled="!scheduleDetail.isEditing" placeholder="请输入日产量" type="number"/>
+              </el-form-item>
+              <el-form-item label="第二周产能" prop="secondWeekCapacity">
+                <el-input v-model.number="scheduleDetail.data.secondWeekCapacity" :disabled="!scheduleDetail.isEditing" placeholder="请输入日产量" type="number"/>
+              </el-form-item>
+            </el-form>
+          </div>
+          <div class="grow mb-4">
+            <production-report-chart :reports="reports" class="h-full"/>
+          </div>
+        </div>
 
         <el-table :data="reports" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="日期" prop="reportDate" width="110" align="center"/>
-          <el-table-column label="班组" prop="productionTeam" width="100"/>
-          <el-table-column label="在册" prop="registeredCount" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="出勤" prop="attendanceCount" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="裁剪" prop="cuttingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="上线" prop="onlineQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="下线" prop="offlineQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="整熨" prop="ironingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="包装" prop="packagingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="备注" prop="remark" min-width="150">
-            <template #default="{row}">
-              <span class="text-gray-600">{{ row.remark || '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" prop="" width="120" align="center" fixed="right">
-            <template #default="{row}">
-              <el-button link type="primary" @click="editReport(row)">编辑</el-button>
-              <el-button link type="danger" @click="deleteReport(row)">删除</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+            <el-table-column label="日期" prop="reportDate" width="110" align="center"/>
+            <el-table-column label="班组" prop="productionTeam" width="100"/>
+            <el-table-column label="在册" prop="registeredCount" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="出勤" prop="attendanceCount" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="裁剪" prop="cuttingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="上线" prop="onlineQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="下线" prop="offlineQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="整熨" prop="ironingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="包装" prop="packagingQuantity" width="70" align="right" :formatter="appGridFormatter.number()"/>
+            <el-table-column label="备注" prop="remark" min-width="150"/>
+            <el-table-column label="操作" prop="" width="120" align="center" fixed="right">
+              <template #default="{row}">
+                <el-button link type="primary" @click="editReport(row)">编辑</el-button>
+                <el-button link type="danger" @click="deleteReport(row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
       </app-panel>
     </div>
 
@@ -208,7 +289,7 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref} from "vue";
-import {Check, Close, Delete, Document, Edit, InfoFilled, Plus, Refresh} from "@element-plus/icons-vue";
+import {Check, Close, Delete, Document, Edit, InfoFilled, List, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
@@ -216,7 +297,9 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
@@ -227,12 +310,15 @@ import type {FormInstance} from "element-plus";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import productionReportApi from "@/application/api/productionReportApi.ts";
+import productionMaterialRequestApi from "@/application/api/productionMaterialRequestApi.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
 import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto";
+import type {ProductionMaterialRequestDto} from "@/application/model/dto/ProductionMaterialRequestDto";
 import ProductionReportChart from "./ProductionReportChart.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
-import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
+import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import StyleCard from "@/application/view/domain/style/StyleCard.vue";
 import dayjs from "dayjs";
 
 const emits = defineEmits<{
@@ -242,7 +328,9 @@ const emits = defineEmits<{
 const props = defineProps<{ id: number }>()
 const scheduleDetail = useDataDetail<ProductionScheduleDto>();
 const reportLoading = useLoading();
+const materialLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
+const materialRequests = ref<ProductionMaterialRequestDto[]>([]);
 const productionInfoFormRef = ref<FormInstance | null>(null);
 const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
@@ -274,6 +362,26 @@ const loadReports = async () => {
     reports.value = await productionReportApi.listByScheduleId(props.id);
   } finally {
     reportLoading.finishLoading();
+  }
+};
+
+const loadMaterialRequests = async () => {
+  if (!props.id) return;
+  try {
+    materialLoading.startLoading();
+    materialRequests.value = await productionScheduleApi.listMaterialRequests(props.id);
+  } finally {
+    materialLoading.finishLoading();
+  }
+};
+
+const handleMarkReady = async (row: ProductionMaterialRequestDto, isReady: boolean) => {
+  try {
+    await productionMaterialRequestApi.markReady(row.id!, isReady);
+    Notifier.messageSuccess(isReady ? '已标记为齐料' : '已取消齐料标记');
+    await loadMaterialRequests();
+  } catch (e) {
+    Notifier.messageError('操作失败');
   }
 };
 
@@ -385,5 +493,6 @@ const deleteReport = async (report: ProductionReportDto) => {
 onMounted(() => {
   loadSchedule();
   loadReports();
+  loadMaterialRequests();
 });
 </script>

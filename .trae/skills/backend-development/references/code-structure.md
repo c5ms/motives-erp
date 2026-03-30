@@ -34,6 +34,29 @@ domain/
 └── sys/
 ```
 
+**聚合根子实体操作方法：**
+
+```java
+public class BulkOrder extends AbstractDomainRoot {
+    
+    @OneToMany(mappedBy = "bulkOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkOrderItem> items = new ArrayList<>();
+    
+    // 提供：按 ID 查找子实体
+    public Optional<BulkOrderItem> findItem(Long itemId) {
+        if (itemId == null) return Optional.empty();
+        return items.stream().filter(item -> item.hasTheSameId(itemId)).findFirst();
+    }
+    
+    // 提供：移除子实体
+    public void removeItem(Long itemId) {
+        items.removeIf(item -> item.hasTheSameId(itemId));
+    }
+    
+    // 不提供：updateItem（破坏封装）
+}
+```
+
 **Repository 继承：**
 ```java
 public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {

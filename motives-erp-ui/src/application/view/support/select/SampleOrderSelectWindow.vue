@@ -24,8 +24,8 @@
           <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelect">
             <el-table-column label="打样单号" prop="no" width="130" :formatter="appGridFormatter.link(handleSelect)"/>
             <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderStatus)"/>
-            <el-table-column label="客户" width="120" :formatter="(_, __, ___, row) => row.customer?.shortName ?? '-'"/>
-            <el-table-column label="款式" width="150" :formatter="(_, __, ___, row) => row.style?.styleName ?? row.style?.styleNo ?? '-'"/>
+            <el-table-column label="客户" prop="customer.shortName" width="120"/>
+            <el-table-column label="款式" width="150" :formatter="fmtStyleDisplay"/>
             <el-table-column label="件数" prop="totalQuantity" align="right" width="70" :formatter="appGridFormatter.number(0)"/>
             <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           </el-table>
@@ -74,6 +74,9 @@ const handleSelect = (row: SampleOrderDto) => {
   emits('change', row)
   visible.value = false
 }
+
+const fmtStyleDisplay = (row: SampleOrderDto) =>
+  row.style?.styleName ?? row.style?.styleNo ?? ''
 
 const handleClose = () => {
   visible.value = false

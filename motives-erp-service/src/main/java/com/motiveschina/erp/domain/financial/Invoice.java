@@ -1,13 +1,14 @@
 package com.motiveschina.erp.domain.financial;
 
+import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.annotations.BatchSize;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -53,12 +54,20 @@ public class Invoice extends AbstractDomainRoot {
     private BigDecimal tax = BigDecimal.ZERO;
 
     // 价税合计
-    @Column(name = "total_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalPrice = BigDecimal.ZERO;
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
 
-    //发票总余量
+    //发票已匹配金额
+    @Column(name = "matched_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal matchedAmount;
+
+    //发票总余量金额
     @Column(name = "surplus_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal surplusAmount;
+
+    // 税率（从明细取一个）
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate = BigDecimal.ZERO;
 
     // 备注
     @Column(name = "remarks", length = 500)
@@ -75,5 +84,32 @@ public class Invoice extends AbstractDomainRoot {
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 32)
     private List<InvoiceItem> items = Lists.newArrayList();
+
+    public static Invoice create() {
+        Invoice invoice = new Invoice();
+        invoice.setStatus(InvoiceStatus.DRAFT);
+        invoice.setItems(Lists.newArrayList());
+        return invoice;
+    }
+
+
+    /** 从明细行取第一个非空税率(%)。 */
+    public BigDecimal computeTaxRate() {
+        if (items == null || items.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        for (InvoiceItem it : items) {
+            if (it != null && it.getRate() != null) {
+                return it.getRate();
+            }
+        }
+        return BigDecimal.ZERO;
+    }
+
+    public void tidyAmounts() {
+        matchedAmount = NumberUtil.add(BigDecimal.ZERO, matchedAmount);
+        totalAmount = NumberUtil.add(BigDecimal.ZERO, totalAmount);
+        surplusAmount = NumberUtil.sub(totalAmount, matchedAmount);
+    }
 
 }

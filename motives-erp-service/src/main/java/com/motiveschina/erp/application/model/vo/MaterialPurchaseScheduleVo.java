@@ -44,29 +44,11 @@ public class MaterialPurchaseScheduleVo {
     @Schema(description = "是否客户指定")
     private Boolean isCustomerSpecified;
 
-    @Schema(description = "收货工厂ID")
-    private Long receiveFactoryId;
-
-    @Schema(description = "交期")
-    private LocalDate deliveryDate;
-
     @Schema(description = "采购数量")
     private BigDecimal purchaseQuantity;
 
     @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal effectiveQty;
-
-    @Schema(description = "收货数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal receivedQty;
-
-    @Schema(description = "退料数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal returnedQty;
-
-    @Schema(description = "已记账数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal bookedQty;
-
-    @Schema(description = "是否已收货")
-    private boolean isReceived;
 
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;

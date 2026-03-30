@@ -2,7 +2,7 @@ import client from "@/framework/util/apiClient.ts";
 import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
 import type { DeliveryRequestQuery } from "@/application/model/query/DeliveryRequestQuery"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
 import type { MaterialPurchaseShipmentDto } from "@/application/model/dto/MaterialPurchaseShipmentDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
@@ -39,12 +39,12 @@ const deliveryRequestApi = {
     return client.get<MaterialPurchaseShipmentDto[]>(`deliveryRequest.listMaterials?requestId=${requestId}`);
   },
 
-  listAvailableMaterialSchedules(requestId: number) {
-    return client.get<MaterialPurchaseScheduleDto[]>(`deliveryRequest.listAvailableMaterialSchedules?requestId=${requestId}`);
+  listAvailableReceiptItems(requestId: number) {
+    return client.get<MaterialPurchaseReceiptItemDto[]>(`deliveryRequest.listAvailableReceiptItems?requestId=${requestId}`);
   },
 
-  addMaterials(requestId: number, purchaseScheduleIds: number[]) {
-    return client.post<DeliveryRequestDto>(`deliveryRequest.addMaterials?requestId=${requestId}`, purchaseScheduleIds);
+  addMaterials(requestId: number, receiptItemIds: number[]) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.addMaterials?requestId=${requestId}`, receiptItemIds);
   },
 
   removeMaterial(requestId: number, materialPurchaseShipmentId: number) {

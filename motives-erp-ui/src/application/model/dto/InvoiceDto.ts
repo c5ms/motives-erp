@@ -1,4 +1,5 @@
 import type {InvoiceItemDto} from "@/application/model/dto/InvoiceItemDto.ts";
+import type { InvoiceReceiptUsageDetailDto } from "@/application/model/dto/InvoiceReceiptUsageDetailDto.ts";
 
 export interface InvoiceDto {
   id?: number;
@@ -16,11 +17,13 @@ export interface InvoiceDto {
 
   amount?: number;
   tax?: number;
+  taxRate?: number;
 
   items?: InvoiceItemDto[];
 
-  totalPrice?: number;
+  totalAmount?: number;
   surplusAmount?: number;
+  usageDetails?: InvoiceReceiptUsageDetailDto[];
   remarks?: string;
   fileName?: string;
 }

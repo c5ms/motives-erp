@@ -85,8 +85,8 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
                 (StringUtils.isNotBlank(entry.getMaterial().getInvoiceName()) ? entry.getMaterial().getInvoiceName() : entry.getMaterial().getCode()) : "";
             var materialColor = entry.getMaterial().getColor() != null ? entry.getMaterial().getColor() : "";
             var materialSize = entry.getMaterial().getSpecification() != null ? entry.getMaterial().getSpecification() : "";
-            var quantity = entry.getPurchaseQuantity() != null ? entry.getPurchaseQuantity().setScale(2, RoundingMode.HALF_UP).toString() : "0";
-            var unitPrice = entry.getUnitPrice() != null ? entry.getUnitPrice().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
+            var quantity = entry.getPurchaseQty() != null ? entry.getPurchaseQty().setScale(2, RoundingMode.HALF_UP).toString() : "0";
+            var unitPrice = entry.getContractUnitPrice() != null ? entry.getContractUnitPrice().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
             var amount = entry.getPurchaseAmount() != null ? entry.getPurchaseAmount().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
             var line = String.format("%s\t%s\t%s\t%s\t%s\t%s",
                 materialName, materialColor, materialSize, quantity, unitPrice, amount);

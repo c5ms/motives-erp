@@ -36,7 +36,7 @@ public class BulkMaterialVo {
     private BigDecimal purchaseConsumption;
 
     @Schema(description = "大货单耗")
-    private BigDecimal bulkConsumption;
+    private BigDecimal productionConsumption;
 
     @Schema(description = "是否按 SKU 配置物料")
     private Boolean isSkuBased;

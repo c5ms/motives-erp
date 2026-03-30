@@ -35,21 +35,27 @@ public class InvoiceMatchRequestDto {
     @Schema(description = "供应商", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "入库合计金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal receiptTotalAmount;
+    @Schema(description = "结算总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal settlementTotalAmount;
 
     @Schema(description = "发票合计金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal invoiceTotalAmount;
 
+    @Schema(description = "已匹配发票总额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal matchedInvoiceTotalAmount;
+
     @Schema(description = "已选发票 ID")
     private List<Long> invoiceIds = new ArrayList<>();
 
-    @Schema(description = "已选结算项 ID（settlement_request_item）")
-    private List<Long> settlementItemIds = new ArrayList<>();
+    @Schema(description = "已选发票列表（getById 直接返回，避免前端逐个查询）", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<InvoiceDto> invoices = new ArrayList<>();
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private InvoiceMatchRequestStatus status;
 
-    @Schema(description = "明细", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "明细")
     private List<InvoiceMatchRequestItemDto> items = new ArrayList<>();
+
+    @Schema(description = "结算条目展示行（字段与选择结算单一致）", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<MaterialPurchaseSettlementPickReceiptItemDto> pickReceiptItemRows = new ArrayList<>();
 }

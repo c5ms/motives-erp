@@ -1,0 +1,44 @@
+package com.motiveschina.erp.domain.production.material;
+
+import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface ProductionMaterialRequestRepository extends DomainRepository<ProductionMaterialRequest, Long> {
+
+    List<ProductionMaterialRequest> findByScheduleId(Long scheduleId);
+
+    void deleteByScheduleId(Long scheduleId);
+
+    @Modifying
+    @Query("DELETE FROM ProductionMaterialRequestItem i WHERE i.productionScheduleItem.id = :productionScheduleItemId")
+    void deleteItemsByProductionScheduleItemId(@Param("productionScheduleItemId") Long productionScheduleItemId);
+
+    @Query("""
+        SELECT r FROM ProductionMaterialRequest r
+        JOIN MaterialPurchaseSchedule s ON s.bulkOrder.id = r.schedule.bulkOrder.id
+        WHERE r.material.id = :materialId
+        AND s.contract.id = :contractId
+        AND (r.isReady IS NULL OR r.isReady = false)
+        ORDER BY r.id ASC
+        """)
+    List<ProductionMaterialRequest> findByMaterialIdAndContractId(
+        @Param("materialId") Long materialId,
+        @Param("contractId") Long contractId);
+
+    @Query("SELECT r FROM ProductionMaterialRequest r " +
+           "WHERE r.material.id = :materialId " +
+           "AND r.schedule.bulkOrder.id = :bulkOrderId " +
+           "AND r.schedule.factory.id = :factoryId")
+    Optional<ProductionMaterialRequest> findByMaterialIdAndBulkOrderIdAndFactoryId(
+        @Param("materialId") Long materialId,
+        @Param("bulkOrderId") Long bulkOrderId,
+        @Param("factoryId") Long factoryId);
+
+}

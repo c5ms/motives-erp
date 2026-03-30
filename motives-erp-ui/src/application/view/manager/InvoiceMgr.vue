@@ -47,19 +47,23 @@
           <el-table-column label="金额(不含税)" width="130" align="right" v-slot="{row}">
             <span>{{ row.amount != null ? utils.formatter.money(Number(row.amount), InvoiceCnyMoney) : "-" }}</span>
           </el-table-column>
+          <el-table-column label="税率(%)" width="90" align="right" v-slot="{row}">
+            <span>{{ row.taxRate != null ? utils.formatter.number(Number(row.taxRate), {digits: 2}) + "%" : "-" }}</span>
+          </el-table-column>
           <el-table-column label="税额" width="110" align="right" v-slot="{row}">
             <span>{{ row.tax != null ? utils.formatter.money(Number(row.tax), InvoiceCnyMoney) : "-" }}</span>
           </el-table-column>
           <el-table-column label="价税合计" width="130" align="right" v-slot="{row}">
-            <span>{{ row.totalPrice != null ? utils.formatter.money(Number(row.totalPrice), InvoiceCnyMoney) : "-" }}</span>
+            <span>{{ row.totalAmount != null ? utils.formatter.money(Number(row.totalAmount), InvoiceCnyMoney) : "-" }}</span>
           </el-table-column>
           <el-table-column label="发票余量" width="130" align="right" v-slot="{row}">
             <span class="text-red-600 font-semibold">{{ row.surplusAmount != null ? utils.formatter.money(Number(row.surplusAmount), InvoiceCnyMoney) : "-" }}</span>
           </el-table-column>
 
-          <el-table-column label="操作" fixed="right" width="200" align="center" v-slot="{row}">
+          <el-table-column label="操作" fixed="right" width="240" align="center" v-slot="{row}">
             <el-button-group>
               <el-button :disabled="!InvoiceService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
+              <el-button :disabled="!InvoiceService.canCancel(row)" :icon="CloseBold" type="warning" @click="handleCancel(row)"/>
               <el-button :disabled="!InvoiceService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
             </el-button-group>
           </el-table-column>
@@ -72,6 +76,7 @@
         <invoice-edit :editor="editor"/>
         <div class="mt-2 flex flex-wrap justify-center gap-2">
           <el-button :disabled="!InvoiceService.canSubmit(editor.data)" :icon="CircleCheck" :loading="editor.isWriting" type="success" @click="handleSubmitEditor">提交</el-button>
+          <el-button :disabled="!InvoiceService.canCancel(editor.data)" :icon="CloseBold" :loading="editor.isWriting" type="warning" @click="handleCancelEditor">取消发票</el-button>
           <el-button :icon="Check" :loading="editor.isWriting" type="primary" @click="handleSave">保存</el-button>
         </div>
       </app-editor-view>
@@ -81,7 +86,7 @@
 
 <script setup lang="ts">
 import {onMounted} from "vue";
-import {Check, CircleCheck, Delete, RefreshLeft, Search, Upload} from "@element-plus/icons-vue";
+import {Check, CircleCheck, CloseBold, Delete, RefreshLeft, Search, Upload} from "@element-plus/icons-vue";
 import type {UploadFile} from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -168,6 +173,26 @@ const handleSubmit = async (row: InvoiceDto) => {
 }
 
 const handleSubmitEditor = () => handleSubmit(editor.data as InvoiceDto);
+
+const handleCancel = async (row: InvoiceDto) => {
+  if (!row?.id || !InvoiceService.canCancel(row)) return;
+  await Notifier.messageConfirm("确定取消该发票？");
+  try {
+    if (editor.isVisible) editor.startWriting();
+    const saved = await invoiceApi.cancelInvoice(row.id);
+    if (editor.isVisible && editor.data?.id === row.id) {
+      editor.merge(normalizeInvoiceDto(saved));
+    }
+    Notifier.messageSuccess("已取消");
+    await query();
+  } catch (e) {
+    editor.addError(e as Error);
+  } finally {
+    if (editor.isVisible) editor.finishWriting();
+  }
+}
+
+const handleCancelEditor = () => handleCancel(editor.data as InvoiceDto);
 
 const handleDelete = async (row: InvoiceDto) => {
   if (!row?.id || !InvoiceService.canDelete(row)) return;

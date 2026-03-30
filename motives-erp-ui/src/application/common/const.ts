@@ -62,6 +62,7 @@ export const SystemPages = {
   production_contract_mgr:      'production.contract.manager',
   production_material_return_mgr: 'production.material.return.manager',
   production_transfer_mgr: 'production.transfer.manager',
+  production_material_request_mgr: 'production.material.request.manager',
 
   // 采购管理
   material_purchase_order_mgr: 'material.purchase.order.manager',
@@ -70,7 +71,6 @@ export const SystemPages = {
   material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
-  material_return_mgr:          'material.return.manager',
   // 物流管理
   delivery_booking_mgr:        'delivery.booking.manager',
   delivery_request_mgr:        'delivery.request.manager',
@@ -98,6 +98,9 @@ export const SystemPages = {
 
   // 财务管理
   purchase_settlement_mgr:      'purchase.settlement.manager',
+  material_purchase_settlement_mgr: 'material.purchase.settlement.manager',
+  material_ledger_mgr:          'material.ledger.manager',
+  bulk_shipment_cost_mgr:       'bulk.shipment.cost.manager',
   production_settlement_mgr:    'production.settlement.mgr',
   payment_production_mgr:       'payment.production.manager',
   payment_delivery_mgr:         'payment.delivery.manager',

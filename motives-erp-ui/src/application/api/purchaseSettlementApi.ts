@@ -9,7 +9,6 @@ import type { SettlementRequestOrderUpdateFeeDetailsCommand } from "@/applicatio
 import type { PurchaseSettlementOtherFeeDto } from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
-import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 

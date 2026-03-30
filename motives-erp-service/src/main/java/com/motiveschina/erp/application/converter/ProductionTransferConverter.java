@@ -39,13 +39,11 @@ public class ProductionTransferConverter {
         var fromSchedule = entity.getFromSchedule();
         if (fromSchedule != null) {
             var scheduleVo = modelMapper.map(fromSchedule, ProductionScheduleVo.class);
-            scheduleVo.setQuantity(fromSchedule.getScheduleQty());
             dto.setFromSchedule(scheduleVo);
         }
         var toSchedule = entity.getToSchedule();
         if (toSchedule != null) {
             var toScheduleVo = modelMapper.map(toSchedule, ProductionScheduleVo.class);
-            toScheduleVo.setQuantity(toSchedule.getScheduleQty());
             dto.setToSchedule(toScheduleVo);
         }
         if (entity.getBulkOrder() != null) {
@@ -69,13 +67,11 @@ public class ProductionTransferConverter {
         var fromSchedule = entity.getFromSchedule();
         if (fromSchedule != null) {
             var scheduleVo = modelMapper.map(fromSchedule, ProductionScheduleVo.class);
-            scheduleVo.setQuantity(fromSchedule.getScheduleQty());
             dto.setFromSchedule(scheduleVo);
         }
         var toSchedule = entity.getToSchedule();
         if (toSchedule != null) {
             var toScheduleVo = modelMapper.map(toSchedule, ProductionScheduleVo.class);
-            toScheduleVo.setQuantity(toSchedule.getScheduleQty());
             dto.setToSchedule(toScheduleVo);
         }
         if (entity.getBulkOrder() != null) {

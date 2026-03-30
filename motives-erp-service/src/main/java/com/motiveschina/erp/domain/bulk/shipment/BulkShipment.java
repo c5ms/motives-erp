@@ -1,10 +1,14 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
+import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.TransportType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -17,6 +21,9 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Table(name = "bulk_shipment")
 @Entity
@@ -24,6 +31,11 @@ import java.time.LocalDate;
 @Setter
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
+
+    // 出货单号（系统生成，规则同大货订单单号）
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "no", length = 50)
+    private OrderNo no;
 
     // 客户
     @ManyToOne(fetch = FetchType.LAZY)
@@ -170,7 +182,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "item_no")
     private Integer itemNo;
 
-    // 运输状态
+    // 业务状态：DRAFT=草稿中，EFFECTIVE=已走货
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
@@ -180,23 +192,57 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_final", columnDefinition = "boolean default false")
     private Boolean isFinal = false;
 
-    // 是否已到仓（表示指定的仓库已收到货物）
-    @Column(name = "is_stocked", columnDefinition = "boolean default false")
-    private Boolean isStocked = false;
+    // 是否已做成本
+    @Column(name = "is_cost", columnDefinition = "boolean default false")
+    private Boolean isCost = false;
 
-    public void requestDelivery(Long requestId) {
-        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿状态可申请出运");
-        this.deliveryRequestId = requestId;
-        this.status = BulkShipmentStatus.REQUESTED;
+    // 成本单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cost_id")
+    private BulkShipmentCost cost;
+
+    // 物料成本（从 BulkMaterialCost 汇总）
+    @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCost = BigDecimal.ZERO;
+
+    // 加工成本
+    @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCost = BigDecimal.ZERO;
+
+    // 运输成本
+    @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingCost = BigDecimal.ZERO;
+
+    // 总成本
+    @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCost = BigDecimal.ZERO;
+
+    // 货币
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    // 出货明细
+    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkShipmentItem> items = new ArrayList<>();
+
+    public void ship() {
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交走货");
+        this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
-    public void cancelDelivery() {
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已走货可撤销");
+        AssertionUtils.must(this.cost == null, "已做成本单不可撤销");
+        AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱的走货计划不可撤销");
         this.deliveryRequestId = null;
-        this.deliveryBookingId = null;
         this.status = BulkShipmentStatus.DRAFT;
     }
 
     public void tidy() {
+        this.shipQuantity = this.items.stream()
+            .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)
+            .sum();
+
         if (shipQuantity != null && shipQuantity > 0) {
             var qty = BigDecimal.valueOf(shipQuantity);
             if (grossWeight != null) {
@@ -209,6 +255,35 @@ public class BulkShipment extends AbstractDomainRoot {
         if (bulkOrder != null && bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
             totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
         }
+    }
+
+    public Optional<BulkShipmentItem> findItem(Long itemId) {
+        if (itemId == null) {
+            return Optional.empty();
+        }
+        return this.items.stream()
+            .filter(item -> item.hasTheSameId(itemId))
+            .findFirst();
+    }
+
+    public BulkShipmentItem createNewItem() {
+        var item = new BulkShipmentItem();
+        item.setBulkShipment(this);
+        this.items.add(item);
+        return item;
+    }
+
+    public void removeItems(List<Long> itemIds) {
+        this.items.removeIf(item -> itemIds.contains(item.getId()));
+        this.tidy();
+    }
+
+    public void calculateTotalCost() {
+        this.totalCost = NumberUtil.add(
+            this.materialCost,
+            this.processingCost,
+            this.shippingCost
+        );
     }
 
 }

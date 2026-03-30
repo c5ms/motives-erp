@@ -2,7 +2,6 @@ import type { ClauseDto } from '@/application/model/dto/ClauseDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto.ts';
-import type { MaterialPurchaseReceiverDto } from '@/application/model/dto/MaterialPurchaseReceiverDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 
@@ -33,6 +32,7 @@ export interface MaterialPurchaseContractDto {
   clauseId?: number;
   clause?: Partial<ClauseDto>;
   clauseContent?: string;
+  signingDate?: string;
   signingPlace?: string;
   paymentMethod?: string;
   taxRate?: number;
@@ -48,5 +48,4 @@ export interface MaterialPurchaseContractDto {
   taxAmount?: number;
   extraAmount?: number;
   entries?: Array<MaterialPurchaseContractEntryDto>;
-  receivers?: Array<MaterialPurchaseReceiverDto>;
 }

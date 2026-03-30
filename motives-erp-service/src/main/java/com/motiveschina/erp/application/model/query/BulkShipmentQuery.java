@@ -6,8 +6,11 @@ import lombok.Data;
 import java.time.LocalDate;
 
 @Data
-@Schema(description = "走货计划查询条件")
+@Schema(description = "出货单查询条件")
 public class BulkShipmentQuery {
+
+    @Schema(description = "出货单号")
+    private String no;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -32,4 +35,7 @@ public class BulkShipmentQuery {
 
     @Schema(description = "款式ID")
     private Long styleId;
+
+    @Schema(description = "是否已做成本")
+    private Boolean isCost;
 }

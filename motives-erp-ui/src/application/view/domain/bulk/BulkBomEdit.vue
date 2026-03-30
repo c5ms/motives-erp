@@ -129,7 +129,7 @@
                   </div>
                 </el-table-column>
                 <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="订单数量" prop="bulkOrderItem.totalQuantity" width="110"/>
-                <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="订料单耗" prop="materialConsumption" width="110"/>
+                <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="采购单耗" prop="purchaseConsumption" width="110"/>
                 <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="100"/>
               </el-table>
             </div>
@@ -143,6 +143,7 @@
                 <app-tag v-if="row.isCustomerSpecified" type="warning">客户指定</app-tag>
               </div>
               <div class="text-xs text-gray-500 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span v-if="row.material?.invoiceName">开票品名：{{ row.material.invoiceName }}</span>
                 <span v-if="row.material?.code">编号：{{ row.material.code }}</span>
                 <span v-if="row.material?.supplierArticle">供应商品号：{{ row.material.supplierArticle }}</span>
                 <span v-if="(row.bulkMaterial?.customerMaterialCode || row.material?.customerArticle)">

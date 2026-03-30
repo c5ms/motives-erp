@@ -32,6 +32,14 @@ public class InvoiceController {
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
+    @Operation(summary = "发票登记-分页查询可选发票")
+    @GetMapping("invoice.queryForInvoiceMatchRequest")
+    public PageResult<InvoiceDto> queryForInvoiceMatchRequest(@ParameterObject InvoiceQuery query,
+                                                              @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
+        var page = invoiceService.queryForInvoiceMatchRequest(query, pageable);
+        return PageResult.of(page.getContent(), page.getTotalElements());
+    }
+
     @Operation(summary = "根据ID获取")
     @GetMapping("invoice.getById")
     public Optional<InvoiceDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
@@ -54,6 +62,12 @@ public class InvoiceController {
     @PostMapping("invoice.submit")
     public InvoiceDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         return invoiceService.submit(id);
+    }
+
+    @Operation(summary = "取消（已提交→已取消）")
+    @PostMapping("invoice.cancelInvoice")
+    public InvoiceDto cancelInvoice(@Parameter(description = "ID") @RequestParam Long id) {
+        return invoiceService.cancelInvoice(id);
     }
 
     @Operation(summary = "上传PDF并导入生成发票")

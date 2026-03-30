@@ -12,7 +12,7 @@
             <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
           </div>
         </div>
-        <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
+        <div  class="text-xs flex flex-wrap space-x-2">
           <div v-if="showMain" class="text-nowrap" title="品名">
             <span class="text-gray-400">品名：</span>
             <span>{{ material?.invoiceName || '-' }}</span>
@@ -28,14 +28,10 @@
             </span>
             <span v-else>-</span>
           </div>
-         <!--  <div v-if="showOthers" class="text-nowrap">
-            <span class="text-gray-400">纱织：</span>
-            <span>{{ material?.construction || '-' }}</span>
+          <div v-if="showMain" class="text-nowrap">
+            <span class="text-gray-400">成分：</span>
+            <span :title="material?.composition">{{ material?.composition }}</span>
           </div>
-          <div v-if="showOthers" class="text-nowrap">
-            <span class="text-gray-400">密度：</span>
-            <span>{{ material?.density || '-' }}</span>
-          </div> -->
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">克重：</span>
             <span>{{ material?.weight }}</span>
@@ -50,10 +46,6 @@
               <span>{{ material?.conversionRate }}</span>
               <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
             </div>
-          </div>
-          <div v-if="showMain" class="text-nowrap">
-            <span class="text-gray-400">成分：</span>
-            <span :title="material?.composition">{{ material?.composition }}</span>
           </div>
         </div>
       </div>

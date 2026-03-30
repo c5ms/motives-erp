@@ -47,6 +47,9 @@
           <el-form-item label="签约地点" prop="signingPlace">
             <el-input v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
           </el-form-item>
+          <el-form-item :rules="signingDateRules" label="签订日期" prop="signingDate">
+            <el-date-picker v-model="contractDetail.data.signingDate" clearable placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD"/>
+          </el-form-item>
           <el-form-item label="税率" prop="taxRate">
             <el-input v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" :precision="2" type="number">
               <template #suffix>%</template>
@@ -71,7 +74,10 @@
           <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :can-edit="!!contractDetail.data.$action?.edit" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receiver-list="contractDetail.data.receivers || []" @saved="loadContract"/>
+          <purchase-contract-entries v-if="contractDetail.data" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []"/>
+        </el-tab-pane>
+        <el-tab-pane label="附加费用">
+          <contract-fees-panel v-if="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" @saved="loadContract"/>
         </el-tab-pane>
       </el-tabs>
       <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -103,6 +109,7 @@ import PurchaseContractEntries from "@/application/view/domain/material/Material
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import ContractFeesPanel from "./ContractFeesPanel.vue";
 
 const props = defineProps<{
   id: number;
@@ -113,6 +120,7 @@ const emits = defineEmits(['saved', 'deleted', 'revoked'])
 const contractDetail = useDataDetail<MaterialPurchaseContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
 const formDisabled = computed(() => !contractDetail.isEditing)
+const signingDateRules = computed(() => [{required: true, message: '签订日期必填'}])
 
 const loadContract = async () => {
   try {

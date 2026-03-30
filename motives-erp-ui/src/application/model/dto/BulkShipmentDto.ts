@@ -12,6 +12,8 @@ import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
+  /** 出货单号 */
+  no?: string;
   version?: number;
   createAt?: string;
   updateAt?: string;
@@ -62,11 +64,28 @@ export interface BulkShipmentDto {
   remark?: string;
   status?: string;
   isFinal?: boolean;
-  isStocked?: boolean;
   cusExpRequestNo?: string;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
   /** 项号（订舱导出排序/合并） */
   itemNo?: number;
+  /** 是否已做成本 */
+  isCost?: boolean;
+  /** 成本单ID */
+  costId?: number;
+  /** 成本单编号 */
+  costNo?: string;
+  /** 成本单状态 */
+  costStatus?: string;
+  /** 物料成本 */
+  materialCost?: number;
+  /** 加工成本 */
+  processingCost?: number;
+  /** 运输成本 */
+  shippingCost?: number;
+  /** 总成本 */
+  totalCost?: number;
+  /** 货币 */
+  currency?: string;
 }

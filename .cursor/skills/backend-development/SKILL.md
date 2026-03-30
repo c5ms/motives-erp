@@ -14,6 +14,7 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 3. **查阅依赖**：调用关系与禁止行为 → `references/dependencies.md`
 4. **参考场景**：通用业务场景 → `references/scenarios.md`
 5. **DTO/Converter**：转换设计 → `references/dto-converter.md`
+6. **列表查询 API**（多条件分页）：→ `references/query-api.md`（对照 `search-api.md` 的搜索接口）
 
 ## 快速索引
 
@@ -26,6 +27,7 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 | DTO/Converter 设计 | `references/dto-converter.md` |
 | Repository 设计 | `references/repository.md` |
 | 搜索接口开发 | `references/search-api.md` |
+| 分页查询接口（列表） | `references/query-api.md` |
 
 | 模板 | 文件 |
 |------|------|
@@ -70,3 +72,4 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 - **Service 负责转换**：使用 Converter 完成实体↔DTO
 - **领域不做用例**：不写 submit/canXxx 方法
 - **避免魔法值**：单号用 `DomainConstants.BIZ_XXX`，状态用枚举
+- **优先使用 Hutool**：减少手写 null 检查，代码更简洁可靠，比如BigDecima,Boolean,集合，字符串的操作。

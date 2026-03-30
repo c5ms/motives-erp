@@ -50,9 +50,15 @@ public class MaterialRequestController {
 
     @Operation(summary = "继续采购")
     @PostMapping("materialRequest.pendingPurchase")
-    public MaterialRequestDto pendingPurchase(@Parameter(description = "物料采购计划ID") @RequestParam Long planId) {
+    public MaterialRequestDto pendingPurchase(@Parameter(description = "物料采购计划 ID") @RequestParam Long planId) {
         return materialRequestService.pendingPurchase(planId);
     }
 
+    @Operation(summary = "查询可收料工厂列表", description = "根据物料需求 ID 查询大货订单关联的排产工厂列表")
+    @GetMapping("materialRequest.getReceiveFactories")
+    public List<FactoryDto> getReceiveFactories(@Parameter(description = "物料需求 ID") @RequestParam Long id) {
+        return materialRequestService.getReceiveFactories(id);
+
+}
 
 }

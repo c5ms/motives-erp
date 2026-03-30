@@ -101,6 +101,106 @@ public class MaterialPurchaseContractService {
 
 ---
 
+## 上下游实体关系
+
+### 设计原则
+
+下游业务依赖上游时，**下游实体存储上游的一对一实体关系**，而非只存 ID。
+
+```
+BulkOrder（大货订单）
+    ↓
+ProductionSchedule（排产）
+    ├─ 继承 customer（从 BulkOrder 带出并持久化）
+    ├─ 继承 style（从 BulkOrder 带出并持久化）
+    └─ 关联 factory
+    ↓
+BulkShipment（走货单）
+    ├─ 继承 customer
+    ├─ 继承 style
+    ├─ 继承 bulkOrder
+    └─ 继承 factory（从 ProductionSchedule）
+```
+
+### 实体设计
+
+```java
+@Entity
+public class ProductionSchedule extends AbstractDomainRoot {
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;  // 关联上游订单
+    
+    // 从上游继承并持久化
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;    // 从 BulkOrder 带出
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;          // 从 BulkOrder 带出
+    
+    // 创建时从上游带出
+    public static ProductionSchedule create(BulkOrder bulkOrder) {
+        var schedule = new ProductionSchedule();
+        schedule.setBulkOrder(bulkOrder);
+        schedule.setCustomer(bulkOrder.getCustomer());  // 继承
+        schedule.setStyle(bulkOrder.getStyle());        // 继承
+        return schedule;
+    }
+}
+```
+
+### 优点
+
+| 维度 | 说明 |
+|------|------|
+| 查询效率 | 实体直接关联，减少 JOIN 层级 |
+| DTO 简化 | 嵌入 VO 即可，无需手动填充冗余字段 |
+| 前端渲染 | 统一访问方式：`row.style?.styleNo` |
+
+---
+
+## DTO 设计
+
+### 嵌入 VO，避免冗余字段
+
+**❌ 错误：**
+```java
+public class BulkShipmentCostDto {
+    private String styleNo;           // 冗余
+    private String styleDescription;  // 冗余
+    private String customerName;      // 冗余
+}
+```
+
+**✅ 正确：**
+```java
+public class BulkShipmentCostDto {
+    private Long styleId;
+    private StyleVo style;       // 包含 styleNo、styleDescription
+    
+    private Long customerId;
+    private CustomerVo customer; // 包含 shortName、name
+}
+```
+
+### Converter 填充
+
+```java
+if (entity.getStyle() != null) {
+    dto.setStyleId(entity.getStyle().getId());
+    var styleVo = new StyleVo();
+    styleVo.setId(entity.getStyle().getId());
+    styleVo.setStyleNo(entity.getStyle().getStyleNo());
+    styleVo.setStyleDescription(entity.getStyle().getStyleDescription());
+    dto.setStyle(styleVo);
+}
+```
+
+---
+
 ## Repository 设计
 
 ### 简单模式

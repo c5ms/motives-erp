@@ -1,8 +1,9 @@
 import client from "@/framework/util/apiClient.ts";
 import type { MaterialPurchaseReceiptQuery } from "@/application/model/query/MaterialPurchaseReceiptQuery";
-import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto"
-import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
+import type { MaterialPurchaseReceiptDto, DeliveryInfo } from "@/application/model/dto/MaterialPurchaseReceiptDto"
+import type { MaterialPurchaseContractEntryDto } from "@/application/model/dto/MaterialPurchaseContractEntryDto"
 import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
+import type { ProductionMaterialRequestDto } from "@/application/model/dto/ProductionMaterialRequestDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const materialPurchaseReceiptApi = {
@@ -26,12 +27,28 @@ const materialPurchaseReceiptApi = {
     return client.post(`materialPurchaseReceipt.delete?id=${id}`)
   },
 
-  listAvailablePurchase(receiptId: number) {
-    return client.get<MaterialPurchaseScheduleDto[]>(`materialPurchaseReceipt.listAvailablePurchase?receiptId=${receiptId}`)
+  listAvailableContractEntries(receiptId: number) {
+    return client.get<MaterialPurchaseContractEntryDto[]>(`materialPurchaseReceipt.listAvailableContractEntries?receiptId=${receiptId}`)
   },
 
-  addItemsFromPurchases(receiptId: number, purchaseIds: number[]) {
-    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItemsFromPurchases?receiptId=${receiptId}`, purchaseIds)
+  addItem(receiptId: number, contractEntryId: number, productionMaterialRequestId: number, dispatchQty?: number) {
+    const params = new URLSearchParams({
+      receiptId: String(receiptId),
+      contractEntryId: String(contractEntryId),
+      productionMaterialRequestId: String(productionMaterialRequestId)
+    });
+    if (dispatchQty !== undefined) {
+      params.append('dispatchQty', String(dispatchQty));
+    }
+    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItem?${params.toString()}`)
+  },
+
+  addItems(receiptId: number, contractEntryId: number, requests: Array<{productionMaterialRequestId: number; dispatchQty?: number}>) {
+    const params = new URLSearchParams({
+      receiptId: String(receiptId),
+      contractEntryId: String(contractEntryId)
+    });
+    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItems?${params.toString()}`, requests);
   },
 
   removeItem(receiptId: number, itemId: number) {
@@ -49,6 +66,14 @@ const materialPurchaseReceiptApi = {
   revoke(id: number) {
     return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.revoke?id=${id}`)
   },
+
+  listAvailableProductionMaterialRequests(contractEntryId: number) {
+    return client.get<ProductionMaterialRequestDto[]>(`materialPurchaseReceipt.listAvailableProductionMaterialRequests?contractEntryId=${contractEntryId}`)
+  },
+
+  saveDeliveryInfos(receiptId: number, deliveryInfos: DeliveryInfo[]) {
+    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.saveDeliveryInfos?receiptId=${receiptId}`, deliveryInfos)
+  }
 };
 
 export default materialPurchaseReceiptApi;

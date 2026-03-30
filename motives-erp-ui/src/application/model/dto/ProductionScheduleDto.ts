@@ -3,6 +3,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
 import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
+import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
@@ -17,6 +18,8 @@ export interface ProductionScheduleDto {
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
+  sasNptsEmlHeadId?: number;
+  sasNptsEmlHeadRcvgdEtpsNm?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;
@@ -44,6 +47,6 @@ export interface ProductionScheduleDto {
   extraAmount?: number;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
-  /** 手册工厂（来自加贸手册的加工厂） */
-  emlFactory?: Partial<FactoryDto>;
+  /** 排产明细（按订单条目） */
+  items?: Array<ProductionScheduleItemDto>;
 }

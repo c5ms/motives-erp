@@ -16,10 +16,6 @@ public enum StockTransactionBiz implements DomainEnum {
      */
     MATERIAL_PURCHASE_RECEIPT,
     /**
-     * 采购退料
-     */
-    MATERIAL_PURCHASE_RETURN,
-    /**
      * 采购调拨
      */
     MATERIAL_TRANSFER,

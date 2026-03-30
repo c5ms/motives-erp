@@ -42,7 +42,7 @@
           </el-table-column>
           <el-table-column label="原因" prop="transferReason" min-width="120" show-overflow-tooltip/>
           <el-table-column label="件数" align="right" width="90">
-            <template #default="{ row }">{{ row.fromSchedule?.quantity != null ? utils.formatter.number(row.fromSchedule.quantity) : "–" }}</template>
+            <template #default="{ row }">{{ row.fromSchedule?.scheduleQty != null ? utils.formatter.number(row.fromSchedule.scheduleQty) : "–" }}</template>
           </el-table-column>
         </el-table>
       </template>

@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -23,9 +24,6 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 库存主实体 - 记录物料的存储状态
- */
 @Getter
 @Setter
 @FieldNameConstants
@@ -33,102 +31,79 @@ import java.time.LocalDateTime;
 @Table(name = "stock")
 public class Stock extends AbstractDomainRoot {
 
-    // 库存状态：正常/出清
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private StockStatus status;
 
-    // 库存类型：大货物料/客户备料/自主备料/生产余料/样衣
     @Column(name = "stock_type")
     @Enumerated(EnumType.STRING)
     private StockType stockType;
 
-    // 款式
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "style_id")
     private Style style;
 
-    // 物料
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
 
-    // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    // 关联大货单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 关联采购单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")
     private MaterialPurchaseOrder materialPurchaseOrder;
 
-    // 关联采购
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_id")
     private MaterialPurchaseSchedule materialPurchaseSchedule;
 
-    // 关联调拨
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_transfer_id")
     private MaterialTransferSchedule materialTransfer;
 
-    // 关联打样单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sample_order_id")
     private SampleOrder sampleOrder;
 
-    // 关联工厂 (大货物料使用)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
-    // 关联仓库 (备料/余料/样衣使用)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "warehouse_id")
     private Warehouse warehouse;
 
-    // 关联供应商 (从物料自动带出)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    // 单价
     @Column(name = "unit_price")
     private BigDecimal unitPrice;
 
-    // 库存数量：总数、可用数、锁定数
     @Embedded
     private StockQty quantity;
 
-    // 总价值 = 单价 × 总数量
     @Column(name = "total_value")
     private BigDecimal totalValue;
 
-    // 是否共享：所有部门可用
     @Column(name = "is_shared")
     private Boolean shared = false;
 
-    // 是否锁定：禁止变动
     @Column(name = "is_locked")
     private Boolean locked = false;
 
-    // 最后入库时间
     @Column(name = "stock_in_time")
     private LocalDateTime stockInTime;
 
-    // 最后出库时间
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    /**
-     * 根据采购计划创建大货物料/备料库存（采购收料入库时使用）。能从 schedule 取到的关联在此处写入，其余由调用方按 id 加载后 set。
-     */
     public static Stock createForPurchase(MaterialPurchaseSchedule schedule, Factory factory, BigDecimal unitPrice, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
@@ -154,9 +129,26 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    /**
-     * 样衣库存：签收入库时创建，按款+客户维度
-     */
+    public static Stock createForPurchaseReceipt(MaterialPurchaseReceiptItem item, BigDecimal unitPrice, LocalDateTime stockInTime) {
+        Stock newStock = new Stock();
+        newStock.status = StockStatus.NORMAL;
+        newStock.stockType = StockType.BULK_MATERIAL;
+        newStock.factory = item.getReceiveFactory();
+        newStock.material = item.getMaterial();
+        newStock.supplier = item.getSupplier();
+        newStock.unitPrice = unitPrice != null ? unitPrice : BigDecimal.ZERO;
+        newStock.quantity = StockQty.zero();
+        newStock.totalValue = BigDecimal.ZERO;
+        newStock.shared = false;
+        newStock.locked = false;
+        newStock.stockInTime = stockInTime != null ? stockInTime : LocalDateTime.now();
+        newStock.stockOutTime = null;
+        if (item.getProductionSchedule() != null) {
+            newStock.bulkOrder = item.getProductionSchedule().getBulkOrder();
+        }
+        return newStock;
+    }
+
     public static Stock createForSampleReceipt(SampleOrder order, SampleOrderReceipt receipt, Style style, Customer customer, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
@@ -174,9 +166,6 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    /**
-     * 调拨收料：在目标工厂创建新库存，维度与源库存一致（物料、供应商、类型、大货/客户等），工厂为收料工厂
-     */
     public static Stock createForTransferReceive(Stock sourceStock, MaterialTransferSchedule schedule, Factory receiveFactory, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
@@ -199,9 +188,6 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    /**
-     * 根据交易汇总结果更新数量与状态（由 sum(StockTransaction.changeQty) 得到 totalQty 后调用）
-     */
     public void updateQuantity(BigDecimal totalQty) {
         BigDecimal effectiveTotalQty = totalQty != null ? totalQty : BigDecimal.ZERO;
         quantity = StockQty.of(effectiveTotalQty);

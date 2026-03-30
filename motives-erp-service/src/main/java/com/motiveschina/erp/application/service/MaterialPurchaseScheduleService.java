@@ -10,7 +10,6 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRep
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -31,7 +30,6 @@ public class MaterialPurchaseScheduleService {
 
     private final MaterialManager materialManager;
 
-    private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
@@ -50,8 +48,6 @@ public class MaterialPurchaseScheduleService {
                 return b.like(bulkOrderSubquery, "%" + query.getBulkOrderNo() + "%");
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateFrom()))
-            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(MaterialPurchaseSchedule.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .getSpec();
         var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
@@ -80,9 +76,7 @@ public class MaterialPurchaseScheduleService {
         purchaseSchedule.tidy();
         purchaseSchedule.setMaterial(material);
         purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());
-        purchaseSchedule.setDeliveryDate(dto.getDeliveryDate());
         purchaseSchedule.setRemark(dto.getRemark());
-        purchaseSchedule.setReceiveFactory(null != dto.getReceiveFactoryId() ? factoryRepository.require(dto.getReceiveFactoryId()) : null);
         purchaseSchedule.tidy();
         materialManager.createSchedule(purchaseSchedule);
         return materialPurchaseScheduleConverter.toDto(purchaseSchedule);

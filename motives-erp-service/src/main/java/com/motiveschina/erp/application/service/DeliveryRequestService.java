@@ -2,30 +2,32 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
-import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -34,6 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -46,14 +49,13 @@ public class DeliveryRequestService {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
-    private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
+    private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
@@ -80,14 +82,7 @@ public class DeliveryRequestService {
                 subBulk.select(rootBulk.get("id"));
                 subBulk.where(b.equal(rootBulk.get("deliveryRequestId"), root.get("id")),
                     b.like(rootBulk.get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
-
-                var subMat = q.subquery(Long.class);
-                var rootMat = subMat.from(com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment.class);
-                subMat.select(rootMat.get("id"));
-                subMat.where(b.equal(rootMat.get("deliveryRequestId"), root.get("id")),
-                    b.like(rootMat.get("purchaseSchedule").get("bulkOrder").get("no"), "%" + query.getBulkOrderNo().trim() + "%"));
-
-                return b.or(b.exists(subBulk), b.exists(subMat));
+                return b.exists(subBulk);
             })
             .getSpec();
         var page = deliveryRequestRepository.findAll(spec, pageable);
@@ -134,7 +129,6 @@ public class DeliveryRequestService {
         request.setActualPackingNo(dto.getActualPackingNo());
         request.setRemark(dto.getRemark());
         request.setTradeMode(dto.getTradeMode());
-        // 走货发票号：仅物料类型允许手工维护，大货保持来自走货计划的汇总
         if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             request.setInvoiceNo(dto.getInvoiceNo());
         }
@@ -154,7 +148,7 @@ public class DeliveryRequestService {
         AssertionUtils.must(request.canDelete(), "仅草稿可删除");
         var shipments = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         for (var bulkShipment : shipments) {
-            bulkShipment.cancelDelivery();
+            bulkShipment.setDeliveryRequestId(null);
             bulkShipmentRepository.save(bulkShipment);
         }
         materialPurchaseShipmentRepository.deleteAll(materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId));
@@ -175,11 +169,11 @@ public class DeliveryRequestService {
         var requiredCompanyId = getRequiredCompanyIdForRequest(requestId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
 
-        // 批量选择校验：所选走货计划内部也必须一致
         validateCompanyConsistencyForBulkSelection(requiredCompanyId, bulkShipments);
         validateIncotermsConsistencyForBulkSelection(requiredIncoterms, bulkShipments);
 
         for (var ship : bulkShipments) {
+            AssertionUtils.must(ship.getStatus() == BulkShipmentStatus.DRAFT, "只能选择草稿状态的走货计划");
             AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提出运委托的走货计划");
             if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), ship.getIncoterms())) {
                 AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选走货计划价格条款为：" + (ship.getIncoterms() != null ? ship.getIncoterms() : "未填"));
@@ -188,7 +182,7 @@ public class DeliveryRequestService {
             if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
                 AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选走货计划往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
-            ship.requestDelivery(requestId);
+            ship.setDeliveryRequestId(requestId);
             bulkShipmentRepository.save(ship);
         }
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
@@ -200,7 +194,7 @@ public class DeliveryRequestService {
     public DeliveryRequestDto removeBulk(Long requestId, Long bulkShipmentId) {
         var request = deliveryRequestRepository.require(requestId);
         var bulkShipment = bulkShipmentRepository.require(bulkShipmentId);
-        bulkShipment.cancelDelivery();
+        bulkShipment.setDeliveryRequestId(null);
         bulkShipmentRepository.save(bulkShipment);
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
@@ -234,7 +228,6 @@ public class DeliveryRequestService {
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
-    /** 本委托下已有走货/采购物料出运的价格条款（一致时返回唯一值，无或空则 empty） */
     private Optional<String> getRequiredIncotermsForRequest(Long requestId) {
         var bulkIncoterms = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(BulkShipment::getIncoterms).filter(StringUtils::isNotBlank);
@@ -247,7 +240,6 @@ public class DeliveryRequestService {
         return distinct.isEmpty() ? Optional.empty() : Optional.of(distinct.get(0));
     }
 
-    /** 本委托下已有走货/采购物料出运的往来账户（公司抬头）ID（一致时返回唯一值；多值直接抛错） */
     private Optional<Long> getRequiredCompanyIdForRequest(Long requestId) {
         var bulkCompanyIds = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(this::resolveCompanyId)
@@ -270,16 +262,17 @@ public class DeliveryRequestService {
         return company != null ? company.getId() : null;
     }
 
-    private Long resolveCompanyId(MaterialPurchaseSchedule schedule) {
-        if (schedule == null) return null;
-        var contract = schedule.getContract();
+    private Long resolveCompanyId(MaterialPurchaseShipment shipment) {
+        if (shipment == null) return null;
+        var contract = shipment.getContract();
         var company = contract != null ? contract.getCompany() : null;
         return company != null ? company.getId() : null;
     }
 
-    private Long resolveCompanyId(MaterialPurchaseShipment shipment) {
-        if (shipment == null) return null;
-        var contract = shipment.getContract();
+    private Long resolveCompanyId(MaterialPurchaseReceiptItem item) {
+        if (item == null) return null;
+        var contractEntry = item.getContractEntry();
+        var contract = contractEntry != null ? contractEntry.getContract() : null;
         var company = contract != null ? contract.getCompany() : null;
         return company != null ? company.getId() : null;
     }
@@ -294,10 +287,10 @@ public class DeliveryRequestService {
         }
     }
 
-    private void validateCompanyConsistencyForScheduleSelection(Optional<Long> requiredCompanyId, List<MaterialPurchaseSchedule> selections) {
+    private void validateCompanyConsistencyForReceiptItemSelection(Optional<Long> requiredCompanyId, List<MaterialPurchaseReceiptItem> selections) {
         var distinct = selections.stream().map(this::resolveCompanyId).filter(Objects::nonNull).distinct().toList();
         if (distinct.size() > 1) {
-            AssertionUtils.must(false, "本次选择的采购计划涉及多个往来账户（公司抬头不一致），请先拆分选择：" + companyNames(distinct));
+            AssertionUtils.must(false, "本次选择的收料条目涉及多个往来账户（公司抬头不一致），请先拆分选择：" + companyNames(distinct));
         }
         if (requiredCompanyId.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredCompanyId.get(), distinct.get(0))) {
             AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），本次选择为：" + companyNames(distinct));
@@ -314,14 +307,14 @@ public class DeliveryRequestService {
         }
     }
 
-    private void validateIncotermsConsistencyForScheduleSelection(Optional<String> requiredIncoterms, List<MaterialPurchaseSchedule> selections) {
+    private void validateIncotermsConsistencyForReceiptItemSelection(Optional<String> requiredIncoterms, List<MaterialPurchaseReceiptItem> selections) {
         var distinct = selections.stream()
-            .map(s -> s.getContract() != null ? s.getContract().getIncoterms() : null)
+            .map(i -> i.getContractEntry() != null && i.getContractEntry().getContract() != null ? i.getContractEntry().getContract().getIncoterms() : null)
             .filter(StringUtils::isNotBlank)
             .distinct()
             .toList();
         if (distinct.size() > 1) {
-            AssertionUtils.must(false, "本次选择的采购计划存在多种价格条款，请先拆分选择：" + String.join("、", distinct));
+            AssertionUtils.must(false, "本次选择的收料条目存在多种价格条款，请先拆分选择：" + String.join("、", distinct));
         }
         if (requiredIncoterms.isPresent() && !distinct.isEmpty() && !Objects.equals(requiredIncoterms.get(), distinct.get(0))) {
             AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），本次选择为：" + String.join("、", distinct));
@@ -343,50 +336,37 @@ public class DeliveryRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequestDto addMaterials(Long requestId, List<Long> purchaseScheduleIds) {
+    public DeliveryRequestDto addMaterials(Long requestId, List<Long> receiptItemIds) {
         var request = deliveryRequestRepository.require(requestId);
         AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可添加物料");
         AssertionUtils.must(request.getGoodType() == DeliveryGoodType.MATERIAL, "仅物料类型委托可添加采购物料");
         var requiredIncoterms = getRequiredIncotermsForRequest(requestId);
         var requiredCompanyId = getRequiredCompanyIdForRequest(requestId);
-        var schedules = materialPurchaseScheduleRepository.findAllById(purchaseScheduleIds);
+        var receiptItems = receiptItemRepository.findAllById(receiptItemIds);
 
-        // 批量选择校验：所选采购计划内部也必须一致
-        validateCompanyConsistencyForScheduleSelection(requiredCompanyId, schedules);
-        validateIncotermsConsistencyForScheduleSelection(requiredIncoterms, schedules);
+        validateCompanyConsistencyForReceiptItemSelection(requiredCompanyId, receiptItems);
+        validateIncotermsConsistencyForReceiptItemSelection(requiredIncoterms, receiptItems);
 
-        for (var schedule : schedules) {
-            var contractIncoterms = schedule.getContract() != null ? schedule.getContract().getIncoterms() : null;
+        for (var item : receiptItems) {
+            var contract = item.getContractEntry() != null ? item.getContractEntry().getContract() : null;
+            var contractIncoterms = contract != null ? contract.getIncoterms() : null;
             if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), contractIncoterms)) {
-                AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选采购计划合同价格条款为：" + (contractIncoterms != null ? contractIncoterms : "未填"));
+                AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选收料条目合同价格条款为：" + (contractIncoterms != null ? contractIncoterms : "未填"));
             }
-            var companyId = resolveCompanyId(schedule);
+            var companyId = resolveCompanyId(item);
             if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
-                AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选采购计划往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
+                AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选收料条目往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
-            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndPurchaseScheduleId(requestId, schedule.getId()), "采购计划已加入本委托");
+            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndReceiptItem_Id(requestId, item.getId()), "收料条目已加入本委托");
             var shipment = new MaterialPurchaseShipment();
             shipment.setDeliveryRequestId(requestId);
-            shipment.setPurchaseSchedule(schedule);
-            shipment.setContract(schedule.getContract());
-            shipment.setIncoterms(schedule.getContract() != null ? schedule.getContract().getIncoterms() : null);
-            shipment.setBulkOrderId(schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null);
-            shipment.setCustomer(schedule.getCustomer());
-            shipment.setStyle(schedule.getStyle());
-            shipment.setMaterial(schedule.getMaterial());
-            shipment.setSupplier(schedule.getSupplier());
+            shipment.setReceiptItem(item);
+            shipment.setContract(contract);
+            shipment.setIncoterms(contractIncoterms);
+            shipment.setMaterial(item.getMaterial());
+            shipment.setSupplier(item.getSupplier());
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
-            shipment.setShipQuantity(schedule.getPurchaseQuantity());
-            // 大货物料：用关联订单排产的加贸手册；备料：用采购单计划加贸手册；项号默认空
-            if (schedule.getBulkOrder() != null) {
-                var ps = productionScheduleRepository.findByBulkOrderId(schedule.getBulkOrder().getId()).orElse(null);
-                shipment.setEmlHead(ps != null ? ps.getEmlHead() : null);
-                shipment.setEmlItemNo(null);
-            } else if (schedule.getPurchaseOrder() != null) {
-                var order = schedule.getPurchaseOrder();
-                shipment.setEmlHead(order.getPlanEmlHead());
-                shipment.setEmlItemNo(null);
-            }
+            shipment.setShipQuantity(item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO);
             shipment.tidy();
             materialPurchaseShipmentRepository.save(shipment);
         }
@@ -414,33 +394,18 @@ public class DeliveryRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(Long requestId) {
+    public List<MaterialPurchaseReceiptItemDto> listAvailableReceiptItems(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        // 已加入本委托的采购计划 ID，不再在可选项中展示
-        Set<Long> alreadyAddedScheduleIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
-            .map(MaterialPurchaseShipment::getPurchaseSchedule)
+        Set<Long> alreadyAddedItemIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(MaterialPurchaseShipment::getReceiptItem)
             .filter(Objects::nonNull)
-            .map(MaterialPurchaseSchedule::getId)
+            .map(item -> item.getId())
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
-        var spec = Specifications.query(MaterialPurchaseSchedule.class)
-            .and((root, query, criteriaBuilder) -> {
-                if (query.getResultType() == MaterialPurchaseSchedule.class) {
-                    root.fetch("material", JoinType.LEFT);
-                    root.fetch("supplier", JoinType.LEFT);
-                    root.fetch("contract", JoinType.LEFT);
-                    query.distinct(true);
-                }
-                return criteriaBuilder.conjunction();
-            })
-            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("status"), MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE))
-            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("customer").get("id"), request.getCustomer().getId()))
-            .and((root, query, criteriaBuilder) -> criteriaBuilder.equal(root.get("isShipped"), false))
-            .and(!alreadyAddedScheduleIds.isEmpty(), (root, query, criteriaBuilder) -> criteriaBuilder.not(root.get("id").in(alreadyAddedScheduleIds)))
-            .getSpec();
-        return materialPurchaseScheduleRepository.findAll(spec)
-            .stream()
-            .map(materialPurchaseScheduleConverter::toDto)
+        var availableItems = receiptItemRepository.findItemsForShipment(MaterialPurchaseReceiptStatus.EFFECTIVE);
+        return availableItems.stream()
+            .filter(item -> !alreadyAddedItemIds.contains(item.getId()))
+            .map(receiptItemConverter::toDto)
             .toList();
     }
 
@@ -453,8 +418,8 @@ public class DeliveryRequestService {
                 if (dto.getId() == null) continue;
                 var shipment = materialPurchaseShipmentRepository.require(dto.getId());
                 AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
-                var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : java.math.BigDecimal.ZERO;
-                AssertionUtils.must(qty.compareTo(java.math.BigDecimal.ZERO) >= 0, "出运数量不能为负");
+                var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : BigDecimal.ZERO;
+                AssertionUtils.must(qty.compareTo(BigDecimal.ZERO) >= 0, "出运数量不能为负");
                 shipment.setHsCode(dto.getHsCode());
                 shipment.setSupplierCustoms(Boolean.TRUE.equals(dto.getSupplierCustoms()));
                 shipment.setBrand(dto.getBrand());

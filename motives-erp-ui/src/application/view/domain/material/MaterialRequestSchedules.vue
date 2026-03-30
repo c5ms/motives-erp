@@ -7,151 +7,108 @@
     <div class="space-y-4">
       <div>
         <div class="text-sm font-semibold text-gray-700 mb-2">采购计划</div>
-        <el-table :data="schedules" border highlight-current-row row-key="id">
+        <el-table :data="schedules" border highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="合同" v-slot="{row}" width="220">
-            <div class="rich-cell-box h-17">
+          <el-table-column label="合同" width="160">
+            <template #default="{row}">
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-              <div v-else class="flex items-center space-x-2">
-                <span class="text-gray-500">未做合同</span>
+              <template v-else>
+                <span class="text-gray-400">未做合同</span>
                 <el-button v-if="!request.isCompleted" :icon="Document" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
-              </div>
-              <div v-if="row.unitPrice" class="text-xs text-orange-500">
-                <span>单价</span>
-                {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
-                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
-              </div>
-              <div v-if="row.unitPrice" class="text-xs text-orange-500">
-                <span>共计</span>
-                {{ formatMoney(row.purchaseAmount + row.extraAmount, row.currency) }}
-              </div>
-            </div>
+              </template>
+            </template>
           </el-table-column>
-          <el-table-column label="采购物料" v-slot="{row}" min-width="250">
-            <material-cell :columns="2" :material="row.material" show-main border/>
+          <el-table-column label="物料名称" prop="material.invoiceName" min-width="140">
+            <template #default="{row}">{{ row.material?.invoiceName || row.material?.name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="供应商" v-slot="{row}" width="150">
-            <supplier-cell :supplier="row.supplier" border/>
+          <el-table-column label="物料分类" width="100">
+            <template #default="{row}">
+              <app-dict-render v-if="row.material?.category" :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" plain/>
+            </template>
           </el-table-column>
-          <el-table-column label="收料工厂" v-slot="{row}" width="150">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+          <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+          <el-table-column label="颜色" prop="material.color" width="80"/>
+          <el-table-column label="规格" prop="material.specification" width="100"/>
+          <el-table-column label="成分" prop="material.composition" width="100"/>
+          <el-table-column label="供应商" width="120">
+            <template #default="{row}">{{ row.supplier?.shortName || row.supplier?.name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="到料情况" v-slot="{row}" width="260">
-            <div class="rich-cell-box">
-              <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.purchaseQuantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
-              </div>
-              <div class="text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">交期：</span>
-                  <span>{{ row.deliveryDate || '-' }}</span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
-                    <span class="text-gray-500">数量:</span>
-                    <span class="text-gray-800 font-semibold">
-                        {{ utils.formatter.number((row.purchaseQuantity || 0) * row.material.conversionRate, {digits: 2}) }}
-                        {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
-                    </span>
-                  </template>
-                </div>
-              </div>
-              <div class="text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">采购:</span>
-                  <span class="text-gray-800 font-semibold">
-                      {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}
-                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">到料：</span>
-                  <span class="text-orange-600">
-                    {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
-                     {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
-                </div>
-              </div>
-            </div>
+          <el-table-column label="采购数量" width="120" align="right">
+            <template #default="{row}">
+              {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) }}
+              {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
+            </template>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
+          <el-table-column label="单价" width="120" align="right">
+            <template #default="{row}">
+              <span v-if="row.unitPrice">{{ formatMoney(row.unitPrice, row.currency) }}/{{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="金额" width="120" align="right">
+            <template #default="{row}">
+              <span v-if="row.purchaseAmount">{{ formatMoney(row.purchaseAmount + (row.extraAmount || 0), row.currency) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="备注" prop="remark" show-overflow-tooltip width="120"/>
         </el-table>
       </div>
 
       <div v-if="transfers.length > 0">
         <div class="text-sm font-semibold text-gray-700 mb-2">调拨计划</div>
-        <el-table :data="transfers" border highlight-current-row row-key="id">
+        <el-table :data="transfers" border highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="单据" v-slot="{row}" width="220">
-            <div class="rich-cell-box h-17">
-              <div class="font-semibold">
-                <span v-if="row.transferStatus === 'ORDER_DRAFT' || row.transferStatus === 'ORDER_EFFECTIVE'">已入调拨单</span>
-                <span v-else class="text-gray-500">未做调拨</span>
-              </div>
-              <div v-if="row.unitPrice" class="text-xs text-orange-500">
-                <span>单价：</span>
-                {{ formatMoney(row.unitPrice, row.currency) }}
-                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
-                /
-                {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
-              </div>
-              <div v-if="row.unitPrice && row.transferQty" class="text-xs text-orange-500">
-                <span>共计：</span>
-                {{ formatMoney((row.unitPrice || 0) * (row.transferQty || 0), row.currency) }}
-                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
-              </div>
-            </div>
+          <el-table-column label="状态" width="100">
+            <template #default="{row}">
+              <span v-if="row.transferStatus === 'ORDER_DRAFT' || row.transferStatus === 'ORDER_EFFECTIVE'">已入调拨单</span>
+              <span v-else class="text-gray-400">未做调拨</span>
+            </template>
           </el-table-column>
-          <el-table-column label="调拨物料" v-slot="{row}" min-width="250">
-            <material-cell :columns="2" :material="row.material" show-main border/>
+          <el-table-column label="物料名称" min-width="140">
+            <template #default="{row}">{{ row.material?.invoiceName || row.material?.name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="调出位置" v-slot="{row}" width="150">
-            <factory-cell v-if="row.originalFactory" :factory="row.originalFactory" show-biz-type border/>
-            <span v-else class="text-gray-500">-</span>
+          <el-table-column label="物料分类" width="100">
+            <template #default="{row}">
+              <app-dict-render v-if="row.material?.category" :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" plain/>
+            </template>
           </el-table-column>
-          <el-table-column label="收料位置" v-slot="{row}" width="150">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" show-biz-type border/>
-            <span v-else class="text-gray-500">-</span>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+          <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+          <el-table-column label="颜色" prop="material.color" width="80"/>
+          <el-table-column label="规格" prop="material.specification" width="100"/>
+          <el-table-column label="成分" prop="material.composition" width="100"/>
+          <el-table-column label="调出位置" width="100">
+            <template #default="{row}">{{ row.originalFactory?.shortName || row.originalFactory?.name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="到料情况" v-slot="{row}" width="260">
-            <div class="rich-cell-box">
-              <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
-              </div>
-              <div class="text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">交期：</span>
-                  <span>{{ row.deliveryDate || '-' }}</span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
-                    <span class="text-gray-500">数量：</span>
-                    <span class="text-gray-800 font-semibold">
-                      {{ utils.formatter.number((row.transferQty || 0) * row.material.conversionRate, {digits: 2}) }}
-                      {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
-                    </span>
-                  </template>
-                </div>
-              </div>
-              <div class="text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">调拨：</span>
-                  <span class="text-gray-800 font-semibold">
-                    {{ utils.formatter.number(row.transferQty, {digits: 2}) || '' }}
-                    {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">到料：</span>
-                  <span class="text-orange-600">
-                    {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
-                    {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
-                </div>
-              </div>
-            </div>
+          <el-table-column label="收料位置" width="100">
+            <template #default="{row}">{{ row.receiveFactory?.shortName || row.receiveFactory?.name || '-' }}</template>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
+          <el-table-column label="交期" prop="deliveryDate" width="110"/>
+          <el-table-column label="调拨数量" width="120" align="right">
+            <template #default="{row}">
+              {{ utils.formatter.number(row.transferQty, {digits: 2}) }}
+              {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="到料数量" width="120" align="right">
+            <template #default="{row}">
+              <span v-if="row.receivedQty && row.material?.conversionRate">
+                {{ utils.formatter.number(getTransferReceivedInPurchaseUnit(row), {digits: 2}) }}
+                {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="到料进度" width="120">
+            <template #default="{row}">
+              <progress-line :total="row.transferQty || 0" :value="getTransferReceivedInPurchaseUnit(row)" warning-if-overflow/>
+            </template>
+          </el-table-column>
+          <el-table-column label="单价" width="120" align="right">
+            <template #default="{row}">
+              <span v-if="row.unitPrice">{{ formatMoney(row.unitPrice, row.currency) }}/{{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="备注" prop="remark" show-overflow-tooltip width="100"/>
         </el-table>
       </div>
     </div>
@@ -160,7 +117,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Document, List, Refresh, Sort} from "@element-plus/icons-vue";
+import {Document, List, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialPurchaseScheduleApi from "@/application/api/materialPurchaseScheduleApi.ts";
 import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
@@ -169,9 +126,6 @@ import {computed, onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
@@ -181,6 +135,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {useRouter} from "vue-router";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
+
 const props = defineProps<{
   request: MaterialRequestDto;
 }>();
@@ -201,7 +156,7 @@ const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
 };
 
-const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseScheduleDto | MaterialTransferDto) => {
+const getTransferReceivedInPurchaseUnit = (row: MaterialTransferDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }

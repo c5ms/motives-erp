@@ -1,0 +1,41 @@
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
+import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+
+export interface ProductionMaterialRequestDto {
+  id?: number;
+  version?: number;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  productionDemandQty?: number;
+  purchaseDemandQty?: number;
+  receivedQty?: number;
+  isReady?: boolean;
+  bulkMaterial?: Partial<BulkMaterialDto>;
+  bulkBom?: Partial<BulkBomDto>;
+  customer?: Partial<CustomerDto>;
+  style?: Partial<StyleDto>;
+  bulkOrder?: Partial<BulkOrderDto>;
+  factory?: Partial<FactoryDto>;
+  schedule?: Partial<ProductionScheduleDto>;
+  items?: Array<ProductionMaterialRequestItemDto>;
+}
+
+export interface ProductionMaterialRequestItemDto {
+  id?: number;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  demandQty?: number;
+  purchaseDemandQty?: number;
+  productionConsumption?: number;
+  purchaseConsumption?: number;
+  bulkOrderItemId?: number;
+  bulkOrderItem?: Partial<BulkOrderItemDto>;
+}

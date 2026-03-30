@@ -1,4 +1,6 @@
 import type { InvoiceMatchRequestItemDto } from "@/application/model/dto/InvoiceMatchRequestItemDto.ts";
+import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
+import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts";
 import type { SupplierDto } from "@/application/model/dto/SupplierDto.ts";
 
 export interface InvoiceMatchRequestDto {
@@ -9,10 +11,12 @@ export interface InvoiceMatchRequestDto {
   no?: string;
   supplierId?: number;
   supplier?: SupplierDto;
-  receiptTotalAmount?: number;
+  settlementTotalAmount?: number;
   invoiceTotalAmount?: number;
+  matchedInvoiceTotalAmount?: number;
   invoiceIds?: number[];
-  settlementItemIds?: number[];
+  invoices?: InvoiceDto[];
   status?: string;
   items?: InvoiceMatchRequestItemDto[];
+  pickReceiptItemRows?: MaterialPurchaseSettlementPickReceiptItemDto[];
 }

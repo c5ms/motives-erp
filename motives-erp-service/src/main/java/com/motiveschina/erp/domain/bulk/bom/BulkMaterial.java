@@ -81,8 +81,8 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * 大货单耗
      */
-    @Column(name = "bulk_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal bulkConsumption;
+    @Column(name = "production_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionConsumption;
 
     /**
      * 是否按 SKU 配置物料
@@ -148,11 +148,6 @@ public class BulkMaterial extends AbstractDomainRoot {
             .map(BulkMaterialSkuConfig::getMaterialId);
     }
 
-    public BigDecimal getConsumptionBy(String garmentSize) {
-        return Optional.ofNullable(this.purchaseConsumption)
-            .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
-            .orElse(BigDecimal.ZERO);
-    }
 
     public void confirm() {
         AssertionUtils.must(this.hasConsumption(), "物料用量未配置，不可确认");

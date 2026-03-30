@@ -190,13 +190,6 @@ public class DeliveryBookingController {
         return deliveryBookingService.cancelDelivered(id);
     }
 
-    @Operation(summary = "标记走货计划到仓情况")
-    @PostMapping("deliveryBooking.markStocked")
-    public void markStocked(@Parameter(description = "走货计划 ID") @RequestParam Long bulkShipmentId,
-                            @RequestParam Boolean isStocked) {
-        deliveryBookingService.markStocked(bulkShipmentId, isStocked);
-    }
-
     @Operation(summary = "标记物料出运到仓情况")
     @PostMapping("deliveryBooking.markMaterialShipmentStocked")
     public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,

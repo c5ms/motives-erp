@@ -10,7 +10,6 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -21,7 +20,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,15 +77,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
-    // 计划交货日期
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
-
-    // 计划收货工厂
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receive_factory_id")
-    private Factory receiveFactory;
-
     // 采购数量
     @Column(name = "purchase_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseQuantity = BigDecimal.ZERO;
@@ -96,22 +85,15 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "effective_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal effectiveQty = BigDecimal.ZERO;
 
-    // 已收货数量 根据收料单汇总
-    @Column(name = "received_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal receivedQty = BigDecimal.ZERO;
-
-    // 已退货数量 根据退货单汇总
-    @Column(name = "returned_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal returnedQty = BigDecimal.ZERO;
-
-    // 已记账数量 根据收料单汇总，用于与供应商结算
-    @Column(name = "booked_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal bookedQty = BigDecimal.ZERO;
-
     // 关联采购合同
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
+
+    // 关联合同条目
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_entry_id")
+    private MaterialPurchaseContractEntry contractEntry;
 
     // 采购项状态
     @Enumerated(EnumType.STRING)
@@ -146,10 +128,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    // 是否已收货
-    @Column(name = "is_received", columnDefinition = "boolean default false")
-    private Boolean isReceived = false;
-
     // 已出运数量（根据物料出运单汇总）
     @Column(name = "shipped_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippedQty = BigDecimal.ZERO;
@@ -163,6 +141,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     // 取消合同关联
     public void clearContract() {
         this.contract = null;
+        this.contractEntry = null;
         this.purchaseFees.clear();
     }
 

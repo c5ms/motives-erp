@@ -1,6 +1,7 @@
 import client from "@/framework/util/apiClient.ts";
 import type {ProductionScheduleQuery} from "@/application/model/query/ProductionScheduleQuery";
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
+import type { ProductionMaterialRequestDto } from "@/application/model/dto/ProductionMaterialRequestDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const productionScheduleApi = {
@@ -8,8 +9,8 @@ const productionScheduleApi = {
     return client.get<PageResult<ProductionScheduleDto>>('productionSchedule.query', {...params, ...page})
   },
 
-  saveSchedule(bulkOrderId: number, schedule: ProductionScheduleDto) {
-    return client.post<ProductionScheduleDto>(`productionSchedule.saveSchedule?bulkOrderId=${bulkOrderId}`, schedule);
+  saveSchedule(dto: ProductionScheduleDto) {
+    return client.post<ProductionScheduleDto>('productionSchedule.saveSchedule', dto);
   },
 
   getById(id: number) {
@@ -20,6 +21,14 @@ const productionScheduleApi = {
   },
   cancelSchedule(id: number) {
     return client.post<ProductionScheduleDto>(`productionSchedule.cancelSchedule?id=${id}`);
+  },
+  
+  listByBulkOrderId(bulkOrderId: number) {
+    return client.get<ProductionScheduleDto[]>(`productionSchedule.listByBulkOrderId?bulkOrderId=${bulkOrderId}`);
+  },
+
+  listMaterialRequests(scheduleId: number) {
+    return client.get<ProductionMaterialRequestDto[]>(`productionSchedule.listMaterialRequests?scheduleId=${scheduleId}`);
   }
 };
 

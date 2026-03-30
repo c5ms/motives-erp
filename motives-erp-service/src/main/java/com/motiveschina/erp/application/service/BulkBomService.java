@@ -8,7 +8,9 @@ import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
+import com.motiveschina.erp.application.service.manager.MaterialDemandCalculator;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.*;
@@ -19,6 +21,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -50,8 +53,11 @@ public class BulkBomService {
     private final SysFileRepository sysFileRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     private final MaterialManager materialManager;
+    private final ProductionManager productionManager;
+    private final MaterialDemandCalculator materialDemandCalculator;
 
     private final BulkBomConverter bulkBomConverter;
     private final BulkOrderConverter bulkOrderConverter;
@@ -216,14 +222,14 @@ public class BulkBomService {
             .distinct()
             .toList();
         for (var orderId : orphanOrderIds) {
-            materialManager.removeFor(bulkOrderRepository.require(orderId));
+            materialDemandCalculator.removePurchaseDemand(bulkOrderRepository.require(orderId));
         }
 
         var effectiveOrders = orders.stream().filter(BulkOrder::isEffective).toList();
         var invalidOrders = orders.stream().filter(o -> !o.isEffective()).toList();
 
         for (var order : invalidOrders) {
-            materialManager.removeFor(order);
+            materialDemandCalculator.removePurchaseDemand(order);
         }
 
         var materials = bom.getGroups().stream()
@@ -232,7 +238,14 @@ public class BulkBomService {
 
         for (var material : materials) {
             for (var order : effectiveOrders) {
-                materialManager.requestFor(material, order);
+                materialDemandCalculator.calculatePurchaseDemand(material, order);
+            }
+        }
+
+        for (var order : effectiveOrders) {
+            var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+            for (var schedule : schedules) {
+                materialDemandCalculator.calculateProductionDemand(schedule, materials);
             }
         }
 

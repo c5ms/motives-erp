@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
+import com.motiveschina.erp.application.service.manager.MaterialDemandCalculator;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
@@ -28,6 +29,7 @@ public class BulkMaterialService {
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private final MaterialManager materialManager;
+    private final MaterialDemandCalculator materialDemandCalculator;
     private final BulkMaterialConverter bulkMaterialConverter;
 
     @Transactional(rollbackFor = Exception.class)
@@ -59,7 +61,7 @@ public class BulkMaterialService {
                 bulkMaterial.setProgress(dto.getProgress());
                 bulkMaterial.setQuotationConsumption(dto.getQuotationConsumption());
                 bulkMaterial.setPurchaseConsumption(dto.getPurchaseConsumption());
-                bulkMaterial.setBulkConsumption(dto.getBulkConsumption());
+                bulkMaterial.setProductionConsumption(dto.getProductionConsumption());
                 bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
                 bulkMaterial.setBom(bom);
 
@@ -116,7 +118,7 @@ public class BulkMaterialService {
             var hasAnyMaterialSchedule = materialPurchaseScheduleRepository.existsByBulkMaterial_Id(material.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
             bulkMaterialRepository.delete(material);
-            materialManager.removeFor(material);
+            materialDemandCalculator.removePurchaseDemand(material);
             if (bom != null) {
                 bom.markMrpDirty();
                 bulkBomRepository.save(bom);

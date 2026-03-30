@@ -43,7 +43,6 @@ import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
 import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
-import MaterialPurchaseReturnStatus from "@/application/model/enums/MaterialPurchaseReturnStatus.ts";
 import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
@@ -112,7 +111,6 @@ export default {
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
   MaterialPurchaseReceiptStatus: Dictionary.fromObject(MaterialPurchaseReceiptStatus),
-  MaterialPurchaseReturnStatus: Dictionary.fromObject(MaterialPurchaseReturnStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),

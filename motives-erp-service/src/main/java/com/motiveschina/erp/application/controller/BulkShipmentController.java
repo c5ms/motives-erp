@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.BulkShipmentService;
@@ -56,5 +57,25 @@ public class BulkShipmentController {
     @PostMapping("bulkShipment.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         bulkShipmentService.delete(id);
+    }
+
+    @Operation(summary = "提交走货（草稿→已走货）")
+    @PostMapping("bulkShipment.ship")
+    public void ship(@Parameter(description = "ID") @RequestParam Long id) {
+        bulkShipmentService.ship(id);
+    }
+
+    @Operation(summary = "撤销走货（已走货→草稿，无成本单；回滚排产已交货）")
+    @PostMapping("bulkShipment.revoke")
+    public void revoke(@Parameter(description = "ID") @RequestParam Long id) {
+        bulkShipmentService.revoke(id);
+    }
+
+    @Operation(summary = "保存出货明细")
+    @PostMapping("bulkShipment.saveItems")
+    public List<BulkShipmentItemDto> saveItems(
+            @Parameter(description = "出货单ID") @RequestParam Long shipmentId,
+            @RequestBody List<BulkShipmentItemDto> items) {
+        return bulkShipmentService.saveItems(shipmentId, items);
     }
 }

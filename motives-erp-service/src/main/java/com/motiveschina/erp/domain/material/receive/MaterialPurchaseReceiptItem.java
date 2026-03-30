@@ -1,19 +1,24 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 @Entity
 @Table(name = "material_purchase_receipt_item")
@@ -26,9 +31,9 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     @JoinColumn(name = "receipt_id")
     private MaterialPurchaseReceipt receipt;
 
-    // todo 改为 purchaseScheduleId
-    @Column(name = "purchase_id")
-    private Long purchaseId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_entry_id")
+    private MaterialPurchaseContractEntry contractEntry;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
@@ -39,73 +44,116 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     private Supplier supplier;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_id")
+    private MaterialPurchaseSettlement settlement;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_material_request_id")
+    private ProductionMaterialRequest productionMaterialRequest;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
+
+    @Column(name = "expected_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
+    private BigDecimal expectedQty;
+
     @Column(name = "receive_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal receiveQty = BigDecimal.ZERO;
+    private BigDecimal receiveQty;
 
-    @Column(name = "returned_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal returnedQty = BigDecimal.ZERO;
+    @Column(name = "dispatch_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal dispatchQty = BigDecimal.ZERO;
 
-    /** 记账数量：实际跟供应商结算的数量 */
-    @Column(name = "book_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal bookQty = BigDecimal.ZERO;
+    @Column(name = "settled_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledQty;
 
-    /** 入账数量：记账数量中已走货并分摊到成本的数量 */
-    @Column(name = "posted_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal postedQty = BigDecimal.ZERO;
+    @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledUnitPrice;
 
-    /** 合同单价（收料时从采购计划快照，用于计算成本单价） */
+    @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledAmount;
+
+    @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.INVOICE_UNIT_PRICE_SCALE)
+    private BigDecimal invoiceUnitPrice;
+
     @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractUnitPrice = BigDecimal.ZERO;
 
-    /** 成本单价 = (记账数量 × 合同单价) / 入库数量（收料数量），永不为 null，未计算时为 ZERO */
-    @Column(name = "cost_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal costPrice = BigDecimal.ZERO;
+    @Column(name = "is_shipped")
+    private Boolean isShipped = false;
 
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @Column(name = "settlement_remark", length = 200)
+    private String settlementRemark;
 
-    @Column(name = "bulk_material_id")
-    private Long bulkMaterialId;
+    // 已对应发票金额
+    @Column(name = "invoiced_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal invoicedAmount = BigDecimal.ZERO;
 
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    // 开票状态：未开票、部分开票、全部开票
+    @Enumerated(EnumType.STRING)
+    @Column(name = "invoice_status", length = 20)
+    private MaterialPurchaseReceiptInvoiceStatus invoiceStatus = MaterialPurchaseReceiptInvoiceStatus.NONE;
+
 
     @Column(name = "remark", length = 500)
     private String remark;
 
-    @Column(name = "is_final", columnDefinition = "boolean default false")
-    private boolean isFinal = true;
+    @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalFeeAmount = BigDecimal.ZERO;
 
-    public static MaterialPurchaseReceiptItem create(MaterialPurchaseReceipt receipt, MaterialPurchaseSchedule purchaseSchedule) {
-        var item = new MaterialPurchaseReceiptItem();
-        item.receipt = receipt;
-        item.purchaseId = purchaseSchedule.getId();
-        item.material = purchaseSchedule.getMaterial();
-        item.supplier = purchaseSchedule.getSupplier();
-        item.receiveFactory = purchaseSchedule.getReceiveFactory();
-        item.bulkOrderId = purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null;
-        item.bulkMaterialId = purchaseSchedule.getBulkMaterial() != null ? purchaseSchedule.getBulkMaterial().getId() : null;
-        item.purchaseOrderId = purchaseSchedule.getPurchaseOrder() != null ? purchaseSchedule.getPurchaseOrder().getId() : null;
-        item.setReceiveQty(purchaseSchedule.getPurchaseQuantity().subtract(purchaseSchedule.getReceivedQty()));
-        item.setBookQty(item.getReceiveQty());
-        item.setContractUnitPrice(purchaseSchedule.getUnitPrice() != null ? purchaseSchedule.getUnitPrice() : BigDecimal.ZERO);
-        item.tidy();
-        return item;
+    public void tidy() {
+        if (receiveQty == null) {
+            receiveQty = BigDecimal.ZERO;
+        }
+        if (dispatchQty == null) {
+            dispatchQty = BigDecimal.ZERO;
+        }
+
+        BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount);
+
+        if (settledQty != null && settledQty.compareTo(BigDecimal.ZERO) > 0 && totalSettledAmount != null) {
+            this.invoiceUnitPrice = NumberUtil.div(totalSettledAmount, settledQty, DomainConstants.INVOICE_UNIT_PRICE_SCALE);
+        } else {
+            this.invoiceUnitPrice = null;
+        }
     }
 
-    /** 整理并计算派生字段，保存前可手动调用以立即看到结果 */
-    @PrePersist
-    @PreUpdate
-    public void tidy() {
-        if (receiveQty == null || receiveQty.compareTo(BigDecimal.ZERO) <= 0
-            || bookQty == null || contractUnitPrice == null) {
-            this.costPrice = BigDecimal.ZERO;
-            return;
+    public void settle(BigDecimal settledQty, BigDecimal settledUnitPrice, BigDecimal totalFeeAmount, String settlementRemark) {
+        this.settledQty = settledQty;
+        this.settledUnitPrice = settledUnitPrice;
+        this.totalFeeAmount = totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO;
+        this.settlementRemark = settlementRemark;
+        this.settledAmount = NumberUtil.mul(settledQty, settledUnitPrice);
+        tidy();
+    }
+
+    /** 多条收料条目的结算金额（settledAmount）合计；null 视为 0。 */
+    public static BigDecimal sumSettlementAmount(Iterable<MaterialPurchaseReceiptItem> items) {
+        BigDecimal total = BigDecimal.ZERO;
+        if (items == null) {
+            return total;
         }
-        this.costPrice = bookQty.multiply(contractUnitPrice)
-            .divide(receiveQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        for (MaterialPurchaseReceiptItem it : items) {
+            if (it != null && it.getSettledAmount() != null) {
+                total = total.add(it.getSettledAmount());
+            }
+        }
+        return total;
     }
 }

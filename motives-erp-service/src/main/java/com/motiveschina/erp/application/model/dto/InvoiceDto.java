@@ -53,11 +53,17 @@ public class InvoiceDto {
     @Schema(description = "税额")
     private BigDecimal tax;
 
+    @Schema(description = "税率(%)")
+    private BigDecimal taxRate;
+
     @Schema(description = "明细行")
     private List<InvoiceItemDto> items = new ArrayList<>();
 
     @Schema(description = "价税合计")
-    private BigDecimal totalPrice;
+    private BigDecimal totalAmount;
+
+    @Schema(description = "发票已匹配金额")
+    private BigDecimal matchedAmount;
 
     @Schema(description = "发票总余量（金额）")
     private BigDecimal surplusAmount;
@@ -67,4 +73,7 @@ public class InvoiceDto {
 
     @Schema(description = "文件名")
     private String fileName;
+
+    @Schema(description = "使用明细")
+    private List<InvoiceReceiptUsageDetailDto> usageDetails = new ArrayList<>();
 }

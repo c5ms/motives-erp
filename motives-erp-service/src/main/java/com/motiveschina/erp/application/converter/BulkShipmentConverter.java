@@ -1,18 +1,23 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.apache.commons.collections4.CollectionUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -23,40 +28,45 @@ public class BulkShipmentConverter {
     private final CusExpRequestRepository cusExpRequestRepository;
     private final CusExpDecRepository cusExpDecRepository;
     private final ProductionReportRepository productionReportRepository;
-    private final ModelMapper modelMapper;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
         if (shipment == null) return null;
         var outbound = shipment.getOutboundFactory();
         var taking = shipment.getTakingFactory();
-        // 优先用持久化的手册工厂；未持久化（如旧数据）时从关联的加贸手册带出
         var emlFactory = shipment.getEmlFactory();
         if (emlFactory == null && shipment.getEmlHead() != null) {
             emlFactory = shipment.getEmlHead().getFactory();
         }
-        var dto = modelMapper.map(shipment, BulkShipmentDto.class)
-            .setOutboundFactoryId(outbound != null ? outbound.getId() : null)
-            .setOutboundFactory(Optional.ofNullable(outbound).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setTakingFactoryId(taking != null ? taking.getId() : null)
-            .setTakingFactory(Optional.ofNullable(taking).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null)
-            .setEmlFactory(Optional.ofNullable(emlFactory).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> modelMapper.map(d, DeliveryRequestVo.class)).orElse(null))
-            .setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> modelMapper.map(d, DeliveryBookingVo.class)).orElse(null))
-            .setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> modelMapper.map(c, CusExpRequestVo.class)).orElse(null))
-            .setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> modelMapper.map(c, CusExpDecVo.class)).orElse(null));
+
+        var dto = BeanUtil.copyProperties(shipment, BulkShipmentDto.class);
+        dto.setOutboundFactoryId(outbound != null ? outbound.getId() : null);
+        dto.setOutboundFactory(Optional.ofNullable(outbound).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setTakingFactoryId(taking != null ? taking.getId() : null);
+        dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
+        dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class)).orElse(null));
+        dto.setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class)).orElse(null));
+        dto.setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> BeanUtil.copyProperties(c, CusExpRequestVo.class)).orElse(null));
+        dto.setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> BeanUtil.copyProperties(c, CusExpDecVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
             dto.setProductionScheduleId(schedule.getId());
-            var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
+            var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
             var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
                 .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
                 .sum();
             scheduleVo.setProducedQty(producedQty);
+            if (CollectionUtils.isNotEmpty(schedule.getItems())) {
+                var deliveredSum = schedule.getItems().stream()
+                    .mapToInt(i -> i.getDeliveredQty() != null ? i.getDeliveredQty() : 0)
+                    .sum();
+                scheduleVo.setDeliveredQty(deliveredSum);
+            }
             dto.setProductionSchedule(scheduleVo);
             if (schedule.getContract() != null && schedule.getContract().getCompany() != null) {
-                dto.setCompany(modelMapper.map(schedule.getContract().getCompany(), CompanyVo.class));
+                dto.setCompany(BeanUtil.copyProperties(schedule.getContract().getCompany(), CompanyVo.class));
             }
         }
 
@@ -73,6 +83,37 @@ public class BulkShipmentConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
 
+        // 成本单信息
+        var cost = shipment.getCost();
+        if (cost != null) {
+            dto.setIsCost(shipment.getIsCost());
+            dto.setCostId(cost.getId());
+            dto.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
+            dto.setCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+        } else {
+            dto.setIsCost(false);
+            dto.setCostId(null);
+            dto.setCostNo(null);
+            dto.setCostStatus(null);
+        }
+
+        if (shipment.getItems() != null) {
+            dto.setItems(shipment.getItems().stream()
+                .map(this::toItemDto)
+                .collect(Collectors.toList()));
+        }
+
+        dto.setMaterialCost(shipment.getMaterialCost());
+        dto.setProcessingCost(shipment.getProcessingCost());
+        dto.setShippingCost(shipment.getShippingCost());
+        dto.setTotalCost(shipment.getTotalCost());
+        dto.setCurrency(shipment.getCurrency());
+
         return dto;
+    }
+
+    public BulkShipmentItemDto toItemDto(BulkShipmentItem item) {
+        if (item == null) return null;
+        return BeanUtil.copyProperties(item, BulkShipmentItemDto.class);
     }
 }

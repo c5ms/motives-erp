@@ -15,16 +15,16 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="收料日期">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期"/>
-        </app-grid-param>
-        <app-grid-param label="至">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期"/>
+        <app-grid-param label="结算状态">
+          <el-select v-model="receiptGridParams.query.isSettled" clearable placeholder="全部">
+            <el-option label="已结算" :value="true"/>
+            <el-option label="未结算" :value="false"/>
+          </el-select>
         </app-grid-param>
       </template>
 
       <template #title>
-        <el-button :icon="Plus" type="primary" @click="handleCreateReceipt()">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="handleCreateReceipt">新建</el-button>
       </template>
 
       <template #buttons>
@@ -37,18 +37,21 @@
           <el-table-column label="收料单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenReceipt)"/>
           <el-table-column label="合同编号" prop="contract.no" width="140"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
-          <el-table-column label="物料类型" prop="materialCategory" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="收料日期" prop="receiveDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="收料人" prop="receiver" width="100"/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)"/>
-          <el-table-column label="备注" prop="remark" min-width="200"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="物料类型" prop="materialCategory" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)"/>
+          <el-table-column label="结算状态" align="center" width="100">
+            <template #default="{row}">
+              <app-tag :type="row.isSettled ? 'success' : 'warning'" text>{{ row.isSettled ? '已结算' : '未结算' }}</app-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建日期" prop="createAt" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :icon="CopyDocument" title="复制" type="primary" @click="handleCopyReceipt(row)"/>
-              <el-button :disabled="!canRevoke(row)" title="撤销" type="warning" @click="handleRevokeReceipt(row)">撤销</el-button>
-              <el-button :disabled="!canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteReceipt(row)"/>
+              <el-button :disabled="!row.$action?.revoke" :icon="Close" title="撤销" type="warning" @click="handleRevokeReceipt(row)"/>
+              <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDeleteReceipt(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -56,38 +59,46 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="receiptCreator" height="600px" title="创建采购收料单" width="700px">
-    <app-editor-view :editor="receiptCreator" show-logs @save="saveReceipt">
-      <el-form ref="ReceiptCreateForm" :model="receiptCreator.data" label-width="8em" @submit.prevent class="p-4 pr-8">
-        <el-form-item :rules="[{required:true,message:'合同编号必填'}]" label="合同编号" prop="contractNo">
-          <material-purchase-contract-select v-model="receiptCreator.data.contractNo" :disabled="receiptCreator.isEdit" effective-only/>
+  <app-editor-window :editor="receiptCreator" title="创建采购收料单" width="500px">
+    <app-editor-view :editor="receiptCreator" @save="saveReceipt">
+      <el-form ref="receiptCreateForm" :model="receiptCreator.data" label-width="7em" class="p-4 pr-6">
+        <el-form-item :rules="[{required:true,message:'请选择合同'}]" label="采购合同" prop="contractNo">
+          <material-purchase-contract-select v-model="receiptCreator.data.contractNo" effective-only @select="handleSelectContract"/>
         </el-form-item>
-        <el-form-item :rules="[{required:true,message:'收料日期必填'}]" label="收料日期" prop="receiveDate">
-          <el-date-picker v-model="receiptCreator.data.receiveDate" :disabled="receiptCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择收料日期"/>
+        <el-form-item v-if="selectedContract" label="合同信息">
+          <div class="text-sm text-gray-600 space-y-0.5">
+            <div>供应商：{{ selectedContract.supplier?.shortName }}</div>
+            <div>客户：{{ selectedContract.customer?.shortName }}</div>
+            <div>物料类型：{{ SysDictionary.MaterialCategory.findLabel(selectedContract.materialCategory) }}</div>
+          </div>
         </el-form-item>
         <el-form-item label="收料人" prop="receiver">
-          <el-input v-model.trim="receiptCreator.data.receiver" :disabled="receiptCreator.isEdit" maxlength="100" clearable placeholder="请输入收料人"/>
+          <el-input v-model.trim="receiptCreator.data.receiver" clearable maxlength="30" placeholder="请输入收料人"/>
+        </el-form-item>
+        <el-form-item label="批次" prop="batchDate">
+          <el-date-picker v-model="receiptCreator.data.batchDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择批次日期"/>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model.trim="receiptCreator.data.remark" :disabled="receiptCreator.isEdit" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注"/>
+          <el-input v-model.trim="receiptCreator.data.remark" clearable maxlength="500" placeholder="请输入备注"/>
         </el-form-item>
       </el-form>
-      <div class="text-center">
-        <el-button :icon="Check" :loading="receiptCreator.isLoading" size="default" type="primary" @click="saveReceipt">创建</el-button>
+      <div class="text-center pt-2">
+        <el-button :loading="receiptCreator.isLoading" type="primary" @click="saveReceipt">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
 
-  <material-purchase-receipt-edit v-if="!!id" :id="id" @deleted="backToList"/>
+  <material-purchase-receipt-edit v-if="!!id" :id="id" @deleted="backToList" />
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
+import {ref, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
+import {Close, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
 import type {MaterialPurchaseReceiptDto} from '@/application/model/dto/MaterialPurchaseReceiptDto';
+import type {MaterialPurchaseContractDto} from '@/application/model/dto/MaterialPurchaseContractDto';
 import type {MaterialPurchaseReceiptQuery} from '@/application/model/query/MaterialPurchaseReceiptQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -96,47 +107,44 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import MaterialPurchaseReceiptEdit from "@/application/view/domain/material/MaterialPurchaseReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
-import {get} from "@vueuse/core";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import MaterialPurchaseReceiptService from "@/application/service/MaterialPurchaseReceiptService.ts";
-import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
+import AppEditorView from "@/framework/component/AppEditorView.vue";
 import MaterialPurchaseContractSelect from "@/application/view/support/select/MaterialPurchaseContractSelect.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const receiptGrid = useDataGrid<MaterialPurchaseReceiptDto>();
-const receiptGridParams = useDataGridParams<MaterialPurchaseReceiptQuery>({})
+const receiptGridParams = useDataGridParams<MaterialPurchaseReceiptQuery>({});
 const receiptCreator = useDataEditor<MaterialPurchaseReceiptDto>();
+const receiptCreateForm = useTemplateRef<FormInstance>('receiptCreateForm');
 
-const receiptCreateForm = useTemplateRef<FormInstance>('ReceiptCreateForm')
-const {id, backToList, openById, onBackToList} = useOpenById()
+const {id, backToList, openById, onBackToList} = useOpenById();
 
-const queryReceipt = async (reset: boolean = false) => {
+const selectedContract = ref<MaterialPurchaseContractDto | null>(null);
+
+const getToday = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+const queryReceipt = async (reset = false) => {
   try {
     reset && receiptGridParams.reset();
     receiptGrid.startLoading();
     const result = await materialPurchaseReceiptApi.query(receiptGridParams.query, receiptGrid.pagination);
-    receiptGrid.updatePage(result)
+    receiptGrid.updatePage(result);
   } finally {
     receiptGrid.finishLoading();
   }
 };
 
-const canDelete = (receipt: MaterialPurchaseReceiptDto) => {
-  return !!receipt?.id && MaterialPurchaseReceiptService.canDelete(receipt);
-};
-
-const canRevoke = (receipt: MaterialPurchaseReceiptDto) => {
-  return !!receipt?.id && MaterialPurchaseReceiptService.canRevoke(receipt);
-};
-
 const handleRevokeReceipt = async (receipt: MaterialPurchaseReceiptDto) => {
-  if (!canRevoke(receipt)) {
+  if (!receipt.$action?.revoke) {
     Notifier.messageWarning('只有已生效的收料单可撤销');
     return;
   }
@@ -146,24 +154,23 @@ const handleRevokeReceipt = async (receipt: MaterialPurchaseReceiptDto) => {
     await materialPurchaseReceiptApi.revoke(receipt.id!);
     Notifier.messageSuccess('收料单已撤销');
     await queryReceipt();
-  } catch (e) {
-    Notifier.messageError((e as Error).message || '撤销失败');
   } finally {
     receiptGrid.finishLoading();
   }
 };
 
 const handleCopyReceipt = (receipt: MaterialPurchaseReceiptDto) => {
+  selectedContract.value = receipt.contract || null;
   receiptCreator.edit({
     contractNo: receipt.contractNo,
-    receiveDate: receipt.receiveDate,
     receiver: receipt.receiver,
+    batchDate: receipt.batchDate || getToday(),
     remark: receipt.remark,
   });
 };
 
 const handleDeleteReceipt = async (receipt: MaterialPurchaseReceiptDto) => {
-  if (!canDelete(receipt)) {
+  if (!receipt.$action?.delete) {
     Notifier.messageWarning('无法删除该收料单');
     return;
   }
@@ -178,32 +185,41 @@ const handleDeleteReceipt = async (receipt: MaterialPurchaseReceiptDto) => {
   }
 };
 
-const handleCreateReceipt = async () => {
+const handleCreateReceipt = () => {
+  selectedContract.value = null;
   receiptCreator.edit({
     contractNo: '',
-    receiveDate: utils.formatter.date(new Date(), SystemFormats.date),
+    receiver: '',
+    batchDate: getToday(),
+    remark: '',
   });
 };
 
+const handleSelectContract = (contract: MaterialPurchaseContractDto | null) => {
+  selectedContract.value = contract;
+  receiptCreator.data.contractId = contract?.id;
+};
+
 const saveReceipt = async () => {
-  await get(receiptCreateForm)?.validate();
+  await receiptCreateForm.value?.validate();
+  if (!selectedContract.value) {
+    Notifier.messageWarning('请选择采购合同');
+    return;
+  }
   try {
-    const saveData = {...receiptCreator.data} as MaterialPurchaseReceiptDto;
     receiptCreator.startWriting();
-    const newReceipt = await materialPurchaseReceiptApi.save(saveData);
-    Notifier.messageSuccess("收料单已保存")
+    const newReceipt = await materialPurchaseReceiptApi.save(receiptCreator.data);
+    Notifier.messageSuccess("收料单已保存");
     receiptCreator.close();
     handleOpenReceipt(newReceipt);
-  } catch (e) {
-    receiptCreator.addError(e as Error);
   } finally {
     receiptCreator.finishWriting();
   }
 };
 
 const handleOpenReceipt = (receipt: MaterialPurchaseReceiptDto) => {
-  openById(receipt.id)
+  openById(receipt.id);
 };
 
-onBackToList(() => queryReceipt())
+onBackToList(() => queryReceipt());
 </script>

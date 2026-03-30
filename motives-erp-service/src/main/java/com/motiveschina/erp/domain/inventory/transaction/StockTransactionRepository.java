@@ -32,8 +32,6 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
 
     List<StockTransaction> findByStock_IdOrderByIdAsc(Long stockId);
 
-    List<StockTransaction> findByDirectionAndBizAndPurchaseReturn_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReturnId);
-
     /** 按库存 v2 调拨单查询调拨出库交易（用于调拨撤销） */
     List<StockTransaction> findByDirectionAndBizAndStockTransferOrder_Id(StockTransactionType direction, StockTransactionBiz biz, Long stockTransferOrderId);
 
@@ -54,4 +52,26 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
 
     /** 采购退料：按收料条目 ID 查找对应的入库交易（用于找到对应 Stock） */
     Optional<StockTransaction> findByDirectionAndBizAndPurchaseReceiptItem_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReceiptItemId);
+
+    /** 按生产计划+物料查入库交易（采购收料入库） */
+    @Query("SELECT t FROM StockTransaction t " +
+           "WHERE t.direction = :direction " +
+           "AND t.productionSchedule.id = :productionScheduleId " +
+           "AND t.stock.material.id = :materialId")
+    List<StockTransaction> findByDirectionAndProductionScheduleIdAndMaterialId(
+        @Param("direction") StockTransactionType direction,
+        @Param("productionScheduleId") Long productionScheduleId,
+        @Param("materialId") Long materialId);
+
+    /** 按工厂+物料+大货订单查入库交易（调拨入库） */
+    @Query("SELECT t FROM StockTransaction t " +
+           "WHERE t.direction = :direction " +
+           "AND t.stock.factory.id = :factoryId " +
+           "AND t.stock.material.id = :materialId " +
+           "AND t.stock.bulkOrder.id = :bulkOrderId")
+    List<StockTransaction> findByDirectionAndFactoryIdAndMaterialIdAndBulkOrderId(
+        @Param("direction") StockTransactionType direction,
+        @Param("factoryId") Long factoryId,
+        @Param("materialId") Long materialId,
+        @Param("bulkOrderId") Long bulkOrderId);
 }

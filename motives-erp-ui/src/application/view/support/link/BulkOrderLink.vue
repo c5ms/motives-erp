@@ -137,11 +137,11 @@
         <el-table :data="bulkOrderDetail.data.items" border>
           <el-table-column :formatter="appGridFormatter.yesOrNo('样品','大货')" align="center" label="样品" prop="isSample" width="70"/>
           <el-table-column label="尺码" prop="size" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="数量" prop="originalQuantity" width="100"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="下单数量" prop="originalQuantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="additionalQuantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="additionalRate" width="90"/>
-          <el-table-column label="样品类型" prop="sampleType" width="80" :formatter="appGridFormatter.dict(bizDictionary.SampleType)"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.SampleType)" label="样品类型" prop="sampleType" width="80" />
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交付日期" prop="deliveryDate" width="120"/>
           <el-table-column :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="90"/>
           <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip/>

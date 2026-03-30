@@ -16,7 +16,7 @@ export interface BulkMaterialDto {
   status?: string;
   quotationConsumption?: number;
   purchaseConsumption?: number;
-  bulkConsumption?: number;
+  productionConsumption?: number;
   isSkuBased?: boolean;
   skuConfigs?: Array<BulkMaterialSkuConfigDto>;
   customerMaterialCode?: string;

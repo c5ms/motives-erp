@@ -37,5 +37,8 @@ public class MaterialPurchaseContractQuery {
 
     @Schema(description = "合同编号")
     private String no;
+
+    @Schema(description = "是否已有收料单")
+    private Boolean hasReceipt;
 }
 

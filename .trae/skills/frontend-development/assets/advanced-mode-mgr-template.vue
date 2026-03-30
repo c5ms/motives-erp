@@ -32,6 +32,7 @@
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpen)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.XxxStatus)"/>
+          <!-- 关联对象单列文本：优先 prop 路径 -->
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           
           <!-- 操作列 -->

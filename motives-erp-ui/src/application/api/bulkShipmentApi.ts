@@ -1,5 +1,6 @@
 import client from "@/framework/util/apiClient.ts";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
+import type { BulkShipmentItemDto } from "@/application/model/dto/BulkShipmentItemDto"
 import type { BulkShipmentQuery } from "@/application/model/query/BulkShipmentQuery"
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
@@ -23,6 +24,19 @@ const bulkShipmentApi = {
 
   delete(id: number) {
     return client.post<void>(`bulkShipment.delete?id=${id}`);
+  },
+
+  revoke(id: number) {
+    return client.post<void>(`bulkShipment.revoke?id=${id}`);
+  },
+
+  /** 提交走货（草稿→已走货） */
+  ship(id: number) {
+    return client.post<void>(`bulkShipment.ship?id=${id}`);
+  },
+
+  saveItems(shipmentId: number, items: BulkShipmentItemDto[]) {
+    return client.post<BulkShipmentItemDto[]>(`bulkShipment.saveItems?shipmentId=${shipmentId}`, items);
   },
 
 };

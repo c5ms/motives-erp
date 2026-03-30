@@ -24,6 +24,18 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "合同编号")
     private OrderNo no;
 
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "供应商")
+    private SupplierVo supplier;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户")
+    private CustomerVo customer;
+
     @Schema(description = "公司抬头ID")
     private Long companyId;
 

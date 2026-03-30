@@ -3,7 +3,5 @@ export interface MaterialPurchaseScheduleQuery {
   bulkOrderId?: number;
   bulkOrderNo?: string;
   status?: string;
-  deliveryDateFrom?: string;
-  deliveryDateTo?: string;
   styleId?: number;
 }

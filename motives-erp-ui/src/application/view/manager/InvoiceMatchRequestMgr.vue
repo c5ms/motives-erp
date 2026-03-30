@@ -1,12 +1,12 @@
 <template>
   <app-page v-show="!showDetail">
-    <app-grid-view :grid="grid" pagination query-form-label-width="6em" show-query-form @query="query">
+    <app-grid-view :grid="grid" pagination query-form-label-width="4.5em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="单据编号">
-          <el-input v-model="params.query.no" clearable placeholder="单据编号" />
+          <el-input v-model="params.query.no" clearable placeholder="单据编号" size="small" />
         </app-grid-param>
         <app-grid-param label="供应商">
-          <supplier-select-v2 v-model="params.query.supplierId" clearable placeholder="全部" />
+          <supplier-select-v2 v-model="params.query.supplierId" class="w-[160px]" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select
@@ -14,25 +14,35 @@
             :dictionary="SysDictionary.InvoiceMatchRequestStatus"
             clearable
             placeholder="全部"
+            size="small"
           />
         </app-grid-param>
       </template>
 
       <template #title>
-        <el-button :icon="Plus" type="primary" @click="openCreate">新建</el-button>
+        <el-button :icon="Plus" size="small" type="primary" @click="openCreate">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
-        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
+        <el-button :icon="Search" size="small" type="primary" @click="query()">查询</el-button>
+        <el-button :icon="RefreshLeft" size="small" type="primary" @click="query(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table
+          :data="grid.rows"
+          :fit="false"
+          border
+          height="100%"
+          highlight-current-row
+          row-key="id"
+          show-overflow-tooltip
+          size="small"
+        >
           <el-table-column
             label="单据编号"
             prop="no"
-            width="160"
+            width="140"
             :formatter="appGridFormatter.link(handleRowClick)"
           />
           <el-table-column
@@ -42,32 +52,45 @@
             align="center"
             :formatter="appGridFormatter.dict(SysDictionary.InvoiceMatchRequestStatus)"
           />
-          <el-table-column label="供应商" min-width="160">
+          <el-table-column label="供应商" min-width="115">
             <template #default="{ row }">
               {{ row.supplier?.shortName || row.supplier?.name || "-" }}
             </template>
           </el-table-column>
-          <el-table-column align="right" label="发票合计" prop="invoiceTotalAmount" width="130">
+          <el-table-column align="right" label="发票金额汇总" prop="invoiceTotalAmount" width="120">
             <template #default="{ row }">
               {{ utils.formatter.money(row.invoiceTotalAmount ?? 0, InvoiceCnyMoney) }}
             </template>
           </el-table-column>
-          <el-table-column align="right" label="采购结算合计" prop="receiptTotalAmount" width="130">
+          <el-table-column align="right" label="结算金额汇总" prop="settlementTotalAmount" width="120">
             <template #default="{ row }">
-              {{ utils.formatter.money(row.receiptTotalAmount ?? 0, InvoiceCnyMoney) }}
+              {{ utils.formatter.money(row.settlementTotalAmount ?? 0, InvoiceCnyMoney) }}
+            </template>
+          </el-table-column>
+          <el-table-column align="right" label="已分配发票总额" prop="matchedInvoiceTotalAmount" width="120">
+            <template #default="{ row }">
+              {{ utils.formatter.money(row.matchedInvoiceTotalAmount ?? 0, InvoiceCnyMoney) }}
             </template>
           </el-table-column>
           <el-table-column
             label="创建时间"
             prop="createAt"
-            width="160"
+            width="150"
             :formatter="appGridFormatter.date(SystemFormats.datetime)"
           />
-          <el-table-column align="center" fixed="right" label="操作" width="100">
+          <el-table-column align="center" fixed="right" label="操作" width="130">
             <template #default="{ row }">
               <el-button
-                :disabled="!InvoiceMatchRequestService.canDelete(row)"
+                v-if="InvoiceMatchRequestService.canRevoke(row)"
+                :icon="RefreshLeft"
+                size="small"
+                type="warning"
+                @click="handleRevoke(row)"
+              />
+              <el-button
+                v-if="InvoiceMatchRequestService.canDelete(row)"
                 :icon="Delete"
+                size="small"
                 type="danger"
                 @click="handleDelete(row)"
               />
@@ -167,8 +190,6 @@ const submitCreate = async () => {
   try {
     const saved = await invoiceMatchRequestApi.save({
       supplierId: createForm.value.supplierId,
-      invoiceIds: [],
-      settlementItemIds: [],
     });
     createVisible.value = false;
     Notifier.messageSuccess("保存成功");
@@ -191,6 +212,14 @@ const handleDelete = async (row: InvoiceMatchRequestDto) => {
   await Notifier.messageConfirm("确认删除该发票登记单？");
   await invoiceMatchRequestApi.delete(row.id);
   Notifier.messageSuccess("已删除");
+  await query();
+};
+
+const handleRevoke = async (row: InvoiceMatchRequestDto) => {
+  if (!row?.id) return;
+  await Notifier.messageConfirm("确认撤销该发票登记单？撤销后可重新提交。");
+  await invoiceMatchRequestApi.revoke(row.id);
+  Notifier.messageSuccess("已撤销");
   await query();
 };
 

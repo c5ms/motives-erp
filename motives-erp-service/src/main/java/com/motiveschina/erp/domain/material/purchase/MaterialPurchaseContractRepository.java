@@ -18,11 +18,11 @@ public interface MaterialPurchaseContractRepository extends DomainRepository<Mat
 
     Optional<MaterialPurchaseContract> findByNo(OrderNo no);
 
-    @EntityGraph(attributePaths = {MaterialPurchaseContract.Fields.supplier, MaterialPurchaseContract.Fields.customer, MaterialPurchaseContract.Fields.contractFile, MaterialPurchaseContract.Fields.company, MaterialPurchaseContract.Fields.clause})
+    @EntityGraph(attributePaths = {MaterialPurchaseContract.Fields.supplier, MaterialPurchaseContract.Fields.customer, MaterialPurchaseContract.Fields.contractFile, MaterialPurchaseContract.Fields.company, MaterialPurchaseContract.Fields.clause, MaterialPurchaseContract.Fields.fees})
     @NonNull
     Page<MaterialPurchaseContract> findAll(@Nullable Specification<MaterialPurchaseContract> spec, @NonNull Pageable pageable);
 
-    @EntityGraph(attributePaths = {MaterialPurchaseContract.Fields.supplier, MaterialPurchaseContract.Fields.customer, MaterialPurchaseContract.Fields.contractFile, MaterialPurchaseContract.Fields.company, MaterialPurchaseContract.Fields.clause})
+    @EntityGraph(attributePaths = {MaterialPurchaseContract.Fields.supplier, MaterialPurchaseContract.Fields.customer, MaterialPurchaseContract.Fields.contractFile, MaterialPurchaseContract.Fields.company, MaterialPurchaseContract.Fields.clause, MaterialPurchaseContract.Fields.fees})
     @NonNull
     Optional<MaterialPurchaseContract> findById(@NonNull Long id);
 

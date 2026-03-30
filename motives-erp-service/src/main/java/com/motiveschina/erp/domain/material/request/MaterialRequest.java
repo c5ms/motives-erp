@@ -83,7 +83,6 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
-
     public MaterialRequest setItems(List<MaterialRequestItem> items) {
         this.items.clear();
         this.items.addAll(items);

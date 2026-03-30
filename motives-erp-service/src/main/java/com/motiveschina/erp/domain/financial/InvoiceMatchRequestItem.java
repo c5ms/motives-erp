@@ -1,54 +1,40 @@
 package com.motiveschina.erp.domain.financial;
 
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.*;
+import com.google.common.collect.Lists;
+import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.FieldNameConstants;
-
-import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
-@Table(name = "invoice_match_request_item")
 @Getter
 @Setter
-@FieldNameConstants
+@Table(name = "invoice_match_request_item")
 public class InvoiceMatchRequestItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "request_id", nullable = false)
+    @JoinColumn(name = "invoice_match_request_id", nullable = false)
     private InvoiceMatchRequest request;
 
-    /** 结算项 ID（settlement_request_item.id） */
-    @Column(name = "settlement_item_id")
-    private Long settlementItemId;
+    @Column(name = "material_purchase_settlement_id")
+    private Long materialPurchaseSettlementId;
 
-    /** 对应发票 ID */
-    @Column(name = "invoice_id")
-    private Long invoiceId;
+    @Column(name = "material_purchase_receipt_id")
+    private Long materialPurchaseReceiptId;
 
-    /** 入库匹配的发票单价 */
-    @Column(name = "match_price", precision = DomainConstants.DECIMAL_PRECISION, scale = 14)
-    private BigDecimal matchPrice = BigDecimal.ZERO;
+    @Column(name = "material_purchase_receipt_item_id")
+    private Long materialPurchaseReceiptItemId;
 
-    /** 入库匹配发票数量 */
-    @Column(name = "match_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal matchQty = BigDecimal.ZERO;
+    @OneToMany(mappedBy = "matchItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvoiceUsageDetail> invoiceDetails = Lists.newArrayList();
 
-    /** 入库匹配发票金额 */
-    @Column(name = "match_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal matchAmount = BigDecimal.ZERO;
-
-    /** 扣款类型 */
-    @Column(name = "deduction_type", length = 50)
-    private String deductionType;
-
-    /** 扣款说明 */
-    @Column(name = "deduction_remark", length = 500)
-    private String deductionRemark;
-
-    /** 扣款金额 */
-    @Column(name = "deduction_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal deductionAmount = BigDecimal.ZERO;
 }
+

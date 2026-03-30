@@ -100,7 +100,7 @@
                   <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" warning-if-overflow/>
                 </div>
                 <div>
-                  <el-button :disabled="!row.$action?.report" :icon="List" type="primary" @click="handleTrack(row)" link>去报工</el-button>
+                  <el-button :icon="List" type="primary" @click="handleTrack(row)" link>去报工</el-button>
                 </div>
               </div>
               <div class="flex justify-between items-center  pt-1">
@@ -132,70 +132,20 @@
     </app-grid-view>
   </app-page>
   <el-drawer v-model="scheduleDialogVisible" title="排产安排" append-to-body size="700px" @close="handleScheduleClose">
-    <div v-if="scheduleEditor.data" class="h-full flex flex-col p-4">
-      <el-descriptions :column="1" border class="mb-4">
-        <el-descriptions-item>
-          <template #label><b>大货订单号</b></template>
-          {{ currentSchedule?.bulkOrder?.no || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
-          <template #label><b>客户</b></template>
-          {{ currentSchedule?.customer?.shortName || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item>
-          <template #label><b>款式</b></template>
-          {{ currentSchedule?.style?.styleNo || '-' }}
-        </el-descriptions-item>
-      </el-descriptions>
-      <el-form ref="scheduleFormRef" :model="scheduleEditor.data" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
-        <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="生产工厂" prop="factoryId">
-          <factory-select-v2 v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" @select="handleFactorySelect"/>
-        </el-form-item>
-        <el-form-item :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]" label="工厂交期" prop="deliveryDate">
-          <el-date-picker v-model="scheduleEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
-        </el-form-item>
-        <el-form-item label="加工费币种" prop="currency">
-          <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种" clearable/>
-        </el-form-item>
-        <el-form-item label="加工费单价" prop="unitPrice">
-          <el-input type="number" v-model="scheduleEditor.data.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价"/>
-        </el-form-item>
-        <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="scheduleQty">
-          <el-input type="number" v-model="scheduleEditor.data.scheduleQty" :controls="false" :min="1" :precision="0" placeholder="请输入排产数量">
-            <template #append>
-              <div class="text-gray-400 text-sm mt-1">订单件数 {{ currentSchedule?.bulkOrder?.totalOrderQuantity || 0 }}</div>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="手册编号" class="flex-1">
-          <sas-npts-eml-selector v-model="scheduleEditor.data.emlHeadId" placeholder="请选择手册编号"/>
-        </el-form-item>
-        <el-form-item label="预估金额" class="flex-1">
-          <el-tag type="warning" size="large" class="w-full text-center py-2">
-            {{ calculateEstimatedAmount }}
-          </el-tag>
-        </el-form-item>
-
-      </el-form>
-      <div class="flex justify-end space-x-2">
-        <el-button :icon="RefreshLeft" :loading="scheduleEditor.isWriting" type="warning" @click="handleCancelSchedule">取消排产</el-button>
-        <el-button :icon="Check" :loading="scheduleEditor.isWriting" type="primary" @click="handleScheduleSave">确认排产</el-button>
-      </div>
-    </div>
+    <production-scheduler v-if="scheduleDialogVisible && currentSchedule" :schedule="currentSchedule" @cancel="handleCancelSchedule" @saved="handleScheduleSaved"/>
   </el-drawer>
   <production-schedule-edit v-if="scheduleEditId" :id="scheduleEditId" @deleted="backToScheduleList" @changed="querySchedules()"/>
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef, watch} from "vue";
-import {Calendar, Check, Cpu, Document, Edit, List, RefreshLeft, Search} from "@element-plus/icons-vue";
+import {ref} from "vue";
+import {Calendar, Cpu, Document, Edit, List, RefreshLeft, Search} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto";
 import type {ProductionScheduleQuery} from "@/application/model/query/ProductionScheduleQuery";
@@ -209,44 +159,26 @@ import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
 import ProductionContractCell from "@/application/view/support/cell/ProductionContractCell.vue";
-import type {FormInstance} from "element-plus";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import ProductionScheduleEdit from "@/application/view/domain/production/ProductionScheduleEdit.vue";
+import ProductionScheduler from "@/application/view/domain/production/ProductionScheduler.vue";
 import {useRouter} from "vue-router";
 
 const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, {currency: currency || 'CNY', digits: 2});
 
-const scheduleEditor = useDataEditor<ProductionScheduleDto>();
 const router = useRouter()
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({});
-const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 const scheduleDialogVisible = ref(false);
 const currentSchedule = ref<ProductionScheduleDto | null>(null);
 const {id: scheduleEditId, backToList: backToScheduleList, openById: openScheduleEdit} = useOpenById();
-
-const calculateEstimatedAmount = computed(() => {
-  if (!scheduleEditor.data?.unitPrice || !scheduleEditor.data?.scheduleQty) {
-    return '金额待定';
-  }
-  const amount = Number(scheduleEditor.data.unitPrice) * Number(scheduleEditor.data.scheduleQty);
-  return formatScheduleMoney(amount, scheduleEditor.data.currency);
-});
-
-const handleFactorySelect = (factory: any) => {
-  if (factory?.settlementCurrency) {
-    scheduleEditor.data.currency = factory.settlementCurrency;
-  }
-};
 
 const querySchedules = async (reset: boolean = false) => {
   try {
@@ -259,25 +191,9 @@ const querySchedules = async (reset: boolean = false) => {
   }
 };
 
-const handleOpenSchedule = async (row: ProductionScheduleDto) => {
-  try {
-    scheduleGrid.startLoading();
-    currentSchedule.value = row;
-
-    // 准备编辑数据
-    const editData = {...row};
-
-    // 如果没有排产数量，默认使用订单数量
-    if (!editData.scheduleQty && row.bulkOrder?.totalOrderQuantity) {
-      editData.scheduleQty = row.bulkOrder.totalOrderQuantity;
-    }
-
-    // 编辑现有排产信息
-    scheduleEditor.edit(editData);
-    scheduleDialogVisible.value = true;
-  } finally {
-    scheduleGrid.finishLoading();
-  }
+const handleOpenSchedule = (row: ProductionScheduleDto) => {
+  currentSchedule.value = row;
+  scheduleDialogVisible.value = true;
 };
 
 const handleTrack = (row: ProductionScheduleDto) => {
@@ -290,7 +206,13 @@ const handleTrack = (row: ProductionScheduleDto) => {
 
 const handleScheduleClose = () => {
   scheduleDialogVisible.value = false;
-  scheduleEditor.close();
+  currentSchedule.value = null;
+};
+
+const handleScheduleSaved = async () => {
+  scheduleDialogVisible.value = false;
+  currentSchedule.value = null;
+  await querySchedules();
 };
 
 const handleCancelSchedule = async () => {
@@ -302,58 +224,17 @@ const handleCancelSchedule = async () => {
     Notifier.messageSuccess('排产已取消');
     await querySchedules();
     scheduleDialogVisible.value = false;
-  } catch (error: any) {
+    currentSchedule.value = null;
+  } catch (error: unknown) {
     if (error !== 'cancel') {
       console.error('取消排产失败:', error);
-      Notifier.messageError(error.message || '取消排产失败');
+      Notifier.messageError((error as Error)?.message || '取消排产失败');
     }
   } finally {
     scheduleGrid.finishLoading();
   }
 };
 
-const handleScheduleSave = async () => {
-  if (!scheduleFormRef.value) return;
-  try {
-    await scheduleFormRef.value.validate();
-
-    if (!scheduleEditor.data!.factoryId) {
-      Notifier.messageError('请选择工厂');
-      return;
-    }
-    if (!scheduleEditor.data!.deliveryDate) {
-      Notifier.messageError('请选择工厂交期');
-      return;
-    }
-    if (!scheduleEditor.data!.scheduleQty || scheduleEditor.data!.scheduleQty <= 0) {
-      Notifier.messageError('排产数量必须大于 0');
-      return;
-    }
-
-    scheduleEditor.startWriting();
-
-    if (currentSchedule.value?.id) {
-      const saved = await productionScheduleApi.saveSchedule(
-        currentSchedule.value.bulkOrderId!,
-        scheduleEditor.data!
-      );
-      Object.assign(currentSchedule.value, saved);
-    } else {
-      Notifier.messageError('缺少排产 ID');
-      scheduleEditor.finishWriting();
-      return;
-    }
-
-    Notifier.messageSuccess('排产已确认');
-    await querySchedules();
-    scheduleDialogVisible.value = false;
-  } catch (error: any) {
-    console.error('确认排产失败:', error);
-    Notifier.messageError(error.message || '确认排产失败');
-  } finally {
-    scheduleEditor.finishWriting();
-  }
-};
 
 const handleCreateContract = (schedule: ProductionScheduleDto) => {
   putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT, {
@@ -377,13 +258,6 @@ const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
     scheduleGrid.finishLoading();
   }
 };
-
-// 监听对话框关闭事件
-watch(scheduleDialogVisible, (newVal) => {
-  if (!newVal) {
-    scheduleEditor.close();
-  }
-});
 
 querySchedules();
 </script>

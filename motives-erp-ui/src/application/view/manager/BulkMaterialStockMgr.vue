@@ -47,7 +47,7 @@
           <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
           </el-table-column>
-          <el-table-column label="工厂" v-slot="{row}" min-width="150">
+          <el-table-column label="生产工厂" v-slot="{row}" min-width="150">
             <factory-cell v-if="row.factory" :factory="row.factory" border/>
           </el-table-column>
           <el-table-column label="大货订单" v-slot="{row}" min-width="200">

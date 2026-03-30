@@ -374,6 +374,90 @@ class FormatterUtils {
     return formatter.format(value / 100);
   }
 
+  static toChineseAmount(amount: number, currency: string = 'CNY'): string {
+    if (!amount || amount === 0) return '零元整';
+
+    const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+    const units = ['', '拾', '佰', '仟'];
+    const largeUnits = ['', '万', '亿', '兆'];
+
+    const isNegative = amount < 0;
+    const absAmount = Math.abs(amount);
+
+    const intPart = Math.floor(absAmount);
+    const decPart = Math.round((absAmount - intPart) * 100);
+
+    const currencyNames: Record<string, { main: string; cent: string }> = {
+      CNY: { main: '元', cent: '分' },
+      USD: { main: '美元', cent: '美分' },
+      EUR: { main: '欧元', cent: '欧分' },
+      GBP: { main: '英镑', cent: '便士' },
+      JPY: { main: '日元', cent: '' },
+      HKD: { main: '港币', cent: '仙' },
+    };
+
+    const curr = currencyNames[currency] || { main: '元', cent: '分' };
+
+    const convertInt = (num: number): string => {
+      if (num === 0) return '';
+
+      let result = '';
+      let unitIndex = 0;
+
+      while (num > 0) {
+        const section = num % 10000;
+        if (section > 0) {
+          let sectionStr = '';
+          let pos = 0;
+          let temp = section;
+
+          while (temp > 0) {
+            const digit = temp % 10;
+            if (digit === 0) {
+              if (sectionStr && !sectionStr.startsWith('零')) {
+                sectionStr = '零' + sectionStr;
+              }
+            } else {
+              sectionStr = digits[digit] + units[pos] + sectionStr;
+            }
+            temp = Math.floor(temp / 10);
+            pos++;
+          }
+
+          result = sectionStr + largeUnits[unitIndex] + result;
+        }
+
+        num = Math.floor(num / 10000);
+        unitIndex++;
+      }
+
+      return result.replace(/零+/g, '零').replace(/零$/, '');
+    };
+
+    const intStr = convertInt(intPart);
+    let result = '';
+
+    if (intStr) {
+      result = intStr + curr.main;
+    }
+
+    if (decPart > 0) {
+      const jiao = Math.floor(decPart / 10);
+      const fen = decPart % 10;
+
+      if (jiao > 0) {
+        result += digits[jiao] + '角';
+      }
+      if (fen > 0) {
+        result += digits[fen] + (curr.cent || '分');
+      }
+    } else if (intStr) {
+      result += '整';
+    }
+
+    return (isNegative ? '负' : '') + result;
+  }
+
 
   /**
    * 电话号码格式化

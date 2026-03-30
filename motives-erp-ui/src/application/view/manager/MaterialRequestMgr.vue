@@ -41,7 +41,7 @@
       <template #data>
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 bg-blue-100">
+            <div class="p-4 pl-30 bg-blue-100">
               <material-request-schedules :request="row"/>
             </div>
           </el-table-column>
@@ -104,9 +104,7 @@
     </app-grid-view>
 
     <app-window v-model="requestScheduler.isVisible" title="物料采购规划" height="1000px" width="1380px" @close="handleSchedulerClose">
-      <div>
-        <material-scheduler v-if="requestScheduler.data" :request="requestScheduler.data"/>
-      </div>
+        <material-scheduler v-if="requestScheduler.data" :request="requestScheduler.original"/>
     </app-window>
 
   </app-page>
@@ -140,6 +138,7 @@ import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialRequestSchedules from "@/application/view/domain/material/MaterialRequestSchedules.vue";
+import {ref} from "vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});

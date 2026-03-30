@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.manager;
 
-import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
@@ -15,12 +14,8 @@ import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -37,21 +32,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * 库存 V2 管理：基于 Stock / StockTransaction。库存数量由 sum(StockTransaction.changeQty) 得出，与 inventory 一致。
- */
 @Component
 @RequiredArgsConstructor
 public class StockManager {
 
     private final StockRepository stockRepository;
     private final StockTransactionRepository stockTransactionRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
 
-    /**
-     * 整理库存：按 sum(changeQty) 更新 Stock 数量与状态，空且无交易则删除
-     */
     private void tidyStock(Stock stock) {
         var stockId = stock.getId();
         var totalQty = stockTransactionRepository.sumChangeQtyByStockId(stockId);
@@ -66,92 +54,36 @@ public class StockManager {
         stockRepository.save(stock);
     }
 
-    // ==================== 采购 ====================
-
-    /**
-     * 确认采购收料：按收料单条目创建独立 Stock（不合并），记录入库交易，再 tidyStock 汇总数量
-     */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
             return;
         }
-        LocalDate businessDate = receipt.getReceiveDate();
+
+        LocalDate batchDate = receipt.getBatchDate() != null ? receipt.getBatchDate() : LocalDate.now();
 
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            MaterialPurchaseSchedule purchaseSchedule = materialPurchaseScheduleRepository.require(item.getPurchaseId());
-            BigDecimal unitPrice = item.getCostPrice();
             BigDecimal receiveQty = item.getReceiveQty();
+            if (receiveQty == null || receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+            BigDecimal unitPrice = item.getContractUnitPrice();
 
             AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于 0");
 
-            Stock stock = Stock.createForPurchase(purchaseSchedule, item.getReceiveFactory(), unitPrice, businessDate.atStartOfDay());
-            stock.setMaterial(item.getMaterial());
-            stock.setSupplier(item.getSupplier());
+            Stock stock = Stock.createForPurchaseReceipt(item, unitPrice, batchDate.atStartOfDay());
             stockRepository.save(stock);
 
-            StockTransaction transaction = StockTransaction.in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiveQty, businessDate);
+            StockTransaction transaction = StockTransaction.in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiveQty, batchDate);
             transaction.setPurchaseReceipt(receipt);
             transaction.setPurchaseReceiptItem(item);
+            if (item.getProductionSchedule() != null) {
+                transaction.setProductionSchedule(item.getProductionSchedule());
+            }
             stockTransactionRepository.save(transaction);
             tidyStock(stock);
         }
     }
 
-    /**
-     * 确认采购退料：按退料单明细的 receiptItemId 找到对应 Stock，扣减并记录出库交易
-     */
-    public void confirmMaterialPurchaseReturn(MaterialPurchaseReturn purchaseReturn) {
-        if (purchaseReturn == null || CollectionUtils.isEmpty(purchaseReturn.getItems())) {
-            return;
-        }
-        LocalDate businessDate = purchaseReturn.getReturnDate();
-
-        for (MaterialPurchaseReturnItem item : purchaseReturn.getItems()) {
-            BigDecimal returnQty = item.getReturnQty() != null ? item.getReturnQty() : BigDecimal.ZERO;
-            if (returnQty.compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-            Long receiptItemId = item.getReceiptItemId();
-            AssertionUtils.must(receiptItemId != null, "退料条目必须关联收料条目");
-
-            Optional<StockTransaction> txOpt = stockTransactionRepository.findByDirectionAndBizAndPurchaseReceiptItem_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiptItemId);
-
-            txOpt.ifPresent(stockTransaction -> {
-                Stock stock = stockTransaction.getStock();
-                AssertionUtils.must(!BooleanUtil.isTrue(stock.getLocked()), "库存已被锁定，无法退料");
-                AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null && stock.getQuantity().getAvailableQty().compareTo(returnQty) >= 0, "可用数量不足，无法退料");
-
-                StockTransaction transaction = StockTransaction.out(stock, StockTransactionBiz.MATERIAL_PURCHASE_RETURN, returnQty, businessDate);
-                transaction.setPurchaseReturn(purchaseReturn);
-                transaction.setPurchaseReturnItem(item);
-                stockTransactionRepository.save(transaction);
-                tidyStock(stock);
-            });
-        }
-    }
-
-    /**
-     * 取消采购退料：删除该退料单产生的出库交易，再 tidyStock 按 sum 重算数量
-     */
-    public void cancelMaterialPurchaseReturn(MaterialPurchaseReturn purchaseReturn) {
-        if (purchaseReturn == null) {
-            return;
-        }
-        var logs = stockTransactionRepository.findByDirectionAndBizAndPurchaseReturn_Id(
-            StockTransactionType.OUT, StockTransactionBiz.MATERIAL_PURCHASE_RETURN, purchaseReturn.getId());
-        if (CollectionUtils.isEmpty(logs)) {
-            return;
-        }
-        for (StockTransaction tx : logs) {
-            var stock = stockRepository.require(tx.getStock().getId());
-            stockTransactionRepository.delete(tx);
-            tidyStock(stock);
-        }
-    }
-
-    /**
-     * 取消采购收料：删除该收料单产生的入库交易，再 tidyStock 按 sum 重算数量
-     */
     public void cancelMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null) {
             return;
@@ -170,11 +102,6 @@ public class StockManager {
         }
     }
 
-    // ==================== 调拨 ====================
-
-    /**
-     * 确认库存 v2 调拨单：按调拨计划从源 Stock 出库
-     */
     public void confirmStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
@@ -192,10 +119,6 @@ public class StockManager {
         }
     }
 
-
-    /**
-     * 撤销库存 v2 调拨单：删除该调拨单产生的出库与入库交易，按 sum 重算源/目标库存数量
-     */
     public void cancelStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
@@ -213,12 +136,10 @@ public class StockManager {
             var stock = stockRepository.require(tx.getStock().getId());
             stockTransactionRepository.delete(tx);
             tidyStock(stock);
+
         }
     }
 
-    /**
-     * 调拨确认：源 Stock 出库，目标工厂查/建库存并入库
-     */
     public void confirmTransfer(MaterialTransferSchedule materialTransfer) {
         if (materialTransfer == null || materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
             || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
@@ -255,11 +176,9 @@ public class StockManager {
         inTx.setMaterialTransfer(materialTransfer);
         stockTransactionRepository.save(inTx);
         tidyStock(destStock);
+
     }
 
-    /**
-     * 撤销单条调拨计划：删除该计划产生的出库与入库交易
-     */
     public void cancelTransfer(MaterialTransferSchedule materialTransfer) {
         if (materialTransfer == null || materialTransfer.getId() == null) {
             return;
@@ -278,11 +197,6 @@ public class StockManager {
         }
     }
 
-    // ==================== 盘点 ====================
-
-    /**
-     * 盘点：仅处理 stockId 非空的明细，按当前数量与盘点数量差值记 IN/OUT
-     */
     public void collateInventory(StockCollateOrder order) {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
             return;
@@ -316,11 +230,6 @@ public class StockManager {
         }
     }
 
-    // ==================== 样衣 ====================
-
-    /**
-     * 样衣签收生效：按款+客户查/建 Stock(SAMPLE_GARMENT)，记 IN
-     */
     public void confirmSampleReceipt(SampleOrderReceipt receipt) {
         if (receipt == null || receipt.getQuantity() == null || receipt.getQuantity() <= 0) {
             return;
@@ -348,9 +257,6 @@ public class StockManager {
         tidyStock(stock);
     }
 
-    /**
-     * 样衣签收撤销：删除该签收单的 IN 交易，校验该 stock 之后无 OUT
-     */
     public void cancelSampleReceipt(SampleOrderReceipt receipt) {
         if (receipt == null || receipt.getId() == null) {
             return;
@@ -367,9 +273,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 样衣领用出库：按款查样衣 Stock，按可用量扣减，记 OUT
-     */
     public void confirmSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getQuantity() == null || usage.getQuantity() <= 0) {
             return;
@@ -402,9 +305,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 样衣领用撤销：删除该领用单的 OUT 交易，tidyStock
-     */
     public void cancelSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getId() == null) {
             return;
@@ -418,9 +318,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 样衣交付生效：按款查样衣 Stock，扣减记 OUT
-     */
     public void confirmSampleDelivery(SampleOrderDelivery delivery) {
         if (delivery == null || delivery.getQuantity() == null || delivery.getQuantity() <= 0) {
             return;
@@ -457,9 +354,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 样衣交付撤销：删除该交付单的 OUT 交易，校验后 tidyStock
-     */
     public void cancelSampleDelivery(SampleOrderDelivery delivery) {
         if (delivery == null || delivery.getId() == null) {
             return;
@@ -476,11 +370,6 @@ public class StockManager {
         }
     }
 
-    // ==================== 工厂核料 ====================
-
-    /**
-     * 工厂核料：按 item.stockId 查 Stock，校验可用量，记 OUT
-     */
     public void confirmProductionMaterialReturn(ProductionMaterialReturn doc) {
         if (doc == null || CollectionUtils.isEmpty(doc.getItems())) {
             return;
@@ -507,9 +396,6 @@ public class StockManager {
         }
     }
 
-    /**
-     * 工厂核料撤销：删除该退料单的 OUT 交易，tidyStock
-     */
     public void cancelProductionMaterialReturn(ProductionMaterialReturn doc) {
         if (doc == null || doc.getId() == null) {
             return;
@@ -522,5 +408,4 @@ public class StockManager {
             tidyStock(stock);
         }
     }
-
 }

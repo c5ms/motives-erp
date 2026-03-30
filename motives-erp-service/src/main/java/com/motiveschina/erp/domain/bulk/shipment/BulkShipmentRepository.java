@@ -22,13 +22,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT s FROM BulkShipment s WHERE s.cusExpRequestId IS NULL")
     List<BulkShipment> findAvailableBulkShipmentsForCusExpRequest();
 
-    // 找可用于出运委托的走货计划：同客户、未提出运委托（无 deliveryRequestId）、草稿
+    // 找可用于出运委托的走货计划：同客户、未提出运委托、草稿
     @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId AND s.deliveryRequestId IS NULL AND s.status = 'DRAFT'")
     List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId);
-
-    @Modifying
-    @Query("update BulkShipment b set b.status = ?2 where b.deliveryBookingId = ?1")
-    void updateStatusByDeliveryBookingId(Long deliveryBookingId, BulkShipmentStatus status);
 
     @Query("select coalesce(sum(b.shipQuantity), 0) from BulkShipment b where b.productionSchedule.id = :scheduleId and b.status = :status")
     Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
@@ -43,9 +39,10 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("select count(b) > 0 from BulkShipment b where b.bulkOrder.id = :bulkOrderId and b.isFinal = true and (:excludeId is null or b.id != :excludeId)")
     boolean existsFinalByBulkOrderIdExcept(@Param("bulkOrderId") Long bulkOrderId, @Param("excludeId") Long excludeId);
 
-    /** 该大货订单下标记为「最后一次走货」的那条（至多一条） */
-    Optional<BulkShipment> findFirstByBulkOrder_IdAndIsFinalTrue(Long bulkOrderId);
-
     @Query("SELECT COUNT(b) FROM BulkShipment b WHERE b.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
+
+    List<BulkShipment> findByCustomerIdAndStyleIdAndCostIdIsNullAndStatus(Long customerId, Long styleId, BulkShipmentStatus status);
+
+    List<BulkShipment> findByCostId(Long costId);
 }

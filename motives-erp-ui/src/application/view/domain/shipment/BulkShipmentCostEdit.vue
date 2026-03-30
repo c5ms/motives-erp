@@ -1,0 +1,422 @@
+<template>
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="canRecalculate" :icon="Refresh" :loading="recalculating" type="primary" @click="handleRecalculate">重新计算</el-button>
+        <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" :loading="detail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!detail.data?.$action?.effect" :icon="Check" :loading="detail.isWriting" type="success" @click="handleEffect">生效</el-button>
+        <el-button :disabled="!detail.data?.$action?.revoke" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+      </el-button-group>
+    </template>
+
+    <hero-header :title="detail.data?.no ?? '走货成本单'">
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ detail.data?.customer?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ detail.data?.style?.styleNo ?? '-' }}</span>
+        </div>
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.BulkShipmentCostStatus" :value="detail.data?.status" text/>
+        </hero-stat>
+        <hero-stat label="出货单数">{{ detail.data?.totalShipQuantity ?? detail.data?.shipments?.length ?? 0 }}</hero-stat>
+        <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }}</hero-stat>
+        <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCost, {digits: 2}) }}</hero-stat>
+        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.unitCost, {digits: 2}) }}</hero-stat>
+      </template>
+    </hero-header>
+
+    <div class="space-y-1">
+      <app-panel :icon="Document" title="基本信息">
+        <el-descriptions :column="4" border label-width="8em">
+          <el-descriptions-item label="成本单编号">{{ detail.data?.no ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款号">{{ detail.data?.style?.styleNo ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款描">{{ detail.data?.style?.styleDescription ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detail.data?.createAt ? utils.formatter.date(detail.data.createAt, SystemFormats.datetime) : '-' }}</el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+
+      <app-panel :icon="List" title="出货单明细">
+        <template #buttons>
+          <el-button v-if="canAddShipment" :icon="Plus" size="small" type="primary" @click="openShipmentSelector">添加出货单</el-button>
+        </template>
+        <el-table v-if="detail.data?.shipments?.length" :data="detail.data.shipments" border size="small" row-key="id">
+          <el-table-column label="发票号" prop="invoiceNo" width="140"/>
+          <el-table-column label="订单号" width="130">
+            <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="客户订单号" width="120">
+            <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="排产工厂" width="100">
+            <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
+          <el-table-column label="物料成本" prop="materialCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column v-if="canRemoveShipment" label="操作" width="80" align="center">
+            <template #default="{row}">
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveShipment(row)"/>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-else class="text-center py-8 text-gray-400">请点击"添加出货单"按钮选择出货单</div>
+      </app-panel>
+
+      <app-panel :icon="Wallet" title="物料成本明细">
+        <el-table v-if="materialCosts.length" :data="materialCosts" border size="small" row-key="id">
+          <el-table-column label="发票号" width="140">
+            <template #default="{row}">{{ row.shipment?.invoiceNo ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="出货日期" width="100" align="center">
+            <template #default="{row}">{{ row.shipment?.shipDate ? utils.formatter.date(row.shipment.shipDate, SystemFormats.date) : '-' }}</template>
+          </el-table-column>
+          <el-table-column label="物料编码" width="120">
+            <template #default="{row}">{{ row.material?.code ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="物料名称" min-width="180">
+            <template #default="{row}">{{ row.material?.invoiceName ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="物料分类" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render v-if="row.material?.category" :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" text/>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="收料单号" width="120">
+            <template #default="{row}">{{ row.receipt?.no ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="供应商" width="100">
+            <template #default="{row}">{{ row.supplier?.shortName ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="最后走货" prop="shipment.isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
+          <el-table-column label="消耗数量" width="140" align="right">
+            <template #default="{row}">
+              <div class="text-right">
+                <div>{{ utils.formatter.number(row.consumeQty, {digits: 2}) }} {{ row.baseUnit ?? '' }}</div>
+                <div class="text-xs text-gray-400">({{ utils.formatter.number(row.ledgerQty, {digits: 2}) }} {{ row.purchaseUnit ?? '' }})</div>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="单价" width="110" align="right">
+            <template #default="{row}">{{ row.invoiceUnitPrice != null ? utils.formatter.money(row.invoiceUnitPrice, {digits: 4}) : '-' }}</template>
+          </el-table-column>
+          <el-table-column label="消耗金额" width="120" align="right">
+            <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {digits: 2}) : '-' }}</template>
+          </el-table-column>
+        </el-table>
+        <div v-else class="text-center py-8 text-gray-400">暂无物料成本明细</div>
+      </app-panel>
+
+      <app-panel :icon="Coin" title="成本汇总">
+        <template #buttons>
+          <el-button-group>
+            <el-button v-if="!detail.isEditing && canEditCost" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveCost">保存</el-button>
+            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+          </el-button-group>
+        </template>
+
+        <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
+          <el-form-item label="物料成本">
+            <el-input :model-value="detail.data?.materialCost" disabled>
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="加工成本" prop="processingCost">
+            <el-input v-model.number="detail.data!.processingCost" :disabled="!detail.isEditing">
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="出运成本" prop="shippingCost">
+            <el-input v-model.number="detail.data!.shippingCost" :disabled="!detail.isEditing">
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="报关成本" prop="customsCost">
+            <el-input v-model.number="detail.data!.customsCost" :disabled="!detail.isEditing">
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="佣金成本" prop="commissionCost">
+            <el-input v-model.number="detail.data!.commissionCost" :disabled="!detail.isEditing">
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="总成本">
+            <el-input :model-value="detail.data?.totalCost" disabled>
+              <template #append>元</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="总数量">
+            <el-input :model-value="detail.data?.totalShipQuantity" disabled>
+              <template #append>件</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="单位成本">
+            <el-input :model-value="detail.data?.unitCost" disabled>
+              <template #append>元/件</template>
+            </el-input>
+          </el-form-item>
+        </el-form>
+      </app-panel>
+    </div>
+
+    <el-dialog v-model="showShipmentSelector" title="选择出货单" width="900px" @open="onDialogOpen">
+      <el-table
+        ref="availableTableRef"
+        :data="availableShipments"
+        border
+        empty-text="暂无可添加的出货单"
+        row-key="id"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column align="center" type="selection" width="50"/>
+        <el-table-column label="发票号" prop="invoiceNo" width="140"/>
+        <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
+        <el-table-column label="排产工厂" width="100">
+          <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="订单号" width="130">
+          <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="客户订单号" width="120">
+          <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="颜色" width="80">
+          <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.color ?? '-' }}</template>
+        </el-table-column>
+        <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('走货完成', '分批走货')"/>
+      </el-table>
+      <template #footer>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-600">已选择 {{ selectedShipmentIds.length }} 个出货单，共 {{ selectedTotalQty }} 件</span>
+          <div class="flex gap-2">
+            <el-button @click="showShipmentSelector = false">取消</el-button>
+            <el-button :disabled="selectedShipmentIds.length === 0" :loading="addingShipments" type="primary" @click="handleConfirmAdd">确定添加</el-button>
+          </div>
+        </div>
+      </template>
+    </el-dialog>
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { Back, Check, Coin, Delete, Document, Edit, List, Plus, Refresh, RefreshLeft, Upload, Wallet } from '@element-plus/icons-vue'
+import type { FormInstance } from 'element-plus'
+import AppPage from '@/framework/layout/AppPage.vue'
+import AppPanel from '@/framework/component/AppPanel.vue'
+import HeroHeader from '@/application/view/common/HeroHeader.vue'
+import HeroStat from '@/application/view/common/HeroStat.vue'
+import AppDictRender from '@/framework/component/AppDictRender.vue'
+import useDataDetail from '@/framework/util/useDataDetail'
+import Notifier from '@/framework/util/Notifier'
+import utils from '@/framework/util/Utils'
+import appGridFormatter from '@/framework/component/AppGridFormatter'
+import SysDictionary from '@/application/dictionary/SysDictionary'
+import { SystemFormats } from '@/application/common/const'
+import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
+import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
+import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
+import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus'
+import { get } from '@vueuse/core'
+
+const props = defineProps<{ id: number }>()
+const emits = defineEmits(['deleted'])
+const detail = useDataDetail<BulkShipmentCostDto>()
+const costForm = useTemplateRef<FormInstance>('costForm')
+const materialCosts = ref<BulkMaterialCostDto[]>([])
+
+const showShipmentSelector = ref(false)
+const availableShipments = ref<BulkShipmentDto[]>([])
+const availableTableRef = ref<any>(null)
+const selectedShipmentIds = ref<number[]>([])
+const loadingAvailable = ref(false)
+const addingShipments = ref(false)
+const recalculating = ref(false)
+
+const canAddShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
+const canRemoveShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
+const canEditCost = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
+const canRecalculate = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name && (detail.data?.shipments?.length ?? 0) > 0)
+
+const selectedTotalQty = computed(() => {
+  return availableShipments.value
+    .filter(s => selectedShipmentIds.value.includes(s.id!))
+    .reduce((sum, s) => sum + (s.shipQuantity ?? 0), 0)
+})
+
+const loadMaterialCosts = async () => {
+  materialCosts.value = await bulkShipmentCostApi.listMaterialCosts(props.id)
+}
+
+const load = async () => {
+  try {
+    detail.startLoading()
+    const data = await bulkShipmentCostApi.getById(props.id)
+    const shipments = await bulkShipmentCostApi.listBoundShipments(props.id)
+    if (data) {
+      data.shipments = shipments
+    }
+    detail.load(data)
+    await loadMaterialCosts()
+  } finally {
+    detail.finishLoading()
+  }
+}
+
+watch(() => detail.data?.version, () => {
+  loadMaterialCosts()
+})
+
+const loadAvailableShipments = async () => {
+  if (!detail.data?.customerId || !detail.data?.styleId) return
+  try {
+    loadingAvailable.value = true
+    availableShipments.value = await bulkShipmentCostApi.listAvailableShipments(
+      detail.data.customerId,
+      detail.data.styleId
+    )
+  } finally {
+    loadingAvailable.value = false
+  }
+}
+
+const openShipmentSelector = () => {
+  showShipmentSelector.value = true
+}
+
+const onDialogOpen = () => {
+  loadAvailableShipments()
+}
+
+const handleSelectionChange = (selection: BulkShipmentDto[]) => {
+  selectedShipmentIds.value = selection.map(s => s.id!)
+}
+
+const handleConfirmAdd = async () => {
+  if (selectedShipmentIds.value.length === 0) return
+  try {
+    addingShipments.value = true
+    await bulkShipmentCostApi.addShipments(props.id, selectedShipmentIds.value)
+    showShipmentSelector.value = false
+    selectedShipmentIds.value = []
+    Notifier.messageSuccess('已添加出货单')
+    await load()
+  } catch (error) {
+    console.error('添加出货单失败:', error)
+  } finally {
+    addingShipments.value = false
+  }
+}
+
+const handleRemoveShipment = async (shipment: BulkShipmentDto) => {
+  await Notifier.messageConfirm('确定移除该出货单？')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.removeShipment(props.id, shipment.id!)
+    Notifier.messageSuccess('已移除出货单')
+    await load()
+  } catch (error) {
+    console.error('移除出货单失败:', error)
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleCancelEdit = () => {
+  detail.cancelEdit()
+  get(costForm)?.clearValidate()
+}
+
+const handleSaveCost = async () => {
+  await get(costForm)?.validate()
+  try {
+    detail.startWriting()
+    const saved = await bulkShipmentCostApi.save({
+      id: detail.data!.id!,
+      processingCost: detail.data!.processingCost ?? 0,
+      shippingCost: detail.data!.shippingCost ?? 0,
+      customsCost: detail.data!.customsCost ?? 0,
+      commissionCost: detail.data!.commissionCost ?? 0,
+    })
+    detail.merge(saved)
+    detail.endEdit()
+    get(costForm)?.clearValidate()
+    Notifier.messageSuccess('已保存')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleRecalculate = async () => {
+  await Notifier.messageConfirm('确定重新计算？将根据最新的BOM单耗、出货明细、台账余额重新计算所有成本')
+  try {
+    recalculating.value = true
+    await bulkShipmentCostApi.recalculate(props.id)
+    await load()
+    Notifier.messageSuccess('已重新计算')
+  } catch (error) {
+    console.error('重新计算失败:', error)
+  } finally {
+    recalculating.value = false
+  }
+}
+
+const handleSubmit = async () => {
+  await Notifier.messageConfirm('确定提交？')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.submit(props.id)
+    await load()
+    Notifier.messageSuccess('已提交')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleEffect = async () => {
+  await Notifier.messageConfirm('确定生效？生效后将扣除台账余额')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.effect(props.id)
+    await load()
+    Notifier.messageSuccess('已生效')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleRevoke = async () => {
+  await Notifier.messageConfirm('确定撤销？撤销后将恢复台账余额')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.revoke(props.id)
+    await load()
+    Notifier.messageSuccess('已撤销')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleDelete = async () => {
+  await Notifier.messageConfirm('确定删除？')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.delete(props.id)
+    emits('deleted')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+onMounted(load)
+</script>

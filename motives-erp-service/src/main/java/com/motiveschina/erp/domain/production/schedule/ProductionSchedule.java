@@ -14,11 +14,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 @Entity
@@ -183,6 +185,12 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private List<ProductionContractFee> fees = new ArrayList<>();
 
     /**
+     * 排产明细（针对订单条目的排产数量）
+     */
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionScheduleItem> items = new ArrayList<>();
+
+    /**
      * 加贸手册
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -200,7 +208,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
         schedule.setBulkOrder(bulkOrder);
         schedule.setCustomer(bulkOrder.getCustomer());
         schedule.setStyle(bulkOrder.getStyle());
-        schedule.setScheduleQty(bulkOrder.getTotalOrderQuantity() != null ? bulkOrder.getTotalOrderQuantity() : 0);
+        for (var orderItem : bulkOrder.getItems()) {
+            var item = new ProductionScheduleItem();
+            item.setSchedule(schedule);
+            item.setBulkOrderItem(orderItem);
+            item.setScheduleQty(orderItem.getTotalQuantity() != null ? orderItem.getTotalQuantity() : 0);
+            schedule.getItems().add(item);
+        }
         return schedule;
     }
 
@@ -212,7 +226,16 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (this.unitPrice == null || this.scheduleQty == null || this.scheduleQty == 0) {
+
+        if (CollectionUtils.isEmpty(this.items)) {
+            this.scheduleQty = 0;
+        } else {
+            this.scheduleQty = this.items.stream()
+                .mapToInt(i -> i.getScheduleQty() != null ? i.getScheduleQty() : 0)
+                .sum();
+        }
+
+        if (this.unitPrice == null || this.scheduleQty == 0) {
             this.setProductionAmount(BigDecimal.ZERO);
             this.setExtraAmount(BigDecimal.ZERO);
         } else {
@@ -256,6 +279,30 @@ public class ProductionSchedule extends AbstractDomainRoot {
     public void removeFee(Long feeId) {
         this.fees.removeIf(fee -> fee.hasTheSameId(feeId));
         this.tidy();
+    }
+
+    public void addItem(ProductionScheduleItem item) {
+        if (!this.items.contains(item)) {
+            this.items.add(item);
+            item.setSchedule(this);
+        }
+    }
+
+    public void removeItem(Long itemId) {
+        this.items.removeIf(item -> item.hasTheSameId(itemId));
+        this.tidy();
+    }
+
+    public Optional<ProductionScheduleItem> findItemByBulkOrderItemId(Long bulkOrderItemId) {
+        return this.items.stream()
+            .filter(item -> item.getBulkOrderItem() != null
+                && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
+            .findFirst();
+    }
+
+    public void removeItemByBulkOrderItemId(Long bulkOrderItemId) {
+        this.items.removeIf(item -> item.getBulkOrderItem() != null
+            && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
     }
 
     /**

@@ -36,55 +36,50 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public Page<InvoiceDto> query(InvoiceQuery query, Pageable pageable) {
-        List<Long> excludeIds = query.getExcludeIds() == null ? List.of() : query.getExcludeIds().stream()
-            .filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        InvoiceQuery qy = query == null ? new InvoiceQuery() : query;
+        List<Long> excludeIds = qy.getExcludeIds() == null ? List.of() : qy.getExcludeIds().stream()
+            .filter(Objects::nonNull).distinct().toList();
         var spec = Specifications.query(Invoice.class)
-            .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> b.like(root.get(Invoice.Fields.invoiceNo), "%" + query.getInvoiceNo().trim() + "%"))
-            .and(StringUtils.isNotBlank(query.getBuyName()), (root, q, b) -> b.like(root.get(Invoice.Fields.buyName), "%" + query.getBuyName().trim() + "%"))
-            .and(StringUtils.isNotBlank(query.getSellName()), (root, q, b) -> b.like(root.get(Invoice.Fields.sellName), "%" + query.getSellName().trim() + "%"))
-            .and(!excludeIds.isEmpty(), (root, q, b) -> b.not(root.get("id").in(excludeIds)))
+            .and(StringUtils.isNotBlank(qy.getInvoiceNo()), (root, q, b) -> b.like(root.get(Invoice.Fields.invoiceNo), "%" + qy.getInvoiceNo().trim() + "%"))
+            .and(StringUtils.isNotBlank(qy.getBuyName()), (root, q, b) -> b.like(root.get(Invoice.Fields.buyName), "%" + qy.getBuyName().trim() + "%"))
+            .and(StringUtils.isNotBlank(qy.getSellName()), (root, q, b) -> b.like(root.get(Invoice.Fields.sellName), "%" + qy.getSellName().trim() + "%"))
+            .and(qy.getStatus() != null, (root, q, b) -> b.equal(root.get(Invoice.Fields.status), qy.getStatus()))
             .getSpec();
         return invoiceRepository.findAll(spec, pageable).map(invoiceConverter::toDto);
     }
 
     @Transactional(readOnly = true)
+    public Page<InvoiceDto> queryForInvoiceMatchRequest(InvoiceQuery query, Pageable pageable) {
+        InvoiceQuery qy = query == null ? new InvoiceQuery() : query;
+        List<Long> excludeIds = qy.getExcludeIds() == null ? List.of() : qy.getExcludeIds().stream()
+            .filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        var spec = Specifications.query(Invoice.class)
+            .and(StringUtils.isNotBlank(qy.getInvoiceNo()), (root, q, b) -> b.like(root.get(Invoice.Fields.invoiceNo), "%" + qy.getInvoiceNo().trim() + "%"))
+            .and(StringUtils.isNotBlank(qy.getBuyName()), (root, q, b) -> b.like(root.get(Invoice.Fields.buyName), "%" + qy.getBuyName().trim() + "%"))
+            .and(StringUtils.isNotBlank(qy.getSellName()), (root, q, b) -> b.like(root.get(Invoice.Fields.sellName), "%" + qy.getSellName().trim() + "%"))
+            .and(true, (root, q, b) -> b.equal(root.get(Invoice.Fields.status), InvoiceStatus.SUBMITTED))
+            .and(true, (root, q, b) -> b.and(
+                b.isNotNull(root.get(Invoice.Fields.surplusAmount)),
+                b.gt(root.get(Invoice.Fields.surplusAmount), BigDecimal.ZERO)))
+            .and(!excludeIds.isEmpty(), (root, q, b) -> b.not(root.get("id").in(excludeIds)))
+            .getSpec();
+        return invoiceRepository.findAll(spec, pageable).map(invoiceConverter::toDto);
+    }
+
+
+    @Transactional(readOnly = true)
     public Optional<InvoiceDto> getById(Long id) {
-        return invoiceRepository.findWithItemsById(id).map(invoiceConverter::toDto);
+        return invoiceRepository.findById(id).map(invoiceConverter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceDto save(InvoiceDto dto) {
-        Invoice entity;
-        if (dto.getId() != null) {
-            entity = invoiceRepository.findWithItemsById(dto.getId()).orElseThrow(NotFoundException::empty);
-            if (entity.getStatus() == InvoiceStatus.SUBMITTED) {
-                entity.setRemarks(dto.getRemarks());
-                invoiceRepository.save(entity);
-                return invoiceConverter.toDto(invoiceRepository.findWithItemsById(entity.getId()).orElse(entity));
-            }
-        } else {
-            entity = new Invoice();
-            entity.setStatus(InvoiceStatus.DRAFT);
-        }
-
-        entity.setInvoiceNo(dto.getInvoiceNo());
-        entity.setInvoiceDate(dto.getInvoiceDate());
-        entity.setBuyName(dto.getBuyName());
-        entity.setBuyNo(dto.getBuyNo());
-        entity.setSellName(dto.getSellName());
-        entity.setSellNo(dto.getSellNo());
-        entity.setAmount(dto.getAmount() != null ? dto.getAmount() : BigDecimal.ZERO);
-        entity.setTax(dto.getTax() != null ? dto.getTax() : BigDecimal.ZERO);
-        entity.setTotalPrice(dto.getTotalPrice() != null ? dto.getTotalPrice() : BigDecimal.ZERO);
-        entity.setSurplusAmount(dto.getSurplusAmount());
+        Invoice entity = Optional.ofNullable(dto.getId())
+                .flatMap(invoiceRepository::findById)
+                .orElseGet(Invoice::create);
         entity.setRemarks(dto.getRemarks());
-        entity.setFileName(dto.getFileName());
-        entity.setStatus(InvoiceStatus.DRAFT);
-
-        invoiceConverter.replaceItemsFromDto(entity, dto.getItems());
-
         invoiceRepository.save(entity);
-        return invoiceConverter.toDto(invoiceRepository.findWithItemsById(entity.getId()).orElse(entity));
+        return invoiceConverter.toDto(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -102,7 +97,16 @@ public class InvoiceService {
         AssertionUtils.must(entity.getStatus() == InvoiceStatus.DRAFT, "只有草稿可提交");
         entity.setStatus(InvoiceStatus.SUBMITTED);
         invoiceRepository.save(entity);
-        return invoiceConverter.toDto(invoiceRepository.findWithItemsById(entity.getId()).orElse(entity));
+        return invoiceConverter.toDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceDto cancelInvoice(Long id) {
+        var entity = invoiceRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == InvoiceStatus.SUBMITTED, "只有已提交发票可取消");
+        entity.setStatus(InvoiceStatus.CANCEL);
+        invoiceRepository.save(entity);
+        return invoiceConverter.toDto(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -121,13 +125,13 @@ public class InvoiceService {
                 }
             }
 
-            invoice.getItems().clear();
             for (InvoiceItem item : result.items()) {
                 item.setInvoice(invoice);
                 invoice.getItems().add(item);
             }
+            invoice.setTaxRate(invoice.computeTaxRate());
             invoiceRepository.save(invoice);
-            return invoiceConverter.toDto(invoiceRepository.findWithItemsById(invoice.getId()).orElse(invoice));
+            return invoiceConverter.toDto(invoice);
         } catch (BusinessException e) {
             throw e;
         } catch (Exception e) {

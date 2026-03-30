@@ -1,10 +1,12 @@
 package com.motiveschina.erp.domain.material.request;
 
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.style.Style;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldNameConstants;
@@ -39,17 +41,20 @@ public class MaterialRequestItem {
     @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "material_consumption")
-    private BigDecimal materialConsumption;
+    @Column(name = "production_consumption")
+    private BigDecimal purchaseConsumption;
 
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
-    @Column(name = "bulk_material_id")
-    private Long bulkMaterialId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_material_id")
+    private BulkMaterial bulkMaterial;
 
-    @Column(name = "bulk_order_item_id")
-    private Long bulkOrderItemId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_item_id")
+    private BulkOrderItem bulkOrderItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -63,20 +68,10 @@ public class MaterialRequestItem {
         return item;
     }
 
-    public MaterialRequestItem setConsumption(BigDecimal consumption) {
-        this.materialConsumption = consumption;
-        return this;
-    }
-
-    public MaterialRequestItem setBulkOrderItemId(Long bulkOrderItemId) {
-        this.bulkOrderItemId = bulkOrderItemId;
-        return this;
-    }
-
     public MaterialRequestItem setPlan(MaterialRequest plan) {
         this.plan = plan;
-        this.bulkMaterialId = plan.getBulkMaterial() != null ? plan.getBulkMaterial().getId() : null;
-        this.bulkOrderId = plan.getBulkOrder() != null ? plan.getBulkOrder().getId() : null;
+        this.bulkMaterial = plan.getBulkMaterial();
+        this.bulkOrder = plan.getBulkOrder();
         this.customer = plan.getCustomer();
         return this;
     }

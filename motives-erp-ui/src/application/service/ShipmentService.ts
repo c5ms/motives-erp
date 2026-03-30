@@ -13,14 +13,7 @@ function canEdit(shipment: ShipmentDto) {
   return true;
 }
 
-function canSubmit(shipment: ShipmentDto) {
-  return allTrue([
-    isExisting(shipment.id),
-    isStatusEqual(shipment.status, ShipmentStatus.DRAFT)
-  ]);
-}
-
-function canMakeEffective(shipment: ShipmentDto) {
+function canEffect(shipment: ShipmentDto) {
   return allTrue([
     isExisting(shipment.id),
     isStatusEqual(shipment.status, ShipmentStatus.DRAFT)
@@ -30,6 +23,5 @@ function canMakeEffective(shipment: ShipmentDto) {
 export default {
   canDelete,
   canEdit,
-  canSubmit,
-  canMakeEffective,
+  canEffect,
 };

@@ -21,11 +21,13 @@ import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
+import MaterialPurchaseSettlementMgr from "@/application/view/manager/MaterialPurchaseSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
 import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
 import ProductionTransferMgr from "@/application/view/manager/ProductionTransferMgr.vue";
+import ProductionMaterialRequestMgr from "@/application/view/manager/ProductionMaterialRequestMgr.vue";
 import MaterialPurchaseScheduleMgr from "@/application/view/manager/MaterialPurchaseScheduleMgr.vue";
 import MaterialTransferMgr from "@/application/view/manager/MaterialTransferMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
@@ -45,7 +47,6 @@ import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialPurchaseReceiptMgr from "@/application/view/manager/MaterialPurchaseReceiptMgr.vue";
-import MaterialPurchaseReturnMgr from "@/application/view/manager/MaterialPurchaseReturnMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrderMgr.vue";
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
@@ -69,6 +70,8 @@ import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMg
 import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
 import InvoiceMgr from "@/application/view/manager/InvoiceMgr.vue";
 import InvoiceMatchRequestMgr from "@/application/view/manager/InvoiceMatchRequestMgr.vue";
+import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue";
+import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -127,14 +130,15 @@ export default createApplication({
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         // {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
-        {label: "走货计划", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
+        {label: "出货管理", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },
     {
       label: "生产",
       icon: markRaw(Operation),
       children: [
-        {label: "大货排产", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "排产管理", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "用料管理", name: SystemPages.production_material_request_mgr, path: "/ProductionMaterialRequestMgr", component: ProductionMaterialRequestMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
         {label: "生产核料", name: SystemPages.production_material_return_mgr, path: "/ProductionMaterialReturnMgr", component: ProductionMaterialReturnMgr},
@@ -146,11 +150,10 @@ export default createApplication({
       icon: markRaw(ShoppingCart),
       children: [
         {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "采购规划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
+        {label: "采购管理", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
-        {label: "采购退料", name: SystemPages.material_return_mgr, path: "/MaterialPurchaseReturnMgr", component: MaterialPurchaseReturnMgr},
       ]
     },
     {
@@ -191,7 +194,9 @@ export default createApplication({
       label: "财务",
       icon: markRaw(CreditCard),
       children: [
-        {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
+        {label: "采购结算", name: SystemPages.material_purchase_settlement_mgr, path: "/MaterialPurchaseSettlementMgr", component: MaterialPurchaseSettlementMgr},
+        {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
+        {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},

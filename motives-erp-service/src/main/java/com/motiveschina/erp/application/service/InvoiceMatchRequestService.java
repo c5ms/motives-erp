@@ -1,24 +1,31 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.InvoiceMatchRequestConverter;
+import com.motiveschina.erp.application.model.command.InvoiceMatchRequestBatchAllocateCommand;
+import com.motiveschina.erp.application.model.command.InvoiceMatchRequestInvoiceIdsCommand;
+import com.motiveschina.erp.application.model.command.InvoiceMatchRequestInvoiceReceiptAllocationCommand;
+import com.motiveschina.erp.application.model.command.InvoiceMatchRequestItemsCommand;
+import com.motiveschina.erp.application.model.dto.InvoiceMatchProgressDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestDto;
+import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemDto;
+import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoiceUsageDetailDto;
 import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
+import com.motiveschina.erp.application.service.manager.InvoiceManager;
+import com.motiveschina.erp.application.service.manager.LedgerManager;
+import com.motiveschina.erp.application.service.manager.MaterialPurchaseReceiptManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequest;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequestRepository;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequestStatus;
-import com.motiveschina.erp.domain.financial.InvoiceRepository;
-import com.motiveschina.erp.domain.financial.SettlementRequestItem;
-import com.motiveschina.erp.domain.financial.SettlementRequestItemRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.compress.utils.Lists;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,12 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,10 +44,11 @@ public class InvoiceMatchRequestService {
     private final InvoiceMatchRequestRepository invoiceMatchRequestRepository;
     private final SupplierRepository supplierRepository;
     private final InvoiceRepository invoiceRepository;
-    private final SettlementRequestItemRepository settlementRequestItemRepository;
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-    private final InvoiceMatchRequestConverter converter;
+    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialPurchaseReceiptManager materialPurchaseReceiptManager;
+    private final InvoiceManager invoiceManager;
+    private final LedgerManager ledgerManager;
+    private final InvoiceMatchRequestConverter invoiceMatchRequestConverter;
 
     @Transactional(readOnly = true)
     public Page<InvoiceMatchRequestDto> query(InvoiceMatchRequestQuery query, Pageable pageable) {
@@ -54,117 +57,380 @@ public class InvoiceMatchRequestService {
             .and(query.getSupplierId() != null, (root, q, b) -> b.equal(root.get(InvoiceMatchRequest.Fields.supplier).get("id"), query.getSupplierId()))
             .and(query.getStatus() != null, (root, q, b) -> b.equal(root.get(InvoiceMatchRequest.Fields.status), query.getStatus()))
             .getSpec();
-        return invoiceMatchRequestRepository.findAll(spec, pageable).map(converter::toDto);
+        return invoiceMatchRequestRepository.findAll(spec, pageable).map(invoiceMatchRequestConverter::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<InvoiceMatchRequestDto> getById(Long id) {
-        return invoiceMatchRequestRepository.findWithItemsById(id).map(converter::toDto);
+        return invoiceMatchRequestRepository.findById(id).map(invoiceMatchRequestConverter::toEnrichedDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto save(InvoiceMatchRequestDto dto) {
         AssertionUtils.must(dto.getSupplierId() != null, "供应商不能为空");
         var entity = Optional.ofNullable(dto.getId())
-            .map(invoiceMatchRequestRepository::require)
+            .map(id -> invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty))
             .orElseGet(InvoiceMatchRequest::new);
-        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "非草稿不允许修改");
-
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         entity.setSupplier(supplierRepository.require(dto.getSupplierId()));
-        entity.setInvoiceIds(dedupeInvoiceIdsByInvoiceNo(new ArrayList<>(normalizeIdList(dto.getInvoiceIds()))));
-        entity.setSettlementItemIds(new ArrayList<>(normalizeIdList(dto.getSettlementItemIds())));
-
-        recomputeTotals(entity);
-
         if (entity.isNew()) {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_INVOICE_MATCH_REQUEST));
             entity.setStatus(InvoiceMatchRequestStatus.DRAFT);
         }
-
         invoiceMatchRequestRepository.save(entity);
-        return converter.toDto(invoiceMatchRequestRepository.findWithItemsById(entity.getId()).orElse(entity));
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto saveInvoices(Long id, InvoiceMatchRequestInvoiceIdsCommand cmd) {
+        if (cmd == null) {
+            cmd = new InvoiceMatchRequestInvoiceIdsCommand();
+        }
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var existingIds = entity.getInvoiceIds() != null ? new ArrayList<>(entity.getInvoiceIds()) : new ArrayList<Long>();
+        var newIds = Optional.ofNullable(cmd.getInvoiceIds()).orElse(List.of());
+        existingIds.addAll(newIds);
+        entity.setInvoiceIds(existingIds.stream().filter(Objects::nonNull).distinct().toList());
+        this.calculateInvoiceAmount(entity);
+        invoiceMatchRequestRepository.save(entity);
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto removeInvoice(Long id, Long invoiceId) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var currentIds = entity.getInvoiceIds() != null ? new ArrayList<>(entity.getInvoiceIds()) : new ArrayList<Long>();
+        var removed = currentIds.removeIf(i -> Objects.equals(i, invoiceId));
+        if (removed) {
+            entity.setInvoiceIds(currentIds.stream().filter(Objects::nonNull).distinct().toList());
+            this.calculateInvoiceAmount(entity);
+            invoiceMatchRequestRepository.save(entity);
+        }
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto saveReceiptItems(Long id, InvoiceMatchRequestItemsCommand cmd) {
+        if (cmd == null) {
+            cmd = new InvoiceMatchRequestItemsCommand();
+        }
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var itemDtos = Optional.ofNullable(cmd.getItems()).orElse(List.of());
+
+        var existingReceiptItemIds = entity.getItems().stream()
+            .map(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        var newReceiptItemIds = itemDtos.stream()
+            .map(InvoiceMatchRequestItemDto::getMaterialPurchaseReceiptItemId)
+            .filter(Objects::nonNull)
+            .filter(x -> !existingReceiptItemIds.contains(x))
+            .distinct()
+            .toList();
+
+        var items = entity.getItems();
+        for (var receiptItemId : newReceiptItemIds) {
+            var dto = itemDtos.stream()
+                .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
+                .findFirst().orElse(null);
+            if (dto == null) continue;
+
+            InvoiceMatchRequestItem invoiceMatchRequestItem = new InvoiceMatchRequestItem();
+            invoiceMatchRequestItem.setRequest(entity);
+            invoiceMatchRequestItem.setMaterialPurchaseReceiptItemId(dto.getMaterialPurchaseReceiptItemId());
+            invoiceMatchRequestItem.setMaterialPurchaseReceiptId(dto.getMaterialPurchaseReceiptId());
+            invoiceMatchRequestItem.setMaterialPurchaseSettlementId(dto.getMaterialPurchaseSettlementId());
+            items.add(invoiceMatchRequestItem);
+        }
+
+        var allReceiptItemIds = items.stream()
+            .map(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+
+        var receiptItemsForSettlement = materialPurchaseReceiptItemRepository.findAllById(allReceiptItemIds);
+        entity.setSettlementTotalAmount(MaterialPurchaseReceiptItem.sumSettlementAmount(receiptItemsForSettlement));
+        invoiceMatchRequestRepository.save(entity);
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto removeReceiptItem(Long id, Long materialPurchaseReceiptItemId) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var affectedInvoiceIds = extractInvoiceIdsByReceiptItemId(entity, materialPurchaseReceiptItemId);
+        entity.getItems().removeIf(it -> Objects.equals(materialPurchaseReceiptItemId, it.getMaterialPurchaseReceiptItemId()));
+        entity.summaryMatchedInvoiceAmount();
+        invoiceMatchRequestRepository.save(entity);
+        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        //todo 需要更新收料信息,和发票上的余量  (如果匹配了发票)
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto saveInvoiceReceiptAllocation(Long id, InvoiceMatchRequestInvoiceReceiptAllocationCommand cmd) {
+        AssertionUtils.must(cmd != null && cmd.getMaterialPurchaseReceiptItemId() != null, "收料条目不能为空");
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var item = entity.getItems().stream()
+            .filter(x -> Objects.equals(cmd.getMaterialPurchaseReceiptItemId(), x.getMaterialPurchaseReceiptItemId()))
+            .findFirst()
+            .orElseThrow(() -> BusinessException.of("收料匹配行不存在"));
+        var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
+        invoiceMatch(item, cmd.getInvoiceDetails());
+        entity.summaryMatchedInvoiceAmount();
+        invoiceMatchRequestRepository.save(entity);
+        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto clearInvoiceReceiptAllocation(Long id, Long materialPurchaseReceiptItemId) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+        var item = entity.getItems().stream()
+            .filter(x -> Objects.equals(materialPurchaseReceiptItemId, x.getMaterialPurchaseReceiptItemId()))
+            .findFirst()
+            .orElseThrow(() -> BusinessException.of("收料匹配行不存在"));
+        var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
+        item.getInvoiceDetails().clear();
+        entity.summaryMatchedInvoiceAmount();
+        invoiceMatchRequestRepository.save(entity);
+        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto batchAllocate(Long id, InvoiceMatchRequestBatchAllocateCommand cmd) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
+
+        var allocations = Optional.ofNullable(cmd.getAllocations()).orElse(List.of());
+        AssertionUtils.must(!allocations.isEmpty(), "分配明细不能为空");
+
+        var invoiceIds = Optional.ofNullable(entity.getInvoiceIds()).orElse(List.of());
+        var byReceiptItem = allocations.stream()
+            .filter(a -> a.getMaterialPurchaseReceiptItemId() != null)
+            .collect(Collectors.groupingBy(InvoiceMatchRequestBatchAllocateCommand.AllocationItem::getMaterialPurchaseReceiptItemId));
+
+        var affectedInvoiceIds = new HashSet<Long>();
+
+        for (var entry : byReceiptItem.entrySet()) {
+            var item = entity.getItems().stream()
+                .filter(x -> Objects.equals(entry.getKey(), x.getMaterialPurchaseReceiptItemId()))
+                .findFirst()
+                .orElseThrow(() -> BusinessException.of("收料匹配行不存在: " + entry.getKey()));
+
+            var details = entry.getValue().stream()
+                .map(a -> {
+                    AssertionUtils.must(invoiceIds.contains(a.getInvoiceId()), "发票不在本登记单中: " + a.getInvoiceId());
+                    affectedInvoiceIds.add(a.getInvoiceId());
+
+                    var d = new InvoiceUsageDetail();
+                    d.setMatchItem(item);
+                    d.setInvoiceId(a.getInvoiceId());
+                    d.setUsedAmountWithTax(a.getUsedAmountWithTax());
+                    return d;
+                })
+                .toList();
+
+            item.getInvoiceDetails().clear();
+            item.getInvoiceDetails().addAll(details);
+        }
+
+        entity.summaryMatchedInvoiceAmount();
+        invoiceMatchRequestRepository.save(entity);
+        invoiceManager.refreshSurplusAmountByInvoiceIds(new ArrayList<>(affectedInvoiceIds));
+
+        for (var receiptItemId : byReceiptItem.keySet()) {
+            var item = entity.getItems().stream()
+                .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
+                .findFirst().orElse(null);
+            if (item != null) {
+                materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+            }
+        }
+
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceMatchProgressDto getMatchProgress(Long id) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+
+        var dto = new InvoiceMatchProgressDto();
+        dto.setInvoiceTotalAmount(cn.hutool.core.util.NumberUtil.nullToZero(entity.getInvoiceTotalAmount()));
+        dto.setSettlementTotalAmount(cn.hutool.core.util.NumberUtil.nullToZero(entity.getSettlementTotalAmount()));
+        dto.setMatchedInvoiceTotalAmount(cn.hutool.core.util.NumberUtil.nullToZero(entity.getMatchedInvoiceTotalAmount()));
+
+        dto.setUnmatchedAmount(dto.getSettlementTotalAmount().subtract(dto.getMatchedInvoiceTotalAmount()));
+        dto.setInvoiceSurplusAmount(dto.getInvoiceTotalAmount().subtract(dto.getMatchedInvoiceTotalAmount()));
+
+        if (dto.getSettlementTotalAmount().compareTo(BigDecimal.ZERO) > 0) {
+            dto.setProgressPercent(cn.hutool.core.util.NumberUtil.div(
+                dto.getMatchedInvoiceTotalAmount(),
+                dto.getSettlementTotalAmount(),
+                4
+            ).multiply(BigDecimal.valueOf(100)));
+        } else {
+            dto.setProgressPercent(BigDecimal.ZERO);
+        }
+
+        var cmp = dto.getMatchedInvoiceTotalAmount().compareTo(dto.getSettlementTotalAmount());
+        if (cmp == 0) {
+            dto.setStatus(InvoiceMatchStatus.BALANCED);
+        } else if (cmp > 0) {
+            dto.setStatus(InvoiceMatchStatus.SURPLUS);
+        } else {
+            dto.setStatus(InvoiceMatchStatus.DEFICIT);
+        }
+
+        return dto;
+    }
+
+    private void calculateInvoiceAmount(InvoiceMatchRequest entity) {
+        var ids = entity.getInvoiceIds() == null ? List.<Long>of() : entity.getInvoiceIds();
+        var invoices = invoiceRepository.findAllById(ids);
+        entity.setInvoiceTotalAmount(invoices.stream().map(Invoice::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
+        invoiceMatchRequestRepository.save(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto submit(Long id) {
-        var entity = invoiceMatchRequestRepository.require(id);
-        AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "只有草稿可提交");
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(
+            entity.getStatus() == InvoiceMatchRequestStatus.DRAFT
+                || entity.getStatus() == InvoiceMatchRequestStatus.CANCELLED,
+            "只有草稿或已撤销可提交"
+        );
         entity.setStatus(InvoiceMatchRequestStatus.EFFECTIVE);
         invoiceMatchRequestRepository.save(entity);
-        return converter.toDto(invoiceMatchRequestRepository.findWithItemsById(entity.getId()).orElse(entity));
+
+        syncInvoiceInfoToLedger(entity);
+
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
-    private static List<Long> normalizeIdList(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return new ArrayList<>();
-        }
-        return ids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
-    }
+    @Transactional(rollbackFor = Exception.class)
+    public InvoiceMatchRequestDto revoke(Long id) {
+        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.EFFECTIVE, "只有生效可撤销");
+        entity.setStatus(InvoiceMatchRequestStatus.CANCELLED);
+        invoiceMatchRequestRepository.save(entity);
 
-    /** 相同发票号码只保留一条（按传入顺序保留首次出现的发票 ID；无发票号码时按 ID 区分） */
-    private List<Long> dedupeInvoiceIdsByInvoiceNo(List<Long> ids) {
-        if (ids.isEmpty()) {
-            return ids;
-        }
-        Map<Long, Invoice> byId = invoiceRepository.findAllById(ids).stream()
-            .collect(Collectors.toMap(Invoice::getId, x -> x, (a, b) -> a));
-        List<Long> out = new ArrayList<>();
-        HashSet<String> seenInvoiceNoKey = new HashSet<>();
-        for (Long id : ids) {
-            Invoice inv = byId.get(id);
-            AssertionUtils.must(inv != null, "发票不存在: " + id);
-            String key = StringUtils.isNotBlank(inv.getInvoiceNo()) ? inv.getInvoiceNo().trim() : "__id__" + id;
-            if (!seenInvoiceNoKey.add(key)) {
-                continue;
+        if (entity.getItems() != null) {
+            for (var item : entity.getItems()) {
+                if (item.getMaterialPurchaseReceiptItemId() != null) {
+                    ledgerManager.clearInvoiceInfo(item.getMaterialPurchaseReceiptItemId());
+                }
             }
-            out.add(id);
         }
-        return out;
+
+        return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
-    private void recomputeTotals(InvoiceMatchRequest entity) {
-        BigDecimal invTotal = BigDecimal.ZERO;
-        for (Long invoiceId : entity.getInvoiceIds()) {
-            Invoice inv = invoiceRepository.findById(invoiceId).orElse(null);
-            AssertionUtils.must(inv != null, "发票不存在: " + invoiceId);
-            invTotal = invTotal.add(Optional.ofNullable(inv.getTotalPrice()).orElse(BigDecimal.ZERO));
-        }
-        entity.setInvoiceTotalAmount(invTotal);
+    private void syncInvoiceInfoToLedger(InvoiceMatchRequest entity) {
+        if (entity.getItems() == null) return;
 
-        Long supplierId = entity.getSupplier().getId();
-        BigDecimal settleTotal = BigDecimal.ZERO;
-        for (Long settlementItemId : entity.getSettlementItemIds()) {
-            settleTotal = settleTotal.add(lineAmountForSettlementItem(settlementItemId, supplierId));
+        var byReceiptItemId = entity.getItems().stream()
+            .filter(item -> item.getMaterialPurchaseReceiptItemId() != null)
+            .collect(Collectors.groupingBy(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId));
+
+        for (var entry : byReceiptItemId.entrySet()) {
+            var items = entry.getValue();
+
+            var invoiceIds = items.stream()
+                .filter(item -> item.getInvoiceDetails() != null)
+                .flatMap(item -> item.getInvoiceDetails().stream())
+                .map(InvoiceUsageDetail::getInvoiceId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+            var invoicedAmount = items.stream()
+                .filter(item -> item.getInvoiceDetails() != null)
+                .flatMap(item -> item.getInvoiceDetails().stream())
+                .map(InvoiceUsageDetail::getUsedAmountWithTax)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            ledgerManager.syncInvoiceInfoFromMatch(entry.getKey(), invoiceIds, invoicedAmount);
         }
-        entity.setReceiptTotalAmount(settleTotal);
     }
 
-    private BigDecimal lineAmountForSettlementItem(Long settlementItemId, Long supplierId) {
-        SettlementRequestItem si = settlementRequestItemRepository.findById(settlementItemId).orElse(null);
-        AssertionUtils.must(si != null, "结算项不存在: " + settlementItemId);
-        AssertionUtils.must(si.getPurchaseItemId() != null, "结算项缺少采购明细: " + settlementItemId);
-        var sr = si.getSettlementRequest();
-        AssertionUtils.must(sr != null && sr.getPurchaseId() != null, "结算项数据无效: " + settlementItemId);
-        MaterialPurchaseContract contract = materialPurchaseContractRepository.findById(sr.getPurchaseId()).orElse(null);
-        AssertionUtils.must(contract != null && contract.getSupplier() != null, "采购合同不存在");
-        AssertionUtils.must(Objects.equals(contract.getSupplier().getId(), supplierId), "结算项与供应商不匹配");
-        var entry = materialPurchaseContractEntryRepository.findById(si.getPurchaseItemId()).orElse(null);
-        AssertionUtils.must(entry != null, "采购明细不存在");
-        BigDecimal qty = Optional.ofNullable(entry.getPurchaseQuantity()).orElse(BigDecimal.ZERO);
-        BigDecimal price = Optional.ofNullable(entry.getUnitPrice()).orElse(BigDecimal.ZERO);
-        return qty.multiply(price);
+
+    private static void invoiceMatch(
+        InvoiceMatchRequestItem owner,
+        List<InvoiceMatchRequestItemInvoiceUsageDetailDto> raws) {
+        owner.getInvoiceDetails().clear();
+        if (raws == null || raws.isEmpty()) {
+            return;
+        }
+        for (var x : raws) {
+            var d = new InvoiceUsageDetail();
+            d.setMatchItem(owner);
+            d.setInvoiceId(x.getInvoiceId());
+            d.setUsedAmountWithTax(x.getUsedAmountWithTax());
+            owner.getInvoiceDetails().add(d);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        if (id == null) {
-            return;
-        }
+        if (id == null) return;
         var entity = invoiceMatchRequestRepository.findById(id).orElse(null);
-        if (entity == null) {
-            return;
-        }
-        AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "非草稿不允许删除");
+        if (entity == null) return;
+        AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许删除");
+        var affectedInvoiceIds = extractInvoiceIds(entity);
         invoiceMatchRequestRepository.delete(entity);
+        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+    }
+
+    private static List<Long> extractInvoiceIdsByReceiptItemId(InvoiceMatchRequest request, Long materialPurchaseReceiptItemId) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            return List.of();
+        }
+        return request.getItems().stream()
+            .filter(Objects::nonNull)
+            .filter(x -> Objects.equals(materialPurchaseReceiptItemId, x.getMaterialPurchaseReceiptItemId()))
+            .filter(x -> x.getInvoiceDetails() != null)
+            .flatMap(x -> x.getInvoiceDetails().stream())
+            .map(InvoiceUsageDetail::getInvoiceId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+    }
+
+    private static List<Long> extractInvoiceIds(InvoiceMatchRequest request) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            return List.of();
+        }
+        return request.getItems().stream()
+            .filter(Objects::nonNull)
+            .filter(x -> x.getInvoiceDetails() != null)
+            .flatMap(x -> x.getInvoiceDetails().stream())
+            .map(InvoiceUsageDetail::getInvoiceId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+    }
+
+    private static List<Long> extractInvoiceIdsFromItem(InvoiceMatchRequestItem item) {
+        if (item == null || item.getInvoiceDetails() == null || item.getInvoiceDetails().isEmpty()) {
+            return List.of();
+        }
+        return item.getInvoiceDetails().stream()
+            .map(InvoiceUsageDetail::getInvoiceId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
     }
 }

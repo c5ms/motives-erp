@@ -65,7 +65,7 @@ public class SampleUsageService {
         usage.setStatus(SampleUsageStatus.EFFECTIVE);
         sampleUsageRepository.save(usage);
         stockManager.confirmSampleUsage(usage);
-        return sampleUsageConverter.toDto(sampleUsageRepository.findWithItemsById(id).orElseThrow());
+        return sampleUsageConverter.toDto(sampleUsageRepository.findById(id).orElseThrow());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -113,6 +113,6 @@ public class SampleUsageService {
 
     @Transactional(readOnly = true)
     public Optional<SampleUsageDto> getById(Long id) {
-        return sampleUsageRepository.findWithItemsById(id).map(sampleUsageConverter::toDto);
+        return sampleUsageRepository.findById(id).map(sampleUsageConverter::toDto);
     }
 }

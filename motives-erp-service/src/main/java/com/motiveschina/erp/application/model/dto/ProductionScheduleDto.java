@@ -16,6 +16,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Schema(description = "生产排产")
@@ -52,8 +53,11 @@ public class ProductionScheduleDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Schema(description = "排产数量")
+    @Schema(description = "排产数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer scheduleQty;
+
+    @Schema(description = "排产明细")
+    private List<ProductionScheduleItemDto> items;
 
     @Schema(description = "已生产数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer producedQty;
@@ -114,7 +118,4 @@ public class ProductionScheduleDto {
 
     @Schema(description = "加贸手册信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SasNptsEmlHeadVo emlHead;
-
-    @Schema(description = "手册工厂（来自加贸手册的加工厂）", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo emlFactory;
 }

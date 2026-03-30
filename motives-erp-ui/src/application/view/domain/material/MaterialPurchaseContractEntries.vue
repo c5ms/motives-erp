@@ -1,162 +1,36 @@
 <template>
-  <div class="space-y-4">
-    <app-panel :icon="List" title="采购条目">
-      <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip native-scrollbar>
-        <el-table-column v-slot="{row}" label="业务" min-width="200">
-          <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-          <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border/>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="物料信息" min-width="260">
-          <material-cell :columns="4" :material="row.material" show-main show-others border/>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="数量/交期" width="180">
-          <div class="rich-cell-box">
-            <div class="flex items-center justify-between ">
-              <div class="flex flex-col space-y-1">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">数量：</span>
-                  <span class="text-gray-800 font-semibold">
-                  {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '-' }}
-                  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                </span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">交期：</span>
-                  <span class="text-gray-800">
-                  {{ row.deliveryDate ? utils.formatter.date(row.deliveryDate) : '-' }}
-                </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="单价/总金额" width="180">
-          <div class="rich-cell-box">
-            <div class="flex items-center justify-between ">
-              <div class="flex flex-col space-y-1">
-                <div class="flex items-center  space-x-1">
-                  <span class="text-gray-500">单价：</span>
-                  <span class="text-gray-800 font-semibold">
-                  {{ formatMoney(row.unitPrice, props.currency) }}
-                  {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
-                  /
-                  {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
-                </span>
-                </div>
-                <div class="flex items-center  space-x-1">
-                  <span class="text-gray-500">总额：</span>
-                  <span class="font-bold text-orange-600">
-                  {{ row.totalAmountWithTax ? formatMoney(row.totalAmountWithTax, props.currency) : '-' }}
-                  {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
-                </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="收料工厂" min-width="130">
-          <div class="rich-cell-box">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-          </div>
-        </el-table-column>
-      </el-table>
-    </app-panel>
-
-    <app-panel :icon="OfficeBuilding" title="收料工厂">
-      <template #buttons>
-        <el-button v-if="canEdit" :icon="Edit" type="primary" @click="handleEdit">编辑</el-button>
-        <el-button v-if="isEditing" :icon="Check" :loading="isSaving" type="success" @click="handleSave">保存</el-button>
-        <el-button v-if="isEditing" :icon="Close" @click="handleCancel">取消</el-button>
-      </template>
-      <el-table :data="receiverList" border empty-text="暂无收料方数据" :row-key="(row, index) => row.factoryId ?? index" show-overflow-tooltip>
-        <el-table-column v-slot="{row}" label="工厂" min-width="200">
-          <factory-cell v-if="row.factory" :factory="row.factory"/>
-          <span v-else class="text-gray-400">-</span>
-        </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="联系人" min-width="130">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactName" clearable maxlength="100" size="small"/>
-          <span v-else>{{ row.contactName || '-' }}</span>
-        </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="联系电话" min-width="130">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactPhone" clearable maxlength="50" size="small"/>
-          <span v-else>{{ row.contactPhone || '-' }}</span>
-        </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="地址" min-width="200">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].address" clearable maxlength="500" size="small"/>
-          <span v-else>{{ row.address || '-' }}</span>
-        </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="备注" min-width="200">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].remark" clearable maxlength="500" size="small"/>
-          <span v-else>{{ row.remark || '-' }}</span>
-        </el-table-column>
-      </el-table>
-    </app-panel>
-
-  </div>
+  <app-panel :icon="List" title="采购条目">
+    <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip native-scrollbar>
+      <el-table-column label="物料分类" prop="material.category" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+      <el-table-column label="开票品名" prop="material.invoiceName" min-width="140"/>
+      <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+      <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+      <el-table-column label="颜色" prop="material.color" width="80"/>
+      <el-table-column label="规格" prop="material.specification" width="100"/>
+      <el-table-column label="成分" prop="material.composition"/>
+      <el-table-column label="采购数量" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购单位"  prop="material.purchaseUnit" width="80" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)"/>
+      <el-table-column label="交期" prop="deliveryDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="单价" prop="contractUnitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="币种" prop="currency" width="80" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+      <el-table-column label="含税总额" prop="totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+    </el-table>
+  </app-panel>
 </template>
 
 <script lang="ts" setup>
-import {Check, Close, Edit, List, OfficeBuilding} from "@element-plus/icons-vue";
+import {List} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
-import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
-import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import {SystemDefaults} from "@/application/common/const.ts";
-import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
-import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import {ref} from "vue";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import {SystemFormats} from "@/application/common/const.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 
-const props = defineProps<{
+defineProps<{
   entryList?: Array<MaterialPurchaseContractEntryDto>;
   currency?: string;
-  receiverList?: Array<MaterialPurchaseReceiverDto>;
-  contractId?: number;
-  canEdit?: boolean;
 }>()
-
-const emits = defineEmits(['saved'])
-
-const isEditing = ref(false)
-const isSaving = ref(false)
-const editingData = ref<MaterialPurchaseReceiverDto[]>([])
-
-const handleEdit = () => {
-  editingData.value = props.receiverList ? props.receiverList.map(item => ({...item})) : []
-  isEditing.value = true
-}
-
-const handleCancel = () => {
-  isEditing.value = false
-  editingData.value = []
-}
-
-const handleSave = async () => {
-  if (!props.contractId) {
-    Notifier.messageWarning('合同ID不能为空')
-    return
-  }
-  try {
-    isSaving.value = true
-    await materialPurchaseContractApi.saveReceivers(props.contractId, editingData.value)
-    Notifier.messageSuccess('物料采购收料方已保存')
-    isEditing.value = false
-    emits('saved')
-  } catch (e) {
-    Notifier.messageError((e as Error).message || '保存失败')
-  } finally {
-    isSaving.value = false
-  }
-}
-
-const formatMoney = (amount?: number, currency?: string) => {
-  if (amount == null) return '-';
-  return utils.formatter.money(amount, {currency: currency || SystemDefaults.currency});
-};
 
 </script>
 

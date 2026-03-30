@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.DeliveryRequestService;
@@ -118,10 +118,10 @@ public class DeliveryRequestController {
         return deliveryRequestService.listMaterials(requestId);
     }
 
-    @Operation(summary = "可添加的采购计划（合同生效、同客户、未加入本委托）")
-    @GetMapping("deliveryRequest.listAvailableMaterialSchedules")
-    public List<MaterialPurchaseScheduleDto> listAvailableMaterialSchedules(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
-        return deliveryRequestService.listAvailableMaterialSchedules(requestId);
+    @Operation(summary = "可添加的收料条目（已生效、未完成出运）")
+    @GetMapping("deliveryRequest.listAvailableReceiptItems")
+    public List<MaterialPurchaseReceiptItemDto> listAvailableReceiptItems(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+        return deliveryRequestService.listAvailableReceiptItems(requestId);
     }
 
     @Operation(summary = "批量更新物料出运（出运数量）")

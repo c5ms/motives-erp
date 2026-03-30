@@ -1,10 +1,12 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -23,8 +25,17 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "物料采购计划ID")
-    private Long purchaseId;
+    @Schema(description = "收料单ID")
+    private Long receiptId;
+
+    @Schema(description = "收料单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String receiptNo;
+
+    @Schema(description = "收料单批次日期", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDate receiptBatchDate;
+
+    @Schema(description = "合同行号")
+    private Long contractEntryId;
 
     @Schema(description = "物料ID")
     private Long materialId;
@@ -38,29 +49,35 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
+    @Schema(description = "生产物料需求ID")
+    private Long productionMaterialRequestId;
+
+    @Schema(description = "生产物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionMaterialRequestVo productionMaterialRequest;
+
+    @Schema(description = "排产ID")
+    private Long productionScheduleId;
+
+    @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionScheduleVo productionSchedule;
+
     @Schema(description = "收料工厂ID")
     private Long receiveFactoryId;
 
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiveFactory;
 
-    @Schema(description = "收料数量")
-    private BigDecimal receiveQty;
+    @Schema(description = "客户ID")
+    private Long customerId;
 
-    @Schema(description = "记账数量（用于与供应商结算）")
-    private BigDecimal bookQty;
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
-    @Schema(description = "入账数量（记账数量中已走货并分摊到成本的数量）")
-    private BigDecimal postedQty;
+    @Schema(description = "款式ID")
+    private Long styleId;
 
-    @Schema(description = "合同单价（收料时从采购计划快照）")
-    private BigDecimal contractUnitPrice;
-
-    @Schema(description = "成本单价 = (记账数量 × 合同单价) / 入库数量")
-    private BigDecimal costPrice;
-
-    @Schema(description = "已退料数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal returnedQty;
+    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StyleVo style;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
@@ -68,21 +85,48 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "大货物料ID")
-    private Long bulkMaterialId;
+    @Schema(description = "预计数量（供应商出厂数量）")
+    private BigDecimal expectedQty;
+
+    @Schema(description = "入库数量")
+    private BigDecimal receiveQty;
+
+    @Schema(description = "发料数量")
+    private BigDecimal dispatchQty;
+
+    @Schema(description = "合同单价")
+    private BigDecimal contractUnitPrice;
+
+    @Schema(description = "结算数量")
+    private BigDecimal settledQty;
+
+    @Schema(description = "结算单价")
+    private BigDecimal settledUnitPrice;
+
+    @Schema(description = "结算金额")
+    private BigDecimal settledAmount;
+
+    @Schema(description = "开票单价（13位小数）")
+    private BigDecimal invoiceUnitPrice;
+
+    @Schema(description = "是否已出运")
+    private Boolean isShipped;
 
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "是否最后一次收料")
-    private Boolean isFinal;
+    @Schema(description = "结算差异原因")
+    private String settlementRemark;
 
-    @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseScheduleVo purchaseSchedule;
+    @Schema(description = "已对应发票金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal invoicedAmount;
 
-    @Schema(description = "采购订单 ID")
-    private Long purchaseOrderId;
+    @Schema(description = "开票状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
 
-    @Schema(description = "采购订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo purchaseOrder;
+    @Schema(description = "附加费用列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private java.util.List<MaterialPurchaseSettlementFeeDto> fees;
+
+    @Schema(description = "附加费用总额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalFeeAmount;
 }

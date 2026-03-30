@@ -1,9 +1,8 @@
 export interface MaterialPurchaseReceiptQuery {
   no?: string;
   keyword?: string;
-  receiveDateStart?: string;
-  receiveDateEnd?: string;
   status?: string;
+  isSettled?: boolean;
   bulkOrderNo?: string;
   styleId?: number;
   supplierId?: number;

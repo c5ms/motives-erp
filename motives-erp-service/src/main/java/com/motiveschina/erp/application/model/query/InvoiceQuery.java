@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.financial.InvoiceStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -21,5 +22,12 @@ public class InvoiceQuery {
     /** 排除的发票主键（如本登记已选中的不再出现在待选列表） */
     @Schema(description = "排除的发票 ID 列表")
     private List<Long> excludeIds;
+
+    @Schema(description = "状态筛选")
+    private InvoiceStatus status;
+
+    @Schema(description = "仅返回余量大于 0 的发票")
+    private Boolean surplusPositiveOnly;
+
 }
 

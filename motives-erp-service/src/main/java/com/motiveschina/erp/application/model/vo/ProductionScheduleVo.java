@@ -22,8 +22,14 @@ public class ProductionScheduleVo {
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
 
+    @Schema(description = "大货订单")
+    private BulkOrderVo bulkOrder;
+
     @Schema(description = "工厂ID")
     private Long factoryId;
+
+    @Schema(description = "工厂")
+    private FactoryVo factory;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -32,7 +38,7 @@ public class ProductionScheduleVo {
     private Long styleId;
 
     @Schema(description = "总排产数量")
-    private Integer quantity;
+    private Integer scheduleQty;
 
     @Schema(description = "已出运数量")
     private Integer deliveredQty;

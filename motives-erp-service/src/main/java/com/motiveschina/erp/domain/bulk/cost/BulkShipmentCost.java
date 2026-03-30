@@ -1,0 +1,114 @@
+package com.motiveschina.erp.domain.bulk.cost;
+
+import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+@Table(name = "bulk_shipment_cost")
+@Entity
+@Getter
+@Setter
+@FieldNameConstants
+public class BulkShipmentCost extends AbstractDomainRoot {
+
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private OrderNo no;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCost = BigDecimal.ZERO;
+
+    @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCost = BigDecimal.ZERO;
+
+    @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingCost = BigDecimal.ZERO;
+
+    @Column(name = "customs_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsCost = BigDecimal.ZERO;
+
+    @Column(name = "commission_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost = BigDecimal.ZERO;
+
+    @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCost = BigDecimal.ZERO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private BulkShipmentCostStatus status = BulkShipmentCostStatus.DRAFT;
+
+    @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkMaterialCost> materialCosts = new ArrayList<>();
+
+    public void addMaterialCost(BulkMaterialCost cost) {
+        if (!this.materialCosts.contains(cost)) {
+            this.materialCosts.add(cost);
+            cost.setShipmentCost(this);
+        }
+    }
+
+    public void removeMaterialCost(Long materialCostId) {
+        this.materialCosts.removeIf(cost -> cost.hasTheSameId(materialCostId));
+    }
+
+    public void calculateTotalCostFromShipments(List<BulkShipment> shipments) {
+        this.materialCost = shipments.stream()
+            .map(BulkShipment::getMaterialCost)
+            .filter(cost -> cost != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.processingCost = shipments.stream()
+            .map(BulkShipment::getProcessingCost)
+            .filter(cost -> cost != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.shippingCost = shipments.stream()
+            .map(BulkShipment::getShippingCost)
+            .filter(cost -> cost != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.totalCost = NumberUtil.add(
+            this.materialCost,
+            this.processingCost,
+            this.shippingCost,
+            this.customsCost,
+            this.commissionCost
+        );
+    }
+
+    public void calculateTotalCost() {
+        this.materialCost = this.materialCosts.stream()
+            .map(BulkMaterialCost::getConsumeAmount)
+            .filter(amount -> amount != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.totalCost = NumberUtil.add(
+            this.materialCost,
+            this.processingCost,
+            this.shippingCost,
+            this.customsCost,
+            this.commissionCost
+        );
+    }
+}

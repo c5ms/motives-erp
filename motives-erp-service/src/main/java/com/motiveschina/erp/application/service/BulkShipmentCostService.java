@@ -1,0 +1,339 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
+import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
+import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
+import com.motiveschina.erp.application.service.manager.ShipmentCostManager;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BulkShipmentCostService {
+
+    private final BulkShipmentCostRepository costRepository;
+    private final BulkShipmentRepository shipmentRepository;
+    private final BulkMaterialCostRepository materialCostRepository;
+    private final ShipmentCostManager shipmentCostManager;
+    private final BulkShipmentCostConverter converter;
+    private final EntityManager entityManager;
+
+    @Transactional(readOnly = true)
+    public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
+        var spec = Specifications.query(BulkShipmentCost.class)
+            .and(query.getCustomerId() != null,
+                (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
+            .and(query.getStyleId() != null,
+                (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(StringUtils.isNotBlank(query.getStatus()),
+                (root, q, b) -> b.equal(root.get("status"), BulkShipmentCostStatus.valueOf(query.getStatus())))
+            .getSpec();
+        return costRepository.findAll(spec, pageable).map(converter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<BulkShipmentCostDto> getById(Long id) {
+        return costRepository.findByIdWithDetails(id).map(converter::toDto);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto create(Long customerId, Long styleId) {
+        AssertionUtils.must(customerId != null, "客户ID不能为空");
+        AssertionUtils.must(styleId != null, "款式ID不能为空");
+
+        var customer = entityManager.getReference(Customer.class, customerId);
+        var style = entityManager.getReference(Style.class, styleId);
+
+        var cost = new BulkShipmentCost();
+        cost.setNo(ServiceUtils.nextNo("ZKCB"));
+        cost.setCustomer(customer);
+        cost.setStyle(style);
+        cost.setStatus(BulkShipmentCostStatus.DRAFT);
+
+        costRepository.save(cost);
+        entityManager.flush();
+        entityManager.refresh(cost);
+        return converter.toDto(cost);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listAvailableShipments(Long customerId, Long styleId) {
+        return shipmentRepository.findByCustomerIdAndStyleIdAndCostIdIsNullAndStatus(customerId, styleId, BulkShipmentStatus.EFFECTIVE)
+            .stream()
+            .map(converter::toShipmentDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listBoundShipments(Long costId) {
+        return shipmentRepository.findByCostId(costId)
+            .stream()
+            .map(converter::toShipmentDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkMaterialCostDto> listMaterialCosts(Long costId) {
+        return materialCostRepository.findByShipmentCostId(costId)
+            .stream()
+            .map(converter::toMaterialCostDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto addShipments(Long costId, List<Long> shipmentIds) {
+        AssertionUtils.must(costId != null, "成本单ID不能为空");
+        AssertionUtils.must(shipmentIds != null && !shipmentIds.isEmpty(), "出货单ID列表不能为空");
+
+        var cost = costRepository.require(costId, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可添加出货单");
+
+        var shipments = shipmentRepository.findAllById(shipmentIds);
+        AssertionUtils.must(shipments.size() == shipmentIds.size(), "部分出货单不存在");
+
+        for (var shipment : shipments) {
+            AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "出货单未走货，不可加入成本单: " + shipment.getId());
+            AssertionUtils.must(shipment.getCost() == null, "出货单已关联其他成本单: " + shipment.getId());
+            AssertionUtils.must(
+                shipment.getCustomer() != null &&
+                shipment.getCustomer().getId().equals(cost.getCustomer().getId()),
+                "出货单客户不匹配: " + shipment.getId()
+            );
+            AssertionUtils.must(
+                shipment.getStyle() != null &&
+                shipment.getStyle().getId().equals(cost.getStyle().getId()),
+                "出货单款式不匹配: " + shipment.getId()
+            );
+
+            shipment.setCost(cost);
+            shipment.setIsCost(true);
+
+            var materialCosts = shipmentCostManager.calculateMaterialCosts(
+                shipment,
+                Boolean.TRUE.equals(shipment.getIsFinal())
+            );
+
+            for (var mc : materialCosts) {
+                mc.setBulkShipment(shipment);
+                mc.setShipDate(shipment.getShipDate());
+                cost.addMaterialCost(mc);
+            }
+
+            var materialCost = materialCosts.stream()
+                .map(com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost::getConsumeAmount)
+                .filter(Objects::nonNull)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+            shipment.setMaterialCost(materialCost);
+            shipment.calculateTotalCost();
+            shipmentRepository.save(shipment);
+        }
+
+        var allShipments = shipmentRepository.findByCostId(costId);
+        cost.calculateTotalCostFromShipments(allShipments);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto removeShipment(Long costId, Long shipmentId) {
+        AssertionUtils.must(costId != null, "成本单ID不能为空");
+        AssertionUtils.must(shipmentId != null, "出货单ID不能为空");
+
+        var cost = costRepository.require(costId, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可移除出货单");
+
+        var shipment = shipmentRepository.require(shipmentId, "出货单不存在");
+
+        AssertionUtils.must(shipment.getCost() != null && costId.equals(shipment.getCost().getId()), "出货单不属于该成本单");
+
+        shipment.setCost(null);
+        shipment.setIsCost(false);
+        shipment.setMaterialCost(java.math.BigDecimal.ZERO);
+        shipment.calculateTotalCost();
+        shipmentRepository.save(shipment);
+
+        cost.getMaterialCosts().removeIf(mc ->
+            mc.getBulkShipment() != null && shipmentId.equals(mc.getBulkShipment().getId())
+        );
+
+        var shipments = shipmentRepository.findByCostId(costId);
+        cost.calculateTotalCostFromShipments(shipments);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto submit(Long id) {
+        var cost = costRepository.require(id, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可提交");
+        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+
+        cost.setStatus(BulkShipmentCostStatus.SUBMITTED);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto effect(Long id) {
+        var cost = costRepository.require(id, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.SUBMITTED, "只有已提交可生效");
+
+        for (var mc : cost.getMaterialCosts()) {
+            if (mc.getBulkShipment() != null) {
+                shipmentCostManager.effectShipmentCost(
+                    List.of(mc),
+                    mc.getBulkShipment().getShipDate()
+                );
+            }
+        }
+
+        cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto revoke(Long id) {
+        var cost = costRepository.require(id, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE, "只有生效可撤销");
+
+        shipmentCostManager.revokeShipmentCost(cost.getMaterialCosts());
+
+        cost.setStatus(BulkShipmentCostStatus.CANCELLED);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        if (id == null) return;
+
+        var cost = costRepository.findById(id).orElse(null);
+        if (cost == null) return;
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "仅草稿状态可删除");
+
+        var shipments = shipmentRepository.findByCostId(id);
+        for (var shipment : shipments) {
+            shipment.setCost(null);
+            shipment.setIsCost(false);
+        }
+
+        for (var mc : cost.getMaterialCosts()) {
+            mc.setBulkShipment(null);
+        }
+
+        costRepository.delete(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto updateCosts(BulkShipmentCostSaveCommand command) {
+        AssertionUtils.must(command.getId() != null, "ID不能为空");
+
+        var cost = costRepository.require(command.getId(), "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
+
+        cost.setProcessingCost(command.getProcessingCost() != null ? command.getProcessingCost() : BigDecimal.ZERO);
+        cost.setShippingCost(command.getShippingCost() != null ? command.getShippingCost() : BigDecimal.ZERO);
+        cost.setCustomsCost(command.getCustomsCost() != null ? command.getCustomsCost() : BigDecimal.ZERO);
+        cost.setCommissionCost(command.getCommissionCost() != null ? command.getCommissionCost() : BigDecimal.ZERO);
+
+        cost.calculateTotalCost();
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto recalculate(Long costId) {
+        AssertionUtils.must(costId != null, "成本单ID不能为空");
+
+        var cost = costRepository.require(costId, "成本单不存在");
+
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可重新计算");
+
+        var shipments = shipmentRepository.findByCostId(costId);
+        System.out.println("=== DEBUG recalculate: shipments size = " + shipments.size());
+
+        cost.getMaterialCosts().clear();
+
+        for (var shipment : shipments) {
+            var materialCosts = shipmentCostManager.calculateMaterialCosts(
+                shipment,
+                Boolean.TRUE.equals(shipment.getIsFinal())
+            );
+
+            System.out.println("=== DEBUG recalculate: shipment " + shipment.getId() + " materialCosts size = " + materialCosts.size());
+
+            for (var mc : materialCosts) {
+                mc.setBulkShipment(shipment);
+                mc.setShipDate(shipment.getShipDate());
+                cost.addMaterialCost(mc);
+            }
+
+            var materialCost = materialCosts.stream()
+                .map(com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost::getConsumeAmount)
+                .filter(amount -> amount != null)
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            System.out.println("=== DEBUG recalculate: shipment " + shipment.getId() + " materialCost = " + materialCost);
+
+            shipment.setMaterialCost(materialCost);
+            shipment.calculateTotalCost();
+            shipmentRepository.save(shipment);
+        }
+
+        cost.calculateTotalCostFromShipments(shipments);
+        costRepository.save(cost);
+        entityManager.flush();
+        entityManager.clear();
+
+        var result = costRepository.findByIdWithDetails(costId)
+            .map(converter::toDto)
+            .orElse(null);
+
+        if (result != null && result.getShipments() != null) {
+            for (var s : result.getShipments()) {
+                System.out.println("=== DEBUG result: shipment " + s.getId() + " materialCost = " + s.getMaterialCost());
+            }
+        }
+
+        return result;
+    }
+}

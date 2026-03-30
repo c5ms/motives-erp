@@ -1,14 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseScheduleVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
-import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -35,11 +27,11 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "出运委托ID")
     private Long deliveryRequestId;
 
-    @Schema(description = "采购计划ID")
-    private Long purchaseScheduleId;
+    @Schema(description = "收料条目ID")
+    private Long receiptItemId;
 
-    @Schema(description = "采购计划", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseScheduleVo purchaseSchedule;
+    @Schema(description = "收料条目", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseReceiptItemVo receiptItem;
 
     @Schema(description = "采购合同ID")
     private Long contractId;

@@ -8,6 +8,10 @@ const invoiceApi = {
     return client.get<PageResult<InvoiceDto>>("invoice.query", {...params, ...page})
   },
 
+  queryForInvoiceMatchRequest(params: InvoiceQuery, page: PageQuery) {
+    return client.get<PageResult<InvoiceDto>>("invoice.queryForInvoiceMatchRequest", {...params, ...page})
+  },
+
   getById(id: number) {
     return client.get<InvoiceDto>(`invoice.getById?id=${id}`)
   },
@@ -22,6 +26,10 @@ const invoiceApi = {
 
   submit(id: number) {
     return client.post<InvoiceDto>(`invoice.submit?id=${id}`)
+  },
+
+  cancelInvoice(id: number) {
+    return client.post<InvoiceDto>(`invoice.cancelInvoice?id=${id}`)
   },
 
   importPdf(file: File) {

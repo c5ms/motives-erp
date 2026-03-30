@@ -151,6 +151,12 @@
           <el-form-item label="对色光源" prop="lightSource">
             <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入对色光源"/>
           </el-form-item>
+          <el-form-item label="签约地点" prop="signingPlace">
+            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点"/>
+          </el-form-item>
+          <el-form-item label="签订日期" prop="signingDate">
+            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" clearable placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD"/>
+          </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">
             <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" :type="ClauseType.PURCHASE_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange"/>
           </el-form-item>
@@ -299,6 +305,7 @@ const handleCopyContract = (contract: MaterialPurchaseContractDto) => {
     clauseId: contract.clauseId,
     clauseContent: contract.clauseContent,
     signingPlace: contract.signingPlace,
+    signingDate: contract.signingDate,
     paymentTerm: contract.paymentTerm,
     paymentMethod: contract.paymentMethod,
     taxRate: contract.taxRate,

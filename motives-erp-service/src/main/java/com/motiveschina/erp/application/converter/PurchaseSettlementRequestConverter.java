@@ -95,13 +95,12 @@ public class PurchaseSettlementRequestConverter {
             .orElse(null);
         var dto = modelMapper.map(item, PurchaseSettlementItemDto.class)
             .setSettlementId(settlement.getId())
-            .setQuantity(entry != null ? entry.getPurchaseQuantity() : null)
-            .setPrice(entry != null ? entry.getUnitPrice() : null)
-            .setReceivedQty(entry != null ? entry.getReceivedQty() : null)
-            .setReturnedQty(entry != null ? entry.getReturnedQty() : null)
-            .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
-            .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
-        if (!orderItemMap.isEmpty() && item.getPurchaseItemId() != null) {
+            .setQuantity(entry != null ? entry.getPurchaseQty() : null)
+            .setPrice(entry != null ? entry.getContractUnitPrice() : null)
+            .setReceivedQty(entry != null ? entry.getSettledQty() : null)
+                    .setMaterial(entry != null && entry.getMaterial() != null ? toMaterialVo(entry.getMaterial()) : null)
+                    .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+                if (!orderItemMap.isEmpty() && item.getPurchaseItemId() != null) {
             var orderItem = orderItemMap.get(item.getPurchaseItemId());
             if (orderItem != null) {
                 dto.setSettlementOrderItemId(orderItem.getId())

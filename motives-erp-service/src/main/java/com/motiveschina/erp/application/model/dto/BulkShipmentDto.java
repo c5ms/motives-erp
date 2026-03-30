@@ -3,19 +3,24 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.model.TransportType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
-@Schema(description = "走货计划")
+@Schema(description = "出货单")
 public class BulkShipmentDto {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "出货单号")
+    private OrderNo no;
 
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
@@ -164,9 +169,6 @@ public class BulkShipmentDto {
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;
 
-    @Schema(description = "到仓情况")
-    private Boolean isStocked;
-
     @Schema(description = "报关委托编号（仅 listBulkShipments 等场景填充）", accessMode = Schema.AccessMode.READ_ONLY)
     private String cusExpRequestNo;
 
@@ -181,4 +183,40 @@ public class BulkShipmentDto {
 
     @Schema(description = "项号（报关/发票等排序合并用）")
     private Integer itemNo;
+
+    @Schema(description = "是否已做成本")
+    private Boolean isCost;
+
+    @Schema(description = "成本单ID")
+    private Long costId;
+
+    @Schema(description = "成本单编号")
+    private String costNo;
+
+    @Schema(description = "成本单状态")
+    private String costStatus;
+
+    @Schema(description = "物料成本")
+    private BigDecimal materialCost;
+
+    @Schema(description = "加工成本")
+    private BigDecimal processingCost;
+
+    @Schema(description = "运输成本")
+    private BigDecimal shippingCost;
+
+    @Schema(description = "总成本")
+    private BigDecimal totalCost;
+
+    @Schema(description = "货币")
+    private String currency;
+
+    @Schema(description = "出货明细")
+    private List<BulkShipmentItemDto> items;
+
+    @Schema(description = "物料成本（成本单视角）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal materialCostForCostView;
+
+    @Schema(description = "物料成本明细（成本单视角）", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<BulkMaterialCostDto> materialCosts;
 }

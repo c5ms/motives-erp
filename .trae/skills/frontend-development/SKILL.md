@@ -11,10 +11,12 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 
 1. **判定模式**：简单模式 or 高级模式？→ `references/modes.md`
 2. **阅读结构**：目录结构与层级 → `references/code-structure.md`
-3. **复制模板**：从 `assets/` 复制对应模板
-4. **查阅字典**：状态/枚举 → `references/dictionaries.md`
-5. **使用工具**：framework 工具 → `references/framework-tools.md`
-6. **跨页操作**：快捷跳转带参执行 → `references/quick-actions.md`
+3. **注册菜单**（新入口页）→ `references/menu-registration.md`
+4. **复制模板**：从 `assets/` 复制对应模板
+5. **查阅字典**：状态/枚举 → `references/dictionaries.md`
+6. **使用工具**：framework 工具 → `references/framework-tools.md`；**列表列**先查 `appGridFormatter`（日期/金额/字典/数字等禁止手写箭头函数格式化，见 `references/dependencies.md`）
+7. **跨页操作**：快捷跳转带参执行 → `references/quick-actions.md`
+8. **API 封装**：路径、client、分页参数 → `references/api-layer.md`
 
 ## 快速索引
 
@@ -22,12 +24,16 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 |------|----------|
 | 开发模式选择 | `references/modes.md` |
 | 代码结构 | `references/code-structure.md` |
+| **注册新菜单** | `references/menu-registration.md` |
 | 依赖关系与禁止行为 | `references/dependencies.md` |
 | 字典与状态颜色 | `references/dictionaries.md` |
 | Framework 工具 | `references/framework-tools.md` |
+| **表格列格式化（appGridFormatter）** | `references/framework-tools.md`（「表格格式化工具」） |
+| Action（按钮/编辑权限） | `references/action.md` |
 | 跨页快捷操作 | `references/quick-actions.md` |
 | 选择器组件开发 | `references/select-component.md` |
 | 单元格组件开发 | `references/cell-component.md` |
+| API 封装（`application/api`） | `references/api-layer.md` |
 
 | 模板 | 文件 |
 |------|------|
@@ -70,5 +76,7 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 
 - **禁止魔法字符串**：状态比较用 `XxxService.canEdit()`，禁止 `status === 'DRAFT'`
 - **禁止手写格式化**：日期/金额/状态列用 `appGridFormatter`
-- **禁止 default 导出**：DTO/query/vo 全部命名导出
+- **列表空值默认留空**：无特殊说明时，不要用 `appGridFormatter.onEmpty('-')`、不要用 `|| '-'` / `?? '-'` 等把空单元格统一改成横线；空白即空白（`appGridFormatter` 里日期/金额/数字等已用 `-` 的属于组件内置样式，不必再叠一层占位符）
+- **禁止 default 导出**：`application/model` 下 DTO/query/command 须命名导出；`application/api` 的 `XxxApi` 使用 `export default`（见 `references/api-layer.md`）
 - **优先使用 framework**：不重复造轮子（useDataGrid、useDataEditor、Notifier 等）
+- **Edit 子组件 props 规范**：详情页的子组件（Items/Fees/Receipts/Schedules 等）**优先只接收聚合根 DTO**（而不是拆成一堆零散 props）；子组件只要存在本地缓存/编辑态（如 `useArrayEditor`、本地 rows），就必须 watch 聚合根的关键字段/数组变化来刷新本地状态（见 `references/dto-props-and-refresh.md`）

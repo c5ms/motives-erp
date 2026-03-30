@@ -2,7 +2,7 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
-import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto.ts';
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
@@ -14,8 +14,8 @@ export interface MaterialPurchaseShipmentDto {
   createAt?: string;
   updateAt?: string;
   deliveryRequestId?: number;
-  purchaseScheduleId?: number;
-  purchaseSchedule?: Partial<MaterialPurchaseScheduleDto>;
+  receiptItemId?: number;
+  receiptItem?: Partial<MaterialPurchaseReceiptItemDto>;
   contractId?: number;
   contract?: Partial<MaterialPurchaseContractDto>;
   material?: Partial<MaterialDto>;
@@ -36,9 +36,7 @@ export interface MaterialPurchaseShipmentDto {
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
   splitLabel?: string;
-  /** 价格条款（取自采购合同） */
   incoterms?: string;
-  /** 往来账户（公司抬头/卖方） */
   company?: Partial<CompanyDto>;
   brand?: string;
   inlandOrigin?: string;

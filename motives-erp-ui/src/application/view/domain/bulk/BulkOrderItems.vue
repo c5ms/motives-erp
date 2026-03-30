@@ -13,7 +13,7 @@
       <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="100">
         <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && bulkOrder.$action?.edit" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="right" label="数量" prop="item.originalQuantity" width="100">
+      <el-table-column v-slot="{row}" align="right" label="下单数量" prop="item.originalQuantity" width="100">
         <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && bulkOrder.$action?.edit" :precision="0" type="number" @change="() => onItemChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.additionalQuantity" width="100">

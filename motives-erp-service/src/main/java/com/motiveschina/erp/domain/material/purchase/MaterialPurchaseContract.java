@@ -14,15 +14,14 @@ import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.hibernate.annotations.Type;
 import org.springframework.lang.NonNull;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -71,6 +70,9 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @Column(name = "signing_place", length = 50)
     private String signingPlace;
 
+    @Column(name = "signing_date")
+    private LocalDate signingDate;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
@@ -107,9 +109,8 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseContractEntry> entries = new ArrayList<>();
 
-    @Type(JsonType.class)
-    @Column(name = "receivers", columnDefinition = "json")
-    private List<MaterialPurchaseContractReceiver> receivers = new ArrayList<>();
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPurchaseContractFee> fees = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status", length = 20)
@@ -145,13 +146,22 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             || this.status == MaterialPurchaseContractStatus.REVOKED;
     }
 
-    public void sync(List<MaterialPurchaseSchedule> purchaseSchedules) {
-        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
-            this.entries.stream()
-                .filter(e -> e.isMatch(purchaseSchedule))
-                .findFirst()
-                .ifPresent(entry -> entry.merge(purchaseSchedule));
-        }
+    public void addFee(MaterialPurchaseContractFee fee) {
+        fee.setContract(this);
+        this.fees.add(fee);
+    }
+
+    public void removeFee(Long feeId) {
+        this.fees.removeIf(fee -> fee.hasTheSameId(feeId));
+    }
+
+    public boolean isMatch(MaterialPurchaseSchedule purchaseSchedule) {
+        return this.supplier.hasTheSameId(purchaseSchedule.getSupplier())
+               && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
+               && this.purpose == purchaseSchedule.getPurpose()
+               && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
+               && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
+               && Objects.equals(this.isCustomerSpecified, purchaseSchedule.getIsCustomerSpecified());
     }
 
     /**
@@ -164,7 +174,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             purchaseSchedule.setContract(this);
         }
 
-        // 汇总合同采购条目
         this.entries.clear();
         for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
             var entry = this.entries.stream()
@@ -179,22 +188,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             entry.tidy();
         }
 
-        // 汇总合同接收方
-        var existingReceivers = this.receivers.stream().map(MaterialPurchaseContractReceiver::getFactoryId).toList();
-        var currentReceivers = purchaseSchedules.stream()
-            .map(MaterialPurchaseSchedule::getReceiveFactory)
-            .filter(Objects::nonNull)
-            .map(AbstractDomainRoot::getId)
-            .toList();
-        this.receivers.removeIf(r -> !currentReceivers.contains(r.getFactoryId()));
-        purchaseSchedules.stream()
-            .map(MaterialPurchaseSchedule::getReceiveFactory)
-            .filter(Objects::nonNull)
-            .filter(r -> !existingReceivers.contains(r.getId()))
-            .map(MaterialPurchaseContractReceiver::create)
-            .forEach(r -> this.receivers.add(r));
-
-        // 汇总合同金额
         var totalAmountWithTax = this.entries.stream()
             .map(MaterialPurchaseContractEntry::getContractAmount)
             .map(ContractAmount::getTotalAmountWithTax)
@@ -202,13 +195,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         this.amount = ContractAmount.create(totalAmountWithTax, this.taxRate);
     }
 
-    public boolean isMatch(MaterialPurchaseSchedule purchaseSchedule) {
-        return this.supplier.hasTheSameId(purchaseSchedule.getSupplier())
-            && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
-            && this.purpose == purchaseSchedule.getPurpose()
-            && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
-            && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
-            && Objects.equals(this.isCustomerSpecified, purchaseSchedule.getIsCustomerSpecified());
-    }
+
+
 
 }

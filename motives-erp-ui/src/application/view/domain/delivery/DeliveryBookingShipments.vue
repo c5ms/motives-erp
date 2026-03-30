@@ -77,15 +77,6 @@
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalAmount" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总纸箱" prop="cartonQuantity" width="95"/>
       <el-table-column label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
-      <el-table-column v-slot="{row}" align="center" label="到仓情况" width="120" fixed="right">
-        <div class="flex items-center justify-between px-2">
-          <app-tag v-if="row.isStocked" size="small" type="success">已到仓</app-tag>
-          <app-tag v-else size="small" type="info">未到仓</app-tag>
-          <el-button :type="row.isStocked ? 'primary' : 'primary'" size="small" @click="handleToggleStocked(row)">
-            {{ row.isStocked ? '未到仓' : '已到仓' }}
-          </el-button>
-        </div>
-      </el-table-column>
     </el-table>
 
     <el-table v-else :data="materialShipments" border empty-text="暂无物料出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
@@ -169,22 +160,13 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="采购数量" prop="purchaseSchedule.purchaseQuantity" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="收料数量" prop="receiptItem.receiveQty" width="95"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="海关编码" prop="hsCode" width="110"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="出运数量" prop="shipQuantity" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="95"/>
-      <el-table-column v-slot="{ row }" align="center" label="到仓情况" width="120" fixed="right">
-        <div class="flex items-center justify-between px-2">
-          <app-tag v-if="row.isStocked" size="small" type="success">已到仓</app-tag>
-          <app-tag v-else size="small" type="info">未到仓</app-tag>
-          <el-button type="primary" size="small" @click="handleToggleMaterialStocked(row)">
-            {{ row.isStocked ? '未到仓' : '已到仓' }}
-          </el-button>
-        </div>
-      </el-table-column>
     </el-table>
   </app-panel>
 </template>
@@ -225,32 +207,6 @@ const loadShipments = async () => {
     materialShipments.value = await deliveryBookingApi.listMaterialShipments(props.booking.id);
   } else {
     shipments.value = await deliveryBookingApi.listBulkShipments(props.booking.id);
-  }
-};
-
-const handleToggleStocked = async (row: BulkShipmentDto) => {
-  if (!row.id) return;
-  const newStatus = !row.isStocked;
-  try {
-    await notifier.messageConfirm(newStatus ? '确认标记为已到仓？' : '确认标记为未到仓？');
-    await deliveryBookingApi.markStocked(row.id, newStatus);
-    notifier.messageSuccess('操作成功');
-    await loadShipments();
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '操作失败');
-  }
-};
-
-const handleToggleMaterialStocked = async (row: MaterialPurchaseShipmentDto) => {
-  if (!row.id) return;
-  const newStatus = !row.isStocked;
-  try {
-    await notifier.messageConfirm(newStatus ? '确认标记为已到仓？' : '确认标记为未到仓？');
-    await deliveryBookingApi.markMaterialShipmentStocked(row.id, newStatus);
-    notifier.messageSuccess('操作成功');
-    await loadShipments();
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '操作失败');
   }
 };
 

@@ -35,18 +35,24 @@
               empty-text="暂无物料项目"
               height="100%"
               @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}">
-      <el-table-column v-slot="{row}" fixed="left" label="条目" width="150">
-        <div class="rich-cell-box h-32">
+      <el-table-column v-slot="{row}" fixed="left" label="ID" width="80">
+        <div class="rich-cell-box h-22">
           <div class="space-y-1 divide-y divide-gray-100">
             <div class="text-xs space-x-1 pb-0.5 divide-x divide-gray-100">
               <span>编号 </span>
               <span>{{ row.item.id }}</span>
             </div>
+            <div class="text-xs space-x-1 pb-0.5  divide-x divide-gray-100">
+              <span>类型</span>
+              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
+            </div>
+          </div>
+        </div>
+      </el-table-column>
+      <el-table-column v-slot="{row}" fixed="left" label="条目" width="150">
+        <div class="rich-cell-box h-22">
+          <div class="space-y-0.5 divide-y divide-gray-100">
             <div class="grid grid-cols-2">
-              <div class="text-xs space-x-1 pb-0.5  divide-x divide-gray-100">
-                <span>类型</span>
-                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
-              </div>
               <div class="text-xs space-x-1 pb-0.5  divide-x divide-gray-100">
                 <span>操作</span>
                 <app-array-editor-state :item="row"/>
@@ -59,23 +65,23 @@
                 <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
               </div>
             </div>
-            <div v-if="!BulkPlanService.isClosed(plan)" class="border-gray-200 justify-between">
-              <el-button-group>
-                <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">确认</el-button>
-                <el-button :disabled="!BulkMaterialService.canRevoke(row.item) || isAnyEditing" type="warning" @click="handleRevokeMaterial(row)">撤销</el-button>
-                <el-button :disabled="!BulkMaterialService.canDelete(row.item) || isAnyEditing" type="danger" @click="handleDeleteMaterial(row)">删除</el-button>
-              </el-button-group>
-            </div>
+          </div>
+          <div v-if="!BulkPlanService.isClosed(plan)" class="border-gray-200 justify-between">
+            <el-button-group >
+              <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">确认</el-button>
+              <el-button :disabled="!BulkMaterialService.canRevoke(row.item) || isAnyEditing" type="warning" @click="handleRevokeMaterial(row)">撤销</el-button>
+              <el-button :disabled="!BulkMaterialService.canDelete(row.item) || isAnyEditing" type="danger" @click="handleDeleteMaterial(row)">删除</el-button>
+            </el-button-group>
           </div>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="部位" width="200">
-        <div class="rich-cell-box h-32">
+        <div class="rich-cell-box h-22">
           <rich-cell-editor v-model="row.item.part" :is-editing="row.isEditing" type="textarea" @change="markChanged(row)"/>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="描述" width="200">
-        <div class="rich-cell-box h-32 space-y-0.5">
+        <div class="rich-cell-box h-22 space-y-0.5">
           <div class="flex space-x-1">
             <div class="w-16 text-gray-500">客户品号</div>
             <div class="grow">
@@ -100,7 +106,7 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="单耗" width="100">
-        <div class="rich-cell-box h-32">
+        <div class="rich-cell-box h-22 space-y-1">
           <div class="flex space-x-1 ">
             <div class="w-16 text-gray-500">报价</div>
             <rich-cell-editor v-model="row.item.quotationConsumption"
@@ -119,7 +125,7 @@
           </div>
           <div class="flex space-x-1">
             <div class="w-16 text-gray-500">大货</div>
-            <rich-cell-editor v-model="row.item.bulkConsumption"
+            <rich-cell-editor v-model="row.item.productionConsumption"
                               :is-editing="row.isEditing "
                               :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
                               type="number"
@@ -127,19 +133,20 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="通用物料" width="200">
+      <el-table-column v-slot="{row}" label="通用物料" width="300">
         <material-cell v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"
                        :editable="row.isEditing "
                        :filterCategory="row.item.category"
                        :use-quick-select="row.isEditing"
                        border
-                       class="h-32 bg-sky-50!"
+                       :columns="3"
+                       class="h-22 bg-sky-50!"
                        show-id
                        show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column v-for="(sku) in props.group.skus" :key="sku.code" :label="sku.code" width="180">
+      <el-table-column v-for="(sku) in props.group.skus" :key="sku.code" :label="sku.code" width="300">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
             <div v-if="sku.po">订单：{{ sku.po }}</div>
@@ -155,7 +162,8 @@
                          :material="getSkuConfig(row,sku)?.material"
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
                          border
-                         class="h-32 bg-sky-50!"
+                         class="h-22 bg-sky-50!"
+                         :columns="3"
                          show-id
                          show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>

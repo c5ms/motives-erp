@@ -67,4 +67,7 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
     })
     @Query("SELECT r FROM MaterialRequest r WHERE r.id = :id")
     Optional<MaterialRequest> findByIdWithDetail(@Param("id") Long id);
+
+    @Query("SELECT DISTINCT ps.factory FROM ProductionSchedule ps WHERE ps.bulkOrder.id = :bulkOrderId AND ps.factory IS NOT NULL")
+    List<com.motiveschina.erp.domain.sys.partner.Factory> findFactoriesByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
 }

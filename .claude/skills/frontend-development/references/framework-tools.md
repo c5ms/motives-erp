@@ -50,6 +50,10 @@ import appGridFormatter from '@/framework/component/AppGridFormatter'
 import { SystemFormats } from '@/application/common/const'
 ```
 
+**空值与占位符（默认）**
+
+无特殊说明时：**不要为了占格**使用 `appGridFormatter.onEmpty('-')`，也不要在模板里对表格展示写 `|| '-'` / `?? '-'`；空就空着。`onEmpty`、`dict(..., empty)` 的第二参数仅在**需求明确要求**该列空值显示某段固定文案时使用（如「暂无」「未设置」），且避免用 `'-'` 作为通用默认。
+
 ### 方法总览
 
 | 方法 | 参数 | 用途 |
@@ -62,7 +66,8 @@ import { SystemFormats } from '@/application/common/const'
 | `date` | `(format)` | 日期格式化 |
 | `timeAge` | `()` | 相对时间（多久之前） |
 | `number` | `(digits?)` | 数字格式化 |
-| `money` | `(currency?, digits?)` | 金额格式化 |
+| `money` | `(currency?, digits?)` | 金额格式化（整列固定币种） |
+| `moneyFromRow` | `(getCurrency, digits?)` | 金额格式化（币种由行推导） |
 | `prefix` | `(prefix)` | 添加前缀 |
 | `suffix` | `(suffix)` | 添加后缀 |
 | `array` | `(splitter?)` | 数组显示 |
@@ -80,7 +85,7 @@ appGridFormatter.link((row) => handleOpen(row))
 // 字典值渲染（带状态标签样式）
 appGridFormatter.dict(SysDictionary.BulkOrderStatus)
 
-// 空值时显示自定义文本
+// 空值时显示自定义文本（仅当需求明确要求；不要默认用 '-'）
 appGridFormatter.dict(SysDictionary.BulkOrderStatus, '未设置')
 ```
 
@@ -103,7 +108,7 @@ appGridFormatter.onTrue('已审核', 'success')
 ### 空值处理
 
 ```typescript
-// 空值时显示标签
+// 仅当需求明确要求空值展示固定文案时使用（不要默认 onEmpty('-')）
 appGridFormatter.onEmpty('暂无')
 ```
 
@@ -131,6 +136,10 @@ appGridFormatter.money()
 
 // 指定币种
 appGridFormatter.money('USD', 2)
+
+// 币种随列数据变化（如每行 currency 字段不同）
+appGridFormatter.moneyFromRow((row) => row.currency)
+appGridFormatter.moneyFromRow((row) => row.currency, 4)
 ```
 
 ### 前后缀

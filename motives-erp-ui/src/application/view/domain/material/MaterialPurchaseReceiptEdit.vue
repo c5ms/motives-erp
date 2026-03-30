@@ -1,169 +1,303 @@
 <template>
-  <app-page :is-loading="receiptDetail.isLoading" :is-ready="receiptDetail.isReady" use-scrollbar>
-    <hero-header :title="receiptDetail.data!.no ?? '新建采购收料单'">
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <hero-header :title="detail.data?.no ?? '采购收料单'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ receiptDetail.data?.supplier?.shortName ?? '-' }}</span>
+          <span>{{ contract?.supplier?.shortName ?? '-' }}</span>
           <span>·</span>
-          <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data?.materialCategory" text/>
+          <span>{{ SysDictionary.MaterialCategory.findLabel(contract?.materialCategory) }}</span>
+          <span>·</span>
+          <span>{{ BizDictionary.Currency.findLabel(contract?.currency ?? '') }}</span>
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="receiptDetail.data!.status" text/>
-        </hero-stat>
-        <hero-stat label="合同编号">
-          <span>{{ receiptDetail.data?.contract?.no ?? receiptDetail.data?.contractNo ?? '-' }}</span>
+        <hero-stat label="服务客户">{{ contract?.customer?.shortName }}</hero-stat>
+        <hero-stat label="客户指定">{{ contract?.isCustomerSpecified ? '客户指定' : '否' }}</hero-stat>
+        <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contract?.purpose ?? '') ?? '-' }}</hero-stat>
+        <hero-stat label="含税总额">{{ utils.formatter.money(contract?.totalAmountWithTax, {currency: contract?.currency}) || '-' }}</hero-stat>
+        <hero-stat label="结算状态">
+          <app-tag text v-if="detail.data?.isSettled" type="success">已结算</app-tag>
+          <app-tag text v-else type="warning">未结算</app-tag>
         </hero-stat>
       </template>
     </hero-header>
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="permissions.submit()" :icon="Check" :loading="receiptDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button v-if="permissions.revoke()" :icon="Close" :loading="receiptDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
-        <el-button v-if="permissions.delete()" :icon="Delete" :loading="receiptDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button v-if="detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="detail.data?.$action?.revoke" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button v-if="detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
+
     <div class="space-y-1">
-      <app-panel title="采购收料单信息" :icon="Document" :is-loading="receiptDetail.isLoading">
+      <app-panel :icon="Document" title="收料信息">
         <template #buttons>
-          <el-button v-if="receiptDetail.isEditing" :icon="Check" :loading="receiptDetail.isWriting" type="primary" @click="handleSaveReceipt()">保存</el-button>
-          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="receiptDetail.isWriting" type="primary" @click="receiptDetail.startEdit()">修改</el-button>
-          <el-button v-if="receiptDetail.isEditing" :icon="Back" :loading="receiptDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
+          <el-button v-if="canEdit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveReceipt">保存</el-button>
         </template>
-        <div v-if="receiptDetail.isReady">
-          <el-form ref="receiptForm" :model="receiptDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">
-            <div class="grid grid-cols-4">
-              <el-form-item label="收料日期" prop="receiveDate" :rules="[{required:true,message:'收料日期必填'}]">
-                <el-date-picker v-model="receiptDetail.data.receiveDate" type="date" value-format="YYYY-MM-DD" clearable format="YYYY-MM-DD" placeholder="选择日期"/>
-              </el-form-item>
-              <el-form-item label="收料人" prop="receiver">
-                <el-input v-model.trim="receiptDetail.data.receiver" maxlength="100" clearable/>
-              </el-form-item>
-            </div>
-            <el-form-item label="备注" prop="remark" class="col-span-2">
-              <el-input v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
-            </el-form-item>
-          </el-form>
-        </div>
+        <el-form :model="detail.data" class="pt-3 pr-6 grid grid-cols-3" label-width="7em">
+          <el-form-item label="收料人" prop="receiver">
+            <el-input v-model.trim="detail.data.receiver" :disabled="!canEdit" clearable maxlength="30" placeholder="请输入收料人"/>
+          </el-form-item>
+          <el-form-item label="批次" prop="batchDate">
+            <el-date-picker v-model="detail.data.batchDate" :disabled="!canEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择批次日期"/>
+          </el-form-item>
+          <el-form-item label="备注" prop="remark" class="col-span-3">
+            <el-input v-model.trim="detail.data.remark" :disabled="!canEdit" clearable maxlength="500" placeholder="请输入备注"/>
+          </el-form-item>
+        </el-form>
       </app-panel>
-      <material-purchase-receipt-items v-if="receiptDetail.data" :items="receiptDetail.data.items || []" :receipt-id="receiptDetail.data.id" :receipt="receiptDetail.data" @saved="loadReceipt"/>
+
+      <app-panel :icon="Document" title="合同信息" :is-loading="detail.isLoading">
+        <el-descriptions v-if="contract" :column="4" border label-width="8em">
+          <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
+          <el-descriptions-item label="物料类型">
+            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" text/>
+          </el-descriptions-item>
+          <el-descriptions-item label="币种">{{ BizDictionary.Currency.findLabel(contract.currency ?? '') }}</el-descriptions-item>
+          <el-descriptions-item label="含税总额">{{ utils.formatter.money(contract.totalAmountWithTax, {currency: contract.currency}) }}</el-descriptions-item>
+          <el-descriptions-item label="签订日期">{{ contract.signingDate || '' }}</el-descriptions-item>
+          <el-descriptions-item label="合同账期">{{ contract.paymentTerm || '' }}</el-descriptions-item>
+          <el-descriptions-item label="价格条款">{{ BizDictionary.Incoterms.findLabel(contract.incoterms) || '' }}</el-descriptions-item>
+          <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) || '' }}</el-descriptions-item>
+          <el-descriptions-item label="结算状态">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '' }}</el-descriptions-item>
+          <el-descriptions-item label="税率">{{ contract.taxRate ? contract.taxRate + '%' : '' }}</el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+
+      <app-panel :icon="Document" title="采购项目" :is-loading="entriesGrid.isLoading">
+        <el-table :data="entriesGrid.rows" border show-overflow-tooltip>
+          <el-table-column label="合同行号" prop="id" width="80" align="center"/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="140"/>
+          <el-table-column label="客户品号" prop="material.customerArticle" width="140"/>
+          <el-table-column label="品名" prop="material.invoiceName" min-width="150"/>
+          <el-table-column label="颜色" prop="material.color" width="100"/>
+          <el-table-column label="规格" prop="material.specification" width="120"/>
+          <el-table-column label="成分" prop="material.composition" width="120"/>
+          <el-table-column label="采购数量" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算数量" prop="settledQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="收料情况" width="350" fixed="right">
+            <template #default="{row}">
+              <div class="flex items-center gap-2">
+                <app-tag v-if="row.isCompleted" type="success" size="small">已完结</app-tag>
+                <app-tag v-else type="warning" size="small">进行中</app-tag>
+                <progress-line class="flex-1" :total="toNum(row.purchaseQty)" :value="toNum(row.settledQty)" warning-if-overflow/>
+                <el-button-group size="small">
+                  <el-button :disabled="row.isCompleted || !canEdit" :icon="Plus" type="primary" @click="handleOpenAddDialog(row)">收料</el-button>
+                  <el-button v-if="row.isCompleted" :disabled="!canEdit" :icon="Close" @click="handleMarkEntryCompleted(row, false)">继续</el-button>
+                  <el-button v-else :disabled="!canEdit" :icon="Check" type="success" @click="handleMarkEntryCompleted(row, true)">完结</el-button>
+                </el-button-group>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </app-panel>
+
+      <material-purchase-receipt-items v-if="detail.data" :receipt="detail.data" @saved="handleItemsSaved"/>
+
+      <app-panel v-if="detail.data?.deliveryInfos?.length" :icon="Document" title="发货信息">
+        <template #buttons>
+          <el-button :icon="Edit" type="primary" @click="handleOpenDeliveryDialog">编辑</el-button>
+        </template>
+        <el-table :data="detail.data.deliveryInfos" border size="small">
+          <el-table-column label="收货工厂" prop="factoryName" width="150"/>
+          <el-table-column label="发货地址" prop="deliveryAddress" min-width="200"/>
+          <el-table-column label="联系人" prop="deliveryContact" width="120"/>
+          <el-table-column label="联系电话" prop="deliveryPhone" width="130"/>
+        </el-table>
+      </app-panel>
+
+      <material-purchase-receipt-notice v-if="detail.data" :receipt="detail.data"/>
     </div>
+
+    <material-purchase-receipt-add-dialog
+      ref="addDialogRef"
+      :receipt-id="detail.data?.id"
+      :entry="addDialog.currentEntry"
+      @success="handleAddSuccess"/>
+
+    <material-purchase-receipt-delivery-dialog
+      ref="deliveryDialogRef"
+      :receipt-id="detail.data?.id"
+      :delivery-infos="detail.data?.deliveryInfos"
+      @saved="handleDeliverySaved"/>
   </app-page>
 </template>
 
-<script setup lang="ts">
-import {computed, useTemplateRef} from "vue";
+<script lang="ts" setup>
+import {computed, reactive, ref, watch} from "vue";
+import {Check, Close, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
-import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto"
-import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
-import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import MaterialPurchaseReceiptItems from "@/application/view/domain/material/MaterialPurchaseReceiptItems.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import MaterialPurchaseReceiptService from "@/application/service/MaterialPurchaseReceiptService.ts";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
+import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import MaterialPurchaseReceiptItems from "./MaterialPurchaseReceiptItems.vue";
+import MaterialPurchaseReceiptAddDialog from "./MaterialPurchaseReceiptAddDialog.vue";
+import MaterialPurchaseReceiptNotice from "./MaterialPurchaseReceiptNotice.vue";
+import MaterialPurchaseReceiptDeliveryDialog from "./MaterialPurchaseReceiptDeliveryDialog.vue";
+import useDataDetail from "@/framework/util/useDataDetail";
+import useDataGrid from "@/framework/util/useDataGrid";
+import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi";
+import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi";
+import Notifier from "@/framework/util/Notifier";
+import utils from "@/framework/util/Utils";
+import appGridFormatter from "@/framework/component/AppGridFormatter";
+import SysDictionary from "@/application/dictionary/SysDictionary";
+import BizDictionary from "@/application/dictionary/BizDictionary";
+import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
+import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto";
+import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto";
 
-const props = defineProps<{
-  id: number;
-}>()
+const props = defineProps<{id: number}>();
+const emits = defineEmits(['saved', 'deleted']);
 
-const emits = defineEmits(['saved', 'deleted'])
+const detail = useDataDetail<MaterialPurchaseReceiptDto>();
+const entriesGrid = useDataGrid<MaterialPurchaseContractEntryDto>();
 
-const receiptDetail = useDataDetail<MaterialPurchaseReceiptDto>()
-const receiptForm = useTemplateRef<FormInstance>('receiptForm')
+const contract = computed<MaterialPurchaseContractDto | undefined>(() => detail.data?.contract);
 
-const formDisabled = computed(() => !receiptDetail.isEditing)
+const canEdit = computed(() => detail.data?.$action?.edit);
 
-const handleCancelEdit = () => {
-  receiptDetail.cancelEdit();
-  get(receiptForm)?.clearValidate();
-}
+const addDialogRef = ref<InstanceType<typeof MaterialPurchaseReceiptAddDialog>>();
+const deliveryDialogRef = ref<InstanceType<typeof MaterialPurchaseReceiptDeliveryDialog>>();
 
-const permissions = {
-  canStartEdit() {
-    return !receiptDetail.isEditing && !!receiptDetail.data?.id && MaterialPurchaseReceiptService.canEdit(receiptDetail.data);
-  },
-  delete() {
-    return !!receiptDetail.data?.id && MaterialPurchaseReceiptService.canDelete(receiptDetail.data);
-  },
-  submit() {
-    return !!receiptDetail.data?.id && MaterialPurchaseReceiptService.canSubmit(receiptDetail.data);
-  },
-  revoke() {
-    return !!receiptDetail.data?.id && MaterialPurchaseReceiptService.canRevoke(receiptDetail.data);
-  }
-}
+const addDialog = reactive({
+  currentEntry: null as MaterialPurchaseContractEntryDto | null
+});
 
-const loadReceipt = async () => {
+const toNum = (v: unknown): number => {
+  if (v == null || v === '') return 0;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+
+const load = async () => {
   try {
-    receiptDetail.startLoading();
-    const receipt = await materialPurchaseReceiptApi.getById(props.id);
-    receiptDetail.load(receipt)
+    detail.startLoading();
+    const data = await materialPurchaseReceiptApi.getById(props.id);
+    detail.load(data);
   } finally {
-    receiptDetail.finishLoading();
+    detail.finishLoading();
   }
 };
 
-const handleSaveReceipt = async () => {
+const loadEntries = async () => {
+  if (!detail.data?.contractId) {
+    entriesGrid.updateRows([]);
+    return;
+  }
   try {
-    await get(receiptForm)?.validate();
-    receiptDetail.startWriting();
-    const savedReceipt = await materialPurchaseReceiptApi.save(receiptDetail.data);
-    receiptDetail.merge(savedReceipt);
-    receiptDetail.endEdit();
-    get(receiptForm)?.clearValidate();
-    notifier.messageSuccess("收料单信息已保存");
+    entriesGrid.startLoading();
+    const entries = await materialPurchaseContractApi.listEntries(detail.data.contractId);
+    entriesGrid.updateRows(entries || []);
+  } finally {
+    entriesGrid.finishLoading();
+  }
+};
+
+const handleItemsSaved = async () => {
+  await load();
+  await loadEntries();
+};
+
+watch(() => detail.data?.contractId, () => {
+  if (detail.data?.contractId) {
+    loadEntries();
+  }
+}, {immediate: true});
+
+const handleSaveReceipt = async () => {
+  if (!detail.data?.id) return;
+  try {
+    detail.startWriting();
+    const saved = await materialPurchaseReceiptApi.save(detail.data);
+    detail.merge(saved);
+    Notifier.messageSuccess('收料信息已保存');
     emits('saved');
   } finally {
-    receiptDetail.finishWriting();
+    detail.finishWriting();
   }
-}
+};
 
 const handleDelete = async () => {
+  await Notifier.messageConfirm('确认删除该收料单吗？');
   try {
-    await notifier.messageConfirm('确认删除该收料单吗？');
-    receiptDetail.startWriting();
-    await materialPurchaseReceiptApi.delete(receiptDetail.data!.id!);
-    notifier.messageSuccess('收料单删除成功');
+    detail.startWriting();
+    await materialPurchaseReceiptApi.delete(detail.data!.id!);
+    Notifier.messageSuccess('收料单删除成功');
     emits('deleted');
   } finally {
-    receiptDetail.finishWriting();
+    detail.finishWriting();
   }
 };
 
 const handleSubmit = async () => {
+  const hasInvalidReceiveQty = (detail.data?.items || []).some(item => item.receiveQty == null || Number(item.receiveQty) <= 0);
+  if (hasInvalidReceiveQty) {
+    Notifier.messageWarning('提交失败：请为每个收料批次填写大于0的入库数量');
+    return;
+  }
+  await Notifier.messageConfirm('确认提交该收料单吗？');
   try {
-    await notifier.messageConfirm('确认提交该收料单吗？');
-    receiptDetail.startWriting();
-    const saved = await materialPurchaseReceiptApi.submit(receiptDetail.data!.id!);
-    receiptDetail.merge(saved);
-    notifier.messageSuccess('收料单已提交');
+    detail.startWriting();
+    const saved = await materialPurchaseReceiptApi.submit(detail.data!.id!);
+    detail.merge(saved);
+    Notifier.messageSuccess('收料单已提交');
     emits('saved');
   } finally {
-    receiptDetail.finishWriting();
+    detail.finishWriting();
   }
 };
 
 const handleRevoke = async () => {
+  await Notifier.messageConfirm('确认撤销该收料单吗？');
   try {
-    await notifier.messageConfirm('确认撤销该收料单吗？');
-    receiptDetail.startWriting();
-    const saved = await materialPurchaseReceiptApi.revoke(receiptDetail.data!.id!);
-    receiptDetail.merge(saved);
-    notifier.messageSuccess('收料单已撤销');
+    detail.startWriting();
+    const saved = await materialPurchaseReceiptApi.revoke(detail.data!.id!);
+    detail.merge(saved);
+    Notifier.messageSuccess('收料单已撤销');
     emits('saved');
   } finally {
-    receiptDetail.finishWriting();
+    detail.finishWriting();
   }
 };
 
-loadReceipt()
+const handleMarkEntryCompleted = async (entry: MaterialPurchaseContractEntryDto, completed: boolean) => {
+  if (!entry.id) return;
+  await Notifier.messageConfirm(completed ? '确认标记该合同条目为收料完成吗？标记后将无法继续收料。' : '确认取消收料完成标记吗？');
+  try {
+    detail.startWriting();
+    await materialPurchaseContractApi.markEntryCompleted(entry.id, completed);
+    await loadEntries();
+    Notifier.messageSuccess('操作成功');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleOpenAddDialog = (entry: MaterialPurchaseContractEntryDto) => {
+  addDialog.currentEntry = entry;
+  addDialogRef.value?.open(entry);
+};
+
+const handleAddSuccess = async () => {
+  await load();
+  await loadEntries();
+  emits('saved');
+};
+
+const handleOpenDeliveryDialog = () => {
+  deliveryDialogRef.value?.open();
+};
+
+const handleDeliverySaved = async () => {
+  await load();
+  emits('saved');
+};
+
+load();
 </script>

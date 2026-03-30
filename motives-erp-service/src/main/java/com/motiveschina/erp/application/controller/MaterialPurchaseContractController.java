@@ -2,9 +2,8 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiverDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseContractService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -90,8 +89,14 @@ public class MaterialPurchaseContractController {
 
     @Operation(summary = "查询合同已绑定的采购计划")
     @GetMapping("MaterialPurchaseContract.listSchedules")
-    public List<MaterialPurchaseScheduleDto> listSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+    public List<MaterialPurchaseScheduleDto> listSchedules(@Parameter(description = "合同 ID") @RequestParam Long contractId) {
         return materialPurchaseContractService.listSchedules(contractId);
+    }
+
+    @Operation(summary = "查询合同条目汇总列表")
+    @GetMapping("MaterialPurchaseContract.listEntries")
+    public List<MaterialPurchaseContractEntryDto> listEntries(@Parameter(description = "合同 ID") @RequestParam Long contractId) {
+        return materialPurchaseContractService.listEntries(contractId);
     }
 
     @Operation(summary = "查询可做合同的物料采购计划")
@@ -114,38 +119,44 @@ public class MaterialPurchaseContractController {
         return materialPurchaseContractService.removeItem(contractId, purchaseId);
     }
 
-    @Operation(summary = "保存附加费用")
-    @PostMapping("MaterialPurchaseContract.saveItemFee")
-    public MaterialPurchaseFeeDto saveItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                                      @Valid @RequestBody MaterialPurchaseFeeDto dto) {
-        return materialPurchaseContractService.saveItemFee(contractId, dto);
+    @Operation(summary = "标记合同条目收料完成")
+    @PostMapping("MaterialPurchaseContract.markEntryCompleted")
+    public MaterialPurchaseContractEntryDto markEntryCompleted(
+            @Parameter(description = "合同条目ID") @RequestParam Long entryId,
+            @Parameter(description = "是否完成") @RequestParam Boolean completed) {
+        return materialPurchaseContractService.markEntryCompleted(entryId, completed);
     }
 
-    @Operation(summary = "删除附加费用")
-    @PostMapping("MaterialPurchaseContract.deleteItemFee")
-    public void deleteItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                              @Parameter(description = "采购计划ID") @RequestParam Long purchaseId,
-                              @Parameter(description = "费用ID") @RequestParam Long feeId) {
-        materialPurchaseContractService.deleteItemFee(contractId, purchaseId, feeId);
+    @Operation(summary = "查询可创建收料单的合同列表")
+    @GetMapping("MaterialPurchaseContract.listAvailableForReceipt")
+    public PageResult<MaterialPurchaseContractDto> listAvailableForReceipt(
+            @Parameter(description = "关键字(合同编号/供应商)") @RequestParam(required = false) String keyword,
+            @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = materialPurchaseContractService.listAvailableForReceipt(keyword, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "查询附加费用列表")
-    @GetMapping("MaterialPurchaseContract.listItemFees")
-    public List<MaterialPurchaseFeeDto> listItemFees(@Parameter(description = "合同ID") @RequestParam Long contractId) {
-        return materialPurchaseContractService.listItemFees(contractId);
+    @Operation(summary = "查询合同附加费用列表")
+    @GetMapping("MaterialPurchaseContract.listContractFees")
+    public List<com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto> listContractFees(
+            @Parameter(description = "合同ID") @RequestParam Long contractId) {
+        return materialPurchaseContractService.listContractFees(contractId);
     }
 
-    @Operation(summary = "按大货订单ID查询采购附加费用列表")
-    @GetMapping("MaterialPurchaseContract.listMaterialPurchaseFees")
-    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(@Parameter(description = "大货订单ID") @RequestParam Long bulkOrderId) {
-        return materialPurchaseContractService.listMaterialPurchaseFees(bulkOrderId);
+    @Operation(summary = "保存合同附加费用")
+    @PostMapping("MaterialPurchaseContract.saveContractFee")
+    public com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto saveContractFee(
+            @Parameter(description = "合同ID") @RequestParam Long contractId,
+            @Valid @RequestBody com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto dto) {
+        return materialPurchaseContractService.saveContractFee(contractId, dto);
     }
 
-    @Operation(summary = "保存物料采购收料方")
-    @PostMapping("MaterialPurchaseContract.saveReceivers")
-    public MaterialPurchaseContractDto saveReceivers(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                                     @Valid @RequestBody List<MaterialPurchaseReceiverDto> dtos) {
-        return materialPurchaseContractService.saveReceivers(contractId, dtos);
+    @Operation(summary = "删除合同附加费用")
+    @PostMapping("MaterialPurchaseContract.deleteContractFee")
+    public void deleteContractFee(
+            @Parameter(description = "合同ID") @RequestParam Long contractId,
+            @Parameter(description = "费用ID") @RequestParam Long feeId) {
+        materialPurchaseContractService.deleteContractFee(contractId, feeId);
     }
 
 }

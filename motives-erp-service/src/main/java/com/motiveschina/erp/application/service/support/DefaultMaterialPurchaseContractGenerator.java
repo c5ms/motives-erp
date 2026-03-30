@@ -10,8 +10,6 @@ import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;
-import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +32,8 @@ import java.util.stream.Stream;
  * 设计说明：
  * <ul>
  *   <li><b>ViewModel 作为代理（Proxy）</b>：模板层不直接依赖 Converter 或 DTO，由 MaterialPurchaseContractViewModel
- *       代理领域实体，向模板暴露领域对象。模板直接使用 contract、entries、receivers 等领域实体，避免应用层 DTO 侵入展示逻辑。</li>
- *   <li><b>最小化转换</b>：仅当领域模型与模板需求存在差异时做薄封装（如 ReceiverProxy 补全 factory 关联、
- *       ItemFeeViewModel 补全字典标签），其余直接透传领域实体。</li>
+ *       代理领域实体，向模板暴露领域对象。模板直接使用 contract、entries 等领域实体，避免应用层 DTO 侵入展示逻辑。</li>
+ *   <li><b>最小化转换</b>：仅当领域模型与模板需求存在差异时做薄封装（如 ItemFeeViewModel 补全字典标签），其余直接透传领域实体。</li>
  *   <li><b>单一职责</b>：Generator 只负责「根据合同生成文件」，ViewModel 只负责「为模板提供可访问的数据视图」。</li>
  * </ul>
  */
@@ -46,7 +43,6 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
 
     private final FileManager fileManager;
     private final DictionaryReader dictionaryReader;
-    private final FactoryRepository factoryRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     @Override
@@ -65,7 +61,7 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         Template template = engine.getTemplate("purchase/purchase-contractV2.html");
 
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        var viewModel = new MaterialPurchaseContractViewModel(contract, purchaseSchedules, dictionaryReader, factoryRepository);
+        var viewModel = new MaterialPurchaseContractViewModel(contract, purchaseSchedules, dictionaryReader);
         Map<String, Object> model = new HashMap<>();
         model.put("model", viewModel);
         return template.render(model);
@@ -75,8 +71,8 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
      * 采购合同模板视图模型。
      * <p>
      * 采用 <b>代理模式（Proxy）</b>：不将领域实体转换为 DTO，而是直接向模板暴露领域对象。
-     * 模板通过 model.contract、model.contractEntries、model.receivers 等访问领域数据，
-     * ViewModel 仅负责：① 提供聚合后的计算字段（如 totalQuantity、金额大写）；② 对需补全信息的子对象做薄封装（ReceiverProxy、ItemFeeViewModel）。
+     * 模板通过 model.contract、model.contractEntries 等访问领域数据，
+     * ViewModel 仅负责：① 提供聚合后的计算字段（如 totalQuantity、金额大写）；② 对需补全信息的子对象做薄封装（ItemFeeViewModel）。
      */
     @Getter
     private static class MaterialPurchaseContractViewModel {
@@ -84,29 +80,25 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         private final DictionaryReader dictionaryReader;
         private final LocalDate today;
         private final List<MaterialPurchaseContractEntry> contractEntries;
-        private final List<ReceiverProxy> receivers;
         private final List<ItemFeeViewModel> itemFees;
         private final BigDecimal totalQuantity;
         private final BigDecimal totalAmountWithoutTax;
         private final BigDecimal taxAmount;
         private final BigDecimal totalAmountWithTax;
 
-        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, List<MaterialPurchaseSchedule> purchaseSchedules, DictionaryReader dictionaryReader, FactoryRepository factoryRepository) {
+        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, List<MaterialPurchaseSchedule> purchaseSchedules, DictionaryReader dictionaryReader) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
 
             this.contractEntries = contract.getEntries();
-            this.receivers = contract.getReceivers().stream()
-                .map(r -> new ReceiverProxy(r, factoryRepository))
-                .toList();
             this.itemFees = purchaseSchedules.stream()
                 .flatMap(purchaseSchedule -> purchaseSchedule.getPurchaseFees() != null ? purchaseSchedule.getPurchaseFees().stream() : Stream.empty())
                 .map(purchaseFee -> new ItemFeeViewModel(purchaseFee, dictionaryReader))
                 .toList();
 
             this.totalQuantity = contractEntries.stream()
-                .map(e -> e.getPurchaseQuantity() != null ? e.getPurchaseQuantity() : BigDecimal.ZERO)
+                .map(e -> e.getPurchaseQty() != null ? e.getPurchaseQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             var contractAmount = contract.getAmount();
             this.totalAmountWithoutTax = contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
@@ -152,39 +144,6 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
             }
             var scaledAmount = amount.setScale(2, RoundingMode.HALF_UP);
             return NumberChineseFormatter.format(scaledAmount.stripTrailingZeros(), true, true);
-        }
-    }
-
-    /**
-     * 收料方代理：MaterialPurchaseReceiver 为值对象，仅存 factoryId，模板需要 factory.shortName。
-     * 通过 <b>延迟加载</b> 按 factoryId 查询 Factory 实体，使模板可统一使用 receiver.factory 访问。
-     */
-    @Getter
-    private static class ReceiverProxy {
-        private final MaterialPurchaseContractReceiver receiver;
-        private final Factory factory;
-
-        ReceiverProxy(MaterialPurchaseContractReceiver receiver, FactoryRepository factoryRepository) {
-            this.receiver = receiver;
-            this.factory = receiver != null && receiver.getFactoryId() != null
-                ? factoryRepository.findById(receiver.getFactoryId()).orElse(null)
-                : null;
-        }
-
-        public String getContactName() {
-            return receiver != null ? receiver.getContactName() : null;
-        }
-
-        public String getContactPhone() {
-            return receiver != null ? receiver.getContactPhone() : null;
-        }
-
-        public String getAddress() {
-            return receiver != null ? receiver.getAddress() : null;
-        }
-
-        public String getRemark() {
-            return receiver != null ? receiver.getRemark() : null;
         }
     }
 

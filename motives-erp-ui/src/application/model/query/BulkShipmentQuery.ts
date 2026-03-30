@@ -1,4 +1,5 @@
 export interface BulkShipmentQuery {
+  no?: string;
   customerId?: number;
   invoiceNo?: string;
   status?: string;
@@ -7,4 +8,5 @@ export interface BulkShipmentQuery {
   productionScheduleId?: number;
   bulkOrderNo?: string;
   styleId?: number;
+  isCost?: boolean;
 }

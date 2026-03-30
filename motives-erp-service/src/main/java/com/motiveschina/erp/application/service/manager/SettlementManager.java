@@ -193,7 +193,6 @@ public class SettlementManager {
 
     private SettlementRequestItem buildPurchaseSettlementItem(SettlementRequest settlement, MaterialPurchaseContractEntry item) {
         SettlementRequestItem settlementItem = new SettlementRequestItem();
-        settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlementRequest(settlement);
         settlementItem.setPurchaseItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);

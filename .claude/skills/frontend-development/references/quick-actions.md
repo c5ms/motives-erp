@@ -72,4 +72,4 @@ onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_CONTRACT, (data) => {
 
 - `MaterialPurchaseContractMgr.vue`：接收方示例
 - `MaterialPurchaseMgr.vue`：发起方示例
-- `InventoryTransferOrderMgr.vue`：带工厂参数示例
+- `StockTransferOrderMgr.vue`：带工厂参数示例

@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -82,6 +83,9 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "签约地点")
     private String signingPlace;
 
+    @Schema(description = "签订日期")
+    private LocalDate signingDate;
+
     @Schema(description = "付款方式")
     private String paymentMethod;
 
@@ -121,18 +125,14 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
 
+    @Schema(description = "收料单ID")
+    private Long receiptId;
 
     // 一对多关系，如果是 NULL，表示是列表查询，不输出
     @Valid
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "合同条目列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseContractEntryDto> entries;
-
-    // 一对多关系，如果是NULL，表示是列表查询，不输出
-    @Valid
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Schema(description = "物料采购收料方列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<MaterialPurchaseReceiverDto> receivers;
 
 
 }

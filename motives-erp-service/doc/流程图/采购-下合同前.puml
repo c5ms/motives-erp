@@ -1,0 +1,41 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+autoactivate on
+
+box "外部" #FFF3E0
+actor 客户
+actor 工厂
+actor 供应商
+end box
+
+box "公司内部" #E3F2FD
+actor 业务
+actor 采购部
+actor 工艺员
+actor 采购员
+participant ERP
+end box
+
+== 采购流程现状 ==
+
+== 物料开发与确认 ==
+业务 -> 采购部: 提物料开发申请
+采购部 -> 工厂: 沟通物料开发
+采购部 -> 业务: 确认物料信息
+
+== 大货订单触发建档 ==
+客户 -> 业务: 下大货订单
+
+采购部 -> ERP: 录入物料字典
+采购部 -> 业务: <color red>线下发送物料信息（截图/邮件）</color>
+
+== BOM 录入与采购确认 ==
+工艺员 -> ERP: <color red>录入 BOM（手写物料信息）</color>
+采购员 -> ERP: 在采购表确认要采购的物料\n（从物料字典选择）
+
+== 合同签订 ==
+采购员 -> 供应商: 签订采购合同
+
+@enduml

@@ -25,7 +25,7 @@ export default {
         }
         return <span class="text-gray-300">{empty}</span>
       }
-      return (<AppDictRender dictionary={dict} value={cellValue}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue} text/>)
     }
   },
 
@@ -70,14 +70,14 @@ export default {
       if(!yesIsWarning){
         return (
          cellValue===true
-            ? <AppTag type={'success'}>{yes}</AppTag>
-            : <AppTag type='warning'>{no}</AppTag>
+            ? <AppTag text type={'success'}>{yes}</AppTag>
+            : <AppTag text type='warning'>{no}</AppTag>
         )
       }
       return (
         cellValue===true
-          ? <AppTag type={'warning'}>{yes}</AppTag>
-          : <AppTag type='success'>{no}</AppTag>
+          ? <AppTag text type={'warning'}>{yes}</AppTag>
+          : <AppTag text type='success'>{no}</AppTag>
       )
     }
   },
@@ -120,6 +120,18 @@ export default {
       if (!cellValue) {
         return <span class="text-gray-300">-</span>
       }
+      return (
+        <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
+      )
+    }
+  },
+
+  moneyFromRow(getCurrency: (row: any) => string | undefined | null, digits: number = 2) {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if (!cellValue) {
+        return <span class="text-gray-300">-</span>
+      }
+      const currency = getCurrency(row) || 'CNY'
       return (
         <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
       )

@@ -9,6 +9,8 @@ public class DomainConstants {
     public static final int DECIMAL_PRECISION = 18;
     // 金额小数位
     public static final int DECIMAL_SCALE = 8;
+    // 开票单价小数位（中国增值税发票要求）
+    public static final int INVOICE_UNIT_PRICE_SCALE = 13;
 
     // 大货订单
     public static final String BIZ_BULK_ORDER = "BLK";
@@ -50,8 +52,8 @@ public class DomainConstants {
     public static final String BIZ_FACTORY_MATERIAL_RETURN = "SCHL";
     // 采购收货
     public static final String BIZ_MATERIAL_PURCHASE_RECEIPT = "CGSL";
-    // 采购退货
-    public static final String BIZ_MATERIAL_PURCHASE_RETURN = "CGTH";
+    // 采购结算
+    public static final String BIZ_MATERIAL_PURCHASE_SETTLEMENT = "CGJS";
     // 物料出运送仓编号
     public static final String BIZ_MATERIAL_SHIPMENT = "WLSC";
     // 结算单
@@ -70,7 +72,7 @@ public class DomainConstants {
     public static final String BIZ_LOGISTICS_BILL_ORDER = "LBO";
     // 共享账单
     public static final String BIZ_BILL_FEE_ORDER = "BFO";
-    /** 发票匹配登记 */
+    // 发票匹配登记
     public static final String BIZ_INVOICE_MATCH_REQUEST = "FPM";
     // 调厂申请
     public static final String BIZ_PRODUCTION_TRANSFER = "TC";

@@ -16,6 +16,9 @@ const materialRequestApi = {
   },
   pendingPurchase(planId: number) {
     return client.post<MaterialRequestDto>(`materialRequest.pendingPurchase?planId=${planId}`);
+  },
+  getReceiveFactories(id: number) {
+    return client.get<FactoryDto[]>(`materialRequest.getReceiveFactories?id=${id}`);
   }
 
 };

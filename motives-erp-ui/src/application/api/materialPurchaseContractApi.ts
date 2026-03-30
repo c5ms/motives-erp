@@ -3,7 +3,7 @@ import type {MaterialPurchaseContractQuery} from "@/application/model/query/Mate
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
 import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
-import type {MaterialPurchaseReceiverDto} from "@/application/model/dto/MaterialPurchaseReceiverDto.ts";
+import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseScheduleQuery} from "@/application/model/query/MaterialPurchaseScheduleQuery.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
@@ -48,6 +48,10 @@ const materialPurchaseContractApi = {
     return client.get<MaterialPurchaseScheduleDto[]>(`MaterialPurchaseContract.listSchedules?contractId=${contractId}`)
   },
 
+  listEntries(contractId: number) {
+    return client.get<MaterialPurchaseContractEntryDto[]>(`MaterialPurchaseContract.listEntries?contractId=${contractId}`)
+  },
+
   queryAvailableSchedules(contractId: number) {
     return client.get<MaterialPurchaseScheduleDto[]>(`MaterialPurchaseContract.queryAvailableSchedules?contractId=${contractId}`)
   },
@@ -76,8 +80,12 @@ const materialPurchaseContractApi = {
     return client.post(`MaterialPurchaseContract.deleteItemFee?contractId=${contractId}&purchaseId=${purchaseId}&feeId=${feeId}`)
   },
 
-  saveReceivers(contractId: number, dtos: MaterialPurchaseReceiverDto[]) {
-    return client.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.saveReceivers?contractId=${contractId}`, dtos)
+  markEntryCompleted(entryId: number, completed: boolean) {
+    return client.post<MaterialPurchaseContractEntryDto>(`MaterialPurchaseContract.markEntryCompleted?entryId=${entryId}&completed=${completed}`)
+  },
+
+  listAvailableForReceipt(keyword: string, page: PageQuery) {
+    return client.get<PageResult<MaterialPurchaseContractDto>>('MaterialPurchaseContract.listAvailableForReceipt', { keyword: keyword || '', ...page })
   },
 };
 

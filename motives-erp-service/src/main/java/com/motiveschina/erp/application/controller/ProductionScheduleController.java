@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
@@ -39,9 +40,8 @@ public class ProductionScheduleController {
     @Operation(summary = "保存排产记录")
     @PostMapping("productionSchedule.saveSchedule")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId,
-                                              @Valid @RequestBody ProductionScheduleDto dto) {
-        return productionScheduleService.saveSchedule(bulkOrderId, dto);
+    public ProductionScheduleDto saveSchedule(@Valid @RequestBody ProductionScheduleDto dto) {
+        return productionScheduleService.saveSchedule(dto);
     }
 
     @Operation(summary = "根据 ID 获取排产记录")
@@ -63,6 +63,18 @@ public class ProductionScheduleController {
     @Transactional(rollbackFor = Exception.class)
     public ProductionScheduleDto cancelSchedule(@Parameter(description = "排产记录 ID") @RequestParam Long id) {
         return productionScheduleService.cancelSchedule(id);
+    }
+
+    @Operation(summary = "根据大货订单 ID 查询所有排产")
+    @GetMapping("productionSchedule.listByBulkOrderId")
+    public List<ProductionScheduleDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
+        return productionScheduleService.listByBulkOrderId(bulkOrderId);
+    }
+
+    @Operation(summary = "查询排产物料需求")
+    @GetMapping("productionSchedule.listMaterialRequests")
+    public List<ProductionMaterialRequestDto> listMaterialRequests(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
+        return productionScheduleService.listMaterialRequests(scheduleId);
     }
 
 }

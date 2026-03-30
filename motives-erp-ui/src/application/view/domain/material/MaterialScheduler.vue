@@ -5,12 +5,11 @@
       <!-- 采购进度卡片 -->
       <div class="bg-white rounded border border-gray-200 p-3 space-y-1 bg-linear-to-br from-blue-50 to-indigo-50">
         <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center space-x-2">
-            <app-tag v-if="request.isCompleted" type="success">已完成</app-tag>
-            <app-tag v-else type="primary">未完成</app-tag>
+          <div class="flex items-center space-x-2 w-16">
+            <app-tag v-if="request.isCompleted" type="success">已规划</app-tag>
+            <app-tag v-else type="primary">待规划</app-tag>
           </div>
-        </div>
-        <div class="mb-2">
+
           <progress-line :total="request.demandQty || 0" :value="(request.purchaseQty || 0) + (request.transferQty || 0)" percentage-mode warning-if-overflow/>
         </div>
         <div class="grid grid-cols-3 gap-2 text-xs">
@@ -31,7 +30,7 @@
           待规划：<span class="font-semibold">{{ utils.formatter.number(request.pendingQty || 0, {digits: 2}) }}</span>
         </div>
       </div>
- 
+
       <!-- 订单信息卡片：大货订料时显示，先读大货订单再通过订单显示排产信息 -->
       <div v-if="request.purpose === MaterialRequestPurpose.PURCHASE_FOR_BULK.name" class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
@@ -54,22 +53,13 @@
         </div>
         <div class="bg-gray-50 rounded">
           <div class="grid grid-cols-2 gap-1">
-            <div class="bg-blue-50 rounded p-2.5">
-              <div class="text-gray-500 text-xs mb-1">订单数量</div>
-              <div class="text-gray-800 text-sm font-semibold">{{ bulkOrderDetail?.totalOrderQuantity || '-' }}</div>
-            </div>
-            <div class="bg-blue-50 rounded p-2.5">
-              <div class="text-gray-500 text-xs mb-1">排产状态</div>
-              <div class="text-blue-600 text-sm font-semibold">{{ sysDictionary.ProductionScheduleStatus.findLabel(productionSchedule?.status) || '-' }}</div>
-            </div>
+          <div class="bg-blue-50 rounded p-2.5">
+            <div class="text-gray-500 text-xs mb-1">订单数量</div>
+            <div class="text-gray-800 text-sm font-semibold">{{ bulkOrderDetail?.totalOrderQuantity || '-' }}</div>
+          </div>
           </div>
         </div>
-        <div>
-          <div class="bg-gray-50 rounded p-2.5">
-            <div class="text-gray-500 text-xs mb-1.5">排产工厂</div>
-            <div class="text-gray-800 text-sm font-semibold">{{ productionSchedule?.factory?.name || '-' }}</div>
-          </div>
-        </div>
+
       </div>
       <!-- 备料信息卡片：客户备料/自主备料时显示 -->
       <div v-else-if="request.purpose === MaterialRequestPurpose.PREPARE_FOR_CUSTOMER.name || request.purpose === MaterialRequestPurpose.PREPARE_FOR_INTERNAL.name" class="bg-white rounded border border-gray-200 p-3 space-y-1">
@@ -193,35 +183,17 @@
                 <material-cell :columns="1" :material="row.material" show-main/>
               </div>
             </el-table-column>
-            <el-table-column label="到料情况" v-slot="{row}" width="250">
+            <el-table-column label="数量/合同" v-slot="{row}" width="250">
               <div class="rich-cell-box h-34 space-y-1">
-                <div class="flex items-center space-x-1 justify-between">
-                  <progress-line :total="row.purchaseQuantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                <div class="text-xs text-gray-500">到料进度见采购合同条目</div>
+                <div class="text-xs flex items-center space-x-1">
+                  <span class="text-gray-500">采购:</span>
+                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}  </span>
                 </div>
-                <div class="text-xs grid grid-cols-2">
-                  <div class="flex items-center space-x-1">
-                    <span class="text-gray-500">交期:</span>
-                    <span class="text-gray-800 font-semibold">{{ row.deliveryDate || '待定' }}  </span>
-                  </div>
-                </div>
-                <div class="text-xs grid grid-cols-2">
-                  <div class="flex items-center space-x-1">
-                    <span class="text-gray-500">采购:</span>
-                    <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}  </span>
-                  </div>
-                  <div class="text-xs flex items-center space-x-1">
-                    <span class="text-gray-500">到料:</span>
-                    <span class="text-orange-600"> {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}   {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}    </span>
-                  </div>
-                </div>
-                <div class="text-xs flex items-center space-x-1 w-full">
+                <div class="text-xs flex items-center space-x-1">
                   <span class="text-gray-500">合同:</span>
                   <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
                   <span v-else class="text-gray-500">未做合同</span>
-                </div>
-                <div class="text-xs flex items-center space-x-1">
-                  <span class="text-gray-500">收料:</span>
-                  <span class="text-gray-800 font-semibold">{{ row.receiveFactory?.shortName || '待定' }}  </span>
                 </div>
               </div>
             </el-table-column>
@@ -240,9 +212,6 @@
                 <material-cell v-if="purchaseEditor.data.material" :material="purchaseEditor.data.material" :columns="1" border show-main show-others/>
               </div>
             </el-form-item>
-            <el-form-item label="采购交期">
-              <el-date-picker v-model="purchaseEditor.data.deliveryDate" format="YYYY-MM-DD" placeholder="待定" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
-            </el-form-item>
             <el-form-item label="采购数量" required>
               <el-input v-model="purchaseEditor.data.purchaseQuantity" :min="0" :precision="2" placeholder="采购数量" type="number">
                 <template #suffix>
@@ -253,8 +222,8 @@
                 </template>
               </el-input>
             </el-form-item>
-            <el-form-item label="收料工厂">
-              <factory-select-v2 v-model="purchaseEditor.data.receiveFactoryId"/>
+            <el-form-item label="备注">
+              <el-input v-model="purchaseEditor.data.remark" placeholder="备注" type="textarea" :rows="3"/>
             </el-form-item>
             <el-form-item label="备注">
               <el-input v-model.trim="purchaseEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea"/>
@@ -338,7 +307,14 @@
               </el-input>
             </el-form-item>
             <el-form-item label="收料工厂">
-              <factory-select-v2 v-model="transferEditor.data.receiveFactoryId"/>
+              <el-select v-model="transferEditor.data.receiveFactoryId" placeholder="请选择收料工厂" style="width: 100%">
+                <el-option
+                  v-for="factory in receivableFactories"
+                  :key="factory.id"
+                  :label="factory.name"
+                  :value="factory.id"
+                />
+              </el-select>
             </el-form-item>
             <el-form-item label="备注">
               <el-input v-model.trim="transferEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea"/>
@@ -361,21 +337,18 @@ import materialPurchaseScheduleApi from "@/application/api/materialPurchaseSched
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import sysDictionary from "@/application/dictionary/SysDictionary.ts";
 import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
-import type {ProductionScheduleDto} from "@/application/model/dto/ProductionScheduleDto"
+import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
-import {computed, onMounted, ref} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import XEUtils from "xe-utils/ctor";
-import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StockSelectV2 from "@/application/view/support/select/StockSelectV2.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
@@ -383,6 +356,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 
 const props = defineProps<{
   request: MaterialRequestDto;
@@ -396,9 +370,9 @@ const emits = defineEmits<{
 }>();
 
 const bulkOrderDetail = ref<Partial<BulkOrderDto>>();
-const productionSchedule = ref<Partial<ProductionScheduleDto>>();
 const schedules = ref<MaterialPurchaseScheduleDto[]>([]);
 const transfers = ref<MaterialTransferDto[]>([]);
+const receivableFactories = ref<FactoryDto[]>([]);
 const isPurchaseLoading = ref(false);
 const isTransferLoading = ref(false);
 
@@ -406,27 +380,6 @@ const purchaseEditor = useDataEditor<MaterialPurchaseScheduleDto>();
 const transferEditor = useDataEditor<MaterialTransferDto>();
 const selectedStock = ref<StockDto | null>(null);
 
-const loadProductionSchedule = async () => {
-  if (props.request.purpose !== MaterialRequestPurpose.PURCHASE_FOR_BULK.name || !props.request.bulkOrder?.id) return;
-  const order = await bulkOrderApi.getById(props.request.bulkOrder.id);
-  bulkOrderDetail.value = order;
-  const scheduleId = order?.productionScheduleId;
-  if (scheduleId) {
-    const result = await productionScheduleApi.getById(scheduleId);
-    if (result) {
-      purchaseEditor.data.receiveFactoryId = purchaseEditor.data.receiveFactoryId || result.factoryId;
-      transferEditor.data.receiveFactoryId = transferEditor.data.receiveFactoryId || result.factoryId;
-      productionSchedule.value = result;
-    }
-  }
-};
-
-const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseScheduleDto) => {
-  if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
-    return 0;
-  }
-  return row.receivedQty / row.material.conversionRate;
-};
 
 const getReceivedQtyInTransferUnit = (row: MaterialTransferDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
@@ -454,6 +407,31 @@ const queryTransfers = async () => {
     transfers.value = await materialTransferApi.listByPlanId(props.request.id);
   } finally {
     isTransferLoading.value = false;
+  }
+};
+
+const loadBulkOrderDetail = async () => {
+  if (props.request.purpose !== MaterialRequestPurpose.PURCHASE_FOR_BULK.name || !props.request.bulkOrder?.id) {
+    bulkOrderDetail.value = undefined;
+    return;
+  }
+  try {
+    bulkOrderDetail.value = await bulkOrderApi.getById(props.request.bulkOrder.id);
+  } catch (e) {
+    console.error('加载大货订单详情失败:', e);
+    bulkOrderDetail.value = undefined;
+  }
+};
+
+const loadReceivableFactories = async () => {
+  receivableFactories.value = [];
+  if (!props.request.id) {
+    return;
+  }
+  try {
+    receivableFactories.value = await materialRequestApi.getReceiveFactories(props.request.id);
+  } catch (e) {
+    console.error('加载收料工厂失败:', e);
   }
 };
 
@@ -616,7 +594,7 @@ const initializeTransferEdit = () => {
   transferEditor.edit({
     stockId: undefined,
     transferQty: undefined,
-    receiveFactoryId: productionSchedule.value?.factoryId,
+    receiveFactoryId: receivableFactories.value.length === 1 ? receivableFactories.value[0].id : undefined,
     remark: undefined
   });
 };
@@ -627,11 +605,17 @@ const initializePurchaseEdit = () => {
     materialId: props.request.material?.id,
     material: props.request.material,
     purchaseQuantity: XEUtils.divide(props.request.pendingQty || 0, props.request.material?.conversionRate || 1),
-    receiveFactoryId: productionSchedule.value?.factoryId,
-    deliveryDate: undefined,
     remark: undefined
   });
 };
+
+watch(receivableFactories, (factories) => {
+  if (factories.length === 1) {
+    if (!transferEditor.data.receiveFactoryId) {
+      transferEditor.data.receiveFactoryId = factories[0].id;
+    }
+  }
+});
 
 /**
  * 自动调整采购数量
@@ -682,7 +666,8 @@ const handleAutoAdjustPurchaseQuantity = () => {
 
 
 onMounted(async () => {
-  await loadProductionSchedule();
+  await loadBulkOrderDetail();
+  await loadReceivableFactories();
   await queryPurchases();
   await queryTransfers();
   initializePurchaseEdit();

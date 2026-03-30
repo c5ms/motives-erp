@@ -1,14 +1,15 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.material.receive.*;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.Objects;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -19,9 +20,8 @@ public class PurchaseManager {
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
-    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
-
+    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
+    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
 
     public void generateContractFileIfPossible(MaterialPurchaseContract contract) {
         try {
@@ -31,7 +31,8 @@ public class PurchaseManager {
             }
             materialPurchaseContractRepository.save(contract);
         } catch (Exception e) {
-            throw BusinessException.of("合同生成失败");
+            log.error("合同生成失败", e);
+            throw BusinessException.of("合同生成失败",e.getMessage());
         }
     }
 
@@ -66,7 +67,6 @@ public class PurchaseManager {
         materialRequestRepository.save(request);
     }
 
-
     public void deleteContract(MaterialPurchaseContract contract) {
         // 取消采购计划与合同的关系
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
@@ -95,44 +95,17 @@ public class PurchaseManager {
         materialPurchaseContractRepository.save(contract);
     }
 
-    public void materialPurchaseReceive(MaterialPurchaseReceipt receipt) {
-        for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            tidyMaterialPurchase(item.getPurchaseId());
+    public void refreshContractReceiptTotals(MaterialPurchaseContract contract) {
+        var entries = materialPurchaseContractEntryRepository.findByContractId(contract.getId());
+        var statuses = List.of(MaterialPurchaseReceiptStatus.DRAFT, MaterialPurchaseReceiptStatus.CANCELED, MaterialPurchaseReceiptStatus.EFFECTIVE);
+        var items = materialPurchaseReceiptItemRepository.findByContractIdAndReceiptStatusIn(contract.getId(), statuses);
+
+        for (var entry : entries) {
+            var entryItems = items.stream()
+                .filter(item -> item.getContractEntry().hasTheSameId(entry))
+                .toList();
+            entry.update(entryItems);
         }
-
-        var contract = materialPurchaseContractRepository.require(receipt.getContractId());
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.sync(purchaseSchedules);
-    }
-
-    public void materialPurchaseReturn(MaterialPurchaseReturn materialPurchaseReturn) {
-        if (materialPurchaseReturn == null || materialPurchaseReturn.getItems() == null) {
-            return;
-        }
-        var purchaseIds = materialPurchaseReturn.getItems().stream()
-            .map(MaterialPurchaseReturnItem::getPurchaseId)
-            .filter(Objects::nonNull)
-            .distinct()
-            .toList();
-        for (Long purchaseId : purchaseIds) {
-            tidyMaterialPurchase(purchaseId);
-        }
-
-        var contract = materialPurchaseContractRepository.require(materialPurchaseReturn.getContractId());
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.sync(purchaseSchedules);
-    }
-
-    private void tidyMaterialPurchase(Long purchaseId) {
-        var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        var totalReceivedQty = materialPurchaseReceiptRepository.sumReceivedQty(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        var totalReturnedQty = materialPurchaseReturnRepository.sumReturnedQty(purchaseSchedule.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);
-        var totalBookedQty = materialPurchaseReceiptRepository.sumBookedQty(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        purchaseSchedule.setReturnedQty(totalReturnedQty);
-        purchaseSchedule.setReceivedQty(totalReceivedQty);
-        purchaseSchedule.setBookedQty(totalBookedQty);
-        var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchaseSchedule.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
-        purchaseSchedule.setIsReceived(hasFinalReceipt);
-        materialPurchaseScheduleRepository.save(purchaseSchedule);
+        materialPurchaseContractEntryRepository.saveAll(entries);
     }
 }

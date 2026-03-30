@@ -56,17 +56,64 @@
     </app-grid-view>
   </app-page>
 
-  <material-purchase-order-edit v-if="id" :id="id" @deleted="backToList"/>
+  <app-editor-window :editor="creator" title="创建备料采购单" width="520px">
+    <app-editor-view :editor="creator" @save="saveCreate">
+      <el-form ref="createFormRef" :model="creator.data" class="p-4 pr-6" label-width="7em">
+        <el-form-item :rules="[{required: true, message: '请选择客户'}]" label="客户" prop="customerId">
+          <customer-select-v2
+            v-model="creator.data.customerId"
+            clearable
+            placeholder="请选择客户"
+            @select="customer => { creator.data.customer = customer ?? undefined; }"
+          />
+        </el-form-item>
+        <el-form-item :rules="[{required: true, message: '请选择款式'}]" label="款式" prop="styleId">
+          <style-select-v2
+            v-model="creator.data.styleId"
+            clearable
+            placeholder="请选择款式"
+            @select="style => { creator.data.style = style ?? undefined; }"
+          />
+        </el-form-item>
+        <el-form-item :rules="[{required: true, message: '请选择物料类型'}]" label="物料类型" prop="category">
+          <app-dict-select
+            v-model="creator.data.category"
+            :dictionary="SysDictionary.MaterialCategory"
+            clearable
+            placeholder="请选择物料类型"
+          />
+        </el-form-item>
+        <el-form-item :rules="[{required: true, message: '请选择采购目的'}]" label="采购目的" prop="purpose">
+          <app-dict-select
+            v-model="creator.data.purpose"
+            :dictionary="SysDictionary.MaterialPurchaseOrderPurpose"
+            clearable
+            placeholder="请选择采购目的"
+          />
+        </el-form-item>
+      </el-form>
+      <div class="text-center pt-2">
+        <el-button :loading="creator.isLoading" type="primary" @click="saveCreate">创建</el-button>
+      </div>
+    </app-editor-view>
+  </app-editor-window>
+
+  <material-purchase-order-edit v-if="id" :id="id" @deleted="handleDeleted"/>
 </template>
 
 <script lang="ts" setup>
-import {onMounted} from "vue";
+import {onMounted, useTemplateRef} from "vue";
 import {Close, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
+import type {FormInstance} from "element-plus";
+import {get} from "@vueuse/core";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
+import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
+import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGrid from "@/framework/util/useDataGrid";
 import useDataGridParams from "@/framework/util/useDataGridParams";
+import useDataEditor from "@/framework/util/useDataEditor";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import {useOpenById} from "@/framework/util/useOpenById";
@@ -80,10 +127,14 @@ import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import {SystemFormats} from "@/application/common/const";
+import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus";
+import MaterialPurchaseOrderPurpose from "@/application/model/enums/MaterialPurchaseOrderPurpose";
 
 const {id, backToList, openById} = useOpenById();
 const grid = useDataGrid<MaterialPurchaseOrderDto>();
 const params = useDataGridParams<MaterialPurchaseOrderQuery>({});
+const creator = useDataEditor<MaterialPurchaseOrderDto>();
+const createFormRef = useTemplateRef<FormInstance>("createFormRef");
 
 const query = async (reset: boolean = false) => {
   try {
@@ -97,11 +148,30 @@ const query = async (reset: boolean = false) => {
 };
 
 const handleCreate = () => {
-  openById(-1);
+  creator.edit({
+    status: MaterialPurchaseOrderStatus.DRAFT.name,
+    purpose: MaterialPurchaseOrderPurpose.PREPARE_FOR_CUSTOMER.name,
+    items: [],
+  });
 };
 
 const handleOpen = (row: MaterialPurchaseOrderDto) => {
   openById(row.id);
+};
+
+const saveCreate = async () => {
+  await get(createFormRef)?.validate();
+  try {
+    creator.startWriting();
+    const newOrder = await materialPurchaseOrderApi.save(creator.data);
+    Notifier.messageSuccess("备料采购单已创建");
+    creator.close();
+    openById(newOrder.id);
+  } catch (e) {
+    creator.addError(e as Error);
+  } finally {
+    creator.finishWriting();
+  }
 };
 
 const handleDelete = async (row: MaterialPurchaseOrderDto) => {
@@ -126,6 +196,11 @@ const handleRevoke = async (row: MaterialPurchaseOrderDto) => {
   } finally {
     grid.finishLoading();
   }
+};
+
+const handleDeleted = async () => {
+  backToList();
+  await query();
 };
 
 onMounted(query);

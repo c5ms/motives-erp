@@ -60,98 +60,64 @@
                   <span>{{ detail.data.no || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="客户" prop="customerId">
-                  <template v-if="detail.isEditing">
-                    <customer-select-v2
-                      v-model="detail.data.customerId"
-                      class="w-full"
-                      placeholder="请选择客户"
-                      @select="customer => { detail.data.customer = customer! }"
-                    />
-                  </template>
-                  <template v-else>
-                    <span>{{ detail.data.customer?.shortName ?? detail.data.customer?.name ?? '-' }}</span>
-                  </template>
+                  <customer-select-v2
+                    v-model="detail.data.customerId"
+                    class="w-full"
+                    clearable
+                    placeholder="请选择客户"
+                    @select="customer => { detail.data.customer = customer ?? undefined }"
+                  />
                 </el-form-item>
                 <el-form-item label="款名" prop="styleId">
-                  <template v-if="detail.isEditing">
-                    <style-select-v2
-                      v-model="detail.data.styleId"
-                      class="w-full"
-                      clearable
-                      placeholder="请选择款式"
-                    />
-                  </template>
-                  <template v-else>
-                    <span>{{ detail.data.style?.styleName || '-' }}</span>
-                  </template>
+                  <style-select-v2
+                    v-model="detail.data.styleId"
+                    class="w-full"
+                    clearable
+                    placeholder="请选择款式"
+                  />
                 </el-form-item>
                 <el-form-item label="款号">
                   <span>{{ detail.data.style?.styleNo || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="物料类型" prop="category">
-                  <template v-if="detail.isEditing">
-                    <app-dict-select
-                      v-model="detail.data.category"
-                      :dictionary="SysDictionary.MaterialCategory"
-                      clearable
-                      placeholder="请选择物料类型"
-                    />
-                  </template>
-                  <template v-else>
-                    <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data.category"/>
-                  </template>
+                  <app-dict-select
+                    v-model="detail.data.category"
+                    :dictionary="SysDictionary.MaterialCategory"
+                    clearable
+                    placeholder="请选择物料类型"
+                  />
                 </el-form-item>
                 <el-form-item label="采购目的" prop="purpose">
-                  <template v-if="detail.isEditing">
-                    <app-dict-select
-                      v-model="detail.data.purpose"
-                      :dictionary="SysDictionary.MaterialPurchaseOrderPurpose"
-                      clearable
-                      placeholder="请选择采购目的"
-                    />
-                  </template>
-                  <template v-else>
-                    <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" :value="detail.data.purpose"/>
-                  </template>
+                  <app-dict-select
+                    v-model="detail.data.purpose"
+                    :dictionary="SysDictionary.MaterialPurchaseOrderPurpose"
+                    clearable
+                    placeholder="请选择采购目的"
+                  />
                 </el-form-item>
                 <el-form-item label="计划排产工厂" prop="planFactoryId">
-                  <template v-if="detail.isEditing">
-                    <factory-select-v2
-                      v-model="detail.data.planFactoryId"
-                      clearable
-                      placeholder="请选择计划排产工厂"
-                    />
-                  </template>
-                  <template v-else>
-                    <span>{{ detail.data.planFactory?.shortName ?? detail.data.planFactory?.name ?? '-' }}</span>
-                  </template>
+                  <factory-select-v2
+                    v-model="detail.data.planFactoryId"
+                    clearable
+                    placeholder="请选择计划排产工厂"
+                  />
                 </el-form-item>
                 <el-form-item label="计划加贸手册" prop="planEmlHeadId">
-                  <template v-if="detail.isEditing">
-                    <sas-npts-eml-selector
-                      v-model="detail.data.planEmlHeadId"
-                      clearable
-                      placeholder="请选择计划加贸手册"
-                    />
-                  </template>
-                  <template v-else>
-                    <span>{{ detail.data.planEmlHead?.emlNo ?? '-' }}</span>
-                  </template>
+                  <sas-npts-eml-selector
+                    v-model="detail.data.planEmlHeadId"
+                    clearable
+                    placeholder="请选择计划加贸手册"
+                  />
                 </el-form-item>
               </div>
               <el-form-item class="col-span-4" label="备注" prop="remark">
-                <template v-if="detail.isEditing">
-                  <el-input
-                    v-model.trim="detail.data.remark"
-                    :rows="3"
-                    clearable
-                    maxlength="500"
-                    type="textarea"
-                  />
-                </template>
-                <template v-else>
-                  <span>{{ detail.data.remark || '-' }}</span>
-                </template>
+                <el-input
+                  v-model.trim="detail.data.remark"
+                  :rows="3"
+                  clearable
+                  maxlength="500"
+                  type="textarea"
+                />
               </el-form-item>
             </el-form>
           </div>
@@ -183,7 +149,6 @@ import {get} from "@vueuse/core";
 import MaterialPurchaseOrderItems from "@/application/view/domain/material/MaterialPurchaseOrderItems.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
 import StyleCard from "@/application/view/domain/style/StyleCard.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto";
@@ -202,18 +167,15 @@ const detail = useDataDetail<MaterialPurchaseOrderDto>()
 const formRef = useTemplateRef<FormInstance>('formRef')
 const showChangeStyleDialog = ref(false)
 
-const isCreateMode = props.id === -1;
-
 const loadDetail = async () => {
   try {
     detail.startLoading();
-    if (isCreateMode) {
+    if (props.id <= 0) {
       detail.load({
-        status: MaterialPurchaseOrderStatus.DRAFT.name,
+        status: "DRAFT",
         items: [],
-        purpose: 'PREPARE_FOR_CUSTOMER'
+        purpose: "PREPARE_FOR_CUSTOMER",
       } as MaterialPurchaseOrderDto);
-      detail.startEdit();
     } else {
       const data = await materialPurchaseOrderApi.getById(props.id);
       detail.load(data);

@@ -15,11 +15,6 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseScheduleStatus" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="采购交期" label-width="4em">
-          <app-date-range v-model:end="scheduleGridParams.query.deliveryDateTo"
-                          v-model:start="scheduleGridParams.query.deliveryDateFrom"
-                          picker-type="daterange"/>
-        </app-grid-param>
       </template>
 
       <template #title>
@@ -39,97 +34,42 @@
                   height="100%"
                   highlight-current-row
                   row-key="id"
+                  border
                   @current-change="(selection:MaterialPurchaseScheduleDto)=>current=selection">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="合同" v-slot="{row}" min-width="200">
-            <div class="rich-cell-box h-17">
-              <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-              <div v-else class="flex items-center space-x-2">
-                <span class="text-gray-500">未做合同</span>
-                <el-button :icon="Document" link type="primary" @click="handleCreateContract(row)">做合同</el-button>
-              </div>
-              <div class="text-xs text-orange-500">
-                <span>单价</span>
-                {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
-                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
-              </div>
-              <div class="text-xs text-orange-500 ">
-                <span>共计</span>
-                {{ formatMoney(row.purchaseAmount + row.extraAmount, row.currency) }}
-              </div>
+          <el-table-column label="大货订单" min-width="120" v-slot="{row}">
+            <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+            <span v-else-if="row.purchaseOrder?.no">{{ row.purchaseOrder.no }}</span>
+            <span v-else>-</span>
+          </el-table-column>
+          <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo"/>
+          <el-table-column label="客户" prop="customer.shortName" min-width="100"/>
+          <el-table-column label="交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
+          <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
+          <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
+          <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
+          <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
+          <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
+          <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
+          <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="单价" prop="unitPrice" width="100" align="right" />
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
+          <el-table-column label="合同" min-width="150" v-slot="{row}">
+            <div v-if="row.contract" class="flex items-center space-x-2">
+              <span class="font-medium">{{ row.contract.no }}</span>
+              <span v-if="row.purchaseAmount != null" class="text-orange-600 text-xs">
+                {{ utils.formatter.money(row.purchaseAmount + (row.extraAmount || 0), {currency: row.currency}) }}
+              </span>
+            </div>
+            <div v-else class="flex items-center space-x-2">
+              <span class="text-gray-400">未签</span>
+              <el-button :icon="Document" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
             </div>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" min-width="200">
-            <customer-cell :customer="row.customer" border/>
-          </el-table-column>
-          <el-table-column label="款式" v-slot="{row}" width="200">
-            <style-cell :style="row.style" border/>
-          </el-table-column>
-          <el-table-column label="业务" v-slot="{row}" min-width="260">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
-          </el-table-column>
-          <el-table-column label="采购物料" v-slot="{row}" min-width="300">
-            <material-cell :columns="2" :material="row.material" show-main border/>
-          </el-table-column>
-          <el-table-column label="到料情况" v-slot="{row}" width="280">
-            <div class="rich-cell-box">
-              <div class="flex items-center space-x-1 justify-between">
-                <div>
-                  <app-tag v-if="row.isReceived" type="success">已完成</app-tag>
-                  <app-tag v-if="!row.isReceived" type="primary">未完成</app-tag>
-                </div>
-                <div class="grow">
-                  <progress-line :total="row.purchaseQuantity || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
-                </div>
-              </div>
-              <div class=" text-xs grid grid-cols-2">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">交期：{{ row.deliveryDate }}</span>
-                </div>
-
-                <div class="flex items-center space-x-1">
-                  <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
-                    <span class="text-gray-500">数量:</span>
-                    <span class=" text-gray-800 font-semibold">
-                        {{ utils.formatter.number((row.purchaseQuantity || 0) * row.material.conversionRate, {digits: 2}) }}
-                        {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
-                    </span>
-                  </template>
-                </div>
-              </div>
-              <div class="text-xs grid grid-cols-3">
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">采购:</span>
-                  <span class="text-gray-800 font-semibold">
-                    {{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}
-                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
-                  </span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">出运:</span>
-                  <span class="text-gray-800 font-semibold">
-                    {{ utils.formatter.number(row.shippedQty ?? 0, {digits: 2}) }}
-                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) || '' }}
-                  </span>
-                </div>
-                <div class="flex items-center space-x-1">
-                  <span class="text-gray-500">到料:</span>
-                  <span class="text-orange-600">
-                    {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
-                    {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </el-table-column>
-          <el-table-column label="供应商" v-slot="{row}" min-width="150">
-            <supplier-cell :supplier="row.supplier" border/>
-          </el-table-column>
-          <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
-          </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
+          <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button :disabled="!MaterialPurchaseScheduleService.canEdit(row)" :icon="Edit" type="primary" @click="handleEdit(row)"/>
@@ -140,14 +80,13 @@
       </template>
     </app-grid-view>
 
-    <material-purchase-schedule-editor v-if="currentPlan && scheduleEditor.isVisible" :editor="scheduleEditor" :request="currentPlan" @saved="handleEditSaved"/>
+    <material-scheduler v-if="currentPlan && scheduleEditor.isVisible"  :request="currentPlan" @saved="handleEditSaved"/>
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import {Delete, Document, Edit, RefreshLeft, Search, ShoppingCart} from "@element-plus/icons-vue";
 import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
-import materialRequestApi from '@/application/api/materialRequestApi.ts';
 import type {MaterialPurchaseScheduleDto} from '@/application/model/dto/MaterialPurchaseScheduleDto'
 import type {MaterialRequestDto} from '@/application/model/dto/MaterialRequestDto'
 import type {MaterialPurchaseScheduleQuery} from '@/application/model/query/MaterialPurchaseScheduleQuery.ts';
@@ -156,32 +95,22 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDateRange from "@/framework/component/AppDateRange.vue";
-import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
+import appGridFormatter from "@/framework/component/AppGridFormatter";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import MaterialPurchaseScheduleEditor from "@/application/view/domain/material/MaterialScheduler.vue";
+import MaterialScheduler from "@/application/view/domain/material/MaterialScheduler.vue";
 import MaterialPurchaseScheduleService from "@/application/service/MaterialPurchaseScheduleService.ts";
-import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import {useRouter} from "vue-router";
-import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
+import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import AppTag from "@/framework/component/AppTag.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import StyleCell from "@/application/view/support/cell/StyleCell.vue";
+import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 
 const scheduleGrid = useDataGrid<MaterialPurchaseScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseScheduleQuery>({});
@@ -190,17 +119,11 @@ const router = useRouter();
 const scheduleEditor = useDataEditor<MaterialPurchaseScheduleDto>();
 const currentPlan = ref<MaterialRequestDto | null>(null);
 
-const formatMoney = (amount?: number, currency?: string) => {
-  if (amount == null) return '-';
-  return utils.formatter.money(amount, {currency: currency});
+const formatPo = (row: MaterialPurchaseScheduleDto) => {
+  if (!row.bulkOrder?.po) return '-';
+  return row.bulkOrder.poItem ? `${row.bulkOrder.po}-${row.bulkOrder.poItem}` : row.bulkOrder.po;
 };
 
-const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseScheduleDto) => {
-  if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
-    return 0;
-  }
-  return row.receivedQty / row.material.conversionRate;
-};
 
 const querySchedule = async (reset: boolean = false) => {
   try {
@@ -234,8 +157,8 @@ const handleEdit = async (row: MaterialPurchaseScheduleDto) => {
     return;
   }
   try {
-    currentPlan.value = await materialRequestApi.getById(row.requestId);
-    scheduleEditor.edit({...row});
+    currentPlan.value = row;
+    scheduleEditor.edit(row);
   } catch (e) {
     Notifier.messageError((e as Error).message || '加载物料需求失败');
   }
@@ -264,4 +187,3 @@ const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => 
 
 querySchedule()
 </script>
-
