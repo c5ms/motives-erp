@@ -211,6 +211,30 @@ public class BulkShipmentDto {
     @Schema(description = "货币")
     private String currency;
 
+    @Schema(description = "结算单ID")
+    private Long settlementId;
+
+    @Schema(description = "结算数量")
+    private Integer settledQty;
+
+    @Schema(description = "结算单价")
+    private BigDecimal settledUnitPrice;
+
+    @Schema(description = "结算金额")
+    private BigDecimal settledAmount;
+
+    @Schema(description = "扣补款总额")
+    private BigDecimal totalFeeAmount;
+
+    @Schema(description = "发票单价")
+    private BigDecimal invoiceUnitPrice;
+
+    @Schema(description = "结算备注/差异原因")
+    private String settlementRemark;
+
+    @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionSettlementFeeDto> fees;
+
     @Schema(description = "出货明细")
     private List<BulkShipmentItemDto> items;
 

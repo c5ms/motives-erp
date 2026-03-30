@@ -102,6 +102,7 @@ export const SystemPages = {
   material_ledger_mgr:          'material.ledger.manager',
   bulk_shipment_cost_mgr:       'bulk.shipment.cost.manager',
   production_settlement_mgr:    'production.settlement.mgr',
+  production_settlement_v2_mgr: 'production.settlement.v2.mgr',
   payment_production_mgr:       'payment.production.manager',
   payment_delivery_mgr:         'payment.delivery.manager',
   bill_fee_mgr:                 'bill.fee.manager',

@@ -76,5 +76,7 @@ public class DomainConstants {
     public static final String BIZ_INVOICE_MATCH_REQUEST = "FPM";
     // 调厂申请
     public static final String BIZ_PRODUCTION_TRANSFER = "TC";
+    // 加工费结算
+    public static final String BIZ_PRODUCTION_SETTLEMENT = "JGSK";
 
 }

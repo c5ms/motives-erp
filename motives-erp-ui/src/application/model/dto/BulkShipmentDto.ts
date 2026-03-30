@@ -9,6 +9,7 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
@@ -86,6 +87,13 @@ export interface BulkShipmentDto {
   shippingCost?: number;
   /** 总成本 */
   totalCost?: number;
-  /** 货币 */
   currency?: string;
+  settlementId?: number;
+  settledQty?: number;
+  settledUnitPrice?: number;
+  settledAmount?: number;
+  totalFeeAmount?: number;
+  invoiceUnitPrice?: number;
+  settlementRemark?: string;
+  fees?: ProductionSettlementFeeDto[];
 }

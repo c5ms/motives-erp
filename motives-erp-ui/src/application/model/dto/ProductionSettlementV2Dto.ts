@@ -1,0 +1,47 @@
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
+import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+
+export interface ProductionSettlementV2Action {
+  edit?: boolean;
+  submit?: boolean;
+  revoke?: boolean;
+  delete?: boolean;
+}
+
+export interface ProductionSettlementV2Dto {
+  id?: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
+  no?: string;
+  contractId?: number;
+  contract?: Partial<ProductionContractDto>;
+  productionFactoryId?: number;
+  productionFactory?: Partial<FactoryDto>;
+  customerId?: number;
+  customer?: Partial<CustomerDto>;
+  companyId?: number;
+  company?: Partial<CompanyDto>;
+  paymentFactoryId?: number;
+  paymentFactory?: Partial<FactoryDto>;
+  status?: string;
+  totalSettledQty?: number;
+  totalSettledAmount?: number;
+  totalContractFeeAmount?: number;
+  totalSettlementFeeAmount?: number;
+  totalAmount?: number;
+  contractFeeIds?: number[];
+  contractFees?: ProductionContractFeeDto[];
+  remark?: string;
+  invoiceRemark?: string;
+  settlementDate?: string;
+  settler?: string;
+  shipments?: BulkShipmentDto[];
+  settlementFees?: ProductionSettlementFeeDto[];
+  $action?: ProductionSettlementV2Action;
+}

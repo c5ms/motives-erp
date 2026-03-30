@@ -221,6 +221,27 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "currency", length = 20)
     private String currency;
 
+    @Column(name = "settlement_id")
+    private Long settlementId;
+
+    @Column(name = "settled_qty")
+    private Integer settledQty;
+
+    @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledUnitPrice;
+
+    @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledAmount;
+
+    @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+
+    @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal invoiceUnitPrice;
+
+    @Column(name = "settlement_remark", length = 200)
+    private String settlementRemark;
+
     // 出货明细
     @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
@@ -284,6 +305,34 @@ public class BulkShipment extends AbstractDomainRoot {
             this.processingCost,
             this.shippingCost
         );
+    }
+
+    public void settle(BigDecimal unitPrice, BigDecimal totalFeeAmount, String remark) {
+        this.settledQty = this.shipQuantity;
+        this.settledUnitPrice = unitPrice;
+        this.settlementRemark = remark;
+        this.totalFeeAmount = totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO;
+        calculateSettlementAmount();
+    }
+
+    public void revokeSettlement() {
+        this.settlementId = null;
+        this.settledQty = null;
+        this.settledUnitPrice = null;
+        this.settledAmount = null;
+        this.totalFeeAmount = BigDecimal.ZERO;
+        this.invoiceUnitPrice = null;
+        this.settlementRemark = null;
+    }
+
+    public void calculateSettlementAmount() {
+        if (settledQty != null && settledQty > 0 && settledUnitPrice != null) {
+            settledAmount = settledUnitPrice.multiply(BigDecimal.valueOf(settledQty));
+        }
+        if (settledQty != null && settledQty > 0 && settledAmount != null) {
+            BigDecimal total = settledAmount.add(totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO);
+            invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.HALF_UP);
+        }
     }
 
 }
