@@ -58,6 +58,7 @@
           <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
           <el-table-column label="物料成本" prop="materialCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="加工成本" prop="processingCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
           <el-table-column v-if="canRemoveShipment" label="操作" width="80" align="center">
             <template #default="{row}">
               <el-button :icon="Delete" link type="danger" @click="handleRemoveShipment(row)"/>
@@ -69,6 +70,15 @@
 
       <app-panel :icon="Wallet" title="物料成本明细">
         <el-table v-if="materialCosts.length" :data="materialCosts" border size="small" row-key="id">
+          <el-table-column label="往来账户" width="100">
+            <template #default="{row}">{{ row.company?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="供应商" width="100">
+            <template #default="{row}">{{ row.supplier?.shortName ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="加工厂" width="100">
+            <template #default="{row}">{{ row.factory?.shortName ?? row.factory?.name ?? '-' }}</template>
+          </el-table-column>
           <el-table-column label="发票号" width="140">
             <template #default="{row}">{{ row.shipment?.invoiceNo ?? '-' }}</template>
           </el-table-column>
@@ -90,9 +100,6 @@
           <el-table-column label="收料单号" width="120">
             <template #default="{row}">{{ row.receipt?.no ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="供应商" width="100">
-            <template #default="{row}">{{ row.supplier?.shortName ?? '-' }}</template>
-          </el-table-column>
           <el-table-column label="最后走货" prop="shipment.isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
           <el-table-column label="消耗数量" width="140" align="right">
             <template #default="{row}">
@@ -112,6 +119,51 @@
         <div v-else class="text-center py-8 text-gray-400">暂无物料成本明细</div>
       </app-panel>
 
+      <app-panel :icon="Coin" title="加工成本明细">
+        <el-table v-if="processingCosts.length" :data="processingCosts" border size="small" row-key="id">
+          <el-table-column label="往来账户" width="100">
+            <template #default="{row}">{{ row.settlementCompany?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="收款工厂" width="100">
+            <template #default="{row}">{{ row.paymentFactory?.shortName ?? row.paymentFactory?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="加工厂" width="100">
+            <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="出货单号" prop="no" width="120"/>
+          <el-table-column label="发票号" prop="invoiceNo" width="120"/>
+          <el-table-column label="走货日期" prop="shipDate" width="90" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="订单编号" width="120">
+            <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="客户PO" width="110">
+            <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="款号" width="90">
+            <template #default="{row}">{{ row.style?.styleNo ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="款名" min-width="150">
+            <template #default="{row}">{{ row.style?.styleDescription ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="走货数量" prop="shipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="结算数量" prop="settledQty" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="合同单价" width="100" align="right">
+            <template #default="{row}">{{ row.productionSchedule?.unitPrice != null ? utils.formatter.money(row.productionSchedule.unitPrice, {digits: 4}) : '-' }}</template>
+          </el-table-column>
+          <el-table-column label="币种" width="60" align="center">
+            <template #default="{row}">
+              <app-dict-render v-if="row.productionSchedule?.currency" :dictionary="BizDictionary.Currency" :value="row.productionSchedule.currency" text/>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="开票单价" prop="invoiceUnitPrice" width="100" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="扣补款" prop="totalFeeAmount" width="100" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="加工费总额" prop="processingCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
+        </el-table>
+        <div v-else class="text-center py-8 text-gray-400">暂无加工成本明细</div>
+      </app-panel>
+
       <app-panel :icon="Coin" title="成本汇总">
         <template #buttons>
           <el-button-group>
@@ -127,8 +179,8 @@
               <template #append>元</template>
             </el-input>
           </el-form-item>
-          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="加工成本" prop="processingCost">
-            <el-input v-model.number="detail.data!.processingCost" :disabled="!detail.isEditing">
+          <el-form-item label="加工成本">
+            <el-input :model-value="detail.data?.processingCost" disabled>
               <template #append>元</template>
             </el-input>
           </el-form-item>
@@ -171,7 +223,7 @@
         ref="availableTableRef"
         :data="availableShipments"
         border
-        empty-text="暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效"
+        empty-text='暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效'
         row-key="id"
         @selection-change="handleSelectionChange"
       >
@@ -220,6 +272,7 @@ import Notifier from '@/framework/util/Notifier'
 import utils from '@/framework/util/Utils'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
 import SysDictionary from '@/application/dictionary/SysDictionary'
+import BizDictionary from '@/application/dictionary/BizDictionary'
 import { SystemFormats } from '@/application/common/const'
 import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
@@ -246,6 +299,10 @@ const canAddShipment = computed(() => detail.data?.status === BulkShipmentCostSt
 const canRemoveShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
 const canEditCost = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
 const canRecalculate = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name && (detail.data?.shipments?.length ?? 0) > 0)
+
+const processingCosts = computed(() => {
+  return detail.data?.shipments?.filter(s => s.processingCost != null && s.processingCost > 0) ?? []
+})
 
 const selectedTotalQty = computed(() => {
   return availableShipments.value
@@ -342,7 +399,6 @@ const handleSaveCost = async () => {
     detail.startWriting()
     const saved = await bulkShipmentCostApi.save({
       id: detail.data!.id!,
-      processingCost: detail.data!.processingCost ?? 0,
       shippingCost: detail.data!.shippingCost ?? 0,
       customsCost: detail.data!.customsCost ?? 0,
       commissionCost: detail.data!.commissionCost ?? 0,

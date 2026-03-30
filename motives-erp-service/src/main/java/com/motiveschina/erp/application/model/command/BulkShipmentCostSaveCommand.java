@@ -14,9 +14,6 @@ public class BulkShipmentCostSaveCommand {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "加工成本")
-    private BigDecimal processingCost;
-
     @Schema(description = "出运成本")
     private BigDecimal shippingCost;
 

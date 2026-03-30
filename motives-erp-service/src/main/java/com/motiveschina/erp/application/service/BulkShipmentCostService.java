@@ -260,7 +260,6 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
 
-        cost.setProcessingCost(command.getProcessingCost() != null ? command.getProcessingCost() : BigDecimal.ZERO);
         cost.setShippingCost(command.getShippingCost() != null ? command.getShippingCost() : BigDecimal.ZERO);
         cost.setCustomsCost(command.getCustomsCost() != null ? command.getCustomsCost() : BigDecimal.ZERO);
         cost.setCommissionCost(command.getCommissionCost() != null ? command.getCommissionCost() : BigDecimal.ZERO);

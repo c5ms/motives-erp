@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -18,6 +19,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -272,6 +274,16 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
 
+    // 往来账户（结算时从结算单继承）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_company_id")
+    private Company settlementCompany;
+
+    // 收款工厂（结算时从结算单继承）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_factory_id")
+    private Factory paymentFactory;
+
     // ====== 出货明细 ======
 
     // 出货明细
@@ -282,6 +294,11 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void ship() {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交走货");
+        AssertionUtils.must(StringUtils.isNotBlank(this.invoiceNo), "发票号不能为空");
+        AssertionUtils.must(this.shipDate != null, "出货日期不能为空");
+        AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
+        AssertionUtils.must(this.transportType != null, "运输类型不能为空");
+        AssertionUtils.must(StringUtils.isNotBlank(this.incoterms), "价格条款不能为空");
         this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
@@ -372,6 +389,14 @@ public class BulkShipment extends AbstractDomainRoot {
             BigDecimal total = settledAmount.add(totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO);
             invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.HALF_UP);
         }
+    }
+
+    public void calculateProcessingCost() {
+        this.processingCost = NumberUtil.add(
+            this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO,
+            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO
+        );
+        calculateTotalCost();
     }
 
 }

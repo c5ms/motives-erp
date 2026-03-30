@@ -155,6 +155,14 @@ public class BulkShipmentCostConverter {
             dto.setFactory(factoryVo);
         }
 
+        if (entity.getCompany() != null) {
+            dto.setCompanyId(entity.getCompany().getId());
+            var companyVo = new CompanyVo();
+            companyVo.setId(entity.getCompany().getId());
+            companyVo.setName(entity.getCompany().getName());
+            dto.setCompany(companyVo);
+        }
+
         if (entity.getCustomer() != null) {
             dto.setCustomerId(entity.getCustomer().getId());
             var customerVo = new CustomerVo();
@@ -246,6 +254,28 @@ public class BulkShipmentCostConverter {
         dto.setTotalCost(entity.getTotalCost());
         dto.setCurrency(entity.getCurrency());
 
+        dto.setSettledQty(entity.getSettledQty());
+        dto.setSettledUnitPrice(entity.getSettledUnitPrice());
+        dto.setSettledAmount(entity.getSettledAmount());
+        dto.setTotalFeeAmount(entity.getTotalFeeAmount());
+        dto.setInvoiceUnitPrice(entity.getInvoiceUnitPrice());
+        dto.setSettlementId(entity.getSettlementId());
+
+        if (entity.getSettlementCompany() != null) {
+            var companyVo = new CompanyVo();
+            companyVo.setId(entity.getSettlementCompany().getId());
+            companyVo.setName(entity.getSettlementCompany().getName());
+            dto.setSettlementCompany(companyVo);
+        }
+
+        if (entity.getPaymentFactory() != null) {
+            var factoryVo = new FactoryVo();
+            factoryVo.setId(entity.getPaymentFactory().getId());
+            factoryVo.setShortName(entity.getPaymentFactory().getShortName());
+            factoryVo.setName(entity.getPaymentFactory().getName());
+            dto.setPaymentFactory(factoryVo);
+        }
+
         if (entity.getCustomer() != null) {
             dto.setCustomerId(entity.getCustomer().getId());
             var customerVo = new CustomerVo();
@@ -260,6 +290,7 @@ public class BulkShipmentCostConverter {
             var styleVo = new StyleVo();
             styleVo.setId(entity.getStyle().getId());
             styleVo.setStyleNo(entity.getStyle().getStyleNo());
+            styleVo.setStyleDescription(entity.getStyle().getStyleDescription());
             dto.setStyle(styleVo);
         }
 
@@ -267,6 +298,8 @@ public class BulkShipmentCostConverter {
             dto.setProductionScheduleId(entity.getProductionSchedule().getId());
             var scheduleVo = new com.motiveschina.erp.application.model.vo.ProductionScheduleVo();
             scheduleVo.setId(entity.getProductionSchedule().getId());
+            scheduleVo.setUnitPrice(entity.getProductionSchedule().getUnitPrice());
+            scheduleVo.setCurrency(entity.getProductionSchedule().getCurrency());
             if (entity.getProductionSchedule().getFactory() != null) {
                 var factoryVo = new FactoryVo();
                 factoryVo.setId(entity.getProductionSchedule().getFactory().getId());

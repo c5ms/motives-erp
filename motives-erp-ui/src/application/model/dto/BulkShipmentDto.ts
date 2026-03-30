@@ -97,5 +97,9 @@ export interface BulkShipmentDto {
   totalFeeAmount?: number;
   invoiceUnitPrice?: number;
   settlementRemark?: string;
+  /** 往来账户（结算时从结算单继承） */
+  settlementCompany?: Partial<CompanyDto>;
+  /** 收款工厂（结算时从结算单继承） */
+  paymentFactory?: Partial<FactoryDto>;
   fees?: ProductionSettlementFeeDto[];
 }

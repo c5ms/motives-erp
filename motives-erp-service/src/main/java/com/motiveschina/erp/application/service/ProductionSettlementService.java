@@ -195,6 +195,7 @@ public class ProductionSettlementService {
 
         shipment.setTotalFeeAmount(totalFeeAmount);
         shipment.calculateSettlementAmount();
+        shipment.calculateProcessingCost();
         shipmentRepository.save(shipment);
 
         recalculateTotalAmount(settlement);
@@ -239,7 +240,10 @@ public class ProductionSettlementService {
         AssertionUtils.must(CollUtil.isNotEmpty(shipments), "请先添加出货单");
 
         for (var shipment : shipments) {
+            shipment.calculateProcessingCost();
             shipment.markSettled();
+            shipment.setSettlementCompany(settlement.getCompany());
+            shipment.setPaymentFactory(settlement.getPaymentFactory());
             shipmentRepository.save(shipment);
         }
 
@@ -265,6 +269,8 @@ public class ProductionSettlementService {
         var shipments = shipmentRepository.findBySettlementId(id);
         for (var shipment : shipments) {
             shipment.revokeSettlement();
+            shipment.setProcessingCost(BigDecimal.ZERO);
+            shipment.calculateTotalCost();
             shipmentRepository.save(shipment);
         }
 
