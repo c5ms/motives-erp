@@ -44,12 +44,12 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 
 
 
-| 模板            | 文件                                  |
-| ------------- | ----------------------------------- |
-| 简单模式（实体）      | `assets/simple-mode-entity.java`    |
-| 简单模式（Service） | `assets/simple-mode-service.java`   |
-| 高级模式（实体）      | `assets/advanced-mode-entity.java`  |
-| 高级模式（Service） | `assets/advanced-mode-service.java` |
+| 模板            | 文件                                        |
+| ------------- | ----------------------------------------- |
+| 简单模式（实体）      | `assets/simple-mode-entity-template.java`    |
+| 简单模式（Service） | `assets/simple-mode-service-template.java`   |
+| 高级模式（实体）      | `assets/advanced-mode-entity-template.java`  |
+| 高级模式（Service） | `assets/advanced-mode-service-template.java` |
 
 
 ## 依赖方向
