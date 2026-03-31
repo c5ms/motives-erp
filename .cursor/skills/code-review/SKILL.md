@@ -7,6 +7,13 @@ description: 评审代码的模型设计、业务语义、分包结构与技术�
 
 评审代码的模型设计、业务语义、分包结构与技术规范。
 
+## 快速索引
+
+| 任务 | 参考文件 |
+|------|----------|
+| 评审检查清单 | `references/review-checklist.md` |
+| 常见问题模式 | `references/common-issues.md` |
+
 ## 输出格式
 
 ```markdown
