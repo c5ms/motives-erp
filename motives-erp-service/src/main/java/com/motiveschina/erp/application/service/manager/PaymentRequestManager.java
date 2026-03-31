@@ -54,13 +54,21 @@ public class PaymentRequestManager {
     public void revokeSettlements(PaymentRequest paymentRequest) {
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
-            settlement.revokePayment();
+            if (Boolean.TRUE.equals(settlement.getIsPaid())) {
+                settlement.revokePayment();
+            } else {
+                settlement.detachFromPaymentRequest(paymentRequest);
+            }
             materialSettlementRepository.save(settlement);
         }
 
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
-            settlement.revokePayment();
+            if (Boolean.TRUE.equals(settlement.getIsPaid())) {
+                settlement.revokePayment();
+            } else {
+                settlement.detachFromPaymentRequest(paymentRequest);
+            }
             productionSettlementRepository.save(settlement);
         }
     }
