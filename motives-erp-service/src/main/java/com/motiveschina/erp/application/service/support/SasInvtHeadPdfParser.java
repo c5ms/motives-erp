@@ -100,10 +100,9 @@ public class SasInvtHeadPdfParser {
                 PDFTextStripper stripper = new PDFTextStripper();
                 String text = stripper.getText(document);
                 String[] lines = text.split("\\r?\\n");
-                List<String> normalized = new ArrayList<>(lines.length);
+                List<String> normalized = new ArrayList<>();
                 for (String line : lines) {
-                    if (line == null) continue;
-                    String trimmed = line.trim();
+                    String trimmed = toPlain(line);
                     if (!trimmed.isEmpty()) {
                         normalized.add(trimmed);
                     }
@@ -156,8 +155,8 @@ public class SasInvtHeadPdfParser {
                     if (goodsTable == null) {
                         for (Table t : tables) {
                             if (t.getRowCount() < 2 || isCustomsDraftTable(t)) continue;
-                            Object[] headerResult = findHeaderRowAndBuildMapping(t);
-                            if ((Integer) headerResult[0] >= 0 && headerResult[1] != null) {
+                            HeaderMappingResult result = findHeaderRowAndBuildMapping(t);
+                            if (result.firstDataRow >= 0 && result.mapping != null) {
                                 goodsTable = t;
                                 break;
                             }
@@ -380,7 +379,7 @@ public class SasInvtHeadPdfParser {
      * 支持将相邻列表头合并后再匹配（PDF 表头常被 Tabula 拆成多列单字，如 商|品|序|号）。
      */
     private TableColumnMapping buildColumnMappingFromHeaderRows(Table table, int firstDataRow) {
-        int maxHeaderRows = Math.min(4, firstDataRow);
+        int maxHeaderRows = Math.min(MAX_HEADER_ROWS, firstDataRow);
         if (maxHeaderRows <= 0) return new TableColumnMapping(Collections.emptyMap(), Collections.emptyMap());
 
         Map<Integer, String> bestMapping = null;
@@ -428,18 +427,17 @@ public class SasInvtHeadPdfParser {
     private String getColumnHeaderMerged(Table table, int headerRows, int col) {
         StringBuilder combined = new StringBuilder();
         for (int hr = 0; hr < headerRows; hr++) {
-            String part = getCellTextRaw(table, hr, col);
-            if (part != null) combined.append(part.trim());
+            String part = cellText(table, hr, col);
+            if (part != null) combined.append(part);
         }
         return normalizeHeader(combined.toString());
     }
 
     /** 若当前列表头过短，尝试与后续列合并再匹配；返回匹配到的列跨度（0 表示未匹配），跨度>1 时写入 columnSpanOut。 */
     private int tryMatchByMergingNextColumns(Table table, int headerRows, int startCol, Map<Integer, String> mapping, Map<Integer, Integer> columnSpanOut) {
-        final int maxSpan = 10;
         int cols = table.getColCount();
         StringBuilder merged = new StringBuilder();
-        for (int w = 0; w < maxSpan && startCol + w < cols; w++) {
+        for (int w = 0; w < MAX_COLUMN_SPAN && startCol + w < cols; w++) {
             merged.setLength(0);
             for (int c = startCol; c <= startCol + w; c++) {
                 merged.append(getColumnHeaderMerged(table, headerRows, c));
@@ -464,6 +462,9 @@ public class SasInvtHeadPdfParser {
 
     /** 表头匹配得到的列数少于此值时视为失败，改用固定列顺序（避免 PDF 表头被拆成多列导致只匹配到 1 个）。 */
     private static final int MIN_HEADER_MAPPING_COLUMNS = 5;
+    private static final int MAX_COLUMN_SPAN = 10;
+    private static final int MAX_HEADER_ROWS = 4;
+    private static final int MAX_CUSTOMS_DRAFT_CHECK_ROWS = 6;
 
     // ---------- 表体解析：列映射与跨度 ----------
     /** 列下标→字段 key；列跨度：表头合并多列时取数合并多格。 */
@@ -511,18 +512,13 @@ public class SasInvtHeadPdfParser {
         List<String> out = new ArrayList<>();
         int cols = table.getColCount();
         for (int c = 0; c < cols; c++) {
-            String value = getCellTextRaw(table, row, c);
-            value = normalizeCellToSingleLine(value);
+            String value = cellText(table, row, c);
             out.add(value == null ? "" : value);
         }
         return out;
     }
 
-    private String getCellTextRaw(Table table, int row, int col) {
-        if (row >= table.getRowCount() || col >= table.getColCount()) return null;
-        RectangularTextContainer<?> cell = table.getCell(row, col);
-        return cell == null ? null : cell.getText();
-    }
+
 
     /**
      * 按列下标→字段映射灌入 SasInvtList；支持列跨度合并多格。所有字段统一从 cellTexts 取值（来源为 Page 按格取文或 Table cell），不做按字段的兜底拼接。
@@ -617,7 +613,7 @@ public class SasInvtHeadPdfParser {
      * 判断是否为报关单草稿表格：若是则不再解析其内容，只解析商品明细表。
      */
     private boolean isCustomsDraftTable(Table table) {
-        int rowsToCheck = Math.min(6, table.getRowCount());
+        int rowsToCheck = Math.min(MAX_CUSTOMS_DRAFT_CHECK_ROWS, table.getRowCount());
         for (int r = 0; r < rowsToCheck; r++) {
             for (int c = 0; c < table.getColCount(); c++) {
                 String text = cellText(table, r, c);
@@ -634,13 +630,13 @@ public class SasInvtHeadPdfParser {
 
     /**
      * 识别商品明细表头行并建立「列下标 → InvtListType 字段」映射（与解析 Excel 一致：表头仅用于列对应，不入库）。
-     * 支持单行表头或两行合并表头。返回 [ 首条表体数据行索引, columnToFieldMap ]，若无映射则 map 为 null。
+     * 支持单行表头或两行合并表头。返回结果，若无映射则 mapping 为 null。
      */
-    private Object[] findHeaderRowAndBuildMapping(Table table) {
+    private HeaderMappingResult findHeaderRowAndBuildMapping(Table table) {
         int firstDataRow = findFirstDataRow(table);
-        if (firstDataRow < 0) return new Object[] { -1, null };
-        int maxHeaderRows = Math.min(4, firstDataRow);
-        if (maxHeaderRows <= 0) return new Object[] { firstDataRow, null };
+        if (firstDataRow < 0) return new HeaderMappingResult(-1, null);
+        int maxHeaderRows = Math.min(MAX_HEADER_ROWS, firstDataRow);
+        if (maxHeaderRows <= 0) return new HeaderMappingResult(firstDataRow, null);
 
         Map<Integer, String> bestMapping = null;
         int bestScore = 0;
@@ -651,7 +647,7 @@ public class SasInvtHeadPdfParser {
                 StringBuilder combined = new StringBuilder();
                 for (int hr = 0; hr < headerRows; hr++) {
                     String part = cellText(table, hr, col);
-                    if (part != null) combined.append(part.trim());
+                    if (part != null) combined.append(part);
                 }
                 String normalized = normalizeHeader(combined.toString());
                 if (normalized.isEmpty()) continue;
@@ -673,12 +669,14 @@ public class SasInvtHeadPdfParser {
             }
         }
 
-        return new Object[] {firstDataRow, bestMapping };
+        return new HeaderMappingResult(firstDataRow, bestMapping);
     }
+
+    private record HeaderMappingResult(int firstDataRow, Map<Integer, String> mapping) {}
 
     private static String normalizeHeader(String s) {
         if (s == null) return "";
-        return s.replaceAll("\\s+", "").trim();
+        return s.replaceAll("\\s+", "");
     }
 
     /** 表体中首列为数字的首行索引（表头之后的第一条数据行）。 */
