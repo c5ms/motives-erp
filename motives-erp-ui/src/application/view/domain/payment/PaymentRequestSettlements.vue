@@ -142,8 +142,6 @@ const handleSelectSettlement = async (settlement: MaterialPurchaseSettlementDto 
       await paymentRequestApi.addProductionSettlement(props.paymentRequest.id!, settlement.id);
     }
     emits("changed");
-  } catch (e) {
-    Notifier.showError(e as Error);
   } finally {
     loading.value = false;
   }
@@ -159,8 +157,6 @@ const handleRemoveSettlement = async (settlement: MaterialPurchaseSettlementDto 
       await paymentRequestApi.removeProductionSettlement(props.paymentRequest.id!, settlement.id!);
     }
     emits("changed");
-  } catch (e) {
-    Notifier.showError(e as Error);
   } finally {
     loading.value = false;
   }
