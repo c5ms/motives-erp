@@ -53,11 +53,13 @@ npx vue-tsc --noEmit               # Type check only
 | 任务类型 | Skill | 何时使用 |
 |----------|-------|----------|
 | 功能/产品设计 | `product-design` | 页面/后台方案、场景与流程、交互与信息架构（非编码） |
-| 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
-| 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
-| 重命名/移动 | `refactoring` | 重命名类/文件、移动包/目录 |
-| 代码评审 | `code-review` | PR 审查、代码质量检查 |
-| UML 图 | `uml-diagrams` | 领域模型、流程图（PlantUML） |
+| 新模块开发 | `module-blueprint` | 新模块开发专用：方案设计 + 任务清单 + 落盘到 doc |
+| 前端页面/组件 | `frontend-development` | Vue 3 + Element Plus 前端页面、列表页、详情页、弹窗、表单 |
+| 前端 UX 优化 | `frontend-optimization` | 已实现前端页面的 UX 优化（用户视角检查：零知识使用、文案、按钮、数据、防错） |
+| 后端实体/Service | `backend-development` | Spring Boot 后端代码：领域实体、Service、Controller、DTO |
+| 重命名/移动 | `refactoring` | 重命名类/文件/组件或移动包/目录 |
+| 代码评审 | `code-review` | 评审代码的模型设计、业务语义、分包结构与技术规范 |
+| UML 图 | `uml-diagrams` | PlantUML 绘制领域模型类图、业务流程时序图、状态流转图 |
 
 **最佳实践：**
 1. **先 Skill 后写**：接到需求后先确定任务类型，读取对应 Skill
