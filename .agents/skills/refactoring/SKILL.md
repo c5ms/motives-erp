@@ -60,15 +60,3 @@ description: 重命名类/文件/组件或移动包/目录时使用。不用于�
 ```
 使用 gitnexus_rename 执行安全重命名
 ```
-
-## 验证
-
-重命名后运行：
-```bash
-# 前端
-npm run type-check
-npm run lint
-
-# 后端
-mvn compile
-```
