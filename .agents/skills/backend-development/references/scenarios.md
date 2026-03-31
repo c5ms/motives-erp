@@ -52,6 +52,52 @@ if (!condition) {
 
 ---
 
+## 异常处理
+
+### 异常分类
+
+| 类型 | 场景 | 示例 |
+|------|------|------|
+| **BusinessException** | 业务规则校验失败 | "客户编码已存在"、"只有草稿可提交" |
+| **ValidationException** | 输入格式校验失败 | 参数非空、格式错误、范围越界 |
+
+### 使用方式
+
+```java
+// ✅ 业务异常
+AssertionUtils.must(condition, "客户编码已存在");
+// 或
+throw BusinessException.of("只有草稿可提交");
+
+// ✅ 校验异常（AssertionUtils 自动封装）
+AssertionUtils.must(dto.getCode() != null, "编码不能为空");
+
+// ❌ 避免：直接抛技术异常
+throw new RuntimeException("客户不存在");
+```
+
+### 错误消息规范
+
+- **面向用户**：描述问题，如"客户编码已存在"
+- **简单明了**：不堆砌技术细节
+
+### 异常捕获
+
+Controller 层统一捕获：
+
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(BusinessException.class)
+    public Result<Void> handleBusinessException(BusinessException e) {
+        return Result.fail(e.getMessage());
+    }
+}
+```
+
+---
+
 ## 事务注解
 
 ```java
@@ -168,8 +214,8 @@ public void submit(Long id) {
 
 | 类型 | 位置 | 职责 |
 |------|------|------|
-| 领域方法 | 实体中 | 单聚合状态变更、内部校验 |
-| 应用用例 | Service/Manager | 跨聚合编排、外部调用、事务边界 |
+| 领域方法 | 实体中（**可选**） | 单聚合状态变更、内部校验；复杂逻辑可放 Service |
+| 应用用例 | Service/Manager | 跨聚合编排、外部调用、事务边界；Manager 可选 |
 
 ---
 
@@ -345,22 +391,6 @@ public Page<CustomerDto> query(CustomerQuery query, Pageable pageable) {
     
     return repository.findAll(spec, pageable).map(converter::toQueryResult);
 }
-```
-
----
-
-## 避免魔法值
-
-```java
-// ✅ 正确：使用常量
-String no = DomainConstants.BIZ_CUSTOMER;
-int precision = DomainConstants.DECIMAL_PRICE;
-OrderStatus status = OrderStatus.DRAFT;
-
-// ❌ 错误：魔法值
-String no = "CUS";
-int precision = 2;
-String status = "DRAFT";
 ```
 
 ---

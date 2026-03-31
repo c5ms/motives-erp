@@ -7,6 +7,45 @@
 - **避免过度设计**：不预写未来代码；能一行不拆行；如无必要不写注释
 - **禁止魔法值**：使用 const、枚举、SysDictionary
 
+## Build/Lint/Test Commands
+
+### Backend (motives-erp-service)
+
+```bash
+# Build
+mvn clean compile                  # Compile only
+mvn clean package                  # Build jar (skip tests)
+mvn clean package -DskipTests      # Build jar (explicit skip)
+mvn clean install                  # Install to local repo
+
+# Run
+mvn spring-boot:run                # Run application (dev profile default)
+
+# Test
+mvn test                           # Run all tests
+mvn test -Dtest=ClassName          # Run single test class
+mvn test -Dtest=ClassName#method   # Run single test method
+
+# Profiles
+mvn clean package -Pdev            # Dev profile
+mvn clean package -Ptest           # Test profile
+mvn clean package -Pwith-docker    # Build with Docker image
+```
+
+### Frontend (motives-erp-ui)
+
+```bash
+# Development
+npm run dev                        # Start dev server (Vite)
+
+# Build
+npm run build                      # Build for production
+npm run preview                    # Preview production build
+
+# Type check (no explicit lint command configured)
+npx vue-tsc --noEmit               # Type check only
+```
+
 ## Skills 使用
 
 **执行任务前先读取对应 Skill：**
@@ -71,6 +110,13 @@
 - **motives-erp-ui**：Vue 3 + Element Plus 前端
 - **motives-erp-service**：Spring Boot 后端
 
+## 详细约定
+
+详细的代码结构、工具使用、场景方案已迁移到各 Skills 的 `references/` 目录：
+
+- 前端约定 → `.agents/skills/frontend-development/references/`
+- 后端约定 → `.agents/skills/backend-development/references/`
+
 ## GitNexus
 
 本项目已索引为 **motives-erp**，可使用 GitNexus MCP 工具查询代码关系和影响分析。
@@ -83,12 +129,7 @@
 4. 按 Skill 中的工作流程和模板执行
 5. **更新 Memory**（若可用且有重要信息）：记录决策、方案、里程碑
 
-## 详细约定
 
-详细的代码结构、工具使用、场景方案已迁移到各 Skills 的 `references/` 目录：
-
-- 前端约定 → `.agents/skills/frontend-development/references/`
-- 后端约定 → `.agents/skills/backend-development/references/`
 
 <!-- gitnexus:start -->
 # GitNexus MCP
