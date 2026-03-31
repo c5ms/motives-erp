@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
@@ -79,4 +81,8 @@ public class PaymentRequestDto {
 
     @Schema(description = "关联的加工费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementDto> productionSettlements;
+
+    @JsonProperty("$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private PaymentRequestAction action;
 }

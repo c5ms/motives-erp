@@ -16,8 +16,9 @@ public interface ProductionSettlementRepository extends DomainRepository<Product
     List<ProductionSettlement> findByPaymentRequestId(Long paymentRequestId);
 
     @Query("SELECT s FROM ProductionSettlement s " +
-           "WHERE s.status = 'EFFECTIVE' " +
-           "AND (s.isPaid = false OR s.isPaid IS NULL) " +
-           "AND s.paymentFactory.id = :factoryId")
+        "WHERE s.status = 'EFFECTIVE' " +
+        "AND (s.isPaid = false OR s.isPaid IS NULL) " +
+        "AND (s.paymentRequest IS NULL) " +
+        "AND s.paymentFactory.id = :factoryId")
     List<ProductionSettlement> findAvailableForPayment(@Param("factoryId") Long factoryId);
 }

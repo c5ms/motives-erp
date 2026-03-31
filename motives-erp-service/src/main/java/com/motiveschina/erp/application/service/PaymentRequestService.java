@@ -66,10 +66,10 @@ public class PaymentRequestService {
         paymentRequest.setPaymentMethod(paymentMethod);
         paymentRequest.setStatus(PaymentRequestStatus.DRAFT);
 
-        if (biz == PaymentRequestBiz.PURCHASE_SETTLEMENT) {
+        if (biz == PaymentRequestBiz.PURCHASE) {
             var supplier = supplierRepository.require(payeeId);
             paymentRequest.setSupplier(supplier);
-        } else if (biz == PaymentRequestBiz.PRODUCTION_SETTLEMENT) {
+        } else if (biz == PaymentRequestBiz.PRODUCTION) {
             var factory = factoryRepository.require(payeeId);
             paymentRequest.setFactory(factory);
         }
@@ -121,7 +121,7 @@ public class PaymentRequestService {
     @Transactional(readOnly = true)
     public List<MaterialPurchaseSettlementDto> listAvailableMaterialSettlements(Long paymentRequestId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE, "业务类型不正确");
         AssertionUtils.must(paymentRequest.getSupplier() != null, "收款方未设置");
 
         var settlements = materialSettlementRepository.findAvailableForPayment(paymentRequest.getSupplier().getId());
@@ -131,7 +131,7 @@ public class PaymentRequestService {
     @Transactional(readOnly = true)
     public List<ProductionSettlementDto> listAvailableProductionSettlements(Long paymentRequestId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION, "业务类型不正确");
         AssertionUtils.must(paymentRequest.getFactory() != null, "收款方未设置");
 
         var settlements = productionSettlementRepository.findAvailableForPayment(paymentRequest.getFactory().getId());
@@ -142,7 +142,7 @@ public class PaymentRequestService {
     public PaymentRequestDto addMaterialSettlement(Long paymentRequestId, Long settlementId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE, "业务类型不正确");
 
         var settlement = materialSettlementRepository.require(settlementId);
         settlement.attachToPaymentRequest(paymentRequest);
@@ -158,7 +158,7 @@ public class PaymentRequestService {
     public PaymentRequestDto addProductionSettlement(Long paymentRequestId, Long settlementId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION, "业务类型不正确");
 
         var settlement = productionSettlementRepository.require(settlementId);
         settlement.attachToPaymentRequest(paymentRequest);

@@ -1,3 +1,8 @@
+---
+description: Run tests with coverage
+agent: plan
+---
+
 # design
 
 **motives-erp 产品设计入口。** 用户通过 `/design` 发起，常在后面跟**层（前端 / 后台）**和**一句话诉求**；诉求可能很碎（「用户操作费劲」「缺异常处理」「信息展示」等），由 Agent 先**理解意图再展开**，不假设用户会写完整需求。

@@ -57,11 +57,11 @@
         <el-form-item :rules="[{required:true,message:'请选择付款方'}]" label="付款方" prop="companyId">
           <company-select v-model="createEditor.data.companyId" placeholder="请选择付款方"/>
         </el-form-item>
-        <el-form-item v-if="createEditor.data.biz === 'PURCHASE_SETTLEMENT'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="supplierId">
-          <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商" @select="handlePayeeSelect"/>
+        <el-form-item v-if="createEditor.data.biz === 'PURCHASE'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+          <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商"/>
         </el-form-item>
-        <el-form-item v-if="createEditor.data.biz === 'PRODUCTION_SETTLEMENT'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="factoryId">
-          <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂" @select="handlePayeeSelect"/>
+        <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+          <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
         </el-form-item>
         <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
           <app-dict-select v-model="createEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>

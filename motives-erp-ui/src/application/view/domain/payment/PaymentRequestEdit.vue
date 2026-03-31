@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
     <template #buttons>
       <el-button-group>
@@ -12,7 +12,11 @@
     <hero-header :title="detail.data?.no ?? '付款申请'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ payeeName }}</span>
+          <el-tooltip v-if="payeeContactInfo" placement="top">
+            <template #content><pre class="whitespace-pre-wrap">{{ payeeContactInfo }}</pre></template>
+            <span class="cursor-pointer">{{ payeeDisplayName }}</span>
+          </el-tooltip>
+          <span v-else>{{ payeeDisplayName }}</span>
           <span>·</span>
           <app-dict-render :dictionary="SysDictionary.PaymentRequestBiz" :value="detail.data?.biz" text/>
         </div>
@@ -26,6 +30,9 @@
         </hero-stat>
         <hero-stat label="结算单数">
           {{ settlementsCount }}
+        </hero-stat>
+        <hero-stat v-if="detail.data?.createAt" label="创建时间">
+          {{ utils.formatter.date(detail.data?.createAt) }}
         </hero-stat>
         <hero-stat v-if="detail.data?.submittedAt" label="提交时间">
           {{ utils.formatter.date(detail.data?.submittedAt) }}
@@ -52,7 +59,7 @@
             <company-select v-else v-model="detail.data.companyId" disabled/>
           </el-form-item>
           <el-form-item label="收款方" prop="payee">
-            <span>{{ payeeName }}</span>
+            <span>{{ payeeDisplayName }}</span>
           </el-form-item>
           <el-form-item label="币种" prop="currency">
             <app-dict-render v-if="!detail.isEditing" :dictionary="BizDictionary.Currency" :value="detail.data?.currency"/>
@@ -103,8 +110,21 @@ const emits = defineEmits(["deleted", "saved"]);
 const detail = useDataDetail<PaymentRequestDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
 
-const payeeName = computed(() => {
-  return detail.data?.supplier?.shortName ?? detail.data?.factory?.shortName ?? "-";
+const payeeDisplayName = computed(() => {
+  const partner = detail.data?.supplier ?? detail.data?.factory;
+  if (!partner) return "-";
+  return partner.shortName 
+    ? `${partner.shortName} (${partner.code ?? ''})` 
+    : partner.name ?? "-";
+});
+
+const payeeContactInfo = computed(() => {
+  const partner = detail.data?.supplier ?? detail.data?.factory;
+  if (!partner) return "";
+  const parts: string[] = [];
+  if (partner.contactName) parts.push(`联系人: ${partner.contactName}`);
+  if (partner.contactPhone) parts.push(`电话: ${partner.contactPhone}`);
+  return parts.join("\n");
 });
 
 const settlementsCount = computed(() => {
@@ -200,3 +220,5 @@ const handleDelete = async () => {
 
 load();
 </script>
+
+

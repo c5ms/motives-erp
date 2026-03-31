@@ -14,12 +14,12 @@ import java.util.Optional;
 public interface MaterialPurchaseSettlementRepository extends DomainRepository<MaterialPurchaseSettlement, Long> {
 
     @Query("SELECT s FROM MaterialPurchaseSettlement s " +
-           "INNER JOIN MaterialPurchaseReceipt r ON r.settlement.id = s.id " +
-           "WHERE r.id = :receiptId")
+        "INNER JOIN MaterialPurchaseReceipt r ON r.settlement.id = s.id " +
+        "WHERE r.id = :receiptId")
     Optional<MaterialPurchaseSettlement> findByReceiptId(@Param("receiptId") Long receiptId);
 
     @Query("SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM MaterialPurchaseSettlement s " +
-           "JOIN s.contractFeeIds cfId WHERE cfId = :contractFeeId")
+        "JOIN s.contractFeeIds cfId WHERE cfId = :contractFeeId")
     boolean existsByContractFeeId(@Param("contractFeeId") Long contractFeeId);
 
     @EntityGraph(attributePaths = {"contract.fees"})
@@ -33,8 +33,9 @@ public interface MaterialPurchaseSettlementRepository extends DomainRepository<M
     List<MaterialPurchaseSettlement> findByPaymentRequestId(Long paymentRequestId);
 
     @Query("SELECT s FROM MaterialPurchaseSettlement s " +
-           "WHERE s.status = 'EFFECTIVE' " +
-           "AND (s.isPaid = false OR s.isPaid IS NULL) " +
-           "AND s.supplier.id = :supplierId")
+        "WHERE s.status = 'EFFECTIVE' " +
+        "AND (s.isPaid = false OR s.isPaid IS NULL) " +
+        "AND (s.paymentRequest IS NULL) " +
+        "AND s.supplier.id = :supplierId")
     List<MaterialPurchaseSettlement> findAvailableForPayment(@Param("supplierId") Long supplierId);
 }

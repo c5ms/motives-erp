@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
@@ -11,6 +12,7 @@ import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +26,7 @@ public class PaymentRequestConverter {
     private final ProductionSettlementRepository productionSettlementRepository;
     private final MaterialPurchaseSettlementConverter materialSettlementConverter;
     private final ProductionSettlementConverter productionSettlementConverter;
+    private final ActionManager actionManager;
 
     public PaymentRequestDto toQueryResult(PaymentRequest entity) {
         if (entity == null) return null;
@@ -70,6 +73,8 @@ public class PaymentRequestConverter {
         } else {
             dto.setProductionSettlements(Collections.emptyList());
         }
+
+        dto.setAction(actionManager.getPermission(entity, PaymentRequestAction.class));
 
         return dto;
     }
