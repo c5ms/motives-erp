@@ -10,7 +10,7 @@ description: 使用 PlantUML 绘制领域模型类图、业务流程时序图、
 ## 约定
 
 - **工具与格式**：PlantUML，文件后缀 `.puml`
-- **存放位置**：领域模型放 `doc/领域模型/`，流程图放 `doc/流程图/`
+- **存放位置**：`motives-erp-service/doc/领域模型/`、`motives-erp-service/doc/流程图/`
 - **类图**：`left to right`；package 按域名分；类只写业务字段
 - **时序图**：用 box 分组，`== 阶段 ==` 分阶段
 
