@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
+import com.motiveschina.erp.application.service.manager.PaymentRequestManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
@@ -52,6 +53,7 @@ public class PaymentRequestService {
     private final PaymentRequestConverter converter;
     private final MaterialPurchaseSettlementConverter materialSettlementConverter;
     private final ProductionSettlementConverter productionSettlementConverter;
+    private final PaymentRequestManager paymentRequestManager;
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod) {
@@ -123,7 +125,7 @@ public class PaymentRequestService {
         AssertionUtils.must(paymentRequest.getSupplier() != null, "收款方未设置");
 
         var settlements = materialSettlementRepository.findAvailableForPayment(paymentRequest.getSupplier().getId());
-        return settlements.stream().map(materialSettlementConverter::toQueryResult).toList();
+        return settlements.stream().map(materialSettlementConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -146,7 +148,7 @@ public class PaymentRequestService {
         settlement.attachToPaymentRequest(paymentRequest);
         materialSettlementRepository.save(settlement);
 
-        recalculateTotalAmount(paymentRequest);
+        paymentRequestManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -162,7 +164,7 @@ public class PaymentRequestService {
         settlement.attachToPaymentRequest(paymentRequest);
         productionSettlementRepository.save(settlement);
 
-        recalculateTotalAmount(paymentRequest);
+        paymentRequestManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -177,7 +179,7 @@ public class PaymentRequestService {
         settlement.detachFromPaymentRequest(paymentRequest);
         materialSettlementRepository.save(settlement);
 
-        recalculateTotalAmount(paymentRequest);
+        paymentRequestManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -192,7 +194,7 @@ public class PaymentRequestService {
         settlement.detachFromPaymentRequest(paymentRequest);
         productionSettlementRepository.save(settlement);
 
-        recalculateTotalAmount(paymentRequest);
+        paymentRequestManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -218,19 +220,7 @@ public class PaymentRequestService {
         AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
 
         paymentRequest.confirmPayment();
-
-        var materialSettlements = materialSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : materialSettlements) {
-            settlement.markPaid(paymentRequest);
-            materialSettlementRepository.save(settlement);
-        }
-
-        var productionSettlements = productionSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : productionSettlements) {
-            settlement.markPaid(paymentRequest);
-            productionSettlementRepository.save(settlement);
-        }
-
+        paymentRequestManager.confirmPaymentSettlements(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(id).orElse(null);
@@ -241,18 +231,7 @@ public class PaymentRequestService {
         var paymentRequest = paymentRequestRepository.require(id);
         AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可撤销");
 
-        var materialSettlements = materialSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : materialSettlements) {
-            settlement.setPaymentRequest(null);
-            materialSettlementRepository.save(settlement);
-        }
-
-        var productionSettlements = productionSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : productionSettlements) {
-            settlement.setPaymentRequest(null);
-            productionSettlementRepository.save(settlement);
-        }
-
+        paymentRequestManager.revokeSettlements(paymentRequest);
         paymentRequest.revoke();
         paymentRequest.setTotalAmount(BigDecimal.ZERO);
         paymentRequestRepository.save(paymentRequest);
@@ -265,18 +244,7 @@ public class PaymentRequestService {
         var paymentRequest = paymentRequestRepository.require(id);
         AssertionUtils.must(paymentRequest.canDelete(), "只有草稿可删除");
 
-        var materialSettlements = materialSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : materialSettlements) {
-            settlement.setPaymentRequest(null);
-            materialSettlementRepository.save(settlement);
-        }
-
-        var productionSettlements = productionSettlementRepository.findByPaymentRequestId(id);
-        for (var settlement : productionSettlements) {
-            settlement.setPaymentRequest(null);
-            productionSettlementRepository.save(settlement);
-        }
-
+        paymentRequestManager.detachSettlements(paymentRequest);
         paymentRequestRepository.delete(paymentRequest);
     }
 
@@ -284,25 +252,5 @@ public class PaymentRequestService {
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         return CollUtil.isNotEmpty(materialSettlements) || CollUtil.isNotEmpty(productionSettlements);
-    }
-
-    private void recalculateTotalAmount(PaymentRequest paymentRequest) {
-        BigDecimal totalAmount = BigDecimal.ZERO;
-
-        var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-        for (var settlement : materialSettlements) {
-            if (settlement.getTotalAmount() != null) {
-                totalAmount = totalAmount.add(settlement.getTotalAmount());
-            }
-        }
-
-        var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-        for (var settlement : productionSettlements) {
-            if (settlement.getTotalAmount() != null) {
-                totalAmount = totalAmount.add(settlement.getTotalAmount());
-            }
-        }
-
-        paymentRequest.setTotalAmount(totalAmount);
     }
 }

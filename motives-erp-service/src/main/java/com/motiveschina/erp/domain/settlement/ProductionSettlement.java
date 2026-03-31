@@ -192,10 +192,10 @@ public class ProductionSettlement extends AbstractDomainRoot {
         this.paymentRequest = null;
     }
 
-    public void markPaid(PaymentRequest paymentRequest) {
+    public void markPaid() {
         AssertionUtils.must(this.status == ProductionSettlementStatus.EFFECTIVE, "结算单状态不正确");
         AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "结算单已付款");
-        this.paymentRequest = paymentRequest;
+        AssertionUtils.must(this.paymentRequest != null, "结算单未关联付款申请");
         this.isPaid = true;
     }
 

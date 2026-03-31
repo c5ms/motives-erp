@@ -56,7 +56,7 @@ public class PaymentRequestConverter {
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(entity.getId());
         if (!materialSettlements.isEmpty()) {
             dto.setMaterialSettlements(materialSettlements.stream()
-                .map(materialSettlementConverter::toQueryResult)
+                .map(materialSettlementConverter::toDto)
                 .toList());
         } else {
             dto.setMaterialSettlements(Collections.emptyList());
@@ -65,7 +65,7 @@ public class PaymentRequestConverter {
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(entity.getId());
         if (!productionSettlements.isEmpty()) {
             dto.setProductionSettlements(productionSettlements.stream()
-                .map(productionSettlementConverter::toQueryResult)
+                .map(productionSettlementConverter::toDto)
                 .toList());
         } else {
             dto.setProductionSettlements(Collections.emptyList());
