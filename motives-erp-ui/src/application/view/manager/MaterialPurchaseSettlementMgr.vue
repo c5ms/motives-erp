@@ -32,6 +32,12 @@
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
           <el-table-column fixed label="结算编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseSettlementStatus)"/>
+          <el-table-column label="付款" prop="isPaid" align="center" width="60">
+            <template #default="{ row }">
+              <app-tag v-if="row.isPaid" type="success" size="small">已付</app-tag>
+              <app-tag v-else type="info" size="small">未付</app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="结算人" prop="settler" min-width="90"/>
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
@@ -118,6 +124,7 @@ import type { MaterialPurchaseSettlementQuery } from "@/application/model/query/
 import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
 import MaterialPurchaseSettlementEdit from "@/application/view/domain/settlement/MaterialPurchaseSettlementEdit.vue";
 import Notifier from "@/framework/util/Notifier";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const { id, backToList, openById } = useOpenById();
 const grid = useDataGrid<MaterialPurchaseSettlementDto>();

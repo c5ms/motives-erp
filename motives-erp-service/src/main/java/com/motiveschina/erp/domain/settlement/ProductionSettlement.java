@@ -11,7 +11,9 @@ import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -93,6 +95,13 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionSettlementFee> settlementFees = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_request_id")
+    private PaymentRequest paymentRequest;
+
+    @Column(name = "is_paid", columnDefinition = "boolean default false")
+    private Boolean isPaid = false;
+
     public void calculateTotalAmount(List<BulkShipment> shipments, List<ProductionContractFee> contractFees) {
         Integer totalQty = 0;
         BigDecimal itemsAmount = BigDecimal.ZERO;
@@ -158,5 +167,41 @@ public class ProductionSettlement extends AbstractDomainRoot {
         settlement.setPaymentFactory(contract.getPaymentFactory());
         settlement.setStatus(ProductionSettlementStatus.DRAFT);
         return settlement;
+    }
+
+    public boolean canEdit() {
+        return this.status == ProductionSettlementStatus.DRAFT
+            || this.status == ProductionSettlementStatus.CANCELED;
+    }
+
+    public void attachToPaymentRequest(PaymentRequest paymentRequest) {
+        AssertionUtils.must(this.status == ProductionSettlementStatus.EFFECTIVE, "结算单状态不正确");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "结算单已付款");
+        AssertionUtils.must(this.paymentRequest == null, "结算单已关联其他付款申请");
+        AssertionUtils.must(this.paymentFactory != null
+            && this.paymentFactory.getId().equals(paymentRequest.getFactory().getId()), "收款方不一致");
+        AssertionUtils.must(this.contract != null && this.contract.getPaymentCurrency() != null
+            && this.contract.getPaymentCurrency().equals(paymentRequest.getCurrency()), "币种不一致");
+        this.paymentRequest = paymentRequest;
+    }
+
+    public void detachFromPaymentRequest(PaymentRequest paymentRequest) {
+        AssertionUtils.must(this.paymentRequest != null
+            && this.paymentRequest.getId().equals(paymentRequest.getId()), "结算单未关联该付款申请");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "结算单已付款，无法移除");
+        this.paymentRequest = null;
+    }
+
+    public void markPaid() {
+        AssertionUtils.must(this.status == ProductionSettlementStatus.EFFECTIVE, "结算单状态不正确");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "结算单已付款");
+        AssertionUtils.must(this.paymentRequest != null, "结算单未关联付款申请");
+        this.isPaid = true;
+    }
+
+    public void revokePayment() {
+        AssertionUtils.must(Boolean.TRUE.equals(this.isPaid), "结算单未付款");
+        this.paymentRequest = null;
+        this.isPaid = false;
     }
 }

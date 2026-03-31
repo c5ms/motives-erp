@@ -486,6 +486,11 @@ public class MaterialPurchaseSettlementService {
         }
         receiptRepository.saveAll(receipts);
 
+        if (Boolean.TRUE.equals(settlement.getIsPaid())) {
+            settlement.setIsPaid(false);
+            settlement.setPaymentRequest(null);
+        }
+
         settlement.setStatus(MaterialPurchaseSettlementStatus.CANCELED);
         settlementRepository.save(settlement);
 

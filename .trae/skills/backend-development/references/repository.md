@@ -4,6 +4,8 @@
 
 ### 继承 DomainRepository
 
+**基础**：继承 `DomainRepository<Entity, ID>`，自动拥有 `require`、`getById`、`save`、`delete` 等方法。
+
 ```java
 public interface CustomerRepository extends DomainRepository<Customer, Long> {
     // 自定义查询方法

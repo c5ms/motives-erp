@@ -16,6 +16,7 @@ import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
 import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -70,7 +71,7 @@ public class BulkShipmentCostService {
         var style = entityManager.getReference(Style.class, styleId);
 
         var cost = new BulkShipmentCost();
-        cost.setNo(ServiceUtils.nextNo("ZKCB"));
+        cost.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_COST));
         cost.setCustomer(customer);
         cost.setStyle(style);
         cost.setStatus(BulkShipmentCostStatus.DRAFT);

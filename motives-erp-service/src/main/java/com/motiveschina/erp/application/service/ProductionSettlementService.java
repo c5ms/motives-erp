@@ -2,14 +2,13 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.ProductionSettlementConverter;
 import com.motiveschina.erp.application.converter.ProductionSettlementFeeConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
-import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
-import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
@@ -49,6 +48,7 @@ public class ProductionSettlementService {
     private final ProductionContractFeeRepository contractFeeRepository;
     private final ProductionSettlementConverter converter;
     private final ProductionSettlementFeeConverter feeConverter;
+    private final BulkShipmentConverter shipmentConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto create(Long contractId) {
@@ -64,8 +64,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto save(ProductionSettlementDto dto) {
         var settlement = settlementRepository.require(dto.getId());
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         settlement.setSettlementDate(dto.getSettlementDate());
         settlement.setSettler(dto.getSettler());
@@ -84,7 +83,7 @@ public class ProductionSettlementService {
         }
         var contractId = settlement.getContract().getId();
         var shipments = shipmentRepository.findAvailableForSettlementByContractId(contractId);
-        return shipments.stream().map(this::toShipmentDto).toList();
+        return shipments.stream().map(shipmentConverter::toSettlementShipmentDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -96,7 +95,7 @@ public class ProductionSettlementService {
 
         var shipments = shipmentRepository.findBySettlementId(settlementId);
         return shipments.stream().map(shipment -> {
-            var dto = toShipmentDto(shipment);
+            var dto = shipmentConverter.toSettlementShipmentDto(shipment);
             var shipmentFees = feeMap.getOrDefault(shipment.getId(), Collections.emptyList());
             dto.setFees(shipmentFees.stream().map(feeConverter::toDto).toList());
             return dto;
@@ -106,8 +105,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto addShipment(Long settlementId, Long shipmentId) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getSettlementId() == null, "出货单已结算");
@@ -133,8 +131,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto removeShipment(Long settlementId, Long shipmentId) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getSettlementId() != null && shipment.getSettlementId().equals(settlementId), "出货单未关联该结算单");
@@ -153,8 +150,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto updateSettlementInfo(Long settlementId, Long shipmentId, BigDecimal settledUnitPrice, String settlementRemark) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getSettlementId() != null && shipment.getSettlementId().equals(settlementId), "出货单未关联该结算单");
@@ -173,8 +169,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto updateShipmentFees(Long settlementId, Long shipmentId, List<ProductionSettlementFeeDto> feeDtos) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getSettlementId() != null && shipment.getSettlementId().equals(settlementId), "出货单未关联该结算单");
@@ -207,8 +202,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto selectContractFees(Long settlementId, List<Long> contractFeeIds) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         if (CollUtil.isNotEmpty(contractFeeIds)) {
             var fees = contractFeeRepository.findAllById(contractFeeIds);
@@ -229,8 +223,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSettlementDto submit(Long id) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可提交");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
         AssertionUtils.must(settlement.getContract() != null, "请先关联加工合同");
         AssertionUtils.must(settlement.getCompany() != null
             && StrUtil.isNotBlank(settlement.getCompany().getUnifiedCode()), "请先完善公司开票信息（纳税识别号）");
@@ -283,6 +276,11 @@ public class ProductionSettlementService {
             contractFeeRepository.saveAll(fees);
         }
 
+        if (Boolean.TRUE.equals(settlement.getIsPaid())) {
+            settlement.setIsPaid(false);
+            settlement.setPaymentRequest(null);
+        }
+
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
         settlement.getSettlementFees().clear();
         settlement.calculateTotalAmount(Collections.emptyList(), Collections.emptyList());
@@ -294,8 +292,7 @@ public class ProductionSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.DRAFT
-            || settlement.getStatus() == ProductionSettlementStatus.CANCELED, "只有草稿或撤销状态可删除");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可删除");
 
         var shipments = shipmentRepository.findBySettlementId(id);
         for (var shipment : shipments) {
@@ -341,38 +338,5 @@ public class ProductionSettlementService {
             ? contractFeeRepository.findByScheduleContractId(settlement.getContract().getId())
             : Collections.<ProductionContractFee>emptyList();
         settlement.calculateTotalAmount(shipments, contractFees);
-    }
-
-    private BulkShipmentDto toShipmentDto(BulkShipment shipment) {
-        var dto = new BulkShipmentDto();
-        dto.setId(shipment.getId());
-        dto.setNo(shipment.getNo());
-        dto.setShipDate(shipment.getShipDate());
-        dto.setShipQuantity(shipment.getShipQuantity());
-        dto.setSettlementId(shipment.getSettlementId());
-        dto.setSettledQty(shipment.getSettledQty());
-        dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
-        dto.setSettledAmount(shipment.getSettledAmount());
-        dto.setTotalFeeAmount(shipment.getTotalFeeAmount());
-        dto.setInvoiceUnitPrice(shipment.getInvoiceUnitPrice());
-        dto.setSettlementRemark(shipment.getSettlementRemark());
-        if (shipment.getOutboundFactory() != null) {
-            dto.setOutboundFactoryId(shipment.getOutboundFactory().getId());
-        }
-        if (shipment.getStyle() != null) {
-            dto.setStyleId(shipment.getStyle().getId());
-            var styleVo = new StyleVo();
-            styleVo.setId(shipment.getStyle().getId());
-            styleVo.setStyleNo(shipment.getStyle().getStyleNo());
-            dto.setStyle(styleVo);
-        }
-        if (shipment.getProductionSchedule() != null) {
-            dto.setProductionScheduleId(shipment.getProductionSchedule().getId());
-            var scheduleVo = new ProductionScheduleVo();
-            scheduleVo.setId(shipment.getProductionSchedule().getId());
-            scheduleVo.setUnitPrice(shipment.getProductionSchedule().getUnitPrice());
-            dto.setProductionSchedule(scheduleVo);
-        }
-        return dto;
     }
 }

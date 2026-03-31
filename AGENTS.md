@@ -7,6 +7,32 @@
 - **避免过度设计**：不预写未来代码；能一行不拆行；如无必要不写注释
 - **禁止魔法值**：使用 const、枚举、SysDictionary
 
+## Build/Lint/Test Commands
+
+### Backend (motives-erp-service)
+
+```powershell
+# Build
+./mvnw.cmd clean compile                  # Compile only
+./mvnw.cmd clean package                  # Build jar (skip tests)
+./mvnw.cmd clean package -DskipTests      # Build jar (explicit skip)
+./mvnw.cmd clean install                  # Install to local repo
+```
+
+### Frontend (motives-erp-ui)
+
+```bash
+# Development
+pnpm run dev                        # Start dev server (Vite)
+
+# Build
+pnpm run build                      # Build for production
+pnpm run preview                    # Preview production build
+
+# Type check (no explicit lint command configured)
+pnpm vue-tsc --noEmit               # Type check only
+```
+
 ## Skills 使用
 
 **执行任务前先读取对应 Skill：**
@@ -14,11 +40,11 @@
 | 任务类型 | Skill | 何时使用 |
 |----------|-------|----------|
 | 功能/产品设计 | `product-design` | 页面/后台方案、场景与流程、交互与信息架构（非编码） |
-| 新模块开发 | `module-blueprint` | 新模块开发专用：方案设计 + 任务清单 + 落盘到 doc |
-| 前端页面/组件 | `frontend-development` | Vue 3 + Element Plus 前端页面、列表页、详情页、弹窗、表单 |
-| 后端实体/Service | `backend-development` | Spring Boot 后端代码：领域实体、Service、Controller、DTO |
-| 代码评审 | `code-review` | 评审代码的模型设计、业务语义、分包结构与技术规范 |
-| UML 图 | `uml-diagrams` | PlantUML 绘制领域模型类图、业务流程时序图、状态流转图 |
+| 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
+| 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
+| 重命名/移动 | `refactoring` | 重命名类/文件、移动包/目录 |
+| 代码评审 | `code-review` | PR 审查、代码质量检查 |
+| UML 图 | `uml-diagrams` | 领域模型、流程图（PlantUML） |
 
 **最佳实践：**
 1. **先 Skill 后写**：接到需求后先确定任务类型，读取对应 Skill
@@ -71,27 +97,12 @@
 - **motives-erp-ui**：Vue 3 + Element Plus 前端
 - **motives-erp-service**：Spring Boot 后端
 
-## 重构约定
+## 详细约定
 
-重命名类/文件/组件或移动包/目录时，使用 GitNexus MCP 工具安全执行。
+详细的代码结构、工具使用、场景方案已迁移到各 Skills 的 `references/` 目录：
 
-**工具使用：**
-- 影响分析 → `gitnexus_impact({target: "X", direction: "upstream"})`
-- 执行重命名 → `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})`
-
-**后端重构步骤：**
-1. `mv` 目录或 IDE 重命名文件
-2. 改类名
-3. 全局替换 `XxxService`/`XxxController` 等引用
-4. 改所有 `import`
-5. 验证：`mvn compile`
-
-**前端重构步骤：**
-1. 重命名 `.vue`/`.ts` 文件
-2. 改组件 `name`
-3. 改路由配置中的 `path`
-4. 改其他文件的 `import` 引用
-5. 验证：`npm run type-check` && `npm run lint`
+- 前端约定 → `.agents/skills/frontend-development/references/`
+- 后端约定 → `.agents/skills/backend-development/references/`
 
 ## GitNexus
 
@@ -105,27 +116,30 @@
 4. 按 Skill 中的工作流程和模板执行
 5. **更新 Memory**（若可用且有重要信息）：记录决策、方案、里程碑
 
-## 详细约定
 
-核心 Skills 的详细约定、工具使用、场景方案在各 Skills 的 `references/` 目录：
-
-- 前端约定 → `.agents/skills/frontend-development/references/`
-- 后端约定 → `.agents/skills/backend-development/references/`
-- 产品设计 → `.agents/skills/product-design/references/`
-- 代码评审 → `.agents/skills/code-review/references/`
-
-> 注：`uml-diagrams` 等轻量 Skills 无 references 目录，直接参见 SKILL.md。
 
 <!-- gitnexus:start -->
 # GitNexus MCP
 
-本项目已索引为 **motives-erp**，可使用 GitNexus MCP 工具查询代码关系和影响分析。
+This project is indexed by GitNexus as **motives-erp** (7407 symbols, 21071 relationships, 300 execution flows).
 
-**主要能力：**
-- 架构理解 / 执行流程追踪 → `gitnexus_query` / `gitnexus_context`
-- 影响分析 / 修改前评估 → `gitnexus_impact`
-- 安全重命名 → `gitnexus_rename`
-- API 路由映射 → `gitnexus_route_map` / `gitnexus_api_impact`
+## Always Start Here
 
-> 若提示索引过期，在终端运行 `npx gitnexus analyze` 更新。
+1. **Read `gitnexus://repo/{name}/context`** — codebase overview + check index freshness
+2. **Match your task to a skill below** and **read that skill file**
+3. **Follow the skill's workflow and checklist**
+
+> If step 1 warns the index is stale, run `npx gitnexus analyze` in the terminal first.
+
+## Skills
+
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+
 <!-- gitnexus:end -->

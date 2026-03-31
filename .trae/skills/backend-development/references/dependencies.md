@@ -80,16 +80,18 @@ public class BulkOrderService {
 }
 ```
 
-✅ **正确：通过 Manager 跨聚合**
+✅ **建议：通过 Manager 跨聚合（不强制）**
 ```java
 @Service
 public class BulkOrderService {
     @Autowired
-    private DevelopManager manager; // ✅
+    private DevelopManager manager; // 可选：跨聚合逻辑
     
     public void submit(Long id) {
         BulkOrder order = repo.require(id);
-        manager.submit(order); // ✅
+        manager.submit(order); // 建议方式，简单场景也可直接在 Service 内编排
     }
 }
 ```
+
+> **说明**：Manager 是建议而非强制；简单跨聚合逻辑可直接在 Service 内完成。
