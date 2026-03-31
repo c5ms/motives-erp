@@ -52,6 +52,52 @@ if (!condition) {
 
 ---
 
+## 异常处理
+
+### 异常分类
+
+| 类型 | 场景 | 示例 |
+|------|------|------|
+| **BusinessException** | 业务规则校验失败 | "客户编码已存在"、"只有草稿可提交" |
+| **ValidationException** | 输入格式校验失败 | 参数非空、格式错误、范围越界 |
+
+### 使用方式
+
+```java
+// ✅ 业务异常
+AssertionUtils.must(condition, "客户编码已存在");
+// 或
+throw BusinessException.of("只有草稿可提交");
+
+// ✅ 校验异常（AssertionUtils 自动封装）
+AssertionUtils.must(dto.getCode() != null, "编码不能为空");
+
+// ❌ 避免：直接抛技术异常
+throw new RuntimeException("客户不存在");
+```
+
+### 错误消息规范
+
+- **面向用户**：描述问题，如"客户编码已存在"
+- **简单明了**：不堆砌技术细节
+
+### 异常捕获
+
+Controller 层统一捕获：
+
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(BusinessException.class)
+    public Result<Void> handleBusinessException(BusinessException e) {
+        return Result.fail(e.getMessage());
+    }
+}
+```
+
+---
+
 ## 事务注解
 
 ```java
@@ -126,19 +172,50 @@ public OrderDto save(OrderDto dto) {
 
 ---
 
-## 状态变更（提交/启用/禁用）
+## 状态变更（提交/撤销）
+
+### 领域方法 vs 应用用例
+
+**领域方法**（聚合根自身状态流转，写在实体中）：
+- `submit()` — DRAFT → EFFECTIVE
+- `revoke()` — EFFECTIVE → CANCELED/REVOKED
+- `tidy()` — 整理子项、计算汇总
 
 ```java
+// 实体中的领域方法
+public class BulkOrder extends AbstractDomainRoot {
+    
+    public void submit() {
+        AssertionUtils.must(this.status == BulkOrderStatus.DRAFT, "只有草稿可提交");
+        this.status = BulkOrderStatus.SUBMITTED;
+    }
+    
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkOrderStatus.SUBMITTED, "只有已提交可撤销");
+        this.status = BulkOrderStatus.REVOKED;
+    }
+}
+```
+
+**应用用例**（跨聚合编排，写在 Service/Manager 中）：
+
+```java
+// Service 中调用领域方法 + 跨聚合逻辑
 @Transactional(rollbackFor = Exception.class)
 public void submit(Long id) {
-    Order order = repo.require(id,"订单不存在");
-    AssertionUtils.must(order.getStatus() == OrderStatus.DRAFT, "只有草稿可提交");
-    order.setStatus(OrderStatus.SUBMITTED);
+    BulkOrder order = repo.require(id, "订单不存在");
+    order.submit(); // 调用领域方法
+    developManager.submit(order); // 跨聚合逻辑
     repo.save(order);
 }
 ```
 
-**不在实体里写 submit 方法**，状态变更逻辑在 Service 层完成。
+### 区分原则
+
+| 类型 | 位置 | 职责 |
+|------|------|------|
+| 领域方法 | 实体中（**可选**） | 单聚合状态变更、内部校验；复杂逻辑可放 Service |
+| 应用用例 | Service/Manager | 跨聚合编排、外部调用、事务边界；Manager 可选 |
 
 ---
 
@@ -314,22 +391,6 @@ public Page<CustomerDto> query(CustomerQuery query, Pageable pageable) {
     
     return repository.findAll(spec, pageable).map(converter::toQueryResult);
 }
-```
-
----
-
-## 避免魔法值
-
-```java
-// ✅ 正确：使用常量
-String no = DomainConstants.BIZ_CUSTOMER;
-int precision = DomainConstants.DECIMAL_PRICE;
-OrderStatus status = OrderStatus.DRAFT;
-
-// ❌ 错误：魔法值
-String no = "CUS";
-int precision = 2;
-String status = "DRAFT";
 ```
 
 ---

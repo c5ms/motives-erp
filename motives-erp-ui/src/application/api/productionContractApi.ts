@@ -14,6 +14,10 @@ const productionContractApi = {
     return client.get<ProductionContractDto>(`productionContract.getById?id=${id}`)
   },
 
+  search(keyword: string) {
+    return client.get<PageResult<ProductionContractDto>>('productionContract.search', { keyword: keyword || '' })
+  },
+
   save(dto: ProductionContractDto) {
     return client.post<ProductionContractDto>('productionContract.save', dto)
   },

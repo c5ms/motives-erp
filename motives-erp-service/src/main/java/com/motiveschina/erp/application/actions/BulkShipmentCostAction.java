@@ -13,7 +13,6 @@ public class BulkShipmentCostAction implements Action {
 
     private Allow edit = Allow.deny();
     private Allow submit = Allow.deny();
-    private Allow effect = Allow.deny();
     private Allow revoke = Allow.deny();
     private Allow delete = Allow.deny();
 

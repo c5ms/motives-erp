@@ -4,6 +4,7 @@ import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCo
 import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipmentCostQuery.ts'
 import type { BulkShipmentCostSaveCommand } from '@/application/model/command/BulkShipmentCostSaveCommand.ts'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts'
+import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto.ts'
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts'
 
 const bulkShipmentCostApi = {
@@ -47,16 +48,16 @@ const bulkShipmentCostApi = {
     return client.post<BulkShipmentCostDto>(`bulkShipmentCost.submit?id=${id}`)
   },
 
-  effect(id: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.effect?id=${id}`)
-  },
-
   revoke(id: number) {
     return client.post<BulkShipmentCostDto>(`bulkShipmentCost.revoke?id=${id}`)
   },
 
   recalculate(costId: number) {
     return client.post<BulkShipmentCostDto>(`bulkShipmentCost.recalculate?costId=${costId}`)
+  },
+
+  updateExchangeRates(costId: number, rates: CurrencyExchangeRateDto[]) {
+    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.updateExchangeRates?costId=${costId}`, rates)
   },
 
   delete(id: number) {

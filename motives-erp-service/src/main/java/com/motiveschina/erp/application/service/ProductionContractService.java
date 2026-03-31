@@ -79,6 +79,14 @@ public class ProductionContractService {
         return productionContractRepository.findAll(spec, pageable).map(productionContractConverter::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public Page<ProductionContractDto> search(String keyword, Pageable pageable) {
+        var spec = Specifications.query(ProductionContract.class)
+            .and(StringUtils.isNotBlank(keyword), (root, q, b) -> b.like(root.get(ProductionContract.Fields.no), "%" + keyword.trim() + "%"))
+            .getSpec();
+        return productionContractRepository.findAll(spec, pageable).map(productionContractConverter::toDto);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto save(ProductionContractDto dto) {
         var contract = Optional.ofNullable(dto.getId())

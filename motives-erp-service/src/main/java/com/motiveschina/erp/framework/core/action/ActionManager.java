@@ -30,6 +30,9 @@ public class ActionManager {
                 return tClass.cast( result);
             }
         }
-        return tClass.cast(Action.NONE);
+        throw new IllegalStateException(
+            "未找到实体 " + entity.getClass().getSimpleName() + " 的 ActionChecker 实现，" +
+            "期望返回 " + tClass.getSimpleName() + " 类型。请创建对应的 ActionChecker 类。"
+        );
     }
 }

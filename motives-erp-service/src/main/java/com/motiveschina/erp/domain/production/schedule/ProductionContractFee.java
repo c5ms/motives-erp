@@ -32,4 +32,7 @@ public class ProductionContractFee extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
+    @Column(name = "is_settled", columnDefinition = "boolean default false")
+    private Boolean isSettled = false;
+
 }

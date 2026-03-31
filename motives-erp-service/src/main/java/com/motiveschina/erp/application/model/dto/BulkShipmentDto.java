@@ -196,20 +196,53 @@ public class BulkShipmentDto {
     @Schema(description = "成本单状态")
     private String costStatus;
 
-    @Schema(description = "物料成本")
-    private BigDecimal materialCost;
+    @Schema(description = "物料成本（美元）")
+    private BigDecimal materialCostUsd;
 
-    @Schema(description = "加工成本")
+    @Schema(description = "加工成本（原币）")
     private BigDecimal processingCost;
+
+    @Schema(description = "加工成本（美元）")
+    private BigDecimal processingCostUsd;
 
     @Schema(description = "运输成本")
     private BigDecimal shippingCost;
 
-    @Schema(description = "总成本")
-    private BigDecimal totalCost;
+    @Schema(description = "总成本（美元）")
+    private BigDecimal totalCostUsd;
 
     @Schema(description = "货币")
     private String currency;
+
+    @Schema(description = "结算单ID")
+    private Long settlementId;
+
+    @Schema(description = "结算数量")
+    private Integer settledQty;
+
+    @Schema(description = "结算单价")
+    private BigDecimal settledUnitPrice;
+
+    @Schema(description = "结算金额")
+    private BigDecimal settledAmount;
+
+    @Schema(description = "扣补款总额")
+    private BigDecimal totalFeeAmount;
+
+    @Schema(description = "发票单价")
+    private BigDecimal invoiceUnitPrice;
+
+    @Schema(description = "结算备注/差异原因")
+    private String settlementRemark;
+
+    @Schema(description = "往来账户（从加工合同继承）", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo settlementCompany;
+
+    @Schema(description = "收款工厂（从加工合同继承）", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo paymentFactory;
+
+    @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionSettlementFeeDto> fees;
 
     @Schema(description = "出货明细")
     private List<BulkShipmentItemDto> items;

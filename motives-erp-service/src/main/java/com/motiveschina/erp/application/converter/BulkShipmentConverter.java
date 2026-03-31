@@ -103,10 +103,11 @@ public class BulkShipmentConverter {
                 .collect(Collectors.toList()));
         }
 
-        dto.setMaterialCost(shipment.getMaterialCost());
+        dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setProcessingCost(shipment.getProcessingCost());
+        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
         dto.setShippingCost(shipment.getShippingCost());
-        dto.setTotalCost(shipment.getTotalCost());
+        dto.setTotalCostUsd(shipment.getTotalCostUsd());
         dto.setCurrency(shipment.getCurrency());
 
         return dto;
@@ -115,5 +116,39 @@ public class BulkShipmentConverter {
     public BulkShipmentItemDto toItemDto(BulkShipmentItem item) {
         if (item == null) return null;
         return BeanUtil.copyProperties(item, BulkShipmentItemDto.class);
+    }
+
+    public BulkShipmentDto toSettlementShipmentDto(BulkShipment shipment) {
+        if (shipment == null) return null;
+        var dto = new BulkShipmentDto();
+        dto.setId(shipment.getId());
+        dto.setNo(shipment.getNo());
+        dto.setShipDate(shipment.getShipDate());
+        dto.setShipQuantity(shipment.getShipQuantity());
+        dto.setSettlementId(shipment.getSettlementId());
+        dto.setSettledQty(shipment.getSettledQty());
+        dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
+        dto.setSettledAmount(shipment.getSettledAmount());
+        dto.setTotalFeeAmount(shipment.getTotalFeeAmount());
+        dto.setInvoiceUnitPrice(shipment.getInvoiceUnitPrice());
+        dto.setSettlementRemark(shipment.getSettlementRemark());
+        if (shipment.getOutboundFactory() != null) {
+            dto.setOutboundFactoryId(shipment.getOutboundFactory().getId());
+        }
+        if (shipment.getStyle() != null) {
+            dto.setStyleId(shipment.getStyle().getId());
+            var styleVo = new StyleVo();
+            styleVo.setId(shipment.getStyle().getId());
+            styleVo.setStyleNo(shipment.getStyle().getStyleNo());
+            dto.setStyle(styleVo);
+        }
+        if (shipment.getProductionSchedule() != null) {
+            dto.setProductionScheduleId(shipment.getProductionSchedule().getId());
+            var scheduleVo = new ProductionScheduleVo();
+            scheduleVo.setId(shipment.getProductionSchedule().getId());
+            scheduleVo.setUnitPrice(shipment.getProductionSchedule().getUnitPrice());
+            dto.setProductionSchedule(scheduleVo);
+        }
+        return dto;
     }
 }

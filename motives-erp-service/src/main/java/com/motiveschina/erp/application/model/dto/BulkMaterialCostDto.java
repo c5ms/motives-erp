@@ -27,6 +27,8 @@ public class BulkMaterialCostDto {
 
     private BigDecimal consumeAmount;
 
+    private BigDecimal consumeAmountUsd;
+
     private String currency;
 
     private LocalDate shipDate;
@@ -67,6 +69,11 @@ public class BulkMaterialCostDto {
 
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
+
+    private Long companyId;
+
+    @Schema(description = "往来账户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo company;
 
     private Long customerId;
 

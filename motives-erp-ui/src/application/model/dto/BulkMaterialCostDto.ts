@@ -4,6 +4,7 @@ import type { MaterialPurchaseReceiptVo } from '@/application/model/dto/Material
 import type { MaterialPurchaseSettlementVo } from '@/application/model/dto/MaterialPurchaseSettlementVo.ts'
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts'
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts'
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts'
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts'
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts'
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts'
@@ -18,6 +19,7 @@ export interface BulkMaterialCostDto {
   baseUnit?: string
   invoiceUnitPrice?: number
   consumeAmount?: number
+  consumeAmountUsd?: number
   currency?: string
   shipDate?: string
   shipmentId?: number
@@ -35,6 +37,8 @@ export interface BulkMaterialCostDto {
   supplier?: Partial<SupplierDto>
   factoryId?: number
   factory?: Partial<FactoryDto>
+  companyId?: number
+  company?: Partial<CompanyDto>
   customerId?: number
   customer?: Partial<CustomerDto>
   styleId?: number
