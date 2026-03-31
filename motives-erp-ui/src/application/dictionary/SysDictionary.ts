@@ -170,6 +170,8 @@ export default {
   MaterialPurchaseSettlementStatus: Dictionary.fromObject(MaterialPurchaseSettlementStatus),
   MaterialPurchaseReceiptInvoiceStatus: Dictionary.fromObject(MaterialPurchaseReceiptInvoiceStatus),
   BulkShipmentCostStatus: Dictionary.fromObject(BulkShipmentCostStatus),
+  PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
+  PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
