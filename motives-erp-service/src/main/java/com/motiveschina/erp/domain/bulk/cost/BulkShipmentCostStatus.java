@@ -4,7 +4,6 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BulkShipmentCostStatus implements DomainEnum {
     DRAFT,
-    SUBMITTED,
     EFFECTIVE,
     CANCELLED
 }

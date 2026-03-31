@@ -188,16 +188,14 @@ export default createApplication({
         // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting",  isDeveloping: true},
       ]
     },
-
-
     {
       label: "财务",
       icon: markRaw(CreditCard),
       children: [
-        {label: "采购结算", name: SystemPages.material_purchase_settlement_mgr, path: "/MaterialPurchaseSettlementMgr", component: MaterialPurchaseSettlementMgr},
+        {label: "采购费结算", name: SystemPages.material_purchase_settlement_mgr, path: "/MaterialPurchaseSettlementMgr", component: MaterialPurchaseSettlementMgr},
+        {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
-        {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
         {label: "费用登记", name: SystemPages.bill_fee_mgr, path: "/BillFeeMgr", component: BillFeeMgr},

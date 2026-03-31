@@ -11,6 +11,7 @@ export interface ProductionContractFeeDto {
   feeType?: string;
   amount?: number;
   remark?: string;
+  isSettled?: boolean;
   bulkOrderNo?: string;
   bulkOrder?: Partial<BulkOrderDto>;
 }

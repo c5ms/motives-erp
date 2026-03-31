@@ -260,18 +260,13 @@ const buildNotice = (
     items: MaterialPurchaseReceiptItemDto[]
   ): Notice => {
   const company = c?.company;
-  const customer = c?.customer;
-  const buyerName = s(company?.name ?? customer?.name);
+  const buyerName = s(company?.name);
   const supplierName = s(settlement.supplier?.name ?? settlement.supplier?.shortName);
 
-  const billingName = s(company?.name ?? customer?.name);
+  const billingName = s(company?.name);
   const taxId = s(company?.unifiedCode);
-  const addressPhone =
-    [company?.address, company?.phone].filter(Boolean).join(" ").trim() ||
-    [customer?.address, customer?.phone].filter(Boolean).join(" ").trim();
-  const bankAccount =
-    [company?.bankName, company?.bankAccount].filter(Boolean).join(" ").trim() ||
-    [customer?.bank, customer?.bankAccount].filter(Boolean).join(" ").trim();
+  const addressPhone = [company?.address, company?.phone].filter(Boolean).join(" ").trim();
+  const bankAccount = [company?.bankName, company?.bankAccount].filter(Boolean).join(" ").trim();
 
   const mainMap = new Map<string, MainRow>();
   for (const it of items) {

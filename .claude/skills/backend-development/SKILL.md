@@ -70,6 +70,7 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 
 - **Controller 只透传 DTO**：不直接返回实体
 - **Service 负责转换**：使用 Converter 完成实体↔DTO
-- **领域不做用例**：不写 submit/canXxx 方法
+- **领域方法写在实体**：submit()、revoke()、tidy() 等状态流转方法
+- **应用用例写在 Service**：跨聚合编排、外部调用协调
 - **避免魔法值**：单号用 `DomainConstants.BIZ_XXX`，状态用枚举
-- **优先使用 Hutool**：减少手写 null 检查，代码更简洁可靠，比如BigDecima,Boolean,集合，字符串的操作。
+- **优先使用 Hutool**：减少手写 null 检查，代码更简洁可靠

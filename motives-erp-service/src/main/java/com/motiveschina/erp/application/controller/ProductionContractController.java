@@ -61,6 +61,14 @@ public class ProductionContractController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
+    @Operation(summary = "快速搜索")
+    @GetMapping("productionContract.search")
+    public PageResult<ProductionContractDto> search(@ParameterObject String keyword,
+                                                    @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = productionContractService.search(keyword, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
     @Operation(summary = "提交")
     @PostMapping("productionContract.submit")
     public ProductionContractDto submit(@Parameter(description = "ID") @RequestParam Long id) throws Exception {

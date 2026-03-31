@@ -128,6 +128,25 @@ BeanUtil.copyToList(sourceList, TargetClass.class)
 // 无需手写：sourceList.stream().map(x -> xxx).toList()
 ```
 
+**顶层 copy 与嵌套 Vo：**
+- 已对聚合根执行 `BeanUtil.copyProperties(entity, dto, ...)` 时，entity 上已加载的**嵌套关联对象**会按属性拷贝到 dto 上**同名**的 Vo 字段，**不需要**再对同一 Vo 字段单独写 `BeanUtil.copyProperties(entity.getXxx(), XxxVo.class)`，也不需要 `Optional.ofNullable(...).map(f -> BeanUtil.copyProperties(f, XxxVo.class)).orElse(null)`。
+- **需要单独处理**的主要是 **id 类字段**（如 `xxxId`）：entity 侧是关联对象、dto 侧是 `Long` 等标量时，顶层 copy **不会**把 `getXxx().getId()` 填到 `xxxId`，需显式 `setXxxId(Optional.ofNullable(entity.getXxx()).map(DomainRoot::getId).orElse(null))` 等写法。（子集合、需忽略的字段等仍按各处 `copyProperties` 的 ignore 与单独 `map` 约定处理。）
+
+```java
+BeanUtil.copyProperties(entity, dto, "items");
+
+// ❌ 多余：嵌套 Vo 已由顶层 copy 处理
+dto.setProductionFactory(BeanUtil.copyProperties(entity.getProductionFactory(), FactoryVo.class));
+dto.setProductionFactory(Optional.ofNullable(entity.getProductionFactory())
+    .map(f -> BeanUtil.copyProperties(f, FactoryVo.class))
+    .orElse(null));
+
+// ✅ 需要：对象 -> 外键 id
+dto.setProductionFactoryId(Optional.ofNullable(entity.getProductionFactory())
+    .map(DomainRoot::getId)
+    .orElse(null));
+```
+
 ### ModelMapper
 
 ```java
@@ -144,6 +163,7 @@ List<Target> targets = modelMapper.map(sources, new TypeToken<List<Target>>() {}
 
 | 场景 | 原数据 | 目标 | 实现位置 |
 |------|--------|------|----------|
+| 嵌套关联 → Vo | `entity.getFactory()` | `factory`（Vo） | 顶层 `BeanUtil.copyProperties(entity, dto, ...)` 已含，**勿**再单独对同一字段 `BeanUtil` |
 | entity → id | `entity.getSupplier()` | `supplierId` | `enrichIds()` |
 | id → Vo | `item.getPurchaseId()` | `purchase` | `enrichDetail()` |
 | 子项列表 | `items` | `ItemDto[]` | `modelMapper.map()` |

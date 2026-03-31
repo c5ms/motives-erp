@@ -9,6 +9,7 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
@@ -78,14 +79,29 @@ export interface BulkShipmentDto {
   costNo?: string;
   /** 成本单状态 */
   costStatus?: string;
-  /** 物料成本 */
-  materialCost?: number;
-  /** 加工成本 */
+  /** 物料成本（美元） */
+  materialCostUsd?: number;
+  /** 加工成本（原币） */
   processingCost?: number;
+  /** 加工成本（美元） */
+  processingCostUsd?: number;
   /** 运输成本 */
   shippingCost?: number;
-  /** 总成本 */
-  totalCost?: number;
-  /** 货币 */
+  /** 总成本（美元） */
+  totalCostUsd?: number;
   currency?: string;
+  /** 是否已完成加工费结算 */
+  isSettled?: boolean;
+  settlementId?: number;
+  settledQty?: number;
+  settledUnitPrice?: number;
+  settledAmount?: number;
+  totalFeeAmount?: number;
+  invoiceUnitPrice?: number;
+  settlementRemark?: string;
+  /** 往来账户（结算时从结算单继承） */
+  settlementCompany?: Partial<CompanyDto>;
+  /** 收款工厂（结算时从结算单继承） */
+  paymentFactory?: Partial<FactoryDto>;
+  fees?: ProductionSettlementFeeDto[];
 }

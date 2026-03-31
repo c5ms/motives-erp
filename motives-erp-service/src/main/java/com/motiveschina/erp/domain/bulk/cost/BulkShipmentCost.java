@@ -8,14 +8,19 @@ import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Table(name = "bulk_shipment_cost")
 @Entity
@@ -54,12 +59,28 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCost = BigDecimal.ZERO;
 
+    @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "unit_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitCostUsd = BigDecimal.ZERO;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkShipmentCostStatus status = BulkShipmentCostStatus.DRAFT;
 
     @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkMaterialCost> materialCosts = new ArrayList<>();
+
+    @Type(JsonType.class)
+    @Column(name = "exchange_rates", columnDefinition = "JSON")
+    private List<CurrencyExchangeRate> exchangeRates = new ArrayList<>();
 
     public void addMaterialCost(BulkMaterialCost cost) {
         if (!this.materialCosts.contains(cost)) {
@@ -74,12 +95,12 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     public void calculateTotalCostFromShipments(List<BulkShipment> shipments) {
         this.materialCost = shipments.stream()
-            .map(BulkShipment::getMaterialCost)
+            .map(BulkShipment::getMaterialCostUsd)
             .filter(cost -> cost != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.processingCost = shipments.stream()
-            .map(BulkShipment::getProcessingCost)
+            .map(BulkShipment::getProcessingCostUsd)
             .filter(cost -> cost != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -99,7 +120,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     public void calculateTotalCost() {
         this.materialCost = this.materialCosts.stream()
-            .map(BulkMaterialCost::getConsumeAmount)
+            .map(BulkMaterialCost::getConsumeAmountUsd)
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -110,5 +131,64 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             this.customsCost,
             this.commissionCost
         );
+    }
+
+    public CurrencyExchangeRate findOrCreateExchangeRate(String currency) {
+        return this.exchangeRates.stream()
+            .filter(er -> er.getCurrency().equals(currency))
+            .findFirst()
+            .orElseGet(() -> {
+                var er = new CurrencyExchangeRate();
+                er.setCurrency(currency);
+                this.exchangeRates.add(er);
+                return er;
+            });
+    }
+
+    public void updateExchangeRate(String currency, BigDecimal rate) {
+        var er = findOrCreateExchangeRate(currency);
+        er.setRate(rate);
+    }
+
+    public Map<String, BigDecimal> getRateMap() {
+        return this.exchangeRates.stream()
+            .filter(CurrencyExchangeRate::hasRate)
+            .collect(Collectors.toMap(
+                CurrencyExchangeRate::getCurrency,
+                CurrencyExchangeRate::getRate
+            ));
+    }
+
+    public void calculateUsdTotals() {
+        this.materialCostUsd = this.materialCosts.stream()
+            .map(BulkMaterialCost::getConsumeAmountUsd)
+            .filter(amount -> amount != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.processingCostUsd = BigDecimal.ZERO;
+
+        this.totalCostUsd = NumberUtil.add(
+            this.materialCostUsd,
+            this.processingCostUsd,
+            this.shippingCost,
+            this.customsCost,
+            this.commissionCost
+        );
+    }
+
+    public void calculateUnitCostUsd(Integer totalQuantity) {
+        if (totalQuantity != null && totalQuantity > 0 && this.totalCostUsd != null) {
+            this.unitCostUsd = this.totalCostUsd.divide(
+                BigDecimal.valueOf(totalQuantity),
+                2,
+                RoundingMode.HALF_UP
+            );
+        } else {
+            this.unitCostUsd = BigDecimal.ZERO;
+        }
+    }
+
+    public boolean hasAllExchangeRates() {
+        return this.exchangeRates.stream().allMatch(CurrencyExchangeRate::hasRate);
     }
 }

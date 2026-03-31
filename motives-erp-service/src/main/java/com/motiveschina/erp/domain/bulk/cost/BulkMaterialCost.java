@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -82,6 +83,10 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
     @Column(name = "currency", length = 20)
     private String currency;
 
@@ -108,6 +113,9 @@ public class BulkMaterialCost extends AbstractDomainRoot {
 
     @Column(name = "consume_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmount = BigDecimal.ZERO;
+
+    @Column(name = "consume_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal consumeAmountUsd = BigDecimal.ZERO;
 
     public void calculateAmount() {
         this.consumeAmount = NumberUtil.mul(this.ledgerQty, this.invoiceUnitPrice);

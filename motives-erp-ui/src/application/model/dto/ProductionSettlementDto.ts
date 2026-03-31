@@ -1,28 +1,47 @@
-import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
+import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { SettlementRequestOrderDto } from '@/application/model/dto/SettlementRequestOrderDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+
+export interface ProductionSettlementAction {
+  edit?: boolean;
+  submit?: boolean;
+  revoke?: boolean;
+  delete?: boolean;
+}
 
 export interface ProductionSettlementDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
-  productionId?: number;
-  productionContractNo?: string;
-  productionCustomContractNo?: string;
-  factory?: Partial<FactoryDto>;
+  no?: string;
+  contractId?: number;
+  contract?: Partial<ProductionContractDto>;
+  productionFactoryId?: number;
+  productionFactory?: Partial<FactoryDto>;
+  customerId?: number;
   customer?: Partial<CustomerDto>;
-  type?: string;
-  contractAmount?: number;
-  totalAmount?: number;
-  settlementAmount?: number;
-  otherAmount?: number;
-  deductionAmount?: number;
-  additionAmount?: number;
-  paidAmount?: number;
+  companyId?: number;
+  company?: Partial<CompanyDto>;
+  paymentFactoryId?: number;
+  paymentFactory?: Partial<FactoryDto>;
   status?: string;
-  currency?: string;
-  paymentMethod?: string;
-  otherFeeSettled?: boolean;
-  orders?: Array<SettlementRequestOrderDto>;
+  totalSettledQty?: number;
+  totalSettledAmount?: number;
+  totalContractFeeAmount?: number;
+  totalSettlementFeeAmount?: number;
+  totalAmount?: number;
+  contractFeeIds?: number[];
+  contractFees?: ProductionContractFeeDto[];
+  remark?: string;
+  invoiceRemark?: string;
+  settlementDate?: string;
+  settler?: string;
+  shipments?: BulkShipmentDto[];
+  settlementFees?: ProductionSettlementFeeDto[];
+  $action?: ProductionSettlementAction;
 }

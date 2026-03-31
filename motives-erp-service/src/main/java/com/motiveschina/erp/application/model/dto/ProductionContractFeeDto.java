@@ -44,6 +44,9 @@ public class ProductionContractFeeDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "是否已结算")
+    private Boolean isSettled;
+
     @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String bulkOrderNo;
 

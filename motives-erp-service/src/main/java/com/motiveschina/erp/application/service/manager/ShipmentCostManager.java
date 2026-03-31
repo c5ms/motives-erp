@@ -200,6 +200,7 @@ public class ShipmentCostManager {
         cost.setStyle(receiptItem.getStyle());
         cost.setBulkOrder(receiptItem.getBulkOrder());
         cost.setContract(receiptItem.getReceipt() != null ? receiptItem.getReceipt().getContract() : null);
+        cost.setCompany(cost.getContract() != null ? cost.getContract().getCompany() : null);
         cost.setCurrency(cost.getContract() != null ? cost.getContract().getCurrency() : null);
 
         cost.setConversionRate(conversionRate);

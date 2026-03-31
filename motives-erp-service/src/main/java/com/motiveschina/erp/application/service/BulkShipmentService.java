@@ -76,6 +76,12 @@ public class BulkShipmentService {
                 shipment.setIncoterms(bulkOrder.getIncoterms());
             }
 
+            var contract = schedule.getContract();
+            if (contract != null) {
+                shipment.setPaymentFactory(contract.getPaymentFactory());
+                shipment.setSettlementCompany(contract.getCompany());
+            }
+
             // 从订单明细自动带出尺码
             if (bulkOrder.getItems() != null) {
                 for (BulkOrderItem orderItem : bulkOrder.getItems()) {
