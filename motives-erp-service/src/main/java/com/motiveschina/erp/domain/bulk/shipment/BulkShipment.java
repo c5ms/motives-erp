@@ -228,21 +228,25 @@ public class BulkShipment extends AbstractDomainRoot {
     @JoinColumn(name = "cost_id")
     private BulkShipmentCost cost;
 
-    // 物料成本
-    @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal materialCost = BigDecimal.ZERO;
+    // 物料成本（美元）
+    @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCostUsd = BigDecimal.ZERO;
 
-    // 加工成本
+    // 加工成本（原币）
     @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCost = BigDecimal.ZERO;
+
+    // 加工成本（美元）
+    @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostUsd = BigDecimal.ZERO;
 
     // 运输成本
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
 
-    // 总成本
-    @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalCost = BigDecimal.ZERO;
+    // 总成本（美元）
+    @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCostUsd = BigDecimal.ZERO;
 
     // ====== 加工费结算 ======
 
@@ -274,12 +278,12 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
 
-    // 往来账户（结算时从结算单继承）
+    // 往来账户（从加工合同继承）
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "settlement_company_id")
     private Company settlementCompany;
 
-    // 收款工厂（结算时从结算单继承）
+    // 收款工厂（从加工合同继承）
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_factory_id")
     private Factory paymentFactory;
@@ -350,10 +354,10 @@ public class BulkShipment extends AbstractDomainRoot {
         this.tidy();
     }
 
-    public void calculateTotalCost() {
-        this.totalCost = NumberUtil.add(
-            this.materialCost,
-            this.processingCost,
+    public void calculateTotalCostUsd() {
+        this.totalCostUsd = NumberUtil.add(
+            this.materialCostUsd,
+            this.processingCostUsd,
             this.shippingCost
         );
     }
@@ -396,7 +400,6 @@ public class BulkShipment extends AbstractDomainRoot {
             this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO,
             this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO
         );
-        calculateTotalCost();
     }
 
 }

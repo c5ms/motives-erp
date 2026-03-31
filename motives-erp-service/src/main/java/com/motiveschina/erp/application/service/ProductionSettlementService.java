@@ -242,8 +242,6 @@ public class ProductionSettlementService {
         for (var shipment : shipments) {
             shipment.calculateProcessingCost();
             shipment.markSettled();
-            shipment.setSettlementCompany(settlement.getCompany());
-            shipment.setPaymentFactory(settlement.getPaymentFactory());
             shipmentRepository.save(shipment);
         }
 
@@ -270,7 +268,8 @@ public class ProductionSettlementService {
         for (var shipment : shipments) {
             shipment.revokeSettlement();
             shipment.setProcessingCost(BigDecimal.ZERO);
-            shipment.calculateTotalCost();
+            shipment.setProcessingCostUsd(BigDecimal.ZERO);
+            shipment.calculateTotalCostUsd();
             shipmentRepository.save(shipment);
         }
 

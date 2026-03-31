@@ -27,6 +27,8 @@ public class BulkMaterialCostDto {
 
     private BigDecimal consumeAmount;
 
+    private BigDecimal consumeAmountUsd;
+
     private String currency;
 
     private LocalDate shipDate;

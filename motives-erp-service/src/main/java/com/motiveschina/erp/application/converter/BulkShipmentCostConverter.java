@@ -102,15 +102,8 @@ public class BulkShipmentCostConverter {
         if (entity == null) return null;
 
         var dto = new CurrencyExchangeRateDto();
-        dto.setId(entity.getId());
         dto.setCurrency(entity.getCurrency());
         dto.setRate(entity.getRate());
-        dto.setMaterialCostLocal(entity.getMaterialCostLocal());
-        dto.setProcessingCostLocal(entity.getProcessingCostLocal());
-        dto.setMaterialCostUsd(entity.getMaterialCostUsd());
-        dto.setProcessingCostUsd(entity.getProcessingCostUsd());
-        dto.setTotalCostLocal(entity.getTotalCostLocal());
-        dto.setTotalCostUsd(entity.getTotalCostUsd());
 
         return dto;
     }
@@ -153,6 +146,7 @@ public class BulkShipmentCostConverter {
         dto.setBaseUnit(entity.getBaseUnit());
         dto.setInvoiceUnitPrice(entity.getInvoiceUnitPrice());
         dto.setConsumeAmount(entity.getConsumeAmount());
+        dto.setConsumeAmountUsd(entity.getConsumeAmountUsd());
         dto.setCurrency(entity.getCurrency());
         dto.setShipDate(entity.getShipDate());
 
@@ -278,10 +272,11 @@ public class BulkShipmentCostConverter {
         dto.setCostNo(Optional.ofNullable(entity.getCost()).map(c -> c.getNo().toString()).orElse(null));
         dto.setCostStatus(Optional.ofNullable(entity.getCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
 
-        dto.setMaterialCost(entity.getMaterialCost());
+        dto.setMaterialCostUsd(entity.getMaterialCostUsd());
         dto.setProcessingCost(entity.getProcessingCost());
+        dto.setProcessingCostUsd(entity.getProcessingCostUsd());
         dto.setShippingCost(entity.getShippingCost());
-        dto.setTotalCost(entity.getTotalCost());
+        dto.setTotalCostUsd(entity.getTotalCostUsd());
         dto.setCurrency(entity.getCurrency());
 
         dto.setSettledQty(entity.getSettledQty());

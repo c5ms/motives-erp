@@ -114,6 +114,9 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @Column(name = "consume_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmount = BigDecimal.ZERO;
 
+    @Column(name = "consume_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal consumeAmountUsd = BigDecimal.ZERO;
+
     public void calculateAmount() {
         this.consumeAmount = NumberUtil.mul(this.ledgerQty, this.invoiceUnitPrice);
     }
