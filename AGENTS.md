@@ -11,39 +11,26 @@
 
 ### Backend (motives-erp-service)
 
-```bash
+```powershell
 # Build
-mvn clean compile                  # Compile only
-mvn clean package                  # Build jar (skip tests)
-mvn clean package -DskipTests      # Build jar (explicit skip)
-mvn clean install                  # Install to local repo
-
-# Run
-mvn spring-boot:run                # Run application (dev profile default)
-
-# Test
-mvn test                           # Run all tests
-mvn test -Dtest=ClassName          # Run single test class
-mvn test -Dtest=ClassName#method   # Run single test method
-
-# Profiles
-mvn clean package -Pdev            # Dev profile
-mvn clean package -Ptest           # Test profile
-mvn clean package -Pwith-docker    # Build with Docker image
+./mvnw.cmd clean compile                  # Compile only
+./mvnw.cmd clean package                  # Build jar (skip tests)
+./mvnw.cmd clean package -DskipTests      # Build jar (explicit skip)
+./mvnw.cmd clean install                  # Install to local repo
 ```
 
 ### Frontend (motives-erp-ui)
 
 ```bash
 # Development
-npm run dev                        # Start dev server (Vite)
+pnpm run dev                        # Start dev server (Vite)
 
 # Build
-npm run build                      # Build for production
-npm run preview                    # Preview production build
+pnpm run build                      # Build for production
+pnpm run preview                    # Preview production build
 
 # Type check (no explicit lint command configured)
-npx vue-tsc --noEmit               # Type check only
+pnpm vue-tsc --noEmit               # Type check only
 ```
 
 ## Skills 使用

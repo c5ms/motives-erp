@@ -37,7 +37,6 @@
           <el-table-column label="订单号" prop="bulkOrder.no" width="120"/>
           <el-table-column label="合同编号" prop="contract.no" width="120"/>
           <el-table-column label="PO号" prop="bulkOrder.po" width="100"/>
-          <el-table-column label="PO子单号" prop="bulkOrder.poItem" width="100"/>
           <el-table-column label="款号" prop="style.styleNo" width="120"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>

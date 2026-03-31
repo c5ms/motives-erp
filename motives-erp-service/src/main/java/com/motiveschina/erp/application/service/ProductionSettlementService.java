@@ -276,6 +276,11 @@ public class ProductionSettlementService {
             contractFeeRepository.saveAll(fees);
         }
 
+        if (Boolean.TRUE.equals(settlement.getIsPaid())) {
+            settlement.setIsPaid(false);
+            settlement.setPaymentRequest(null);
+        }
+
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
         settlement.getSettlementFees().clear();
         settlement.calculateTotalAmount(Collections.emptyList(), Collections.emptyList());

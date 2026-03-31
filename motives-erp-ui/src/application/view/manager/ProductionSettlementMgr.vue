@@ -26,6 +26,12 @@
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
           <el-table-column fixed label="结算编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.ProductionSettlementStatus)"/>
+          <el-table-column label="付款" prop="isPaid" align="center" width="60">
+            <template #default="{ row }">
+              <app-tag v-if="row.isPaid" type="success" size="small">已付</app-tag>
+              <app-tag v-else type="info" size="small">未付</app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="合同编号" prop="contract.no" min-width="120"/>
           <el-table-column label="生产工厂" prop="contract.productionFactory.shortName" min-width="100"/>
           <el-table-column label="客户" min-width="100">
@@ -101,6 +107,7 @@ import type { ProductionSettlementQuery } from "@/application/model/query/Produc
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
 import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
 import Notifier from "@/framework/util/Notifier";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const { id, backToList, openById } = useOpenById();
 const grid = useDataGrid<ProductionSettlementDto>();
