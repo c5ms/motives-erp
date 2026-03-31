@@ -40,9 +40,9 @@ pnpm vue-tsc --noEmit               # Type check only
 | 任务类型 | Skill | 何时使用 |
 |----------|-------|----------|
 | 功能/产品设计 | `product-design` | 页面/后台方案、场景与流程、交互与信息架构（非编码） |
+| 新模块开发 | `module-blueprint` | 设计 + 任务拆分 + 落盘到 doc（新模块专用） |
 | 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
 | 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
-| 重命名/移动 | `refactoring` | 重命名类/文件、移动包/目录 |
 | 代码评审 | `code-review` | PR 审查、代码质量检查 |
 | UML 图 | `uml-diagrams` | 领域模型、流程图（PlantUML） |
 
@@ -118,28 +118,4 @@ pnpm vue-tsc --noEmit               # Type check only
 
 
 
-<!-- gitnexus:start -->
-# GitNexus MCP
 
-This project is indexed by GitNexus as **motives-erp** (7407 symbols, 21071 relationships, 300 execution flows).
-
-## Always Start Here
-
-1. **Read `gitnexus://repo/{name}/context`** — codebase overview + check index freshness
-2. **Match your task to a skill below** and **read that skill file**
-3. **Follow the skill's workflow and checklist**
-
-> If step 1 warns the index is stale, run `npx gitnexus analyze` in the terminal first.
-
-## Skills
-
-| Task | Read this skill file |
-|------|---------------------|
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
-
-<!-- gitnexus:end -->
