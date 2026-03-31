@@ -1,11 +1,13 @@
 package com.motiveschina.erp.domain.settlement;
 
+import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -25,4 +27,14 @@ public interface MaterialPurchaseSettlementRepository extends DomainRepository<M
 
     @EntityGraph(attributePaths = {"settlementFees"})
     Optional<MaterialPurchaseSettlement> findWithFeesById(Long id);
+
+    List<MaterialPurchaseSettlement> findByPaymentRequest(PaymentRequest paymentRequest);
+
+    List<MaterialPurchaseSettlement> findByPaymentRequestId(Long paymentRequestId);
+
+    @Query("SELECT s FROM MaterialPurchaseSettlement s " +
+           "WHERE s.status = 'EFFECTIVE' " +
+           "AND (s.isPaid = false OR s.isPaid IS NULL) " +
+           "AND s.supplier.id = :supplierId")
+    List<MaterialPurchaseSettlement> findAvailableForPayment(@Param("supplierId") Long supplierId);
 }
