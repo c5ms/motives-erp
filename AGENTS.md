@@ -39,8 +39,8 @@ pnpm vue-tsc --noEmit               # Type check only
 
 | 任务类型 | Skill | 何时使用 |
 |----------|-------|----------|
-| 功能/产品设计 | `product-design` | 页面/后台方案、场景与流程、交互与信息架构（非编码） |
-| 新模块开发 | `module-blueprint` | 设计 + 任务拆分 + 落盘到 doc（新模块专用） |
+| 功能设计（小任务） | `feature-design` | 单页面/单功能优化、字段新增（非编码） |
+| 模块设计（大任务） | `module-design` | 新模块开发：设计 + 任务拆分 + 落盘 doc |
 | 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
 | 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
 | 代码评审 | `code-review` | PR 审查、代码质量检查 |
