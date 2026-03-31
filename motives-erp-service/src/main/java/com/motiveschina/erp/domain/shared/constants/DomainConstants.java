@@ -78,5 +78,7 @@ public class DomainConstants {
     public static final String BIZ_PRODUCTION_TRANSFER = "TC";
     // 加工费结算
     public static final String BIZ_PRODUCTION_SETTLEMENT = "JGSK";
+    // 走货成本单
+    public static final String BIZ_SHIPMENT_COST = "ZKCB";
 
 }

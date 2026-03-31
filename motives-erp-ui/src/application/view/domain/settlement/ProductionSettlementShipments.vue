@@ -261,7 +261,7 @@ const handleRowDblClick = (row: BulkShipmentDto) => {
 const handleItemChange = (row: BulkShipmentDto) => {
   const qty = row.settledQty ?? row.shipQuantity ?? 0;
   const price = row.settledUnitPrice ?? 0;
-  row.settledAmount = Math.round(qty * price * 100) / 100;
+  row.settledAmount = utils.number.round(qty * price, 2);
 };
 
 const handleSaveShipment = async (row: BulkShipmentDto) => {

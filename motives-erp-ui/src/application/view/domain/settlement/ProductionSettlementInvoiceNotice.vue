@@ -125,7 +125,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import productionSettlementApi from "@/application/api/productionSettlementApi";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
-import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto";
+import type { ProductionSettlementNoticeDto } from "@/application/model/dto/ProductionSettlementNoticeDto";
 import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
 import utils from "@/framework/util/Utils";
 import BizDictionary from "@/application/dictionary/BizDictionary";
@@ -142,54 +142,13 @@ const loading = ref(false);
 const shipments = ref<BulkShipmentDto[]>([]);
 const printRootRef = ref<HTMLElement | null>(null);
 
-type NoticeHeader = {
-  buyerName: string;
-  supplierName: string;
-  settlementNo: string;
-  contractNo: string;
-};
-
-type NoticeBilling = {
-  name: string;
-  taxId: string;
-  addressPhone: string;
-  bankAccount: string;
-};
-
-type ShipmentRow = {
-  shipmentNo: string;
-  shipDate: string;
-  shipQuantity: number;
-  settledUnitPrice: number;
-  settledAmount: number;
-  totalFeeAmount: number;
-  invoiceUnitPrice: number;
-};
-
-type FeeRow = {
-  feeType: string;
-  amount: number;
-  remark: string;
-};
-
-type Notice = {
-  header: NoticeHeader;
-  billing: NoticeBilling;
-  noticeRemark: string;
-  shipmentRows: ShipmentRow[];
-  totalShipQuantity: number;
-  totalSettledAmount: number;
-  totalFeeAmount: number;
-  feeRows: FeeRow[];
-};
-
 const n = (v: unknown): number => (typeof v === "number" && !Number.isNaN(v) ? v : 0);
 const s = (v: unknown): string => (v == null ? "" : String(v));
 
 const buildNotice = (
   settlement: ProductionSettlementDto,
   shipments: BulkShipmentDto[]
-): Notice => {
+): ProductionSettlementNoticeDto => {
   const company = settlement.company;
   const buyerName = s(company?.name);
   const supplierName = s(settlement.productionFactory?.shortName ?? settlement.productionFactory?.name);
@@ -199,21 +158,21 @@ const buildNotice = (
   const addressPhone = [company?.address, company?.phone].filter(Boolean).join(" ").trim();
   const bankAccount = [company?.bankName, company?.bankAccount].filter(Boolean).join(" ").trim();
 
-  const header: NoticeHeader = {
+  const header = {
     buyerName,
     supplierName,
     settlementNo: s(settlement.no),
     contractNo: s(settlement.contract?.no),
   };
 
-  const billing: NoticeBilling = {
+  const billing = {
     name: billingName,
     taxId,
     addressPhone,
     bankAccount,
   };
 
-  const shipmentRows: ShipmentRow[] = shipments.map((sh) => ({
+  const shipmentRows = shipments.map((sh) => ({
     shipmentNo: s(sh.no),
     shipDate: sh.shipDate ? utils.formatter.date(sh.shipDate) : '',
     shipQuantity: n(sh.shipQuantity),
@@ -227,7 +186,7 @@ const buildNotice = (
   const totalSettledAmount = shipmentRows.reduce((sum, r) => sum + n(r.settledAmount), 0);
   const totalFeeAmount = shipmentRows.reduce((sum, r) => sum + n(r.totalFeeAmount), 0);
 
-  const feeRows: FeeRow[] = shipments.flatMap((sh) =>
+  const feeRows = shipments.flatMap((sh) =>
     (sh.fees ?? []).map((f) => ({
       feeType: s(f.feeType),
       amount: n(f.amount),
@@ -249,7 +208,7 @@ const buildNotice = (
   };
 };
 
-const notice = computed<Notice | null>(() =>
+const notice = computed<ProductionSettlementNoticeDto | null>(() =>
   settlement.value ? buildNotice(settlement.value, shipments.value) : null
 );
 

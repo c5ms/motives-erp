@@ -318,7 +318,6 @@ import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCo
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
-import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus'
 import { get } from '@vueuse/core'
 
 const props = defineProps<{ id: number }>()
@@ -336,10 +335,11 @@ const addingShipments = ref(false)
 const recalculating = ref(false)
 const savingRates = ref(false)
 
-const canAddShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
-const canRemoveShipment = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
-const canEditCost = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name)
-const canRecalculate = computed(() => detail.data?.status === BulkShipmentCostStatus.DRAFT.name && (detail.data?.shipments?.length ?? 0) > 0)
+const canEdit = computed(() => !!detail.data?.$action?.edit?.allow)
+const canAddShipment = computed(() => !!detail.data?.$action?.edit?.allow)
+const canRemoveShipment = computed(() => !!detail.data?.$action?.edit?.allow)
+const canEditCost = computed(() => !!detail.data?.$action?.edit?.allow)
+const canRecalculate = computed(() => !!detail.data?.$action?.edit?.allow && (detail.data?.shipments?.length ?? 0) > 0)
 
 const processingCosts = computed(() => {
   return detail.data?.shipments?.filter(s => s.processingCost != null && s.processingCost > 0) ?? []

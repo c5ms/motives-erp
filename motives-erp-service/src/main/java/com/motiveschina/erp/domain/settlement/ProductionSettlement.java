@@ -159,4 +159,9 @@ public class ProductionSettlement extends AbstractDomainRoot {
         settlement.setStatus(ProductionSettlementStatus.DRAFT);
         return settlement;
     }
+
+    public boolean canEdit() {
+        return this.status == ProductionSettlementStatus.DRAFT
+            || this.status == ProductionSettlementStatus.CANCELED;
+    }
 }
