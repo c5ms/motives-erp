@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.customs.sas.SasInvtHeadListType;
 import com.motiveschina.erp.domain.customs.sas.SasInvtList;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -94,16 +93,7 @@ public class SasInvtHeadExcelParser {
     }
 
     private List<SasInvtList> parseList(Sheet sheet) {
-
-        Cell flagCell = ExcelUtils.findCell(sheet, "表体");
-        if (null != flagCell) {
-            List<List<String>> listRows = ExcelUtils.toRows(sheet, "B19", "CC" + (flagCell.getRowIndex()));
-            var header = ExcelUtils.buildHeaderMap(sheet, 18);
-
-        }
-
         List<SasInvtList> list = new ArrayList<>();
-        // Data starts at Row 19 (Index 18 is header, 19 is data)
         int headerRowIndex = 18;
         Map<String, Integer> headerMap = ExcelUtils.buildHeaderMap(sheet, headerRowIndex);
 
