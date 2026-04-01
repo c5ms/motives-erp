@@ -15,6 +15,8 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateLookup;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -28,6 +30,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -47,6 +50,7 @@ public class BulkBudgetService {
 
     private final BulkBudgetConverter bulkBudgetConverter;
     private final BulkOrderConverter bulkOrderConverter;
+    private final ExchangeRateLookup exchangeRateLookup;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBudgetDto save(BulkBudgetDto dto) {
@@ -58,7 +62,11 @@ public class BulkBudgetService {
         budget.setCustomer(customer);
         budget.setStyle(styleRepository.require(dto.getStyleId()));
         budget.setRemark(dto.getRemark());
-        budget.setExchangeRate(dto.getExchangeRate());
+        if (budget.isNew() && dto.getExchangeRate() == null) {
+            budget.setExchangeRate(exchangeRateLookup.resolveRateForCurrency(YearMonth.now(), SystemConstants.CURRENCY_CNY));
+        } else {
+            budget.setExchangeRate(dto.getExchangeRate());
+        }
         budget.setTaxRate(dto.getTaxRate());
 
         if (budget.isNew()) {

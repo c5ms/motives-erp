@@ -14,6 +14,8 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.customs.export.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateLookup;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,6 +48,7 @@ public class CusExpDecService {
     private final CompanyRepository companyRepository;
     private final CustomsManager customsManager;
     private final FileManager fileManager;
+    private final ExchangeRateLookup exchangeRateLookup;
 
     @Transactional(rollbackFor = Exception.class)
     public CusExpDecDto create(Long companyId) {
@@ -68,7 +72,12 @@ public class CusExpDecService {
             dec.setCompany(null);
         }
         dec.setCurrency(dto.getCurrency());
-        dec.setExchangeRate(dto.getExchangeRate());
+        if (dec.isNew() && dto.getExchangeRate() == null && StringUtils.isNotBlank(dto.getCurrency())
+            && !SystemConstants.CURRENCY_USD.equals(dto.getCurrency())) {
+            dec.setExchangeRate(exchangeRateLookup.resolveRateForCurrency(YearMonth.now(), dto.getCurrency()));
+        } else {
+            dec.setExchangeRate(dto.getExchangeRate());
+        }
         dec.setTotalAmount(dto.getTotalAmount());
         dec.setRemark(dto.getRemark());
         return cusExpDecConverter.toDto(cusExpDecRepository.save(dec));
