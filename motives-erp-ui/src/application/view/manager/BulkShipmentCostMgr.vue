@@ -137,7 +137,7 @@
     </app-editor-window>
   </app-page>
 
-  <bulk-shipment-cost-edit v-if="id" :id="id" @deleted="backToList"/>
+  <bulk-shipment-cost-edit v-if="id" :id="id" @deleted="backToList()"/>
 </template>
 
 <script lang="ts" setup>
@@ -167,7 +167,7 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
 import BulkShipmentCostEdit from '@/application/view/domain/shipment/BulkShipmentCostEdit.vue'
 import { get } from '@vueuse/core'
 
-const { id, backToList, openById } = useOpenById()
+const { id, backToList, openById,onBackToList } = useOpenById()
 const creator = useDataEditor<{ customerId?: number; styleId?: number }>()
 const grid = useDataGrid<BulkShipmentCostDto>()
 const params = useDataGridParams<BulkShipmentCostQuery>({ createAtStart: undefined, createAtEnd: undefined })
@@ -246,8 +246,6 @@ const save = async () => {
     creator.close()
     Notifier.messageSuccess('创建成功')
     openById(saved.id)
-  } catch (error) {
-    Notifier.showError(error as Error)
   } finally {
     creator.finishWriting()
   }
@@ -255,14 +253,14 @@ const save = async () => {
 
 const handleDelete = async (row: BulkShipmentCostDto) => {
   await Notifier.messageConfirm('确定删除？')
-  try {
     await bulkShipmentCostApi.delete(row.id!)
     Notifier.messageSuccess('已删除')
     await query()
-  } catch (error) {
-    Notifier.showError(error as Error)
-  }
 }
 
 onMounted(query)
+
+onBackToList(()=>{
+  query();
+})
 </script>
