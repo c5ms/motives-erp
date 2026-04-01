@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.common;
+﻿package com.motiveschina.erp.application.common;
 
 import lombok.experimental.UtilityClass;
 
@@ -20,6 +20,7 @@ public final class SystemConstants {
 
     // 美元
     public final static String CURRENCY_USD = "USD";
+    public final static String CURRENCY_CNY = "CNY";
     public final static String COUNTRY_CN = "CNY";
 
 

@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {CollectionTag, CreditCard, DataLine, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools} from "@element-plus/icons-vue";
+import {CollectionTag, Coin, CreditCard, DataLine, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools} from "@element-plus/icons-vue";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import {createApplication} from "@/framework/util/Application.ts";
 import {SystemPages} from "@/application/common/const.ts";
@@ -73,6 +73,7 @@ import InvoiceMatchRequestMgr from "@/application/view/manager/InvoiceMatchReque
 import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue";
 import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
+import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -94,6 +95,7 @@ export default createApplication({
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_mgr, path: "/CompanyMgr", component: CompanyMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
+        {label: "汇率管理", name: SystemPages.exchange_rate_mgr, path: "/ExchangeRateMgr", component: ExchangeRateMgr, icon: markRaw(Coin)},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
         {label: "运维开发", name: "frontend_model_generate_mgr", path: "/FrontendModelGenerateMgr", component: FrontendModelGenerateMgr},

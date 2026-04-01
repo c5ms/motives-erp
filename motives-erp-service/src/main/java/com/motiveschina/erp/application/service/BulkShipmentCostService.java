@@ -17,6 +17,8 @@ import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateLookup;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -31,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
 import java.util.*;
 
 @Service
@@ -43,6 +46,7 @@ public class BulkShipmentCostService {
     private final ShipmentCostManager shipmentCostManager;
     private final BulkShipmentCostConverter converter;
     private final EntityManager entityManager;
+    private final ExchangeRateLookup exchangeRateLookup;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -311,14 +315,14 @@ public class BulkShipmentCostService {
         for (var shipment : shipments) {
             if (shipment.getProductionSchedule() != null && shipment.getProductionSchedule().getCurrency() != null) {
                 var currency = shipment.getProductionSchedule().getCurrency();
-                if (!"USD".equals(currency)) {
+                if (!SystemConstants.CURRENCY_USD.equals(currency)) {
                     currencies.add(currency);
                 }
             }
         }
 
         for (var mc : cost.getMaterialCosts()) {
-            if (mc.getCurrency() != null && !"USD".equals(mc.getCurrency())) {
+            if (mc.getCurrency() != null && !SystemConstants.CURRENCY_USD.equals(mc.getCurrency())) {
                 currencies.add(mc.getCurrency());
             }
         }
@@ -329,8 +333,12 @@ public class BulkShipmentCostService {
         } else {
             cost.setExchangeRates(new ArrayList<>());
         }
-        for (var currency : currencies) {
-            cost.findOrCreateExchangeRate(currency);
+        if (!currencies.isEmpty()) {
+            Map<String, BigDecimal> resolved = exchangeRateLookup.resolveRates(YearMonth.now(), currencies);
+            for (var currency : currencies) {
+                var er = cost.findOrCreateExchangeRate(currency);
+                er.setRate(resolved.get(currency));
+            }
         }
     }
 
@@ -367,7 +375,7 @@ public class BulkShipmentCostService {
             var currency = mc.getCurrency();
             var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
 
-            if ("USD".equals(currency)) {
+            if (SystemConstants.CURRENCY_USD.equals(currency)) {
                 mc.setConsumeAmountUsd(amount);
             } else {
                 var rate = rateMap.get(currency);
@@ -391,7 +399,7 @@ public class BulkShipmentCostService {
             var processingCurrency = shipment.getProductionSchedule() != null ? shipment.getProductionSchedule().getCurrency() : null;
             var processingCost = shipment.getProcessingCost() != null ? shipment.getProcessingCost() : BigDecimal.ZERO;
 
-            if ("USD".equals(processingCurrency)) {
+            if (SystemConstants.CURRENCY_USD.equals(processingCurrency)) {
                 shipment.setProcessingCostUsd(processingCost);
             } else if (processingCurrency != null) {
                 var rate = rateMap.get(processingCurrency);
