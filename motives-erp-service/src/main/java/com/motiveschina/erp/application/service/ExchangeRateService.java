@@ -40,8 +40,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ExchangeRateService {
 
-    private static final int MAX_MONTH_FALLBACK = 1200;
-
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
     private final BizDictRepository bizDictRepository;
 
@@ -97,12 +95,13 @@ public class ExchangeRateService {
 
     @Transactional(rollbackFor = Exception.class)
     public MonthlyExchangeRateMonthDto copyFromLastMonth(int year, int month) {
+        final int maxMonthsBack = 24;
         YearMonth target = YearMonth.of(year, month);
         YearMonth cursor = target.minusMonths(1);
         LocalDateTime now = LocalDateTime.now();
         String user = SecurityUtils.getPrincipal().map(Principal::getName).orElse("system");
 
-        for (int i = 0; i < MAX_MONTH_FALLBACK; i++) {
+        for (int i = 0; i < maxMonthsBack; i++) {
             if (monthlyExchangeRateRepository.existsByYearAndMonth(cursor.getYear(), cursor.getMonthValue())) {
                 List<MonthlyExchangeRate> src = monthlyExchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(
                     cursor.getYear(), cursor.getMonthValue());

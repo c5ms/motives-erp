@@ -220,6 +220,9 @@ public class ShipmentCostManager {
             LocalDate shipDate) {
 
         for (var cost : materialCosts) {
+            var existing = transactionRepository.findByBulkMaterialCostId(cost.getId());
+            AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
+
             cost.setShipDate(shipDate);
 
             var ledger = ledgerRepository

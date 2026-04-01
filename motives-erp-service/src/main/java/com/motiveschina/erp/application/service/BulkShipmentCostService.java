@@ -18,12 +18,14 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.application.common.SystemConstants;
-import com.motiveschina.erp.domain.sys.exchange.ExchangeRateLookup;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -45,8 +47,9 @@ public class BulkShipmentCostService {
     private final BulkMaterialCostRepository materialCostRepository;
     private final ShipmentCostManager shipmentCostManager;
     private final BulkShipmentCostConverter converter;
-    private final EntityManager entityManager;
-    private final ExchangeRateLookup exchangeRateLookup;
+    private final CustomerRepository customerRepository;
+    private final StyleRepository styleRepository;
+    private final ExchangeRateProvider exchangeRateProvider;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -71,8 +74,8 @@ public class BulkShipmentCostService {
         AssertionUtils.must(customerId != null, "客户ID不能为空");
         AssertionUtils.must(styleId != null, "款式ID不能为空");
 
-        var customer = entityManager.getReference(Customer.class, customerId);
-        var style = entityManager.getReference(Style.class, styleId);
+        var customer = customerRepository.getReferenceById(customerId);
+        var style = styleRepository.getReferenceById(styleId);
 
         var cost = new BulkShipmentCost();
         cost.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_COST));
@@ -81,8 +84,6 @@ public class BulkShipmentCostService {
         cost.setStatus(BulkShipmentCostStatus.DRAFT);
 
         costRepository.save(cost);
-        entityManager.flush();
-        entityManager.refresh(cost);
         return converter.toDto(cost);
     }
 
@@ -124,7 +125,7 @@ public class BulkShipmentCostService {
 
         for (var shipment : shipments) {
             AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "出货单未走货，不可加入成本单: " + shipment.getId());
-            AssertionUtils.must(shipment.getCost() == null, "出货单已关联其他成本单: " + shipment.getId());
+            AssertionUtils.must(shipment.getShipmentCost() == null, "出货单已关联其他成本单: " + shipment.getId());
             AssertionUtils.must(
                 shipment.getCustomer() != null &&
                 shipment.getCustomer().getId().equals(cost.getCustomer().getId()),
@@ -139,7 +140,7 @@ public class BulkShipmentCostService {
                 "出货单尚未完成加工费结算: " + shipment.getNo()
             );
 
-            shipment.setCost(cost);
+            shipment.setShipmentCost(cost);
             shipment.setIsCost(true);
 
             var materialCosts = shipmentCostManager.calculateMaterialCosts(
@@ -174,9 +175,9 @@ public class BulkShipmentCostService {
 
         var shipment = shipmentRepository.require(shipmentId, "出货单不存在");
 
-        AssertionUtils.must(shipment.getCost() != null && costId.equals(shipment.getCost().getId()), "出货单不属于该成本单");
+        AssertionUtils.must(shipment.getShipmentCost() != null && costId.equals(shipment.getShipmentCost().getId()), "出货单不属于该成本单");
 
-        shipment.setCost(null);
+        shipment.setShipmentCost(null);
         shipment.setIsCost(false);
         shipment.setMaterialCostUsd(BigDecimal.ZERO);
         shipment.setProcessingCostUsd(BigDecimal.ZERO);
@@ -242,8 +243,12 @@ public class BulkShipmentCostService {
 
         var shipments = shipmentRepository.findByCostId(id);
         for (var shipment : shipments) {
-            shipment.setCost(null);
+            shipment.setShipmentCost(null);
             shipment.setIsCost(false);
+            shipment.setMaterialCostUsd(BigDecimal.ZERO);
+            shipment.setProcessingCostUsd(BigDecimal.ZERO);
+            shipment.setTotalCostUsd(BigDecimal.ZERO);
+            shipmentRepository.save(shipment);
         }
 
         for (var mc : cost.getMaterialCosts()) {
@@ -299,10 +304,8 @@ public class BulkShipmentCostService {
         }
 
         collectCurrencies(cost, shipments);
-        calculateUsdCosts(cost);
+        calculateUsdCosts(cost, shipments);
         costRepository.save(cost);
-        entityManager.flush();
-        entityManager.clear();
 
         return costRepository.findByIdWithDetails(costId)
             .map(converter::toDto)
@@ -334,10 +337,10 @@ public class BulkShipmentCostService {
             cost.setExchangeRates(new ArrayList<>());
         }
         if (!currencies.isEmpty()) {
-            Map<String, BigDecimal> resolved = exchangeRateLookup.resolveRates(YearMonth.now(), currencies);
+            ExchangeRateList rates = exchangeRateProvider.findAll(YearMonth.now(), currencies);
             for (var currency : currencies) {
                 var er = cost.findOrCreateExchangeRate(currency);
-                er.setRate(resolved.get(currency));
+                er.setRate(rates.get(currency).orElse(null));
             }
         }
     }
@@ -356,9 +359,9 @@ public class BulkShipmentCostService {
             }
         }
 
-        calculateUsdCosts(cost);
-
         var shipments = shipmentRepository.findByCostId(costId);
+        calculateUsdCosts(cost, shipments);
+        
         int totalQty = shipments.stream()
             .mapToInt(s -> s.getShipQuantity() != null ? s.getShipQuantity() : 0)
             .sum();
@@ -368,7 +371,7 @@ public class BulkShipmentCostService {
         return converter.toDto(cost);
     }
 
-    private void calculateUsdCosts(BulkShipmentCost cost) {
+    private void calculateUsdCosts(BulkShipmentCost cost, List<com.motiveschina.erp.domain.bulk.shipment.BulkShipment> shipments) {
         Map<String, BigDecimal> rateMap = cost.getRateMap();
 
         for (var mc : cost.getMaterialCosts()) {
@@ -387,7 +390,6 @@ public class BulkShipmentCostService {
             }
         }
 
-        var shipments = shipmentRepository.findByCostId(cost.getId());
         for (var shipment : shipments) {
             var materialCostUsd = cost.getMaterialCosts().stream()
                 .filter(mc -> mc.getBulkShipment() != null && mc.getBulkShipment().getId().equals(shipment.getId()))
