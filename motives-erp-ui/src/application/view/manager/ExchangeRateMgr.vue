@@ -44,7 +44,7 @@
               <el-input-number
                 v-model="row.rate"
                 :controls="false"
-                :disabled="row.currency === 'USD'"
+                :disabled="row.currency === SystemCurrency.USD"
                 :min="0"
                 :precision="6"
                 class="w-full"
@@ -75,7 +75,7 @@ import exchangeRateApi from '@/application/api/exchangeRateApi.ts'
 import type { MonthlyExchangeRateSummaryDto } from '@/application/model/dto/MonthlyExchangeRateSummaryDto'
 import type { ExchangeRateMonthSummaryQuery } from '@/application/api/exchangeRateApi'
 import Notifier from '@/framework/util/Notifier.ts'
-import { SystemFormats } from '@/application/common/const.ts'
+import { SystemFormats, SystemCurrency } from '@/application/common/const.ts'
 
 interface RateRow {
   currency: string
@@ -119,7 +119,7 @@ const loadEditorRows = async (year: number, month: number) => {
   const byCode = new Map((bundle.rates ?? []).filter(r => r.currency).map(r => [r.currency!, r.rate]))
   rateRows.value = currencies.map(c => {
     const code = c.code ?? ''
-    const isUsd = code === 'USD'
+    const isUsd = code === SystemCurrency.USD
     return {
       currency: code,
       label: c.label,
@@ -178,7 +178,7 @@ const submitEditor = async () => {
     return
   }
   for (const r of rateRows.value) {
-    if (r.currency === 'USD') {
+    if (r.currency === SystemCurrency.USD) {
       continue
     }
     if (r.rate == null || r.rate <= 0) {
@@ -191,7 +191,7 @@ const submitEditor = async () => {
     await exchangeRateApi.maintain({
       year: editYear.value,
       month: editMonth.value,
-      rates: rateRows.value.map(r => ({ currency: r.currency, rate: r.currency === 'USD' ? 1 : r.rate! })),
+      rates: rateRows.value.map(r => ({ currency: r.currency, rate: r.currency === SystemCurrency.USD ? 1 : r.rate! })),
     })
     Notifier.messageSuccess('保存成功')
     editorVisible.value = false

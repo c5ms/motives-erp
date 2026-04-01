@@ -3,7 +3,11 @@ export const SystemFormats = {
   datetime: 'YYYY-MM-DD HH:mm:ss',
 }
 
-/** 境内发票金额：人民币符号 + 两位小数 */
+export const SystemCurrency = {
+  USD: 'USD',
+  CNY: 'CNY',
+}
+
 export const InvoiceCnyMoney = {currency: 'CNY', digits: 2}
 
 export const SystemDefaults={

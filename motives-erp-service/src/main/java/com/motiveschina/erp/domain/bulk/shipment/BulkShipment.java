@@ -226,7 +226,7 @@ public class BulkShipment extends AbstractDomainRoot {
     // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cost_id")
-    private BulkShipmentCost cost;
+    private BulkShipmentCost shipmentCost;
 
     // 物料成本（美元）
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -308,7 +308,7 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已走货可撤销");
-        AssertionUtils.must(this.cost == null, "已做成本单不可撤销");
+        AssertionUtils.must(this.shipmentCost == null, "已做成本单不可撤销");
         AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱的走货计划不可撤销");
         this.deliveryRequestId = null;
         this.status = BulkShipmentStatus.DRAFT;
