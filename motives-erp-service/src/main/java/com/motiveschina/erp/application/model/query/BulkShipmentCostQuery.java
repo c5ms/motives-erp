@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.model.query;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 @Schema(description = "走货成本单查询条件")
 public class BulkShipmentCostQuery {
@@ -12,4 +14,10 @@ public class BulkShipmentCostQuery {
     private Long styleId;
 
     private String status;
+
+    @Schema(description = "创建时间开始")
+    private LocalDate createAtStart;
+
+    @Schema(description = "创建时间结束")
+    private LocalDate createAtEnd;
 }
