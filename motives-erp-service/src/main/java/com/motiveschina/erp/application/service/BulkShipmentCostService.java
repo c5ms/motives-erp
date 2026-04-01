@@ -60,6 +60,10 @@ public class BulkShipmentCostService {
                 (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(StringUtils.isNotBlank(query.getStatus()),
                 (root, q, b) -> b.equal(root.get("status"), BulkShipmentCostStatus.valueOf(query.getStatus())))
+            .and(query.getCreateAtStart() != null,
+                (root, q, b) -> b.greaterThanOrEqualTo(root.get("createAt"), query.getCreateAtStart().atStartOfDay()))
+            .and(query.getCreateAtEnd() != null,
+                (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .getSpec();
         return costRepository.findAll(spec, pageable).map(converter::toDto);
     }
