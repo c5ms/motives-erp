@@ -42,9 +42,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT COUNT(b) FROM BulkShipment b WHERE b.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
 
-    List<BulkShipment> findByCustomerIdAndStyleIdAndCostIdIsNullAndStatus(Long customerId, Long styleId, BulkShipmentStatus status);
+    List<BulkShipment> findByCustomer_IdAndStyle_IdAndShipmentCostIsNullAndStatus(Long customerId, Long styleId, BulkShipmentStatus status);
 
-    List<BulkShipment> findByCostId(Long costId);
+    List<BulkShipment> findByShipmentCost_Id(Long costId);
 
     @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId AND s.style.id = :styleId AND s.outboundFactory.id = :factoryId AND s.status = 'EFFECTIVE' AND s.settlementId IS NULL")
     List<BulkShipment> findAvailableForSettlement(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("factoryId") Long factoryId);
@@ -60,7 +60,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT s FROM BulkShipment s " +
            "WHERE s.customer.id = :customerId " +
            "AND s.style.id = :styleId " +
-           "AND s.cost.id IS NULL " +
+           "AND s.shipmentCost IS NULL " +
            "AND s.status = 'EFFECTIVE' " +
            "AND s.isSettled = true")
     List<BulkShipment> findAvailableForCost(@Param("customerId") Long customerId, @Param("styleId") Long styleId);

@@ -97,7 +97,7 @@ public class BulkShipmentCostService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listBoundShipments(Long costId) {
-        return shipmentRepository.findByCostId(costId)
+        return shipmentRepository.findByShipmentCost_Id(costId)
             .stream()
             .map(converter::toShipmentDto)
             .toList();
@@ -157,7 +157,7 @@ public class BulkShipmentCostService {
             shipmentRepository.save(shipment);
         }
 
-        var allShipments = shipmentRepository.findByCostId(costId);
+        var allShipments = shipmentRepository.findByShipmentCost_Id(costId);
         collectCurrencies(cost, allShipments);
         costRepository.save(cost);
 
@@ -188,7 +188,7 @@ public class BulkShipmentCostService {
             mc.getBulkShipment() != null && shipmentId.equals(mc.getBulkShipment().getId())
         );
 
-        var shipments = shipmentRepository.findByCostId(costId);
+        var shipments = shipmentRepository.findByShipmentCost_Id(costId);
         collectCurrencies(cost, shipments);
         costRepository.save(cost);
 
@@ -241,7 +241,7 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "仅草稿状态可删除");
 
-        var shipments = shipmentRepository.findByCostId(id);
+        var shipments = shipmentRepository.findByShipmentCost_Id(id);
         for (var shipment : shipments) {
             shipment.setShipmentCost(null);
             shipment.setIsCost(false);
@@ -284,7 +284,7 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿状态可重新计算");
 
-        var shipments = shipmentRepository.findByCostId(costId);
+        var shipments = shipmentRepository.findByShipmentCost_Id(costId);
 
         cost.getMaterialCosts().clear();
 
@@ -359,7 +359,7 @@ public class BulkShipmentCostService {
             }
         }
 
-        var shipments = shipmentRepository.findByCostId(costId);
+        var shipments = shipmentRepository.findByShipmentCost_Id(costId);
         calculateUsdCosts(cost, shipments);
         
         int totalQty = shipments.stream()
