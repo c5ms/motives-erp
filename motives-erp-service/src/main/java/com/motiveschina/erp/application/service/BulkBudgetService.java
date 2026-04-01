@@ -15,8 +15,6 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.application.common.SystemConstants;
-import com.motiveschina.erp.domain.sys.exchange.ExchangeRateLookup;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -24,13 +22,11 @@ import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -50,7 +46,6 @@ public class BulkBudgetService {
 
     private final BulkBudgetConverter bulkBudgetConverter;
     private final BulkOrderConverter bulkOrderConverter;
-    private final ExchangeRateLookup exchangeRateLookup;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBudgetDto save(BulkBudgetDto dto) {
@@ -62,11 +57,7 @@ public class BulkBudgetService {
         budget.setCustomer(customer);
         budget.setStyle(styleRepository.require(dto.getStyleId()));
         budget.setRemark(dto.getRemark());
-        if (budget.isNew() && dto.getExchangeRate() == null) {
-            budget.setExchangeRate(exchangeRateLookup.resolveRateForCurrency(YearMonth.now(), SystemConstants.CURRENCY_CNY));
-        } else {
-            budget.setExchangeRate(dto.getExchangeRate());
-        }
+        budget.setExchangeRate(dto.getExchangeRate());
         budget.setTaxRate(dto.getTaxRate());
 
         if (budget.isNew()) {
@@ -205,9 +196,7 @@ public class BulkBudgetService {
     @Transactional(readOnly = true)
     public Page<BulkBudgetDto> query(BulkBudgetQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkBudget.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BulkBudget.Fields.no), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.customer).get("id"), query.getCustomerId()))
-            .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.style).get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(BulkBudget.Fields.status), query.getStatus()))
             .getSpec();
         return bulkBudgetRepository.findAll(spec, pageable).map(bulkBudgetConverter::toQueryResult);
