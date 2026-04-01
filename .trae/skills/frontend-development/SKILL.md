@@ -13,7 +13,7 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 2. **阅读结构**：目录结构与层级 → `references/code-structure.md`
 3. **注册菜单**（新入口页）→ `references/menu-registration.md`
 4. **复制模板**：从 `assets/` 复制对应模板
-5. **查阅字典**：状态/枚举 → `references/dictionaries.md`
+5. **查阅字典与常量**：状态/枚举 → `references/dictionaries.md`；**前端共享常量**（日期/时间格式、币种、页面 key、快捷操作 key 等）→ `src/application/common/const.ts` 命名导出，禁止在页面内重复散落
 6. **使用工具**：framework 工具 → `references/framework-tools.md`；**列表列**先查 `appGridFormatter`（日期/金额/字典/数字等禁止手写箭头函数格式化，见 `references/dependencies.md`）
 7. **跨页操作**：快捷跳转带参执行 → `references/quick-actions.md`
 8. **API 封装**：路径、client、分页参数 → `references/api-layer.md`
@@ -24,6 +24,7 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 |------|----------|
 | 开发模式选择 | `references/modes.md` |
 | 代码结构 | `references/code-structure.md` |
+| **前端常量** | `src/application/common/const.ts`（见 `references/code-structure.md`） |
 | **注册新菜单** | `references/menu-registration.md` |
 | 依赖关系与禁止行为 | `references/dependencies.md` |
 | 字典与状态颜色 | `references/dictionaries.md` |
@@ -74,6 +75,7 @@ description: 为 motives-erp 开发 Vue 3 + Element Plus 前端页面。用于�
 
 ## 核心约定
 
+- **前端常量统一入口**：跨页面/模块复用的字面量（格式、币种、页面标识、快捷 key 等）放在 `src/application/common/const.ts` 命名导出；与 AGENTS「禁止魔法值」一致，不在组件内重复定义
 - **禁止魔法字符串**：状态比较用 `XxxService.canEdit()`，禁止 `status === 'DRAFT'`
 - **禁止手写格式化**：日期/金额/状态列用 `appGridFormatter`
 - **列表空值默认留空**：无特殊说明时，不要用 `appGridFormatter.onEmpty('-')`、不要用 `|| '-'` / `?? '-'` 等把空单元格统一改成横线；空白即空白（`appGridFormatter` 里日期/金额/数字等已用 `-` 的属于组件内置样式，不必再叠一层占位符）
