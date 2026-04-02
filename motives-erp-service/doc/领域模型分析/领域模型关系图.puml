@@ -1,0 +1,175 @@
+@startuml 领域模型关系图
+!define ENTITY_COLOR #E8F4E8
+!define AGGREGATION_COLOR #F4E8E8
+
+left to right direction
+
+package "客户与款式" ENTITY_COLOR {
+  class Customer {
+    客户编码
+    客户名称
+    国家
+    付款方式
+  }
+  
+  class Style {
+    款号
+    款名
+    季节/年份
+    图片
+  }
+}
+
+package "大货订单" AGGREGATION_COLOR {
+  class BulkOrder {
+    订单编号
+    PO号
+    订单日期
+    交期
+    总数量
+    总金额
+  }
+  
+  class BulkOrderItem {
+    尺码
+    颜色
+    数量
+    加裁数量
+  }
+}
+
+package "大货用料表" ENTITY_COLOR {
+  class BulkBom {
+    物料清单编号
+    需求数量
+    已完成数量
+  }
+  
+  class BulkMaterial {
+    部位
+    报价单耗
+    采购单耗
+    大货单耗
+    获取方式
+  }
+}
+
+package "物料需求" AGGREGATION_COLOR {
+  class MaterialRequest {
+    需求数量
+    采购数量
+    调拨数量
+    用途
+  }
+  
+  class MaterialPurchaseOrder {
+    备料单编号
+    物料类型
+    用途
+  }
+}
+
+package "采购管理" ENTITY_COLOR {
+  class MaterialPurchaseSchedule {
+    计划编号
+    计划数量
+    单价
+  }
+  
+  class MaterialPurchaseContract {
+    合同编号
+    签订日期
+    合同金额
+    税率
+  }
+  
+  class MaterialPurchaseContractEntry {
+    交货日期
+    采购数量
+    合同单价
+    已结算数量
+  }
+}
+
+package "收料结算" AGGREGATION_COLOR {
+  class MaterialPurchaseReceipt {
+    收料单编号
+    收料人
+    批次日期
+    已结算
+  }
+  
+  class MaterialPurchaseReceiptItem {
+    物料
+    收料数量
+    合同明细
+  }
+}
+
+package "生产排产" ENTITY_COLOR {
+  class ProductionSchedule {
+    排产数量
+    交期
+    加工单价
+    合同金额
+  }
+  
+  class ProductionScheduleItem {
+    排产数量
+    已走货数量
+  }
+  
+  class Factory {
+    工厂编码
+    工厂名称
+  }
+}
+
+package "工厂发料" AGGREGATION_COLOR {
+  class MaterialTransferSchedule {
+    调拨数量
+    工厂
+  }
+}
+
+package "走货结算" ENTITY_COLOR {
+  class BulkShipment {
+    走货编号
+    走货数量
+    成本单
+  }
+  
+  class BulkCost {
+    成本单编号
+    成本金额
+  }
+}
+
+Customer *-- Style : 款式归属
+Style *-- BulkOrder : 大货订单
+BulkOrder *-- BulkOrderItem : SKU明细
+BulkOrder --> BulkBom : 用料表
+BulkBom *-- BulkMaterial : 物料清单
+
+BulkMaterial --> MaterialRequest : 需求核算
+MaterialPurchaseOrder --> MaterialRequest : 前置采购
+
+MaterialRequest --> MaterialPurchaseSchedule : 采购计划
+MaterialPurchaseSchedule --> MaterialPurchaseContract : 合同签订
+MaterialPurchaseContract *-- MaterialPurchaseContractEntry : 合同明细
+
+MaterialPurchaseContractEntry --> MaterialPurchaseReceiptItem : 收料依据
+MaterialPurchaseReceipt *-- MaterialPurchaseReceiptItem : 收料明细
+
+BulkOrder --> ProductionSchedule : 生产排产
+ProductionSchedule *-- ProductionScheduleItem : SKU排产
+ProductionSchedule --> Factory : 排产工厂
+
+MaterialRequest --> MaterialTransferSchedule : 工厂发料
+MaterialTransferSchedule --> Factory : 送货至工厂
+
+ProductionScheduleItem --> BulkShipment : 多次走货
+BulkShipment --> BulkCost : 成本单
+BulkShipment --> ProductionContract : 结算
+
+@enduml
