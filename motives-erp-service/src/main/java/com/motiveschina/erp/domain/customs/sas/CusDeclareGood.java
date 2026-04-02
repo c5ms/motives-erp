@@ -189,4 +189,12 @@ public class CusDeclareGood extends AbstractDomainRoot {
     /** 原产地证明项号 */
     @Column(name = "eco_gno", length = 10)
     private String ecoGNo;
+
+    /** 款式ID */
+    @Column(name = "style_id")
+    private Long styleId;
+
+    /** 物料ID */
+    @Column(name = "material_id")
+    private Long materialId;
 }

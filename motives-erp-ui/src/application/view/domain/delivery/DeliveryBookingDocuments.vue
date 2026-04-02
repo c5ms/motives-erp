@@ -27,12 +27,20 @@
       <el-table-column prop="groupSplitLabel" label="分组分票标注" min-width="120" />
       <el-table-column prop="createAt" label="生成时间" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" />
       <el-table-column prop="remark" label="备注" min-width="140" />
-      <el-table-column label="操作" width="100" fixed="right" align="center">
+      <el-table-column label="操作" width="180" fixed="right" align="center">
         <template #default="{ row }">
+          <el-button size="small" type="primary" @click="handleEditDeclarationElements(row)">申报要素</el-button>
           <el-button size="small" type="primary" @click="handleExportRow(row)">导出</el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <delivery-booking-declaration-elements-dialog
+      v-model="declarationDialogVisible"
+      :booking-file-id="selectedDeclarationFileId"
+      :good-type="selectedDeclarationGoodType"
+      @saved="load"
+    />
   </app-panel>
 </template>
 
@@ -46,6 +54,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import { SystemFormats } from "@/application/common/const.ts";
 import type { DeliveryBookingFileDto } from "@/application/api/deliveryBookingApi";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
+import DeliveryBookingDeclarationElementsDialog from "@/application/view/domain/delivery/DeliveryBookingDeclarationElementsDialog.vue";
 
 const props = defineProps<{
   bookingId: number | undefined;
@@ -54,6 +63,9 @@ const props = defineProps<{
 const rows = ref<DeliveryBookingFileDto[]>([]);
 const generating = ref(false);
 const selectedRow = ref<DeliveryBookingFileDto | null>(null);
+const declarationDialogVisible = ref(false);
+const selectedDeclarationFileId = ref<number | null>(null);
+const selectedDeclarationGoodType = ref<string | undefined>(undefined);
 
 const load = async () => {
   if (!props.bookingId) {
@@ -94,6 +106,16 @@ const handleExport = () => {
     return;
   }
   deliveryBookingApi.exportDocument(selectedRow.value.id);
+};
+
+const handleEditDeclarationElements = (row: DeliveryBookingFileDto) => {
+  if (!row?.id) {
+    notifier.messageWarning("请选择有效记录");
+    return;
+  }
+  selectedDeclarationFileId.value = row.id;
+  selectedDeclarationGoodType.value = row.goodType;
+  declarationDialogVisible.value = true;
 };
 
 watch(

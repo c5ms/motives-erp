@@ -10,6 +10,8 @@ import type { DeliveryBookingMarkBookedCommand } from "@/application/model/comma
 import type { DeliveryBookingMarkCargoReadyCommand } from "@/application/model/command/DeliveryBookingMarkCargoReadyCommand"
 import type { DeliveryBookingMarkShippedCommand } from "@/application/model/command/DeliveryBookingMarkShippedCommand"
 import type { DeliveryBookingMarkDeliveredCommand } from "@/application/model/command/DeliveryBookingMarkDeliveredCommand"
+import type { CusDeclareGoodDto } from "@/application/model/dto/CusDeclareGoodDto"
+import type { DeclarationElementTemplateDto } from "@/application/model/dto/DeclarationElementTemplateDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 export interface DeliveryBookingFileDto {
@@ -162,6 +164,20 @@ const deliveryBookingApi = {
     const bookingItem = itemNo ?? '';
     const label = encodeURIComponent(splitLabel ?? '');
     return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}&itemNo=${bookingItem}`);
+  },
+
+  listDeclarationGoods(bookingFileId: number) {
+    return client.get<CusDeclareGoodDto[]>(`deliveryBooking.listDeclarationGoods?bookingFileId=${bookingFileId}`);
+  },
+
+  updateDeclarationElement(command: { cusDeclareGoodId: number; stuff?: string; goodsSpec?: string; goodsModel?: string; goodsBrand?: string; type: string; styleId?: number; materialId?: number }) {
+    return client.post('deliveryBooking.updateDeclarationElement', command);
+  },
+
+  getLatestDeclarationElementTemplate(type: string, styleId?: number, materialId?: number) {
+    const style = styleId ?? '';
+    const material = materialId ?? '';
+    return client.get<DeclarationElementTemplateDto>(`deliveryBooking.getLatestDeclarationElementTemplate?type=${type}&styleId=${style}&materialId=${material}`);
   },
 };
 

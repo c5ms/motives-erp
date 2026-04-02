@@ -74,6 +74,7 @@ import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue"
 import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
+import DeclarationElementTemplateMgr from "@/application/view/manager/DeclarationElementTemplateMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -165,6 +166,7 @@ export default createApplication({
       children: [
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
+        {label: "申报要素", name: SystemPages.declaration_element_template_mgr, path: "/DeclarationElementTemplateMgr", component: DeclarationElementTemplateMgr},
         {label: "报关委托", name: SystemPages.cus_exp_request_mgr, path: "/CusExpRequestMgr", component: CusExpRequestMgr},
         {label: "报关受理", name: SystemPages.cus_exp_dec_mgr, path: "/CusExpDecMgr", component: CusExpDecMgr},
         {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},

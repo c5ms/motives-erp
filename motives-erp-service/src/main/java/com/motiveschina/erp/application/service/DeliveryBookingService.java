@@ -12,9 +12,13 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.customs.sas.CusDeclareGood;
+import com.motiveschina.erp.domain.customs.sas.CusDeclareGoodRepository;
 import com.motiveschina.erp.domain.customs.sas.CusDeclareHead;
 import com.motiveschina.erp.domain.customs.sas.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplate;
+import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplateRepository;
+import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
@@ -26,8 +30,10 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRep
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
@@ -76,7 +82,11 @@ public class DeliveryBookingService {
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
+    private final CusDeclareGoodRepository cusDeclareGoodRepository;
     private final CompanyConverter companyConverter;
+    private final DeclarationElementTemplateRepository declarationElementTemplateRepository;
+    private final StyleRepository styleRepository;
+    private final MaterialRepository materialRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
@@ -666,6 +676,7 @@ public class DeliveryBookingService {
             good.setOriginCountry(supplier != null ? supplier.getCountry() : null);
             good.setStuff(mat != null ? mat.getComposition() : null);
             good.setGdsModelDesc(mat != null ? mat.getSpecification() : null);
+            good.setMaterialId(mat != null ? mat.getId() : null);
             head.getCusDeclareGoods().add(good);
             totalPack = totalPack.add(a.shipQty());
             totalGross = totalGross.add(a.totalGross());
@@ -729,6 +740,7 @@ public class DeliveryBookingService {
             good.setDeclPrice(declUnitPrice);
             good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
             good.setOriginCountry(factory != null ? factory.getCountry() : null);
+            good.setStyleId(style != null ? style.getId() : null);
             head.getCusDeclareGoods().add(good);
             if (a.shipQty() > 0) totalPack = totalPack.add(BigDecimal.valueOf(a.shipQty()));
             totalGross = totalGross.add(a.totalGross());
@@ -1617,5 +1629,91 @@ public class DeliveryBookingService {
         shipment.setSplitLabel(splitLabel);
         shipment.setItemNo(itemNo);
         materialPurchaseShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDeclarationElement(DeclarationElementUpdateCommand command) {
+        var good = cusDeclareGoodRepository.findById(command.getCusDeclareGoodId()).orElse(null);
+        if (good == null) return;
+
+        good.setStuff(command.getStuff());
+        good.setGoodsSpec(command.getGoodsSpec());
+        good.setGoodsModel(command.getGoodsModel());
+        good.setGoodsBrand(command.getGoodsBrand());
+        cusDeclareGoodRepository.save(good);
+
+        var template = new DeclarationElementTemplate();
+        template.setType(command.getType());
+        if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
+            template.setStyle(styleRepository.require(command.getStyleId()));
+        } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
+            template.setMaterial(materialRepository.require(command.getMaterialId()));
+        }
+        template.setStuff(command.getStuff());
+        template.setGoodsSpec(command.getGoodsSpec());
+        template.setGoodsModel(command.getGoodsModel());
+        template.setGoodsBrand(command.getGoodsBrand());
+        declarationElementTemplateRepository.save(template);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<DeclarationElementTemplateDto> getLatestDeclarationElementTemplate(DeclarationElementType type, Long styleId, Long materialId) {
+        if (type == DeclarationElementType.BULK && styleId != null) {
+            return declarationElementTemplateRepository.findFirstByStyle_IdOrderByCreateAtDesc(styleId)
+                .map(this::toDeclarationElementTemplateDto);
+        } else if (type == DeclarationElementType.MATERIAL && materialId != null) {
+            return declarationElementTemplateRepository.findFirstByMaterial_IdOrderByCreateAtDesc(materialId)
+                .map(this::toDeclarationElementTemplateDto);
+        }
+        return Optional.empty();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CusDeclareGoodDto> listDeclarationGoods(Long bookingFileId) {
+        var file = deliveryBookingFileRepository.findById(bookingFileId).orElse(null);
+        if (file == null || file.getCusDeclareHead() == null) {
+            return List.of();
+        }
+        var head = file.getCusDeclareHead();
+        var goods = cusDeclareGoodRepository.findByCusDeclareHead(head);
+        return goods.stream().map(this::toCusDeclareGoodDto).toList();
+    }
+
+    private CusDeclareGoodDto toCusDeclareGoodDto(CusDeclareGood good) {
+        var dto = new CusDeclareGoodDto();
+        dto.setId(good.getId());
+        dto.setGdsNo(good.getGdsNo());
+        dto.setGdsHsCode(good.getGdsHsCode());
+        dto.setGdsName(good.getGdsName());
+        dto.setGdsModelDesc(good.getGdsModelDesc());
+        dto.setDeclQty(good.getDeclQty());
+        dto.setDeclUnit(good.getDeclUnit());
+        dto.setDeclCurr(good.getDeclCurr());
+        dto.setDeclPrice(good.getDeclPrice());
+        dto.setDeclPriceTotal(good.getDeclPriceTotal());
+        dto.setOriginCountry(good.getOriginCountry());
+        dto.setStuff(good.getStuff());
+        dto.setGoodsSpec(good.getGoodsSpec());
+        dto.setGoodsModel(good.getGoodsModel());
+        dto.setGoodsBrand(good.getGoodsBrand());
+        dto.setStyleId(good.getStyleId());
+        dto.setMaterialId(good.getMaterialId());
+        return dto;
+    }
+
+    private DeclarationElementTemplateDto toDeclarationElementTemplateDto(DeclarationElementTemplate template) {
+        var dto = new DeclarationElementTemplateDto();
+        dto.setId(template.getId());
+        dto.setVersion(template.getVersion());
+        dto.setType(template.getType());
+        dto.setStyleId(template.getStyle() != null ? template.getStyle().getId() : null);
+        dto.setMaterialId(template.getMaterial() != null ? template.getMaterial().getId() : null);
+        dto.setStuff(template.getStuff());
+        dto.setGoodsSpec(template.getGoodsSpec());
+        dto.setGoodsModel(template.getGoodsModel());
+        dto.setGoodsBrand(template.getGoodsBrand());
+        dto.setRemark(template.getRemark());
+        dto.setCreateAt(template.getCreateAt());
+        return dto;
     }
 }

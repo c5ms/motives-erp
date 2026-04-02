@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
+import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
@@ -214,5 +215,26 @@ public class DeliveryBookingController {
                                                 @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel,
                                                 @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
         deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
+    }
+
+    @Operation(summary = "更新申报要素")
+    @PostMapping("deliveryBooking.updateDeclarationElement")
+    public void updateDeclarationElement(@Valid @RequestBody DeclarationElementUpdateCommand command) {
+        deliveryBookingService.updateDeclarationElement(command);
+    }
+
+    @Operation(summary = "获取最新申报要素")
+    @GetMapping("deliveryBooking.getLatestDeclarationElementTemplate")
+    public java.util.Optional<DeclarationElementTemplateDto> getLatestDeclarationElementTemplate(
+            @Parameter(description = "类型（BULK/MATERIAL）") @RequestParam DeclarationElementType type,
+            @Parameter(description = "款式ID") @RequestParam(required = false) Long styleId,
+            @Parameter(description = "物料ID") @RequestParam(required = false) Long materialId) {
+        return deliveryBookingService.getLatestDeclarationElementTemplate(type, styleId, materialId);
+    }
+
+    @Operation(summary = "获取订舱单据下的报关商品列表")
+    @GetMapping("deliveryBooking.listDeclarationGoods")
+    public List<CusDeclareGoodDto> listDeclarationGoods(@Parameter(description = "订舱单据ID") @RequestParam Long bookingFileId) {
+        return deliveryBookingService.listDeclarationGoods(bookingFileId);
     }
 }

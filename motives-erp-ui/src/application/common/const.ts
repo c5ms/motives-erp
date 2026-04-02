@@ -86,6 +86,7 @@ export const SystemPages = {
   cus_exp_dec_mgr:             'cus.exp.dec.manager',
   sas_npts_eml_mgr:            'sas.npts.eml.manager',
   sas_invt_head_mgr:           'sas.invt.head.manager',
+  declaration_element_template_mgr: 'declaration.element.template.manager',
 
   // 库存
   bulk_material_stock_mgr:      'bulk.material.stock',

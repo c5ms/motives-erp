@@ -85,6 +85,7 @@ import BulkShipmentCostStatus from "@/application/model/enums/BulkShipmentCostSt
 import ProductionSettlementStatus from "@/application/model/enums/ProductionSettlementStatus.ts";
 import PaymentRequestStatus from "@/application/model/enums/PaymentRequestStatus.ts";
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
+import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -175,5 +176,6 @@ export default {
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
+  DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
 };
 
