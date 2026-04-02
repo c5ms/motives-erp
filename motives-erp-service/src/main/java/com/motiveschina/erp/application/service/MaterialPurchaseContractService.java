@@ -97,7 +97,7 @@ public class MaterialPurchaseContractService {
         contract.setLightSource(dto.getLightSource());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
-        if(contract.getCurrency().equals(SystemConstants.COUNTRY_CN)){
+        if(contract.getCurrency().equals(SystemConstants.CURRENCY_CNY)){
             contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
         }
 

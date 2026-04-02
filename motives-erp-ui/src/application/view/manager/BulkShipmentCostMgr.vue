@@ -30,30 +30,22 @@
 
       <template #data>
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="状态" prop="status" width="90" align="center" fixed="left">
-            <template #default="{row}">
-              <app-dict-render :dictionary="SysDictionary.BulkShipmentCostStatus" :value="row.status"/>
-            </template>
-          </el-table-column>
+          <el-table-column label="状态" prop="status" width="90" align="center" fixed="left" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentCostStatus)"/>
           <el-table-column label="编号" prop="no" width="150" fixed="left"
             :formatter="appGridFormatter.link(handleOpen)"/>
-          <el-table-column label="客户" width="120">
-            <template #default="{row}">{{ row.customer?.shortName ?? '-' }}</template>
-          </el-table-column>
-          <el-table-column label="款号" width="100">
-            <template #default="{row}">{{ row.style?.styleNo ?? '-' }}</template>
-          </el-table-column>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="出货单数" width="90" align="center">
             <template #default="{row}">{{ row.shipments?.length ?? 0 }}</template>
           </el-table-column>
           <el-table-column label="总数量" prop="totalShipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="总成本" prop="totalCost" width="110" align="right" :formatter="appGridFormatter.money(2)"/>
           <el-table-column label="单位成本" prop="unitCost" width="100" align="right" :formatter="appGridFormatter.money(2)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" align="center" :formatter="appGridFormatter.date()"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>
               <el-button type="primary" link @click="handleOpen(row)">详情</el-button>
-              <el-button v-if="row.$action?.delete" type="danger" link @click="handleDelete(row)">删除</el-button>
+              <el-button :disabled="!row.$action?.delete?.allow" type="danger" link @click="handleDelete(row)">删除</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -149,7 +141,6 @@ import AppGridView from '@/framework/component/AppGridView.vue'
 import AppGridParam from '@/framework/component/AppGridParam.vue'
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue'
 import AppDictSelect from '@/framework/component/AppDictSelect.vue'
-import AppDictRender from '@/framework/component/AppDictRender.vue'
 import useDataGrid from '@/framework/util/useDataGrid'
 import useDataGridParams from '@/framework/util/useDataGridParams'
 import useDataEditor from '@/framework/util/useDataEditor'
@@ -167,10 +158,10 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
 import BulkShipmentCostEdit from '@/application/view/domain/shipment/BulkShipmentCostEdit.vue'
 import { get } from '@vueuse/core'
 
-const { id, backToList, openById } = useOpenById()
+const { id, backToList, openById,onBackToList } = useOpenById()
 const creator = useDataEditor<{ customerId?: number; styleId?: number }>()
 const grid = useDataGrid<BulkShipmentCostDto>()
-const params = useDataGridParams<BulkShipmentCostQuery>({ createAtStart: undefined, createAtEnd: undefined })
+const params = useDataGridParams<BulkShipmentCostQuery>({})
 const createForm = useTemplateRef<FormInstance>('createForm')
 const availableShipments = ref<BulkShipmentDto[]>([])
 const loadingAvailable = ref(false)
@@ -246,8 +237,6 @@ const save = async () => {
     creator.close()
     Notifier.messageSuccess('创建成功')
     openById(saved.id)
-  } catch (error) {
-    Notifier.showError(error as Error)
   } finally {
     creator.finishWriting()
   }
@@ -255,14 +244,12 @@ const save = async () => {
 
 const handleDelete = async (row: BulkShipmentCostDto) => {
   await Notifier.messageConfirm('确定删除？')
-  try {
     await bulkShipmentCostApi.delete(row.id!)
     Notifier.messageSuccess('已删除')
     await query()
-  } catch (error) {
-    Notifier.showError(error as Error)
-  }
 }
 
 onMounted(query)
+
+onBackToList(() => query())
 </script>

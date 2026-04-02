@@ -110,4 +110,7 @@ public class ProductionSettlementDto {
     @JsonProperty("$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionSettlementAction action;
+
+    @Schema(description = "是否已付款", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean isPaid;
 }

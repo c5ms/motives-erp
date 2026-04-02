@@ -1,7 +1,7 @@
 ---
-
-## name: backend-development
+name: backend-development
 description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领域实体、Service、Controller、DTO 或修改后端业务逻辑。不用于前端页面、数据库设计或运维脚本。
+---
 
 # 后端开发
 
@@ -44,12 +44,12 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 
 
 
-| 模板            | 文件                                  |
-| ------------- | ----------------------------------- |
-| 简单模式（实体）      | `assets/simple-mode-entity.java`    |
-| 简单模式（Service） | `assets/simple-mode-service.java`   |
-| 高级模式（实体）      | `assets/advanced-mode-entity.java`  |
-| 高级模式（Service） | `assets/advanced-mode-service.java` |
+| 模板            | 文件                                        |
+| ------------- | ----------------------------------------- |
+| 简单模式（实体）      | `assets/simple-mode-entity-template.java`    |
+| 简单模式（Service） | `assets/simple-mode-service-template.java`   |
+| 高级模式（实体）      | `assets/advanced-mode-entity-template.java`  |
+| 高级模式（Service） | `assets/advanced-mode-service-template.java` |
 
 
 ## 依赖方向
@@ -64,8 +64,8 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 | 调用方            | 仅允许调用                        | 禁止                           |
 | -------------- | ---------------------------- | ---------------------------- |
 | **Controller** | Service                      | Converter、Repository、Manager |
-| **Service**    | Repository、Manager、Converter | Controller、其它 Service        |
-| **Manager**    | Repository、领域实体              | Service、Controller、Converter |
+| **Service**    | Repository、Manager、Converter | Controller、其它 Service、`EntityManager` |
+| **Manager**    | Repository、领域实体              | Service、Controller、Converter、`EntityManager` |
 | **Converter**  | 模型类、Repository（仅 id→Vo）      | Service、Manager              |
 
 
@@ -93,7 +93,7 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 
 | 要求级别    | 内容                                                                                              |
 | ------- | ----------------------------------------------------------------------------------------------- |
-| **强约束** | 分层依赖：Controller → Service → Repository/Manager/Converter，禁止 Controller 直连 Repository、Service 互调 |
+| **强约束** | 分层依赖：Controller → Service → Repository/Manager/Converter，禁止 Controller 直连 Repository、Service 互调；**禁止** Service/Manager 注入 `jakarta.persistence.EntityManager`（见 `references/dependencies.md`） |
 | **建议**  | 分包贴近业务域；命名贴近业务语义；跨聚合逻辑建议放 Manager                                                               |
 | **不强求** | 完整聚合、领域事件、战术模式全套、所有逻辑写实体                                                                        |
 
@@ -104,6 +104,7 @@ description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领�
 - **Service 负责转换**：使用 Converter 完成实体↔DTO
 - **状态流转方法可写实体**：低成本高复用的 submit()、revoke()、tidy() 可放实体；复杂编排放 Service
 - **应用用例写在 Service**：跨聚合编排、外部调用协调（必要时可引入 Manager）
+- **禁止直接依赖 `EntityManager`**：应用层（`application.service` / `manager`）不得注入 `EntityManager`；持久化、引用代理、flush/refresh 等通过 **Repository** 与实体生命周期约定完成。反例：`com.motiveschina.erp.application.service.BulkShipmentCostService` 中字段 `entityManager` 调用 `getReference`、`flush`、`refresh`、`clear`
 - **避免魔法值**：单号用 `DomainConstants.BIZ_XXX`，状态用枚举
 - **优先使用 Hutool**：减少手写 null 检查，代码更简洁可靠
 

@@ -11,39 +11,26 @@
 
 ### Backend (motives-erp-service)
 
-```bash
+```powershell
 # Build
-mvn clean compile                  # Compile only
-mvn clean package                  # Build jar (skip tests)
-mvn clean package -DskipTests      # Build jar (explicit skip)
-mvn clean install                  # Install to local repo
-
-# Run
-mvn spring-boot:run                # Run application (dev profile default)
-
-# Test
-mvn test                           # Run all tests
-mvn test -Dtest=ClassName          # Run single test class
-mvn test -Dtest=ClassName#method   # Run single test method
-
-# Profiles
-mvn clean package -Pdev            # Dev profile
-mvn clean package -Ptest           # Test profile
-mvn clean package -Pwith-docker    # Build with Docker image
+./mvnw.cmd clean compile                  # Compile only
+./mvnw.cmd clean package                  # Build jar (skip tests)
+./mvnw.cmd clean package -DskipTests      # Build jar (explicit skip)
+./mvnw.cmd clean install                  # Install to local repo
 ```
 
 ### Frontend (motives-erp-ui)
 
 ```bash
 # Development
-npm run dev                        # Start dev server (Vite)
+pnpm run dev                        # Start dev server (Vite)
 
 # Build
-npm run build                      # Build for production
-npm run preview                    # Preview production build
+pnpm run build                      # Build for production
+pnpm run preview                    # Preview production build
 
 # Type check (no explicit lint command configured)
-npx vue-tsc --noEmit               # Type check only
+pnpm vue-tsc --noEmit               # Type check only
 ```
 
 ## Skills 使用
@@ -52,10 +39,10 @@ npx vue-tsc --noEmit               # Type check only
 
 | 任务类型 | Skill | 何时使用 |
 |----------|-------|----------|
-| 功能/产品设计 | `product-design` | 页面/后台方案、场景与流程、交互与信息架构（非编码） |
+| 功能设计（小任务） | `feature-design` | 单页面/单功能优化、字段新增（非编码） |
+| 模块设计（大任务） | `module-design` | 新模块开发：设计方案落盘 doc |
 | 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
 | 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
-| 重命名/移动 | `refactoring` | 重命名类/文件、移动包/目录 |
 | 代码评审 | `code-review` | PR 审查、代码质量检查 |
 | UML 图 | `uml-diagrams` | 领域模型、流程图（PlantUML） |
 
@@ -129,12 +116,10 @@ npx vue-tsc --noEmit               # Type check only
 4. 按 Skill 中的工作流程和模板执行
 5. **更新 Memory**（若可用且有重要信息）：记录决策、方案、里程碑
 
-
-
 <!-- gitnexus:start -->
 # GitNexus MCP
 
-This project is indexed by GitNexus as **motives-erp** (7407 symbols, 21071 relationships, 300 execution flows).
+This project is indexed by GitNexus as **motives-erp** (7440 symbols, 21445 relationships, 300 execution flows).
 
 ## Always Start Here
 

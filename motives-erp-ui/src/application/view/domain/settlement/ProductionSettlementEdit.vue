@@ -14,6 +14,10 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" text/>
         </hero-stat>
+        <hero-stat label="付款状态">
+          <el-tag v-if="detail.data?.isPaid" type="success" size="small">已付款</el-tag>
+          <el-tag v-else type="info" size="small">未付款</el-tag>
+        </hero-stat>
         <hero-stat label="结算日期">{{ settlementDateDisplay }}</hero-stat>
         <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
         <hero-stat label="出货单数">{{ detail.data?.shipments?.length ?? 0 }}</hero-stat>

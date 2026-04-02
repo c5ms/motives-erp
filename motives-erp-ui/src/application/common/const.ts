@@ -3,7 +3,11 @@ export const SystemFormats = {
   datetime: 'YYYY-MM-DD HH:mm:ss',
 }
 
-/** 境内发票金额：人民币符号 + 两位小数 */
+export const SystemCurrency = {
+  USD: 'USD',
+  CNY: 'CNY',
+}
+
 export const InvoiceCnyMoney = {currency: 'CNY', digits: 2}
 
 export const SystemDefaults={
@@ -40,6 +44,7 @@ export const SystemPages = {
   material_dev_order_mgr:      'material.dev.order.manager',
   material_register_order_mgr: 'material.register.order.manager',
   clause_mgr:                  'clause.manager',
+  exchange_rate_mgr:           'exchange.rate.manager',
   biz_dict_mgr:                'biz.dict.manager',
   style_mgr:                   'style.manager',
 

@@ -229,7 +229,6 @@ public class PaymentRequestService {
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto revoke(Long id) {
         var paymentRequest = paymentRequestRepository.require(id);
-        AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可撤销");
 
         paymentRequestManager.revokeSettlements(paymentRequest);
         paymentRequest.revoke();

@@ -43,5 +43,6 @@ export interface ProductionSettlementDto {
   settler?: string;
   shipments?: BulkShipmentDto[];
   settlementFees?: ProductionSettlementFeeDto[];
+  isPaid?: boolean;
   $action?: ProductionSettlementAction;
 }

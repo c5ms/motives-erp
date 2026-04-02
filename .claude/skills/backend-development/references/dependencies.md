@@ -13,8 +13,8 @@
 | 调用方 | 仅允许调用 | 禁止 |
 |--------|------------|------|
 | **Controller** | Service | Converter、Repository、Manager、infra；其它 Controller |
-| **Service** | Repository、Manager、infra、Converter | Controller；其它 Service |
-| **Manager** | Repository、领域实体、infra | Service、Controller、Converter；其它 Manager |
+| **Service** | Repository、Manager、infra、Converter | Controller；其它 Service；**`EntityManager`** |
+| **Manager** | Repository、领域实体、infra | Service、Controller、Converter；其它 Manager；**`EntityManager`** |
 | **Converter** | 模型类（DTO/VO/实体）、BeanUtil、ModelMapper、Repository | Service、Manager |
 
 ## 核心约定
@@ -95,3 +95,25 @@ public class BulkOrderService {
 ```
 
 > **说明**：Manager 是建议而非强制；简单跨聚合逻辑可直接在 Service 内完成。
+
+## 禁止注入 `EntityManager`
+
+应用层（Service、Manager）**不得**注入 `jakarta.persistence.EntityManager`。需要加载关联、批量写库、`flush`/`refresh`/`clear` 等，应通过 **Repository**（及项目内 `DomainRepository`、自定义 `@Query` 等）表达，避免绕过仓储层直接操作持久化上下文。
+
+❌ **反例：`BulkShipmentCostService`**
+
+该类中注入 `EntityManager`，使用 `getReference`、`flush`、`refresh`、`clear` 等——**禁止作为新代码的写法**；重构时应改为 Repository 方法或框架/实体侧支持的等价能力。
+
+```java
+// ❌ 禁止：Service 内持有 EntityManager
+private final EntityManager entityManager;
+
+void example() {
+    var x = entityManager.getReference(Customer.class, id);
+    entityManager.flush();
+    entityManager.refresh(cost);
+    entityManager.clear();
+}
+```
+
+✅ **正确方向**：在对应 `XxxRepository` 中提供 `getReference`/`save`/`saveAll` 等封装，或调整事务边界与级联策略，使 Service 只依赖仓储接口。

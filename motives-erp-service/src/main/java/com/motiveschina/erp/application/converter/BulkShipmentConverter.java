@@ -84,7 +84,7 @@ public class BulkShipmentConverter {
         dto.setItemNo(shipment.getItemNo());
 
         // 成本单信息
-        var cost = shipment.getCost();
+        var cost = shipment.getShipmentCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
             dto.setCostId(cost.getId());

@@ -267,10 +267,10 @@ public class BulkShipmentCostConverter {
         dto.setShipQuantity(entity.getShipQuantity());
         dto.setShipDate(entity.getShipDate());
         dto.setIsFinal(entity.getIsFinal());
-        dto.setIsCost(entity.getCost() != null);
-        dto.setCostId(Optional.ofNullable(entity.getCost()).map(DomainRoot::getId).orElse(null));
-        dto.setCostNo(Optional.ofNullable(entity.getCost()).map(c -> c.getNo().toString()).orElse(null));
-        dto.setCostStatus(Optional.ofNullable(entity.getCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
+        dto.setIsCost(entity.getShipmentCost() != null);
+        dto.setCostId(Optional.ofNullable(entity.getShipmentCost()).map(DomainRoot::getId).orElse(null));
+        dto.setCostNo(Optional.ofNullable(entity.getShipmentCost()).map(c -> c.getNo().toString()).orElse(null));
+        dto.setCostStatus(Optional.ofNullable(entity.getShipmentCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
 
         dto.setMaterialCostUsd(entity.getMaterialCostUsd());
         dto.setProcessingCost(entity.getProcessingCost());

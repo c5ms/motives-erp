@@ -37,6 +37,7 @@ export interface MaterialPurchaseSettlementDto {
   settlementDate: string;
   settler: string;
   items: MaterialPurchaseReceiptItemDto[];
+  isPaid?: boolean;
   $action?: {
     edit: boolean;
     submit: boolean;
