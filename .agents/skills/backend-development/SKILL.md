@@ -1,7 +1,7 @@
 ---
-
-## name: backend-development
+name: backend-development
 description: 为 motives-erp 开发 Spring Boot 后端代码。用于创建领域实体、Service、Controller、DTO 或修改后端业务逻辑。不用于前端页面、数据库设计或运维脚本。
+---
 
 # 后端开发
 

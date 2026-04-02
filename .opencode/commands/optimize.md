@@ -1,10 +1,10 @@
 ---
-description: 优化现有的功能
+description: 优化现有功能。
 agent: plan
 ---
 
-# design
+# optimize
 
-- 判断是前端还是后端优化
-- 则运用  `feature-design` 技能分析方案。
- 
+适用场景：功能已上线但需改进（性能/体验/可维护性）
+
+运用 `feature-design` 分析优化方案，产出改进设计。

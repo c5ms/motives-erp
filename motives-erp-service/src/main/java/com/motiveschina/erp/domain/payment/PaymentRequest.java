@@ -72,7 +72,6 @@ public class PaymentRequest extends AbstractDomainRoot {
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == PaymentRequestStatus.SUBMITTED || this.status == PaymentRequestStatus.PAID, "只有已提交或已付款可撤销");
         this.status = PaymentRequestStatus.DRAFT;
         this.submittedAt = null;
         this.paidAt = null;
