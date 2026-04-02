@@ -8,7 +8,7 @@
 
 - [ ] 所有业务对象都已建模为实体（聚合根、子实体、值对象）
 - [ ] 每个实体有明确的包路径（如 `com.motiveschina.erp.domain.xxx`）
-- [ ] 每个实体有明确的继承关系（AbstractDomainRoot / AbstractDomainItem 等）
+- [ ] 每个实体有明确的继承关系（参考项目已有基类）
 - [ ] 实体字段覆盖所有业务属性（与前端字段表逐一对照）
 - [ ] 外部关联使用 `@ManyToOne(fetch = FetchType.LAZY)` 而非 Long ID
 - [ ] 实体代码完整（字段、关联、JPA 注解、索引）
@@ -43,9 +43,9 @@
 
 ## 6. 与现有模式的一致性
 
-- [ ] 实体风格与项目已有实体一致（参考 BulkShipment、MaterialPrice）
-- [ ] 状态标记模式一致（参考 BulkShipment#isSettled → 用 Boolean 字段）
-- [ ] Repository 命名规范一致（findAvailableXxxForYxx）
+- [ ] 实体风格与项目已有实体一致
+- [ ] 状态标记模式一致（Boolean 字段表示状态标记）
+- [ ] Repository 命名规范一致
 - [ ] 简单状态赋值方法可放实体，复杂业务逻辑放 Service
 
 ## 7. 实施步骤合理性
