@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Schema(description = "生产核料单")
@@ -57,7 +56,4 @@ public class ProductionMaterialReturnDto {
 
     @Schema(description = "状态")
     private ProductionMaterialReturnStatus status;
-
-    @Schema(description = "核料明细")
-    private List<ProductionMaterialReturnItemDto> items;
 }

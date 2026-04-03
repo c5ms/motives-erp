@@ -281,6 +281,16 @@ public class ProductionSchedule extends AbstractDomainRoot {
         this.tidy();
     }
 
+    public void updateDeliveredQuantity() {
+        if (CollectionUtils.isEmpty(this.items)) {
+            this.deliveredQty = 0;
+        } else {
+            this.deliveredQty = this.items.stream()
+                .mapToInt(item -> item.getDeliveredQty() != null ? item.getDeliveredQty() : 0)
+                .sum();
+        }
+    }
+
     public void addItem(ProductionScheduleItem item) {
         if (!this.items.contains(item)) {
             this.items.add(item);

@@ -16,8 +16,6 @@ import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRe
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -365,45 +363,6 @@ public class StockManager {
             stock.validateCanCancel();
             boolean hasOutAfter = stockTransactionRepository.hasOutTransactionAfter(stock.getId(), tx.getId());
             AssertionUtils.mustNot(hasOutAfter, "样衣出库后存在新的出库记录，无法撤销");
-            stockTransactionRepository.delete(tx);
-            tidyStock(stock);
-        }
-    }
-
-    public void confirmProductionMaterialReturn(ProductionMaterialReturn doc) {
-        if (doc == null || CollectionUtils.isEmpty(doc.getItems())) {
-            return;
-        }
-        for (ProductionMaterialReturnItem item : doc.getItems()) {
-            if (item.getStockId() == null) {
-                continue;
-            }
-            var stock = stockRepository.findById(item.getStockId()).orElse(null);
-            if (stock == null) {
-                continue;
-            }
-            BigDecimal qty = item.getActualConsumeQty() != null ? item.getActualConsumeQty() : BigDecimal.ZERO;
-            if (qty.compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-            AssertionUtils.must(!Boolean.TRUE.equals(stock.getLocked()), "库存已被锁定，无法操作");
-            AssertionUtils.must(stock.getQuantity() != null && stock.getQuantity().getAvailableQty() != null && stock.getQuantity().getAvailableQty().compareTo(qty) >= 0, "可用数量不足");
-            var transaction = StockTransaction.out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, qty);
-            transaction.setProductionReturn(doc);
-            transaction.setProductionReturnItem(item);
-            stockTransactionRepository.save(transaction);
-            tidyStock(stock);
-        }
-    }
-
-    public void cancelProductionMaterialReturn(ProductionMaterialReturn doc) {
-        if (doc == null || doc.getId() == null) {
-            return;
-        }
-        var logs = stockTransactionRepository.findByDirectionAndBizAndProductionReturn_Id(
-            StockTransactionType.OUT, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, doc.getId());
-        for (StockTransaction tx : logs) {
-            var stock = stockRepository.require(tx.getStock().getId());
             stockTransactionRepository.delete(tx);
             tidyStock(stock);
         }

@@ -8,8 +8,10 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.manager.BulkShipmentValidator;
+import com.motiveschina.erp.application.service.manager.ShipmentManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
@@ -42,12 +44,14 @@ public class BulkShipmentService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final BulkOrderItemRepository bulkOrderItemRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
     private final BulkShipmentValidator bulkShipmentValidator;
     private final DeliveryRequestRepository deliveryRequestRepository;
+    private final ShipmentManager shipmentManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipmentDto save(BulkShipmentDto dto) {
@@ -87,6 +91,7 @@ public class BulkShipmentService {
                 for (BulkOrderItem orderItem : bulkOrder.getItems()) {
                     var shipmentItem = new BulkShipmentItem();
                     shipmentItem.setBulkShipment(shipment);
+                    shipmentItem.setBulkOrderItem(orderItem);
                     shipmentItem.setSize(orderItem.getSize());
                     shipmentItem.setColor(orderItem.getColor());
                     shipmentItem.setShipQuantity(0);
@@ -177,7 +182,8 @@ public class BulkShipmentService {
         bulkShipmentValidator.validate(schedule);
         shipment.ship();
         bulkShipmentRepository.save(shipment);
-        updateScheduleItemDeliveredQty(shipment, true);
+        
+        shipmentManager.recalculateDeliveredQuantity(schedule);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -186,33 +192,14 @@ public class BulkShipmentService {
         Long deliveryRequestId = shipment.getDeliveryRequestId();
         shipment.revoke();
         bulkShipmentRepository.save(shipment);
-        updateScheduleItemDeliveredQty(shipment, false);
+        
+        shipmentManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
+        
         if (deliveryRequestId != null) {
             var request = deliveryRequestRepository.require(deliveryRequestId);
             var added = bulkShipmentRepository.findByDeliveryRequestId(deliveryRequestId);
             request.update(added);
             deliveryRequestRepository.save(request);
-        }
-    }
-
-    private void updateScheduleItemDeliveredQty(BulkShipment shipment, boolean isAdd) {
-        var scheduleId = shipment.getProductionSchedule() != null ? shipment.getProductionSchedule().getId() : null;
-        if (scheduleId == null) return;
-
-        for (BulkShipmentItem item : shipment.getItems()) {
-            var scheduleItem = productionScheduleItemRepository
-                .findByScheduleIdAndSizeAndColor(scheduleId, item.getSize(), item.getColor())
-                .orElse(null);
-            if (scheduleItem != null) {
-                var currentQty = scheduleItem.getDeliveredQty() != null ? scheduleItem.getDeliveredQty() : 0;
-                var shipQty = item.getShipQuantity() != null ? item.getShipQuantity() : 0;
-                if (isAdd) {
-                    scheduleItem.setDeliveredQty(currentQty + shipQty);
-                } else {
-                    scheduleItem.setDeliveredQty(Math.max(0, currentQty - shipQty));
-                }
-                productionScheduleItemRepository.save(scheduleItem);
-            }
         }
     }
 
@@ -236,6 +223,12 @@ public class BulkShipmentService {
             item.setColor(itemDto.getColor());
             item.setShipQuantity(itemDto.getShipQuantity());
             item.setRemark(itemDto.getRemark());
+            
+            if (itemDto.getBulkOrderItemId() != null) {
+                var bulkOrderItem = bulkOrderItemRepository.require(itemDto.getBulkOrderItemId());
+                item.setBulkOrderItem(bulkOrderItem);
+            }
+            
             saved.add(bulkShipmentConverter.toItemDto(item));
         }
 

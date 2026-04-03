@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
@@ -52,7 +53,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MaterialDemandCalculator {
+public class MaterialCalculator {
 
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
@@ -641,5 +642,120 @@ public class MaterialDemandCalculator {
             return new ProductionDemandResult(List.of(), 0, 0);
         }
 
+    }
+
+    // ==================== 核料计算 ====================
+
+    /**
+     * 计算核料时的理论消耗（分SKU计算）
+     * <p>
+     * 计算公式：理论消耗 = Σ (每个BulkOrderItem的已走货数量 × 该Item的大货单耗)
+     * </p>
+     *
+     * @param request 生产物料需求
+     * @return 理论消耗数量
+     */
+    public BigDecimal calculateExpectedConsumeQty(ProductionMaterialRequest request) {
+        if (request.getItems() == null || request.getItems().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        BigDecimal totalConsumeQty = BigDecimal.ZERO;
+
+        for (ProductionMaterialRequestItem item : request.getItems()) {
+            var scheduleItem = item.getProductionScheduleItem();
+            if (scheduleItem == null) {
+                continue;
+            }
+
+            Integer deliveredQty = scheduleItem.getDeliveredQty();
+            BigDecimal consumption = item.getProductionConsumption();
+            
+            if (deliveredQty == null || deliveredQty <= 0 || consumption == null) {
+                continue;
+            }
+            
+            BigDecimal itemConsumeQty = BigDecimal.valueOf(deliveredQty).multiply(consumption);
+            totalConsumeQty = totalConsumeQty.add(itemConsumeQty);
+        }
+
+        return totalConsumeQty;
+    }
+
+    // ==================== 走货成本物料解析 ====================
+
+    /**
+     * 解析走货明细涉及的物料ID集合（分SKU精确解析）
+     * <p>
+     * 仅解析物料ID，不计算消耗量。适用于尾柜出账等只需知道涉及哪些物料的场景。
+     * </p>
+     */
+    public Set<Long> resolveMaterialIds(List<BulkMaterial> bulkMaterials, List<BulkShipmentItem> items) {
+        Set<Long> result = new HashSet<>();
+
+        for (var item : items) {
+            var bulkOrderItem = item.getBulkOrderItem();
+            if (bulkOrderItem == null) continue;
+
+            for (var material : bulkMaterials) {
+                resolveMaterial(material, bulkOrderItem)
+                    .map(Material::getId)
+                    .ifPresent(result::add);
+            }
+        }
+
+        return result;
+    }
+
+    // ==================== 走货成本物料消耗计算 ====================
+
+    /**
+     * 计算走货成本时的物料消耗量（分SKU精确解析）
+     * <p>
+     * 计算公式：物料消耗 = Σ (每个ShipmentItem的走货数量 × 该Item对应的大货单耗)
+     * </p>
+     * <p>
+     * 与 ShipmentCostManager 原方法相比，此方法增加了 SKU 精确解析：
+     * 对于 SKU 模式的 BulkMaterial，会根据 BulkOrderItem 的属性解析出实际物料
+     * </p>
+     *
+     * @param bulkMaterials BOM物料列表
+     * @param items         走货明细列表
+     * @return Map<物料ID, 总消耗量>
+     */
+    public Map<Long, BigDecimal> calculateMaterialConsumption(
+            List<BulkMaterial> bulkMaterials,
+            List<BulkShipmentItem> items) {
+
+        Map<Long, BigDecimal> result = new HashMap<>();
+
+        for (var item : items) {
+            var itemQty = item.getShipQuantity();
+            if (itemQty == null || itemQty <= 0) {
+                continue;
+            }
+
+            var bulkOrderItem = item.getBulkOrderItem();
+            if (bulkOrderItem == null) {
+                continue;
+            }
+
+            for (var material : bulkMaterials) {
+                var resolved = resolveMaterial(material, bulkOrderItem);
+                if (resolved.isEmpty()) {
+                    continue;
+                }
+
+                var productionConsumption = material.getProductionConsumption();
+                if (productionConsumption == null) {
+                    continue;
+                }
+
+                var consume = NumberUtil.mul(productionConsumption, BigDecimal.valueOf(itemQty));
+                result.merge(resolved.get().getId(), consume, BigDecimal::add);
+            }
+        }
+
+        return result;
     }
 }

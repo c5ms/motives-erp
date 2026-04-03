@@ -64,4 +64,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
            "AND s.status = 'EFFECTIVE' " +
            "AND s.isSettled = true")
     List<BulkShipment> findAvailableForCost(@Param("customerId") Long customerId, @Param("styleId") Long styleId);
+
+    @Query("SELECT s FROM BulkShipment s LEFT JOIN FETCH s.items WHERE s.productionSchedule.id = :scheduleId AND s.status = :status")
+    List<BulkShipment> findByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
 }

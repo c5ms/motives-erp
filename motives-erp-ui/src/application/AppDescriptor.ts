@@ -140,7 +140,7 @@ export default createApplication({
       label: "生产",
       icon: markRaw(Operation),
       children: [
-        {label: "排产管理", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "生产管理", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "用料管理", name: SystemPages.production_material_request_mgr, path: "/ProductionMaterialRequestMgr", component: ProductionMaterialRequestMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},

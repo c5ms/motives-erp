@@ -26,7 +26,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="Calendar"/>
-          <span>大货生产</span>
+          <span>生产管理</span>
         </div>
       </template>
 

@@ -12,6 +12,7 @@ import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 export interface ProductionMaterialRequestDto {
   id?: number;
   version?: number;
+  materialId?: number;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
   productionDemandQty?: number;
@@ -26,6 +27,13 @@ export interface ProductionMaterialRequestDto {
   factory?: Partial<FactoryDto>;
   schedule?: Partial<ProductionScheduleDto>;
   items?: Array<ProductionMaterialRequestItemDto>;
+  returnId?: number;
+  expectedConsumeQty?: number;
+  expectedRemainQty?: number;
+  actualRemainQty?: number;
+  actualConsumeQty?: number;
+  businessRemark?: string;
+  factoryRemark?: string;
 }
 
 export interface ProductionMaterialRequestItemDto {

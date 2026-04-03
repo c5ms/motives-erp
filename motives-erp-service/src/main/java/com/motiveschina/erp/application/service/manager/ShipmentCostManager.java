@@ -3,9 +3,8 @@ package com.motiveschina.erp.application.service.manager;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.ledger.MaterialLedger;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
@@ -21,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -29,184 +29,132 @@ public class ShipmentCostManager {
     private final MaterialLedgerRepository ledgerRepository;
     private final MaterialLedgerTransactionRepository transactionRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
+    private final MaterialCalculator materialCalculator;
 
-    public List<BulkMaterialCost> calculateMaterialCosts(
-            BulkShipment bulkShipment,
-            boolean isFinal) {
-
+    public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment bulkShipment) {
         AssertionUtils.must(bulkShipment != null, "出货单不能为空");
         AssertionUtils.must(bulkShipment.getProductionSchedule() != null, "出货单未关联排产");
 
         var schedule = bulkShipment.getProductionSchedule();
         var items = bulkShipment.getItems();
-
         AssertionUtils.must(items != null && !items.isEmpty(), "出货明细不能为空");
 
-        var bulkMaterials = bulkMaterialRepository.findByBomIdAndConfirmed(
-            schedule.getBulkOrder().getBom().getId());
+        var bomId = schedule.getBulkOrder().getBom().getId();
+        var bulkMaterials = bulkMaterialRepository.findByBomIdAndConfirmed(bomId);
+        var scheduleId = schedule.getId();
+        var isFinal = Boolean.TRUE.equals(bulkShipment.getIsFinal());
 
-        Map<Long, BigDecimal> materialConsumption = calculateMaterialConsumption(
-            bulkMaterials, items);
+        if (isFinal) {
+            return finalShipmentOut(scheduleId, materialCalculator.resolveMaterialIds(bulkMaterials, items));
+        }
 
+        Map<Long, BigDecimal> materialConsumption = materialCalculator.calculateMaterialConsumption(bulkMaterials, items);
         List<BulkMaterialCost> result = new ArrayList<>();
-
         for (var entry : materialConsumption.entrySet()) {
-            var materialId = entry.getKey();
-            var requiredQty = entry.getValue();
-
-            var costs = isFinal
-                ? finalShipmentOut(bulkShipment, schedule.getId(), materialId)
-                : fifoOut(bulkShipment, schedule.getId(), materialId, requiredQty);
-
-            result.addAll(costs);
+            result.addAll(fifoOut(scheduleId, entry.getKey(), entry.getValue()));
         }
-
         return result;
     }
 
-    private Map<Long, BigDecimal> calculateMaterialConsumption(
-            List<BulkMaterial> bulkMaterials,
-            List<BulkShipmentItem> items) {
+    public void effectShipmentCost(List<BulkMaterialCost> materialCosts, LocalDate shipDate) {
+        for (var cost : materialCosts) {
+            var existing = transactionRepository.findByBulkMaterialCostId(cost.getId());
+            AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
 
-        Map<Long, BigDecimal> result = new java.util.HashMap<>();
+            cost.setShipDate(shipDate);
 
-        for (var item : items) {
-            var itemQty = item.getShipQuantity();
-            if (itemQty == null || itemQty <= 0) continue;
+            var ledger = ledgerRepository.findByReceiptItemId(cost.getReceiptItem().getId()).orElse(null);
+            if (ledger == null) continue;
 
-            for (var material : bulkMaterials) {
-                if (material.getMaterial() == null || material.getProductionConsumption() == null) continue;
+            var transaction = MaterialLedgerTransaction.out(
+                MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
+            transaction.setLedger(ledger);
+            transaction.setBulkMaterialCostId(cost.getId());
+            transactionRepository.save(transaction);
 
-                var consume = NumberUtil.mul(material.getProductionConsumption(), BigDecimal.valueOf(itemQty));
-                result.merge(material.getMaterial().getId(), consume, BigDecimal::add);
+            ledger.ledgerOut(MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate, cost.getId());
+            ledgerRepository.save(ledger);
+        }
+    }
+
+    public void revokeShipmentCost(List<BulkMaterialCost> materialCosts) {
+        for (var cost : materialCosts) {
+            var transactions = transactionRepository.findByBulkMaterialCostId(cost.getId());
+            for (var transaction : transactions) {
+                var ledger = transaction.getLedger();
+                transactionRepository.delete(transaction);
+
+                ledger.getTransactions().removeIf(t -> t.getId().equals(transaction.getId()));
+                ledger.recalculateBalance();
+                ledgerRepository.save(ledger);
             }
         }
-
-        return result;
     }
 
-    private List<BulkMaterialCost> fifoOut(
-            BulkShipment bulkShipment,
-            Long productionScheduleId,
-            Long materialId,
-            BigDecimal requiredConsumeQty) {
+    private List<BulkMaterialCost> fifoOut(Long scheduleId, Long materialId, BigDecimal requiredConsumeQty) {
+        var ledgers = findLedgersSorted(scheduleId, materialId);
+        if (ledgers.isEmpty()) return List.of();
 
-        var ledgers = ledgerRepository
-            .findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
-                productionScheduleId,
-                materialId,
-                BigDecimal.ZERO
-            )
-            .stream()
-            .sorted(Comparator.comparing(
-                ledger -> ledger.getSettlement().getSettlementDate(),
-                Comparator.nullsLast(Comparator.naturalOrder())
-            ))
-            .toList();
-
-        if (ledgers.isEmpty()) {
-            return List.of();
-        }
-
-        var material = ledgers.get(0).getMaterial();
-        var conversionRate = material != null && material.getConversionRate() != null
-            ? material.getConversionRate()
-            : BigDecimal.ONE;
-
-        var requiredLedgerQty = NumberUtil.div(requiredConsumeQty, conversionRate);
+        var conversionRate = getConversionRate(ledgers);
+        var remainingLedgerQty = NumberUtil.div(requiredConsumeQty, conversionRate);
 
         List<BulkMaterialCost> result = new ArrayList<>();
-        BigDecimal remainingLedgerQty = requiredLedgerQty;
-
         for (var ledger : ledgers) {
-            var availableLedgerQty = ledger.getBalanceQty();
-            if (NumberUtil.isLessOrEqual(availableLedgerQty, BigDecimal.ZERO)) {
-                continue;
-            }
+            var availableQty = ledger.getBalanceQty();
+            if (NumberUtil.isLessOrEqual(availableQty, BigDecimal.ZERO)) continue;
 
-            var deductLedgerQty = NumberUtil.min(remainingLedgerQty, availableLedgerQty);
+            var deductLedgerQty = NumberUtil.min(remainingLedgerQty, availableQty);
             var deductConsumeQty = NumberUtil.mul(deductLedgerQty, conversionRate);
-
-            var cost = createMaterialCost(ledger, deductConsumeQty, deductLedgerQty, conversionRate);
-            result.add(cost);
+            result.add(createMaterialCost(ledger, deductConsumeQty, deductLedgerQty, conversionRate));
 
             remainingLedgerQty = NumberUtil.sub(remainingLedgerQty, deductLedgerQty);
-            if (NumberUtil.isLessOrEqual(remainingLedgerQty, BigDecimal.ZERO)) {
-                break;
-            }
+            if (NumberUtil.isLessOrEqual(remainingLedgerQty, BigDecimal.ZERO)) break;
         }
-
         return result;
     }
 
-    private List<BulkMaterialCost> finalShipmentOut(
-            BulkShipment bulkShipment,
-            Long productionScheduleId,
-            Long materialId) {
-
-        var ledgers = ledgerRepository
-            .findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
-                productionScheduleId,
-                materialId,
-                BigDecimal.ZERO
-            );
-
-        if (ledgers.isEmpty()) {
-            return List.of();
-        }
-
-        var material = ledgers.get(0).getMaterial();
-        var conversionRate = material != null && material.getConversionRate() != null
-            ? material.getConversionRate()
-            : BigDecimal.ONE;
-
+    private List<BulkMaterialCost> finalShipmentOut(Long scheduleId, Set<Long> materialIds) {
         List<BulkMaterialCost> result = new ArrayList<>();
+        for (var materialId : materialIds) {
+            var ledgers = findLedgers(scheduleId, materialId);
+            if (ledgers.isEmpty()) continue;
 
-        for (var ledger : ledgers) {
-            var ledgerQty = ledger.getBalanceQty();
-            if (NumberUtil.isLessOrEqual(ledgerQty, BigDecimal.ZERO)) {
-                continue;
+            var conversionRate = getConversionRate(ledgers);
+            for (var ledger : ledgers) {
+                var ledgerQty = ledger.getBalanceQty();
+                if (NumberUtil.isLessOrEqual(ledgerQty, BigDecimal.ZERO)) continue;
+
+                var consumeQty = NumberUtil.mul(ledgerQty, conversionRate);
+                result.add(createMaterialCost(ledger, consumeQty, ledgerQty, conversionRate));
             }
-
-            var consumeQty = NumberUtil.mul(ledgerQty, conversionRate);
-
-            var cost = createMaterialCost(ledger, consumeQty, ledgerQty, conversionRate);
-            result.add(cost);
         }
-
         return result;
     }
 
-    private BulkMaterialCost createMaterialCost(
-            MaterialLedger ledger,
-            BigDecimal consumeQty,
-            BigDecimal ledgerQty,
-            BigDecimal conversionRate) {
-
+    private BulkMaterialCost createMaterialCost(MaterialLedger ledger, BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
         var receiptItem = ledger.getReceiptItem();
         var material = receiptItem.getMaterial();
+        var receipt = receiptItem.getReceipt();
+        var contract = receipt != null ? receipt.getContract() : null;
 
         var cost = new BulkMaterialCost();
-
         cost.setReceiptItem(receiptItem);
-
-        cost.setReceipt(receiptItem.getReceipt());
+        cost.setReceipt(receipt);
         cost.setSettlement(receiptItem.getSettlement());
         cost.setProductionSchedule(receiptItem.getProductionSchedule());
-        cost.setMaterial(receiptItem.getMaterial());
+        cost.setMaterial(material);
         cost.setSupplier(receiptItem.getSupplier());
         cost.setFactory(receiptItem.getReceiveFactory());
         cost.setCustomer(receiptItem.getCustomer());
         cost.setStyle(receiptItem.getStyle());
         cost.setBulkOrder(receiptItem.getBulkOrder());
-        cost.setContract(receiptItem.getReceipt() != null ? receiptItem.getReceipt().getContract() : null);
-        cost.setCompany(cost.getContract() != null ? cost.getContract().getCompany() : null);
-        cost.setCurrency(cost.getContract() != null ? cost.getContract().getCurrency() : null);
+        cost.setContract(contract);
+        cost.setCompany(contract != null ? contract.getCompany() : null);
+        cost.setCurrency(contract != null ? contract.getCurrency() : null);
 
         cost.setConversionRate(conversionRate);
         cost.setPurchaseUnit(material != null ? material.getPurchaseUnit() : null);
         cost.setBaseUnit(material != null ? material.getBaseUnit() : null);
-
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
         cost.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
@@ -215,60 +163,25 @@ public class ShipmentCostManager {
         return cost;
     }
 
-    public void effectShipmentCost(
-            List<BulkMaterialCost> materialCosts,
-            LocalDate shipDate) {
-
-        for (var cost : materialCosts) {
-            var existing = transactionRepository.findByBulkMaterialCostId(cost.getId());
-            AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
-
-            cost.setShipDate(shipDate);
-
-            var ledger = ledgerRepository
-                .findByReceiptItemId(cost.getReceiptItem().getId())
-                .orElse(null);
-
-            if (ledger == null) {
-                continue;
-            }
-
-            var transaction = MaterialLedgerTransaction.out(
-                MaterialLedgerBizType.SHIPMENT,
-                cost.getLedgerQty(),
-                cost.getConsumeAmount(),
-                shipDate
-            );
-            transaction.setLedger(ledger);
-            transaction.setBulkMaterialCostId(cost.getId());
-            transactionRepository.save(transaction);
-
-            ledger.ledgerOut(
-                MaterialLedgerBizType.SHIPMENT,
-                cost.getLedgerQty(),
-                cost.getConsumeAmount(),
-                shipDate,
-                cost.getId()
-            );
-            ledgerRepository.save(ledger);
-        }
+    private List<MaterialLedger> findLedgers(Long scheduleId, Long materialId) {
+        return ledgerRepository.findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
+            scheduleId, materialId, BigDecimal.ZERO);
     }
 
-    public void revokeShipmentCost(List<BulkMaterialCost> materialCosts) {
-        for (var cost : materialCosts) {
-            var transactions = transactionRepository
-                .findByBulkMaterialCostId(cost.getId());
+    private List<MaterialLedger> findLedgersSorted(Long scheduleId, Long materialId) {
+        return findLedgers(scheduleId, materialId).stream()
+            .sorted(Comparator.comparing(
+                ledger -> ledger.getSettlement().getSettlementDate(),
+                Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
+    }
 
-            for (var transaction : transactions) {
-                var ledger = transaction.getLedger();
-
-                transactionRepository.delete(transaction);
-
-                ledger.getTransactions().removeIf(t ->
-                    t.getId().equals(transaction.getId()));
-                ledger.recalculateBalance();
-                ledgerRepository.save(ledger);
-            }
-        }
+    // 同一 materialId 在不同台帐中换算率一致
+    private BigDecimal getConversionRate(List<MaterialLedger> ledgers) {
+        if (ledgers.isEmpty()) return BigDecimal.ONE;
+        var material = ledgers.get(0).getMaterial();
+        return material != null && material.getConversionRate() != null
+            ? material.getConversionRate()
+            : BigDecimal.ONE;
     }
 }

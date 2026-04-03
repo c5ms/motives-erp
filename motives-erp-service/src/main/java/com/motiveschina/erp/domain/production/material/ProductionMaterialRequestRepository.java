@@ -14,6 +14,9 @@ public interface ProductionMaterialRequestRepository extends DomainRepository<Pr
 
     List<ProductionMaterialRequest> findByScheduleId(Long scheduleId);
 
+    @Query("SELECT r FROM ProductionMaterialRequest r WHERE r.returnDoc.id = :returnId")
+    List<ProductionMaterialRequest> findByReturnId(@Param("returnId") Long returnId);
+
     void deleteByScheduleId(Long scheduleId);
 
     @Modifying

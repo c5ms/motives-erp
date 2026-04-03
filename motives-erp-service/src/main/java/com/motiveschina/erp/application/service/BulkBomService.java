@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
-import com.motiveschina.erp.application.service.manager.MaterialDemandCalculator;
+import com.motiveschina.erp.application.service.manager.MaterialCalculator;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -57,7 +57,7 @@ public class BulkBomService {
 
     private final MaterialManager materialManager;
     private final ProductionManager productionManager;
-    private final MaterialDemandCalculator materialDemandCalculator;
+    private final MaterialCalculator materialCalculator;
 
     private final BulkBomConverter bulkBomConverter;
     private final BulkOrderConverter bulkOrderConverter;
@@ -222,14 +222,14 @@ public class BulkBomService {
             .distinct()
             .toList();
         for (var orderId : orphanOrderIds) {
-            materialDemandCalculator.removePurchaseDemand(bulkOrderRepository.require(orderId));
+            materialCalculator.removePurchaseDemand(bulkOrderRepository.require(orderId));
         }
 
         var effectiveOrders = orders.stream().filter(BulkOrder::isEffective).toList();
         var invalidOrders = orders.stream().filter(o -> !o.isEffective()).toList();
 
         for (var order : invalidOrders) {
-            materialDemandCalculator.removePurchaseDemand(order);
+            materialCalculator.removePurchaseDemand(order);
         }
 
         var materials = bom.getGroups().stream()
@@ -238,14 +238,14 @@ public class BulkBomService {
 
         for (var material : materials) {
             for (var order : effectiveOrders) {
-                materialDemandCalculator.calculatePurchaseDemand(material, order);
+                materialCalculator.calculatePurchaseDemand(material, order);
             }
         }
 
         for (var order : effectiveOrders) {
             var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
             for (var schedule : schedules) {
-                materialDemandCalculator.calculateProductionDemand(schedule, materials);
+                materialCalculator.calculateProductionDemand(schedule, materials);
             }
         }
 
