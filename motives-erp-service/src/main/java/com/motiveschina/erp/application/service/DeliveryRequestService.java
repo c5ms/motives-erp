@@ -26,6 +26,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.Subquery;
@@ -399,7 +400,7 @@ public class DeliveryRequestService {
         Set<Long> alreadyAddedItemIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(MaterialPurchaseShipment::getReceiptItem)
             .filter(Objects::nonNull)
-            .map(item -> item.getId())
+            .map(AbstractDomainRoot::getId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
         var availableItems = receiptItemRepository.findItemsForShipment(MaterialPurchaseReceiptStatus.EFFECTIVE);

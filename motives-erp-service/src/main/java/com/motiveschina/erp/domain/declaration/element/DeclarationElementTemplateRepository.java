@@ -14,9 +14,9 @@ public interface DeclarationElementTemplateRepository extends DomainRepository<D
 
     Optional<DeclarationElementTemplate> findFirstByMaterial_IdOrderByCreateAtDesc(Long materialId);
 
-    @Query("SELECT t FROM DeclarationElementTemplate t WHERE " +
+    @Query("SELECT t FROM DeclarationElementTemplate t LEFT JOIN t.style s LEFT JOIN t.material m WHERE " +
            "(:type IS NULL OR t.type = :type) AND " +
-           "(:keyword IS NULL OR t.style.styleNo LIKE %:keyword% OR t.material.code LIKE %:keyword%)")
+           "(:keyword IS NULL OR s.styleName LIKE CONCAT('%', :keyword, '%') OR m.invoiceName LIKE CONCAT('%', :keyword, '%'))")
     Page<DeclarationElementTemplate> query(@Param("type") DeclarationElementType type,
                                            @Param("keyword") String keyword,
                                            Pageable pageable);

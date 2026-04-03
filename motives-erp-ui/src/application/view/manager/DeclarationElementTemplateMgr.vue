@@ -9,7 +9,7 @@
           </el-select>
         </app-grid-param>
         <app-grid-param label="关键词">
-          <el-input v-model="params.query.keyword" clearable placeholder="款号/物料编码"/>
+          <el-input v-model="params.query.keyword" clearable placeholder="款式名称/物料名称"/>
         </app-grid-param>
       </template>
 
@@ -25,11 +25,6 @@
       <template #data>
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeclarationElementType)" label="类型" prop="type" width="100"/>
-          <el-table-column label="款号/物料编码" width="150">
-            <template #default="{ row }">
-              {{ row.style?.styleNo || row.material?.code || '' }}
-            </template>
-          </el-table-column>
           <el-table-column label="款式名称/物料名称" min-width="200">
             <template #default="{ row }">
               {{ row.style?.styleName || row.material?.invoiceName || '' }}
