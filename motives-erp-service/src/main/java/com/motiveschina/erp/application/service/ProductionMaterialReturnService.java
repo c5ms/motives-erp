@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.manager.MaterialCalculator;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
@@ -38,6 +39,7 @@ public class ProductionMaterialReturnService {
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
     private final MaterialCalculator materialCalculator;
+    private final StockManager stockManager;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto create(CreateProductionMaterialReturnCommand command) {
@@ -175,6 +177,9 @@ public class ProductionMaterialReturnService {
         schedule.setStockStatus(CompleteStatus.COMPLETED);
         productionScheduleRepository.save(schedule);
 
+        // 调用 StockManager 生成余料库存
+        stockManager.processProductionReturn(returnDoc, requests);
+
         return productionMaterialReturnConverter.toDto(returnDoc);
     }
 
@@ -194,6 +199,9 @@ public class ProductionMaterialReturnService {
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.setStockStatus(CompleteStatus.ONGOING);
         productionScheduleRepository.save(schedule);
+
+        // 调用 StockManager 扣减生成的余料库存
+        stockManager.revokeProductionReturn(returnDoc);
 
         return productionMaterialReturnConverter.toDto(returnDoc);
     }

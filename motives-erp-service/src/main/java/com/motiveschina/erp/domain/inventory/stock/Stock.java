@@ -213,4 +213,23 @@ public class Stock extends AbstractDomainRoot {
             default -> StockType.BULK_MATERIAL;
         };
     }
+
+    public static Stock createForLeftover(com.motiveschina.erp.domain.production.material.ProductionMaterialRequest request, LocalDateTime stockInTime) {
+        Stock newStock = new Stock();
+        newStock.status = StockStatus.NORMAL;
+        newStock.stockType = StockType.BULK_LEFTOVER;
+        newStock.material = request.getMaterial();
+        newStock.supplier = request.getSupplier();
+        newStock.factory = request.getFactory();
+        newStock.bulkOrder = request.getBulkOrder();
+        newStock.customer = request.getCustomer();
+        newStock.unitPrice = BigDecimal.ZERO; // 余料单价可默认为 0，后续迭代可引入单价逻辑
+        newStock.quantity = StockQty.zero();
+        newStock.totalValue = BigDecimal.ZERO;
+        newStock.shared = false;
+        newStock.locked = false;
+        newStock.stockInTime = stockInTime != null ? stockInTime : LocalDateTime.now();
+        newStock.stockOutTime = null;
+        return newStock;
+    }
 }

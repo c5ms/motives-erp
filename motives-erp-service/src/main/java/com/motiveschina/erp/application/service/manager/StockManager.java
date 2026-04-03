@@ -20,6 +20,12 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+
+import cn.hutool.core.util.NumberUtil;
+
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -224,6 +230,43 @@ public class StockManager {
             transaction.setCollateOrder(order);
             transaction.setCollateOrderItem(item);
             stockTransactionRepository.save(transaction);
+            tidyStock(stock);
+        }
+    }
+
+    public void processProductionReturn(ProductionMaterialReturn returnDoc, List<ProductionMaterialRequest> requests) {
+        if (returnDoc == null || CollectionUtils.isEmpty(requests)) {
+            return;
+        }
+        LocalDate businessDate = LocalDate.now();
+
+        for (ProductionMaterialRequest request : requests) {
+            BigDecimal actualRemainQty = request.getActualRemainQty() != null ? request.getActualRemainQty() : BigDecimal.ZERO;
+            // 生成余料库存
+            if (NumberUtil.isGreater(actualRemainQty, BigDecimal.ZERO)) {
+                Stock leftoverStock = Stock.createForLeftover(request, LocalDateTime.now());
+                stockRepository.save(leftoverStock);
+                var inTx = StockTransaction.in(leftoverStock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, actualRemainQty, businessDate);
+                inTx.setProductionReturn(returnDoc);
+                stockTransactionRepository.save(inTx);
+                tidyStock(leftoverStock);
+            }
+        }
+    }
+
+    public void revokeProductionReturn(ProductionMaterialReturn returnDoc) {
+        if (returnDoc == null || returnDoc.getId() == null) {
+            return;
+        }
+        
+        // 撤销 IN 交易（扣除生成的余料库存）
+        List<StockTransaction> inTransactions = stockTransactionRepository.findByDirectionAndBizAndProductionReturn_Id(
+                StockTransactionType.IN, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, returnDoc.getId());
+        for (StockTransaction inTx : inTransactions) {
+            var stock = inTx.getStock();
+            var rollbackOutTx = StockTransaction.out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, inTx.getChangeQty().abs(), inTx.getBusinessDate());
+            rollbackOutTx.setProductionReturn(returnDoc);
+            stockTransactionRepository.save(rollbackOutTx);
             tidyStock(stock);
         }
     }
