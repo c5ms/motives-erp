@@ -6,17 +6,16 @@
 - **先 Skill 再写**：写代码前必须先看对应 Skill，禁止凭惯性开发新范式
 - **避免过度设计**：不预写未来代码；能一行不拆行；如无必要不写注释
 - **禁止魔法值**：使用 const、枚举、SysDictionary
+- **精简注释**：添加必要的注释，避免重复或复杂的注释，对业务字段要描述其业务含义
+- **业务语义化**：对业务字段进行语义化命名，避免使用技术术语
 
-## Build/Lint/Test Commands
+```## Build/Lint/Test Commands
 
 ### Backend (motives-erp-service)
 
 ```powershell
 # Build
-./mvnw.cmd clean compile                  # Compile only
-./mvnw.cmd clean package                  # Build jar (skip tests)
-./mvnw.cmd clean package -DskipTests      # Build jar (explicit skip)
-./mvnw.cmd clean install                  # Install to local repo
+./mvnw clean compile                  # Compile only
 ```
 
 ### Frontend (motives-erp-ui)
@@ -37,14 +36,13 @@ pnpm vue-tsc --noEmit               # Type check only
 
 **执行任务前先读取对应 Skill：**
 
-| 任务类型 | Skill | 何时使用 |
-|----------|-------|----------|
-| 功能设计（小任务） | `feature-design` | 单页面/单功能优化、字段新增（非编码） |
-| 模块设计（大任务） | `module-design` | 新模块开发：设计方案落盘 doc |
-| 前端页面/组件 | `frontend-development` | 列表页、详情页、弹窗、表单 |
-| 后端实体/Service | `backend-development` | 领域实体、Service、Controller、DTO |
-| 代码评审 | `code-review` | PR 审查、代码质量检查 |
-| UML 图 | `uml-diagrams` | 领域模型、流程图（PlantUML） |
+| 你要做的事 | 读这个 Skill |
+|-----------|-------------|
+| 开发后端代码（实体、Service、Controller） | `dev-backend` |
+| 开发前端页面（列表、详情、弹窗） | `dev-frontend` |
+| 设计单功能优化方案 | `design-feature` |
+| 设计新模块完整方案 | `design-module` |
+| 评审代码质量 | `review` |
 
 **最佳实践：**
 1. **先 Skill 后写**：接到需求后先确定任务类型，读取对应 Skill
@@ -101,8 +99,8 @@ pnpm vue-tsc --noEmit               # Type check only
 
 详细的代码结构、工具使用、场景方案已迁移到各 Skills 的 `references/` 目录：
 
-- 前端约定 → `.agents/skills/frontend-development/references/`
-- 后端约定 → `.agents/skills/backend-development/references/`
+- 前端约定 → `.agents/skills/dev-frontend/references/`
+- 后端约定 → `.agents/skills/dev-backend/references/`
 
 ## GitNexus
 

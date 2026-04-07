@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -20,8 +19,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "material_purchase_schedule")
@@ -67,7 +64,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     // 用途 大货采购/客户备料/自主备料/物料销售
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     // 采购物料
     @ManyToOne(fetch = FetchType.LAZY)
@@ -112,17 +109,9 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
-    // 附加费用 = 附加费用合计
-    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal extraAmount = BigDecimal.ZERO;
-
     // 合同总金额 含税总额/不含税总额/税额
     @Embedded
     private ContractAmount contractAmount = ContractAmount.empty();
-
-    // 附加费用
-    @OneToMany(mappedBy = "purchaseSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialPurchaseFee> purchaseFees = new ArrayList<>();
 
     // 备注
     @Column(name = "remark", length = 500)
@@ -142,7 +131,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     public void clearContract() {
         this.contract = null;
         this.contractEntry = null;
-        this.purchaseFees.clear();
     }
 
     // 整理数据：计算有效数量、采购金额、合同金额等
@@ -159,14 +147,13 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
         }
 
         this.purchaseAmount = NumberUtil.mul(this.unitPrice,this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        this.extraAmount = this.purchaseFees.stream().map(MaterialPurchaseFee::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.status = MaterialPurchaseScheduleStatus.CONTRACT_PENDING;
         this.contractAmount = ContractAmount.empty();
 
         if (null != this.contract) {
             var taxRate = this.getContract().getTaxRate();
-            var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
+            var totalAmountWithTax = this.purchaseAmount;
             var contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
             var scheduleStatus = switch (this.contract.getStatus()) {
                 case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialPurchaseScheduleStatus.CONTRACT_DRAFT;
@@ -177,10 +164,5 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
             this.setStatus(scheduleStatus);
         }
 
-    }
-
-    public void removeFee(Long feeId) {
-        this.purchaseFees.removeIf(fee -> fee.hasTheSameId(feeId));
-        this.tidy();
     }
 }

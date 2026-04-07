@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.DeliverySettlementDto;
 import com.motiveschina.erp.application.model.dto.DeliverySettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementRequestOrderDto;
@@ -14,7 +15,6 @@ import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -32,7 +32,6 @@ public class DeliverySettlementRequestConverter {
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
     private final FactoryRepository factoryRepository;
-    private final ModelMapper modelMapper;
 
     public DeliverySettlementDto toDto(SettlementRequest settlement) {
         if (settlement == null) return null;
@@ -60,12 +59,12 @@ public class DeliverySettlementRequestConverter {
             deliveryBookingRepository.findById(settlement.getDeliveryId()).ifPresent(deliveryBooking -> dto.setDeliveryOrderNo(deliveryBooking.getNo() != null ? deliveryBooking.getNo().toString() : null));
             bulkShipmentRepository.findById(settlement.getDeliveryId()).ifPresent(shipment -> {
                 var factoryId = shipment.getBulkOrder() != null && shipment.getBulkOrder().getTakingFactory() != null ? shipment.getBulkOrder().getTakingFactory().getId() : null;
-                dto.setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+                dto.setFactory(Optional.ofNullable(factoryId).flatMap(factoryRepository::findById).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
             });
         }
 
         if (settlement.getCustomer() != null) {
-            dto.setCustomer(modelMapper.map(settlement.getCustomer(), CustomerVo.class));
+            dto.setCustomer(BeanUtil.copyProperties(settlement.getCustomer(), CustomerVo.class));
         }
 
         List<SettlementRequestOrder> orders = settlementRequestOrderRepository.findBySettlementId(settlement.getId());
@@ -120,7 +119,7 @@ public class DeliverySettlementRequestConverter {
                     .setFeeType(feeType.get())
                     .setExpectedAmount(expectedAmount.get())
                     .setFeeRemark(feeRemark.get())
-                    .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+                    .setBulkOrder(Optional.ofNullable(item.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class)).orElse(null));
 
                 if (settlementOrderId != null && item.getDeliveryItemId() != null) {
                     var orderItem = orderItemMap.get(item.getDeliveryItemId());
@@ -165,6 +164,6 @@ public class DeliverySettlementRequestConverter {
 
     public List<BulkOrderVo> toBulkOrderVo(List<Long> bulkOrderIds) {
         if (bulkOrderIds == null || bulkOrderIds.isEmpty()) return Collections.emptyList();
-        return bulkOrderRepository.findAllById(bulkOrderIds).stream().map(o -> modelMapper.map(o, BulkOrderVo.class)).toList();
+        return bulkOrderRepository.findAllById(bulkOrderIds).stream().map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class)).toList();
     }
 }

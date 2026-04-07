@@ -5,8 +5,7 @@ import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -129,26 +128,6 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    public static Stock createForPurchaseReceipt(MaterialPurchaseReceiptItem item, BigDecimal unitPrice, LocalDateTime stockInTime) {
-        Stock newStock = new Stock();
-        newStock.status = StockStatus.NORMAL;
-        newStock.stockType = StockType.BULK_MATERIAL;
-        newStock.factory = item.getReceiveFactory();
-        newStock.material = item.getMaterial();
-        newStock.supplier = item.getSupplier();
-        newStock.unitPrice = unitPrice != null ? unitPrice : BigDecimal.ZERO;
-        newStock.quantity = StockQty.zero();
-        newStock.totalValue = BigDecimal.ZERO;
-        newStock.shared = false;
-        newStock.locked = false;
-        newStock.stockInTime = stockInTime != null ? stockInTime : LocalDateTime.now();
-        newStock.stockOutTime = null;
-        if (item.getProductionSchedule() != null) {
-            newStock.bulkOrder = item.getProductionSchedule().getBulkOrder();
-        }
-        return newStock;
-    }
-
     public static Stock createForSampleReceipt(SampleOrder order, SampleOrderReceipt receipt, Style style, Customer customer, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
@@ -205,19 +184,20 @@ public class Stock extends AbstractDomainRoot {
         AssertionUtils.must(quantity == null || quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
     }
 
-    public static StockType toStockType(MaterialRequestPurpose purpose) {
-        if (purpose == null) return StockType.BULK_MATERIAL;
+    public static StockType toStockType(MaterialPurchasePurpose purpose) {
+        if (purpose == null) {
+            throw new IllegalArgumentException("物料用途不能为空");
+        }
         return switch (purpose) {
-            case PREPARE_FOR_CUSTOMER -> StockType.CUSTOMER_PREPARE_MATERIAL;
-            case PREPARE_FOR_INTERNAL -> StockType.INTERNAL_PREPARE_MATERIAL;
-            default -> StockType.BULK_MATERIAL;
+            case PREPARE -> StockType.NORMAL_MATERIAL;
+            case BULK -> throw new IllegalArgumentException("大货物料不创建备料库存，目的: " + purpose);
         };
     }
 
     public static Stock createForLeftover(com.motiveschina.erp.domain.production.material.ProductionMaterialRequest request, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
-        newStock.stockType = StockType.BULK_LEFTOVER;
+        newStock.stockType = StockType.LEFTOVER_MATERIAL;
         newStock.material = request.getMaterial();
         newStock.supplier = request.getSupplier();
         newStock.factory = request.getFactory();

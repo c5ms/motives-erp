@@ -15,7 +15,6 @@ export interface MaterialPurchaseOrderDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   category?: string;
-  purpose?: string;
   status?: string;
   remark?: string;
   planFactoryId?: number;

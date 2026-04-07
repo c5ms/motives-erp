@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,7 +24,7 @@ public class MaterialPurchaseContractQuery {
     private Boolean isCustomerSpecified;
 
     @Schema(description = "采购原因")
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Schema(description = "往来账户ID")
     private Long companyId;

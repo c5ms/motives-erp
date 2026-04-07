@@ -55,11 +55,10 @@ customerDto = modelMapper.map(customer, CustomerDto.class);
 
 **模式 2：链式设置转换 (约 25%)**
 ```java
-// MaterialPurchaseOrderConverter.java
-return modelMapper.map(order, MaterialPurchaseOrderDto.class)
-    .setCustomerId(...)
-    .setCustomer(...)
-    .setItems(...);
+// MaterialPurchaseScheduleConverter.java
+return modelMapper.map(purchaseSchedule, MaterialPurchaseScheduleDto.class)
+    .setMaterial(...)
+    .setSupplier(...);
 ```
 
 **模式 3：List 子项转换 (约 10%)**
@@ -254,17 +253,17 @@ return BeanUtil.copyProperties(customer, CustomerDto.class);
 
 **Before:**
 ```java
-return modelMapper.map(order, MaterialPurchaseOrderDto.class)
-    .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
-    .setCustomer(Optional.ofNullable(order.getCustomer())
+return modelMapper.map(schedule, MaterialPurchaseScheduleDto.class)
+    .setCustomerId(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null)
+    .setCustomer(Optional.ofNullable(schedule.getCustomer())
         .map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
 ```
 
 **After:**
 ```java
-var dto = BeanUtil.copyProperties(order, MaterialPurchaseOrderDto.class);
-dto.setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null);
-dto.setCustomer(Optional.ofNullable(order.getCustomer())
+var dto = BeanUtil.copyProperties(schedule, MaterialPurchaseScheduleDto.class);
+dto.setCustomerId(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null);
+dto.setCustomer(Optional.ofNullable(schedule.getCustomer())
     .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 return dto;
 ```
@@ -315,71 +314,7 @@ public class CustomerConverter {
 }
 ```
 
-**完整迁移示例 - MaterialPurchaseOrderConverter：**
-
-```java
-@Component
-@RequiredArgsConstructor
-public class MaterialPurchaseOrderConverter {
-
-    // 删除: private final ModelMapper modelMapper;
-
-    public MaterialPurchaseOrderDto toDto(MaterialPurchaseOrder order) {
-        if (order == null) return null;
-
-        // 提取变量，链式改为分步设置
-        SasNptsEmlHeadVo planEmlHeadVo = null;
-        Long planEmlHeadId = null;
-        if (order.getPlanEmlHead() != null) {
-            planEmlHeadId = order.getPlanEmlHead().getId();
-            var vo = new SasNptsEmlHeadVo();
-            vo.setId(order.getPlanEmlHead().getId());
-            vo.setEmlNo(order.getPlanEmlHead().getEmlNo());
-            vo.setEmlType(order.getPlanEmlHead().getEmlType());
-            vo.setBizopEtpsNm(order.getPlanEmlHead().getBizopEtpsNm());
-            planEmlHeadVo = vo;
-        }
-
-        // 修改: modelMapper.map(order, MaterialPurchaseOrderDto.class)
-        var dto = BeanUtil.copyProperties(order, MaterialPurchaseOrderDto.class);
-        
-        // 链式改为分步设置
-        dto.setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null);
-        dto.setCustomer(Optional.ofNullable(order.getCustomer())
-            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
-        dto.setStyleId(order.getStyle() != null ? order.getStyle().getId() : null);
-        dto.setStyle(Optional.ofNullable(order.getStyle())
-            .map(s -> BeanUtil.copyProperties(s, StyleVo.class)).orElse(null));
-        dto.setPlanFactoryId(order.getPlanFactory() != null ? order.getPlanFactory().getId() : null);
-        dto.setPlanFactory(Optional.ofNullable(order.getPlanFactory())
-            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setPlanEmlHeadId(planEmlHeadId);
-        dto.setPlanEmlHead(planEmlHeadVo);
-        dto.setItems(toItemDtos(order.getItems()));
-        
-        return dto;
-    }
-
-    private List<MaterialPurchaseOrderItemDto> toItemDtos(List<MaterialPurchaseOrderItem> items) {
-        if (items == null || items.isEmpty()) return Collections.emptyList();
-        return items.stream().map(this::toItemDto).toList();
-    }
-
-    public MaterialPurchaseOrderItemDto toItemDto(MaterialPurchaseOrderItem item) {
-        if (item == null) return null;
-        // 修改: modelMapper.map(item, MaterialPurchaseOrderItemDto.class)
-        var dto = BeanUtil.copyProperties(item, MaterialPurchaseOrderItemDto.class);
-        dto.setMaterialId(item.getMaterial() != null ? item.getMaterial().getId() : null);
-        dto.setMaterial(Optional.ofNullable(item.getMaterial())
-            .map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
-        dto.setSupplierId(item.getSupplier() != null ? item.getSupplier().getId() : null);
-        dto.setSupplier(Optional.ofNullable(item.getSupplier())
-            .map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
-        return dto;
-    }
-
-}
-```
+**完整迁移示例：** 链式 Converter（如 `MaterialPurchaseScheduleConverter`）按上文「规则 2」将 `modelMapper.map` 换为 `BeanUtil.copyProperties` 后，再分步 `setXxx` 即可。
 
 ## 6. 迁移步骤
 
@@ -554,10 +489,9 @@ BeanUtil.copyToList(entities, Dto.class)
 
 ---
 
-#### 批次 3：采购订单模块（7个文件）
+#### 批次 3：采购订单模块（6个文件）
 **优先级：** 高
 **文件：**
-- [ ] MaterialPurchaseOrderConverter.java
 - [ ] MaterialPurchaseContractConverter.java
 - [ ] MaterialPurchaseScheduleConverter.java
 - [ ] MaterialDevOrderConverter.java
@@ -711,7 +645,6 @@ BeanUtil.copyToList(entities, Dto.class)
 - [ ] MaterialPurchaseContractConverter.java (部分迁移)
 - [ ] ProductionScheduleConverter.java
 - [ ] MaterialPurchaseScheduleConverter.java
-- [ ] MaterialPurchaseOrderConverter.java
 - [ ] LogisticsBillRequestConverter.java
 - [ ] DeliveryRequestConverter.java
 - [ ] DeliveryBookingFileConverter.java

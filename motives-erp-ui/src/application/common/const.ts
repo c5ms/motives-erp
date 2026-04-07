@@ -88,7 +88,7 @@ export const SystemPages = {
   sas_invt_head_mgr:           'sas.invt.head.manager',
 
   // 库存
-  bulk_material_stock_mgr:      'bulk.material.stock',
+  material_stock_mgr:           'material.stock.manager',
   garment_inventory_mgr:        'garment.inventory',
   sample_garment_inventory_mgr: 'sample.garment.inventory',
   material_inbound:             'material.inbound',

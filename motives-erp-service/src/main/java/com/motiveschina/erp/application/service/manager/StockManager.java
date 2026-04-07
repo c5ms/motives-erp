@@ -14,6 +14,8 @@ import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -43,6 +45,7 @@ public class StockManager {
     private final StockRepository stockRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private void tidyStock(Stock stock) {
         var stockId = stock.getId();
@@ -74,7 +77,19 @@ public class StockManager {
 
             AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于 0");
 
-            Stock stock = Stock.createForPurchaseReceipt(item, unitPrice, batchDate.atStartOfDay());
+            if (item.getContractEntry() == null || !item.getContractEntry().isPrepareMaterial()) {
+                continue;
+            }
+            var schedules = materialPurchaseScheduleRepository.findByContractEntryId(item.getContractEntry().getId());
+            var schedule = schedules.stream()
+                .filter(s -> s.getMaterial() != null && item.getMaterial() != null && s.getMaterial().hasTheSameId(item.getMaterial()))
+                .findFirst()
+                .orElse(null);
+
+            AssertionUtils.must(schedule != null, "找不到对应的采购计划");
+            AssertionUtils.must(schedule.getPurpose() != null, "采购计划缺少备料用途");
+
+            Stock stock = Stock.createForPurchase(schedule, item.getReceiveFactory(), unitPrice, batchDate.atStartOfDay());
             stockRepository.save(stock);
 
             StockTransaction transaction = StockTransaction.in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiveQty, batchDate);

@@ -36,12 +36,11 @@ import MaterialPurchaseScheduleStatus from "@/application/model/enums/MaterialPu
 import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
-import MaterialPurchaseOrderPurpose from "@/application/model/enums/MaterialPurchaseOrderPurpose.ts";
 import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
 import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
 import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
-import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
+import MaterialPurchasePurpose from "@/application/model/enums/MaterialPurchasePurpose.ts";
 import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
 import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
@@ -78,7 +77,7 @@ export default {
   BulkBomStatus: Dictionary.fromObject(BulkBomStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
-  MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
+  MaterialPurchasePurpose: Dictionary.fromObject(MaterialPurchasePurpose),
   MaterialPurchaseScheduleStatus: Dictionary.fromObject(MaterialPurchaseScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
@@ -105,7 +104,6 @@ export default {
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
   MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
-  MaterialPurchaseOrderPurpose: Dictionary.fromObject(MaterialPurchaseOrderPurpose),
   MaterialSampleOrderStatus: Dictionary.fromObject(MaterialSampleOrderStatus),
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),

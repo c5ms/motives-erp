@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -27,20 +28,11 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "供应商")
-    private SupplierVo supplier;
-
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户")
-    private CustomerVo customer;
-
     @Schema(description = "公司抬头ID")
     private Long companyId;
-
-    @Schema(description = "公司抬头")
-    private CompanyVo company;
 
     @Schema(description = "状态")
     private MaterialPurchaseContractStatus status;
@@ -53,6 +45,9 @@ public class MaterialPurchaseContractVo {
 
     @Schema(description = "签约地点")
     private String signingPlace;
+
+    @Schema(description = "签订日期")
+    private LocalDate signingDate;
 
     @Schema(description = "付款方式")
     private String paymentMethod;
@@ -70,10 +65,10 @@ public class MaterialPurchaseContractVo {
     private Boolean isCustomerSpecified;
 
     @Schema(description = "采购目的")
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Schema(description = "合同账期")
-    private String contractTerm;
+    private String paymentTerm;
 
     @Schema(description = "价格条款")
     private String incoterms;

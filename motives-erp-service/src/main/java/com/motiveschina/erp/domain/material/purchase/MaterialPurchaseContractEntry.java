@@ -109,7 +109,6 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
     // 增加采购数量
     public void merge(MaterialPurchaseSchedule schedule) {
         this.purchaseQty = this.purchaseQty.add(schedule.getPurchaseQuantity() == null ? BigDecimal.ZERO : schedule.getPurchaseQuantity());
-        this.extraAmount = this.extraAmount.add(schedule.getExtraAmount());
         this.tidy();
     }
 
@@ -131,6 +130,12 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
         var taxRate = this.contract.getTaxRate();
         var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
         this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+    }
+
+
+    public boolean isPrepareMaterial() {
+        var purpose = this.contract.getPurpose();
+        return purpose == MaterialPurchasePurpose.PREPARE;
     }
 
 }

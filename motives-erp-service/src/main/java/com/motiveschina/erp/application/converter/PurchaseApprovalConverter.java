@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
@@ -8,7 +9,6 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRep
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -23,7 +23,6 @@ public class PurchaseApprovalConverter {
 
     private final DingUserRepository dingUserRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final ModelMapper modelMapper;
 
     public DingApprovalDto toDto(DingApproval dingApproval) {
         if (dingApproval == null) {
@@ -70,8 +69,8 @@ public class PurchaseApprovalConverter {
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
             materialPurchaseContractRepository.findById(dingApproval.getBasicInfo().getId()).ifPresent(contract -> {
                 dto.setNo(contract.getNo() != null ? contract.getNo().toString() : null);
-                dto.setSupplier(Optional.ofNullable(contract.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
-                dto.setCustomer(Optional.ofNullable(contract.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
+                dto.setSupplier(Optional.ofNullable(contract.getSupplier()).map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
+                dto.setCustomer(Optional.ofNullable(contract.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
                 dto.setTaxAmount(contract.getAmount().getTaxAmount());
                 dto.setTotalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
                 dto.setCurrency(contract.getCurrency());
@@ -81,4 +80,3 @@ public class PurchaseApprovalConverter {
         return dto;
     }
 }
-

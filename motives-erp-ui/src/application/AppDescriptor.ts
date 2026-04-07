@@ -34,7 +34,7 @@ import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vu
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
-import BulkMaterialStockMgr from "@/application/view/manager/BulkMaterialStockMgr.vue";
+import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
 import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
 import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
@@ -152,7 +152,7 @@ export default createApplication({
       label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
+        {label: "采购单", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
         {label: "采购管理", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
@@ -176,7 +176,7 @@ export default createApplication({
       label: "库存",
       icon: markRaw(House),
       children: [
-        {label: "大货物料", name: SystemPages.bulk_material_stock_mgr, path: "/BulkMaterialStock", component: BulkMaterialStockMgr},
+        {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStock", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
         // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},

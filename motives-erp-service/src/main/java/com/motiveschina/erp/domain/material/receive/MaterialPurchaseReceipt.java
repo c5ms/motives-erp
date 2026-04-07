@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.material.receive;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -48,7 +48,7 @@ public class MaterialPurchaseReceipt extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     // ==================== 关联实体 ====================
 

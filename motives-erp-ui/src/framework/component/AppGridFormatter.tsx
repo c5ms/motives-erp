@@ -115,6 +115,17 @@ export default {
     }
   },
 
+  percent(digits: number = 2) {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if (!cellValue && cellValue !== 0) {
+        return <span class="text-gray-300">-</span>
+      }
+      return (
+        <span>{utils.formatter.number(cellValue, {digits})}%</span>
+      )
+    }
+  },
+
   money(currency = 'CNY', digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {

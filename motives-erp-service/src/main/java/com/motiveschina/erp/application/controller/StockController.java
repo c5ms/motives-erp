@@ -20,19 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@Tag(name = "库存V2", description = "大货物料等库存V2查询")
+@Tag(name = "库存V2", description = "物料库存、样衣与成衣库存查询")
 @RequiredArgsConstructor
 public class StockController {
 
     private final StockService stockService;
-
-    @Operation(summary = "大货物料库存分页查询")
-    @GetMapping("stock.queryBulkMaterial")
-    public PageResult<StockDto> queryBulkMaterial(@ParameterObject StockQuery query,
-                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = stockService.queryBulkMaterial(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
-    }
 
     @Operation(summary = "样衣库存分页查询")
     @GetMapping("stock.querySampleGarment")
@@ -54,7 +46,7 @@ public class StockController {
     @GetMapping("stock.queryForSelect")
     public PageResult<StockDto> queryForSelect(@ParameterObject StockQuery query,
                                                  @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = stockService.queryBulkMaterial(query, pageable);
+        var result = stockService.queryMaterialStock(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 

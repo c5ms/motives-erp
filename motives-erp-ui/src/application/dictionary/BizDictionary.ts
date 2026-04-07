@@ -1,6 +1,11 @@
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
+/** 物料库存列表筛选用（普通物料 / 余料物料） */
 const BizDictionary = {
+  MaterialStockType: Dictionary.fromEntries([
+    { code: 'NORMAL_MATERIAL', label: '普通物料', type: 'success' },
+    { code: 'LEFTOVER_MATERIAL', label: '余料物料', type: 'warning' },
+  ]),
   Incoterms: Dictionary.fromSchema({
     code: 'Incoterms',
     label: '贸易术语',

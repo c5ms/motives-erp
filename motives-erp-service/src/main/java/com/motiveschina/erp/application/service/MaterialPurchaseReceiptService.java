@@ -12,6 +12,7 @@ import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
@@ -22,6 +23,8 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -47,6 +50,7 @@ public class MaterialPurchaseReceiptService {
 
     private final PurchaseManager purchaseManager;
     private final ProductionManager productionManager;
+    private final StockManager stockManager;
 
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
@@ -54,6 +58,7 @@ public class MaterialPurchaseReceiptService {
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseSettlementFeeRepository materialPurchaseSettlementFeeRepository;
+    private final FactoryRepository factoryRepository;
 
     private final MaterialPurchaseReceiptConverter materialPurchaseReceiptConverter;
     private final MaterialPurchaseReceiptItemConverter itemConverter;
@@ -146,11 +151,18 @@ public class MaterialPurchaseReceiptService {
         AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getExpectedQty() != null && item.getExpectedQty().compareTo(BigDecimal.ZERO) > 0), "预计数量必须大于 0");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "每个收料批次的入库数量必须大于0");
-        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getProductionMaterialRequest() != null), "每个收料项目必须关联产线需求");
+        for (var item : receipt.getItems()) {
+            if (item.getContractEntry() != null && item.getContractEntry().isPrepareMaterial()) {
+                AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");
+            } else {
+                AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
+            }
+        }
         receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
         materialPurchaseReceiptRepository.saveAndFlush(receipt);
 
         purchaseManager.refreshContractReceiptTotals(receipt.getContract());
+        stockManager.confirmMaterialPurchaseReceipt(receipt);
         productionManager.confirmMaterialPurchaseReceipt(receipt);
         return materialPurchaseReceiptConverter.toDto(receipt);
     }
@@ -180,6 +192,7 @@ public class MaterialPurchaseReceiptService {
         receipt.setStatus(MaterialPurchaseReceiptStatus.CANCELED);
         materialPurchaseReceiptRepository.saveAndFlush(receipt);
         purchaseManager.refreshContractReceiptTotals(receipt.getContract());
+        stockManager.cancelMaterialPurchaseReceipt(receipt);
         productionManager.cancelMaterialPurchaseReceipt(receipt);
 
         return materialPurchaseReceiptConverter.toDto(receipt);
@@ -260,6 +273,37 @@ public class MaterialPurchaseReceiptService {
         item.setSettledUnitPrice(contractUnitPrice);
         item.setSettledAmount(NumberUtil.mul(expectedQty, contractUnitPrice));
 
+        receipt.getItems().add(item);
+        var saved = materialPurchaseReceiptRepository.save(receipt);
+        purchaseManager.refreshContractReceiptTotals(saved.getContract());
+        return materialPurchaseReceiptConverter.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceiptDto addItemForPrepareMaterial(Long receiptId, Long contractEntryId, Long factoryId, BigDecimal receiveQty) {
+        var receipt = materialPurchaseReceiptRepository.require(receiptId);
+        var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
+        var factory = factoryRepository.require(factoryId, "工厂不存在");
+        
+        AssertionUtils.must(contractEntry.isPrepareMaterial(), "该合同条目不是备料类型");
+        
+        var item = new MaterialPurchaseReceiptItem();
+        item.setReceipt(receipt);
+        item.setContractEntry(contractEntry);
+        item.setMaterial(contractEntry.getMaterial());
+        item.setSupplier(contractEntry.getSupplier());
+        item.setReceiveFactory(factory);
+        
+        var contractUnitPrice = contractEntry.getContractUnitPrice() != null ? contractEntry.getContractUnitPrice() : BigDecimal.ZERO;
+        
+        item.setExpectedQty(receiveQty);
+        item.setDispatchQty(receiveQty);
+        item.setReceiveQty(receiveQty);
+        item.setContractUnitPrice(contractUnitPrice);
+        item.setSettledQty(receiveQty);
+        item.setSettledUnitPrice(contractUnitPrice);
+        item.setSettledAmount(NumberUtil.mul(receiveQty, contractUnitPrice));
+        
         receipt.getItems().add(item);
         var saved = materialPurchaseReceiptRepository.save(receipt);
         purchaseManager.refreshContractReceiptTotals(saved.getContract());

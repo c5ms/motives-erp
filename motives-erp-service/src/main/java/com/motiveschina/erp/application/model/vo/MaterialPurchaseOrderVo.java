@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderPurpose;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -19,9 +18,6 @@ public class MaterialPurchaseOrderVo {
 
     @Schema(description = "物料类型")
     private MaterialCategory category;
-
-    @Schema(description = "采购目的")
-    private MaterialPurchaseOrderPurpose purpose;
 
     @Schema(description = "备注")
     private String remark;

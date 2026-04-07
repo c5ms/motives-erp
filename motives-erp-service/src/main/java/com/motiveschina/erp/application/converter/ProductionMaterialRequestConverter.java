@@ -1,24 +1,20 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestItemDto;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestItem;
-import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class ProductionMaterialRequestConverter {
-
-    private final ModelMapper modelMapper;
 
     public ProductionMaterialRequestDto toDto(ProductionMaterialRequest request) {
         if (request == null) return null;
-        var dto = modelMapper.map(request, ProductionMaterialRequestDto.class);
+        var dto = BeanUtil.copyProperties(request, ProductionMaterialRequestDto.class);
         if (request.getItems() != null) {
             dto.setItems(request.getItems().stream().map(this::toItemDto).toList());
         }
@@ -30,7 +26,7 @@ public class ProductionMaterialRequestConverter {
     }
 
     private ProductionMaterialRequestItemDto toItemDto(ProductionMaterialRequestItem item) {
-        var dto = modelMapper.map(item, ProductionMaterialRequestItemDto.class);
+        var dto = BeanUtil.copyProperties(item, ProductionMaterialRequestItemDto.class);
         return dto;
     }
 }

@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestQuantity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -61,9 +60,6 @@ public class MaterialRequestDto {
 
     @Schema(description = "是否采购完成")
     private Boolean isCompleted;
-
-    @Schema(description = "需求目的")
-    private MaterialRequestPurpose purpose;
 
     @Schema(description = "是否客户指定")
     private Boolean isCustomerSpecified;

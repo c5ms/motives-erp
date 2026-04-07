@@ -77,22 +77,4 @@ public class MaterialRequestQuantity {
         return this.purchaseQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
-    public boolean hasPurchaseAll() {
-        return this.purchaseQty.compareTo(this.demandQty) >= 0;
-    }
-
-    public BigDecimal getObtainedQty() {
-        return this.purchaseQty.add(this.transferQty);
-    }
-
-    public BigDecimal getObtainedPercentage() {
-        if (this.demandQty.compareTo(BigDecimal.ZERO) <= 0) {
-            return BigDecimal.ZERO;
-        }
-        var obtainedQty = getObtainedQty();
-        return obtainedQty.divide(this.demandQty, 4, java.math.RoundingMode.HALF_UP)
-            .multiply(new BigDecimal(100))
-            .setScale(2, java.math.RoundingMode.HALF_UP);
-    }
-
 }

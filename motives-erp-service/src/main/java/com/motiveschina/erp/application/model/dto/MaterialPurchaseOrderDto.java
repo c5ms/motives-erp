@@ -4,13 +4,11 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderPurpose;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -52,10 +50,6 @@ public class MaterialPurchaseOrderDto {
     @NotNull(message = "物料类型不能为空")
     @Schema(description = "物料类型")
     private MaterialCategory category;
-
-    @NotNull(message = "采购原因不能为空")
-    @Schema(description = "采购原因")
-    private MaterialPurchaseOrderPurpose purpose;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseOrderStatus status;

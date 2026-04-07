@@ -19,7 +19,6 @@
           {{ row.item.productionMaterialRequest?.bulkMaterial?.part || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70"/>
       <el-table-column label="大货订单" width="100">
         <template #default="{row}">
           {{ row.item.bulkOrder?.no || '-' }}
@@ -31,6 +30,7 @@
         </template>
       </el-table-column>
       <el-table-column label="款式编号" prop="item.style.styleNo" width="80"/>
+      <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70"/>
       <el-table-column label="采购需求量" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="工厂已收量" prop="item.productionMaterialRequest.receivedQty" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="本次发料量" width="100" align="right">

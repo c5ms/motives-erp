@@ -416,6 +416,12 @@ public class BulkShipmentCostService {
             shipmentRepository.save(shipment);
         }
 
+        BigDecimal totalProcessingCostUsd = shipments.stream()
+            .map(s -> s.getProcessingCostUsd())
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        cost.setProcessingCostUsd(totalProcessingCostUsd);
+
         cost.calculateUsdTotals();
     }
 }

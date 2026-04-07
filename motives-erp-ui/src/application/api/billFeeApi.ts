@@ -1,7 +1,6 @@
 import client from "@/framework/util/apiClient.ts";
 import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
 import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
-import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 
 export interface BillFeeQuery {
   no?: string;
@@ -30,9 +29,6 @@ const billFeeApi = {
 
   submit(id: number) {
     return client.post<BillFeeDto>(`billFee.submit?id=${id}`);
-  },
-  listMaterialPurchaseFees(bulkOrderId: number) {
-    return client.get<MaterialPurchaseFeeDto[]>(`MaterialPurchaseContract.listMaterialPurchaseFees?bulkOrderId=${bulkOrderId}`)
   },
 };
 

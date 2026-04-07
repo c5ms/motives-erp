@@ -11,13 +11,16 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="服务客户">{{ contract?.customer?.shortName }}</hero-stat>
-        <hero-stat label="客户指定">{{ contract?.isCustomerSpecified ? '客户指定' : '否' }}</hero-stat>
-        <hero-stat label="采购原因">{{ SysDictionary.MaterialRequestPurpose.findLabel(contract?.purpose ?? '') ?? '-' }}</hero-stat>
+        <hero-stat label="服务客户">{{ contract?.customer?.shortName ?? '-' }}</hero-stat>
+        <hero-stat label="客户指定">{{ contract?.isCustomerSpecified ? '客户指定' : '自主开发' }}</hero-stat>
+        <hero-stat label="采购原因">{{ SysDictionary.MaterialPurchasePurpose.findLabel(contract?.purpose ?? '') ?? '-' }}</hero-stat>
         <hero-stat label="含税总额">{{ utils.formatter.money(contract?.totalAmountWithTax, {currency: contract?.currency}) || '-' }}</hero-stat>
         <hero-stat label="结算状态">
           <app-tag text v-if="detail.data?.isSettled" type="success">已结算</app-tag>
           <app-tag text v-else type="warning">未结算</app-tag>
+        </hero-stat>
+        <hero-stat label="开票状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text/>
         </hero-stat>
       </template>
     </hero-header>
@@ -48,21 +51,30 @@
         </el-form>
       </app-panel>
 
-      <app-panel :icon="Document" title="合同信息" :is-loading="detail.isLoading">
+      <app-panel :icon="Document" title="合同信息" :is-loading="contractLoading">
         <el-descriptions v-if="contract" :column="4" border label-width="8em">
+          <el-descriptions-item label="合同编号">{{ contract.no }}</el-descriptions-item>
+          <el-descriptions-item label="合同状态">
+            <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contract.status" text/>
+          </el-descriptions-item>
           <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="物料类型">
             <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" text/>
           </el-descriptions-item>
           <el-descriptions-item label="币种">{{ BizDictionary.Currency.findLabel(contract.currency ?? '') }}</el-descriptions-item>
-          <el-descriptions-item label="含税总额">{{ utils.formatter.money(contract.totalAmountWithTax, {currency: contract.currency}) }}</el-descriptions-item>
-          <el-descriptions-item label="签订日期">{{ contract.signingDate || '' }}</el-descriptions-item>
-          <el-descriptions-item label="合同账期">{{ contract.paymentTerm || '' }}</el-descriptions-item>
-          <el-descriptions-item label="价格条款">{{ BizDictionary.Incoterms.findLabel(contract.incoterms) || '' }}</el-descriptions-item>
-          <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) || '' }}</el-descriptions-item>
-          <el-descriptions-item label="结算状态">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '' }}</el-descriptions-item>
-          <el-descriptions-item label="税率">{{ contract.taxRate ? contract.taxRate + '%' : '' }}</el-descriptions-item>
+          <el-descriptions-item label="含税总额">
+            <span class="text-lg font-bold text-orange-600">{{ utils.formatter.money(contract.totalAmountWithTax, {currency: contract.currency}) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="税率">
+            <app-tag v-if="contract.taxRate" type="danger" text>{{ contract.taxRate }}%</app-tag>
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="签订日期">{{ contract.signingDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="合同账期">{{ contract.paymentTerm || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="价格条款">{{ BizDictionary.Incoterms.findLabel(contract.incoterms) || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="合同结算">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
@@ -117,6 +129,12 @@
       :entry="addDialog.currentEntry"
       @success="handleAddSuccess"/>
 
+    <material-prepare-receipt-dialog
+      ref="prepareDialogRef"
+      :receipt-id="detail.data?.id"
+      :entry="addDialog.currentEntry"
+      @success="handleAddSuccess"/>
+
     <material-purchase-receipt-delivery-dialog
       ref="deliveryDialogRef"
       :receipt-id="detail.data?.id"
@@ -137,6 +155,7 @@ import HeroStat from "@/application/view/common/HeroStat.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import MaterialPurchaseReceiptItems from "./MaterialPurchaseReceiptItems.vue";
 import MaterialPurchaseReceiptAddDialog from "./MaterialPurchaseReceiptAddDialog.vue";
+import MaterialPrepareReceiptDialog from "./MaterialPrepareReceiptDialog.vue";
 import MaterialPurchaseReceiptNotice from "./MaterialPurchaseReceiptNotice.vue";
 import MaterialPurchaseReceiptDeliveryDialog from "./MaterialPurchaseReceiptDeliveryDialog.vue";
 import useDataDetail from "@/framework/util/useDataDetail";
@@ -158,11 +177,28 @@ const emits = defineEmits(['saved', 'deleted']);
 const detail = useDataDetail<MaterialPurchaseReceiptDto>();
 const entriesGrid = useDataGrid<MaterialPurchaseContractEntryDto>();
 
-const contract = computed<MaterialPurchaseContractDto | undefined>(() => detail.data?.contract);
+const contract = ref<MaterialPurchaseContractDto | null>(null);
+const contractLoading = ref(false);
+
+const loadContract = async (contractId: number | undefined) => {
+  if (contractId == null) {
+    contract.value = null;
+    return;
+  }
+  try {
+    contractLoading.value = true;
+    contract.value = await materialPurchaseContractApi.getById(contractId);
+  } catch {
+    contract.value = null;
+  } finally {
+    contractLoading.value = false;
+  }
+};
 
 const canEdit = computed(() => detail.data?.$action?.edit);
 
 const addDialogRef = ref<InstanceType<typeof MaterialPurchaseReceiptAddDialog>>();
+const prepareDialogRef = ref<InstanceType<typeof MaterialPrepareReceiptDialog>>();
 const deliveryDialogRef = ref<InstanceType<typeof MaterialPurchaseReceiptDeliveryDialog>>();
 
 const addDialog = reactive({
@@ -201,14 +237,20 @@ const loadEntries = async () => {
 
 const handleItemsSaved = async () => {
   await load();
-  await loadEntries();
 };
 
-watch(() => detail.data?.contractId, () => {
-  if (detail.data?.contractId) {
-    loadEntries();
-  }
-}, {immediate: true});
+watch(
+  () => [detail.data?.contractId, detail.data?.version] as const,
+  async ([contractId]) => {
+    if (!contractId) {
+      contract.value = null;
+      entriesGrid.updateRows([]);
+      return;
+    }
+    await Promise.all([loadContract(contractId), loadEntries()]);
+  },
+  {immediate: true}
+);
 
 const handleSaveReceipt = async () => {
   if (!detail.data?.id) return;
@@ -281,12 +323,16 @@ const handleMarkEntryCompleted = async (entry: MaterialPurchaseContractEntryDto,
 
 const handleOpenAddDialog = (entry: MaterialPurchaseContractEntryDto) => {
   addDialog.currentEntry = entry;
-  addDialogRef.value?.open(entry);
+  const purpose = contract.value?.purpose;
+  if (purpose === 'PREPARE') {
+    prepareDialogRef.value?.open(entry);
+  } else {
+    addDialogRef.value?.open(entry);
+  }
 };
 
 const handleAddSuccess = async () => {
   await load();
-  await loadEntries();
   emits('saved');
 };
 

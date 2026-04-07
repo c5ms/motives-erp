@@ -11,7 +11,6 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,6 @@ public class PurchaseSettlementRequestService {
     private final SettlementRequestOrderRepository settlementRequestOrderRepository;
     private final SettlementRequestOrderFeeDetailRepository settlementRequestOrderFeeDetailRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final PurchaseSettlementRequestConverter purchaseSettlementRequestConverter;
 
     @Transactional(readOnly = true)
@@ -218,21 +216,6 @@ public class PurchaseSettlementRequestService {
             .distinct()
             .toList();
         return purchaseSettlementRequestConverter.toBulkOrderVo(bulkOrderIds);
-    }
-
-    @Transactional(readOnly = true)
-    public List<PurchaseSettlementOtherFeeDto> getOtherFees(Long settlementId) {
-        var settlement = settlementRequestRepository.require(settlementId);
-        var materialPurchaseContract = materialPurchaseContractRepository.findById(settlement.getPurchaseId());
-        if (materialPurchaseContract.isEmpty()) {
-            return List.of();
-        }
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(settlement.getPurchaseId());
-        var otherFees = purchaseSchedules.stream()
-            .flatMap(purchaseSchedule ->
-                Optional.ofNullable(purchaseSchedule.getPurchaseFees()).stream().flatMap(List::stream))
-            .toList();
-        return purchaseSettlementRequestConverter.toOtherFeeDtos(otherFees, settlementId);
     }
 }
 

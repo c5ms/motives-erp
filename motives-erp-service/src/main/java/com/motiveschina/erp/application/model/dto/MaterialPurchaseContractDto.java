@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.application.actions.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -102,7 +102,7 @@ public class MaterialPurchaseContractDto {
     private Boolean isCustomerSpecified;
 
     @Schema(description = "采购目的")
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Schema(description = "合同账期")
     private String paymentTerm;

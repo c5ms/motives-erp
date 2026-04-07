@@ -65,7 +65,6 @@ public class MaterialPurchaseOrderService {
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_ORDER));
             order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
-            order.setPurpose(dto.getPurpose());
         }
 
         return materialPurchaseOrderConverter.toDto(materialPurchaseOrderRepository.save(order));

@@ -1,5 +1,5 @@
 package com.motiveschina.erp.application.service;
-
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.converter.StyleConverter;
 import com.motiveschina.erp.application.model.dto.StyleDto;
 import com.motiveschina.erp.application.model.query.StyleQuery;
@@ -13,7 +13,6 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
-import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class StyleService {
-
     private final StyleRepository styleRepository;
     private final CustomerRepository customerRepository;
     private final SysFileRepository sysFileRepository;
@@ -35,26 +33,18 @@ public class StyleService {
     public Optional<StyleDto> getById(Long id) {
         return styleRepository.findByIdWithStyleImageFile(id).map(styleConverter::toDto);
     }
-
     @Transactional(readOnly = true)
     public Page<StyleDto> query(StyleQuery query, Pageable pageable) {
         var spec = Specifications.query(Style.class)
-                .and(Objects.nonNull(query.getCustomerId()),
-                        (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
-                .and(StringUtils.isNotBlank(query.getStyleNo()),
-                        (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
-                .and(StringUtils.isNotBlank(query.getStyleName()),
-                        (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
-                .and(StringUtils.isNotBlank(query.getStyleSeason()),
-                        (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
-                .and(Objects.nonNull(query.getStyleYear()),
-                        (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
-                .and(Objects.nonNull(query.getStatus()),
-                        (r, q, b) -> b.equal(r.get(Style.Fields.status), query.getStatus()))
+                .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
+                .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+                .and(StringUtils.isNotBlank(query.getStyleName()), (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
+                .and(StringUtils.isNotBlank(query.getStyleSeason()), (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
+                .and(Objects.nonNull(query.getStyleYear()), (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
+                .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(Style.Fields.status), query.getStatus()))
                 .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
     }
-
     @Transactional(readOnly = true)
     public Page<StyleDto> search(@NonNull String keyword, Pageable pageable) {
         var kw = "%" + keyword + "%";
@@ -66,7 +56,6 @@ public class StyleService {
                 .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public StyleDto save(StyleDto dto) {
         var style = java.util.Optional.ofNullable(dto.getId()).map(styleRepository::require).orElseGet(Style::new);
@@ -77,26 +66,20 @@ public class StyleService {
         style.setStyleDescription(dto.getStyleDescription());
         style.setRemark(dto.getRemark());
         style.setCustomer(customerRepository.require(dto.getCustomerId()));
-        style.setStyleImageFile(
-                dto.getStyleImageFileId() != null ? sysFileRepository.require(dto.getStyleImageFileId()) : null);
+        style.setStyleImageFile(dto.getStyleImageFileId() != null ? sysFileRepository.require(dto.getStyleImageFileId()) : null);
         if (style.isNew()) {
             style.setStatus(StyleStatus.DRAFT);
-            AssertionUtils.mustNot(
-                    styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(dto.getCustomerId(),
-                            dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()).isPresent(),
-                    "该客户、款号、季节、年份的组合已存在，不能重复创建");
+            AssertionUtils.mustNot(styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(dto.getCustomerId(), dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()).isPresent(), "该客户、款号、季节、年份的组合已存在，不能重复创建");
         }
         styleRepository.save(style);
         return styleConverter.toDto(style);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var style = styleRepository.require(id);
         AssertionUtils.must(style.getStatus() == StyleStatus.DRAFT, "只有草稿状态可删除");
         styleRepository.delete(style);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public StyleDto submit(Long id) {
         var style = styleRepository.require(id);
@@ -104,7 +87,6 @@ public class StyleService {
         styleRepository.save(style);
         return styleConverter.toDto(style);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public StyleDto enable(Long id) {
         var style = styleRepository.require(id);
@@ -112,7 +94,6 @@ public class StyleService {
         styleRepository.save(style);
         return styleConverter.toDto(style);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public StyleDto disable(Long id) {
         var style = styleRepository.require(id);
@@ -120,5 +101,4 @@ public class StyleService {
         styleRepository.save(style);
         return styleConverter.toDto(style);
     }
-
 }

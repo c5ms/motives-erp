@@ -2,7 +2,6 @@ import client from "@/framework/util/apiClient.ts";
 import type {MaterialPurchaseContractQuery} from "@/application/model/query/MaterialPurchaseContractQuery.ts";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import type { MaterialPurchaseScheduleDto } from "@/application/model/dto/MaterialPurchaseScheduleDto"
-import type {MaterialPurchaseFeeDto} from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
 import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseScheduleQuery} from "@/application/model/query/MaterialPurchaseScheduleQuery.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
@@ -70,14 +69,6 @@ const materialPurchaseContractApi = {
 
   regenerateContract(contractId: number) {
     return client.post<MaterialPurchaseContractDto>(`MaterialPurchaseContract.regenerateContract?contractId=${contractId}`)
-  },
-
-  saveItemFee(contractId: number, purchaseFee: MaterialPurchaseFeeDto) {
-    return client.post<MaterialPurchaseFeeDto>(`MaterialPurchaseContract.saveItemFee?contractId=${contractId}`, purchaseFee)
-  },
-
-  deleteItemFee(contractId: number, purchaseId: number, feeId: number) {
-    return client.post(`MaterialPurchaseContract.deleteItemFee?contractId=${contractId}&purchaseId=${purchaseId}&feeId=${feeId}`)
   },
 
   markEntryCompleted(entryId: number, completed: boolean) {

@@ -79,6 +79,16 @@ public class MaterialPurchaseReceiptController {
         return materialPurchaseReceiptService.addItem(receiptId, contractEntryId, productionMaterialRequestId, dispatchQty);
     }
 
+    @Operation(summary = "添加备料物料收料记录")
+    @PostMapping("materialPurchaseReceipt.addItemForPrepareMaterial")
+    public MaterialPurchaseReceiptDto addItemForPrepareMaterial(
+        @Parameter(description = "收料单ID") @RequestParam Long receiptId,
+        @Parameter(description = "合同条目ID") @RequestParam Long contractEntryId,
+        @Parameter(description = "收料工厂ID") @RequestParam Long factoryId,
+        @Parameter(description = "收料数量") @RequestParam BigDecimal receiveQty) {
+        return materialPurchaseReceiptService.addItemForPrepareMaterial(receiptId, contractEntryId, factoryId, receiveQty);
+    }
+
     @Operation(summary = "批量添加收料记录")
     @PostMapping("materialPurchaseReceipt.addItems")
     public MaterialPurchaseReceiptDto addItems(

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.material.sample;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.InvoiceType;
 import com.motiveschina.erp.domain.shared.model.SettlementMethod;
@@ -9,7 +10,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.modelmapper.internal.util.Objects;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -109,12 +109,12 @@ public class MaterialSampleOrderItem extends AbstractDomainRoot {
         if (sampleUnitPrice != null && applyQty != null) {
             this.sampleFee = sampleUnitPrice.multiply(applyQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }
-        var sample = Objects.firstNonNull(sampleFee, BigDecimal.ZERO);
-        var pilot = Objects.firstNonNull(pilotRunFee, BigDecimal.ZERO);
-        var plate = Objects.firstNonNull(plateFee, BigDecimal.ZERO);
-        var other = Objects.firstNonNull(otherFee, BigDecimal.ZERO);
+        var sample = ObjectUtil.defaultIfNull(sampleFee, BigDecimal.ZERO);
+        var pilot = ObjectUtil.defaultIfNull(pilotRunFee, BigDecimal.ZERO);
+        var plate = ObjectUtil.defaultIfNull(plateFee, BigDecimal.ZERO);
+        var other = ObjectUtil.defaultIfNull(otherFee, BigDecimal.ZERO);
         this.sampleFeeTotal = sample.add(pilot).add(plate).add(other).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        var saved = Objects.firstNonNull(savedAmount, BigDecimal.ZERO);
+        var saved = ObjectUtil.defaultIfNull(savedAmount, BigDecimal.ZERO);
         this.sampleFeeApplyAmount = this.sampleFeeTotal.subtract(saved).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
     }
 

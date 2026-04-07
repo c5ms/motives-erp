@@ -1,20 +1,16 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.SampleOrderReceiptDto;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
-import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class SampleOrderReceiptConverter {
-
-    private final ModelMapper modelMapper;
 
     public SampleOrderReceiptDto toDto(SampleOrderReceipt receipt) {
         if (receipt == null) return null;
-        var dto = modelMapper.map(receipt, SampleOrderReceiptDto.class);
+        var dto = BeanUtil.copyProperties(receipt, SampleOrderReceiptDto.class);
         dto.setSampleOrderId(receipt.getSampleOrder() != null ? receipt.getSampleOrder().getId() : null);
         return dto;
     }

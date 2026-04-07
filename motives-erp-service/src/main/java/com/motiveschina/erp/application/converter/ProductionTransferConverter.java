@@ -1,20 +1,16 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ProductionTransferDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
-import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
-@RequiredArgsConstructor
 public class ProductionTransferConverter {
-
-    private final ModelMapper modelMapper;
 
     public ProductionTransferDto toQueryResult(ProductionTransfer entity) {
         if (entity == null) return null;
@@ -38,25 +34,25 @@ public class ProductionTransferConverter {
         dto.setStatus(entity.getStatus());
         var fromSchedule = entity.getFromSchedule();
         if (fromSchedule != null) {
-            var scheduleVo = modelMapper.map(fromSchedule, ProductionScheduleVo.class);
+            var scheduleVo = BeanUtil.copyProperties(fromSchedule, ProductionScheduleVo.class);
             dto.setFromSchedule(scheduleVo);
         }
         var toSchedule = entity.getToSchedule();
         if (toSchedule != null) {
-            var toScheduleVo = modelMapper.map(toSchedule, ProductionScheduleVo.class);
+            var toScheduleVo = BeanUtil.copyProperties(toSchedule, ProductionScheduleVo.class);
             dto.setToSchedule(toScheduleVo);
         }
         if (entity.getBulkOrder() != null) {
-            dto.setBulkOrder(modelMapper.map(entity.getBulkOrder(), BulkOrderVo.class));
+            dto.setBulkOrder(BeanUtil.copyProperties(entity.getBulkOrder(), BulkOrderVo.class));
         }
         if (entity.getStyle() != null) {
-            dto.setStyle(modelMapper.map(entity.getStyle(), StyleVo.class));
+            dto.setStyle(BeanUtil.copyProperties(entity.getStyle(), StyleVo.class));
         }
         if (entity.getFromFactory() != null) {
-            dto.setFromFactory(modelMapper.map(entity.getFromFactory(), FactoryVo.class));
+            dto.setFromFactory(BeanUtil.copyProperties(entity.getFromFactory(), FactoryVo.class));
         }
         if (entity.getToFactory() != null) {
-            dto.setToFactory(modelMapper.map(entity.getToFactory(), FactoryVo.class));
+            dto.setToFactory(BeanUtil.copyProperties(entity.getToFactory(), FactoryVo.class));
         }
         return dto;
     }
@@ -66,28 +62,28 @@ public class ProductionTransferConverter {
         var dto = toQueryResult(entity);
         var fromSchedule = entity.getFromSchedule();
         if (fromSchedule != null) {
-            var scheduleVo = modelMapper.map(fromSchedule, ProductionScheduleVo.class);
+            var scheduleVo = BeanUtil.copyProperties(fromSchedule, ProductionScheduleVo.class);
             dto.setFromSchedule(scheduleVo);
         }
         var toSchedule = entity.getToSchedule();
         if (toSchedule != null) {
-            var toScheduleVo = modelMapper.map(toSchedule, ProductionScheduleVo.class);
+            var toScheduleVo = BeanUtil.copyProperties(toSchedule, ProductionScheduleVo.class);
             dto.setToSchedule(toScheduleVo);
         }
         if (entity.getBulkOrder() != null) {
-            dto.setBulkOrder(modelMapper.map(entity.getBulkOrder(), BulkOrderVo.class));
+            dto.setBulkOrder(BeanUtil.copyProperties(entity.getBulkOrder(), BulkOrderVo.class));
         }
         if (entity.getCustomer() != null) {
-            dto.setCustomer(modelMapper.map(entity.getCustomer(), CustomerVo.class));
+            dto.setCustomer(BeanUtil.copyProperties(entity.getCustomer(), CustomerVo.class));
         }
         if (entity.getStyle() != null) {
-            dto.setStyle(modelMapper.map(entity.getStyle(), StyleVo.class));
+            dto.setStyle(BeanUtil.copyProperties(entity.getStyle(), StyleVo.class));
         }
         if (entity.getFromFactory() != null) {
-            dto.setFromFactory(modelMapper.map(entity.getFromFactory(), FactoryVo.class));
+            dto.setFromFactory(BeanUtil.copyProperties(entity.getFromFactory(), FactoryVo.class));
         }
         if (entity.getToFactory() != null) {
-            dto.setToFactory(modelMapper.map(entity.getToFactory(), FactoryVo.class));
+            dto.setToFactory(BeanUtil.copyProperties(entity.getToFactory(), FactoryVo.class));
         }
         if (entity.getEmlHead() != null) {
             var emlVo = new SasNptsEmlHeadVo();

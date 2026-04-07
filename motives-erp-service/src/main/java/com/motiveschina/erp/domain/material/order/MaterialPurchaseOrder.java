@@ -44,10 +44,6 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialPurchaseOrderStatus status = MaterialPurchaseOrderStatus.DRAFT;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "purpose", length = 20)
-    private MaterialPurchaseOrderPurpose purpose;
-
     @Column(name = "remark", length = 500)
     private String remark;
 

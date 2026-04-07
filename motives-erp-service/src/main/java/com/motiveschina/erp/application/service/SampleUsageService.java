@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.converter.SampleUsageConverter;
 import com.motiveschina.erp.application.model.dto.SampleUsageDto;
 import com.motiveschina.erp.application.model.query.SampleUsageQuery;
@@ -17,7 +18,6 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,7 +37,6 @@ public class SampleUsageService {
     private final StockManager stockManager;
     private final StockRepository stockRepository;
     private final SampleUsageConverter sampleUsageConverter;
-    private final ModelMapper modelMapper;
 
     @Transactional(rollbackFor = Exception.class)
     public SampleUsageDto save(SampleUsageDto dto) {
@@ -67,14 +66,12 @@ public class SampleUsageService {
         stockManager.confirmSampleUsage(usage);
         return sampleUsageConverter.toDto(sampleUsageRepository.findById(id).orElseThrow());
     }
-
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var usage = sampleUsageRepository.require(id);
         AssertionUtils.must(usage.getStatus() == SampleUsageStatus.DRAFT || usage.getStatus() == SampleUsageStatus.CANCELED, "只有草稿或已撤销状态可删除");
         sampleUsageRepository.delete(usage);
     }
-
     @Transactional(rollbackFor = Exception.class)
     public SampleUsageDto revoke(Long id) {
         var usage = sampleUsageRepository.require(id);
@@ -83,7 +80,6 @@ public class SampleUsageService {
         usage.setStatus(SampleUsageStatus.CANCELED);
         return sampleUsageConverter.toDto(sampleUsageRepository.save(usage));
     }
-
     @Transactional(readOnly = true)
     public Page<SampleUsageDto> query(SampleUsageQuery query, Pageable pageable) {
         var spec = Specifications.query(SampleUsage.class)
@@ -94,8 +90,6 @@ public class SampleUsageService {
             .getSpec();
         return sampleUsageRepository.findAll(spec, pageable).map(sampleUsageConverter::toDto);
     }
-
-
     @Transactional(readOnly = true)
     public List<SampleUsageInventoryVo> listAvailableInventory(Long customerId, Long styleId) {
         var stocks = stockRepository.findSampleGarmentByStyleId(styleId).stream()
@@ -110,7 +104,6 @@ public class SampleUsageService {
             })
             .toList();
     }
-
     @Transactional(readOnly = true)
     public Optional<SampleUsageDto> getById(Long id) {
         return sampleUsageRepository.findById(id).map(sampleUsageConverter::toDto);

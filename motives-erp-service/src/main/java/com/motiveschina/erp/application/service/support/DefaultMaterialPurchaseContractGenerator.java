@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.support;
 
-import cn.hutool.core.convert.NumberChineseFormatter;
 import cn.hutool.extra.template.Template;
 import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
@@ -8,9 +7,13 @@ import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.material.purchase.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractGenerator;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,31 +27,18 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
-/**
- * 采购合同 HTML 生成器。
- * <p>
- * 设计说明：
- * <ul>
- *   <li><b>ViewModel 作为代理（Proxy）</b>：模板层不直接依赖 Converter 或 DTO，由 MaterialPurchaseContractViewModel
- *       代理领域实体，向模板暴露领域对象。模板直接使用 contract、entries 等领域实体，避免应用层 DTO 侵入展示逻辑。</li>
- *   <li><b>最小化转换</b>：仅当领域模型与模板需求存在差异时做薄封装（如 ItemFeeViewModel 补全字典标签），其余直接透传领域实体。</li>
- *   <li><b>单一职责</b>：Generator 只负责「根据合同生成文件」，ViewModel 只负责「为模板提供可访问的数据视图」。</li>
- * </ul>
- */
 @Component
 @RequiredArgsConstructor
 public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchaseContractGenerator {
 
     private final FileManager fileManager;
     private final DictionaryReader dictionaryReader;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(MaterialPurchaseContract contract) throws IOException {
-        var fileName = String.format("采购合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : contract.getId());
+        var fileName = String.format("采购合同-%s.html", contract.getNo().toString());
         var directory = "/contract/purchase";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
@@ -60,24 +50,15 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("purchase/purchase-contractV2.html");
 
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        var viewModel = new MaterialPurchaseContractViewModel(contract, purchaseSchedules, dictionaryReader);
+        var viewModel = new MaterialPurchaseContractViewModel(contract, dictionaryReader);
         Map<String, Object> model = new HashMap<>();
         model.put("model", viewModel);
         return template.render(model);
     }
 
-    /**
-     * 采购合同模板视图模型。
-     * <p>
-     * 采用 <b>代理模式（Proxy）</b>：不将领域实体转换为 DTO，而是直接向模板暴露领域对象。
-     * 模板通过 model.contract、model.contractEntries 等访问领域数据，
-     * ViewModel 仅负责：① 提供聚合后的计算字段（如 totalQuantity、金额大写）；② 对需补全信息的子对象做薄封装（ItemFeeViewModel）。
-     */
     @Getter
     private static class MaterialPurchaseContractViewModel {
         private final MaterialPurchaseContract contract;
-        private final DictionaryReader dictionaryReader;
         private final LocalDate today;
         private final List<MaterialPurchaseContractEntry> contractEntries;
         private final List<ItemFeeViewModel> itemFees;
@@ -85,16 +66,30 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         private final BigDecimal totalAmountWithoutTax;
         private final BigDecimal taxAmount;
         private final BigDecimal totalAmountWithTax;
+        private final String currencyLabel;
+        private final String paymentMethodLabel;
+        private final String incotermsLabel;
+        private final String companyAddress;
+        private final String companyPhone;
+        private final String companyBankName;
+        private final String companyBankAccount;
+        private final String supplierAddress;
+        private final String supplierPhone;
+        private final String supplierBank;
+        private final String supplierBankAccount;
+        private final BigDecimal averageUnitPrice;
+        private final BigDecimal totalFeeAmount;
+        private final String signingDateDisplay;
+        private final DictionaryReader dictionaryReader;
 
-        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, List<MaterialPurchaseSchedule> purchaseSchedules, DictionaryReader dictionaryReader) {
+        public MaterialPurchaseContractViewModel(MaterialPurchaseContract contract, DictionaryReader dictionaryReader) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
 
             this.contractEntries = contract.getEntries();
-            this.itemFees = purchaseSchedules.stream()
-                .flatMap(purchaseSchedule -> purchaseSchedule.getPurchaseFees() != null ? purchaseSchedule.getPurchaseFees().stream() : Stream.empty())
-                .map(purchaseFee -> new ItemFeeViewModel(purchaseFee, dictionaryReader))
+            this.itemFees = contract.getFees().stream()
+                .map(contractFee -> new ItemFeeViewModel(contractFee, dictionaryReader))
                 .toList();
 
             this.totalQuantity = contractEntries.stream()
@@ -104,53 +99,58 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
             this.totalAmountWithoutTax = contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
             this.taxAmount = contractAmount.getTaxAmount() != null ? contractAmount.getTaxAmount() : BigDecimal.ZERO;
             this.totalAmountWithTax = contractAmount.getTotalAmountWithTax() != null ? contractAmount.getTotalAmountWithTax() : BigDecimal.ZERO;
+
+            this.averageUnitPrice = totalQuantity.compareTo(BigDecimal.ZERO) > 0
+                ? totalAmountWithTax.divide(totalQuantity, 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+            this.totalFeeAmount = itemFees.stream()
+                .map(fee -> fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            this.currencyLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getCurrency());
+            this.paymentMethodLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
+            this.incotermsLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_INCOTERMS, contract.getIncoterms());
+
+            var company = contract.getCompany();
+            this.companyAddress = company != null ? company.getAddress() : null;
+            this.companyPhone = company != null ? company.getPhone() : null;
+            this.companyBankName = company != null ? company.getBankName() : null;
+            this.companyBankAccount = company != null ? company.getBankAccount() : null;
+
+            var supplier = contract.getSupplier();
+            this.supplierAddress = supplier != null ? supplier.getAddress() : null;
+            this.supplierPhone = supplier != null ? supplier.getPhone() : null;
+            this.supplierBank = supplier != null ? supplier.getBank() : null;
+            this.supplierBankAccount = supplier != null ? supplier.getBankAccount() : null;
+
+            var signingDate = contract.getSigningDate();
+            this.signingDateDisplay = signingDate != null
+                ? String.format("%04d年%02d月%02d日", signingDate.getYear(), signingDate.getMonthValue(), signingDate.getDayOfMonth())
+                : "____年____月____日";
         }
 
         public String getDictMaterialUnit() {
             return SystemConstants.DICTIONARY_MATERIAL_UNIT;
         }
 
-        public String getCurrencyLabel() {
-            return dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getCurrency());
-        }
-
-        public String getPaymentMethodLabel() {
-            return dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
-        }
-
-        public String getIncotermsLabel() {
-            return dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_INCOTERMS, contract.getIncoterms());
-        }
-
         public String getTotalAmountWithoutTaxChinese() {
-            return convertToChinese(totalAmountWithoutTax);
+            return AmountUtil.formatChinese(totalAmountWithoutTax);
         }
 
         public String getTaxAmountChinese() {
-            return convertToChinese(taxAmount);
+            return AmountUtil.formatChinese(taxAmount);
         }
 
         public String getTotalAmountWithTaxChinese() {
-            return convertToChinese(totalAmountWithTax);
+            return AmountUtil.formatChinese(totalAmountWithTax);
         }
 
         public String translateDict(String dictionaryCode, String entryCode) {
             return dictionaryReader.getLabelIfExist(dictionaryCode, entryCode);
         }
 
-        private String convertToChinese(BigDecimal amount) {
-            if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) {
-                return "零元整";
-            }
-            var scaledAmount = amount.setScale(2, RoundingMode.HALF_UP);
-            return NumberChineseFormatter.format(scaledAmount.stripTrailingZeros(), true, true);
-        }
     }
 
-    /**
-     * 合同其他费用视图：领域实体 MaterialPurchaseFee 仅存 feeType 编码，
-     * 模板需要 feeTypeLabel。此处做 <b>展示层补全</b>，将字典编码转为可读标签。
-     */
     @Getter
     private static class ItemFeeViewModel {
         private final String feeType;
@@ -158,11 +158,11 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         private final BigDecimal amount;
         private final String otherFeeDesc;
 
-        ItemFeeViewModel(MaterialPurchaseFee purchaseFee, DictionaryReader dictionaryReader) {
-            this.feeType = purchaseFee.getFeeType();
-            this.feeTypeLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_FEE_TYPE, purchaseFee.getFeeType());
-            this.amount = purchaseFee.getAmount();
-            this.otherFeeDesc = purchaseFee.getRemark();
+        ItemFeeViewModel(MaterialPurchaseContractFee contractFee, DictionaryReader dictionaryReader) {
+            this.feeType = contractFee.getFeeType();
+            this.feeTypeLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_FEE_TYPE, contractFee.getFeeType());
+            this.amount = contractFee.getAmount();
+            this.otherFeeDesc = contractFee.getRemark();
         }
     }
 

@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -69,6 +70,9 @@ public class MaterialRequestService {
     @Transactional(readOnly = true)
     public List<FactoryDto> getReceiveFactories(Long requestId) {
         var request = materialRequestRepository.require(requestId, "采购需求不存在");
+        if (request.getBulkOrder() == null) {
+            return Collections.emptyList();
+        }
         return productionScheduleRepository.
             findByBulkOrderId(request.getBulkOrder().getId())
             .stream()

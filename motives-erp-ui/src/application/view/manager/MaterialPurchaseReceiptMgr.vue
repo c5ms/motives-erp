@@ -38,6 +38,12 @@
           <el-table-column label="合同编号" prop="contract.no" width="140"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="币种" prop="contract.currency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+          <el-table-column label="税率" prop="contract.taxRate" width="80" align="right" :formatter="appGridFormatter.percent()"/>
+          <el-table-column label="采购目的" prop="contract.purpose" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchasePurpose)"/>
+          <el-table-column label="客户指定" prop="contract.isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.yesOrNo('是', '否')"/>
+          <el-table-column label="合同账期" prop="contract.paymentTerm" width="100"/>
+          <el-table-column label="合同金额" prop="contract.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.moneyFromRow((row) => row.contract?.currency)"/>
           <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="物料类型" prop="materialCategory" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)"/>
@@ -112,6 +118,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

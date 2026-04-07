@@ -2,14 +2,12 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Schema(description = "物料采购计划")
@@ -75,11 +73,8 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "采购金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal purchaseAmount;
 
-    @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal extraAmount;
-
     @Schema(description = "采购目的")
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Schema(description = "合同信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseContractVo contract;
@@ -98,8 +93,5 @@ public class MaterialPurchaseScheduleDto {
 
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
-
-    @Schema(description = "附加费用列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<MaterialPurchaseFeeDto> purchaseFees;
 
 }

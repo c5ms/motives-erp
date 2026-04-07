@@ -31,89 +31,113 @@ import java.time.LocalDate;
 @FieldNameConstants
 public class BulkMaterialCost extends AbstractDomainRoot {
 
+    // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_cost_id")
     private BulkShipmentCost shipmentCost;
 
+    // 出货单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")
     private BulkShipment bulkShipment;
 
+    // 收料明细，继承自 receiptItem
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receipt_item_id")
     private MaterialPurchaseReceiptItem receiptItem;
 
+    // 收料单，继承自 receiptItem.receipt
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receipt_id")
     private MaterialPurchaseReceipt receipt;
 
+    // 结算单，继承自 receiptItem.settlement
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "settlement_id")
     private MaterialPurchaseSettlement settlement;
 
+    // 排产，继承自 receiptItem.productionSchedule
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_schedule_id")
     private ProductionSchedule productionSchedule;
 
+    // 物料，继承自 receiptItem.material
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
 
+    // 供应商，继承自 receiptItem.supplier
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
+    // 工厂，继承自 receiptItem.receiveFactory
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
+    // 客户，继承自 receiptItem.customer
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 款式，继承自 receiptItem.style
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "style_id")
     private Style style;
 
+    // 大货订单，继承自 receiptItem.bulkOrder
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
+    // 合同，继承自 receipt.contract
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
 
+    // 往来账户，继承自 contract.company
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
     private Company company;
 
+    // 币种，继承自 contract.currency
     @Column(name = "currency", length = 20)
     private String currency;
 
+    // 出货日期，在成本生效时设置
     @Column(name = "ship_date")
     private LocalDate shipDate;
 
+    // 消耗数量（基本单位）= 台帐数量 × 换算率
     @Column(name = "consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeQty = BigDecimal.ZERO;
 
+    // 台帐数量（采购单位），从 MaterialLedger 台帐余额扣除
     @Column(name = "ledger_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal ledgerQty = BigDecimal.ZERO;
 
+    // 换算率，继承自 material.conversionRate（默认值为 1）
     @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal conversionRate = BigDecimal.ONE;
 
+    // 采购单位，继承自 material.purchaseUnit
     @Column(name = "purchase_unit", length = 50)
     private String purchaseUnit;
 
+    // 基本单位，继承自 material.baseUnit
     @Column(name = "base_unit", length = 50)
     private String baseUnit;
 
+    // 开票单价，继承自 receiptItem.invoiceUnitPrice
     @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceUnitPrice = BigDecimal.ZERO;
 
+    // 总成本额（原币）= 台帐数量 × 开票单价
     @Column(name = "consume_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmount = BigDecimal.ZERO;
 
+    // 总成本额（美元）= 总成本额 × 汇率（如果原币非美元）
     @Column(name = "consume_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmountUsd = BigDecimal.ZERO;
 

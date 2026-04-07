@@ -91,7 +91,7 @@ public class MaterialPurchaseSettlementDto {
     @Schema(description = "结算条目列表（关联收料单条目）", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseReceiptItemDto> items;
 
-    @JsonProperty("$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseSettlementAction action;
 

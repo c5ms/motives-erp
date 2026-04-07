@@ -2,7 +2,6 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
-import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
@@ -17,8 +16,6 @@ export interface MaterialTransferDto {
   customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;
-  purchaseOrderId?: number;
-  purchaseOrder?: Partial<MaterialPurchaseOrderDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
   /** 库存 v2 ID，调拨来源库存 */

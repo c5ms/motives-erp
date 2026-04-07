@@ -35,7 +35,7 @@ public class BulkOrderDto {
     @Schema(description = "更新时间")
     private LocalDateTime updateAt;
 
-    @JsonProperty(value = "$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限")
     private BulkOrderAction action;
 

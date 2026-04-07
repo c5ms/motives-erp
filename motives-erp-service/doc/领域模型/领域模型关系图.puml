@@ -61,12 +61,6 @@ package "物料需求" AGGREGATION_COLOR {
     调拨数量
     用途
   }
-  
-  class MaterialPurchaseOrder {
-    备料单编号
-    物料类型
-    用途
-  }
 }
 
 package "采购管理" ENTITY_COLOR {
@@ -152,7 +146,6 @@ BulkOrder --> BulkBom : 用料表
 BulkBom *-- BulkMaterial : 物料清单
 
 BulkMaterial --> MaterialRequest : 需求核算
-MaterialPurchaseOrder --> MaterialRequest : 前置采购
 
 MaterialRequest --> MaterialPurchaseSchedule : 采购计划
 MaterialPurchaseSchedule --> MaterialPurchaseContract : 合同签订

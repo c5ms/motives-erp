@@ -19,8 +19,6 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
 
     List<MaterialRequest> findByBulkOrder_IdAndBulkMaterial_Id(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
 
-    List<MaterialRequest> findByPurchaseOrder_Id(@Param("purchaseOrderId") Long purchaseOrderId);
-
     List<MaterialRequest> findByBulkOrder_Id(Long id);
 
     List<MaterialRequest> findByBulkMaterial_Id(Long id);
@@ -33,7 +31,6 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
-        MaterialRequest.Fields.purchaseOrder,
         MaterialRequest.Fields.items
     })
     List<MaterialRequest> findByBulkBom_Id(@Param("bulkBomId") Long bulkBomId);
@@ -49,7 +46,6 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
-        MaterialRequest.Fields.purchaseOrder,
         MaterialRequest.Fields.items
     })
     Page<MaterialRequest> findAll(@Nullable Specification<MaterialRequest> spec, @NotNull Pageable pageable);
@@ -62,7 +58,6 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
-        MaterialRequest.Fields.purchaseOrder,
         MaterialRequest.Fields.items
     })
     @Query("SELECT r FROM MaterialRequest r WHERE r.id = :id")

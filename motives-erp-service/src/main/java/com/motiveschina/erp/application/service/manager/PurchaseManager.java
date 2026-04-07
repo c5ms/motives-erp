@@ -62,6 +62,9 @@ public class PurchaseManager {
 
     private void signupContract(MaterialPurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
+        if (request == null) {
+            return;
+        }
         var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
         request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
@@ -81,18 +84,8 @@ public class PurchaseManager {
         materialPurchaseScheduleRepository.save(purchaseSchedule);
 
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
-        materialPurchaseContractRepository.save(contract);
-    }
-
-    public void removeFee(MaterialPurchaseContract contract, MaterialPurchaseSchedule purchaseSchedule, Long feeId) {
-        purchaseSchedule.removeFee(feeId);
-        purchaseSchedule.tidy();
-        materialPurchaseScheduleRepository.save(purchaseSchedule);
-
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.signup(purchaseSchedules);
-        materialPurchaseContractRepository.save(contract);
+        contract.bindSchedules(purchaseSchedules);
+        materialPurchaseContractRepository.saveAndFlush(contract);
     }
 
     public void refreshContractReceiptTotals(MaterialPurchaseContract contract) {

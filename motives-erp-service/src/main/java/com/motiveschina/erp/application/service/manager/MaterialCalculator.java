@@ -7,10 +7,12 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItem;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestItem;
@@ -59,6 +61,7 @@ public class MaterialCalculator {
     private final MaterialRequestRepository materialRequestRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     // ==================== 采购物料需求计算 ====================
 
@@ -121,69 +124,40 @@ public class MaterialCalculator {
         return new PurchaseDemandResult(savedRequests, removedCount);
     }
 
-    /**
+/**
      * 计算采购物料需求（基于物料采购订单）
      * <p>
-     * 触发场景：创建物料采购订单时，直接生成采购需求。
+     * 触发场景：创建物料采购订单时，直接生成采购计划，跳过需求规划环节。
      * </p>
      *
      * @param order 物料采购订单
-     * @return 计算结果
      */
-    public PurchaseDemandResult calculatePurchaseDemand(MaterialPurchaseOrder order) {
+    public void calculatePurchaseDemand(MaterialPurchaseOrder order) {
         if (order.getItems() == null || order.getItems().isEmpty()) {
-            return PurchaseDemandResult.empty();
+            return;
         }
 
-        // 1. 计算需求明细
-        var newItems = order.getItems().stream()
-            .map(this::createPurchaseRequestItem)
-            .filter(Objects::nonNull)
-            .filter(MaterialRequestItem::isActive)
-            .toList();
-
-        if (newItems.isEmpty()) {
-            return PurchaseDemandResult.empty();
-        }
-
-        // 2. 获取现有需求
-        var existingRequests = materialRequestRepository.findByPurchaseOrder_Id(order.getId());
-        var existingMap = existingRequests.stream()
-            .collect(Collectors.toMap(r -> r.getMaterial().getId(), r -> r));
-
-        // 3. 按物料分组
-        var itemGroups = newItems.stream()
-            .collect(Collectors.groupingBy(item -> item.getMaterial().getId()));
-
-        // 4. 合并更新
-        var savedRequests = new ArrayList<MaterialRequest>();
-        var processedMaterialIds = new HashSet<Long>();
-
-        for (var entry : itemGroups.entrySet()) {
-            var materialId = entry.getKey();
-            var items = entry.getValue();
-            processedMaterialIds.add(materialId);
-
-            var existing = existingMap.get(materialId);
-            if (existing != null) {
-                existing.setItems(items);
-                savedRequests.add(materialRequestRepository.save(existing));
-            } else {
-                var request = createPurchaseRequest(order, items);
-                savedRequests.add(materialRequestRepository.save(request));
+        for (var item : order.getItems()) {
+            if (item.getMaterial() == null) {
+                continue;
             }
-        }
-
-        // 5. 清理无效需求
-        var removedCount = 0;
-        for (var existing : existingRequests) {
-            if (!processedMaterialIds.contains(existing.getMaterial().getId())) {
-                removePurchaseRequest(existing);
-                removedCount++;
+            var quantity = item.getQuantity();
+            if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
             }
-        }
 
-        return new PurchaseDemandResult(savedRequests, removedCount);
+            var schedule = new MaterialPurchaseSchedule();
+            schedule.setPurchaseOrder(order);
+            schedule.setMaterial(item.getMaterial());
+            schedule.setSupplier(item.getMaterial().getSupplier());
+            schedule.setPurpose(MaterialPurchasePurpose.PREPARE);
+            schedule.setPurchaseQuantity(quantity);
+            schedule.setCustomer(order.getCustomer());
+            schedule.setStyle(order.getStyle());
+            schedule.setIsCustomerSpecified(item.getMaterial().getIsCustomerSpecified());
+
+            materialPurchaseScheduleRepository.save(schedule);
+        }
     }
 
     /**
@@ -211,12 +185,8 @@ public class MaterialCalculator {
         return requests.size();
     }
 
-    public int removePurchaseDemand(MaterialPurchaseOrder order) {
-        var requests = materialRequestRepository.findByPurchaseOrder_Id(order.getId());
-        for (var request : requests) {
-            removePurchaseRequest(request);
-        }
-        return requests.size();
+    public void removePurchaseDemand(MaterialPurchaseOrder order) {
+        materialPurchaseScheduleRepository.deleteByPurchaseOrder_Id(order.getId());
     }
 
     // ==================== 生产物料需求计算 ====================
@@ -405,20 +375,6 @@ public class MaterialCalculator {
     }
 
     /**
-     * 创建采购需求明细（从采购订单明细）
-     */
-    private MaterialRequestItem createPurchaseRequestItem(MaterialPurchaseOrderItem item) {
-        if (item.getMaterial() == null) {
-            return null;
-        }
-        var demandQty = item.getQuantity();
-        if (demandQty == null || demandQty.compareTo(BigDecimal.ZERO) <= 0) {
-            return null;
-        }
-        return MaterialRequestItem.create(item.getMaterial(), demandQty);
-    }
-
-    /**
      * 创建采购需求主实体
      */
     private MaterialRequest createPurchaseRequest(BulkMaterial bulkMaterial, BulkOrder order, List<MaterialRequestItem> items) {
@@ -432,24 +388,6 @@ public class MaterialCalculator {
         request.setStyle(order.getStyle());
         request.setCustomer(order.getCustomer());
         request.setBulkMaterial(bulkMaterial);
-        request.setPurpose(MaterialRequestPurpose.PURCHASE_FOR_BULK);
-        request.setItems(items);
-        return request;
-    }
-
-    /**
-     * 创建采购需求主实体（从采购订单）
-     */
-    private MaterialRequest createPurchaseRequest(MaterialPurchaseOrder order, List<MaterialRequestItem> items) {
-        var material = items.get(0).getMaterial();
-        var request = new MaterialRequest();
-        request.setMaterial(material);
-        request.setSupplier(material.getSupplier());
-        request.setIsCustomerSpecified(material.getIsCustomerSpecified());
-        request.setPurchaseOrder(order);
-        request.setPurpose(MaterialRequestPurpose.valueOf(order.getPurpose().name()));
-        request.setStyle(order.getStyle());
-        request.setCustomer(order.getCustomer());
         request.setItems(items);
         return request;
     }

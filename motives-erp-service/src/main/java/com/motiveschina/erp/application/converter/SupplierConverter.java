@@ -1,21 +1,16 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class SupplierConverter {
-
-    private final ModelMapper modelMapper;
 
     public SupplierDto toDto(Supplier supplier) {
         if (supplier == null) return null;
-        return modelMapper.map(supplier, SupplierDto.class);
+        return BeanUtil.copyProperties(supplier, SupplierDto.class);
     }
 
 }

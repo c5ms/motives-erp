@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.inventory.transfer;
 
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -49,9 +49,6 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -95,7 +92,7 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "original_factory_id")
@@ -118,10 +115,9 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
         transfer.unitPrice = unitPrice;
         transfer.bulkOrderId = plan.getBulkOrder() != null ? plan.getBulkOrder().getId() : null;
         transfer.bulkMaterialId = plan.getBulkMaterial() != null ? plan.getBulkMaterial().getId() : null;
-        transfer.purchaseOrderId = plan.getPurchaseOrder() != null ? plan.getPurchaseOrder().getId() : null;
         transfer.customer = plan.getCustomer();
 
-        transfer.purpose = plan.getPurpose();
+        transfer.purpose = MaterialPurchasePurpose.BULK;
         transfer.isCustomerSpecified = Boolean.TRUE.equals(plan.getIsCustomerSpecified());
         return transfer;
     }
