@@ -23,4 +23,10 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
     List<MaterialPurchaseSchedule> findByContractId(Long contractId);
 
     List<MaterialPurchaseSchedule> findAllByContract(MaterialPurchaseContract contract);
+
+    List<MaterialPurchaseSchedule> findByPurchaseOrder_Id(Long purchaseOrderId);
+
+    void deleteByPurchaseOrder_Id(Long purchaseOrderId);
+
+    List<MaterialPurchaseSchedule> findByContractEntryId(Long contractEntryId);
 }

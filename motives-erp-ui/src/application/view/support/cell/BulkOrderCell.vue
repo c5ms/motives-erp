@@ -2,26 +2,25 @@
   <div :class="{'rich-cell-box':border}">
     <div class="font-semibold flex space-x-2 items-center">
       <app-tag v-if="showBizType" plain>大货订单</app-tag>
-      <bulk-order-link v-if="props.bulkOrder?.no" :no="props.bulkOrder.no"/>
+      <bulk-order-link v-if="props.bulkOrder?.no" :no="props.bulkOrder.no" />
       <span v-else>{{ props.bulkOrder?.no }}</span>
     </div>
-    <div class="grid grid-cols-2">
-      <div class="text-xs text-gray-500">
-        <span>单号：</span>
-        <span>{{ props.bulkOrder?.po }}{{ props.bulkOrder?.poItem ? '-' + props.bulkOrder.poItem : '' }}</span>
+    <div class="flex flex-wrap space-x-3">
+      <div class="text-xs">
+        <span class="text-gray-400">单号：</span>
+        <span class=" text-black">{{ props.bulkOrder?.po }}{{ props.bulkOrder?.poItem ? '-' + props.bulkOrder.poItem : '' }}</span>
       </div>
-      <div class="text-xs text-gray-500">
-        <span>交期：</span>
-        <span>{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemFormats.date) : '' }}</span>
+      <div class="text-xs">
+        <span class="text-gray-400">交期：</span>
+        <span class=" text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemFormats.date) : '' }}</span>
       </div>
-      <div class="text-xs text-gray-500">
-        <span>颜色：</span>
-        <span>{{ props.bulkOrder?.color }}</span>
+      <div class="text-xs">
+        <span class="text-gray-400">颜色：</span>
+        <span class=" text-black">{{ props.bulkOrder?.color }}</span>
       </div>
-
-      <div class="text-xs text-gray-500">
-        <span>数量：</span>
-        <span>{{ props.bulkOrder?.totalOrderQuantity ? utils.formatter.number(props.bulkOrder.totalOrderQuantity, {digits: 0}) : '' }}</span>
+      <div class="text-xs">
+        <span class="text-gray-400">数量：</span>
+        <span class=" text-black">{{ props.bulkOrder?.totalOrderQuantity ? utils.formatter.number(props.bulkOrder.totalOrderQuantity, { digits: 0 }) : '' }}</span>
       </div>
     </div>
 
@@ -29,11 +28,11 @@
 </template>
 
 <script lang="ts" setup>
-import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import utils from "@/framework/util/Utils.ts";
-import {SystemFormats} from "@/application/common/const.ts";
-import AppTag from "@/framework/component/AppTag.vue";
-import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
+import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
+import utils from '@/framework/util/Utils.ts';
+import { SystemFormats } from '@/application/common/const.ts';
+import AppTag from '@/framework/component/AppTag.vue';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
 const props = defineProps<{
   bulkOrder: Partial<BulkOrderDto>;

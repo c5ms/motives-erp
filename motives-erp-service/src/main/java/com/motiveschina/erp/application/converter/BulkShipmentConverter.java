@@ -115,7 +115,11 @@ public class BulkShipmentConverter {
 
     public BulkShipmentItemDto toItemDto(BulkShipmentItem item) {
         if (item == null) return null;
-        return BeanUtil.copyProperties(item, BulkShipmentItemDto.class);
+        var dto = BeanUtil.copyProperties(item, BulkShipmentItemDto.class);
+        if (item.getBulkOrderItem() != null) {
+            dto.setBulkOrderItemId(item.getBulkOrderItem().getId());
+        }
+        return dto;
     }
 
     public BulkShipmentDto toSettlementShipmentDto(BulkShipment shipment) {

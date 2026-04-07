@@ -68,13 +68,14 @@
 
         .detail-table th,
         .detail-table td {
-            border: 1px solid #000000;
+            border: 1px solid #333333;
             padding: 6px 8px;
             text-align: left;
         }
 
         .detail-table th {
             font-weight: bold;
+            background-color: #f5f5f5;
         }
 
         .detail-table td.amount {
@@ -82,7 +83,7 @@
         }
 
         .clause-box {
-            border: 1px solid #000000;
+            border: 1px solid #333333;
             padding: 8px 10px;
             min-height: 120px;
             line-height: 1.7;
@@ -103,6 +104,7 @@
         .signature-table td {
             padding: 6px 8px;
             vertical-align: top;
+            border: 1px solid #333333;
         }
 
         .signature-label {
@@ -118,10 +120,24 @@
             color: #777777;
         }
 
+        @media print {
+            body {
+                margin: 15mm 20mm;
+            }
+            .detail-table th {
+                background-color: #e0e0e0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .signature-table td {
+                border: 1px solid #333333 !important;
+            }
+        }
+
     </style>
 </head>
 <body>
-<!--/*@thymesVar id="model" type="com.motiveschina.erp.application.service.support.DefaultMaterialPurchaseContractGenerator.PurchaseContractViewModel"*/-->
+<!--/*@thymesVar id="model" type="com.motiveschina.erp.application.service.support.DefaultMaterialPurchaseContractGenerator.MaterialPurchaseContractViewModel"*/-->
 <div class="contract-wrapper">
     <h1 class="contract-title">采购合同</h1>
 
@@ -135,8 +151,20 @@
         <tr>
             <td>供方：<span th:text="${model.contract.supplier != null ? model.contract.supplier.name : ''}">-</span></td>
             <td>合同账期：<span th:text="${model.contract.paymentTerm != null and !#strings.isEmpty(model.contract.paymentTerm) ? model.contract.paymentTerm : '-'}">-</span></td>
-            <td>增值税率：<span th:text="${model.contract.taxRate != null ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) : ''}">-</span>%</td>
+            <td>增值税率（一般纳税人）：<span th:text="${model.contract.taxRate != null ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) : ''}">-</span>%</td>
             <td>签订日期：<span th:text="${model.contract.signingDate != null ? #temporals.format(model.contract.signingDate, 'yyyy-MM-dd') : ''}">-</span></td>
+        </tr>
+        <tr>
+            <td>甲方地址：<span th:text="${model.companyAddress != null ? model.companyAddress : '-'}">-</span></td>
+            <td>甲方电话：<span th:text="${model.companyPhone != null ? model.companyPhone : '-'}">-</span></td>
+            <td>甲方开户行：<span th:text="${model.companyBankName != null ? model.companyBankName : '-'}">-</span></td>
+            <td>甲方账号：<span th:text="${model.companyBankAccount != null ? model.companyBankAccount : '-'}">-</span></td>
+        </tr>
+        <tr>
+            <td>乙方地址：<span th:text="${model.supplierAddress != null ? model.supplierAddress : '-'}">-</span></td>
+            <td>乙方电话：<span th:text="${model.supplierPhone != null ? model.supplierPhone : '-'}">-</span></td>
+            <td>乙方开户行：<span th:text="${model.supplierBank != null ? model.supplierBank : '-'}">-</span></td>
+            <td>乙方账号：<span th:text="${model.supplierBankAccount != null ? model.supplierBankAccount : '-'}">-</span></td>
         </tr>
     </table>
 
@@ -153,8 +181,8 @@
                 <th style="width: 6%;">克重</th>
                 <th style="width: 6%;">单位</th>
                 <th style="width: 8%;">数量</th>
-                <th style="width: 10%;">单价</th>
-                <th style="width: 10%;">金额</th>
+                <th style="width: 10%;">含税单价</th>
+                <th style="width: 10%;">含税金额</th>
             </tr>
             </thead>
             <tbody>
@@ -178,7 +206,7 @@
                 <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
                     <td colspan="7" style="text-align: right;">合计：</td>
                     <td class="amount" th:text="${model.totalQuantity != null ? #numbers.formatDecimal(model.totalQuantity, 1, 2) : '0.00'}">0.00</td>
-                    <td></td>
+                    <td class="amount" th:text="${model.averageUnitPrice != null ? #numbers.formatDecimal(model.averageUnitPrice, 1, 2) : '0.00'}">0.00</td>
                     <td class="amount" th:text="${model.totalAmountWithTax != null ? #numbers.formatDecimal(model.totalAmountWithTax, 1, 2) : '0.00'}">0.00</td>
                 </tr>
             </th:block>
@@ -192,7 +220,7 @@
             <thead>
             <tr>
                 <th style="width: 33%;">其他费用</th>
-                <th style="width: 33%;">金额</th>
+                <th style="width: 33%;">含税金额</th>
                 <th style="width: 34%;">说明</th>
             </tr>
             </thead>
@@ -206,24 +234,28 @@
                 <tr th:if="${#lists.isEmpty(itemFees)}">
                     <td colspan="3" style="text-align: center;">暂无其他费用</td>
                 </tr>
+                <tr th:if="${!#lists.isEmpty(itemFees)}" style="font-weight: bold;">
+                    <td colspan="2" style="text-align: right;">费用合计（含税）：</td>
+                    <td class="amount" th:text="${model.totalFeeAmount != null ? #numbers.formatDecimal(model.totalFeeAmount, 1, 2) : '0.00'}">0.00</td>
+                </tr>
             </th:block>
             </tbody>
         </table>
         <table class="detail-table" style="margin-top: 10px;">
             <tbody>
             <tr>
-                <td style="width: 25%; font-weight: bold;">不含税总金额大写：</td>
-                <td class="amount" style="width: 50%;" th:text="${model.totalAmountWithoutTaxChinese != null ? model.totalAmountWithoutTaxChinese : '零元整'}">零元整</td>
+                <td style="width: 25%; font-weight: bold;">不含税金额大写：</td>
+                <td class="amount" style="width: 50%;" th:text="${model.currencyLabel + ' ' + (model.totalAmountWithoutTaxChinese != null ? model.totalAmountWithoutTaxChinese : '零元整')}">零元整</td>
                 <td class="amount" style="width: 25%;" th:text="${model.totalAmountWithoutTax != null ? #numbers.formatDecimal(model.totalAmountWithoutTax, 1, 2) : '0.00'}">0.00</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">税额大写：</td>
-                <td class="amount" th:text="${model.taxAmountChinese != null ? model.taxAmountChinese : '零元整'}">零元整</td>
+                <td class="amount" th:text="${model.currencyLabel + ' ' + (model.taxAmountChinese != null ? model.taxAmountChinese : '零元整')}">零元整</td>
                 <td class="amount" th:text="${model.taxAmount != null ? #numbers.formatDecimal(model.taxAmount, 1, 2) : '0.00'}">0.00</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">价税合计大写：</td>
-                <td class="amount" th:text="${model.totalAmountWithTaxChinese != null ? model.totalAmountWithTaxChinese : '零元整'}">零元整</td>
+                <td class="amount" th:text="${model.currencyLabel + ' ' + (model.totalAmountWithTaxChinese != null ? model.totalAmountWithTaxChinese : '零元整')}">零元整</td>
                 <td class="amount" th:text="${model.totalAmountWithTax != null ? #numbers.formatDecimal(model.totalAmountWithTax, 1, 2) : '0.00'}">0.00</td>
             </tr>
             </tbody>
@@ -243,26 +275,31 @@
     </div>
 
     <div class="section">
-        <div class="section-title"><span>四、其他约定</span></div>
-        <p>1. 甲乙双方应严格按照本合同约定执行，如需变更，应经双方协商一致并以书面形式确认。</p>
-        <p>2. 本合同未尽事宜，按国家及当地有关法律法规、行业惯例执行。</p>
+        <div class="section-title"><span>四、业务约定</span></div>
+        <p>1. 交货方式：<span th:text="${model.incotermsLabel != null ? model.incotermsLabel : '-'}">-</span></p>
+        <p>2. 支付方式：<span th:text="${model.paymentMethodLabel != null ? model.paymentMethodLabel : '-'}">-</span></p>
+        <p>3. 账期：<span th:text="${model.contract.paymentTerm != null ? model.contract.paymentTerm : '-'}">-</span></p>
+        <p>4. 其他约定：</p>
+        <p>   甲乙双方应严格按照本合同约定执行，如需变更，应经双方协商一致并以书面形式确认。</p>
+        <p>   本合同未尽事宜，按国家及当地有关法律法规、行业惯例执行。</p>
     </div>
 
     <table class="signature-table">
         <tr>
-            <td class="signature-label">甲方（需方）：</td>
-            <td>签字（盖章）：________________________</td>
-            <td>日期：________年____月____日</td>
+            <td class="signature-label">甲方（需方）：<span th:text="${model.contract.company != null ? model.contract.company.name : '-'}">-</span></td>
+            <td>法定代表人：签字____ 盖章____</td>
+            <td>签订日期：<span th:text="${model.signingDateDisplay}">-</span></td>
         </tr>
         <tr>
-            <td class="signature-label">乙方（供方）：</td>
-            <td>签字（盖章）：________________________</td>
-            <td>日期：________年____月____日</td>
+            <td class="signature-label">乙方（供方）：<span th:text="${model.contract.supplier != null ? model.contract.supplier.name : '-'}">-</span></td>
+            <td>法定代表人：签字____ 盖章____</td>
+            <td>签订日期：<span th:text="${model.signingDateDisplay}">-</span></td>
         </tr>
     </table>
 
     <div class="footer-note">
-        本合同由系统根据当前合同信息自动生成，供双方打印签署及归档使用。如需调整条款内容，请在系统中更新合同条款后重新保存。
+        本合同由系统根据当前合同信息自动生成，供双方打印签署及归档使用。如需调整条款内容，请在系统中更新合同条款后重新保存。<br/>
+        生成时间：<span th:text="${#temporals.format(model.today, 'yyyy-MM-dd')}">-</span>
     </div>
 </div>
 </body>

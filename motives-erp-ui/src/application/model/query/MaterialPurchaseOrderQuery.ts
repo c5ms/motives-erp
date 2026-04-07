@@ -4,5 +4,4 @@ export interface MaterialPurchaseOrderQuery {
   status?: string;
   bulkOrderNo?: string;
   no?: string;
-  purpose?: string;
 }

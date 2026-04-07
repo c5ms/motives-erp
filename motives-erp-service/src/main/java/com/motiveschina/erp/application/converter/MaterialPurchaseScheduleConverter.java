@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
@@ -12,7 +14,6 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -20,8 +21,6 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class MaterialPurchaseScheduleConverter {
-
-    private final ModelMapper modelMapper;
 
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
@@ -38,28 +37,30 @@ public class MaterialPurchaseScheduleConverter {
         }
 
         var contract = purchaseSchedule.getContract();
-        var contractVo = Optional.ofNullable(contract).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null);
+        var contractVo = Optional.ofNullable(contract).map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class)).orElse(null);
         if (contractVo != null) {
             contractVo.setCompanyId(contract.getCompany() != null ? contract.getCompany().getId() : null);
-            contractVo.setCompany(Optional.ofNullable(contract.getCompany()).map(c -> modelMapper.map(c, com.motiveschina.erp.application.model.vo.CompanyVo.class)).orElse(null));
         }
 
-        return modelMapper.map(purchaseSchedule, MaterialPurchaseScheduleDto.class)
-            .setMaterial(Optional.ofNullable(purchaseSchedule.getMaterial()).map(this::toMaterialVo).orElse(null))
-            .setSupplier(Optional.ofNullable(purchaseSchedule.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setCustomer(Optional.ofNullable(purchaseSchedule.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null)
-            .setBulkOrder(Optional.ofNullable(purchaseSchedule.getBulkOrder()).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrder()).map(o -> modelMapper.map(o, MaterialPurchaseOrderVo.class)).orElse(null))
-            .setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null)
-            .setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
-            .setContract(contractVo);
+        var dto = BeanUtil.copyProperties(purchaseSchedule, MaterialPurchaseScheduleDto.class);
+        dto.setRequestId(purchaseSchedule.getRequest() != null ? purchaseSchedule.getRequest().getId() : null);
+        dto.setSupplierId(purchaseSchedule.getSupplier() != null ? purchaseSchedule.getSupplier().getId() : null);
+        dto.setMaterialId(purchaseSchedule.getMaterial() != null ? purchaseSchedule.getMaterial().getId() : null);
+        dto.setMaterial(Optional.ofNullable(purchaseSchedule.getMaterial()).map(this::toMaterialVo).orElse(null));
+        dto.setSupplier(Optional.ofNullable(purchaseSchedule.getSupplier()).map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
+        dto.setCustomer(Optional.ofNullable(purchaseSchedule.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        dto.setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null);
+        dto.setBulkOrder(Optional.ofNullable(purchaseSchedule.getBulkOrder()).map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class)).orElse(null));
+        dto.setPurchaseOrder(Optional.ofNullable(purchaseSchedule.getPurchaseOrder()).map(o -> BeanUtil.copyProperties(o, MaterialPurchaseOrderVo.class)).orElse(null));
+        dto.setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null);
+        dto.setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> BeanUtil.copyProperties(s, StyleVo.class)).orElse(null));
+        dto.setContract(contractVo);
+        return dto;
     }
 
-    /** 转为 MaterialVo 并显式设置展示用字段，避免懒加载或 ModelMapper 导致前端物料列为空 */
     private MaterialVo toMaterialVo(Material m) {
         if (m == null) return null;
-        MaterialVo vo = modelMapper.map(m, MaterialVo.class);
+        MaterialVo vo = BeanUtil.copyProperties(m, MaterialVo.class);
         if (vo != null) {
             if (vo.getCode() == null) vo.setCode(m.getCode());
             if (vo.getSupplierArticle() == null) vo.setSupplierArticle(m.getSupplierArticle());

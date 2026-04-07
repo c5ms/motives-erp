@@ -128,11 +128,5 @@ public class PurchaseSettlementRequestController {
     public List<BulkOrderVo> bulkOrders(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
         return purchaseSettlementRequestService.getSettlementBulkOrderIds(settlementId);
     }
-
-    @Operation(summary = "查询其他费用明细列表")
-    @GetMapping("purchaseSettlement.otherFees")
-    public List<PurchaseSettlementOtherFeeDto> otherFees(@Parameter(description = "结算需求ID") @RequestParam Long settlementId) {
-        return purchaseSettlementRequestService.getOtherFees(settlementId);
-    }
 }
 

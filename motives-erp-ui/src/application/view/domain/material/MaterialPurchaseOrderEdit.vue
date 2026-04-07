@@ -2,20 +2,11 @@
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
     <hero-header :title="detail.data!.no ?? '新建物料采购单'">
       <template #meta>
-        <div class="space-x-1">
-          <span>{{ detail.data!.customer?.shortName ?? '-' }}</span>
-          <span>·</span>
-          <span>{{ detail.data!.style?.styleNo ?? '-' }}</span>
-          <span>·</span>
-          <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text/>
-        </div>
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text/>
       </template>
       <template #stats>
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="detail.data!.status" text/>
-        </hero-stat>
-        <hero-stat label="采购目的">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" :value="detail.data!.purpose" text/>
         </hero-stat>
       </template>
     </hero-header>
@@ -30,7 +21,11 @@
 
     <div class="space-y-1">
       <div class="flex gap-1 mt-1">
-        <app-panel :icon="InfoFilled" title="款式" class="w-55">
+        <app-panel
+          :icon="InfoFilled"
+          title="款式"
+          class="w-55"
+        >
           <template #buttons>
             <el-button-group>
               <el-button v-if="detail.isEditing" :icon="Refresh" :loading="detail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
@@ -56,10 +51,28 @@
               label-width="8em"
             >
               <div class="grid grid-cols-4 gap-x-12">
-                <el-form-item label="采购单号" prop="no">
+                <el-form-item label="采购单号">
                   <span>{{ detail.data.no || '-' }}</span>
                 </el-form-item>
-                <el-form-item label="客户" prop="customerId">
+                <el-form-item label="物料类型" prop="category" :rules="[{required: true, message: '物料类型必填'}]">
+                  <app-dict-select
+                    v-model="detail.data.category"
+                    :dictionary="SysDictionary.MaterialCategory"
+                    clearable
+                    placeholder="请选择物料类型"
+                  />
+                </el-form-item>
+                <el-form-item label="计划排产工厂" prop="planFactoryId">
+                  <factory-select-v2
+                    v-model="detail.data.planFactoryId"
+                    clearable
+                    placeholder="请选择计划排产工厂"
+                  />
+                </el-form-item>
+              </div>
+
+              <div class="grid grid-cols-4 gap-x-12">
+                <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
                   <customer-select-v2
                     v-model="detail.data.customerId"
                     class="w-full"
@@ -79,29 +92,9 @@
                 <el-form-item label="款号">
                   <span>{{ detail.data.style?.styleNo || '-' }}</span>
                 </el-form-item>
-                <el-form-item label="物料类型" prop="category">
-                  <app-dict-select
-                    v-model="detail.data.category"
-                    :dictionary="SysDictionary.MaterialCategory"
-                    clearable
-                    placeholder="请选择物料类型"
-                  />
-                </el-form-item>
-                <el-form-item label="采购目的" prop="purpose">
-                  <app-dict-select
-                    v-model="detail.data.purpose"
-                    :dictionary="SysDictionary.MaterialPurchaseOrderPurpose"
-                    clearable
-                    placeholder="请选择采购目的"
-                  />
-                </el-form-item>
-                <el-form-item label="计划排产工厂" prop="planFactoryId">
-                  <factory-select-v2
-                    v-model="detail.data.planFactoryId"
-                    clearable
-                    placeholder="请选择计划排产工厂"
-                  />
-                </el-form-item>
+              </div>
+
+              <div class="grid grid-cols-4 gap-x-12">
                 <el-form-item label="计划加贸手册" prop="planEmlHeadId">
                   <sas-npts-eml-selector
                     v-model="detail.data.planEmlHeadId"
@@ -110,6 +103,7 @@
                   />
                 </el-form-item>
               </div>
+
               <el-form-item class="col-span-4" label="备注" prop="remark">
                 <el-input
                   v-model.trim="detail.data.remark"
@@ -174,7 +168,6 @@ const loadDetail = async () => {
       detail.load({
         status: "DRAFT",
         items: [],
-        purpose: "PREPARE_FOR_CUSTOMER",
       } as MaterialPurchaseOrderDto);
     } else {
       const data = await materialPurchaseOrderApi.getById(props.id);

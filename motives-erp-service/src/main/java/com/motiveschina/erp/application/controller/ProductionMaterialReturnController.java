@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -34,6 +34,12 @@ public class ProductionMaterialReturnController {
         return productionMaterialReturnService.getById(id);
     }
 
+    @Operation(summary = "获取核料明细")
+    @GetMapping("productionMaterialReturn.getRequests")
+    public List<ProductionMaterialRequestDto> getRequests(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
+        return productionMaterialReturnService.getRequests(returnId);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("productionMaterialReturn.query")
     public PageResult<ProductionMaterialReturnDto> query(@ParameterObject ProductionMaterialReturnQuery query,
@@ -60,11 +66,11 @@ public class ProductionMaterialReturnController {
     @PostMapping("productionMaterialReturn.updateItems")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto updateItems(@Parameter(description = "核料单ID") @RequestParam Long id,
-                                                   @Valid @RequestBody List<ProductionMaterialReturnItemDto> itemDtos) {
+                                                   @Valid @RequestBody List<ProductionMaterialRequestDto> itemDtos) {
         return productionMaterialReturnService.updateItems(id, itemDtos);
     }
 
-    @Operation(summary = "提交核料单（按实际余量计算消耗并扣减库存）")
+    @Operation(summary = "提交核料单")
     @PostMapping("productionMaterialReturn.submit")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto submit(@Parameter(description = "核料单ID") @RequestParam Long id) {

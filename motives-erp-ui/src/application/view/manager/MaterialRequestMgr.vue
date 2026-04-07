@@ -48,7 +48,6 @@
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
-            <material-purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder" border/>
           </el-table-column>
           <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
@@ -128,7 +127,6 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import MaterialPurchaseOrderCell from "@/application/view/support/cell/MaterialPurchaseOrderCell.vue";
 import StyleCell from "@/application/view/support/cell/StyleCell.vue";
 import MaterialScheduler from "@/application/view/domain/material/MaterialScheduler.vue";
 import utils from "@/framework/util/Utils.ts";

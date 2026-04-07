@@ -7,12 +7,10 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.actions.MaterialPurchaseContractAction;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFee;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -21,10 +19,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseContractConverter {
 
-    private final ModelMapper modelMapper;
     private final ActionManager actionManager;
 
-    // toQueryResult 通常用于列表查询，避免返回对象中包含多余字段
     public MaterialPurchaseContractDto toQueryResult(MaterialPurchaseContract contract) {
         if (contract == null) return null;
 
@@ -40,7 +36,6 @@ public class MaterialPurchaseContractConverter {
         return dto;
     }
 
-    // toDto 通常是用单个数据查询，返回对象中包含所有字段
     public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract) {
         if (contract == null) return null;
 
@@ -58,30 +53,14 @@ public class MaterialPurchaseContractConverter {
     }
 
     public MaterialPurchaseContractEntryDto toEntryDto(MaterialPurchaseContractEntry entry) {
-        var dto = modelMapper.map(entry, MaterialPurchaseContractEntryDto.class);
+        var dto = BeanUtil.copyProperties(entry, MaterialPurchaseContractEntryDto.class);
 
         dto.setStyleId(entry.getStyle() != null ? entry.getStyle().getId() : null);
-        dto.setStyle(Optional.ofNullable(entry.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null));
+        dto.setStyle(Optional.ofNullable(entry.getStyle()).map(s -> BeanUtil.copyProperties(s, StyleVo.class)).orElse(null));
         dto.setPurchaseContractId(Optional.ofNullable(entry.getContract()).map(DomainRoot::getId).orElse(null));
         dto.setTotalAmountWithTax(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTotalAmountWithTax).orElse(null));
         dto.setTotalAmount(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTotalAmount).orElse(null));
         dto.setTaxAmount(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTaxAmount).orElse(null));
-        return dto;
-    }
-
-    public MaterialPurchaseFeeDto toDto(MaterialPurchaseFee purchaseFee) {
-        if (purchaseFee == null) return null;
-        var dto = modelMapper.map(purchaseFee, MaterialPurchaseFeeDto.class);
-        var schedule = purchaseFee.getPurchaseSchedule();
-        if (schedule != null) {
-            dto.setPurchaseId(schedule.getId());
-            dto.setCurrency(schedule.getCurrency());
-            var contract = schedule.getContract();
-            if (contract != null) {
-                dto.setPurchaseContractId(contract.getId());
-                dto.setPurchaseContractNo(contract.getNo() != null ? contract.getNo().toString() : null);
-            }
-        }
         return dto;
     }
 

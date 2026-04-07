@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.support;
 
-import cn.hutool.core.convert.NumberChineseFormatter;
 import cn.hutool.extra.template.Template;
 import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
@@ -21,6 +20,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -48,7 +48,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(ProductionContract contract) throws IOException {
-        var fileName = String.format("生产加工合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : contract.getId());
+        var fileName = String.format("生产加工合同-%s.html", contract.getNo().toString());
         var directory = "/contract/production";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
@@ -69,7 +69,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     @Getter
     private static class ProductionContractViewModel {
         private final ProductionContract contract;
-        private final DictionaryReader dictionaryReader;
         private final LocalDate today;
         private final List<ItemViewModel> items;
         private final List<ItemFeeViewModel> itemFees;
@@ -78,6 +77,9 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final BigDecimal totalAmountWithoutTax;
         private final BigDecimal taxAmount;
         private final BigDecimal totalAmountWithTax;
+        private final String currencyLabel;
+        private final String paymentMethodLabel;
+        private final DictionaryReader dictionaryReader;
 
         public ProductionContractViewModel(ProductionContract contract, DictionaryReader dictionaryReader,
                                            ProductionScheduleRepository productionScheduleRepository,
@@ -85,6 +87,9 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
+
+            this.currencyLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getPaymentCurrency());
+            this.paymentMethodLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
 
             var schedules = productionScheduleRepository.findByContractId(contract.getId());
 
@@ -181,37 +186,22 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 .toList();
         }
 
-        public String getCurrencyLabel() {
-            return dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getPaymentCurrency());
-        }
-
-        public String getPaymentMethodLabel() {
-            return dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
-        }
-
         public String getTotalAmountWithoutTaxChinese() {
-            return convertToChinese(totalAmountWithoutTax);
+            return AmountUtil.formatChinese(totalAmountWithoutTax);
         }
 
         public String getTaxAmountChinese() {
-            return convertToChinese(taxAmount);
+            return AmountUtil.formatChinese(taxAmount);
         }
 
         public String getTotalAmountWithTaxChinese() {
-            return convertToChinese(totalAmountWithTax);
+            return AmountUtil.formatChinese(totalAmountWithTax);
         }
 
         public String translateDict(String dictionaryCode, String entryCode) {
             return dictionaryReader.getLabelIfExist(dictionaryCode, entryCode);
         }
 
-        private String convertToChinese(BigDecimal amount) {
-            if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) {
-                return "零元整";
-            }
-            var scaledAmount = amount.setScale(2, RoundingMode.HALF_UP);
-            return NumberChineseFormatter.format(scaledAmount.stripTrailingZeros(), true, true);
-        }
     }
 
     @Getter
@@ -277,4 +267,3 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         }
     }
 }
-

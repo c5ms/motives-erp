@@ -21,12 +21,14 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "production_material_request")
+@Table(name = "production_material_request",
+        indexes = @Index(name = "idx_request_return", columnList = "return_id"))
 @Getter
 @Setter
 @FieldNameConstants
@@ -80,6 +82,38 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
     @Column(name = "is_ready", columnDefinition = "boolean default false")
     private Boolean isReady = false;
 
+    // ==================== 核料字段 ====================
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "return_id")
+    private ProductionMaterialReturn returnDoc;
+
+    @Column(name = "actual_remain_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal actualRemainQty;
+
+    @Column(name = "actual_consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal actualConsumeQty;
+
+    @Column(name = "expected_consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal expectedConsumeQty;
+
+    @Column(name = "expected_remain_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal expectedRemainQty;
+
+    @Column(name = "return_time")
+    private LocalDateTime returnTime;
+
+    @Column(name = "return_by")
+    private Long returnBy;
+
+    @Column(name = "business_remark", length = 500)
+    private String businessRemark;
+
+    @Column(name = "factory_remark", length = 500)
+    private String factoryRemark;
+
+    // ==================== 子实体 ====================
+
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionMaterialRequestItem> items = new ArrayList<>();
 
@@ -114,5 +148,11 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
             .map(ProductionMaterialRequestItem::getPurchaseDemandQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void tidyReturn() {
+        if (receivedQty != null && actualRemainQty != null) {
+            this.actualConsumeQty = receivedQty.subtract(actualRemainQty);
+        }
     }
 }

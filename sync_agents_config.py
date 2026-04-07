@@ -5,7 +5,6 @@ import shutil
 import sys
 from pathlib import Path
 
-
 def repo_root() -> Path:
     root = Path(__file__).resolve().parent
     if not (root / ".agents").is_dir():

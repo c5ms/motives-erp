@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -16,6 +17,10 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")
     private BulkShipment bulkShipment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_item_id")
+    private BulkOrderItem bulkOrderItem;
 
     @Column(name = "size", length = 50)
     private String size;

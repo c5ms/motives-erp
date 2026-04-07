@@ -41,33 +41,43 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 物料成本（原币），已废弃，系统统一使用美元成本
     @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal materialCost = BigDecimal.ZERO;
 
+    // 加工成本（原币），已废弃，系统统一使用美元成本
     @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCost = BigDecimal.ZERO;
 
+    // 出运成本（美元），用户填写
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
 
+    // 报关成本（美元），用户填写
     @Column(name = "customs_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsCost = BigDecimal.ZERO;
 
+    // 佣金成本（美元），用户填写
     @Column(name = "commission_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal commissionCost = BigDecimal.ZERO;
 
+    // 总成本（原币），已废弃，系统统一使用美元成本
     @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCost = BigDecimal.ZERO;
 
+    // 物料成本（美元）= sum(materialCosts.consumeAmountUsd)
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal materialCostUsd = BigDecimal.ZERO;
 
+    // 加工成本（美元）= sum(shipments.processingCostUsd)
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
 
+    // 总成本（美元）= 物料成本 + 加工成本 + 出运成本 + 报关成本 + 佣金成本
     @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCostUsd = BigDecimal.ZERO;
 
+    // 单位成本（美元）= 总成本 ÷ 总数量
     @Column(name = "unit_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitCostUsd = BigDecimal.ZERO;
 
@@ -78,6 +88,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkMaterialCost> materialCosts = new ArrayList<>();
 
+    // 汇率列表，系统自动获取初始值，用户可修改
     @Type(JsonType.class)
     @Column(name = "exchange_rates", columnDefinition = "JSON")
     private List<CurrencyExchangeRate> exchangeRates = new ArrayList<>();
@@ -164,8 +175,6 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             .map(BulkMaterialCost::getConsumeAmountUsd)
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.processingCostUsd = BigDecimal.ZERO;
 
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,

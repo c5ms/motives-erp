@@ -123,7 +123,7 @@
           </template>
           <purchase-settlement-other-fee-items
             v-if="purchaseSettlementDetail"
-            :fees="otherFees"
+            :fees="contractFees"
             :settlement="purchaseSettlementDetail"
           />
         </el-tab-pane>
@@ -139,8 +139,9 @@ import {useRouter} from "vue-router";
 import AppPage from "@/framework/layout/AppPage.vue";
 import type {PurchaseSettlementDto} from "@/application/model/dto/PurchaseSettlementDto"
 import type {PurchaseSettlementItemDto} from "@/application/model/dto/PurchaseSettlementItemDto"
-import type {PurchaseSettlementOtherFeeDto} from "@/application/model/dto/PurchaseSettlementOtherFeeDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
+import materialPurchaseContractFeeApi from "@/application/api/materialPurchaseContractFeeApi.ts";
+import type {MaterialPurchaseContractFeeDto} from "@/application/model/dto/MaterialPurchaseContractFeeDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, Document} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -161,7 +162,7 @@ const props = defineProps<{
 
 const purchaseSettlementDetail = ref<PurchaseSettlementDto | null>(null);
 const settlementItems = ref<PurchaseSettlementItemDto[]>([]);
-const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
+const contractFees = ref<MaterialPurchaseContractFeeDto[]>([]);
 const isLoading = ref(false);
 const activeTab = ref('MATERIAL');
 const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: 'push', transform: (value) => value ? parseInt(value + "") : undefined});
@@ -275,10 +276,12 @@ const loadPurchaseSettlement = async () => {
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
       settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id, orderId.value);
-      otherFees.value = await purchaseSettlementApi.otherFees(purchaseSettlement.id);
+      contractFees.value = purchaseSettlement.purchaseId
+        ? await materialPurchaseContractFeeApi.list(purchaseSettlement.purchaseId)
+        : [];
     } else {
       settlementItems.value = [];
-      otherFees.value = [];
+      contractFees.value = [];
     }
 
     if (orderId.value) {

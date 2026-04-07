@@ -147,10 +147,7 @@ public class BulkShipmentCostService {
             shipment.setShipmentCost(cost);
             shipment.setIsCost(true);
 
-            var materialCosts = shipmentCostManager.calculateMaterialCosts(
-                shipment,
-                Boolean.TRUE.equals(shipment.getIsFinal())
-            );
+            var materialCosts = shipmentCostManager.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -293,10 +290,7 @@ public class BulkShipmentCostService {
         cost.getMaterialCosts().clear();
 
         for (var shipment : shipments) {
-            var materialCosts = shipmentCostManager.calculateMaterialCosts(
-                shipment,
-                Boolean.TRUE.equals(shipment.getIsFinal())
-            );
+            var materialCosts = shipmentCostManager.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -421,6 +415,12 @@ public class BulkShipmentCostService {
             shipment.calculateTotalCostUsd();
             shipmentRepository.save(shipment);
         }
+
+        BigDecimal totalProcessingCostUsd = shipments.stream()
+            .map(s -> s.getProcessingCostUsd())
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        cost.setProcessingCostUsd(totalProcessingCostUsd);
 
         cost.calculateUsdTotals();
     }

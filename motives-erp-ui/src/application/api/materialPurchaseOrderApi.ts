@@ -11,6 +11,9 @@ const materialPurchaseOrderApi = {
   getById(id: number) {
     return client.get<materialPurchaseOrderDto>(`materialPurchaseOrder.getById?id=${id}`);
   },
+  getByNo(no: string) {
+    return client.get<materialPurchaseOrderDto>(`materialPurchaseOrder.getByNo?no=${no}`);
+  },
   save(dto: materialPurchaseOrderDto) {
     return client.post<materialPurchaseOrderDto>("materialPurchaseOrder.save", dto);
   },

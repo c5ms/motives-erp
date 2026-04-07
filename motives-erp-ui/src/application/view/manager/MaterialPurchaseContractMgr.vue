@@ -19,7 +19,7 @@
           </el-select>
         </app-grid-param>
         <app-grid-param label="采购原因">
-          <app-dict-select v-model="contractGridParams.query.purpose" :dictionary="SysDictionary.MaterialRequestPurpose" clearable placeholder="全部"/>
+          <app-dict-select v-model="contractGridParams.query.purpose" :dictionary="SysDictionary.MaterialPurchasePurpose" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="往来账户">
           <company-select v-model="contractGridParams.query.companyId" clearable placeholder="全部"/>
@@ -72,7 +72,7 @@
               </div>
               <div class="flex items-center gap-1">
                 <span class="text-gray-500 w-18 shrink-0">采购原因：</span>
-                <span>{{ SysDictionary.MaterialRequestPurpose.findLabel(contract.purpose!) }}</span>
+                <span>{{ SysDictionary.MaterialPurchasePurpose.findLabel(contract.purpose!) }}</span>
               </div>
               <div class="flex items-center gap-1">
                 <span class="text-gray-500 w-18 shrink-0">往来账户：</span>
@@ -85,7 +85,7 @@
                   <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contract.status"/>
                   <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contract.settlementStatus"/>
                   <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"/>
-                  <app-dict-render :dictionary="SysDictionary.MaterialRequestPurpose" :value="contract.purpose"/>
+                  <app-dict-render :dictionary="SysDictionary.MaterialPurchasePurpose" :value="contract.purpose"/>
                   <app-tag v-if="contract.isCustomerSpecified">客户指定</app-tag>
                   <app-tag v-if="!contract.isCustomerSpecified">自主采购</app-tag>
                   <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"/>
@@ -140,7 +140,7 @@
             <el-checkbox v-model="contractCreator.data.isCustomerSpecified">客户指定采购</el-checkbox>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'采购原因必填'}]" label="采购原因" prop="purpose">
-            <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.MaterialRequestPurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购原因"/>
+            <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.MaterialPurchasePurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购原因"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="paymentTerm">
             <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期"/>

@@ -49,7 +49,7 @@
         <template #buttons>
           <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
         </template>
-        <el-table :data="orderDetail.data?.items ?? []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
+        <el-table :data="requests" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
           <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{row}">
             <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>
           </el-table-column>
@@ -97,10 +97,11 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { Check, Close, DataLine, Delete, List } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto";
+import type { ProductionMaterialRequestDto } from "@/application/model/dto/ProductionMaterialRequestDto";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -118,6 +119,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits(["deleted", "saved"]);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
+const requests = ref<ProductionMaterialRequestDto[]>([]);
 
 const permissions = {
   canEdit() {
@@ -141,18 +143,20 @@ const loadOrder = async () => {
     orderDetail.startLoading();
     const order = await productionMaterialReturnApi.getById(props.id);
     orderDetail.load(order);
+    
+    const requestList = await productionMaterialReturnApi.getRequests(props.id);
+    requests.value = requestList;
   } finally {
     orderDetail.finishLoading();
   }
 };
 
 const handleSaveItems = async () => {
-  const items = orderDetail.data?.items;
-  if (!items?.length) {
+  if (!requests.value.length) {
     Notifier.messageWarning("暂无核料明细");
     return;
   }
-  const payload = items.map((i) => ({
+  const payload = requests.value.map((i) => ({
     id: i.id,
     actualRemainQty: i.actualRemainQty,
     businessRemark: i.businessRemark,
@@ -170,7 +174,7 @@ const handleSaveItems = async () => {
 };
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm("确认提交核料单吗？提交后将按实际余量计算消耗并扣减库存。");
+  await Notifier.messageConfirm("确认提交核料单吗？提交后将按实际余量计算消耗。");
   try {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.submit(props.id);

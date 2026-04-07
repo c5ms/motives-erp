@@ -107,7 +107,7 @@ public class ProductionSettlementDto {
     @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementFeeDto> settlementFees;
 
-    @JsonProperty("$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionSettlementAction action;
 

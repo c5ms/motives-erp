@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -68,9 +69,8 @@ public class MaterialPurchaseScheduleService {
         purchaseSchedule.setRequest(request);
         purchaseSchedule.setBulkOrder(request.getBulkOrder());
         purchaseSchedule.setBulkMaterial(request.getBulkMaterial());
-        purchaseSchedule.setPurchaseOrder(request.getPurchaseOrder());
         purchaseSchedule.setCustomer(request.getCustomer());
-        purchaseSchedule.setPurpose(request.getPurpose());
+        purchaseSchedule.setPurpose(MaterialPurchasePurpose.BULK);
         purchaseSchedule.setStyle(request.getStyle());
         purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
         purchaseSchedule.tidy();

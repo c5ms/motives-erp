@@ -41,9 +41,7 @@ public class MaterialPurchaseReceiptConverter {
             var contractVo = BeanUtil.copyProperties(receipt.getContract(), MaterialPurchaseContractVo.class);
             contractVo.setTotalAmountWithTax(receipt.getContract().getAmount().getTotalAmountWithTax());
             contractVo.setSupplierId(Optional.ofNullable(receipt.getContract().getSupplier()).map(DomainRoot::getId).orElse(null));
-            contractVo.setSupplier(Optional.ofNullable(receipt.getContract().getSupplier()).map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
             contractVo.setCustomerId(Optional.ofNullable(receipt.getContract().getCustomer()).map(DomainRoot::getId).orElse(null));
-            contractVo.setCustomer(Optional.ofNullable(receipt.getContract().getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
             dto.setContractNo(contractVo.getNo());
             dto.setContract(contractVo);
         }

@@ -31,8 +31,8 @@
         </div>
       </div>
 
-      <!-- 订单信息卡片：大货订料时显示，先读大货订单再通过订单显示排产信息 -->
-      <div v-if="request.purpose === MaterialRequestPurpose.PURCHASE_FOR_BULK.name" class="bg-white rounded border border-gray-200 p-3 space-y-1">
+      <!-- 订单信息卡片 -->
+      <div class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-semibold text-gray-700">大货订单</span>
           <app-dict-render :dictionary="sysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text/>
@@ -60,35 +60,6 @@
           </div>
         </div>
 
-      </div>
-      <!-- 备料信息卡片：客户备料/自主备料时显示 -->
-      <div v-else-if="request.purpose === MaterialRequestPurpose.PREPARE_FOR_CUSTOMER.name || request.purpose === MaterialRequestPurpose.PREPARE_FOR_INTERNAL.name" class="bg-white rounded border border-gray-200 p-3 space-y-1">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-semibold text-gray-700">备料信息</span>
-          <app-tag :type="props.request.purpose === 'PREPARE_FOR_CUSTOMER' ? 'primary' : 'warning'">
-            {{ sysDictionary.MaterialRequestPurpose.findLabel(props.request.purpose) || '备料' }}
-          </app-tag>
-        </div>
-        <div class="bg-gray-50 rounded p-2.5 space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="text-gray-500 text-xs">客户</span>
-            <span class="text-gray-800 text-sm font-semibold">{{ props.request.customer?.name || '-' }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-gray-500 text-xs">款式</span>
-            <span class="text-gray-800 text-sm font-semibold">{{ props.request.style?.styleNo || '-' }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-gray-500 text-xs">客户指定物料</span>
-            <span class="text-gray-800 font-semibold">{{ props.request.isCustomerSpecified ? '是' : '否' }}</span>
-          </div>
-        </div>
-        <div class="bg-amber-50 rounded p-2.5 text-xs text-amber-700">
-          <div class="flex items-start space-x-1.5">
-            <span>ℹ️</span>
-            <span>该采购规划为备料需求，无需关联大货订单和排产计划</span>
-          </div>
-        </div>
       </div>
 
       <!-- 物料信息卡片 -->
@@ -232,7 +203,7 @@
         </app-panel>
       </div>
       <!-- 调拨计划 -->
-      <div v-if="props.request.purpose == MaterialRequestPurpose.PURCHASE_FOR_BULK.name" class="flex space-x-1 flex-1">
+      <div v-if="props.request.bulkOrder?.id" class="flex space-x-1 flex-1">
         <app-panel title="已规划调拨" class="grow">
           <el-table :data="transfers" border highlight-current-row row-key="id" height="100%" @row-click="handleEditTransfer">
             <el-table-column label="ID" prop="id" align="center" width="80"/>
@@ -354,7 +325,6 @@ import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
-import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 
@@ -411,7 +381,7 @@ const queryTransfers = async () => {
 };
 
 const loadBulkOrderDetail = async () => {
-  if (props.request.purpose !== MaterialRequestPurpose.PURCHASE_FOR_BULK.name || !props.request.bulkOrder?.id) {
+  if (!props.request.bulkOrder?.id) {
     bulkOrderDetail.value = undefined;
     return;
   }
@@ -425,7 +395,7 @@ const loadBulkOrderDetail = async () => {
 
 const loadReceivableFactories = async () => {
   receivableFactories.value = [];
-  if (!props.request.id) {
+  if (!props.request.id || !props.request.bulkOrder?.id) {
     return;
   }
   try {

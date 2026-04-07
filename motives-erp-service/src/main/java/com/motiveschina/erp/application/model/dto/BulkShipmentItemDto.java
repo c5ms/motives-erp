@@ -10,6 +10,9 @@ public class BulkShipmentItemDto {
     @Schema(description = "ID")
     private Long id;
 
+    @Schema(description = "订单明细ID")
+    private Long bulkOrderItemId;
+
     @Schema(description = "尺码")
     private String size;
 

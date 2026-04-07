@@ -15,7 +15,6 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -83,10 +82,6 @@ public class StockTransaction extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_return_id")
     private ProductionMaterialReturn productionReturn;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_return_item_id")
-    private ProductionMaterialReturnItem productionReturnItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_transfer_id")

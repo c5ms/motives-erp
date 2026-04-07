@@ -200,9 +200,6 @@ import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
 import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import utils from "@/framework/util/Utils.ts";
-import type { MaterialPurchaseFeeDto } from "@/application/model/dto/MaterialPurchaseFeeDto.ts";
-import billFeeApi from "@/application/api/billFeeApi.ts";
-
 const props = defineProps<{
   editor: UseDataEditor<BillFeeDto>;
 }>();
@@ -214,7 +211,8 @@ const emits = defineEmits<{
 const formRef = ref<FormInstance>();
 const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
-const otherFees = ref<MaterialPurchaseFeeDto[]>([]);
+/** 保留表格结构；采购计划层级附加费用已移除，合同附加费用请在采购合同「附加费用」维护 */
+const otherFees = ref<Array<Record<string, unknown>>>([]);
 const otherFeeLoading = ref(false);
 const lastLoadedBulkOrderId = ref<number | null>(null);
 
@@ -253,7 +251,7 @@ const loadOtherFees = async () => {
   try {
     otherFeeLoading.value = true;
     lastLoadedBulkOrderId.value = bulkOrderId;
-    otherFees.value = await billFeeApi.listMaterialPurchaseFees(bulkOrderId);
+    otherFees.value = [];
   } finally {
     otherFeeLoading.value = false;
   }
@@ -264,7 +262,7 @@ const otherFeeSummaryMethod = ({
   data,
 }: {
   columns: any[];
-  data: MaterialPurchaseFeeDto[];
+  data: Array<Record<string, unknown>>;
 }) => {
   const sums: (string | number)[] = [];
   columns.forEach((column, index) => {

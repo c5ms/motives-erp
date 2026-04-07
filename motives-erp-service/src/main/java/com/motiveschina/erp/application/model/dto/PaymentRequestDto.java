@@ -82,7 +82,7 @@ public class PaymentRequestDto {
     @Schema(description = "关联的加工费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementDto> productionSettlements;
 
-    @JsonProperty("$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private PaymentRequestAction action;
 }

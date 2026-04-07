@@ -5,8 +5,8 @@ import type { StockTransactionDto } from '@/application/model/dto/StockTransacti
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockApi = {
-  queryBulkMaterial(params: StockQuery, page: PageQuery) {
-    return client.get<PageResult<StockDto>>('stock.queryBulkMaterial', { ...params, ...page });
+  queryMaterialStock(params: StockQuery, page: PageQuery) {
+    return client.get<PageResult<StockDto>>('materialStock.query', { ...params, ...page });
   },
 
   querySampleGarment(params: StockQuery, page: PageQuery) {

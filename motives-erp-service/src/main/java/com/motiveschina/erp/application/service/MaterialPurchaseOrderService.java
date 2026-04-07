@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseOrderConverter
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
-import com.motiveschina.erp.application.service.manager.MaterialDemandCalculator;
+import com.motiveschina.erp.application.service.manager.MaterialCalculator;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
@@ -44,7 +44,7 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseOrderItemRepository materialPurchaseOrderItemRepository;
     private final MaterialManager materialManager;
-    private final MaterialDemandCalculator materialDemandCalculator;
+    private final MaterialCalculator materialCalculator;
     private final FactoryRepository factoryRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
 
@@ -65,7 +65,6 @@ public class MaterialPurchaseOrderService {
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_ORDER));
             order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
-            order.setPurpose(dto.getPurpose());
         }
 
         return materialPurchaseOrderConverter.toDto(materialPurchaseOrderRepository.save(order));
@@ -108,7 +107,7 @@ public class MaterialPurchaseOrderService {
         order.setStatus(MaterialPurchaseOrderStatus.EFFECTIVE);
         materialPurchaseOrderRepository.save(order);
 
-        materialDemandCalculator.calculatePurchaseDemand(order);
+        materialCalculator.calculatePurchaseDemand(order);
         return materialPurchaseOrderConverter.toDto(order);
     }
 
@@ -118,7 +117,7 @@ public class MaterialPurchaseOrderService {
         order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
         materialPurchaseOrderRepository.save(order);
 
-        materialDemandCalculator.removePurchaseDemand(order);
+        materialCalculator.removePurchaseDemand(order);
         return materialPurchaseOrderConverter.toDto(order);
     }
 

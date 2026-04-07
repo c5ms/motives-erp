@@ -14,9 +14,6 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.MaterialPurchaseOrderStatus" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="采购目的">
-          <app-dict-select v-model="params.query.purpose" :dictionary="SysDictionary.MaterialPurchaseOrderPurpose" clearable placeholder="全部"/>
-        </app-grid-param>
       </template>
 
       <template #title>
@@ -36,7 +33,6 @@
           <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="款号" prop="style.styleNo" width="130"/>
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="采购目的" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderPurpose)"/>
           <el-table-column label="计划排产工厂" min-width="120" show-overflow-tooltip>
             <template #default="{ row }">{{ row.planFactory?.shortName ?? row.planFactory?.name ?? '-' }}</template>
           </el-table-column>
@@ -83,14 +79,6 @@
             placeholder="请选择物料类型"
           />
         </el-form-item>
-        <el-form-item :rules="[{required: true, message: '请选择采购目的'}]" label="采购目的" prop="purpose">
-          <app-dict-select
-            v-model="creator.data.purpose"
-            :dictionary="SysDictionary.MaterialPurchaseOrderPurpose"
-            clearable
-            placeholder="请选择采购目的"
-          />
-        </el-form-item>
       </el-form>
       <div class="text-center pt-2">
         <el-button :loading="creator.isLoading" type="primary" @click="saveCreate">创建</el-button>
@@ -128,7 +116,6 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import CommentLink from "@/application/view/support/link/CommentLink.vue";
 import {SystemFormats} from "@/application/common/const";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus";
-import MaterialPurchaseOrderPurpose from "@/application/model/enums/MaterialPurchaseOrderPurpose";
 
 const {id, backToList, openById} = useOpenById();
 const grid = useDataGrid<MaterialPurchaseOrderDto>();
@@ -150,7 +137,6 @@ const query = async (reset: boolean = false) => {
 const handleCreate = () => {
   creator.edit({
     status: MaterialPurchaseOrderStatus.DRAFT.name,
-    purpose: MaterialPurchaseOrderPurpose.PREPARE_FOR_CUSTOMER.name,
     items: [],
   });
 };

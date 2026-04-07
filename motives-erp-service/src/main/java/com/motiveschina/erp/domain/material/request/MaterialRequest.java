@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.material.request;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -55,10 +54,6 @@ public class MaterialRequest extends AbstractDomainRoot {
     private BulkMaterial bulkMaterial;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_order_id")
-    private MaterialPurchaseOrder purchaseOrder;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
@@ -69,10 +64,6 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialRequestStatus status = MaterialRequestStatus.EFFECTIVE;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "purpose", length = 20)
-    private MaterialRequestPurpose purpose;
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();

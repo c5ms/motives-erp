@@ -1,7 +1,7 @@
 export default {
-  BULK_MATERIAL: { name: 'BULK_MATERIAL', label: '大货物料', type: 'primary' },
-  CUSTOMER_PREPARE_MATERIAL: { name: 'CUSTOMER_PREPARE_MATERIAL', label: '客户备料', type: 'success' },
-  INTERNAL_PREPARE_MATERIAL: { name: 'INTERNAL_PREPARE_MATERIAL', label: '自主备料', type: 'success' },
-  BULK_LEFTOVER: { name: 'BULK_LEFTOVER', label: '大货余料', type: 'warning' },
-  SAMPLE_GARMENT: { name: 'SAMPLE_GARMENT', label: '样衣', type: 'info' }
+  NORMAL_MATERIAL: { name: 'NORMAL_MATERIAL', label: '普通物料', type: 'success' },
+  LEFTOVER_MATERIAL: { name: 'LEFTOVER_MATERIAL', label: '余料物料', type: 'warning' },
+  NORMAL_GARMENT: { name: 'NORMAL_GARMENT', label: '成衣', type: 'primary' },
+  SAMPLE_GARMENT: { name: 'SAMPLE_GARMENT', label: '样衣', type: 'info' },
+  SAMPLE_MATERIAL: { name: 'SAMPLE_MATERIAL', label: '样料', type: 'info' },
 };

@@ -1,6 +1,7 @@
 ---
 description: 代码与 PR 评审。
 agent: plan
+subagent: true
 ---
 
 # review

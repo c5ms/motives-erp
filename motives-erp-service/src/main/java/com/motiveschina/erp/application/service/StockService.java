@@ -18,12 +18,23 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class StockService {
+
+    /**
+     * 物料库存统一视图：普通物料、余料物料
+     */
+    private static final Set<StockType> MATERIAL_STOCK_TYPES = EnumSet.of(
+        StockType.NORMAL_MATERIAL,
+        StockType.LEFTOVER_MATERIAL
+    );
 
     private final StockRepository stockRepository;
     private final StockTransactionRepository stockTransactionRepository;
@@ -31,12 +42,26 @@ public class StockService {
     private final StockTransactionConverter stockTransactionConverter;
 
     /**
-     * 分页查询大货物料库存（stockType = BULK_MATERIAL）
+     * 分页查询物料库存（普通物料、余料物料）；可按 {@link StockQuery#getStockTypes()} 在子集内筛选。
      */
     @Transactional(readOnly = true)
-    public Page<StockDto> queryBulkMaterial(StockQuery query, Pageable pageable) {
-        var spec = buildBaseSpec(query).and((root, q, b) -> b.equal(root.get("stockType"), StockType.BULK_MATERIAL)).getSpec();
+    public Page<StockDto> queryMaterialStock(StockQuery query, Pageable pageable) {
+        var types = resolveMaterialStockTypes(query);
+        if (types.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        var spec = buildBaseSpec(query).and((root, q, b) -> root.get("stockType").in(types)).getSpec();
         return stockRepository.findAll(spec, pageable).map(stockConverter::toDto);
+    }
+
+    private Set<StockType> resolveMaterialStockTypes(StockQuery query) {
+        if (query.getStockTypes() == null || query.getStockTypes().isEmpty()) {
+            return MATERIAL_STOCK_TYPES;
+        }
+        var filtered = query.getStockTypes().stream()
+            .filter(MATERIAL_STOCK_TYPES::contains)
+            .collect(Collectors.toSet());
+        return filtered;
     }
 
     /**
@@ -49,11 +74,11 @@ public class StockService {
     }
 
     /**
-     * 分页查询成衣库存（stockType = GARMENT）
+     * 分页查询成衣库存（stockType = NORMAL_GARMENT）
      */
     @Transactional(readOnly = true)
     public Page<StockDto> queryGarment(StockQuery query, Pageable pageable) {
-        var spec = buildBaseSpec(query).and((root, q, b) -> b.equal(root.get("stockType"), StockType.GARMENT)).getSpec();
+        var spec = buildBaseSpec(query).and((root, q, b) -> b.equal(root.get("stockType"), StockType.NORMAL_GARMENT)).getSpec();
         return stockRepository.findAll(spec, pageable).map(stockConverter::toDto);
     }
 

@@ -65,7 +65,7 @@ public class BulkShipmentCostDto {
 
     private LocalDateTime createAt;
 
-    @JsonProperty("$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentCostAction action;
 }

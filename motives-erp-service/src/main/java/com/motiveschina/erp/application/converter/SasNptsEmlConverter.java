@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.customs.sas.*;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -15,12 +15,6 @@ import java.util.stream.Collectors;
 
 @Component
 public class SasNptsEmlConverter {
-
-    private final ModelMapper modelMapper;
-
-    public SasNptsEmlConverter(ModelMapper modelMapper) {
-        this.modelMapper = modelMapper;
-    }
 
     public SasNptsEmlHeadDto toDto(SasNptsEmlHead head) {
         return toDto(head, false);
@@ -39,7 +33,7 @@ public class SasNptsEmlConverter {
         dto.setUpdateAt(head.getUpdateAt());
         if (head.getFactory() != null) {
             dto.setFactoryId(head.getFactory().getId());
-            dto.setFactory(Optional.of(head.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
+            dto.setFactory(Optional.of(head.getFactory()).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         }
         dto.setStatus(head.getStatus());
         dto.setSeqNo(head.getSeqNo());

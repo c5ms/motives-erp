@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.material.purchase;
 
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.ContractAmount;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
@@ -82,7 +82,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
@@ -167,27 +167,48 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     /**
      * 根据采购计划，生成合同明细
      *
+     * 业务规则：按物料+单价聚合，同物料同单价的采购计划合并到一个合同条目
+     * 状态约束：仅允许在草稿或撤销状态下修改合同明细
+     *
      * @param purchaseSchedules 要签订到该合同的采购计划
      */
-    public void signup(List<MaterialPurchaseSchedule> purchaseSchedules) {
-        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
-            purchaseSchedule.setContract(this);
+    public void bindSchedules(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        if (this.status != MaterialPurchaseContractStatus.DRAFT && this.status != MaterialPurchaseContractStatus.REVOKED) {
+            throw new IllegalStateException("仅允许在草稿或撤销状态下修改合同明细");
+        }
+
+        setScheduleReferences(purchaseSchedules);
+        rebuildEntries(purchaseSchedules);
+        calculateTotalAmount();
+    }
+
+    private void setScheduleReferences(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        purchaseSchedules.forEach(schedule -> schedule.setContract(this));
+    }
+
+    private void rebuildEntries(List<MaterialPurchaseSchedule> purchaseSchedules) {
+        var newEntries = new ArrayList<MaterialPurchaseContractEntry>();
+
+        for (MaterialPurchaseSchedule schedule : purchaseSchedules) {
+            var matchedEntry = newEntries.stream()
+                .filter(entry -> entry.isMatch(schedule))
+                .findFirst()
+                .orElseGet(() -> {
+                    var newEntry = MaterialPurchaseContractEntry.create(this, schedule);
+                    newEntries.add(newEntry);
+                    return newEntry;
+                });
+
+            matchedEntry.merge(schedule);
+            matchedEntry.tidy();
+            schedule.setContractEntry(matchedEntry);
         }
 
         this.entries.clear();
-        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
-            var entry = this.entries.stream()
-                .filter(e -> e.isMatch(purchaseSchedule))
-                .findFirst()
-                .orElseGet(() -> {
-                    var newEntry = MaterialPurchaseContractEntry.create(this, purchaseSchedule);
-                    this.entries.add(newEntry);
-                    return newEntry;
-                });
-            entry.merge(purchaseSchedule);
-            entry.tidy();
-        }
+        this.entries.addAll(newEntries);
+    }
 
+    private void calculateTotalAmount() {
         var totalAmountWithTax = this.entries.stream()
             .map(MaterialPurchaseContractEntry::getContractAmount)
             .map(ContractAmount::getTotalAmountWithTax)

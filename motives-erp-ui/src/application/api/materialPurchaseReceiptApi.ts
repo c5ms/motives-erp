@@ -43,6 +43,16 @@ const materialPurchaseReceiptApi = {
     return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItem?${params.toString()}`)
   },
 
+  addItemForPrepareMaterial(receiptId: number, contractEntryId: number, factoryId: number, receiveQty: number) {
+    const params = new URLSearchParams({
+      receiptId: String(receiptId),
+      contractEntryId: String(contractEntryId),
+      factoryId: String(factoryId),
+      receiveQty: String(receiveQty)
+    });
+    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItemForPrepareMaterial?${params.toString()}`)
+  },
+
   addItems(receiptId: number, contractEntryId: number, requests: Array<{productionMaterialRequestId: number; dispatchQty?: number}>) {
     const params = new URLSearchParams({
       receiptId: String(receiptId),

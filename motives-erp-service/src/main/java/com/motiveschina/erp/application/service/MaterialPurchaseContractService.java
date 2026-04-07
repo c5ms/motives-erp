@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
@@ -38,16 +39,19 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseContractService {
 
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
-    private final SettlementManager settlementManager;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+
     private final PurchaseManager purchaseManager;
+    private final SettlementManager settlementManager;
+
+    private final MaterialPurchaseContractFeeConverter contractFeeConverter;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
 
@@ -86,6 +90,7 @@ public class MaterialPurchaseContractService {
         contract.setClause(clause);
         contract.setClauseContent(StringUtils.firstNonBlank(dto.getClauseContent(), null != clause ? clause.getContent() : ""));
         contract.setSigningPlace(dto.getSigningPlace());
+        contract.setSigningDate(dto.getSigningDate());
         contract.setPaymentMethod(dto.getPaymentMethod());
         contract.setTaxRate(dto.getTaxRate());
         contract.setCurrency(dto.getCurrency());
@@ -184,9 +189,10 @@ public class MaterialPurchaseContractService {
             .toList();
         var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
         allSchedules.addAll(newSchedules);
-        contract.signup(allSchedules);
-        materialPurchaseScheduleRepository.saveAll(allSchedules);
+        contract.bindSchedules(allSchedules);
+        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
         materialPurchaseContractRepository.save(contract);
+        materialPurchaseScheduleRepository.saveAll(allSchedules);
         return materialPurchaseContractConverter.toDto(contract);
     }
 
@@ -237,8 +243,7 @@ public class MaterialPurchaseContractService {
         return materialPurchaseContractRepository.findAll(spec, pageable).map(materialPurchaseContractConverter::toQueryResult);
     }
 
-    private final MaterialPurchaseContractFeeRepository contractFeeRepository;
-    private final com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter contractFeeConverter;
+
 
     @Transactional(readOnly = true)
     public List<com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto> listContractFees(Long contractId) {

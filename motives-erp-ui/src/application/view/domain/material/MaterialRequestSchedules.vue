@@ -47,7 +47,7 @@
           </el-table-column>
           <el-table-column label="金额" width="120" align="right">
             <template #default="{row}">
-              <span v-if="row.purchaseAmount">{{ formatMoney(row.purchaseAmount + (row.extraAmount || 0), row.currency) }}</span>
+              <span v-if="row.purchaseAmount">{{ formatMoney(row.purchaseAmount, row.currency) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip width="120"/>
@@ -196,7 +196,7 @@ const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => 
     return;
   }
   putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
-    supplierId: purchaseSchedule.supplierId,
+    supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,
     currency: purchaseSchedule.currency,
     purpose: purchaseSchedule.purpose,

@@ -1,19 +1,17 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -23,7 +21,6 @@ public class ProductionMaterialReturnConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
-    private final ModelMapper modelMapper;
 
     public ProductionMaterialReturnDto toDto(ProductionMaterialReturn returnDoc) {
         if (returnDoc == null) return null;
@@ -32,12 +29,12 @@ public class ProductionMaterialReturnConverter {
             .setVersion(returnDoc.getVersion())
             .setNo(returnDoc.getNo())
             .setFactoryId(returnDoc.getFactory() != null ? returnDoc.getFactory().getId() : null)
-            .setFactory(Optional.ofNullable(returnDoc.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
+            .setFactory(Optional.ofNullable(returnDoc.getFactory()).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null))
             .setCustomerId(returnDoc.getCustomer() != null ? returnDoc.getCustomer().getId() : null)
-            .setCustomer(Optional.ofNullable(returnDoc.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setCustomer(Optional.ofNullable(returnDoc.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null))
             .setBulkOrderId(returnDoc.getBulkOrderId())
-            .setBulkOrder(Optional.ofNullable(returnDoc.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setItems(toItemDtos(returnDoc.getItems()))
+            .setBulkOrder(Optional.ofNullable(returnDoc.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class)).orElse(null))
+            .setProductionScheduleId(returnDoc.getProductionScheduleId())
             .setCreateAt(returnDoc.getCreateAt())
             .setUpdateAt(returnDoc.getUpdateAt())
             .setStatus(returnDoc.getStatus());
@@ -45,7 +42,7 @@ public class ProductionMaterialReturnConverter {
         if (returnDoc.getProductionScheduleId() != null) {
             var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);
             if (schedule != null) {
-                var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
+                var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
                 var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
                     .mapToInt(r -> r.getPackagingQuantity() != null ? r.getPackagingQuantity() : 0)
                     .sum();
@@ -56,23 +53,19 @@ public class ProductionMaterialReturnConverter {
         return dto;
     }
 
-    private List<ProductionMaterialReturnItemDto> toItemDtos(List<ProductionMaterialReturnItem> items) {
-        if (items == null || items.isEmpty()) return Collections.emptyList();
-        return items.stream().map(this::toItemDto).toList();
-    }
-
-    private ProductionMaterialReturnItemDto toItemDto(ProductionMaterialReturnItem item) {
-        return new ProductionMaterialReturnItemDto()
-            .setId(item.getId())
-            .setStockId(item.getStockId())
-            .setMaterialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
-            .setMaterial(Optional.ofNullable(item.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
-            .setReceivedQty(item.getReceivedQty())
-            .setExpectedConsumeQty(item.getExpectedConsumeQty())
-            .setExpectedRemainQty(item.getExpectedRemainQty())
-            .setActualRemainQty(item.getActualRemainQty())
-            .setActualConsumeQty(item.getActualConsumeQty())
-            .setBusinessRemark(item.getBusinessRemark())
-            .setFactoryRemark(item.getFactoryRemark());
+    public ProductionMaterialRequestDto toRequestDto(ProductionMaterialRequest request) {
+        if (request == null) return null;
+        return new ProductionMaterialRequestDto()
+            .setId(request.getId())
+            .setMaterialId(request.getMaterial() != null ? request.getMaterial().getId() : null)
+            .setMaterial(Optional.ofNullable(request.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null))
+            .setProductionDemandQty(request.getProductionDemandQty())
+            .setReceivedQty(request.getReceivedQty())
+            .setExpectedConsumeQty(request.getExpectedConsumeQty())
+            .setExpectedRemainQty(request.getExpectedRemainQty())
+            .setActualRemainQty(request.getActualRemainQty())
+            .setActualConsumeQty(request.getActualConsumeQty())
+            .setBusinessRemark(request.getBusinessRemark())
+            .setFactoryRemark(request.getFactoryRemark());
     }
 }

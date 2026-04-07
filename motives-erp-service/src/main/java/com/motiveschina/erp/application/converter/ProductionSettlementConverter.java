@@ -75,6 +75,9 @@ public class ProductionSettlementConverter {
     }
 
     public ProductionSettlementDto toDto(ProductionSettlement entity) {
+        if (entity == null) {
+            return null;
+        }
         return toDtoWithContractFees(entity, loadContractFees(entity));
     }
 
@@ -105,7 +108,7 @@ public class ProductionSettlementConverter {
     }
 
     private List<ProductionContractFee> loadContractFees(ProductionSettlement entity) {
-        if (entity.getContract() == null) {
+        if (entity == null || entity.getContract() == null) {
             return Collections.emptyList();
         }
         return contractFeeRepository.findByScheduleContractId(entity.getContract().getId());

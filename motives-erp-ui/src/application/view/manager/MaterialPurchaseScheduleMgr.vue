@@ -37,9 +37,12 @@
                   border
                   @current-change="(selection:MaterialPurchaseScheduleDto)=>current=selection">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="大货订单" min-width="120" v-slot="{row}">
+          <el-table-column label="大货订单" min-width="140" v-slot="{row}">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
-            <span v-else-if="row.purchaseOrder?.no">{{ row.purchaseOrder.no }}</span>
+            <span v-else>-</span>
+          </el-table-column>
+          <el-table-column label="采购单" min-width="140" v-slot="{row}">
+            <material-purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no"/>
             <span v-else>-</span>
           </el-table-column>
           <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo"/>
@@ -57,11 +60,11 @@
           <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="单价" prop="unitPrice" width="100" align="right" />
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
-          <el-table-column label="合同" min-width="150" v-slot="{row}">
+          <el-table-column label="合同" min-width="200" v-slot="{row}">
             <div v-if="row.contract" class="flex items-center space-x-2">
               <span class="font-medium">{{ row.contract.no }}</span>
               <span v-if="row.purchaseAmount != null" class="text-orange-600 text-xs">
-                {{ utils.formatter.money(row.purchaseAmount + (row.extraAmount || 0), {currency: row.currency}) }}
+                {{ utils.formatter.money(row.purchaseAmount, {currency: row.currency}) }}
               </span>
             </div>
             <div v-else class="flex items-center space-x-2">
@@ -111,6 +114,7 @@ import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/c
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import MaterialPurchaseOrderLink from "@/application/view/support/link/MaterialPurchaseOrderLink.vue";
 
 const scheduleGrid = useDataGrid<MaterialPurchaseScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseScheduleQuery>({});
@@ -172,7 +176,7 @@ const handleEditSaved = () => {
 
 const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
-    supplierId: purchaseSchedule.supplierId,
+    supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,
     currency: purchaseSchedule.currency,
     purpose: purchaseSchedule.purpose,

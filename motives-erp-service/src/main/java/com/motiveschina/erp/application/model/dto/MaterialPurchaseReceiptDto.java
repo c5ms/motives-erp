@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -75,7 +75,7 @@ public class MaterialPurchaseReceiptDto {
     private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
 
     @Schema(description = "采购用途")
-    private MaterialRequestPurpose purpose;
+    private MaterialPurchasePurpose purpose;
 
     @Schema(description = "收料人")
     private String receiver;
@@ -122,7 +122,7 @@ public class MaterialPurchaseReceiptDto {
         private String deliveryPhone;
     }
 
-    @JsonProperty("$action")
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPurchaseReceiptAction action;
 

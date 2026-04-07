@@ -17,6 +17,9 @@ public class ProductionMaterialRequestDto {
     @Schema(description = "版本")
     private Long version;
 
+    @Schema(description = "物料ID")
+    private Long materialId;
+
     @Schema(description = "物料信息")
     private MaterialVo material;
 
@@ -58,4 +61,27 @@ public class ProductionMaterialRequestDto {
 
     @Schema(description = "需求明细")
     private List<ProductionMaterialRequestItemDto> items;
+
+    // ==================== 核料字段 ====================
+
+    @Schema(description = "核料单ID")
+    private Long returnId;
+
+    @Schema(description = "理论消耗")
+    private BigDecimal expectedConsumeQty;
+
+    @Schema(description = "理论余料")
+    private BigDecimal expectedRemainQty;
+
+    @Schema(description = "实际余量")
+    private BigDecimal actualRemainQty;
+
+    @Schema(description = "实际消耗")
+    private BigDecimal actualConsumeQty;
+
+    @Schema(description = "业务备注")
+    private String businessRemark;
+
+    @Schema(description = "工厂备注")
+    private String factoryRemark;
 }
