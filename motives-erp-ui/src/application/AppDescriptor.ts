@@ -152,8 +152,8 @@ export default createApplication({
       label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "采购单", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "采购管理", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
+        {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
+        {label: "大货采购", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
@@ -176,7 +176,7 @@ export default createApplication({
       label: "库存",
       icon: markRaw(House),
       children: [
-        {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStock", component: MaterialStockMgr},
+        {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
         // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},

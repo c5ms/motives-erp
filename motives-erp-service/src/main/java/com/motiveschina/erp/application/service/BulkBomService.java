@@ -9,7 +9,6 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.manager.MaterialCalculator;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
@@ -55,7 +54,6 @@ public class BulkBomService {
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
 
-    private final MaterialManager materialManager;
     private final ProductionManager productionManager;
     private final MaterialCalculator materialCalculator;
 

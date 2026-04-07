@@ -49,10 +49,6 @@ public class BulkOrderSaveCommand {
     @Schema(description = "交货地址")
     private String deliveryAddress;
 
-    @Size(max = 500, message = "订单样图长度不能超过 500 个字符")
-    @Schema(description = "订单样图")
-    private String image;
-
     @NotNull(message = "客户 ID 不能为空")
     @Schema(description = "客户 ID")
     private Long customerId;

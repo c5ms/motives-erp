@@ -1,38 +1,44 @@
 # motives-erp 开发规范
 
+
+## 项目结构
+
+- **motives-erp-ui**：Vue 3 + Element Plus 前端
+- **motives-erp-service**：Spring Boot 后端
+
+
 ## 核心原则
 
 - **先读再写**：动手前先看相关代码与类似功能，保持风格一致
 - **先 Skill 再写**：写代码前必须先看对应 Skill，禁止凭惯性开发新范式
+- **跨层任务**：同时改前后端时，分别读取对应 Skill
+- **不做猜测**：表格格式化、状态比较、常量位置等以 Skill 为准
 - **避免过度设计**：不预写未来代码；能一行不拆行；如无必要不写注释
 - **禁止魔法值**：使用 const、枚举、SysDictionary
 - **精简注释**：添加必要的注释，避免重复或复杂的注释，对业务字段要描述其业务含义
 - **业务语义化**：对业务字段进行语义化命名，避免使用技术术语
 
-```## Build/Lint/Test Commands
+## 编译命令
 
 ### Backend (motives-erp-service)
 
-```powershell
+```shell
 # Build
 ./mvnw clean compile                  # Compile only
 ```
 
 ### Frontend (motives-erp-ui)
 
-```bash
+```shell
 # Development
 pnpm run dev                        # Start dev server (Vite)
 
 # Build
 pnpm run build                      # Build for production
-pnpm run preview                    # Preview production build
-
-# Type check (no explicit lint command configured)
-pnpm vue-tsc --noEmit               # Type check only
 ```
 
 ## Skills 使用
+
 
 **执行任务前先读取对应 Skill：**
 
@@ -44,80 +50,19 @@ pnpm vue-tsc --noEmit               # Type check only
 | 设计新模块完整方案 | `design-module` |
 | 评审代码质量 | `review` |
 
-**最佳实践：**
-1. **先 Skill 后写**：接到需求后先确定任务类型，读取对应 Skill
-2. **跨层任务**：同时改前后端时，分别读取对应 Skill
-3. **不做猜测**：表格格式化、状态比较、常量位置等以 Skill 为准
 
-## Memory 跨会话上下文
-
-若 Memory MCP 工具可用，优先用于跨会话存储项目上下文，避免重复询问已知信息。
-
-### 实体类型约定
-
-| 类型 | 用途 | 示例 |
-|------|------|------|
-| `Decision` | 架构/技术选型决策 | "采用简单模式+弹窗作为默认列表形态" |
-| `Preference` | 用户偏好 | "前端命名用驼峰，后端用下划线" |
-| `Milestone` | 项目里程碑 | "v1.0 上线，包含订单管理模块" |
-| `Issue` | 已解决问题及方案 | "表格列格式化统一用 appGridFormatter" |
-| `Constraint` | 技术约束 | "禁止魔法值，使用 SysDictionary" |
-
-### 会话流程
-
-| 阶段 | 操作 | 工具 |
-|------|------|------|
-| **会话开始** | 检索项目相关记忆 | `memory_search_nodes({query: "motives-erp"})` |
-| **会话结束** | 更新重要信息 | `memory_create_entities` / `memory_add_observations` |
-
-### 工具速查
-
-| 工具 | 用途 | 示例 |
-|------|------|------|
-| `memory_search_nodes` | 搜索相关记忆 | `memory_search_nodes({query: "订单模块"})` |
-| `memory_create_entities` | 创建新实体 | `memory_create_entities({entities: [{name, entityType, observations}]})` |
-| `memory_add_observations` | 添加观察/事实 | `memory_add_observations({observations: [{entityName, contents}]})` |
-| `memory_read_graph` | 查看全部记忆 | `memory_read_graph()` |
-
-### 何时更新
-
-每个会话结束时，若存在以下信息，主动更新 Memory：
-
-- 新的技术决策 → 创建 `Decision` 实体
-- 解决的问题及方案 → 创建 `Issue` 实体或添加 observations
-- 项目里程碑达成 → 创建 `Milestone` 实体
-- 用户偏好变更 → 添加到 `Preference` 实体
-
-**不更新**：临时讨论、未确定的方案、用户明确表示不需要记录
-
-## 项目结构
-
-- **motives-erp-ui**：Vue 3 + Element Plus 前端
-- **motives-erp-service**：Spring Boot 后端
-
-## 详细约定
+## 代码约定
 
 详细的代码结构、工具使用、场景方案已迁移到各 Skills 的 `references/` 目录：
 
 - 前端约定 → `.agents/skills/dev-frontend/references/`
 - 后端约定 → `.agents/skills/dev-backend/references/`
 
-## GitNexus
-
-本项目已索引为 **motives-erp**，可使用 GitNexus MCP 工具查询代码关系和影响分析。
-
-## Always Start Here
-
-1. **检索 Memory**（若可用）：`memory_search_nodes({query: "motives-erp"})`
-2. 确定任务类型，匹配上方 Skill
-3. 读取对应 Skill 的 SKILL.md
-4. 按 Skill 中的工作流程和模板执行
-5. **更新 Memory**（若可用且有重要信息）：记录决策、方案、里程碑
 
 <!-- gitnexus:start -->
 # GitNexus MCP
 
-This project is indexed by GitNexus as **motives-erp** (7455 symbols, 21435 relationships, 300 execution flows).
+This project is indexed by GitNexus as **motives-erp** (7405 symbols, 21080 relationships, 300 execution flows).
 
 ## Always Start Here
 

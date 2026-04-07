@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.service.manager.MaterialCalculator;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -28,7 +27,6 @@ public class BulkMaterialService {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
-    private final MaterialManager materialManager;
     private final MaterialCalculator materialCalculator;
     private final BulkMaterialConverter bulkMaterialConverter;
 

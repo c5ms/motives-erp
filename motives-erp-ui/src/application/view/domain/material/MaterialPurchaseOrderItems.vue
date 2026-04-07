@@ -17,24 +17,23 @@
               row-key="id"
               show-overflow-tooltip
               @row-dblclick="onRowDblClick">
-      <el-table-column fixed="left" label="#" prop="id" width="64" :formatter="appGridFormatter.onEmpty('新')"/>
+      <el-table-column fixed="left" label="#" prop="id" width="60" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="供应商货号" min-width="120" prop="material.supplierArticle" :formatter="appGridFormatter.link(openEditFromLink)"/>
-      <el-table-column label="品名" min-width="140" prop="material.invoiceName"/>
-      <el-table-column label="颜色" min-width="88" prop="material.color"/>
+      <el-table-column label="内部货号" min-width="100" prop="material.internalArticle"/>
+      <el-table-column label="客户品号" min-width="120" prop="material.customerArticle"/>
+      <el-table-column label="开票品名" min-width="160" prop="material.invoiceName"/>
       <el-table-column label="规格" min-width="100" prop="material.specification"/>
-      <el-table-column label="成分" min-width="120" prop="material.composition"/>
-      <el-table-column v-slot="{row}" label="克重" min-width="100">
-        <template v-if="row.material?.weight != null">
-          <span>{{ utils.formatter.number(row.material.weight, {digits: 2}) }}</span>
-          <span v-if="row.material?.baseUnit" class="text-gray-500 text-xs ml-0.5">
-            {{ bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
-          </span>
-        </template>
-      </el-table-column>
+      <el-table-column label="成分" min-width="100" prop="material.composition"/>
+      <el-table-column label="颜色" min-width="80" prop="material.color"/>
+      <el-table-column label="克重" min-width="90" prop="material.weight" />
+      <el-table-column label="采购单位" min-width="90" prop="material.purchaseUnit"/>
+      <el-table-column label="使用单位" min-width="90" prop="material.baseUnit"/>
+      <el-table-column label="转换比率" min-width="90" prop="material.conversionRate" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购单价" min-width="110" prop="material.price" :formatter="appGridFormatter.moneyFromRow((r) => r.material?.purchaseCurrency, 2)"/>
+      <el-table-column label="起订量" min-width="80" prop="material.minimumOrderQuantity" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="供应商" min-width="120" prop="supplier.shortName"/>
-      <el-table-column label="数量" prop="quantity" width="96" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="备注" min-width="140" prop="remark"/>
+      <el-table-column label="数量" prop="quantity" width="80" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="备注" min-width="120" prop="remark"/>
       <el-table-column v-if="MaterialPurchaseOrderService.canEdit(order)" align="center" fixed="right" label="操作" width="200">
         <template #default="{row}">
           <el-button-group>
@@ -55,17 +54,13 @@
                        :icon="Check"
                        :loading="itemEditor.isLoading"
                        type="primary"
-                       @click="saveItem">
-              保存
-            </el-button>
+                       @click="saveItem">保存</el-button>
             <el-button v-if="itemEditor.data?.id"
                        :disabled="!canEditItem"
                        :icon="Delete"
                        :loading="itemEditor.isLoading"
                        type="danger"
-                       @click="handleDeleteInEditor">
-              删除
-            </el-button>
+                       @click="handleDeleteInEditor">删除</el-button>
           </el-button-group>
         </template>
         <template #default>
@@ -89,7 +84,7 @@
                                   @select="onSupplierSelect"/>
             </el-form-item>
             <el-form-item :rules="[{required: true, message: '请填写数量'}]" label="数量" prop="quantity">
-              <el-input-number v-model="itemEditor.data.quantity"
+              <el-input type="number" v-model="itemEditor.data.quantity"
                                :controls="false"
                                :min="0"
                                :precision="2"
@@ -145,6 +140,7 @@ const items = computed(() => props.order.items ?? [])
 const canEditItem = computed(() => {
   return !!(props.order.id && MaterialPurchaseOrderService.canEdit(props.order))
 })
+
 
 const handleCreate = () => {
   if (!props.order.id) {

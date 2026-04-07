@@ -8,7 +8,6 @@ export interface BulkOrderSaveCommand {
   unitPrice?: number;
   deliveryDate?: string;
   deliveryAddress?: string;
-  image?: string;
   customerId?: number;
   quotationId?: number;
   currency?: string;

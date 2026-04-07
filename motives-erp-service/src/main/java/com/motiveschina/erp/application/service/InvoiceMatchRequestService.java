@@ -12,7 +12,6 @@ import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoice
 import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
 import com.motiveschina.erp.application.service.manager.InvoiceManager;
 import com.motiveschina.erp.application.service.manager.LedgerManager;
-import com.motiveschina.erp.application.service.manager.MaterialPurchaseReceiptManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
@@ -45,7 +44,6 @@ public class InvoiceMatchRequestService {
     private final SupplierRepository supplierRepository;
     private final InvoiceRepository invoiceRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
-    private final MaterialPurchaseReceiptManager materialPurchaseReceiptManager;
     private final InvoiceManager invoiceManager;
     private final LedgerManager ledgerManager;
     private final InvoiceMatchRequestConverter invoiceMatchRequestConverter;
@@ -187,7 +185,7 @@ public class InvoiceMatchRequestService {
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
         invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
-        materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+        invoiceManager.calculateReceiptInvoicedAmount(item);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
@@ -204,7 +202,7 @@ public class InvoiceMatchRequestService {
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
         invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
-        materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+        invoiceManager.calculateReceiptInvoicedAmount(item);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
@@ -255,7 +253,7 @@ public class InvoiceMatchRequestService {
                 .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
                 .findFirst().orElse(null);
             if (item != null) {
-                materialPurchaseReceiptManager.calculateReceiptInvoicedAmount(item);
+                invoiceManager.calculateReceiptInvoicedAmount(item);
             }
         }
 

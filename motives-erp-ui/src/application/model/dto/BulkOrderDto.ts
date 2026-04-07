@@ -29,7 +29,6 @@ export interface BulkOrderDto {
   unitPrice?: number;
   deliveryDate?: string;
   deliveryAddress?: string;
-  image?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   quotationId?: number;

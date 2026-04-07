@@ -75,9 +75,7 @@ const materialPurchaseContractApi = {
     return client.post<MaterialPurchaseContractEntryDto>(`MaterialPurchaseContract.markEntryCompleted?entryId=${entryId}&completed=${completed}`)
   },
 
-  listAvailableForReceipt(keyword: string, page: PageQuery) {
-    return client.get<PageResult<MaterialPurchaseContractDto>>('MaterialPurchaseContract.listAvailableForReceipt', { keyword: keyword || '', ...page })
-  },
+
 };
 
 export default materialPurchaseContractApi;

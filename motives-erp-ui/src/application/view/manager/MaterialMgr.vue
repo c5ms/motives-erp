@@ -63,7 +63,7 @@
           <el-table-column label="开票品名" prop="invoiceName" min-width="100"/>
           <el-table-column label="开票品名-英" prop="invoiceNameEn" min-width="100"/>
           <el-table-column label="登记客户" prop="customer.shortName" width="130"/>
-          <el-table-column label="客户指定" prop="isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.onTrue('客户指定','primary')"/>
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.yesOrNo('客户指定','自主开发')"/>
           <el-table-column label="单位/转换率" prop="purchaseUnit" width="120" v-slot="{row}">
             <span>1 {{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
             <span v-if="row.conversionRate != null && row.conversionRate !== 1"> = {{ row.conversionRate }} {{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>

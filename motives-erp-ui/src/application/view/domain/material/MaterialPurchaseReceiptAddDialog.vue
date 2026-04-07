@@ -36,9 +36,6 @@
         <span v-if="summary.shortage > 0">|</span>
         <span v-if="summary.shortage > 0" class="text-orange-600">缺料: <b>{{ fmtNum(summary.shortage) }}</b></span>
       </div>
-      <el-alert v-if="overallStatus" :type="overallStatus.type" :closable="false" class="mt-2" show-icon>
-        {{ overallStatus.message }}
-      </el-alert>
     </div>
 
     <el-table :data="requestGrid.rows" row-key="id" border show-overflow-tooltip @selection-change="handleSelectionChange">
@@ -202,30 +199,6 @@ const summary = computed(() => {
   return { normal, over, shortage };
 });
 
-const overallStatus = computed(() => {
-  if (totalAllocatedQty.value === 0) return null;
-  
-  const { over, shortage } = summary.value;
-  
-  if (over > 0) {
-    return {
-      type: 'warning',
-      message: `总体超发 ${fmtNum(over)}，部分产线将获得超过需求的物料`
-    };
-  }
-  
-  if (shortage > 0) {
-    return {
-      type: 'info',
-      message: `总体缺料 ${fmtNum(shortage)}，部分产线需求未完全满足`
-    };
-  }
-  
-  return {
-    type: 'success',
-    message: '所有产线需求已完全满足'
-  };
-});
 
 const handleAutoAllocate = () => {
   if (!totalDispatchQty.value || totalDispatchQty.value <= 0) {

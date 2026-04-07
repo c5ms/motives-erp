@@ -18,7 +18,7 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="materialPlanGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="采购完成">
+        <app-grid-param label="已采购">
           <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
             <el-option label="是" :value="true"/>
             <el-option label="否" :value="false"/>
@@ -46,8 +46,8 @@
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="业务" v-slot="{row}" min-width="260">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+          <el-table-column label="大货订单" v-slot="{row}" min-width="260">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border/>
           </el-table-column>
           <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
@@ -61,19 +61,36 @@
           <el-table-column label="需求物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
+          <el-table-column label="物料清单" v-slot="{row}" min-width="250">
+            <div class="rich-cell-box">
+              <div class="font-semibold flex space-x-2 items-center">
+                <span>{{ row.bulkBom?.no || '-' }}</span>
+              </div>
+              <div class="flex flex-wrap space-x-3">
+                <div class="text-xs">
+                  <span class="text-gray-400">类型：</span>
+                  <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.bulkMaterial?.category" text/>
+                </div>
+                <div class="text-xs">
+                  <span class="text-gray-400">客户指定：</span>
+                  <span class="text-black">{{ row.bulkMaterial?.isCustomerSpecified ? '是' : '否' }}</span>
+                </div>
+                <div class="text-xs">
+                  <span class="text-gray-400">部位：</span>
+                  <span class="text-black">{{ row.bulkMaterial?.part || '-' }}</span>
+                </div>
+              </div>
+            </div>
+          </el-table-column>
           <el-table-column label="规划情况" v-slot="{row}" width="300">
-            <div class="space-y-2 rich-cell-box">
+            <div class=" rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
-                  <app-tag v-if="row.isCompleted" type="success">已规划</app-tag>
-                  <app-tag v-if="!row.isCompleted" type="primary">待规划</app-tag>
+                  <app-tag v-if="row.isCompleted" type="success">已采购</app-tag>
+                  <app-tag v-if="!row.isCompleted" type="primary">待采购</app-tag>
                 </div>
                 <div class="grow">
                   <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" percentage-mode warning-if-overflow/>
-                </div>
-                <div>
-                  <el-button v-if="!row.isCompleted" :icon="CircleCheck" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
-                  <el-button v-if="row.isCompleted" :icon="VideoPlay" type="primary" @click="handlePendingPurchase(row)">继续</el-button>
                 </div>
               </div>
               <div class="space-y-1 text-xs grid grid-cols-3">
@@ -94,8 +111,8 @@
           </el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" width="90">
             <el-button-group direction="vertical">
-              <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handleOpenScheduler(row)">采购</el-button>
-              <el-button :disabled="row.isCompleted" :icon="Sort" type="warning" @click="handleOpenScheduler(row)">调拨</el-button>
+              <el-button :icon="ShoppingCart" type="primary" @click="handleOpenScheduler(row)">采购</el-button>
+              <el-button :icon="Sort" type="warning" @click="handleOpenScheduler(row)">调拨</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -110,7 +127,7 @@
 </template>
 
 <script lang="ts" setup>
-import {CircleCheck, RefreshLeft, Search, ShoppingCart, Sort, VideoPlay} from "@element-plus/icons-vue";
+import {RefreshLeft, Search, ShoppingCart, Sort} from "@element-plus/icons-vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -137,6 +154,8 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialRequestSchedules from "@/application/view/domain/material/MaterialRequestSchedules.vue";
 import {ref} from "vue";
+import SysDictionary from "@/application/dictionary/SysDictionary";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
@@ -148,32 +167,6 @@ const queryMaterialPlan = async (reset: boolean = false) => {
     materialPlanGrid.startLoading();
     const result = await materialRequestApi.query(materialPlanGridParams.query, materialPlanGrid.pagination);
     materialPlanGrid.updatePage(result);
-  } finally {
-    materialPlanGrid.finishLoading();
-  }
-};
-
-const handleCompletePurchase = async (row: MaterialRequestDto) => {
-  try {
-    await Notifier.messageConfirm('确认完成规划吗？完成后将标记该物料计划的规划状态为已完成。');
-    // materialPlanGrid.startLoading();
-    const updated = await materialRequestApi.completePurchase(row.id!);
-    Object.assign(row, updated);
-    // await queryMaterialPlan();
-    Notifier.messageSuccess('规划已完成');
-  } finally {
-    materialPlanGrid.finishLoading();
-  }
-};
-
-const handlePendingPurchase = async (row: MaterialRequestDto) => {
-  try {
-    await Notifier.messageConfirm('确认继续规划吗？继续后将允许修改该物料计划的规划记录。');
-    // materialPlanGrid.startLoading();
-    const updated = await materialRequestApi.pendingPurchase(row.id!);
-    Object.assign(row, updated);
-    // await queryMaterialPlan();
-    Notifier.messageSuccess('已继续规划');
   } finally {
     materialPlanGrid.finishLoading();
   }

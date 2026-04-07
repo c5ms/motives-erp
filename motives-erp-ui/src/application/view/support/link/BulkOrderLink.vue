@@ -5,11 +5,7 @@
   <app-window v-model="showDialog" :title="dialogTitle" height="90%" width="1200px" @close="showDialog = false">
     <div v-if="bulkOrderDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="bulkOrderDetail.isReady && bulkOrderDetail.data" class="space-y-4 p-4 overflow-auto">
-      <div class="flex gap-4">
-        <div v-if="bulkOrderDetail.data.image" class="shrink-0">
-          <el-image :src="bulkOrderDetail.data.image" class="max-h-48 rounded border" fit="contain"/>
-        </div>
-        <div class="flex-1 min-w-0 space-y-4">
+      <div class="space-y-4">
           <el-descriptions :column="2" border>
             <el-descriptions-item :span="2" label="订单编号">{{ bulkOrderDetail.data.no || '-' }}</el-descriptions-item>
             <el-descriptions-item :span="2" label="执行状态">
@@ -94,8 +90,6 @@
             </el-descriptions-item>
           </el-descriptions>
 
-
-        </div>
       </div>
 
       <div v-if="bulkOrderDetail.data.budgetItem" class="mt-4">

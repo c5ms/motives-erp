@@ -20,10 +20,14 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * @deprecated  船务结算完成之删掉
+ */
 @Entity
 @Table(name = "settlement_request")
 @Getter
 @Setter
+@Deprecated
 @FieldNameConstants
 public class SettlementRequest extends AbstractDomainRoot {
 

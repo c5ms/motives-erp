@@ -1,16 +1,29 @@
 package com.motiveschina.erp.application.service.manager;
 
+import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * 采购业务协调器
+ * 职责：封装采购合同、采购计划、物料需求状态的核心业务逻辑
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -22,56 +35,115 @@ public class PurchaseManager {
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final BulkBomRepository bulkBomRepository;
+    private final BulkMaterialRepository bulkMaterialRepository;
 
+    // ==================== 采购合同 ====================
+
+    /**
+     * 生成合同文件（如果合同已完成）
+     * 1. 检查合同是否已完成
+     * 2. 生成合同文件并关联
+     */
     public void generateContractFileIfPossible(MaterialPurchaseContract contract) {
+        if (contract.getCompany() == null) {
+            return;
+        }
+        if (StrUtil.isBlank(contract.getClauseContent())) {
+            return;
+        }
         try {
-            if (contract.isCompleted()) {
-                var sysFile = materialPurchaseContractGenerator.generateContract(contract);
-                contract.setContractFile(sysFile);
-            }
+            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
             materialPurchaseContractRepository.save(contract);
         } catch (Exception e) {
-            log.error("合同生成失败", e);
-            throw BusinessException.of("合同生成失败",e.getMessage());
+            throw BusinessException.of("合同生成失败", e.getMessage());
         }
     }
 
+    /**
+     * 提交合同生效，联动物料需求和采购计划状态
+     * 1. 更新合同状态为生效
+     * 2. 同步关联计划与物料需求状态
+     */
     public void submitContract(MaterialPurchaseContract contract) {
         contract.submit();
         materialPurchaseContractRepository.save(contract);
-
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
-            signupContract(purchaseSchedule);
-            purchaseSchedule.tidy();
-            materialPurchaseScheduleRepository.save(purchaseSchedule);
-        }
+        syncContractSchedules(contract);
     }
 
+    /**
+     * 撤销合同，联动回退物料需求和采购计划状态
+     * 1. 更新合同状态为撤销
+     * 2. 同步关联计划与物料需求状态
+     */
     public void revokeContract(MaterialPurchaseContract contract) {
         contract.revoke();
         materialPurchaseContractRepository.save(contract);
+        syncContractSchedules(contract);
+    }
 
+    /**
+     * 同步合同关联的采购计划与物料需求状态
+     * 1. 更新计划的采购数量
+     * 2. 整理计划数据
+     * 3. 更新物料需求采购状态
+     */
+    private void syncContractSchedules(MaterialPurchaseContract contract) {
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
         for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
-            signupContract(purchaseSchedule);
+            var request = purchaseSchedule.getRequest();
+            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+            request.updateQuantity(allPurchaseSchedules);
+            materialRequestRepository.save(request);
             purchaseSchedule.tidy();
             materialPurchaseScheduleRepository.save(purchaseSchedule);
         }
-    }
 
-    private void signupContract(MaterialPurchaseSchedule purchaseSchedule) {
-        var request = purchaseSchedule.getRequest();
-        if (request == null) {
-            return;
+        var affectedRequests = purchaseSchedules.stream()
+            .map(MaterialPurchaseSchedule::getRequest)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+        for (MaterialRequest request : affectedRequests) {
+            if (isPurchaseCompleted(request)) {
+                completePurchase(request);
+            } else {
+                pendingPurchase(request);
+            }
         }
-        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
-        request.updateQuantity(allPurchaseSchedules);
-        materialRequestRepository.save(request);
     }
 
+    /**
+     * 业务效果：
+     * 场景	    需求量	采购量	            调拨量	旧结果	    新结果
+     * 场景1	    1000	200（生效合同）	    0	    已采购 ❌	待采购 ✅
+     * 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
+     * 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
+     */
+    private boolean isPurchaseCompleted(MaterialRequest request) {
+        var demandQty = request.getQuantity().getDemandQty();
+        var purchaseQty = request.getQuantity().getPurchaseQty();
+        var transferQty = request.getQuantity().getTransferQty();
+
+        if (demandQty == null || !NumberUtil.isGreater(demandQty, BigDecimal.ZERO)) {
+            return false;
+        }
+
+        var totalQty = NumberUtil.add(
+            purchaseQty != null ? purchaseQty : BigDecimal.ZERO,
+            transferQty != null ? transferQty : BigDecimal.ZERO
+        );
+
+        return NumberUtil.isGreaterOrEqual(totalQty, demandQty);
+    }
+
+    /**
+     * 删除合同及其关联关系
+     * 1. 清理采购计划的合同关联
+     * 2. 删除合同
+     */
     public void deleteContract(MaterialPurchaseContract contract) {
-        // 取消采购计划与合同的关系
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
         purchaseSchedules.forEach(MaterialPurchaseSchedule::clearContract);
         materialPurchaseScheduleRepository.saveAll(purchaseSchedules);
@@ -79,15 +151,64 @@ public class PurchaseManager {
         materialPurchaseContractRepository.delete(contract);
     }
 
-    public void removeSchedule(MaterialPurchaseContract contract, MaterialPurchaseSchedule purchaseSchedule) {
-        purchaseSchedule.clearContract();
-        materialPurchaseScheduleRepository.save(purchaseSchedule);
+    /**
+     * 将采购计划绑定到合同，生成明细并批量保存
+     * 1. 筛选匹配的新计划
+     * 2. 合并现有计划和新计划
+     * 3. 绑定计划到合同（生成明细）
+     * 4. 批量保存合同、明细、计划
+     */
+    public void bindSchedulesToContract(MaterialPurchaseContract contract, List<Long> newScheduleIds) {
+        var newSchedules = materialPurchaseScheduleRepository.findAllById(newScheduleIds)
+            .stream()
+            .filter(contract::isMatch)
+            .toList();
 
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        contract.bindSchedules(purchaseSchedules);
-        materialPurchaseContractRepository.saveAndFlush(contract);
+        var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        allSchedules.addAll(newSchedules);
+
+        contract.bindSchedules(allSchedules);
+
+        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
+        materialPurchaseContractRepository.save(contract);
+        materialPurchaseScheduleRepository.saveAll(allSchedules);
+
+        generateContractFileIfPossible(contract);
     }
 
+    /**
+     * 从合同中移除采购计划，重算合同明细
+     * 1. 清理计划的合同关联
+     * 2. 重新绑定剩余计划
+     * 3. 更新合同明细
+     */
+    public void removeScheduleFromContract(MaterialPurchaseContract contract, MaterialPurchaseSchedule purchaseSchedule) {
+        var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+
+        for (var schedule : allSchedules) {
+            schedule.setContractEntry(null);
+            if (schedule.hasTheSameId(purchaseSchedule)) {
+                schedule.clearContract();
+            }
+        }
+        materialPurchaseScheduleRepository.saveAll(allSchedules);
+        materialPurchaseScheduleRepository.flush();
+
+        var remainingSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+
+        contract.bindSchedules(remainingSchedules);
+        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
+        materialPurchaseContractRepository.saveAndFlush(contract);
+
+        generateContractFileIfPossible(contract);
+    }
+
+    /**
+     * 刷新合同收货汇总数据（N+1 优化：一次查询 + 内存关联）
+     * 1. 查询合同明细和收货明细
+     * 2. 内存中关联明细与收货数据
+     * 3. 批量更新明细汇总值
+     */
     public void refreshContractReceiptTotals(MaterialPurchaseContract contract) {
         var entries = materialPurchaseContractEntryRepository.findByContractId(contract.getId());
         var statuses = List.of(MaterialPurchaseReceiptStatus.DRAFT, MaterialPurchaseReceiptStatus.CANCELED, MaterialPurchaseReceiptStatus.EFFECTIVE);
@@ -100,5 +221,116 @@ public class PurchaseManager {
             entry.update(entryItems);
         }
         materialPurchaseContractEntryRepository.saveAll(entries);
+    }
+
+    // ==================== 采购计划 ====================
+
+    /**
+     * 创建采购计划并同步物料需求
+     * 1. 校验物料需求是否有效
+     * 2. 保存采购计划
+     * 3. 更新物料需求数量
+     */
+    public void createSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+        var request = purchaseSchedule.getRequest();
+        if (!request.isEffective()) {
+            throw BusinessException.of("物料采购需求已作废，不允许创建采购计划");
+        }
+        materialPurchaseScheduleRepository.save(purchaseSchedule);
+        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        request.updateQuantity(allPurchaseSchedules);
+        materialRequestRepository.save(request);
+    }
+
+    /**
+     * 删除采购计划并同步物料需求
+     * 1. 删除采购计划
+     * 2. 更新物料需求数量
+     * 3. 清理无效的物料需求
+     */
+    public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+        var request = purchaseSchedule.getRequest();
+
+        materialPurchaseScheduleRepository.delete(purchaseSchedule);
+
+        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        request.updateQuantity(allPurchaseSchedules);
+        materialRequestRepository.save(request);
+
+        if (request.isEmpty()) {
+            if (!request.isNew()) {
+                if (request.hasPurchaseAny()) {
+                    request.clear();
+                    materialRequestRepository.save(request);
+                } else {
+                    materialRequestRepository.delete(request);
+                }
+            }
+        }
+    }
+
+    // ==================== 物料需求状态 ====================
+
+    /**
+     * 标记物料需求采购完成，联动更新大货物料/BOM 进度
+     * 1. 更新需求状态为采购完成
+     * 2. 检查并更新大货物料进度
+     * 3. 更新大货 BOM 采购进度
+     */
+    private void completePurchase(MaterialRequest request) {
+        request.completePurchase();
+        materialRequestRepository.save(request);
+
+        if (request.getBulkMaterial() != null) {
+            var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsCompleted(
+                request.getBulkMaterial().getId(), false);
+            if (!hasUnCompleted) {
+                var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
+                bomMaterial.setProgress(BulkMaterialProgress.COMPLETED);
+                bulkMaterialRepository.save(bomMaterial);
+            }
+        }
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
+        }
+    }
+
+    /**
+     * 标记物料需求采购待定，联动更新大货物料/BOM 进度
+     * 1. 更新需求状态为采购待定
+     * 2. 根据采购计划数量更新大货物料进度
+     * 3. 更新大货 BOM 采购进度
+     */
+    private void pendingPurchase(MaterialRequest request) {
+        request.pendingPurchase();
+        materialRequestRepository.save(request);
+
+        if (request.getBulkMaterial() != null) {
+            var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
+            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
+            if (purchaseCount > 0) {
+                bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
+            } else {
+                bomMaterial.setProgress(BulkMaterialProgress.PENDING);
+            }
+            bulkMaterialRepository.save(bomMaterial);
+        }
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
+        }
+    }
+
+    // ==================== 私有方法 ====================
+
+    /**
+     * 刷新大货 BOM 的采购进度统计
+     */
+    private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
+        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
+        long demandCount = requests.size();
+        long completedCount = requests.stream().filter(MaterialRequest::getIsCompleted).count();
+        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
+        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
+        bulkBomRepository.save(bulkBom);
     }
 }

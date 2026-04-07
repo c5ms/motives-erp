@@ -19,7 +19,7 @@
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>
         </hero-stat>
         <hero-stat label="结算">
-          {{ SysDictionary.SettlementStatus.findLabel(contractDetail.data!.settlementStatus ?? '') ?? '-' }}
+          <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data!.settlementStatus" text/>
         </hero-stat>
         <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
       </template>
@@ -71,13 +71,13 @@
       </app-panel>
       <el-tabs type="border-card">
         <el-tab-pane label="采购明细">
-          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
+          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []"/>
+          <purchase-contract-entries v-if="contractDetail.data" :contract="contractDetail.data"/>
         </el-tab-pane>
         <el-tab-pane label="附加费用">
-          <contract-fees-panel v-if="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" @saved="loadContract"/>
+          <material-purchase-contract-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
       </el-tabs>
       <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -109,7 +109,7 @@ import PurchaseContractEntries from "@/application/view/domain/material/Material
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import ContractFeesPanel from "./ContractFeesPanel.vue";
+import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";
 
 const props = defineProps<{
   id: number;

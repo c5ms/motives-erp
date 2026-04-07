@@ -96,7 +96,7 @@ public class ProductionReportService {
             .withIroningQuantity(dto.getIroningQuantity())
             .withPackagingQuantity(dto.getPackagingQuantity());
 
-        productionManager.report(report);
+        productionManager.submitProductionReport(report);
 
         return productionReportConverter.toDto(report);
     }
@@ -104,7 +104,7 @@ public class ProductionReportService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var report = productionReportRepository.require(id);
-        productionManager.deleteReport(report);
+        productionManager.deleteProductionReport(report);
     }
 
     @Transactional(readOnly = true)

@@ -1,3 +1,4 @@
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
 import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
@@ -16,6 +17,7 @@ export interface MaterialRequestDto {
   transferQty?: number;
   pendingQty?: number;
   bulkMaterial?: Partial<BulkMaterialDto>;
+  bulkBom?: Partial<BulkBomDto>;
   customer?: Partial<CustomerDto>;
   styleId?: number;
   style?: Partial<StyleDto>;

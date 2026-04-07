@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.MaterialTransferConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferQuery;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.manager.StockManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
@@ -33,7 +32,6 @@ public class MaterialTransferService {
 
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
-    private final MaterialManager materialManager;
     private final FactoryRepository factoryRepository;
     private final StyleRepository styleRepository;
 
@@ -92,7 +90,12 @@ public class MaterialTransferService {
         }
 
         transfer.tidy();
-        materialManager.createTransferSchedule(transfer);
+
+        materialTransferScheduleRepository.save(transfer);
+        var request = transfer.getRequest();
+        var allTransfers = materialTransferScheduleRepository.findByRequestId(request.getId());
+        request.updateTransferQuantity(allTransfers);
+        materialRequestRepository.save(request);
 
         boolean sameFactory = transfer.getOriginalFactory() != null && receiveFactory != null
             && transfer.getOriginalFactory().getId().equals(receiveFactory.getId());
@@ -119,7 +122,29 @@ public class MaterialTransferService {
         if (transfer.getStockId() != null) {
             stockManager.cancelTransfer(transfer);
         }
-        materialManager.deleteTransferSchedule(transfer);
+
+        var request = transfer.getRequest();
+        materialTransferScheduleRepository.delete(transfer);
+
+        var allTransfers = materialTransferScheduleRepository.findByRequestId(request.getId());
+        request.updateTransferQuantity(allTransfers);
+        materialRequestRepository.save(request);
+
+        if (request.isEmpty()) {
+            removeInvalidMaterialRequest(request);
+        }
+    }
+
+    private void removeInvalidMaterialRequest(com.motiveschina.erp.domain.material.request.MaterialRequest request) {
+        if (request.isNew()) {
+            return;
+        }
+        if (request.hasPurchaseAny()) {
+            request.clear();
+            materialRequestRepository.save(request);
+        } else {
+            materialRequestRepository.delete(request);
+        }
     }
 
     @Transactional(readOnly = true)

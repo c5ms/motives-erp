@@ -69,8 +69,8 @@ public class MaterialPurchaseContractDto {
 
 **核心规则**：
 
-- 只包含基本字段（id、code、name、shortName）
-- 不包含子列表
+- 只包含原生数据类型和枚举，值对象，不包含符合对象，是一个平层的简单类，用于展示基本信息（id、code、name、shortName）
+- 不包含子列表，其他VO嵌套
 
 **典型代码**：
 
@@ -93,6 +93,8 @@ public class SupplierVo {
 
     @Schema(description = "简称")
     private String shortName;
+
+    // ...其他基本属性
 }
 ```
 

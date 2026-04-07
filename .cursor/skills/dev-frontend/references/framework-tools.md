@@ -254,7 +254,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter'
 import { SystemFormats } from '@/application/common/const'
 ```
 
-### 方法总览（13个）
+### 方法总览（14个）
 
 | 方法 | 参数 | 用途 |
 |------|------|------|
@@ -266,6 +266,7 @@ import { SystemFormats } from '@/application/common/const'
 | `date` | `(format)` | 日期格式化 |
 | `timeAge` | `()` | 相对时间（多久之前） |
 | `number` | `(digits?)` | 数字格式化 |
+| `percent` | `(digits?)` | 百分比格式化（自动添加%） |
 | `money` | `(currency?, digits?)` | 金额格式化（整列固定币种） |
 | `moneyFromRow` | `(getCurrency, digits?)` | 金额格式化（币种由行推导） |
 | `prefix` | `(prefix)` | 添加前缀 |
@@ -289,8 +290,9 @@ import { SystemFormats } from '@/application/common/const'
 <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)"/>
 <el-table-column :formatter="appGridFormatter.timeAge()"/>
 
-<!-- 数字金额 -->
+<!-- 数字金额百分比 -->
 <el-table-column :formatter="appGridFormatter.number(2)"/>
+<el-table-column :formatter="appGridFormatter.percent(2)"/>
 <el-table-column :formatter="appGridFormatter.money()"/>
 <el-table-column :formatter="appGridFormatter.moneyFromRow((row) => row.currency)"/>
 
