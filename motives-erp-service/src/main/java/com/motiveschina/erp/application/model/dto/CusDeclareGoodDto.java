@@ -42,6 +42,12 @@ public class CusDeclareGoodDto {
     @Schema(description = "原产国")
     private String originCountry;
 
+    @Schema(description = "HS编码")
+    private String hsCode;
+
+    @Schema(description = "报关品名")
+    private String declarationName;
+
     @Schema(description = "成份/原料/组份")
     private String stuff;
 
@@ -53,6 +59,12 @@ public class CusDeclareGoodDto {
 
     @Schema(description = "货物品牌")
     private String goodsBrand;
+
+    @Schema(description = "单位")
+    private String unit;
+
+    @Schema(description = "境内货源地")
+    private String domesticSource;
 
     @Schema(description = "类型（BULK/MATERIAL）")
     private String type;

@@ -15,14 +15,25 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class DeclarationElementTemplateConverter {
 
-
     public DeclarationElementTemplateDto toDto(DeclarationElementTemplate template) {
-        if (template == null) return null;
-        var dto = BeanUtil.copyProperties(template, DeclarationElementTemplateDto.class);
+        var dto = new DeclarationElementTemplateDto();
+        dto.setId(template.getId());
+        dto.setVersion(template.getVersion());
+        dto.setType(template.getType());
         dto.setStyleId(Optional.ofNullable(template.getStyle()).map(AbstractDomainRoot::getId).orElse(null));
         dto.setStyle(Optional.ofNullable(template.getStyle()).map(s -> BeanUtil.copyProperties(s, StyleVo.class)).orElse(null));
         dto.setMaterialId(Optional.ofNullable(template.getMaterial()).map(AbstractDomainRoot::getId).orElse(null));
         dto.setMaterial(Optional.ofNullable(template.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
+        dto.setHsCode(template.getHsCode());
+        dto.setDeclarationName(template.getDeclarationName());
+        dto.setStuff(template.getStuff());
+        dto.setGoodsSpec(template.getGoodsSpec());
+        dto.setGoodsModel(template.getGoodsModel());
+        dto.setGoodsBrand(template.getGoodsBrand());
+        dto.setUnit(template.getUnit());
+        dto.setDomesticSource(template.getDomesticSource());
+        dto.setRemark(template.getRemark());
+        dto.setCreateAt(template.getCreateAt());
         return dto;
     }
 }

@@ -10,10 +10,14 @@ export interface CusDeclareGoodDto {
   declPrice?: number
   declPriceTotal?: number
   originCountry?: string
+  hsCode?: string
+  declarationName?: string
   stuff?: string
   goodsSpec?: string
   goodsModel?: string
   goodsBrand?: string
+  unit?: string
+  domesticSource?: string
   type?: string
   styleId?: number
   styleNo?: string

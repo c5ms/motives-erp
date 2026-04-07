@@ -32,6 +32,12 @@ public class DeclarationElementTemplate extends AbstractDomainRoot {
     @JoinColumn(name = "material_id")
     private Material material;
 
+    @Column(name = "hs_code", length = 20)
+    private String hsCode;
+
+    @Column(name = "declaration_name", length = 500)
+    private String declarationName;
+
     @Column(name = "stuff", length = 255)
     private String stuff;
 
@@ -43,6 +49,12 @@ public class DeclarationElementTemplate extends AbstractDomainRoot {
 
     @Column(name = "goods_brand", length = 255)
     private String goodsBrand;
+
+    @Column(name = "unit", length = 20)
+    private String unit;
+
+    @Column(name = "domestic_source", length = 200)
+    private String domesticSource;
 
     @Column(name = "remark", length = 500)
     private String remark;

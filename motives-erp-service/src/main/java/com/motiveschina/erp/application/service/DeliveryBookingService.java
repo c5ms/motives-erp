@@ -1636,10 +1636,14 @@ public class DeliveryBookingService {
         var good = cusDeclareGoodRepository.findById(command.getCusDeclareGoodId()).orElse(null);
         if (good == null) return;
 
+        good.setGdsHsCode(command.getHsCode());
+        good.setGdsName(command.getDeclarationName());
         good.setStuff(command.getStuff());
         good.setGoodsSpec(command.getGoodsSpec());
         good.setGoodsModel(command.getGoodsModel());
         good.setGoodsBrand(command.getGoodsBrand());
+        good.setDeclUnit(command.getUnit());
+        good.setDestPlaceCode(command.getDomesticSource());
         cusDeclareGoodRepository.save(good);
 
         var template = new DeclarationElementTemplate();
@@ -1649,10 +1653,14 @@ public class DeliveryBookingService {
         } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
             template.setMaterial(materialRepository.require(command.getMaterialId()));
         }
+        template.setHsCode(command.getHsCode());
+        template.setDeclarationName(command.getDeclarationName());
         template.setStuff(command.getStuff());
         template.setGoodsSpec(command.getGoodsSpec());
         template.setGoodsModel(command.getGoodsModel());
         template.setGoodsBrand(command.getGoodsBrand());
+        template.setUnit(command.getUnit());
+        template.setDomesticSource(command.getDomesticSource());
         declarationElementTemplateRepository.save(template);
     }
 
@@ -1692,10 +1700,14 @@ public class DeliveryBookingService {
         dto.setDeclPrice(good.getDeclPrice());
         dto.setDeclPriceTotal(good.getDeclPriceTotal());
         dto.setOriginCountry(good.getOriginCountry());
+        dto.setHsCode(good.getGdsHsCode());
+        dto.setDeclarationName(good.getGdsName());
         dto.setStuff(good.getStuff());
         dto.setGoodsSpec(good.getGoodsSpec());
         dto.setGoodsModel(good.getGoodsModel());
         dto.setGoodsBrand(good.getGoodsBrand());
+        dto.setUnit(good.getDeclUnit());
+        dto.setDomesticSource(good.getDestPlaceCode());
         dto.setStyleId(good.getStyleId());
         dto.setMaterialId(good.getMaterialId());
         return dto;
@@ -1708,10 +1720,14 @@ public class DeliveryBookingService {
         dto.setType(template.getType());
         dto.setStyleId(template.getStyle() != null ? template.getStyle().getId() : null);
         dto.setMaterialId(template.getMaterial() != null ? template.getMaterial().getId() : null);
+        dto.setHsCode(template.getHsCode());
+        dto.setDeclarationName(template.getDeclarationName());
         dto.setStuff(template.getStuff());
         dto.setGoodsSpec(template.getGoodsSpec());
         dto.setGoodsModel(template.getGoodsModel());
         dto.setGoodsBrand(template.getGoodsBrand());
+        dto.setUnit(template.getUnit());
+        dto.setDomesticSource(template.getDomesticSource());
         dto.setRemark(template.getRemark());
         dto.setCreateAt(template.getCreateAt());
         return dto;

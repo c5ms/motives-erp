@@ -30,10 +30,14 @@
               {{ row.style?.styleName || row.material?.invoiceName || '' }}
             </template>
           </el-table-column>
+          <el-table-column label="HS编码" prop="hsCode" min-width="120"/>
+          <el-table-column label="报关品名" prop="declarationName" min-width="150"/>
           <el-table-column label="成份/原料/组份" prop="stuff" min-width="150"/>
           <el-table-column label="货物规格" prop="goodsSpec" min-width="120"/>
           <el-table-column label="货物型号" prop="goodsModel" min-width="120"/>
           <el-table-column label="货物品牌" prop="goodsBrand" min-width="120"/>
+          <el-table-column label="单位" prop="unit" min-width="80"/>
+          <el-table-column label="境内货源地" prop="domesticSource" min-width="120"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
 
           <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
@@ -71,24 +75,42 @@
               </div>
               <div v-if="editor.data.type === 'MATERIAL'" class="grid grid-cols-2">
                 <el-form-item :rules="[{ required: true, message: '物料必填' }]" label="物料" prop="materialId">
-                  <material-select v-model="editor.data.materialId" clearable/>
+                  <material-select v-model="editor.data.materialId" clearable @select="handleMaterialSelect"/>
                 </el-form-item>
               </div>
             </div>
 
             <el-divider content-position="left">申报要素</el-divider>
             <div class="space-y-1 pr-24">
+              <div class="grid grid-cols-2">
+                <el-form-item label="HS编码" prop="hsCode">
+                  <el-input v-model="editor.data.hsCode" clearable maxlength="20"/>
+                </el-form-item>
+                <el-form-item label="报关品名" prop="declarationName">
+                  <el-input v-model="editor.data.declarationName" clearable maxlength="500"/>
+                </el-form-item>
+              </div>
               <el-form-item label="成份/原料/组份" prop="stuff">
                 <el-input v-model="editor.data.stuff" clearable maxlength="255"/>
               </el-form-item>
-              <el-form-item label="货物规格" prop="goodsSpec">
-                <el-input v-model="editor.data.goodsSpec" clearable maxlength="255"/>
-              </el-form-item>
-              <el-form-item label="货物型号" prop="goodsModel">
-                <el-input v-model="editor.data.goodsModel" clearable maxlength="255"/>
-              </el-form-item>
-              <el-form-item label="货物品牌" prop="goodsBrand">
-                <el-input v-model="editor.data.goodsBrand" clearable maxlength="255"/>
+              <div class="grid grid-cols-2">
+                <el-form-item label="货物规格" prop="goodsSpec">
+                  <el-input v-model="editor.data.goodsSpec" clearable maxlength="255"/>
+                </el-form-item>
+                <el-form-item label="货物型号" prop="goodsModel">
+                  <el-input v-model="editor.data.goodsModel" clearable maxlength="255"/>
+                </el-form-item>
+              </div>
+              <div class="grid grid-cols-2">
+                <el-form-item label="货物品牌" prop="goodsBrand">
+                  <el-input v-model="editor.data.goodsBrand" clearable maxlength="255"/>
+                </el-form-item>
+                <el-form-item label="单位" prop="unit">
+                  <el-input v-model="editor.data.unit" clearable maxlength="20"/>
+                </el-form-item>
+              </div>
+              <el-form-item label="境内货源地" prop="domesticSource">
+                <el-input v-model="editor.data.domesticSource" clearable maxlength="200"/>
               </el-form-item>
               <el-form-item label="备注" prop="remark">
                 <el-input v-model="editor.data.remark" clearable maxlength="500" type="textarea"/>
@@ -163,6 +185,14 @@ const handleTypeChange = () => {
   if (editor.data) {
     editor.data.styleId = undefined
     editor.data.materialId = undefined
+  }
+}
+
+const handleMaterialSelect = (material: { invoiceName?: string } | null) => {
+  if (editor.data && material?.invoiceName) {
+    if (!editor.data.declarationName) {
+      editor.data.declarationName = material.invoiceName
+    }
   }
 }
 

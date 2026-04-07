@@ -13,6 +13,12 @@ public class DeclarationElementUpdateCommand {
     @Schema(description = "报关商品ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long cusDeclareGoodId;
 
+    @Schema(description = "HS编码")
+    private String hsCode;
+
+    @Schema(description = "报关品名")
+    private String declarationName;
+
     @Schema(description = "成份/原料/组份")
     private String stuff;
 
@@ -24,6 +30,12 @@ public class DeclarationElementUpdateCommand {
 
     @Schema(description = "货物品牌")
     private String goodsBrand;
+
+    @Schema(description = "单位")
+    private String unit;
+
+    @Schema(description = "境内货源地")
+    private String domesticSource;
 
     @NotNull(message = "类型不能为空")
     @Schema(description = "类型（BULK/MATERIAL）", requiredMode = Schema.RequiredMode.REQUIRED)

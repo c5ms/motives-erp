@@ -10,6 +10,16 @@
         <el-table-column label="商品名称" prop="gdsName" min-width="150"/>
         <el-table-column label="申报数量" prop="declQty" width="100"/>
         <el-table-column label="单位" prop="declUnit" width="60"/>
+        <el-table-column label="HS编码" min-width="120">
+          <template #default="{ row }">
+            <el-input v-model="row.hsCode" clearable size="small"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="报关品名" min-width="150">
+          <template #default="{ row }">
+            <el-input v-model="row.declarationName" clearable size="small"/>
+          </template>
+        </el-table-column>
         <el-table-column label="成份/原料/组份" min-width="150">
           <template #default="{ row }">
             <el-input v-model="row.stuff" clearable size="small"/>
@@ -28,6 +38,16 @@
         <el-table-column label="货物品牌" min-width="120">
           <template #default="{ row }">
             <el-input v-model="row.goodsBrand" clearable size="small"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="单位" min-width="80">
+          <template #default="{ row }">
+            <el-input v-model="row.unit" clearable size="small"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="境内货源地" min-width="120">
+          <template #default="{ row }">
+            <el-input v-model="row.domesticSource" clearable size="small"/>
           </template>
         </el-table-column>
       </el-table>
@@ -88,15 +108,19 @@ const loadGoods = async () => {
 
 const fillLatestTemplates = async () => {
   for (const good of declarationGoods.value) {
-    if (!good.stuff && !good.goodsSpec && !good.goodsModel && !good.goodsBrand) {
+    if (!good.stuff && !good.goodsSpec && !good.goodsModel && !good.goodsBrand && !good.hsCode && !good.declarationName && !good.unit && !good.domesticSource) {
       if (good.styleId) {
         try {
           const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
           if (template) {
+            good.hsCode = template.hsCode ?? good.hsCode
+            good.declarationName = template.declarationName ?? good.declarationName
             good.stuff = template.stuff ?? good.stuff
             good.goodsSpec = template.goodsSpec ?? good.goodsSpec
             good.goodsModel = template.goodsModel ?? good.goodsModel
             good.goodsBrand = template.goodsBrand ?? good.goodsBrand
+            good.unit = template.unit ?? good.unit
+            good.domesticSource = template.domesticSource ?? good.domesticSource
           }
         } catch (e) {
           console.warn('获取款式申报要素模板失败:', good.styleId, e)
@@ -105,10 +129,14 @@ const fillLatestTemplates = async () => {
         try {
           const template = await declarationElementTemplateApi.getLatestByMaterial(good.materialId)
           if (template) {
+            good.hsCode = template.hsCode ?? good.hsCode
+            good.declarationName = template.declarationName ?? good.declarationName
             good.stuff = template.stuff ?? good.stuff
             good.goodsSpec = template.goodsSpec ?? good.goodsSpec
             good.goodsModel = template.goodsModel ?? good.goodsModel
             good.goodsBrand = template.goodsBrand ?? good.goodsBrand
+            good.unit = template.unit ?? good.unit
+            good.domesticSource = template.domesticSource ?? good.domesticSource
           }
         } catch (e) {
           console.warn('获取物料申报要素模板失败:', good.materialId, e)
@@ -128,10 +156,14 @@ const handleSave = async () => {
     const goodTypeName = typeof props.goodType === 'string' ? props.goodType : (props.goodType?.name ?? DeclarationElementType.BULK.name)
     const updates = declarationGoods.value.map(good => ({
       cusDeclareGoodId: good.id!,
+      hsCode: good.hsCode,
+      declarationName: good.declarationName,
       stuff: good.stuff,
       goodsSpec: good.goodsSpec,
       goodsModel: good.goodsModel,
       goodsBrand: good.goodsBrand,
+      unit: good.unit,
+      domesticSource: good.domesticSource,
       type: goodTypeName,
       styleId: good.styleId,
       materialId: good.materialId,

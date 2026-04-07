@@ -81,10 +81,14 @@ public class DeclarationElementTemplateService {
         template.setMaterial(command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null
             ? materialRepository.require(command.getMaterialId())
             : null);
+        template.setHsCode(command.getHsCode());
+        template.setDeclarationName(command.getDeclarationName());
         template.setStuff(command.getStuff());
         template.setGoodsSpec(command.getGoodsSpec());
         template.setGoodsModel(command.getGoodsModel());
         template.setGoodsBrand(command.getGoodsBrand());
+        template.setUnit(command.getUnit());
+        template.setDomesticSource(command.getDomesticSource());
         template.setRemark(command.getRemark());
 
         declarationElementTemplateRepository.save(template);
