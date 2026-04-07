@@ -800,20 +800,18 @@ public class DeliveryBookingService {
         String shipFrom,
         String destination,
         String transportMode,
-        // 卖方/买方信息（用于各 sheet 固定表头字段）
         String sellerNameEn,
         String sellerAddressEn,
         String sellerNameCn,
         String buyerNameEn,
         String buyerNameCn,
         List<String[]> lineRows,
-        // 箱单：B15~J15（9列：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数）
         List<String[]> packingRows,
-        // 箱单合计：G29/H29/I29/J29
         String packingTotalNetWeight,
         String packingTotalGrossWeight,
         String packingTotalVolume,
-        String packingTotalCartonQty
+        String packingTotalCartonQty,
+        List<CusDeclareGood> cusDeclareGoods
     ) {}
 
     /** 按订舱发票分组获取导出用表头与表体行数据。 */
@@ -837,6 +835,10 @@ public class DeliveryBookingService {
         String invoiceDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         var seller = booking.getSellers();
         var buyer = booking.getBuyer();
+
+        var cusDeclareHead = file.getCusDeclareHead();
+        var cusDeclareGoods = cusDeclareHead != null ? cusDeclareHead.getCusDeclareGoods() : null;
+
         return new DeliveryBookingExportContext(
             groupResult.supplierName(), invoiceDate, groupResult.supplierTaxNo(), groupResult.incoterms(), groupResult.supplierAddress(), groupResult.paymentMethod(),
             dto.getInvoiceNo(), booking.getCurrency(),
@@ -851,7 +853,8 @@ public class DeliveryBookingService {
             groupResult.packingTotalNetWeight(),
             groupResult.packingTotalGrossWeight(),
             groupResult.packingTotalVolume(),
-            groupResult.packingTotalCartonQty()
+            groupResult.packingTotalCartonQty(),
+            cusDeclareGoods != null ? cusDeclareGoods : List.of()
         );
     }
 
@@ -1208,19 +1211,31 @@ public class DeliveryBookingService {
         );
     }
 
-    /** 校验并在内存中生成发票 Excel，返回字节数组。模板 excel/DeliveryBooking.xlsx「发票」sheet：表头 C4/G4/C5/I5/C6/H7/C8/H8，表体从 A16 起 13 列。 */
+    /** 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式选择模板。 */
     @Transactional(readOnly = true)
-    public byte[] buildInvoiceExcelBytes(Long invoiceId) throws IOException {
+    public byte[] buildInvoiceExcelBytes(Long invoiceId, DeliveryTradeMode tradeMode) throws IOException {
         DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
-        try (var templateStream = getClass().getResourceAsStream("/templates/excel/DeliveryBooking.xlsx")) {
+
+        String templatePath = tradeMode == DeliveryTradeMode.IMPORT
+            ? "/templates/excel/DeliveryBookingImport.xlsx"
+            : "/templates/excel/DeliveryBookingExport.xlsx";
+
+        try (var templateStream = getClass().getResourceAsStream(templatePath)) {
             if (templateStream == null) {
-                throw new IllegalStateException("未找到发票模板：/excel/DeliveryBooking.xlsx");
+                throw new IllegalStateException("未找到模板：" + templatePath);
             }
             try (Workbook workbook = ExcelUtils.readWorkbook(templateStream)) {
-                fillInvoiceSheet(ctx, workbook.getSheet("发票"));
-                fillPackingSheet(ctx, workbook.getSheet("箱单"));
-                fillContractSheet(ctx, workbook.getSheet("合同"));
+                if (tradeMode == DeliveryTradeMode.IMPORT) {
+                    fillImportInvoiceSheet(ctx, workbook.getSheet("发票"));
+                    fillImportPackingSheet(ctx, workbook.getSheet("箱单"));
+                    fillImportContractSheet(ctx, workbook.getSheet("合同"));
+                } else {
+                    fillInvoiceSheet(ctx, workbook.getSheet("发票"));
+                    fillPackingSheet(ctx, workbook.getSheet("箱单"));
+                    fillContractSheet(ctx, workbook.getSheet("合同"));
+                }
                 fillDeclareSheet(ctx, workbook.getSheet("报关单"));
+                fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode);
 
                 var baos = new ByteArrayOutputStream();
                 workbook.write(baos);
@@ -1230,93 +1245,70 @@ public class DeliveryBookingService {
     }
 
     private void fillInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        // 卖方/买方（固定抬头）
-        setCellValue(sheet, 0, 0, ctx.sellerNameEn());     // A1
-        setCellValue(sheet, 1, 0, ctx.sellerAddressEn());  // A2
-        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9
+        if (sheet == null) return;
 
-        // 表头区：C4=供应商名称, G4=发票日期, C5=供应商税号, I5=价格条款, C6=供应商地址, H7=付款方式,
-        //         C8=走货发票号, H8=币种, C11=发货地点, E11=最终目的地, J11=运输方式（行列为 0-based）
-        setCellValue(sheet, 3, 2, ctx.supplierName());
-        setCellValue(sheet, 3, 6, ctx.invoiceDate());
-        setCellValue(sheet, 4, 2, ctx.supplierTaxNo());
-        setCellValue(sheet, 4, 8, ctx.incoterms());
-        setCellValue(sheet, 5, 2, ctx.supplierAddress());
-        setCellValue(sheet, 6, 7, ctx.paymentMethod());
-        setCellValue(sheet, 7, 2, ctx.invoiceNo());
-        setCellValue(sheet, 7, 7, ctx.currency());
-        setCellValue(sheet, 10, 2, ctx.shipFrom());
-        setCellValue(sheet, 10, 4, ctx.destination());
-        setCellValue(sheet, 10, 9, ctx.transportMode());
+        setCellValue(sheet, 0, 0, ctx.sellerNameEn());     // A1: 卖方英文名
+        setCellValue(sheet, 1, 0, ctx.sellerAddressEn());  // A2: 卖方地址
 
-        // 发票表体预留行：Excel 15~27（共 13 行），数据从第 15 行开始写入（0-based 15）。
-        int bodyStartRow = 15;
-        int reservedCount = 13;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 13, null);
+        setCellValue(sheet, 3, 0, ctx.supplierName());     // A4: Importer Name
+        setCellValue(sheet, 3, 5, ctx.invoiceDate());      // F4: Date
+        setCellValue(sheet, 4, 0, ctx.supplierTaxNo());    // A5: Importer's TIN
+        setCellValue(sheet, 4, 5, ctx.incoterms());        // F5: Terms of Sale
+        setCellValue(sheet, 5, 0, ctx.supplierAddress());  // A6: Importer's Full address
+        setCellValue(sheet, 5, 5, null);                   // F6: Bank Permit Date and No
+        setCellValue(sheet, 6, 0, ctx.buyerNameEn());      // A7: Trader (Buyer and Seller)
+        setCellValue(sheet, 6, 5, ctx.paymentMethod());    // F7: Terms of payment
+        setCellValue(sheet, 7, 0, ctx.invoiceNo());        // A8: Invoice No and Date
+        setCellValue(sheet, 7, 5, ctx.currency());         // F8: Invoice Currency
+        setCellValue(sheet, 8, 0, null);                   // A9: Proforma Invoice No and Date
+        setCellValue(sheet, 8, 5, ctx.buyerNameEn());      // F9: Buyer
+        setCellValue(sheet, 10, 0, ctx.shipFrom());        // A11: Place of Consignment
+        setCellValue(sheet, 10, 3, ctx.destination());     // D11: Final Destination
+        setCellValue(sheet, 10, 7, ctx.transportMode());   // H11: Mode of Shipment
 
-        // J37 合计金额（固定区）：随 extra 下移
-        var totalAmount = sumLineAmount(ctx.lineRows());
-        setCellValue(sheet, 33 + extra, 9, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
-    }
-
-    private void fillPackingSheet(DeliveryBookingExportContext ctx, Sheet packingSheet) {
-        if (packingSheet == null) return;
-
-        // 卖方/买方（固定抬头）
-        setCellValue(packingSheet, 0, 1, ctx.sellerNameEn());     // B1
-        setCellValue(packingSheet, 1, 1, ctx.sellerAddressEn());  // B2
-        setCellValue(packingSheet, 8, 6, ctx.buyerNameEn());      // G9
-
-        // 箱单表体预留行：Excel 14~26（共 13 行），数据从第 14 行开始写入（0-based 14）。
         int bodyStartRow = 14;
         int reservedCount = 13;
-        int extra = shiftFixedAreaIfOverflow(packingSheet, bodyStartRow, reservedCount, ctx.packingRows().size());
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
+        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 6, null);
 
-        // 表头：C4/C5/I5/C6/H7/C8/H8（0-based）
-        setCellValue(packingSheet, 3, 2, ctx.supplierName());      // C4
-        setCellValue(packingSheet, 4, 2, ctx.supplierTaxNo());     // C5
-        setCellValue(packingSheet, 4, 8, ctx.incoterms());         // I5
-        setCellValue(packingSheet, 5, 2, ctx.supplierAddress());   // C6
-        setCellValue(packingSheet, 6, 7, ctx.paymentMethod());     // H7
-        setCellValue(packingSheet, 7, 2, ctx.invoiceNo());         // C8
-        setCellValue(packingSheet, 7, 7, ctx.currency());          // H8
-
-        // 表体：A 列序号 + B~J 共 9 列
-        writeTableRows(packingSheet, bodyStartRow, 1, ctx.packingRows(), 9, 0);
-
-        // 合计：G29/H29/I29/J29（固定区），需要随 extra 下移
-        int totalRow = 28 + extra;
-        setCellValue(packingSheet, totalRow, 6, ctx.packingTotalNetWeight());
-        setCellValue(packingSheet, totalRow, 7, ctx.packingTotalGrossWeight());
-        setCellValue(packingSheet, totalRow, 8, ctx.packingTotalVolume());
-        setCellValue(packingSheet, totalRow, 9, ctx.packingTotalCartonQty());
+        var totalAmount = sumLineAmount(ctx.lineRows());
+        setCellValue(sheet, 33 + extra, 5, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
     }
 
-    private void fillContractSheet(DeliveryBookingExportContext ctx, Sheet contractSheet) {
-        if (contractSheet == null) return;
+    private void fillPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        if (sheet == null) return;
 
-        // 买卖方（固定抬头/签字）
-        setCellValue(contractSheet, 3, 2, ctx.sellerNameEn());  // C4
-        setCellValue(contractSheet, 4, 2, ctx.buyerNameEn());   // C5
-        setCellValue(contractSheet, 34, 1, ctx.sellerNameEn()); // B24
-        setCellValue(contractSheet, 34, 4, ctx.buyerNameEn());  // E24
+        setCellValue(sheet, 0, 1, ctx.sellerNameEn());     // B1: 卖方英文名
+        setCellValue(sheet, 1, 1, ctx.sellerAddressEn());  // B2: 卖方地址
 
-        // 表头：C3=走货发票号, F3=发票日期, E10=价格条款（0-based）
-        setCellValue(contractSheet, 2, 2, ctx.invoiceNo());     // C3
-        setCellValue(contractSheet, 2, 5, ctx.invoiceDate());   // F3
-        setCellValue(contractSheet, 9, 4, ctx.incoterms());     // E10
+        int bodyStartRow = 14;
+        int reservedCount = 13;
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
+        writeTableRows(sheet, bodyStartRow, 0, ctx.packingRows(), 7, null);
 
-        // 表体预留行：Excel 12~25（共 14 行），数据从第 12 行开始写入（0-based 11），A~F 共 6 列
+        int totalRow = 28 + extra;
+        setCellValue(sheet, totalRow, 6, ctx.packingTotalNetWeight());
+        setCellValue(sheet, totalRow, 7, ctx.packingTotalGrossWeight());
+        setCellValue(sheet, totalRow, 8, ctx.packingTotalVolume());
+        setCellValue(sheet, totalRow, 9, ctx.packingTotalCartonQty());
+    }
+
+    private void fillContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        if (sheet == null) return;
+
+        setCellValue(sheet, 2, 1, ctx.invoiceNo());        // B3: CONTRACT NO.
+        setCellValue(sheet, 2, 4, ctx.invoiceDate());      // E3: Date
+        setCellValue(sheet, 3, 2, ctx.sellerNameEn());     // C4: SELLERS
+        setCellValue(sheet, 4, 2, ctx.buyerNameEn());      // C5: BUYER
+
         int bodyStartRow = 11;
         int reservedCount = 14;
-        int extra = shiftFixedAreaIfOverflow(contractSheet, bodyStartRow, reservedCount, ctx.lineRows().size());
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = contractSheet.getRow(bodyStartRow + i);
-            if (row == null) row = contractSheet.createRow(bodyStartRow + i);
+            Row row = sheet.getRow(bodyStartRow + i);
+            if (row == null) row = sheet.createRow(bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            // A12 序号, B12 货物名称, C12 出口数量, D12 计量单位, E12 出口单价, F12 出口总价
             String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
             String name = line.length > 1 ? line[1] : "";
             String qty = line.length > 6 ? line[6] : null;
@@ -1331,9 +1323,8 @@ public class DeliveryBookingService {
             setCellValue(row, 5, total);
         }
 
-        // F26 总金额：合计行属于固定区，需要随 extra 下移
         var contractTotalAmount = sumLineAmount(ctx.lineRows());
-        setCellValue(contractSheet, 25 + extra, 5,
+        setCellValue(sheet, 25 + extra, 5,
             contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
     }
 
@@ -1386,6 +1377,176 @@ public class DeliveryBookingService {
             setCellValue(row, 14, domesticSource);  // O
             setCellValue(row, 17, exemption);       // R
             setCellValue(row, 18, composition);     // S
+        }
+    }
+
+    private void fillImportInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        if (sheet == null) return;
+
+        setCellValue(sheet, 1, 0, ctx.sellerNameEn());     // A2: Shipper/Exporter
+        setCellValue(sheet, 1, 6, ctx.invoiceNo() + " " + ctx.invoiceDate());  // G2: No. & date invoice
+        setCellValue(sheet, 6, 0, ctx.buyerNameEn());      // A7: To Applicant
+        setCellValue(sheet, 6, 6, null);                   // G7: L/C issuing bank
+        setCellValue(sheet, 15, 0, ctx.shipFrom());        // A16: Port of loading
+        setCellValue(sheet, 15, 4, ctx.destination());     // E16: Port of discharge
+        setCellValue(sheet, 17, 0, null);                  // A18: Vessel/Voyage no.
+        setCellValue(sheet, 17, 4, null);                  // E18: Sailing on or about
+
+        int bodyStartRow = 20;
+        int reservedCount = 13;
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
+
+        for (int i = 0; i < ctx.lineRows().size(); i++) {
+            Row row = sheet.getRow(bodyStartRow + i);
+            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            String[] line = ctx.lineRows().get(i);
+            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
+            String name = line.length > 1 ? line[1] : "";
+            String qty = line.length > 6 ? line[6] : null;
+            String unitPrice = line.length > 8 ? line[8] : null;
+            String total = line.length > 9 ? line[9] : null;
+            setCellValue(row, 0, idx);           // A: Marks and number
+            setCellValue(row, 3, name);          // D: Description of goods
+            setCellValue(row, 7, qty);           // H: Quantity
+            setCellValue(row, 9, unitPrice);     // J: Unit Price
+            setCellValue(row, 10, total);        // K: Amount
+        }
+
+        var totalAmount = sumLineAmount(ctx.lineRows());
+        setCellValue(sheet, 34 + extra, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+    }
+
+    private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        if (sheet == null) return;
+
+        int bodyStartRow = 20;
+        int reservedCount = 13;
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
+
+        for (int i = 0; i < ctx.packingRows().size(); i++) {
+            Row row = sheet.getRow(bodyStartRow + i);
+            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            String[] line = ctx.packingRows().get(i);
+            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
+            String name = line.length > 1 ? line[1] : "";
+            String qty = line.length > 3 ? line[3] : null;
+            String netWeight = line.length > 5 ? line[5] : null;
+            String grossWeight = line.length > 6 ? line[6] : null;
+            setCellValue(row, 0, idx);           // A: Marks and number
+            setCellValue(row, 3, name);          // D: Description of goods
+            setCellValue(row, 7, qty);           // H: Quantity
+            setCellValue(row, 9, netWeight);     // J: Net Weight
+            setCellValue(row, 11, grossWeight);  // L: Gross Weight
+        }
+
+        int totalRow = 34 + extra;
+        setCellValue(sheet, totalRow, 9, ctx.packingTotalNetWeight());
+        setCellValue(sheet, totalRow, 11, ctx.packingTotalGrossWeight());
+    }
+
+    private void fillImportContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
+        if (sheet == null) return;
+
+        setCellValue(sheet, 2, 2, ctx.invoiceNo());        // C3: 合同编号
+        setCellValue(sheet, 2, 9, ctx.invoiceDate());      // J3: 日期
+        setCellValue(sheet, 3, 2, ctx.invoiceNo());        // C4: 合同编号
+        setCellValue(sheet, 3, 9, ctx.invoiceDate());      // J4: 日期
+
+        int bodyStartRow = 15;
+        int reservedCount = 14;
+        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
+
+        for (int i = 0; i < ctx.lineRows().size(); i++) {
+            Row row = sheet.getRow(bodyStartRow + i);
+            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            String[] line = ctx.lineRows().get(i);
+            String name = line.length > 1 ? line[1] : "";
+            String qty = line.length > 6 ? line[6] : null;
+            String unit = line.length > 7 ? line[7] : null;
+            String unitPrice = line.length > 8 ? line[8] : null;
+            String total = line.length > 9 ? line[9] : null;
+            setCellValue(row, 1, name);          // B: 品名及规格
+            setCellValue(row, 5, qty);           // F: 数量
+            setCellValue(row, 6, unit);          // G: 单位
+            setCellValue(row, 7, unitPrice);     // H: 单价及其条款
+            setCellValue(row, 9, total);         // J: 金额
+        }
+
+        var contractTotalAmount = sumLineAmount(ctx.lineRows());
+        setCellValue(sheet, 30 + extra, 9,
+            contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
+    }
+
+    private void fillDeclarationElementSheet(DeliveryBookingExportContext ctx, Sheet sheet, DeliveryTradeMode tradeMode) {
+        if (sheet == null) return;
+
+        var goods = ctx.cusDeclareGoods();
+        if (goods == null || goods.isEmpty()) return;
+
+        if (tradeMode == DeliveryTradeMode.IMPORT) {
+            fillImportDeclarationElementSheet(sheet, goods);
+        } else {
+            fillExportDeclarationElementSheet(sheet, goods);
+        }
+    }
+
+    private void fillExportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
+        int startRow = 3;
+        for (int i = 0; i < goods.size(); i++) {
+            CusDeclareGood good = goods.get(i);
+            Row row = sheet.getRow(startRow + i);
+            if (row == null) row = sheet.createRow(startRow + i);
+
+            setCellValue(row, 0, good.getGdsNo() != null ? String.valueOf(good.getGdsNo()) : String.valueOf(i + 1));
+            setCellValue(row, 1, good.getGdsHsCode());
+            setCellValue(row, 2, good.getGdsName());
+            setCellValue(row, 4, good.getDeclUnit());
+            setCellValue(row, 5, good.getDestPlaceCode());
+        }
+    }
+
+    private void fillImportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
+        int currentRow = 1;
+        for (int i = 0; i < goods.size(); i++) {
+            CusDeclareGood good = goods.get(i);
+
+            setCellValue(sheet, currentRow, 0, "第" + (i + 1) + "项");
+            setCellValue(sheet, currentRow, 1, "");
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "HS编码：");
+            setCellValue(sheet, currentRow, 1, good.getGdsHsCode());
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "品名;");
+            setCellValue(sheet, currentRow, 1, good.getGdsName());
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "0:品牌类型;");
+            setCellValue(sheet, currentRow, 1, "无品牌");
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "1:出口享惠情况;");
+            setCellValue(sheet, currentRow, 1, "不享惠");
+            currentRow++;
+
+            currentRow += 3;
+
+            setCellValue(sheet, currentRow, 0, "5:成分含量;");
+            setCellValue(sheet, currentRow, 1, good.getStuff());
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "6:幅宽;");
+            setCellValue(sheet, currentRow, 1, good.getGoodsSpec());
+            currentRow++;
+
+            currentRow++;
+
+            setCellValue(sheet, currentRow, 0, "8:品牌;");
+            setCellValue(sheet, currentRow, 1, good.getGoodsBrand());
+            currentRow++;
+
+            currentRow++;
         }
     }
 
@@ -1461,12 +1622,19 @@ public class DeliveryBookingService {
         return dto;
     }
 
-    /** 订舱单据导出：统一按发票 Excel 模板生成，文件名「出运订舱_走货发票号.xlsx」 */
+    /** 订舱单据导出：根据报关模式选择模板，文件名「出运订舱_走货发票号.xlsx」 */
     @Transactional(readOnly = true)
     public DocumentExportResult exportDocument(Long id) throws IOException {
+        var file = deliveryBookingFileRepository.require(id);
+        var booking = file.getDeliveryBooking();
+        AssertionUtils.must(booking != null, "订舱信息不存在，无法导出单据");
+
+        var tradeMode = booking.getTradeMode();
+        AssertionUtils.must(tradeMode != DeliveryTradeMode.NO_DECLARATION, "报关模式为不报关，无法导出单据");
+
         var dto = getInvoiceForExport(id);
         String invNo = dto.getInvoiceNo() != null ? dto.getInvoiceNo().trim() : String.valueOf(id);
-        byte[] bytes = buildInvoiceExcelBytes(id);
+        byte[] bytes = buildInvoiceExcelBytes(id, tradeMode);
         return new DocumentExportResult("出运订舱_" + invNo + ".xlsx", bytes);
     }
 

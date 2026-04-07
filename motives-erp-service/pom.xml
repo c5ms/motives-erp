@@ -315,13 +315,15 @@
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
                 <excludes>
-                    <exclude>templates/excel/DeliveryBooking.xlsx</exclude>
+                    <exclude>templates/excel/DeliveryBookingImport.xlsx</exclude>
+                    <exclude>templates/excel/DeliveryBookingExport.xlsx</exclude>
                 </excludes>
             </resource>
             <resource>
                 <directory>src/main/resources</directory>
                 <includes>
-                    <include>templates/excel/DeliveryBooking.xlsx</include>
+                    <include>templates/excel/DeliveryBookingImport.xlsx</include>
+                    <include>templates/excel/DeliveryBookingExport.xlsx</include>
                 </includes>
                 <filtering>false</filtering>
             </resource>
