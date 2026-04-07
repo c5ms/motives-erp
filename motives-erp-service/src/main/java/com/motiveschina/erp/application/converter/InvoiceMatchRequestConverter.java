@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.InvoiceDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemDto;
@@ -14,6 +13,7 @@ import com.motiveschina.erp.domain.financial.InvoiceRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class InvoiceMatchRequestConverter {
 
+    private final ModelMapper modelMapper;
     private final InvoiceRepository invoiceRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final InvoiceConverter invoiceConverter;
@@ -43,7 +44,7 @@ public class InvoiceMatchRequestConverter {
         dto.setUpdateAt(entity.getUpdateAt());
         dto.setNo(entity.getNo() != null ? entity.getNo().toString() : null);
         dto.setSupplierId(entity.getSupplier() != null ? entity.getSupplier().getId() : null);
-        dto.setSupplier(entity.getSupplier() != null ? BeanUtil.copyProperties(entity.getSupplier(), SupplierVo.class) : null);
+        dto.setSupplier(entity.getSupplier() != null ? modelMapper.map(entity.getSupplier(), SupplierVo.class) : null);
         dto.setSettlementTotalAmount(entity.getSettlementTotalAmount());
         dto.setInvoiceTotalAmount(entity.getInvoiceTotalAmount());
         dto.setMatchedInvoiceTotalAmount(entity.getMatchedInvoiceTotalAmount());

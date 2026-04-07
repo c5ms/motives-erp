@@ -1,17 +1,24 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class BizDictConverter {
+
+    private final ModelMapper modelMapper;
 
     public BizDictDto toDto(BizDict bizDict) {
         if (bizDict == null) {
             return null;
         }
-        return BeanUtil.copyProperties(bizDict, BizDictDto.class);
+        return modelMapper.map(bizDict, BizDictDto.class);
     }
 }
+

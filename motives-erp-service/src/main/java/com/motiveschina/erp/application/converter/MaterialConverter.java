@@ -1,16 +1,26 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.MaterialTypeVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.sys.material.Material;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
+@RequiredArgsConstructor
 public class MaterialConverter {
+
+    private final ModelMapper modelMapper;
 
     public MaterialDto toDto(Material material) {
         if (material == null) return null;
-        return BeanUtil.copyProperties(material, MaterialDto.class);
+        return modelMapper.map(material, MaterialDto.class);
     }
+
 
 }

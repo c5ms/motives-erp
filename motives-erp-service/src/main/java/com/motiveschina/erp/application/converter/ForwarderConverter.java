@@ -1,16 +1,20 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ForwarderDto;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class ForwarderConverter {
+
+    private final ModelMapper modelMapper;
 
     public ForwarderDto toDto(Forwarder forwarder) {
         if (forwarder == null) return null;
-        return BeanUtil.copyProperties(forwarder, ForwarderDto.class);
+        return modelMapper.map(forwarder, ForwarderDto.class);
     }
 
 }

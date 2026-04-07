@@ -1,25 +1,29 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.SampleOrderDto;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.order.SampleOrderCharge;
 import com.motiveschina.erp.domain.develop.order.SampleOrderItem;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class SampleOrderConverter {
+
+    private final ModelMapper modelMapper;
 
     public SampleOrderDto toDto(SampleOrder order) {
         if (order == null) return null;
-        return BeanUtil.copyProperties(order, SampleOrderDto.class);
+        return modelMapper.map(order, SampleOrderDto.class);
     }
 
     public SampleOrderDto.SampleOrderItemDto toDto(SampleOrderItem item) {
-        return item == null ? null : BeanUtil.copyProperties(item, SampleOrderDto.SampleOrderItemDto.class);
+        return item == null ? null : modelMapper.map(item, SampleOrderDto.SampleOrderItemDto.class);
     }
 
     public SampleOrderDto.SampleOrderChargeDto toDto(SampleOrderCharge charge) {
-        return charge == null ? null : BeanUtil.copyProperties(charge, SampleOrderDto.SampleOrderChargeDto.class);
+        return charge == null ? null : modelMapper.map(charge, SampleOrderDto.SampleOrderChargeDto.class);
     }
 }

@@ -1,24 +1,25 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.StyleDto;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.sys.style.Style;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@RequiredArgsConstructor
 public class StyleConverter {
+
+    private final ModelMapper modelMapper;
 
     public StyleDto toDto(Style style) {
         if (style == null) return null;
-        var dto = BeanUtil.copyProperties(style, StyleDto.class);
-        dto.setCustomerId(Optional.ofNullable(style.getCustomer()).map(c -> c.getId()).orElse(null));
-        dto.setCustomer(Optional.ofNullable(style.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        var dto = modelMapper.map(style, StyleDto.class);
         dto.setStyleImageFileId(Optional.ofNullable(style.getStyleImageFile()).map(f -> f.getId()).orElse(null));
-        dto.setStyleImageFile(Optional.ofNullable(style.getStyleImageFile()).map(f -> BeanUtil.copyProperties(f, SysFileVo.class)).orElse(null));
+        dto.setStyleImageFile(Optional.ofNullable(style.getStyleImageFile()).map(f -> modelMapper.map(f, SysFileVo.class)).orElse(null));
         return dto;
     }
 }
