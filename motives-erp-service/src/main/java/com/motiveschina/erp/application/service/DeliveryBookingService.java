@@ -1646,13 +1646,29 @@ public class DeliveryBookingService {
         good.setDestPlaceCode(command.getDomesticSource());
         cusDeclareGoodRepository.save(good);
 
-        var template = new DeclarationElementTemplate();
-        template.setType(command.getType());
+        DeclarationElementTemplate template;
         if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
-            template.setStyle(styleRepository.require(command.getStyleId()));
+            template = declarationElementTemplateRepository
+                .findFirstByStyle_IdOrderByCreateAtDesc(command.getStyleId())
+                .orElse(null);
         } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
-            template.setMaterial(materialRepository.require(command.getMaterialId()));
+            template = declarationElementTemplateRepository
+                .findFirstByMaterial_IdOrderByCreateAtDesc(command.getMaterialId())
+                .orElse(null);
+        } else {
+            template = null;
         }
+
+        if (template == null) {
+            template = new DeclarationElementTemplate();
+            template.setType(command.getType());
+            if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
+                template.setStyle(styleRepository.require(command.getStyleId()));
+            } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
+                template.setMaterial(materialRepository.require(command.getMaterialId()));
+            }
+        }
+
         template.setHsCode(command.getHsCode());
         template.setDeclarationName(command.getDeclarationName());
         template.setStuff(command.getStuff());
