@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
 import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
@@ -8,13 +7,18 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.customs.export.CusExpRequest;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Optional;
 
 @Component
+@RequiredArgsConstructor
 public class CusExpRequestConverter {
+
+    private final ModelMapper modelMapper;
 
     public CusExpRequestDto toDto(CusExpRequest request) {
         if (request == null) return null;
@@ -26,7 +30,7 @@ public class CusExpRequestConverter {
             .setNo(request.getNo() != null ? request.getNo().toString() : null)
             .setInvoiceNos(invoiceNos)
             .setCompanyId(request.getCompany() != null ? request.getCompany().getId() : null)
-            .setCompanyVo(Optional.ofNullable(request.getCompany()).map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null))
+            .setCompanyVo(Optional.ofNullable(request.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
             .setCurrency(request.getCurrency())
             .setExchangeRate(request.getExchangeRate())
             .setCusExpDecId(request.getCusExpDecId())
@@ -43,12 +47,12 @@ public class CusExpRequestConverter {
             .setBulkShipmentId(good.getBulkShipmentId())
             .setElementSeq(good.getElementSeq())
             .setCustomerId(good.getCustomer() != null ? good.getCustomer().getId() : null)
-            .setCustomerVo(Optional.ofNullable(good.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null))
+            .setCustomerVo(Optional.ofNullable(good.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setCustomsCompany(good.getCustomsCompany())
             .setDomesticSource(good.getDomesticSource())
             .setWarehouseNo(good.getWarehouseNo())
             .setFactoryId(good.getFactory() != null ? good.getFactory().getId() : null)
-            .setFactoryVo(Optional.ofNullable(good.getFactory()).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null))
+            .setFactoryVo(Optional.ofNullable(good.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setRollOrBoxNo(good.getRollOrBoxNo())
             .setCustomsQuantity(good.getCustomsQuantity())
             .setPackingMethod(good.getPackingMethod())

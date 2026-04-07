@@ -1,6 +1,6 @@
 <template>
   <div v-if="contractDetail.isReady">
-    <app-panel :icon="Document" title="合同文件" allow-collapse collapsed>
+    <app-panel :icon="Document" title="合同文件" allow-collapse >
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!contract.id || !contract.$action?.edit" @click="clauseDialogVisible = true">修改条款</el-button>

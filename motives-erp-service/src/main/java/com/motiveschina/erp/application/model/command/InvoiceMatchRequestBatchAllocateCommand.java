@@ -23,16 +23,16 @@ public class InvoiceMatchRequestBatchAllocateCommand {
     public static class AllocationItem {
 
         @NotNull(message = "收料明细ID不能为空")
-        @Schema(description = "收料明细ID", required = true)
+        @Schema(description = "收料明细ID")
         private Long materialPurchaseReceiptItemId;
 
         @NotNull(message = "发票ID不能为空")
-        @Schema(description = "发票ID", required = true)
+        @Schema(description = "发票ID")
         private Long invoiceId;
 
         @NotNull(message = "分配金额不能为空")
         @DecimalMin(value = "0.01", message = "分配金额必须大于0")
-        @Schema(description = "使用金额(含税)", required = true)
+        @Schema(description = "使用金额(含税)")
         private BigDecimal usedAmountWithTax;
     }
 }

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.actions.ProductionScheduleAction;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
@@ -9,18 +8,20 @@ import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class ProductionScheduleConverter {
 
+    private final ModelMapper modelMapper;
     private final ProductionContractConverter productionContractConverter;
     private final ActionManager actionManager;
 
     public ProductionScheduleDto toDto(ProductionSchedule schedule) {
         if (schedule == null) return null;
-        var dto = BeanUtil.copyProperties(schedule, ProductionScheduleDto.class);
+        var dto = modelMapper.map(schedule, ProductionScheduleDto.class);
         dto.setAction(actionManager.getPermission(schedule, ProductionScheduleAction.class));
 
         if (schedule.getEmlHead() != null) {

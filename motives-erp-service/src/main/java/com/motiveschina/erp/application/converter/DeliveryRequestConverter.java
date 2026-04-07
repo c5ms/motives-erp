@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
@@ -9,6 +8,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -19,6 +19,7 @@ public class DeliveryRequestConverter {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ModelMapper modelMapper;
 
 
     public DeliveryRequestDto toDto(DeliveryRequest request) {
@@ -40,16 +41,15 @@ public class DeliveryRequestConverter {
                 ? String.join("/", invoiceNos) : null;
         }
         var deliveryBookingId = request.getDeliveryBookingId();
-        var dto = BeanUtil.copyProperties(request, DeliveryRequestDto.class);
-        dto.setDeliveryType(request.getGoodType());
-        dto.setTradeMode(request.getTradeMode());
-        dto.setCustomerVo(Optional.ofNullable(request.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
-        dto.setNo(request.getNo() != null ? request.getNo().toString() : null);
-        dto.setBulkShipmentId(firstBulkShipmentId);
-        dto.setBulkShipmentNo(bulkShipmentNo);
-        dto.setInvoiceNo(invoiceNo);
-        dto.setDeliveryOrderId(deliveryBookingId);
-        dto.setDeliveryBookingVo(Optional.ofNullable(deliveryBookingId).flatMap(deliveryBookingRepository::findById).map(b -> BeanUtil.copyProperties(b, DeliveryBookingVo.class)).orElse(null));
-        return dto;
+        return modelMapper.map(request, DeliveryRequestDto.class)
+            .setDeliveryType(request.getGoodType())
+            .setTradeMode(request.getTradeMode())
+            .setCustomerVo(Optional.ofNullable(request.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setNo(request.getNo() != null ? request.getNo().toString() : null)
+            .setBulkShipmentId(firstBulkShipmentId)
+            .setBulkShipmentNo(bulkShipmentNo)
+            .setInvoiceNo(invoiceNo)
+            .setDeliveryOrderId(deliveryBookingId)
+            .setDeliveryBookingVo(Optional.ofNullable(deliveryBookingId).flatMap(deliveryBookingRepository::findById).map(b -> modelMapper.map(b, DeliveryBookingVo.class)).orElse(null));
     }
 }

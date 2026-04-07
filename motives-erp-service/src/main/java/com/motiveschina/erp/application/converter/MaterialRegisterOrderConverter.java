@@ -1,22 +1,28 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRegisterOrderItemDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Component
+@RequiredArgsConstructor
 public class MaterialRegisterOrderConverter {
+
+    private final ModelMapper modelMapper;
 
     public MaterialRegisterOrderDto toDto(MaterialRegisterOrder order) {
         if (order == null) return null;
-        var dto = new MaterialRegisterOrderDto()
+        return new MaterialRegisterOrderDto()
             .setId(order.getId())
             .setVersion(order.getVersion())
             .setNo(order.getNo())
@@ -45,11 +51,12 @@ public class MaterialRegisterOrderConverter {
             .setRemark(order.getRemark())
             .setItems(order.getItems().stream().map(this::toItemDto).toList())
             .setSupplierId(order.getSupplier() != null ? order.getSupplier().getId() : null)
-            .setSupplier(Optional.ofNullable(order.getSupplier()).map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null))
+            .setSupplier(Optional.ofNullable(order.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
-            .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
-        return dto;
+            .setCustomer(Optional.ofNullable(order.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null));
     }
+
+
 
     public MaterialRegisterOrderItemDto toItemDto(MaterialRegisterOrderItem item) {
         if (item == null) {

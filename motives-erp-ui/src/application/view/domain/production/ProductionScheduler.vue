@@ -110,6 +110,7 @@ import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSele
 import AppTag from '@/framework/component/AppTag.vue';
 import { SystemFormats } from '@/application/common/const.ts';
 import utils from '@/framework/util/Utils.ts';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
 const props = defineProps<{
   schedule: ProductionScheduleDto | null;
@@ -191,7 +192,7 @@ onMounted(async () => {
       productionScheduleApi.getById(schedule.id),
       schedule.bulkOrderId ? bulkOrderApi.getById(schedule.bulkOrderId) : Promise.resolve(null),
     ]);
-    editor.edit({ ...fullSchedule });
+    editor.edit(fullSchedule);
     bulkOrder.value = bulkOrderData;
     const orderItems = bulkOrderData?.items ?? fullSchedule.bulkOrder?.items ?? [];
     itemRows.value = buildItemRows(fullSchedule, orderItems);

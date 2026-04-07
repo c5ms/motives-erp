@@ -34,6 +34,9 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "公司抬头ID")
     private Long companyId;
 
+    @Schema(description = "公司抬头")
+    private CompanyVo company;
+
     @Schema(description = "状态")
     private MaterialPurchaseContractStatus status;
 

@@ -29,6 +29,8 @@ import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.media.Schema;
 import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.beans.factory.ObjectProvider;
@@ -62,6 +64,19 @@ public class MotivesConfigure implements WebMvcConfigurer {
     @Bean
     DomainAuditorAware auditorAware() {
         return new DomainAuditorAware();
+    }
+
+    @Bean
+    ModelMapper modelMapper() {
+        ModelMapper modelMapper = new ModelMapper();
+        modelMapper.getConfiguration()
+            .setAmbiguityIgnored(true)
+            .setFieldMatchingEnabled(false)
+            .setImplicitMappingEnabled(true)
+            .setMethodAccessLevel(org.modelmapper.config.Configuration.AccessLevel.PRIVATE)
+            .setFieldAccessLevel(org.modelmapper.config.Configuration.AccessLevel.PRIVATE)
+            .setMatchingStrategy(MatchingStrategies.STANDARD);
+        return modelMapper;
     }
 
     @Bean
