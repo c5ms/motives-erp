@@ -1,6 +1,7 @@
 export interface CompanyDto {
   id?: number;
   name?: string;
+  shortName?: string;
   nameEn?: string;
   unifiedCode?: string;
   address?: string;

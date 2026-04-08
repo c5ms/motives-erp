@@ -23,6 +23,9 @@ public class Company extends AbstractDomainRoot {
     @Column(name = "name", length = 200)
     private String name;
 
+    @Column(name = "short_name", length = 100)
+    private String shortName;
+
     @Column(name = "name_en", length = 200)
     private String nameEn;
 

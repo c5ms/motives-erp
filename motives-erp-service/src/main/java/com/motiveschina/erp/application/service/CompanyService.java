@@ -34,6 +34,7 @@ public class CompanyService {
             .orElseGet(Company::new);
 
         company.setName(dto.getName());
+        company.setShortName(dto.getShortName());
         company.setNameEn(dto.getNameEn());
         company.setUnifiedCode(dto.getUnifiedCode());
         company.setAddress(dto.getAddress());
