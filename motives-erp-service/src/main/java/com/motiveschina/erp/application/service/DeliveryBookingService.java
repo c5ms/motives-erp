@@ -1197,8 +1197,8 @@ public class DeliveryBookingService {
         DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
 
         String templatePath = tradeMode == DeliveryTradeMode.IMPORT
-            ? "/templates/excel/DeliveryBookingImport.xlsx"
-            : "/templates/excel/DeliveryBookingExport.xlsx";
+            ? "/templates/customs/DeliveryBookingImport.xlsx"
+            : "/templates/customs/DeliveryBookingExport.xlsx";
 
         try (var templateStream = getClass().getResourceAsStream(templatePath)) {
             if (templateStream == null) {

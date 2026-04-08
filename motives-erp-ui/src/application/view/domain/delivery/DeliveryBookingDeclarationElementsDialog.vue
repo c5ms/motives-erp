@@ -93,38 +93,41 @@ const loadGoods = async () => {
 
 const fillLatestTemplates = async () => {
   for (const good of declarationGoods.value) {
-    if (!good.declarationElement && !good.hsCode && !good.declarationName && !good.unit && !good.domesticSource) {
-      if (good.styleId) {
-        try {
-          const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
-          if (template) {
-            good.hsCode = template.hsCode ?? good.hsCode
-            good.declarationName = template.declarationName ?? good.declarationName
-            good.declarationElement = template.declarationElement ?? good.declarationElement
-            good.unit = template.unit ?? good.unit
-            good.domesticSource = template.domesticSource ?? good.domesticSource
+    if (good.styleId) {
+      try {
+        const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
+        if (template) {
+          if (!good.hsCode) good.hsCode = template.hsCode
+          if (!good.declarationName) good.declarationName = template.declarationName
+          if (!good.declarationElement) good.declarationElement = template.declarationElement
+          if (!good.unit) good.unit = template.unit
+          if (!good.domesticSource) good.domesticSource = template.domesticSource
+        } else {
+          const defaultElement = await declarationElementTemplateApi.buildDefault('BULK', good.styleId, undefined)
+          if (defaultElement && !good.declarationElement) {
+            good.declarationElement = defaultElement
           }
-        } catch (e) {
-          console.warn('获取款式申报要素模板失败:', good.styleId, e)
         }
-      } else if (good.materialId) {
-        try {
-          const template = await declarationElementTemplateApi.getLatestByMaterial(good.materialId)
-          if (template) {
-            good.hsCode = template.hsCode ?? good.hsCode
-            good.declarationName = template.declarationName ?? good.declarationName
-            good.declarationElement = template.declarationElement ?? good.declarationElement
-            good.unit = template.unit ?? good.unit
-            good.domesticSource = template.domesticSource ?? good.domesticSource
-          } else {
-            const defaultElement = await declarationElementTemplateApi.buildDefault('MATERIAL', undefined, good.materialId)
-            if (defaultElement) {
-              good.declarationElement = defaultElement
-            }
+      } catch (e) {
+        console.warn('获取款式申报要素模板失败:', good.styleId, e)
+      }
+    } else if (good.materialId) {
+      try {
+        const template = await declarationElementTemplateApi.getLatestByMaterial(good.materialId)
+        if (template) {
+          if (!good.hsCode) good.hsCode = template.hsCode
+          if (!good.declarationName) good.declarationName = template.declarationName
+          if (!good.declarationElement) good.declarationElement = template.declarationElement
+          if (!good.unit) good.unit = template.unit
+          if (!good.domesticSource) good.domesticSource = template.domesticSource
+        } else {
+          const defaultElement = await declarationElementTemplateApi.buildDefault('MATERIAL', undefined, good.materialId)
+          if (defaultElement && !good.declarationElement) {
+            good.declarationElement = defaultElement
           }
-        } catch (e) {
-          console.warn('获取物料申报要素模板失败:', good.materialId, e)
         }
+      } catch (e) {
+        console.warn('获取物料申报要素模板失败:', good.materialId, e)
       }
     }
   }
