@@ -107,77 +107,80 @@
 
       <el-tab-pane label="收料通知单" name="factory">
         <div ref="factoryPrintRef" class="notice-content">
-          <table class="w-full border-collapse table-fixed text-xs text-black">
-            <tbody>
-              <tr>
-                <td class="border border-black text-center text-lg font-bold py-2" colspan="6">收料通知单</td>
-              </tr>
-              <tr>
-                <td class="border border-black px-2 py-1 bg-gray-50 w-20">收料工厂：</td>
-                <td class="border border-black px-2 py-1">{{ currentFactory?.shortName || currentFactory?.name || '-' }}</td>
-                <td class="border border-black px-2 py-1 bg-gray-50 w-16">供应商：</td>
-                <td class="border border-black px-2 py-1">{{ supplier?.shortName || supplier?.name || '-' }}</td>
-                <td class="border border-black px-2 py-1 bg-gray-50 w-16">批次：</td>
-                <td class="border border-black px-2 py-1">{{ utils.formatter.date(receipt.batchDate, 'YYYY/M/D') }}</td>
-              </tr>
-              <tr>
-                <td class="border border-black px-2 py-1 bg-gray-50">收料单号：</td>
-                <td class="border border-black px-2 py-1">{{ receipt.no }}</td>
-                <td class="border border-black px-2 py-1 bg-gray-50">合同号：</td>
-                <td class="border border-black px-2 py-1" colspan="3">{{ contract?.no || '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="mt-2">
+          <div v-for="(group, idx) in factoryGroups" :key="'f' + idx" class="factory-notice-block">
             <table class="w-full border-collapse table-fixed text-xs text-black">
-              <colgroup>
-                <col style="width: 90px"/>
-                <col style="width: 120px"/>
-                <col style="width: 80px"/>
-                <col style="width: 80px"/>
-                <col style="width: 50px"/>
-                <col style="width: 90px"/>
-                <col style="width: 70px"/>
-                <col style="width: 70px"/>
-              </colgroup>
-              <thead>
-                <tr class="header-row">
-                  <th class="border border-black px-1 py-1 font-semibold text-center">供应商品号</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">开票品名</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">规格</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">成分</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">单位</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">大货订单</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-center">款式</th>
-                  <th class="border border-black px-1 py-1 font-semibold text-right">发料数量</th>
-                </tr>
-              </thead>
               <tbody>
-                <tr v-for="(row, rowIdx) in factoryItems" :key="rowIdx">
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.supplierArticle || '-' }}</td>
-                  <td class="border border-black px-1 py-1 wrap-break-word">{{ row.invoiceName || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.specification || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.composition || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.unit || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkOrderNo || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.styleNo || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.dispatchQty) }}</td>
+                <tr>
+                  <td class="border border-black text-center text-lg font-bold py-2" colspan="6">收料通知单</td>
                 </tr>
-                <tr v-if="factoryItems.length === 0">
-                  <td class="border border-black text-center text-gray-500 py-3" colspan="8">暂无收料明细</td>
+                <tr>
+                  <td class="border border-black px-2 py-1 bg-gray-50 w-20">收料工厂：</td>
+                  <td class="border border-black px-2 py-1">{{ group.factoryName }}</td>
+                  <td class="border border-black px-2 py-1 bg-gray-50 w-16">供应商：</td>
+                  <td class="border border-black px-2 py-1">{{ supplier?.shortName || supplier?.name || '-' }}</td>
+                  <td class="border border-black px-2 py-1 bg-gray-50 w-16">批次：</td>
+                  <td class="border border-black px-2 py-1">{{ utils.formatter.date(receipt.batchDate, 'YYYY/M/D') }}</td>
                 </tr>
-                <tr class="summary-row">
-                  <td class="border border-black px-2 py-1 font-bold text-center" colspan="7">合计</td>
-                  <td class="border border-black px-2 py-1 text-right font-bold">{{ fmtNum(totalDispatchQty) }}</td>
+                <tr>
+                  <td class="border border-black px-2 py-1 bg-gray-50">收料单号：</td>
+                  <td class="border border-black px-2 py-1">{{ receipt.no }}</td>
+                  <td class="border border-black px-2 py-1 bg-gray-50">合同号：</td>
+                  <td class="border border-black px-2 py-1" colspan="3">{{ contract?.no || '-' }}</td>
                 </tr>
               </tbody>
             </table>
+
+            <div class="mt-2">
+              <table class="w-full border-collapse table-fixed text-xs text-black">
+                <colgroup>
+                  <col style="width: 90px"/>
+                  <col style="width: 120px"/>
+                  <col style="width: 80px"/>
+                  <col style="width: 80px"/>
+                  <col style="width: 50px"/>
+                  <col style="width: 90px"/>
+                  <col style="width: 70px"/>
+                  <col style="width: 70px"/>
+                </colgroup>
+                <thead>
+                  <tr class="header-row">
+                    <th class="border border-black px-1 py-1 font-semibold text-center">供应商品号</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">开票品名</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">规格</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">成分</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">单位</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">大货订单</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-center">款式</th>
+                    <th class="border border-black px-1 py-1 font-semibold text-right">发料数量</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, rowIdx) in group.items" :key="rowIdx">
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.supplierArticle || '-' }}</td>
+                    <td class="border border-black px-1 py-1 wrap-break-word">{{ row.invoiceName || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.specification || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.composition || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.unit || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkOrderNo || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.styleNo || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.dispatchQty) }}</td>
+                  </tr>
+                  <tr class="summary-row">
+                    <td class="border border-black px-2 py-1 font-bold text-center" colspan="7">合计</td>
+                    <td class="border border-black px-2 py-1 text-right font-bold">{{ fmtNum(group.totalQty) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3 text-sm font-bold">
+              合计发料数量：{{ fmtNum(group.totalQty) }} {{ group.unit }}
+            </div>
+
+            <div v-if="idx < factoryGroups.length - 1" class="page-break"></div>
           </div>
 
-          <div class="mt-3 text-sm font-bold">
-            合计发料数量：{{ fmtNum(totalDispatchQty) }} {{ totalUnit }}
-          </div>
+          <div v-if="factoryGroups.length === 0" class="text-center text-gray-500 py-4">暂无收料明细</div>
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -245,6 +248,14 @@ interface FactoryNoticeRow {
   dispatchQty: number;
 }
 
+interface FactoryNoticeGroup {
+  factoryId: number;
+  factoryName: string;
+  items: FactoryNoticeRow[];
+  totalQty: number;
+  unit: string;
+}
+
 const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
   if (!props.receipt?.items) return [];
   
@@ -301,24 +312,35 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
   return [...factoryMap.values()];
 });
 
-const factoryItems = computed<FactoryNoticeRow[]>(() => {
+const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
   if (!props.receipt?.items) return [];
   
-  return props.receipt.items.map(item => ({
-    supplierArticle: s(item.material?.supplierArticle),
-    invoiceName: s(item.material?.invoiceName),
-    specification: s(item.material?.specification),
-    composition: s(item.material?.composition),
-    unit: BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit),
-    bulkOrderNo: s(item.bulkOrder?.no),
-    styleNo: s(item.style?.styleNo),
-    dispatchQty: n(item.dispatchQty)
-  }));
-});
-
-const currentFactory = computed(() => {
-  if (!props.receipt?.items || props.receipt.items.length === 0) return null;
-  return props.receipt.items[0].receiveFactory;
+  const factoryMap = new Map<number, FactoryNoticeGroup>();
+  
+  for (const item of props.receipt.items) {
+    const factoryId = item.receiveFactory?.id || 0;
+    const factoryName = item.receiveFactory?.shortName || item.receiveFactory?.name || '未知工厂';
+    const unit = BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit);
+    
+    if (!factoryMap.has(factoryId)) {
+      factoryMap.set(factoryId, { factoryId, factoryName, items: [], totalQty: 0, unit });
+    }
+    
+    const group = factoryMap.get(factoryId)!;
+    group.items.push({
+      supplierArticle: s(item.material?.supplierArticle),
+      invoiceName: s(item.material?.invoiceName),
+      specification: s(item.material?.specification),
+      composition: s(item.material?.composition),
+      unit,
+      bulkOrderNo: s(item.bulkOrder?.no),
+      styleNo: s(item.style?.styleNo),
+      dispatchQty: n(item.dispatchQty)
+    });
+    group.totalQty += n(item.dispatchQty);
+  }
+  
+  return [...factoryMap.values()];
 });
 
 const totalDispatchQty = computed(() => {
@@ -383,6 +405,7 @@ const PRINT_RULES = `
 .py-1{padding-top:4px;padding-bottom:4px}
 .py-2{padding-top:8px;padding-bottom:8px}
 .py-3{padding-top:12px;padding-bottom:12px}
+.py-4{padding-top:16px;padding-bottom:16px}
 .px-1{padding-left:4px;padding-right:4px}
 .px-2{padding-left:8px;padding-right:8px}
 .border{border:1px solid #000}
@@ -395,7 +418,9 @@ const PRINT_RULES = `
 .summary-row td{background-color:#f0f9ff}
 .header-row{background-color:#f8fafc}
 .header-row th{background-color:#f8fafc}
-@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.factory-notice-block{margin-bottom:20px}
+.page-break{display:block;page-break-after:always}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.factory-notice-block{page-break-after:always}.factory-notice-block:last-child{page-break-after:auto}}
 `;
 </script>
 
@@ -439,12 +464,30 @@ const PRINT_RULES = `
   background-color: #f9fafb;
 }
 
+.factory-notice-block {
+  margin-bottom: 20px;
+}
+
+.page-break {
+  display: none;
+}
+
 @media print {
   .notice-content {
     max-width: 297mm;
   }
   table {
     page-break-inside: avoid;
+  }
+  .factory-notice-block {
+    page-break-after: always;
+  }
+  .factory-notice-block:last-child {
+    page-break-after: auto;
+  }
+  .page-break {
+    display: block;
+    page-break-after: always;
   }
   .summary-row,
   .summary-row td {

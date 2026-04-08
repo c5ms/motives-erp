@@ -5,11 +5,9 @@ import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -28,7 +26,6 @@ import java.util.Optional;
 public class MaterialRequestService {
 
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialManager materialManager;
     private final MaterialRequestConverter materialRequestConverter;
     private final FactoryConverter factoryConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
@@ -51,20 +48,6 @@ public class MaterialRequestService {
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .getSpec();
         return materialRequestRepository.findAll(spec, pageable).map(materialRequestConverter::toDto);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialRequestDto completePurchase(Long planId) {
-        var plan = materialRequestRepository.findByIdWithDetail(planId).orElseThrow(NotFoundException::empty);
-        materialManager.completePurchase(plan);
-        return materialRequestConverter.toDto(plan);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialRequestDto pendingPurchase(Long planId) {
-        var plan = materialRequestRepository.findByIdWithDetail(planId).orElseThrow(NotFoundException::empty);
-        materialManager.pendingPurchase(plan);
-        return materialRequestConverter.toDto(plan);
     }
 
     @Transactional(readOnly = true)

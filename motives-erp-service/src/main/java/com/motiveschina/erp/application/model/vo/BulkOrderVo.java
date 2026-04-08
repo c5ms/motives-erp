@@ -64,10 +64,6 @@ public class BulkOrderVo {
     @Schema(description = "交货地址")
     private String deliveryAddress;
 
-    @Size(max = 500, message = "订单样图长度不能超过500个字符")
-    @Schema(description = "订单样图")
-    private String image;
-
     @Schema(description = "工艺书ID")
     private Long technicId;
 

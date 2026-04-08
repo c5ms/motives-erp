@@ -14,7 +14,7 @@
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
               <template v-else>
                 <span class="text-gray-400">未做合同</span>
-                <el-button v-if="!request.isCompleted" :icon="Document" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
+                <el-button :icon="Document" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
               </template>
             </template>
           </el-table-column>
@@ -191,10 +191,6 @@ const handleRefresh = async () => {
 };
 
 const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
-  if (props.request.isCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许创建合同');
-    return;
-  }
   putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
     supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,

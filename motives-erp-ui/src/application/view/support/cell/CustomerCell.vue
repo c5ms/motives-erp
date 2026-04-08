@@ -4,7 +4,6 @@
       <span>{{ props.customer?.shortName }}</span>
     </div>
     <div class="text-xs text-gray-500">
-      <span>编码：</span>
       <span>{{ props.customer?.code }}</span>
     </div>
   </div>

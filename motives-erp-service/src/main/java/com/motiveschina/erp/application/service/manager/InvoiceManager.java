@@ -8,6 +8,8 @@ import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetailRepository
 import com.motiveschina.erp.domain.financial.InvoiceRepository;
 import com.motiveschina.erp.domain.financial.InvoiceUsageDetail;
 import com.motiveschina.erp.domain.financial.InvoiceUsageDetailRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,7 @@ public class InvoiceManager {
     private final InvoiceRepository invoiceRepository;
     private final InvoiceUsageDetailRepository invoiceUsageDetailRepository;
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
+    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public void calculateInvoiceSurplusAmount(InvoiceMatchRequestItem matchItem) {
@@ -88,6 +91,47 @@ public class InvoiceManager {
         }
 
         invoiceRepository.saveAll(invoices);
+    }
+
+    /**
+     * 计算收货明细的发票匹配金额和状态
+     * 1. 汇总发票使用明细的金额
+     * 2. 更新收货明细的发票金额
+     * 3. 根据匹配金额判断发票状态
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void calculateReceiptInvoicedAmount(InvoiceMatchRequestItem matchItem) {
+        if (matchItem == null || matchItem.getMaterialPurchaseReceiptItemId() == null) {
+            return;
+        }
+        var receiptItem = materialPurchaseReceiptItemRepository.findById(matchItem.getMaterialPurchaseReceiptItemId()).orElse(null);
+        if (receiptItem == null) {
+            return;
+        }
+
+        BigDecimal invoiced = BigDecimal.ZERO;
+        var details = matchItem.getInvoiceDetails();
+        if (details != null) {
+            for (var d : details) {
+                if (d == null || d.getUsedAmountWithTax() == null) {
+                    continue;
+                }
+                invoiced = invoiced.add(d.getUsedAmountWithTax());
+            }
+        }
+
+        receiptItem.setInvoicedAmount(invoiced);
+        var settled = Objects.requireNonNullElse(receiptItem.getSettledAmount(), BigDecimal.ZERO);
+
+        if (invoiced.compareTo(BigDecimal.ZERO) <= 0) {
+            receiptItem.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.NONE);
+        } else if (invoiced.compareTo(settled) >= 0) {
+            receiptItem.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.FULL);
+        } else {
+            receiptItem.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.PARTIAL);
+        }
+
+        materialPurchaseReceiptItemRepository.save(receiptItem);
     }
 
     private static Map<Long, BigDecimal> summarizeMatchedAmount(List<InvoiceUsageDetail> usageDetails) {

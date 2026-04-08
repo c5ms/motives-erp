@@ -79,11 +79,6 @@ public class BulkOrderDto {
     @Schema(description = "交货地址")
     private String deliveryAddress;
 
-
-    @Schema(description = "订单样图")
-    private String image;
-
-
     @Schema(description = "客户 ID")
     private Long customerId;
 

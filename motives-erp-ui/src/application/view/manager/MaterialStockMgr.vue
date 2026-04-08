@@ -51,7 +51,7 @@
               <span>{{ row.stockType ? stockTypeLabel(row.stockType) : '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="供应商品号" prop="material.code" min-width="120"/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" min-width="120"/>
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="160" show-overflow-tooltip/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="生产工厂" prop="factory.shortName" width="120"/>

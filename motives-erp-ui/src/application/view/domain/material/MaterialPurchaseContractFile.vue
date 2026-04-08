@@ -3,8 +3,8 @@
     <app-panel :icon="Document" title="合同文件" allow-collapse >
       <template #buttons>
         <el-button-group>
-          <el-button :disabled="!contract.id || !contract.$action?.edit || contract.status === PurchaseContractStatus.REVIEW.name" @click="clauseDialogVisible = true">修改条款</el-button>
-          <el-button :disabled="!contract.id || !contract.$action?.regenerateContract || contract.status === PurchaseContractStatus.REVIEW.name" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
+          <el-button :disabled="!contract.$action?.edit" @click="clauseDialogVisible = true">修改条款</el-button>
+          <el-button :disabled="!contract.$action?.edit" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
           <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
       </template>

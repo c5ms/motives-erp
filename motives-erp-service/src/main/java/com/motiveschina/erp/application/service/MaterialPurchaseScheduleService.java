@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.manager.PurchaseManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
@@ -29,7 +29,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseScheduleService {
 
-    private final MaterialManager materialManager;
+    private final PurchaseManager purchaseManager;
 
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
@@ -78,7 +78,7 @@ public class MaterialPurchaseScheduleService {
         purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());
         purchaseSchedule.setRemark(dto.getRemark());
         purchaseSchedule.tidy();
-        materialManager.createSchedule(purchaseSchedule);
+        purchaseManager.createSchedule(purchaseSchedule);
         return materialPurchaseScheduleConverter.toDto(purchaseSchedule);
     }
 
@@ -86,7 +86,7 @@ public class MaterialPurchaseScheduleService {
     public void deleteSchedule(Long id) {
         var purchaseSchedule = materialPurchaseScheduleRepository.require(id);
         AssertionUtils.must(purchaseSchedule.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_PENDING, "已签合同的满足计划不能删除");
-        materialManager.deleteSchedule(purchaseSchedule);
+        purchaseManager.deleteSchedule(purchaseSchedule);
     }
 
     @Transactional(readOnly = true)

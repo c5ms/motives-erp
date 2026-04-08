@@ -20,7 +20,6 @@ import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
 import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
-import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import MaterialPurchaseSettlementMgr from "@/application/view/manager/MaterialPurchaseSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
@@ -39,7 +38,6 @@ import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
 import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
-import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
 import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
 import BillFeeMgr from "@/application/view/manager/BillFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
@@ -153,8 +151,8 @@ export default createApplication({
       label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "采购单", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "采购管理", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
+        {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
+        {label: "大货采购", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
@@ -178,7 +176,7 @@ export default createApplication({
       label: "库存",
       icon: markRaw(House),
       children: [
-        {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStock", component: MaterialStockMgr},
+        {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
         // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},
@@ -201,7 +199,6 @@ export default createApplication({
         {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
-        {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
         {label: "费用登记", name: SystemPages.bill_fee_mgr, path: "/BillFeeMgr", component: BillFeeMgr},
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},

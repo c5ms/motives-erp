@@ -69,7 +69,6 @@ public class BulkOrderService {
         bulkOrder.setUnitPrice(command.getUnitPrice());
         bulkOrder.setDeliveryDate(command.getDeliveryDate());
         bulkOrder.setDeliveryAddress(command.getDeliveryAddress());
-        bulkOrder.setImage(command.getImage());
         bulkOrder.setCurrency(command.getCurrency());
         bulkOrder.setSizes(command.getSizes());
         bulkOrder.setColor(command.getColor());
@@ -132,7 +131,7 @@ public class BulkOrderService {
         AssertionUtils.must(bulkOrder.getQuotation() != null, "订单需要绑定报价才能提交");
         bulkOrder.setStatus(BulkOrderStatus.EFFECTIVE);
 
-        productionManager.request(bulkOrder);
+        productionManager.createScheduleForOrder(bulkOrder);
         bulkOrderRepository.save(bulkOrder);
         return bulkOrderConverter.toDto(bulkOrder);
     }
@@ -230,7 +229,7 @@ public class BulkOrderService {
         }
 
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
-            productionManager.request(bulkOrder);
+            productionManager.createScheduleForOrder(bulkOrder);
 
         if (null != bulkOrder.getBom()) {
             var bom = bulkOrder.getBom();

@@ -8,9 +8,7 @@ import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
@@ -38,13 +36,11 @@ public class ProductionContractService {
 
     private final ProductionContractRepository productionContractRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final BulkOrderRepository bulkOrderRepository;
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
     private final ProductionManager productionManager;
-    private final SettlementManager settlementManager;
     private final ProductionContractConverter productionContractConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
 
@@ -125,17 +121,13 @@ public class ProductionContractService {
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
 
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        for (var schedule : schedules) {
-            schedule.clearContract();
-            schedule.tidy();
-        }
-        productionScheduleRepository.saveAll(schedules);
+        productionManager.clearSchedulesFromContract(schedules);
 
         productionContractRepository.delete(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractDto submit(Long id) throws Exception {
+    public ProductionContractDto submit(Long id) {
         var contract = productionContractRepository.require(id);
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
 
@@ -158,7 +150,6 @@ public class ProductionContractService {
         productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
 
-        settlementManager.generateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
@@ -178,7 +169,6 @@ public class ProductionContractService {
         contract.revoke();
         adjustContractForSchedules(contract);
 
-        settlementManager.invalidateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
@@ -203,16 +193,10 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(contractId);
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
         AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
-        for (ProductionSchedule schedule1 : schedules) {
-            AssertionUtils.must(Objects.equals(schedule1.getFactory().getId(), contract.getProductionFactory().getId()), "加工厂不一致，无法加入合同");
-            AssertionUtils.must(Objects.isNull(schedule1.getCurrency()) || Objects.equals(schedule1.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
-            schedule1.setCurrency(contract.getPaymentCurrency());
-            schedule1.setContract(contract);
-        }
-
-        for (var schedule : schedules) {
-            schedule.tidy();
-            productionScheduleRepository.save(schedule);
+        for (ProductionSchedule schedule : schedules) {
+            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), contract.getProductionFactory().getId()), "加工厂不一致，无法加入合同");
+            AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
+            productionManager.bindScheduleToContract(schedule, contract, contract.getPaymentCurrency());
         }
 
         var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
@@ -229,9 +213,7 @@ public class ProductionContractService {
         var schedule = productionScheduleRepository.require(scheduleId);
         AssertionUtils.must(schedule.getContract() != null, "排产必须绑定合同");
         AssertionUtils.must(Objects.equals(schedule.getContract().getId(), contractId), "排产必须属于指定的合同");
-        schedule.clearContract();
-        schedule.tidy();
-        productionScheduleRepository.save(schedule);
+        productionManager.unbindScheduleFromContract(schedule);
 
         var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
         contract.tidy(allSchedules);
@@ -279,7 +261,7 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractDto saveClause(Long contractId, ProductionContractUpdateClauseCommand command) throws Exception {
+    public ProductionContractDto saveClause(Long contractId, ProductionContractUpdateClauseCommand command) {
         var contract = productionContractRepository.require(contractId);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可修改条款");
         var clause = Optional.ofNullable(command.getClauseId()).map(clauseRepository::require).orElse(null);
@@ -290,7 +272,7 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractDto regenerateContract(Long contractId) throws Exception {
+    public ProductionContractDto regenerateContract(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         productionManager.generateContractFileIfPossible(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));

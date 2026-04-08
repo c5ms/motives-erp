@@ -23,7 +23,6 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -163,7 +162,7 @@ public class MaterialPurchaseReceiptService {
 
         purchaseManager.refreshContractReceiptTotals(receipt.getContract());
         stockManager.confirmMaterialPurchaseReceipt(receipt);
-        productionManager.confirmMaterialPurchaseReceipt(receipt);
+        productionManager.syncMaterialRequestReceivedQty(receipt);
         return materialPurchaseReceiptConverter.toDto(receipt);
     }
 
@@ -193,7 +192,7 @@ public class MaterialPurchaseReceiptService {
         materialPurchaseReceiptRepository.saveAndFlush(receipt);
         purchaseManager.refreshContractReceiptTotals(receipt.getContract());
         stockManager.cancelMaterialPurchaseReceipt(receipt);
-        productionManager.cancelMaterialPurchaseReceipt(receipt);
+        productionManager.syncMaterialRequestReceivedQty(receipt);
 
         return materialPurchaseReceiptConverter.toDto(receipt);
     }

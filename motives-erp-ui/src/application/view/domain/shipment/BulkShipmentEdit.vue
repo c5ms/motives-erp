@@ -2,8 +2,8 @@
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canEffect(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleEffect">提交走货</el-button>
-        <el-button v-if="canRevoke(detail.data)" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销走货</el-button>
+        <el-button v-if="canEffect(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleEffect">提交</el-button>
+        <el-button v-if="canRevoke(detail.data)" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="canDelete(detail.data)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>

@@ -75,10 +75,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "delivery_address")
     private String deliveryAddress;
 
-    // 订单样图 (可选)
-    @Column(name = "image", length = 500)
-    private String image;
-
     // 客户信息
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")

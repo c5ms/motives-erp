@@ -12,7 +12,7 @@
 
 ---
 
-## appGridFormatter 方法速查（13个方法）
+## appGridFormatter 方法速查（14个方法）
 
 ### 链接与导航
 
@@ -40,6 +40,7 @@
 | 方法 | 参数 | 用途 | 示例 |
 |------|------|------|------|
 | `number` | `(digits?)` | 数字格式化 | `:formatter="appGridFormatter.number(2)"` |
+| `percent` | `(digits?)` | 百分比格式化（自动添加%） | `:formatter="appGridFormatter.percent()"` |
 | `money` | `(currency?, digits?)` | 金额格式化（整列固定币种） | `:formatter="appGridFormatter.money()"` |
 | `moneyFromRow` | `(getCurrency, digits?)` | 金额格式化（币种由行推导） | `:formatter="appGridFormatter.moneyFromRow((row) => row.currency)"` |
 
@@ -132,11 +133,14 @@
   <!-- 关联对象 -->
   <el-table-column label="客户" prop="customer.shortName"/>
   
-  <!-- 数字 -->
-  <el-table-column label="数量" :formatter="appGridFormatter.number(2)"/>
-  
-  <!-- 前后缀 -->
-  <el-table-column label="税率" :formatter="appGridFormatter.suffix('%')"/>
+<!-- 数字 -->
+   <el-table-column label="数量" :formatter="appGridFormatter.number(2)"/>
+   
+   <!-- 百分比 -->
+   <el-table-column label="税率" :formatter="appGridFormatter.percent()"/>
+   
+   <!-- 前后缀 -->
+   <el-table-column label="税率" :formatter="appGridFormatter.suffix('%')"/>
   
   <!-- 数组 -->
   <el-table-column label="标签" :formatter="appGridFormatter.array(', ')"/>

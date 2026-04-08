@@ -3,13 +3,10 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.ProductionTransferConverter;
 import com.motiveschina.erp.application.model.dto.ProductionTransferDto;
 import com.motiveschina.erp.application.model.query.ProductionTransferQuery;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
-import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferMode;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferRepository;
@@ -34,11 +31,10 @@ public class ProductionTransferService {
 
     private final ProductionTransferRepository productionTransferRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionReportRepository productionReportRepository;
     private final FactoryRepository factoryRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ProductionTransferConverter productionTransferConverter;
-    private final BulkShipmentRepository bulkShipmentRepository;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Optional<ProductionTransferDto> getById(Long id) {
@@ -106,26 +102,7 @@ public class ProductionTransferService {
         var fromSchedule = transfer.getFromSchedule();
 
         if (transfer.getTransferMode() == ProductionTransferMode.FULL) {
-            var hasReports = productionReportRepository.existsByScheduleId(fromSchedule.getId());
-            AssertionUtils.must(!hasReports, "已有生产记录，不可全部调厂，可以考虑部分调厂");
-
-            var hasShipment = bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId());
-            AssertionUtils.must(!hasShipment, "已有走货计划，请先取消后调厂");
-
-            fromSchedule.setStatus(ProductionScheduleStatus.TRANSFERRED);
-            fromSchedule.tidy();
-            productionScheduleRepository.save(fromSchedule);
-
-            var newSchedule = ProductionSchedule.create(fromSchedule.getBulkOrder());
-            newSchedule.setFactory(transfer.getToFactory());
-            newSchedule.setDeliveryDate(transfer.getDeliveryDate());
-            newSchedule.setUnitPrice(transfer.getUnitPrice());
-            newSchedule.setCurrency(transfer.getCurrency());
-            newSchedule.setEmlHead(transfer.getEmlHead());
-            productionScheduleRepository.save(newSchedule);
-
-            var bulkOrder = newSchedule.getBulkOrder();
-
+            var newSchedule = productionManager.transferSchedule(transfer, fromSchedule);
             transfer.setToSchedule(newSchedule);
         }
 
@@ -142,16 +119,7 @@ public class ProductionTransferService {
         if (transfer.getTransferMode() == ProductionTransferMode.FULL) {
             var toSchedule = transfer.getToSchedule();
             var fromSchedule = transfer.getFromSchedule();
-
-            var productionReports = productionReportRepository.findByScheduleId(toSchedule.getId());
-            AssertionUtils.must(productionReports.isEmpty(), "新排产已有生产数据，不可撤销");
-            AssertionUtils.must(toSchedule.getContract() == null, "新排产已关联合同，不可撤销");
-
-            productionScheduleRepository.delete(toSchedule);
-
-            fromSchedule.setStatus(ProductionScheduleStatus.CONTRACT_EFFECTIVE);
-            fromSchedule.tidy();
-            productionScheduleRepository.save(fromSchedule);
+            productionManager.revokeScheduleTransfer(fromSchedule, toSchedule);
         }
 
         transfer.setToSchedule(null);

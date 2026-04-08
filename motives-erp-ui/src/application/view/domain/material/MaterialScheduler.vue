@@ -6,11 +6,11 @@
       <div class="bg-white rounded border border-gray-200 p-3 space-y-1 bg-linear-to-br from-blue-50 to-indigo-50">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center space-x-2 w-16">
-            <app-tag v-if="request.isCompleted" type="success">已规划</app-tag>
-            <app-tag v-else type="primary">待规划</app-tag>
+            <app-tag v-if="request.isCompleted" type="success">已采购</app-tag>
+            <app-tag v-else type="primary">待采购</app-tag>
           </div>
 
-          <progress-line :total="request.demandQty || 0" :value="(request.purchaseQty || 0) + (request.transferQty || 0)" percentage-mode warning-if-overflow/>
+          <progress-line :total="request.demandQty || 0" :value="(request.purchaseQty || 0) + (request.transferQty || 0)" percentage-mode warning-if-overflow />
         </div>
         <div class="grid grid-cols-3 gap-2 text-xs">
           <div class="bg-white/80 backdrop-blur-sm rounded px-2 py-1.5 text-center">
@@ -26,8 +26,8 @@
             <div class="text-blue-600 font-semibold">{{ utils.formatter.number(request.transferQty || 0) }}</div>
           </div>
         </div>
-        <div  class="mt-2 text-xs text-orange-600 text-center bg-orange-50 rounded py-1.5">
-          待规划：<span class="font-semibold">{{ utils.formatter.number(request.pendingQty || 0, {digits: 2}) }}</span>
+        <div class="mt-2 text-xs text-orange-600 text-center bg-orange-50 rounded py-1.5">
+          待规划：<span class="font-semibold">{{ utils.formatter.number(request.pendingQty || 0, { digits: 2 }) }}</span>
         </div>
       </div>
 
@@ -35,7 +35,7 @@
       <div class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-semibold text-gray-700">大货订单</span>
-          <app-dict-render :dictionary="sysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text/>
+          <app-dict-render :dictionary="sysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text />
         </div>
         <div class="bg-gray-50 rounded p-2.5">
           <div class="flex justify-between items-center mb-2">
@@ -53,10 +53,10 @@
         </div>
         <div class="bg-gray-50 rounded">
           <div class="grid grid-cols-2 gap-1">
-          <div class="bg-blue-50 rounded p-2.5">
-            <div class="text-gray-500 text-xs mb-1">订单数量</div>
-            <div class="text-gray-800 text-sm font-semibold">{{ bulkOrderDetail?.totalOrderQuantity || '-' }}</div>
-          </div>
+            <div class="bg-blue-50 rounded p-2.5">
+              <div class="text-gray-500 text-xs mb-1">订单数量</div>
+              <div class="text-gray-800 text-sm font-semibold">{{ bulkOrderDetail?.totalOrderQuantity || '-' }}</div>
+            </div>
           </div>
         </div>
 
@@ -142,16 +142,16 @@
       <!-- 采购计划 -->
       <div class="flex space-x-1 flex-1">
         <app-panel title="已规划采购" class="grow">
-          <el-table :data="schedules" border highlight-current-row row-key="id" height="100%" @row-click="handleEditPurchase">
-            <el-table-column label="ID" prop="id" align="center" width="80"/>
+          <el-table :data="schedules" border highlight-current-row row-key="id" height="100%" @row-click="handleEditPurchase" :row-class-name="getTableRowClassName">
+            <el-table-column label="ID" prop="id" align="center" width="80" />
             <el-table-column label="供应商" width="200" v-slot="{row}">
               <div class="rich-cell-box h-34">
-                <supplier-cell :supplier="row.supplier"/>
+                <supplier-cell :supplier="row.supplier" />
               </div>
             </el-table-column>
             <el-table-column label="采购物料" v-slot="{row}">
               <div class="rich-cell-box h-34">
-                <material-cell :columns="1" :material="row.material" show-main/>
+                <material-cell :columns="1" :material="row.material" show-main />
               </div>
             </el-table-column>
             <el-table-column label="数量/合同" v-slot="{row}" width="250">
@@ -159,11 +159,11 @@
                 <div class="text-xs text-gray-500">到料进度见采购合同条目</div>
                 <div class="text-xs flex items-center space-x-1">
                   <span class="text-gray-500">采购:</span>
-                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.purchaseQuantity, {digits: 2}) || '' }}  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}  </span>
+                  <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.purchaseQuantity, { digits: 2 }) || '' }}  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}  </span>
                 </div>
                 <div class="text-xs flex items-center space-x-1">
                   <span class="text-gray-500">合同:</span>
-                  <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
+                  <purchase-contract-cell v-if="row.contract" :contract="row.contract" />
                   <span v-else class="text-gray-500">未做合同</span>
                 </div>
               </div>
@@ -172,15 +172,15 @@
         </app-panel>
         <app-panel :title="purchaseEditor.data.id ? `采购计划 #${purchaseEditor.data.id}` : '采购计划'" class="w-90">
           <template #buttons>
-            <el-button :icon="Check" :loading="purchaseEditor.isWriting" type="primary" @click="handleSave">{{ purchaseEditor.data.id ? '更新' : '保存' }}</el-button>
-            <el-button v-if="purchaseEditor.data.id" :icon="Delete" type="danger" @click="handleDeletePurchase(purchaseEditor.data)">删除</el-button>
+            <el-button :disabled="!!purchaseEditor.data.contract?.status && purchaseEditor.data.contract?.status === PurchaseContractStatus.EFFECTIVE.name" :icon="Check" :loading="purchaseEditor.isWriting" type="primary" @click="handleSave">{{ purchaseEditor.data.id ? '更新' : '保存' }}</el-button>
+            <el-button v-if="purchaseEditor.data.id" :disabled="!!purchaseEditor.data.contract?.status && purchaseEditor.data.contract?.status === PurchaseContractStatus.EFFECTIVE.name" :icon="Delete" type="danger" @click="handleDeletePurchase(purchaseEditor.data)">删除</el-button>
             <el-button v-if="purchaseEditor.data.id" :icon="Close" @click="initializePurchaseEdit">新建计划</el-button>
           </template>
-          <el-form :model="purchaseEditor.data" label-width="6em" class="pr-2">
+          <el-form :model="purchaseEditor.data" :disabled="!!purchaseEditor.data.contract?.status && purchaseEditor.data.contract?.status === PurchaseContractStatus.EFFECTIVE.name" label-width="6em" class="pr-2">
             <el-form-item label="采购物料" required>
               <div class="space-y-1 w-full">
-                <material-select-v2 v-model="purchaseEditor.data.materialId" @select="material => purchaseEditor.data.material=material!"/>
-                <material-cell v-if="purchaseEditor.data.material" :material="purchaseEditor.data.material" :columns="1" border show-main show-others/>
+                <material-select-v2 v-model="purchaseEditor.data.materialId" @select="material => purchaseEditor.data.material=material!" />
+                <material-cell v-if="purchaseEditor.data.material" :material="purchaseEditor.data.material" :columns="1" border show-main show-others />
               </div>
             </el-form-item>
             <el-form-item label="采购数量" required>
@@ -194,10 +194,7 @@
               </el-input>
             </el-form-item>
             <el-form-item label="备注">
-              <el-input v-model="purchaseEditor.data.remark" placeholder="备注" type="textarea" :rows="3"/>
-            </el-form-item>
-            <el-form-item label="备注">
-              <el-input v-model.trim="purchaseEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea"/>
+              <el-input v-model.trim="purchaseEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea" />
             </el-form-item>
           </el-form>
         </app-panel>
@@ -206,12 +203,12 @@
       <div v-if="props.request.bulkOrder?.id" class="flex space-x-1 flex-1">
         <app-panel title="已规划调拨" class="grow">
           <el-table :data="transfers" border highlight-current-row row-key="id" height="100%" @row-click="handleEditTransfer">
-            <el-table-column label="ID" prop="id" align="center" width="80"/>
+            <el-table-column label="ID" prop="id" align="center" width="80" />
             <el-table-column label="调出/调入" width="220" v-slot="{row}">
               <div class="rich-cell-box space-y-1 py-1">
                 <div>
                   <div class="text-xs text-gray-500 mb-0.5">调出自</div>
-                  <factory-cell v-if="row.originalFactory" :factory="row.originalFactory"/>
+                  <factory-cell v-if="row.originalFactory" :factory="row.originalFactory" />
                   <span v-else class="text-gray-400">-</span>
                 </div>
                 <div>
@@ -223,13 +220,13 @@
             </el-table-column>
             <el-table-column label="库存物料" v-slot="{row}">
               <div class="rich-cell-box h-34">
-                <material-cell :columns="1" :material="row.material" show-main/>
+                <material-cell :columns="1" :material="row.material" show-main />
               </div>
             </el-table-column>
             <el-table-column label="到料情况" v-slot="{row}" width="220">
               <div class="rich-cell-box h-34 space-y-1">
                 <div class="flex items-center space-x-1 justify-between">
-                  <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInTransferUnit(row)" warning-if-overflow/>
+                  <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInTransferUnit(row)" warning-if-overflow />
                 </div>
                 <div class="text-xs grid grid-cols-2">
                   <div class="flex items-center space-x-1">
@@ -240,11 +237,11 @@
                 <div class="text-xs grid grid-cols-2">
                   <div class="flex items-center space-x-1">
                     <span class="text-gray-500">调拨:</span>
-                    <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.transferQty, {digits: 2}) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
+                    <span class="text-gray-800 font-semibold">{{ utils.formatter.number(row.transferQty, { digits: 2 }) || '' }} {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
                   </div>
                   <div class="flex items-center space-x-1">
                     <span class="text-gray-500">到料:</span>
-                    <span class="text-orange-600">{{ utils.formatter.number(getReceivedQtyInTransferUnit(row), {digits: 2}) }} {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
+                    <span class="text-orange-600">{{ utils.formatter.number(getReceivedQtyInTransferUnit(row), { digits: 2 }) }} {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
                   </div>
                 </div>
                 <div class="text-xs grid grid-cols-2">
@@ -266,8 +263,8 @@
           <el-form :model="transferEditor.data" label-width="6em" class="p-2">
             <el-form-item label="库存物料" required>
               <div class="space-y-1 w-full">
-                <stock-select-v2 v-model="transferEditor.data.stockId" @select="stock => selectedStock = stock"/>
-                <material-cell v-if="selectedStock?.material" :material="selectedStock.material" :columns="1" show-main show-others border/>
+                <stock-select-v2 v-model="transferEditor.data.stockId" @select="stock => selectedStock = stock" />
+                <material-cell v-if="selectedStock?.material" :material="selectedStock.material" :columns="1" show-main show-others border />
               </div>
             </el-form-item>
             <el-form-item label="调拨数量" required>
@@ -288,7 +285,7 @@
               </el-select>
             </el-form-item>
             <el-form-item label="备注">
-              <el-input v-model.trim="transferEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea"/>
+              <el-input v-model.trim="transferEditor.data.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea" />
             </el-form-item>
           </el-form>
         </app-panel>
@@ -298,35 +295,36 @@
 </template>
 
 <script lang="ts" setup>
-import {Check, Close, Delete} from "@element-plus/icons-vue";
-import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
-import type {MaterialPurchaseScheduleDto} from "@/application/model/dto/MaterialPurchaseScheduleDto"
-import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
-import type {StockDto} from "@/application/model/dto/StockDto.ts"
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import materialPurchaseScheduleApi from "@/application/api/materialPurchaseScheduleApi.ts";
-import materialRequestApi from "@/application/api/materialRequestApi.ts";
-import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import sysDictionary from "@/application/dictionary/SysDictionary.ts";
-import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto.ts";
-import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
-import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
-import {computed, onMounted, ref, watch} from "vue";
-import XEUtils from "xe-utils/ctor";
-import StockSelectV2 from "@/application/view/support/select/StockSelectV2.vue";
-import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import ProgressLine from "@/application/view/common/ProgressLine.vue";
-import AppTag from "@/framework/component/AppTag.vue";
-import utils from "@/framework/util/Utils.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import { Check, Close, Delete } from '@element-plus/icons-vue';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto';
+import type { MaterialTransferDto } from '@/application/model/dto/MaterialTransferDto';
+import type { StockDto } from '@/application/model/dto/StockDto.ts';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
+import materialTransferApi from '@/application/api/materialTransferApi.ts';
+import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
+import sysDictionary from '@/application/dictionary/SysDictionary.ts';
+import PurchaseContractStatus from '@/application/model/enums/MaterialPurchaseContractStatus.ts';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import XEUtils from 'xe-utils/ctor';
+import StockSelectV2 from '@/application/view/support/select/StockSelectV2.vue';
+import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
+import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
+import ProgressLine from '@/application/view/common/ProgressLine.vue';
+import AppTag from '@/framework/component/AppTag.vue';
+import utils from '@/framework/util/Utils.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import PurchaseContractCell from '@/application/view/support/cell/MaterialPurchaseContractCell.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 
 const props = defineProps<{
   request: MaterialRequestDto;
@@ -419,6 +417,10 @@ const handleDeletePurchase = async (purchaseSchedule: MaterialPurchaseScheduleDt
     Notifier.messageWarning('请先选择要删除的采购计划');
     return;
   }
+  if (purchaseSchedule.contract?.status === PurchaseContractStatus.EFFECTIVE.name) {
+    Notifier.messageWarning('该采购计划已关联生效合同，不能删除');
+    return;
+  }
   try {
     await Notifier.messageConfirm('确认删除该采购计划吗？');
     isPurchaseLoading.value = true;
@@ -443,20 +445,16 @@ const refreshRequest = async () => {
 };
 
 const handleSaveTransfer = async () => {
-  if (props.request.isCompleted) {
-    Notifier.messageWarning("该物料计划已完成，不允许调拨");
-    return;
-  }
   if (!transferEditor.data.stockId) {
-    Notifier.messageWarning("请选择库存物料");
+    Notifier.messageWarning('请选择库存物料');
     return;
   }
   if (!transferEditor.data.transferQty || transferEditor.data.transferQty <= 0) {
-    Notifier.messageWarning("请输入调拨数量");
+    Notifier.messageWarning('请输入调拨数量');
     return;
   }
   if (!transferEditor.data.receiveFactoryId) {
-    Notifier.messageWarning("请选择收料工厂");
+    Notifier.messageWarning('请选择收料工厂');
     return;
   }
 
@@ -473,7 +471,7 @@ const handleSaveTransfer = async () => {
     };
     const updated = await materialTransferApi.saveTransfer(props.request.id!, transferDto);
     transferEditor.merge(updated);
-    transferEditor.addSuccess("调拨计划保存成功");
+    transferEditor.addSuccess('调拨计划保存成功');
     await queryTransfers();
     await refreshRequest();
     emits('saved');
@@ -485,10 +483,6 @@ const handleSaveTransfer = async () => {
 };
 
 const handleDeleteTransfer = async (transfer: MaterialTransferDto) => {
-  if (props.request.isCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许删除调拨计划');
-    return;
-  }
   if (!transfer?.id) {
     Notifier.messageWarning('请先选择要删除的调拨计划');
     return;
@@ -501,7 +495,7 @@ const handleDeleteTransfer = async (transfer: MaterialTransferDto) => {
     transferEditor.edit({});
     await queryTransfers();
     await refreshRequest();
-    initializeTransferEdit()
+    initializeTransferEdit();
   } finally {
     isTransferLoading.value = false;
   }
@@ -512,16 +506,20 @@ const handleSave = async () => {
     Notifier.messageWarning('请选择采购物料');
     return;
   }
+  if (purchaseEditor.data.contract?.status === PurchaseContractStatus.EFFECTIVE.name) {
+    Notifier.messageWarning('该采购计划已关联生效合同，无法保存');
+    return;
+  }
   if (!purchaseEditor.data.id && (!purchaseEditor.data.purchaseQuantity || purchaseEditor.data.purchaseQuantity <= 0)) {
     Notifier.messageWarning('请填写采购数量');
     return;
   }
-  
+
   const conversionRate = purchaseEditor.data.material?.conversionRate || 1;
   const newPurchaseQtyBasicUnit = (purchaseEditor.data.purchaseQuantity || 0) * conversionRate;
-  
+
   const totalTransferQty = transfers.value.reduce((sum, t) => sum + (t.transferQty || 0), 0);
-  
+
   let willExceed = false;
   if (!purchaseEditor.data.id) {
     const totalPurchaseQty = schedules.value.reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
@@ -536,14 +534,14 @@ const handleSave = async () => {
       willExceed = totalAfterSave > props.request.demandQty! && newPurchaseQtyBasicUnit > oldPurchaseQtyBasicUnit;
     }
   }
-  
+
   if (willExceed) {
     const totalPurchaseQty = schedules.value.reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
     const totalAfterSave = totalPurchaseQty + totalTransferQty + newPurchaseQtyBasicUnit;
     const overPurchaseQty = totalAfterSave - props.request.demandQty!;
-    await Notifier.messageConfirm(`当前处于超采状态：需求 ${props.request.demandQty}，已规划 ${utils.formatter.number(totalPurchaseQty + totalTransferQty, {digits: 2})}，新采购 ${utils.formatter.number(newPurchaseQtyBasicUnit, {digits: 2})}，超采 ${utils.formatter.number(overPurchaseQty, {digits: 2})}。是否确认保存？`);
+    await Notifier.messageConfirm(`当前处于超采状态：需求 ${props.request.demandQty}，已规划 ${utils.formatter.number(totalPurchaseQty + totalTransferQty, { digits: 2 })}，新采购 ${utils.formatter.number(newPurchaseQtyBasicUnit, { digits: 2 })}，超采 ${utils.formatter.number(overPurchaseQty, { digits: 2 })}。是否确认保存？`);
   }
-  
+
   try {
     purchaseEditor.startWriting();
     const updated = await materialPurchaseScheduleApi.saveSchedule(props.request.id!, purchaseEditor.data);
@@ -631,7 +629,7 @@ const handleAutoAdjustPurchaseQuantity = () => {
   purchaseEditor.data.purchaseQuantity = adjustedQuantity;
 
   const action = purchaseEditor.data.id ? '调整' : '填充';
-  Notifier.messageSuccess(`已自动${action}为 ${utils.formatter.number(adjustedQuantity, {digits: 2})} ${bizDictionary.MaterialUnit.findLabel(purchaseEditor.data?.material?.purchaseUnit!)}`);
+  Notifier.messageSuccess(`已自动${action}为 ${utils.formatter.number(adjustedQuantity, { digits: 2 })} ${bizDictionary.MaterialUnit.findLabel(purchaseEditor.data?.material?.purchaseUnit!)}`);
 };
 
 

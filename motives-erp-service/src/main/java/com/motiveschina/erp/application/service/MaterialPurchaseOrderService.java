@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.manager.MaterialCalculator;
-import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItemRepository;
@@ -43,7 +42,6 @@ public class MaterialPurchaseOrderService {
     private final StyleRepository styleRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseOrderItemRepository materialPurchaseOrderItemRepository;
-    private final MaterialManager materialManager;
     private final MaterialCalculator materialCalculator;
     private final FactoryRepository factoryRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;

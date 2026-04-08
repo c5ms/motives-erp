@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.manager.BulkShipmentValidator;
-import com.motiveschina.erp.application.service.manager.ShipmentManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
@@ -51,7 +51,7 @@ public class BulkShipmentService {
     private final ProductionScheduleConverter productionScheduleConverter;
     private final BulkShipmentValidator bulkShipmentValidator;
     private final DeliveryRequestRepository deliveryRequestRepository;
-    private final ShipmentManager shipmentManager;
+    private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipmentDto save(BulkShipmentDto dto) {
@@ -183,7 +183,7 @@ public class BulkShipmentService {
         shipment.ship();
         bulkShipmentRepository.save(shipment);
         
-        shipmentManager.recalculateDeliveredQuantity(schedule);
+        productionManager.recalculateDeliveredQuantity(schedule);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -193,7 +193,7 @@ public class BulkShipmentService {
         shipment.revoke();
         bulkShipmentRepository.save(shipment);
         
-        shipmentManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
+        productionManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
         
         if (deliveryRequestId != null) {
             var request = deliveryRequestRepository.require(deliveryRequestId);

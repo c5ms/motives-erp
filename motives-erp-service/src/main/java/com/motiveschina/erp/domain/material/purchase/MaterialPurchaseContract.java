@@ -132,11 +132,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         this.status = MaterialPurchaseContractStatus.EFFECTIVE;
     }
 
-    public boolean isCompleted() {
-        return this.company != null
-            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
-    }
-
     public void revoke() {
         this.status = MaterialPurchaseContractStatus.REVOKED;
     }

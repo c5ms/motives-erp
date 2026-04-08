@@ -1,6 +1,7 @@
 <template>
   <app-panel :icon="List" title="采购条目">
-    <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip native-scrollbar>
+    <el-table :data="contract?.entries" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip native-scrollbar>
+      <el-table-column label="ID" prop="id" width="60" />
       <el-table-column label="物料分类" prop="material.category" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
       <el-table-column label="开票品名" prop="material.invoiceName" min-width="140"/>
       <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
@@ -21,15 +22,14 @@
 <script lang="ts" setup>
 import {List} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto.ts";
+import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 
 defineProps<{
-  entryList?: Array<MaterialPurchaseContractEntryDto>;
-  currency?: string;
+  contract?: MaterialPurchaseContractDto;
 }>()
 
 </script>

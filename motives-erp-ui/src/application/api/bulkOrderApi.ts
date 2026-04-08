@@ -33,7 +33,6 @@ const bulkOrderApi = {
       unitPrice: data.unitPrice,
       deliveryDate: data.deliveryDate,
       deliveryAddress: data.deliveryAddress,
-      image: data.image,
       customerId: data.customerId,
       quotationId: data.quotationId,
       currency: data.currency,

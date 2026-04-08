@@ -138,6 +138,7 @@ Controller → Service → Repository/Manager/Converter → Domain
 2. **禁止 Service 互调**：Service 不能调用其他 Service，跨模块逻辑放 Manager
 3. **禁止注入 EntityManager**：应用层不得操作持久化上下文，只能通过 Repository
 4. **禁止 Domain 调用应用层**：实体不依赖 Service/Controller 等
+5. **禁止 VO 嵌套**：VO 必须是平层结构，不能嵌套其他 VO 对象
 
 ### 事务控制规则
 

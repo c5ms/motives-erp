@@ -56,9 +56,10 @@
           <el-table-column label="规格" prop="material.specification"  min-width="80"/>
           <el-table-column label="颜色" prop="material.color"  min-width="80"/>
           <el-table-column label="成分" prop="material.composition" min-width="120"/>
+          <el-table-column label="排产数量" prop="schedule.scheduleQty" align="right"  min-width="80" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="采购单耗" prop="bulkMaterial.purchaseConsumption" align="right"  min-width="80" :formatter="appGridFormatter.number(4)"/>
-          <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" align="right"  min-width="80" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="采购需求" prop="purchaseDemandQty" align="right"  min-width="90" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" align="right"  min-width="80" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="生产需求" prop="productionDemandQty" align="right"  min-width="90" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="已收数量" prop="receivedQty" align="right"  min-width="90" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="欠料数量" align="right"  min-width="90" v-slot="{row}">

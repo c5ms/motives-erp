@@ -37,29 +37,27 @@
                   border
                   @current-change="(selection:MaterialPurchaseScheduleDto)=>current=selection">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="大货订单" min-width="140" v-slot="{row}">
+          <el-table-column label="大货订单/采购单" min-width="140" v-slot="{row}">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
-            <span v-else>-</span>
-          </el-table-column>
-          <el-table-column label="采购单" min-width="140" v-slot="{row}">
             <material-purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no"/>
-            <span v-else>-</span>
           </el-table-column>
-          <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo"/>
           <el-table-column label="客户" prop="customer.shortName" min-width="100"/>
-          <el-table-column label="交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo"/>
+          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
           <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
+          <el-table-column label="物料类型" prop="material.category" min-width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定','自主开发')"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
           <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
           <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
           <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
           <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
           <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="单价" prop="unitPrice" width="100" align="right" />
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
+          <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
+          <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
           <el-table-column label="合同" min-width="200" v-slot="{row}">
             <div v-if="row.contract" class="flex items-center space-x-2">
               <span class="font-medium">{{ row.contract.no }}</span>
@@ -115,6 +113,8 @@ import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import MaterialPurchaseOrderLink from "@/application/view/support/link/MaterialPurchaseOrderLink.vue";
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 
 const scheduleGrid = useDataGrid<MaterialPurchaseScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseScheduleQuery>({});
