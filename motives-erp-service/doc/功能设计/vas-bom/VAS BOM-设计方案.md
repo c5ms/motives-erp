@@ -358,7 +358,8 @@ public class VasBomService {
             MaterialRequest request;
             if (requestOpt.isPresent()) {
                 request = requestOpt.get();
-                request.getQuantity().setDemandQty(item.getQuantity());
+                var newQuantity = request.getQuantity().withDemandQty(item.getQuantity());
+                request.setQuantity(newQuantity);
             } else {
                 request = createMaterialRequest(item);
             }
@@ -377,7 +378,11 @@ public class VasBomService {
         request.setBulkOrder(item.getVasBom().getBulkOrder());
         request.setCustomer(item.getVasBom().getCustomer());
         request.setStyle(item.getVasBom().getStyle());
-        request.setQuantity(MaterialRequestQuantity.of(item.getQuantity()));
+        
+        var quantity = MaterialRequestQuantity.empty();
+        quantity.setDemandQty(item.getQuantity());
+        request.setQuantity(quantity);
+        
         return request;
     }
 }
@@ -385,16 +390,58 @@ public class VasBomService {
 
 ### 4.2 采购状态同步逻辑
 
+**扩展现有 PurchaseManager**，在采购完成/待定方法中增加 VAS 场景处理：
+
 ```java
 @Component
-public class VasBomPurchaseManager {
+public class PurchaseManager {
 
-    @Transactional
-    public void syncPurchaseStatus(MaterialRequest request) {
-        if (!request.isVasScenario()) {
-            return;
+    private void completePurchase(MaterialRequest request) {
+        request.completePurchase();
+        materialRequestRepository.save(request);
+
+        if (request.getBulkMaterial() != null) {
+            var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsCompleted(
+                request.getBulkMaterial().getId(), false);
+            if (!hasUnCompleted) {
+                var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
+                bomMaterial.setProgress(BulkMaterialProgress.COMPLETED);
+                bulkMaterialRepository.save(bomMaterial);
+            }
         }
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
+        }
+        
+        if (request.isVasScenario()) {
+            refreshVasBomPurchaseProgress(request);
+        }
+    }
 
+    private void pendingPurchase(MaterialRequest request) {
+        request.pendingPurchase();
+        materialRequestRepository.save(request);
+
+        if (request.getBulkMaterial() != null) {
+            var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
+            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
+            if (purchaseCount > 0) {
+                bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
+            } else {
+                bomMaterial.setProgress(BulkMaterialProgress.PENDING);
+            }
+            bulkMaterialRepository.save(bomMaterial);
+        }
+        if (request.getBulkBom() != null) {
+            refreshBulkBomPurchaseProgress(request.getBulkBom());
+        }
+        
+        if (request.isVasScenario()) {
+            refreshVasBomPurchaseProgress(request);
+        }
+    }
+
+    private void refreshVasBomPurchaseProgress(MaterialRequest request) {
         var item = request.getVasBomItem();
         item.updatePurchasedQty(request.getQuantity().getPurchaseQty());
         vasBomItemRepository.save(item);
@@ -412,7 +459,7 @@ public class VasBomPurchaseManager {
 
 ### 4.3 变更处理逻辑
 
-**场景**：用户修改 VasBomItem.quantity
+**场景 1：用户修改 VasBomItem.quantity**
 
 ```java
 @Service
@@ -428,7 +475,8 @@ public class VasBomService {
 
         if (item.getVasBom().isConfirmed()) {
             var request = materialRequestRepository.requireByVasBomItem_Id(itemId);
-            request.getQuantity().setDemandQty(newQuantity);
+            var newRequestQty = request.getQuantity().withDemandQty(newQuantity);
+            request.setQuantity(newRequestQty);
             materialRequestRepository.save(request);
 
             if (newQuantity.compareTo(oldQuantity) < 0) {
@@ -439,6 +487,47 @@ public class VasBomService {
     }
 }
 ```
+
+**场景 2：用户删除 VasBomItem**
+
+```java
+@Service
+public class VasBomService {
+
+    @Transactional
+    public void removeItem(Long itemId) {
+        var item = vasBomItemRepository.require(itemId);
+        var vasBom = item.getVasBom();
+        
+        AssertionUtils.must(vasBom.getStatus() == VasBomStatus.DRAFT, "只有草稿状态才能删除物料行");
+        
+        materialRequestRepository.findByVasBomItem_Id(itemId)
+            .ifPresent(request -> {
+                if (request.hasPurchaseAny()) {
+                    request.clear();
+                    materialRequestRepository.save(request);
+                } else {
+                    materialRequestRepository.delete(request);
+                }
+            });
+        
+        vasBom.getItems().remove(item);
+        vasBomItemRepository.delete(item);
+    }
+}
+```
+
+### 4.4 设计决策说明
+
+**为什么不使用 mrpDirty 标记**：
+
+BulkBom 使用 `mrpDirty` 标记来判断是否需要重算物料需求，原因是 BulkBom 关联多个订单，变更复杂。VAS BOM 场景简化：
+
+1. VAS BOM 只关联单个订单
+2. 物料需求是一对一关系，重算逻辑简单
+3. 变更频率高，每次变更直接重算更直观
+
+因此 VAS BOM 不需要 dirty 标记机制，变更后直接触发需求更新即可。
 
 ---
 
@@ -474,8 +563,9 @@ public class VasBomService {
 - [ ] 创建 VasBomQuery
 - [ ] 实现业务规则校验逻辑
 - [ ] 实现生成物料需求逻辑（一对一关系）
-- [ ] 创建 VasBomPurchaseManager（采购状态同步）
-- [ ] 在 PurchaseManager 中集成 VAS 场景的状态同步
+- [ ] 扩展 PurchaseManager（添加 refreshVasBomPurchaseProgress 方法）
+- [ ] 在 PurchaseManager.completePurchase/pendingPurchase 中集成 VAS 场景
+- [ ] 实现 VasBomItem 删除时的 MaterialRequest 清理逻辑
 
 ### Step 3：前端UI适配调整
 
