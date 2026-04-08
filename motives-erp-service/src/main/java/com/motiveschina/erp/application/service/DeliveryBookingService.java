@@ -791,7 +791,8 @@ public class DeliveryBookingService {
         String packingTotalGrossWeight,
         String packingTotalVolume,
         String packingTotalCartonQty,
-        List<CusDeclareGood> cusDeclareGoods
+        List<CusDeclareGood> cusDeclareGoods,
+        DeliveryGoodType goodType
     ) {}
 
     /** 按订舱发票分组获取导出用表头与表体行数据。 */
@@ -834,7 +835,8 @@ public class DeliveryBookingService {
             groupResult.packingTotalGrossWeight(),
             groupResult.packingTotalVolume(),
             groupResult.packingTotalCartonQty(),
-            cusDeclareGoods != null ? cusDeclareGoods : List.of()
+            cusDeclareGoods != null ? cusDeclareGoods : List.of(),
+            file.getGoodType()
         );
     }
 
@@ -1191,14 +1193,12 @@ public class DeliveryBookingService {
         );
     }
 
-    /** 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式选择模板。 */
+    /** 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式和业务类型选择模板。 */
     @Transactional(readOnly = true)
     public byte[] buildInvoiceExcelBytes(Long invoiceId, DeliveryTradeMode tradeMode) throws IOException {
         DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
 
-        String templatePath = tradeMode == DeliveryTradeMode.IMPORT
-            ? "/templates/customs/DeliveryBookingImport.xlsx"
-            : "/templates/customs/DeliveryBookingExport.xlsx";
+        String templatePath = getTemplatePath(tradeMode, ctx.goodType());
 
         try (var templateStream = getClass().getResourceAsStream(templatePath)) {
             if (templateStream == null) {
@@ -1215,12 +1215,23 @@ public class DeliveryBookingService {
                     fillContractSheet(ctx, workbook.getSheet("合同"));
                 }
                 fillDeclareSheet(ctx, workbook.getSheet("报关单"));
-                fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode);
+                fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode, ctx.goodType());
 
                 var baos = new ByteArrayOutputStream();
                 workbook.write(baos);
                 return baos.toByteArray();
             }
+        }
+    }
+
+    private String getTemplatePath(DeliveryTradeMode tradeMode, DeliveryGoodType goodType) {
+        if (tradeMode == DeliveryTradeMode.IMPORT) {
+            return "/templates/customs/DeliveryBookingMaterialImport.xlsx";
+        } else {
+            if (goodType == DeliveryGoodType.BULK) {
+                return "/templates/customs/DeliveryBookingBulkExport.xlsx";
+            }
+            return "/templates/customs/DeliveryBookingMaterialExport.xlsx";
         }
     }
 
@@ -1452,27 +1463,27 @@ public class DeliveryBookingService {
             contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
     }
 
-    private void fillDeclarationElementSheet(DeliveryBookingExportContext ctx, Sheet sheet, DeliveryTradeMode tradeMode) {
+    private void fillDeclarationElementSheet(DeliveryBookingExportContext ctx, Sheet sheet, DeliveryTradeMode tradeMode, DeliveryGoodType goodType) {
         if (sheet == null) return;
 
         var goods = ctx.cusDeclareGoods();
         if (goods == null || goods.isEmpty()) return;
 
-        if (tradeMode == DeliveryTradeMode.IMPORT) {
-            fillImportDeclarationElementSheet(sheet, goods);
+        if (goodType == DeliveryGoodType.BULK) {
+            fillBulkExportDeclarationElementSheet(sheet, goods);
         } else {
-            fillExportDeclarationElementSheet(sheet, goods);
+            fillMaterialDeclarationElementSheet(sheet, goods);
         }
     }
 
-    private void fillExportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
+    private void fillMaterialDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
         int startRow = 3;
         for (int i = 0; i < goods.size(); i++) {
             CusDeclareGood good = goods.get(i);
             Row row = sheet.getRow(startRow + i);
             if (row == null) row = sheet.createRow(startRow + i);
 
-            setCellValue(row, 0, good.getGdsNo() != null ? String.valueOf(good.getGdsNo()) : String.valueOf(i + 1));
+            setCellValue(row, 0, String.valueOf(i + 1));
             setCellValue(row, 1, good.getGdsHsCode());
             setCellValue(row, 2, good.getGdsName());
             setCellValue(row, 3, good.getDeclarationElement());
@@ -1481,40 +1492,39 @@ public class DeliveryBookingService {
         }
     }
 
-    private void fillImportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
+    private void fillBulkExportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
         int currentRow = 1;
         for (int i = 0; i < goods.size(); i++) {
             CusDeclareGood good = goods.get(i);
 
-            setCellValue(sheet, currentRow, 0, "第" + (i + 1) + "项");
-            setCellValue(sheet, currentRow, 1, "");
+            setCellValue(sheet, currentRow, 1, "申报要素 第" + (i + 1) + "项：" + (good.getDeclQty() != null ? good.getDeclQty().intValue() : "") + "件");
             currentRow++;
 
-            setCellValue(sheet, currentRow, 0, "HS编码：");
-            setCellValue(sheet, currentRow, 1, good.getGdsHsCode());
+            setCellValue(sheet, currentRow, 1, "HS编码:");
+            setCellValue(sheet, currentRow, 2, good.getGdsHsCode());
             currentRow++;
 
-            setCellValue(sheet, currentRow, 0, "品名;");
-            setCellValue(sheet, currentRow, 1, good.getGdsName());
+            setCellValue(sheet, currentRow, 1, "1：中文品名：");
+            setCellValue(sheet, currentRow, 2, good.getGdsName());
             currentRow++;
 
-            setCellValue(sheet, currentRow, 0, "0:品牌类型;");
-            setCellValue(sheet, currentRow, 1, "无品牌");
-            currentRow++;
+            String declarationElement = good.getDeclarationElement();
+            if (declarationElement != null && !declarationElement.isBlank()) {
+                String[] elements = declarationElement.split("\n");
+                for (int j = 0; j < elements.length; j++) {
+                    String element = elements[j].trim();
+                    if (!element.isEmpty()) {
+                        setCellValue(sheet, currentRow, 1, (j + 2) + ":" + element.split(";")[0] + ";");
+                        String[] parts = element.split(";");
+                        if (parts.length > 1) {
+                            setCellValue(sheet, currentRow, 2, parts[1].trim());
+                        }
+                        currentRow++;
+                    }
+                }
+            }
 
-            setCellValue(sheet, currentRow, 0, "1:出口享惠情况;");
-            setCellValue(sheet, currentRow, 1, "不享惠");
-            currentRow++;
-
-            currentRow += 3;
-
-            setCellValue(sheet, currentRow, 0, "5:申报要素;");
-            setCellValue(sheet, currentRow, 1, good.getDeclarationElement());
-            currentRow++;
-
-            currentRow += 4;
-
-            currentRow++;
+            currentRow += 2;
         }
     }
 
