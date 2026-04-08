@@ -60,7 +60,7 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
-import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 

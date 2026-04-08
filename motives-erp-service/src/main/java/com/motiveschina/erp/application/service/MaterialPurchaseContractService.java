@@ -11,7 +11,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
-import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -49,7 +48,6 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
 
     private final PurchaseManager purchaseManager;
-    private final SettlementManager settlementManager;
 
     private final MaterialPurchaseContractFeeConverter contractFeeConverter;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
@@ -192,8 +190,6 @@ public class MaterialPurchaseContractService {
         var contract = materialPurchaseContractRepository.require(id);
         // 合同生效
         purchaseManager.submitContract(contract);
-        //生成结算单
-        settlementManager.generatePurchaseSettlement(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 
@@ -201,7 +197,6 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto revoke(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         purchaseManager.revokeContract(contract);
-        settlementManager.invalidatePurchaseSettlement(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 

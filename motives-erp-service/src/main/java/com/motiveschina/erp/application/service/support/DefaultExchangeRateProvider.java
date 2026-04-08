@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.service.infrastructure;
+package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;

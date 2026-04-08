@@ -8,7 +8,6 @@ import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -42,7 +41,6 @@ public class ProductionContractService {
     private final CompanyRepository companyRepository;
     private final ClauseRepository clauseRepository;
     private final ProductionManager productionManager;
-    private final SettlementManager settlementManager;
     private final ProductionContractConverter productionContractConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
 
@@ -152,7 +150,6 @@ public class ProductionContractService {
         productionManager.generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
 
-        settlementManager.generateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 
@@ -172,7 +169,6 @@ public class ProductionContractService {
         contract.revoke();
         adjustContractForSchedules(contract);
 
-        settlementManager.invalidateProductionSettlement(contract);
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }
 

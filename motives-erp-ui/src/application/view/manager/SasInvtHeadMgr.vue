@@ -77,7 +77,7 @@ import {useOpenById} from '@/framework/util/useOpenById.ts';
 import {SystemFormats} from '@/application/common/const.ts';
 import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
-import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 
 const grid = useDataGrid<SasInvtHeadDto>();
 const gridParams = useDataGridParams<SasInvtHeadQuery>({});

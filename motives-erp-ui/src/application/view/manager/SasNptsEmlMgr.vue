@@ -90,7 +90,7 @@ import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
 import type {FactoryDto} from '@/application/model/dto/FactoryDto.ts';

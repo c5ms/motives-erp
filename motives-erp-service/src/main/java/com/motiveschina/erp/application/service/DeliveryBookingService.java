@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
@@ -67,7 +66,6 @@ public class DeliveryBookingService {
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final DeliveryBookingFileRepository deliveryBookingFileRepository;
     private final ProductionManager productionManager;
-    private final SettlementManager settlementManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryBookingFileConverter deliveryBookingFileConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
@@ -151,7 +149,6 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
-        settlementManager.generateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 
@@ -160,7 +157,6 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
         booking.setStatus(DeliveryBookingStatus.DRAFT);
-        settlementManager.invalidateDeliverySettlement(booking);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
 

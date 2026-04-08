@@ -89,7 +89,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
-import SysDictionary from '@/application/model/dictionary/SysDictionary.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 
 const props = defineProps<{ id: number }>();

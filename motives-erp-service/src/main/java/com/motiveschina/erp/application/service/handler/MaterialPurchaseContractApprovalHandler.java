@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.service.manager.ApprovalHandler;
 import com.motiveschina.erp.application.service.manager.PurchaseManager;
-import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
@@ -35,7 +34,6 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
     public final static String PURCHASE_CONTRACT = "采购合同";
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final PurchaseManager purchaseManager;
-    private final SettlementManager settlementManager;
     private final DingProperties dingProperties;
     private final DingClient dingClient;
 
@@ -110,13 +108,8 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
                 }
                 if (MaterialPurchaseContractStatus.REVIEW == contract.getStatus()) {
                     if (DingApprovalStatus.COMPLETED == approval.getStatus()) {
-                        if (approval.getResult() == DingApprovalResult.agree) {
-                            // 合同生效
+if (approval.getResult() == DingApprovalResult.agree) {
                             purchaseManager.submitContract(contract);
-
-                            //生成结算单
-                            settlementManager.generatePurchaseSettlement(contract);
-
                         } else if (approval.getResult() == DingApprovalResult.refuse) {
                             contract.refuse();
                         }
