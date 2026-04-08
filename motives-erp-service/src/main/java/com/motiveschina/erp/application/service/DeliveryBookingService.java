@@ -1230,24 +1230,21 @@ public class DeliveryBookingService {
         setCellValue(sheet, 0, 0, ctx.sellerNameEn());     // A1: 卖方英文名
         setCellValue(sheet, 1, 0, ctx.sellerAddressEn());  // A2: 卖方地址
 
-        setCellValue(sheet, 3, 0, ctx.supplierName());     // A4: Importer Name
-        setCellValue(sheet, 3, 5, ctx.invoiceDate());      // F4: Date
-        setCellValue(sheet, 4, 0, ctx.supplierTaxNo());    // A5: Importer's TIN
-        setCellValue(sheet, 4, 5, ctx.incoterms());        // F5: Terms of Sale
-        setCellValue(sheet, 5, 0, ctx.supplierAddress());  // A6: Importer's Full address
-        setCellValue(sheet, 5, 5, null);                   // F6: Bank Permit Date and No
-        setCellValue(sheet, 6, 0, ctx.buyerNameEn());      // A7: Trader (Buyer and Seller)
-        setCellValue(sheet, 6, 5, ctx.paymentMethod());    // F7: Terms of payment
-        setCellValue(sheet, 7, 0, ctx.invoiceNo());        // A8: Invoice No and Date
-        setCellValue(sheet, 7, 5, ctx.currency());         // F8: Invoice Currency
-        setCellValue(sheet, 8, 0, null);                   // A9: Proforma Invoice No and Date
-        setCellValue(sheet, 8, 5, ctx.buyerNameEn());      // F9: Buyer
-        setCellValue(sheet, 10, 0, ctx.shipFrom());        // A11: Place of Consignment
-        setCellValue(sheet, 10, 3, ctx.destination());     // D11: Final Destination
-        setCellValue(sheet, 10, 7, ctx.transportMode());   // H11: Mode of Shipment
+        setCellValue(sheet, 3, 2, ctx.supplierName());     // C4: Importer Name
+        setCellValue(sheet, 3, 6, ctx.invoiceDate());      // G4: Date
+        setCellValue(sheet, 4, 2, ctx.supplierTaxNo());    // C5: Importer's TIN
+        setCellValue(sheet, 4, 8, ctx.incoterms());        // I5: Terms of Sale
+        setCellValue(sheet, 5, 2, ctx.supplierAddress());  // C6: Importer's Full address
+        setCellValue(sheet, 6, 7, ctx.paymentMethod());    // H7: Terms of payment
+        setCellValue(sheet, 7, 2, ctx.invoiceNo());        // C8: Invoice No and Date
+        setCellValue(sheet, 7, 7, ctx.currency());         // H8: Invoice Currency
+        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9: Buyer
+        setCellValue(sheet, 10, 2, ctx.shipFrom());        // C11: Place of Consignment
+        setCellValue(sheet, 10, 4, ctx.destination());     // E11: Final Destination
+        setCellValue(sheet, 10, 9, ctx.transportMode());   // J11: Mode of Shipment
 
-        int bodyStartRow = 14;
-        int reservedCount = 13;
+        int bodyStartRow = 15;
+        int reservedCount = 14;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
         writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 6, null);
 
@@ -1261,12 +1258,12 @@ public class DeliveryBookingService {
         setCellValue(sheet, 0, 1, ctx.sellerNameEn());     // B1: 卖方英文名
         setCellValue(sheet, 1, 1, ctx.sellerAddressEn());  // B2: 卖方地址
 
-        int bodyStartRow = 14;
-        int reservedCount = 13;
+        int bodyStartRow = 15;
+        int reservedCount = 14;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
         writeTableRows(sheet, bodyStartRow, 0, ctx.packingRows(), 7, null);
 
-        int totalRow = 28 + extra;
+        int totalRow = 29 + extra;
         setCellValue(sheet, totalRow, 6, ctx.packingTotalNetWeight());
         setCellValue(sheet, totalRow, 7, ctx.packingTotalGrossWeight());
         setCellValue(sheet, totalRow, 8, ctx.packingTotalVolume());
@@ -1363,16 +1360,16 @@ public class DeliveryBookingService {
     private void fillImportInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
         if (sheet == null) return;
 
-        setCellValue(sheet, 1, 0, ctx.sellerNameEn());     // A2: Shipper/Exporter
-        setCellValue(sheet, 1, 6, ctx.invoiceNo() + " " + ctx.invoiceDate());  // G2: No. & date invoice
-        setCellValue(sheet, 6, 0, ctx.buyerNameEn());      // A7: To Applicant
-        setCellValue(sheet, 6, 6, null);                   // G7: L/C issuing bank
-        setCellValue(sheet, 15, 0, ctx.shipFrom());        // A16: Port of loading
-        setCellValue(sheet, 15, 4, ctx.destination());     // E16: Port of discharge
-        setCellValue(sheet, 17, 0, null);                  // A18: Vessel/Voyage no.
-        setCellValue(sheet, 17, 4, null);                  // E18: Sailing on or about
+        setCellValue(sheet, 2, 1, ctx.sellerNameEn());     // B3: Shipper/Exporter
+        setCellValue(sheet, 2, 6, ctx.invoiceNo());        // G3: No. & date invoice
+        setCellValue(sheet, 2, 10, ctx.invoiceDate());     // K3: 日期
+        setCellValue(sheet, 7, 1, ctx.buyerNameEn());      // B8: To Applicant
+        setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
+        setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
+        setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
+        setCellValue(sheet, 18, 4, null);                  // E19: Sailing on or about
 
-        int bodyStartRow = 20;
+        int bodyStartRow = 22;
         int reservedCount = 13;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
@@ -1393,13 +1390,13 @@ public class DeliveryBookingService {
         }
 
         var totalAmount = sumLineAmount(ctx.lineRows());
-        setCellValue(sheet, 34 + extra, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        setCellValue(sheet, 36 + extra, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
     }
 
     private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
         if (sheet == null) return;
 
-        int bodyStartRow = 20;
+        int bodyStartRow = 22;
         int reservedCount = 13;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
 
@@ -1419,7 +1416,7 @@ public class DeliveryBookingService {
             setCellValue(row, 11, grossWeight);  // L: Gross Weight
         }
 
-        int totalRow = 34 + extra;
+        int totalRow = 36 + extra;
         setCellValue(sheet, totalRow, 9, ctx.packingTotalNetWeight());
         setCellValue(sheet, totalRow, 11, ctx.packingTotalGrossWeight());
     }
@@ -1427,12 +1424,10 @@ public class DeliveryBookingService {
     private void fillImportContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
         if (sheet == null) return;
 
-        setCellValue(sheet, 2, 2, ctx.invoiceNo());        // C3: 合同编号
-        setCellValue(sheet, 2, 9, ctx.invoiceDate());      // J3: 日期
-        setCellValue(sheet, 3, 2, ctx.invoiceNo());        // C4: 合同编号
-        setCellValue(sheet, 3, 9, ctx.invoiceDate());      // J4: 日期
+        setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: 合同编号
+        setCellValue(sheet, 3, 10, ctx.invoiceDate());     // K4: 日期
 
-        int bodyStartRow = 15;
+        int bodyStartRow = 17;
         int reservedCount = 14;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
@@ -1445,15 +1440,15 @@ public class DeliveryBookingService {
             String unit = line.length > 7 ? line[7] : null;
             String unitPrice = line.length > 8 ? line[8] : null;
             String total = line.length > 9 ? line[9] : null;
-            setCellValue(row, 1, name);          // B: 品名及规格
+            setCellValue(row, 2, name);          // C: 品名及规格
             setCellValue(row, 5, qty);           // F: 数量
             setCellValue(row, 6, unit);          // G: 单位
-            setCellValue(row, 7, unitPrice);     // H: 单价及其条款
+            setCellValue(row, 8, unitPrice);     // I: 单价及其条款
             setCellValue(row, 9, total);         // J: 金额
         }
 
         var contractTotalAmount = sumLineAmount(ctx.lineRows());
-        setCellValue(sheet, 30 + extra, 9,
+        setCellValue(sheet, 32 + extra, 9,
             contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
     }
 
