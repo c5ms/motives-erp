@@ -14,9 +14,9 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" text/>
         </hero-stat>
-        <hero-stat label="付款状态">
-          <el-tag v-if="detail.data?.isPaid" type="success" size="small">已付款</el-tag>
-          <el-tag v-else type="info" size="small">未付款</el-tag>
+        <hero-stat label="付款">
+          <app-tag v-if="detail.data?.isPaid" type="success" text>已付款</app-tag>
+          <app-tag v-else type="warning" text>未付款</app-tag>
         </hero-stat>
         <hero-stat label="结算日期">{{ settlementDateDisplay }}</hero-stat>
         <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
@@ -89,6 +89,7 @@ import ProductionSettlementContractFees from "./ProductionSettlementContractFees
 import ProductionSettlementShipments from "./ProductionSettlementShipments.vue";
 import ProductionSettlementFees from "./ProductionSettlementFees.vue";
 import ProductionSettlementInvoiceNotice from "./ProductionSettlementInvoiceNotice.vue";
+import AppTag from '@/framework/component/AppTag.vue';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: "saved"): void; (e: "deleted"): void }>();

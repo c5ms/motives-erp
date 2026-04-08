@@ -148,7 +148,7 @@
       <app-panel :icon="Wallet" title="物料成本明细">
         <el-table v-if="materialCosts.length" :data="materialCosts" border size="small" row-key="id">
           <el-table-column label="往来账户" width="100">
-            <template #default="{row}">{{ row.company?.name ?? '-' }}</template>
+            <template #default="{row}">{{ row.company?.shortName ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="供应商" width="100">
             <template #default="{row}">{{ row.supplier?.shortName ?? '-' }}</template>
@@ -205,7 +205,7 @@
       <app-panel :icon="Coin" title="加工成本明细">
         <el-table v-if="processingCosts.length" :data="processingCosts" border size="small" row-key="id">
           <el-table-column label="往来账户" width="100">
-            <template #default="{row}">{{ row.settlementCompany?.name ?? '-' }}</template>
+            <template #default="{row}">{{ row.settlementCompany?.shortName ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="收款工厂" width="100">
             <template #default="{row}">{{ row.paymentFactory?.shortName ?? row.paymentFactory?.name ?? '-' }}</template>

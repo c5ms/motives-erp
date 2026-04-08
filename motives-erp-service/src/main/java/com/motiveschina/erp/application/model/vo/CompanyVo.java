@@ -7,6 +7,7 @@ import lombok.Data;
 public class CompanyVo {
     private Long id;
     private String name;
+    private String shortName;
     private String nameEn;
     private String unifiedCode;
     private String address;

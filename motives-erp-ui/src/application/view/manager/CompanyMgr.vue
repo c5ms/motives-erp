@@ -30,6 +30,7 @@
       <template #data>
         <el-table :data="companyGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="公司名称" prop="name" :formatter="appGridFormatter.link(handleEditCompany)"/>
+          <el-table-column label="简称" prop="shortName" width="120"/>
           <el-table-column label="英文名称" prop="nameEn"/>
           <el-table-column label="统一代码" prop="unifiedCode"/>
           <el-table-column label="电话" prop="phone" width="130"/>
@@ -68,6 +69,9 @@
             <el-form ref="companyForm" :model="companyEditor.data" class="px-4" label-width="10em" @submit.prevent>
               <el-form-item :rules="[{required:true,message:'公司中文名称必填'}]" label="公司名称" prop="name">
                 <el-input v-model.trim="companyEditor.data.name" clearable maxlength="200"/>
+              </el-form-item>
+              <el-form-item :rules="[{required:true,message:'简称必填'}]" label="简称" prop="shortName">
+                <el-input v-model.trim="companyEditor.data.shortName" clearable maxlength="100"/>
               </el-form-item>
               <el-form-item label="英文名称" prop="nameEn">
                 <el-input v-model.trim="companyEditor.data.nameEn" clearable maxlength="200"/>
@@ -243,6 +247,7 @@ const handleCopyCompany = async (company: CompanyDto) => {
     delete company.id;
     delete company.status;
     delete company.name;
+    delete company.shortName;
     delete company.nameEn;
     delete company.unifiedCode;
     delete company.address;
