@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.DeclarationElementTemplateConverter;
 import com.motiveschina.erp.application.model.command.DeclarationElementTemplateSaveCommand;
 import com.motiveschina.erp.application.model.dto.DeclarationElementTemplateDto;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplate;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplateRepository;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
@@ -27,6 +28,7 @@ public class DeclarationElementTemplateService {
     private final DeclarationElementTemplateRepository declarationElementTemplateRepository;
     private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final DeclarationElementTemplateConverter declarationElementTemplateConverter;
 
     @Transactional(readOnly = true)
@@ -99,6 +101,13 @@ public class DeclarationElementTemplateService {
     }
 
     public String buildDefaultDeclarationElement(DeclarationElementType type, Long styleId, Long materialId) {
+        if (type == DeclarationElementType.BULK && styleId != null) {
+            var bulkOrder = bulkOrderRepository.findFirstByStyleIdOrderByCreateAtDesc(styleId).orElse(null);
+            if (bulkOrder == null) return "";
+            String composition = bulkOrder.getMainComposition() != null ? bulkOrder.getMainComposition() : "";
+            String specification = bulkOrder.getMainFabric() != null ? bulkOrder.getMainFabric() : "";
+            return buildDeclarationElement(composition, specification, "", "");
+        }
         if (type == DeclarationElementType.MATERIAL && materialId != null) {
             var material = materialRepository.findById(materialId).orElse(null);
             if (material == null) return "";

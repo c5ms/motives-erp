@@ -67,7 +67,7 @@
               </div>
               <div v-if="editor.data.type === 'BULK'" class="grid grid-cols-2">
                 <el-form-item :rules="[{ required: true, message: '款式必填' }]" label="款式" prop="styleId">
-                  <style-select v-model="editor.data.styleId" clearable/>
+                  <style-select v-model="editor.data.styleId" clearable @select="handleStyleSelect"/>
                 </el-form-item>
               </div>
               <div v-if="editor.data.type === 'MATERIAL'" class="grid grid-cols-2">
@@ -171,6 +171,25 @@ const handleTypeChange = () => {
   if (editor.data) {
     editor.data.styleId = undefined
     editor.data.materialId = undefined
+  }
+}
+
+const handleStyleSelect = async (style: { styleName?: string, id?: number } | null) => {
+  if (!editor.data) return
+  
+  if (style?.styleName && !editor.data.declarationName) {
+    editor.data.declarationName = style.styleName
+  }
+
+  if (!editor.data.id && style?.id && editor.data.type === 'BULK') {
+    try {
+      const defaultElement = await declarationElementTemplateApi.buildDefault('BULK', style.id, undefined)
+      if (defaultElement && !editor.data.declarationElement) {
+        editor.data.declarationElement = defaultElement
+      }
+    } catch (e) {
+      console.error('获取默认申报要素失败', e)
+    }
   }
 }
 
