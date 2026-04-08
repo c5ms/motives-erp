@@ -83,10 +83,7 @@ public class DeclarationElementTemplateService {
             : null);
         template.setHsCode(command.getHsCode());
         template.setDeclarationName(command.getDeclarationName());
-        template.setStuff(command.getStuff());
-        template.setGoodsSpec(command.getGoodsSpec());
-        template.setGoodsModel(command.getGoodsModel());
-        template.setGoodsBrand(command.getGoodsBrand());
+        template.setDeclarationElement(command.getDeclarationElement());
         template.setUnit(command.getUnit());
         template.setDomesticSource(command.getDomesticSource());
         template.setRemark(command.getRemark());
@@ -99,5 +96,25 @@ public class DeclarationElementTemplateService {
     public void delete(Long id) {
         var template = declarationElementTemplateRepository.require(id);
         declarationElementTemplateRepository.delete(template);
+    }
+
+    public String buildDefaultDeclarationElement(DeclarationElementType type, Long styleId, Long materialId) {
+        if (type == DeclarationElementType.MATERIAL && materialId != null) {
+            var material = materialRepository.findById(materialId).orElse(null);
+            if (material == null) return "";
+            String composition = material.getComposition() != null ? material.getComposition() : "";
+            String specification = material.getSpecification() != null ? material.getSpecification() : "";
+            return buildDeclarationElement(composition, specification, "", "");
+        }
+        return "";
+    }
+
+    private String buildDeclarationElement(String composition, String specification, String model, String brand) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("成份:").append(composition != null ? composition : "").append(";");
+        sb.append("规格:").append(specification != null ? specification : "").append(";");
+        sb.append("型号:").append(model != null ? model : "").append(";");
+        sb.append("品牌:").append(brand != null ? brand : "");
+        return sb.toString();
     }
 }

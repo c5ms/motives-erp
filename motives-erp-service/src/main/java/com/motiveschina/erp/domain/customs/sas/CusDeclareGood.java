@@ -174,6 +174,10 @@ public class CusDeclareGood extends AbstractDomainRoot {
     @Column(name = "goods_brand", length = 255)
     private String goodsBrand;
 
+    /** 申报要素 */
+    @Column(name = "declaration_element", length = 1000)
+    private String declarationElement;
+
     /** 生产日期 */
     @Column(name = "produce_date", length = 255)
     private String produceDate;

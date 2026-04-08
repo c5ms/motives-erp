@@ -39,17 +39,8 @@ public class DeclarationElementTemplateDto {
     @Schema(description = "报关品名")
     private String declarationName;
 
-    @Schema(description = "成份/原料/组份")
-    private String stuff;
-
-    @Schema(description = "货物规格")
-    private String goodsSpec;
-
-    @Schema(description = "货物型号")
-    private String goodsModel;
-
-    @Schema(description = "货物品牌")
-    private String goodsBrand;
+    @Schema(description = "申报要素")
+    private String declarationElement;
 
     @Schema(description = "单位")
     private String unit;

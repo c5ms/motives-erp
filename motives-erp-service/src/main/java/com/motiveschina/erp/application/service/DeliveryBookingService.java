@@ -1480,6 +1480,7 @@ public class DeliveryBookingService {
             setCellValue(row, 0, good.getGdsNo() != null ? String.valueOf(good.getGdsNo()) : String.valueOf(i + 1));
             setCellValue(row, 1, good.getGdsHsCode());
             setCellValue(row, 2, good.getGdsName());
+            setCellValue(row, 3, good.getDeclarationElement());
             setCellValue(row, 4, good.getDeclUnit());
             setCellValue(row, 5, good.getDestPlaceCode());
         }
@@ -1512,19 +1513,11 @@ public class DeliveryBookingService {
 
             currentRow += 3;
 
-            setCellValue(sheet, currentRow, 0, "5:成分含量;");
-            setCellValue(sheet, currentRow, 1, good.getStuff());
+            setCellValue(sheet, currentRow, 0, "5:申报要素;");
+            setCellValue(sheet, currentRow, 1, good.getDeclarationElement());
             currentRow++;
 
-            setCellValue(sheet, currentRow, 0, "6:幅宽;");
-            setCellValue(sheet, currentRow, 1, good.getGoodsSpec());
-            currentRow++;
-
-            currentRow++;
-
-            setCellValue(sheet, currentRow, 0, "8:品牌;");
-            setCellValue(sheet, currentRow, 1, good.getGoodsBrand());
-            currentRow++;
+            currentRow += 4;
 
             currentRow++;
         }
@@ -1820,6 +1813,7 @@ public class DeliveryBookingService {
 
         good.setGdsHsCode(command.getHsCode());
         good.setGdsName(command.getDeclarationName());
+        good.setDeclarationElement(command.getDeclarationElement());
         good.setStuff(command.getStuff());
         good.setGoodsSpec(command.getGoodsSpec());
         good.setGoodsModel(command.getGoodsModel());
@@ -1828,38 +1822,41 @@ public class DeliveryBookingService {
         good.setDestPlaceCode(command.getDomesticSource());
         cusDeclareGoodRepository.save(good);
 
-        DeclarationElementTemplate template;
+        var existingTemplate = declarationElementTemplateRepository.findExactMatch(
+            command.getType(),
+            command.getStyleId(),
+            command.getMaterialId(),
+            command.getHsCode(),
+            command.getDeclarationName(),
+            command.getDeclarationElement(),
+            command.getUnit(),
+            command.getDomesticSource()
+        );
+
+        if (existingTemplate.isPresent()) {
+            return;
+        }
+
+        var template = new DeclarationElementTemplate();
+        template.setType(command.getType());
         if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
-            template = declarationElementTemplateRepository
-                .findFirstByStyle_IdOrderByCreateAtDesc(command.getStyleId())
-                .orElse(null);
+            template.setStyle(styleRepository.require(command.getStyleId()));
         } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
-            template = declarationElementTemplateRepository
-                .findFirstByMaterial_IdOrderByCreateAtDesc(command.getMaterialId())
-                .orElse(null);
-        } else {
-            template = null;
+            template.setMaterial(materialRepository.require(command.getMaterialId()));
         }
-
-        if (template == null) {
-            template = new DeclarationElementTemplate();
-            template.setType(command.getType());
-            if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
-                template.setStyle(styleRepository.require(command.getStyleId()));
-            } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
-                template.setMaterial(materialRepository.require(command.getMaterialId()));
-            }
-        }
-
         template.setHsCode(command.getHsCode());
         template.setDeclarationName(command.getDeclarationName());
-        template.setStuff(command.getStuff());
-        template.setGoodsSpec(command.getGoodsSpec());
-        template.setGoodsModel(command.getGoodsModel());
-        template.setGoodsBrand(command.getGoodsBrand());
+        template.setDeclarationElement(command.getDeclarationElement());
         template.setUnit(command.getUnit());
         template.setDomesticSource(command.getDomesticSource());
         declarationElementTemplateRepository.save(template);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDeclarationElements(List<DeclarationElementUpdateCommand> commands) {
+        for (DeclarationElementUpdateCommand command : commands) {
+            updateDeclarationElement(command);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -1900,6 +1897,7 @@ public class DeliveryBookingService {
         dto.setOriginCountry(good.getOriginCountry());
         dto.setHsCode(good.getGdsHsCode());
         dto.setDeclarationName(good.getGdsName());
+        dto.setDeclarationElement(good.getDeclarationElement());
         dto.setStuff(good.getStuff());
         dto.setGoodsSpec(good.getGoodsSpec());
         dto.setGoodsModel(good.getGoodsModel());
@@ -1920,10 +1918,7 @@ public class DeliveryBookingService {
         dto.setMaterialId(template.getMaterial() != null ? template.getMaterial().getId() : null);
         dto.setHsCode(template.getHsCode());
         dto.setDeclarationName(template.getDeclarationName());
-        dto.setStuff(template.getStuff());
-        dto.setGoodsSpec(template.getGoodsSpec());
-        dto.setGoodsModel(template.getGoodsModel());
-        dto.setGoodsBrand(template.getGoodsBrand());
+        dto.setDeclarationElement(template.getDeclarationElement());
         dto.setUnit(template.getUnit());
         dto.setDomesticSource(template.getDomesticSource());
         dto.setRemark(template.getRemark());

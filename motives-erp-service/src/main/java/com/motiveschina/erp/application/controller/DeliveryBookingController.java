@@ -223,6 +223,12 @@ public class DeliveryBookingController {
         deliveryBookingService.updateDeclarationElement(command);
     }
 
+    @Operation(summary = "批量更新申报要素")
+    @PostMapping("deliveryBooking.updateDeclarationElements")
+    public void updateDeclarationElements(@Valid @RequestBody List<DeclarationElementUpdateCommand> commands) {
+        deliveryBookingService.updateDeclarationElements(commands);
+    }
+
     @Operation(summary = "获取最新申报要素")
     @GetMapping("deliveryBooking.getLatestDeclarationElementTemplate")
     public java.util.Optional<DeclarationElementTemplateDto> getLatestDeclarationElementTemplate(

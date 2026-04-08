@@ -20,4 +20,22 @@ public interface DeclarationElementTemplateRepository extends DomainRepository<D
     Page<DeclarationElementTemplate> query(@Param("type") DeclarationElementType type,
                                            @Param("keyword") String keyword,
                                            Pageable pageable);
+
+    @Query("SELECT t FROM DeclarationElementTemplate t WHERE " +
+           "t.type = :type AND " +
+           "(:styleId IS NULL OR t.style.id = :styleId) AND " +
+           "(:materialId IS NULL OR t.material.id = :materialId) AND " +
+           "(:hsCode IS NULL OR t.hsCode = :hsCode) AND " +
+           "(:declarationName IS NULL OR t.declarationName = :declarationName) AND " +
+           "(:declarationElement IS NULL OR t.declarationElement = :declarationElement) AND " +
+           "(:unit IS NULL OR t.unit = :unit) AND " +
+           "(:domesticSource IS NULL OR t.domesticSource = :domesticSource)")
+    Optional<DeclarationElementTemplate> findExactMatch(@Param("type") DeclarationElementType type,
+                                                        @Param("styleId") Long styleId,
+                                                        @Param("materialId") Long materialId,
+                                                        @Param("hsCode") String hsCode,
+                                                        @Param("declarationName") String declarationName,
+                                                        @Param("declarationElement") String declarationElement,
+                                                        @Param("unit") String unit,
+                                                        @Param("domesticSource") String domesticSource);
 }

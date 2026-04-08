@@ -20,24 +20,9 @@
             <el-input v-model="row.declarationName" clearable size="small"/>
           </template>
         </el-table-column>
-        <el-table-column label="成份/原料/组份" min-width="150">
+        <el-table-column label="申报要素" min-width="300">
           <template #default="{ row }">
-            <el-input v-model="row.stuff" clearable size="small"/>
-          </template>
-        </el-table-column>
-        <el-table-column label="货物规格" min-width="120">
-          <template #default="{ row }">
-            <el-input v-model="row.goodsSpec" clearable size="small"/>
-          </template>
-        </el-table-column>
-        <el-table-column label="货物型号" min-width="120">
-          <template #default="{ row }">
-            <el-input v-model="row.goodsModel" clearable size="small"/>
-          </template>
-        </el-table-column>
-        <el-table-column label="货物品牌" min-width="120">
-          <template #default="{ row }">
-            <el-input v-model="row.goodsBrand" clearable size="small"/>
+            <el-input v-model="row.declarationElement" clearable size="small" type="textarea" :rows="2"/>
           </template>
         </el-table-column>
         <el-table-column label="单位" min-width="80">
@@ -108,17 +93,14 @@ const loadGoods = async () => {
 
 const fillLatestTemplates = async () => {
   for (const good of declarationGoods.value) {
-    if (!good.stuff && !good.goodsSpec && !good.goodsModel && !good.goodsBrand && !good.hsCode && !good.declarationName && !good.unit && !good.domesticSource) {
+    if (!good.declarationElement && !good.hsCode && !good.declarationName && !good.unit && !good.domesticSource) {
       if (good.styleId) {
         try {
           const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
           if (template) {
             good.hsCode = template.hsCode ?? good.hsCode
             good.declarationName = template.declarationName ?? good.declarationName
-            good.stuff = template.stuff ?? good.stuff
-            good.goodsSpec = template.goodsSpec ?? good.goodsSpec
-            good.goodsModel = template.goodsModel ?? good.goodsModel
-            good.goodsBrand = template.goodsBrand ?? good.goodsBrand
+            good.declarationElement = template.declarationElement ?? good.declarationElement
             good.unit = template.unit ?? good.unit
             good.domesticSource = template.domesticSource ?? good.domesticSource
           }
@@ -131,12 +113,14 @@ const fillLatestTemplates = async () => {
           if (template) {
             good.hsCode = template.hsCode ?? good.hsCode
             good.declarationName = template.declarationName ?? good.declarationName
-            good.stuff = template.stuff ?? good.stuff
-            good.goodsSpec = template.goodsSpec ?? good.goodsSpec
-            good.goodsModel = template.goodsModel ?? good.goodsModel
-            good.goodsBrand = template.goodsBrand ?? good.goodsBrand
+            good.declarationElement = template.declarationElement ?? good.declarationElement
             good.unit = template.unit ?? good.unit
             good.domesticSource = template.domesticSource ?? good.domesticSource
+          } else {
+            const defaultElement = await declarationElementTemplateApi.buildDefault('MATERIAL', undefined, good.materialId)
+            if (defaultElement) {
+              good.declarationElement = defaultElement
+            }
           }
         } catch (e) {
           console.warn('获取物料申报要素模板失败:', good.materialId, e)
@@ -144,6 +128,21 @@ const fillLatestTemplates = async () => {
       }
     }
   }
+}
+
+const parseDeclarationElement = (element: string | undefined): { stuff: string; goodsSpec: string; goodsModel: string; goodsBrand: string } => {
+  const result = { stuff: '', goodsSpec: '', goodsModel: '', goodsBrand: '' }
+  if (!element) return result
+  
+  const parts = element.split(';')
+  for (const part of parts) {
+    const [key, value] = part.split(':')
+    if (key === '成份') result.stuff = value || ''
+    else if (key === '规格') result.goodsSpec = value || ''
+    else if (key === '型号') result.goodsModel = value || ''
+    else if (key === '品牌') result.goodsBrand = value || ''
+  }
+  return result
 }
 
 const handleSave = async () => {
@@ -154,21 +153,25 @@ const handleSave = async () => {
   saving.value = true
   try {
     const goodTypeName = typeof props.goodType === 'string' ? props.goodType : (props.goodType?.name ?? DeclarationElementType.BULK.name)
-    const updates = declarationGoods.value.map(good => ({
-      cusDeclareGoodId: good.id!,
-      hsCode: good.hsCode,
-      declarationName: good.declarationName,
-      stuff: good.stuff,
-      goodsSpec: good.goodsSpec,
-      goodsModel: good.goodsModel,
-      goodsBrand: good.goodsBrand,
-      unit: good.unit,
-      domesticSource: good.domesticSource,
-      type: goodTypeName,
-      styleId: good.styleId,
-      materialId: good.materialId,
-    }))
-    await Promise.all(updates.map(cmd => deliveryBookingApi.updateDeclarationElement(cmd)))
+    const updates = declarationGoods.value.map(good => {
+      const parsed = parseDeclarationElement(good.declarationElement)
+      return {
+        cusDeclareGoodId: good.id!,
+        hsCode: good.hsCode,
+        declarationName: good.declarationName,
+        declarationElement: good.declarationElement,
+        stuff: parsed.stuff,
+        goodsSpec: parsed.goodsSpec,
+        goodsModel: parsed.goodsModel,
+        goodsBrand: parsed.goodsBrand,
+        unit: good.unit,
+        domesticSource: good.domesticSource,
+        type: goodTypeName,
+        styleId: good.styleId,
+        materialId: good.materialId,
+      }
+    })
+    await deliveryBookingApi.updateDeclarationElements(updates)
     notifier.messageSuccess('保存成功')
     emits('saved')
     handleClose()

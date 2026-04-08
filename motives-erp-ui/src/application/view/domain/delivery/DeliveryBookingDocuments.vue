@@ -11,7 +11,6 @@
         >
           生成
         </el-button>
-        <el-button :disabled="!selectedRow?.id" :icon="Download" @click="handleExport">导出</el-button>
         <el-button :icon="Refresh" @click="load">刷新</el-button>
       </div>
     </template>

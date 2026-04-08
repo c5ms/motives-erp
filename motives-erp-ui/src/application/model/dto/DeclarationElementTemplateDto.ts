@@ -12,10 +12,7 @@ export interface DeclarationElementTemplateDto {
   material?: MaterialVo
   hsCode?: string
   declarationName?: string
-  stuff?: string
-  goodsSpec?: string
-  goodsModel?: string
-  goodsBrand?: string
+  declarationElement?: string
   unit?: string
   domesticSource?: string
   remark?: string

@@ -26,6 +26,14 @@ const declarationElementTemplateApi = {
   getLatestByMaterial(materialId: number) {
     return client.get<DeclarationElementTemplateDto>(`declarationElementTemplate.getLatestByMaterial?materialId=${materialId}`)
   },
+
+  buildDefault(type: string, styleId?: number, materialId?: number) {
+    const params = new URLSearchParams()
+    params.append('type', type)
+    if (styleId) params.append('styleId', String(styleId))
+    if (materialId) params.append('materialId', String(materialId))
+    return client.get<string>(`declarationElementTemplate.buildDefault?${params.toString()}`)
+  },
 }
 
 export default declarationElementTemplateApi

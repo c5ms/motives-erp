@@ -32,10 +32,7 @@
           </el-table-column>
           <el-table-column label="HS编码" prop="hsCode" min-width="120"/>
           <el-table-column label="报关品名" prop="declarationName" min-width="150"/>
-          <el-table-column label="成份/原料/组份" prop="stuff" min-width="150"/>
-          <el-table-column label="货物规格" prop="goodsSpec" min-width="120"/>
-          <el-table-column label="货物型号" prop="goodsModel" min-width="120"/>
-          <el-table-column label="货物品牌" prop="goodsBrand" min-width="120"/>
+          <el-table-column label="申报要素" prop="declarationElement" min-width="300"/>
           <el-table-column label="单位" prop="unit" min-width="80"/>
           <el-table-column label="境内货源地" prop="domesticSource" min-width="120"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
@@ -90,28 +87,17 @@
                   <el-input v-model="editor.data.declarationName" clearable maxlength="500"/>
                 </el-form-item>
               </div>
-              <el-form-item label="成份/原料/组份" prop="stuff">
-                <el-input v-model="editor.data.stuff" clearable maxlength="255"/>
+              <el-form-item label="申报要素" prop="declarationElement">
+                <el-input v-model="editor.data.declarationElement" clearable maxlength="1000" type="textarea" :rows="3"/>
               </el-form-item>
               <div class="grid grid-cols-2">
-                <el-form-item label="货物规格" prop="goodsSpec">
-                  <el-input v-model="editor.data.goodsSpec" clearable maxlength="255"/>
-                </el-form-item>
-                <el-form-item label="货物型号" prop="goodsModel">
-                  <el-input v-model="editor.data.goodsModel" clearable maxlength="255"/>
-                </el-form-item>
-              </div>
-              <div class="grid grid-cols-2">
-                <el-form-item label="货物品牌" prop="goodsBrand">
-                  <el-input v-model="editor.data.goodsBrand" clearable maxlength="255"/>
-                </el-form-item>
                 <el-form-item label="单位" prop="unit">
                   <el-input v-model="editor.data.unit" clearable maxlength="20"/>
                 </el-form-item>
+                <el-form-item label="境内货源地" prop="domesticSource">
+                  <el-input v-model="editor.data.domesticSource" clearable maxlength="200"/>
+                </el-form-item>
               </div>
-              <el-form-item label="境内货源地" prop="domesticSource">
-                <el-input v-model="editor.data.domesticSource" clearable maxlength="200"/>
-              </el-form-item>
               <el-form-item label="备注" prop="remark">
                 <el-input v-model="editor.data.remark" clearable maxlength="500" type="textarea"/>
               </el-form-item>
@@ -188,10 +174,21 @@ const handleTypeChange = () => {
   }
 }
 
-const handleMaterialSelect = (material: { invoiceName?: string } | null) => {
-  if (editor.data && material?.invoiceName) {
-    if (!editor.data.declarationName) {
-      editor.data.declarationName = material.invoiceName
+const handleMaterialSelect = async (material: { invoiceName?: string, id?: number } | null) => {
+  if (!editor.data) return
+  
+  if (material?.invoiceName && !editor.data.declarationName) {
+    editor.data.declarationName = material.invoiceName
+  }
+
+  if (!editor.data.id && material?.id && editor.data.type === 'MATERIAL') {
+    try {
+      const defaultElement = await declarationElementTemplateApi.buildDefault('MATERIAL', undefined, material.id)
+      if (defaultElement && !editor.data.declarationElement) {
+        editor.data.declarationElement = defaultElement
+      }
+    } catch (e) {
+      console.error('获取默认申报要素失败', e)
     }
   }
 }

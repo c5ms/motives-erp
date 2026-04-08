@@ -26,10 +26,7 @@ public class DeclarationElementTemplateConverter {
         dto.setMaterial(Optional.ofNullable(template.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
         dto.setHsCode(template.getHsCode());
         dto.setDeclarationName(template.getDeclarationName());
-        dto.setStuff(template.getStuff());
-        dto.setGoodsSpec(template.getGoodsSpec());
-        dto.setGoodsModel(template.getGoodsModel());
-        dto.setGoodsBrand(template.getGoodsBrand());
+        dto.setDeclarationElement(template.getDeclarationElement());
         dto.setUnit(template.getUnit());
         dto.setDomesticSource(template.getDomesticSource());
         dto.setRemark(template.getRemark());

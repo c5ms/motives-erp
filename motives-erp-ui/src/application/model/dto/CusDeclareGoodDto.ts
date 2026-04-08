@@ -12,6 +12,7 @@ export interface CusDeclareGoodDto {
   originCountry?: string
   hsCode?: string
   declarationName?: string
+  declarationElement?: string
   stuff?: string
   goodsSpec?: string
   goodsModel?: string

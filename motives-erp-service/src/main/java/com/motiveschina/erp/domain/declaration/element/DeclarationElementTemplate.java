@@ -38,17 +38,8 @@ public class DeclarationElementTemplate extends AbstractDomainRoot {
     @Column(name = "declaration_name", length = 500)
     private String declarationName;
 
-    @Column(name = "stuff", length = 255)
-    private String stuff;
-
-    @Column(name = "goods_spec", length = 255)
-    private String goodsSpec;
-
-    @Column(name = "goods_model", length = 255)
-    private String goodsModel;
-
-    @Column(name = "goods_brand", length = 255)
-    private String goodsBrand;
+    @Column(name = "declaration_element", length = 1000)
+    private String declarationElement;
 
     @Column(name = "unit", length = 20)
     private String unit;

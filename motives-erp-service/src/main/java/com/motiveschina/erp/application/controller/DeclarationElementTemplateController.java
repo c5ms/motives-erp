@@ -65,4 +65,13 @@ public class DeclarationElementTemplateController {
             @Parameter(description = "物料ID") @RequestParam Long materialId) {
         return declarationElementTemplateService.getLatestByMaterial(materialId);
     }
+
+    @Operation(summary = "构建默认申报要素")
+    @GetMapping("declarationElementTemplate.buildDefault")
+    public String buildDefaultDeclarationElement(
+            @Parameter(description = "类型") @RequestParam DeclarationElementType type,
+            @Parameter(description = "款式ID") @RequestParam(required = false) Long styleId,
+            @Parameter(description = "物料ID") @RequestParam(required = false) Long materialId) {
+        return declarationElementTemplateService.buildDefaultDeclarationElement(type, styleId, materialId);
+    }
 }

@@ -170,8 +170,12 @@ const deliveryBookingApi = {
     return client.get<CusDeclareGoodDto[]>(`deliveryBooking.listDeclarationGoods?bookingFileId=${bookingFileId}`);
   },
 
-  updateDeclarationElement(command: { cusDeclareGoodId: number; stuff?: string; goodsSpec?: string; goodsModel?: string; goodsBrand?: string; type: string; styleId?: number; materialId?: number }) {
+  updateDeclarationElement(command: { cusDeclareGoodId: number; hsCode?: string; declarationName?: string; declarationElement?: string; stuff?: string; goodsSpec?: string; goodsModel?: string; goodsBrand?: string; unit?: string; domesticSource?: string; type: string; styleId?: number; materialId?: number }) {
     return client.post('deliveryBooking.updateDeclarationElement', command);
+  },
+
+  updateDeclarationElements(commands: { cusDeclareGoodId: number; hsCode?: string; declarationName?: string; declarationElement?: string; stuff?: string; goodsSpec?: string; goodsModel?: string; goodsBrand?: string; unit?: string; domesticSource?: string; type: string; styleId?: number; materialId?: number }[]) {
+    return client.post('deliveryBooking.updateDeclarationElements', commands);
   },
 
   getLatestDeclarationElementTemplate(type: string, styleId?: number, materialId?: number) {
