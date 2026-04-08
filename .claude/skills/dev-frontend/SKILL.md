@@ -104,5 +104,5 @@ motives-erp-ui/src/
     ├── component/                   # 通用组件（16个）
     ├── util/                        # Hooks（11个）+ 工具类
     ├── layout/                      # 布局组件（2个）
-    └── theme/                       # 主题样式
+ │   └── theme/                       # 主题样式
 ```

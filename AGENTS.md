@@ -1,33 +1,30 @@
-# motives-erp 开发规范
+# ERP
 
+服装外贸公司ERP系统。
 
 ## 项目结构
 
 - **motives-erp-ui**：Vue 3 + Element Plus 前端
 - **motives-erp-service**：Spring Boot 后端
 
-
 ## 核心原则
 
-- **先读再写**：动手前先看相关代码与类似功能，保持风格一致
-- **先 Skill 再写**：写代码前必须先看对应 Skill，禁止凭惯性开发新范式
-- **跨层任务**：同时改前后端时，分别读取对应 Skill
-- **不做猜测**：表格格式化、状态比较、常量位置等以 Skill 为准
-- **避免过度设计**：不预写未来代码；能一行不拆行；如无必要不写注释
+- **先 Skill 再写**：做任何事之前先看看有哪些 Skill 可用，然后再执行
 - **禁止魔法值**：使用 const、枚举、SysDictionary
 - **精简注释**：添加必要的注释，避免重复或复杂的注释，对业务字段要描述其业务含义
 - **业务语义化**：对业务字段进行语义化命名，避免使用技术术语
+- **回答简练**：优先使用符号，表格，代码片段回答，而不是大段文字
 
 ## 编译命令
 
-### Backend (motives-erp-service)
+### 后台 (motives-erp-service)
 
 ```shell
 # Build
 ./mvnw clean compile                  # Compile only
 ```
 
-### Frontend (motives-erp-ui)
+### 前端 (motives-erp-ui)
 
 ```shell
 # Development
@@ -44,10 +41,10 @@ pnpm run build                      # Build for production
 
 | 你要做的事 | 读这个 Skill |
 |-----------|-------------|
-| 开发后端代码（实体、Service、Controller） | `dev-backend` |
-| 开发前端页面（列表、详情、弹窗） | `dev-frontend` |
-| 设计单功能优化方案 | `design-feature` |
-| 设计新模块完整方案 | `design-module` |
+| 开发后端代码 | `dev-backend` |
+| 开发前端代码 | `dev-frontend` |
+| 设计实现方案 | `design-feature` |
+| 设计复杂功能 | `design-module` |
 | 评审代码质量 | `review` |
 
 
