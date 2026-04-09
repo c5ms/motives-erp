@@ -1,19 +1,12 @@
 ---
-description: 新功能设计入口。
+description: 复杂功能设计入口。
 agent: plan
 ---
 
 # design
 
-1. 首先阅读 `AGENTS.md` 理解所有 `skill`
+用于设计复杂功能，产出设计文档后配合 `dev` 指令增量开发。
 
-    - 利用 `gitnexus` 分析代码
-    - 利用 `dev-backend` 做后台设计
-    - 利用 `dev-frontend` 做前台设计
-
-2. 判断复杂度，如果用户没有说明是否复杂，判断其功能复杂度，然后：
-
-    - **复杂功能**（新模块/多实体/状态流转/审批流程）：
-        > → 运用 `design-module`，产出设计方案文档到 `doc/功能设计/`
-    - **简单功能**（单页面/字段调整/小改动）：
-        > → 运用 `design-feature`，产出方案后直接开发
+1. 阅读 `AGENTS.md` 理解所有 `skill`
+2. 运用 `design-module`，产出设计方案到 `doc/功能设计/`
+3. 完成后询问用户是否进入 `dev` 流程
