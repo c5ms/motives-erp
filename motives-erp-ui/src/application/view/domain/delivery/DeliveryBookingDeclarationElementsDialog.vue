@@ -4,54 +4,57 @@
       <el-icon class="is-loading" :size="32"><Loading /></el-icon>
     </div>
     <div v-else>
-      <el-table :data="declarationGoods" border row-key="id" show-overflow-tooltip>
-        <el-table-column label="项号" prop="gdsNo" width="70"/>
-        <el-table-column label="商品编码" prop="gdsHsCode" width="120"/>
-        <el-table-column label="商品名称" prop="gdsName" min-width="150"/>
-        <el-table-column label="申报数量" prop="declQty" width="100"/>
-        <el-table-column label="单位" prop="declUnit" width="60"/>
+      <div class="mb-3 flex justify-end" style="height: 32px;">
+        <el-button v-show="!isAnyEditing" :icon="Edit" type="primary" @click="startEditAll()">编辑</el-button>
+        <el-button v-show="isAnyEditing" :icon="Check" :loading="saving" type="success" @click="handleSave()">保存</el-button>
+        <el-button v-show="isAnyEditing" :icon="Back" @click="cancelEdit()">取消</el-button>
+      </div>
+      <el-table :data="editableItems" border row-key="id" show-overflow-tooltip :row-class-name="getRowClass" :max-height="400">
+        <el-table-column label="项号" prop="item.gdsNo" width="70"/>
+        <el-table-column label="商品编码" prop="item.gdsHsCode" width="120"/>
+        <el-table-column label="商品名称" prop="item.gdsName" min-width="150"/>
+        <el-table-column label="申报数量" prop="item.declQty" width="100"/>
+        <el-table-column label="单位" prop="item.declUnit" width="60"/>
         <el-table-column label="HS编码" min-width="120">
           <template #default="{ row }">
-            <el-input v-model="row.hsCode" clearable size="small"/>
+            <rich-cell-editor v-model="row.item.hsCode" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
           </template>
         </el-table-column>
         <el-table-column label="报关品名" min-width="150">
           <template #default="{ row }">
-            <el-input v-model="row.declarationName" clearable size="small"/>
+            <rich-cell-editor v-model="row.item.declarationName" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
           </template>
         </el-table-column>
         <el-table-column label="申报要素" min-width="300">
           <template #default="{ row }">
-            <el-input v-model="row.declarationElement" clearable size="small" type="textarea" :rows="2"/>
+            <rich-cell-editor v-model="row.item.declarationElement" :is-editing="row.isEditing" type="textarea" :rows="2" @change="markChanged(row)"/>
           </template>
         </el-table-column>
         <el-table-column label="单位" min-width="80">
           <template #default="{ row }">
-            <el-input v-model="row.unit" clearable size="small"/>
+            <rich-cell-editor v-model="row.item.unit" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
           </template>
         </el-table-column>
         <el-table-column label="境内货源地" min-width="120">
           <template #default="{ row }">
-            <el-input v-model="row.domesticSource" clearable size="small"/>
+            <rich-cell-editor v-model="row.item.domesticSource" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
           </template>
         </el-table-column>
       </el-table>
     </div>
-    <template #footer>
-      <el-button @click="handleClose">取消</el-button>
-      <el-button :loading="saving" type="primary" @click="handleSave">保存</el-button>
-    </template>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
-import { Loading } from '@element-plus/icons-vue'
+import { Loading, Edit, Check, Back } from '@element-plus/icons-vue'
+import { useArrayEditor, EditableItem } from '@/framework/util/useArrayEditor'
 import deliveryBookingApi from '@/application/api/deliveryBookingApi'
 import declarationElementTemplateApi from '@/application/api/declarationElementTemplateApi'
 import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto'
 import DeclarationElementType from '@/application/model/enums/DeclarationElementType'
 import notifier from '@/framework/util/Notifier'
+import RichCellEditor from '@/application/view/common/RichCellEditor.vue'
 
 const props = defineProps<{
   modelValue: boolean
@@ -67,7 +70,16 @@ const emits = defineEmits<{
 const visible = ref(false)
 const loading = ref(false)
 const saving = ref(false)
-const declarationGoods = ref<CusDeclareGoodDto[]>([])
+
+const {
+  markChanged,
+  restore,
+  startEditAll,
+  editableItems,
+  isAnyEditing,
+  isAnyChange,
+  initial
+} = useArrayEditor<CusDeclareGoodDto>([])
 
 watch(() => props.modelValue, async (val) => {
   visible.value = val
@@ -84,15 +96,16 @@ const loadGoods = async () => {
   if (!props.bookingFileId) return
   loading.value = true
   try {
-    declarationGoods.value = await deliveryBookingApi.listDeclarationGoods(props.bookingFileId)
-    await fillLatestTemplates()
+    const goods = await deliveryBookingApi.listDeclarationGoods(props.bookingFileId)
+    await fillLatestTemplates(goods)
+    initial(goods)
   } finally {
     loading.value = false
   }
 }
 
-const fillLatestTemplates = async () => {
-  for (const good of declarationGoods.value) {
+const fillLatestTemplates = async (goods: CusDeclareGoodDto[]) => {
+  for (const good of goods) {
     if (good.styleId) {
       try {
         const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
@@ -148,15 +161,23 @@ const parseDeclarationElement = (element: string | undefined): { stuff: string; 
   return result
 }
 
+const cancelEdit = async () => {
+  if (isAnyChange.value) {
+    await notifier.messageConfirm('您有更改未保存，确认要取消编辑吗？')
+  }
+  restore()
+}
+
 const handleSave = async () => {
-  if (!declarationGoods.value.length) {
+  if (!editableItems.length) {
     notifier.messageWarning('没有需要保存的数据')
     return
   }
   saving.value = true
   try {
     const goodTypeName = typeof props.goodType === 'string' ? props.goodType : (props.goodType?.name ?? DeclarationElementType.BULK.name)
-    const updates = declarationGoods.value.map(good => {
+    const updates = editableItems.map(item => {
+      const good = item.item
       const parsed = parseDeclarationElement(good.declarationElement)
       return {
         cusDeclareGoodId: good.id!,
@@ -176,8 +197,8 @@ const handleSave = async () => {
     })
     await deliveryBookingApi.updateDeclarationElements(updates)
     notifier.messageSuccess('保存成功')
+    restore()
     emits('saved')
-    handleClose()
   } catch (e) {
     notifier.messageError((e as Error)?.message ?? '保存失败')
   } finally {
@@ -187,6 +208,10 @@ const handleSave = async () => {
 
 const handleClose = () => {
   visible.value = false
-  declarationGoods.value = []
+  initial([])
+}
+
+const getRowClass = ({ row }: { row: EditableItem<CusDeclareGoodDto> }) => {
+  return row.isChanged ? 'bg-yellow-50' : ''
 }
 </script>

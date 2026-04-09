@@ -45,7 +45,7 @@
 
 <script lang="ts" setup>
 import { ref, watch } from "vue";
-import { Document, DocumentAdd, Download, Refresh } from "@element-plus/icons-vue";
+import { Document, DocumentAdd, Refresh } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import notifier from "@/framework/util/Notifier.ts";
@@ -97,14 +97,6 @@ const handleExportRow = (row: DeliveryBookingFileDto) => {
     return;
   }
   deliveryBookingApi.exportDocument(row.id);
-};
-
-const handleExport = () => {
-  if (!selectedRow.value?.id) {
-    notifier.messageWarning("请先选择一条记录");
-    return;
-  }
-  deliveryBookingApi.exportDocument(selectedRow.value.id);
 };
 
 const handleEditDeclarationElements = (row: DeliveryBookingFileDto) => {
