@@ -783,6 +783,7 @@ public class DeliveryBookingService {
         String sellerNameCn,
         String buyerNameEn,
         String buyerNameCn,
+        String buyerAddressEn,
         List<String[]> lineRows,
         List<String[]> packingRows,
         String packingTotalNetWeight,
@@ -833,6 +834,7 @@ public class DeliveryBookingService {
             seller != null ? seller.getName() : null,
             buyer != null ? buyer.getNameEn() : null,
             buyer != null ? buyer.getName() : null,
+            buyer != null ? buyer.getAddressEn() : null,
             mergedLineRows,
             groupResult.packingRows(),
             groupResult.packingTotalNetWeight(),
@@ -1598,7 +1600,9 @@ public class DeliveryBookingService {
         setCellValue(sheet, 2, 1, ctx.sellerNameEn());     // B3: Shipper/Exporter
         setCellValue(sheet, 2, 6, ctx.invoiceNo());        // G3: No. & date invoice
         setCellValue(sheet, 2, 10, ctx.invoiceDate());     // K3: 日期
+        setCellValue(sheet, 3, 1, ctx.sellerAddressEn());
         setCellValue(sheet, 7, 1, ctx.buyerNameEn());      // B8: To Applicant
+        setCellValue(sheet, 8, 1, ctx.buyerAddressEn());
         setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
         setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
         setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
@@ -1632,6 +1636,16 @@ public class DeliveryBookingService {
 
     private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
         if (sheet == null) return;
+        setCellValue(sheet, 2, 1, ctx.sellerNameEn());     // B3: Shipper/Exporter
+        setCellValue(sheet, 2, 6, ctx.invoiceNo());        // G3: No. & date invoice
+        setCellValue(sheet, 2, 10, ctx.invoiceDate());     // K3: 日期
+        setCellValue(sheet, 3, 1, ctx.sellerAddressEn());
+        setCellValue(sheet, 7, 1, ctx.buyerNameEn());      // B8: To Applicant
+        setCellValue(sheet, 8, 1, ctx.buyerAddressEn());
+        setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
+        setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
+        setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
+        setCellValue(sheet, 18, 4, LocalDate.now().plusDays(19).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));                  // E19: Sailing on or about
 
         int bodyStartRow = 22;
         int reservedCount = 13;
@@ -1646,8 +1660,8 @@ public class DeliveryBookingService {
             String qty = line.length > 3 ? line[3] : null;
             String netWeight = line.length > 5 ? line[5] : null;
             String grossWeight = line.length > 6 ? line[6] : null;
-            setCellValue(row, 0, idx);           // A: Marks and number
-            setCellValue(row, 3, name);          // D: Description of goods
+            setCellValue(row, 2, idx);           // A: Marks and number
+            setCellValue(row, 4, name);          // D: Description of goods
             setCellValue(row, 7, qty);           // H: Quantity
             setCellValue(row, 9, netWeight);     // J: Net Weight
             setCellValue(row, 11, grossWeight);  // L: Gross Weight
