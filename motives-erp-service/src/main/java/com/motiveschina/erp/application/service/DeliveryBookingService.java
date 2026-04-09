@@ -9,11 +9,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.customs.sas.CusDeclareGood;
-import com.motiveschina.erp.domain.customs.sas.CusDeclareGoodRepository;
-import com.motiveschina.erp.domain.customs.sas.CusDeclareHead;
-import com.motiveschina.erp.domain.customs.sas.CusDeclareHeadRepository;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.customs.sas.*;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplate;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplateRepository;
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
@@ -1259,7 +1255,7 @@ public class DeliveryBookingService {
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
         writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 6, null);
 
-        var totalAmount = sumLineAmount(ctx.lineRows());
+        var totalAmount = sumLine(ctx.lineRows(), 9);
         setCellValue(sheet, 33 + extra, 5, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
     }
 
@@ -1311,7 +1307,7 @@ public class DeliveryBookingService {
             setCellValue(row, 5, total);
         }
 
-        var contractTotalAmount = sumLineAmount(ctx.lineRows());
+        var contractTotalAmount = sumLine(ctx.lineRows(), 9);
         setCellValue(sheet, 25 + extra, 5,
             contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
     }
@@ -1378,11 +1374,9 @@ public class DeliveryBookingService {
         setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
         setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
         setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
-        setCellValue(sheet, 18, 4, null);                  // E19: Sailing on or about
+        setCellValue(sheet, 18, 4, LocalDate.now().plusDays(19).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));                  // E19: Sailing on or about
 
         int bodyStartRow = 22;
-        int reservedCount = 13;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
             Row row = sheet.getRow(bodyStartRow + i);
@@ -1393,15 +1387,19 @@ public class DeliveryBookingService {
             String qty = line.length > 6 ? line[6] : null;
             String unitPrice = line.length > 8 ? line[8] : null;
             String total = line.length > 9 ? line[9] : null;
-            setCellValue(row, 0, idx);           // A: Marks and number
+            setCellValue(row, 2, idx);           // A: Marks and number
             setCellValue(row, 3, name);          // D: Description of goods
             setCellValue(row, 7, qty);           // H: Quantity
             setCellValue(row, 9, unitPrice);     // J: Unit Price
             setCellValue(row, 10, total);        // K: Amount
         }
 
-        var totalAmount = sumLineAmount(ctx.lineRows());
-        setCellValue(sheet, 36 + extra, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        var totalQty = sumLine(ctx.lineRows(), 6);
+        var totalAmount = sumLine(ctx.lineRows(), 9);
+        int sumIdx = 22 + ctx.lineRows().size() + 1;
+        setCellValue(sheet, sumIdx, 3, "TTL:");
+        setCellValue(sheet, sumIdx, 7, totalQty.compareTo(BigDecimal.ZERO) == 0 ? "" : totalQty.toPlainString());
+        setCellValue(sheet, sumIdx, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
     }
 
     private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1458,7 +1456,7 @@ public class DeliveryBookingService {
             setCellValue(row, 9, total);         // J: 金额
         }
 
-        var contractTotalAmount = sumLineAmount(ctx.lineRows());
+        var contractTotalAmount = sumLine(ctx.lineRows(), 9);
         setCellValue(sheet, 32 + extra, 9,
             contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
     }
@@ -1560,11 +1558,11 @@ public class DeliveryBookingService {
         }
     }
 
-    private BigDecimal sumLineAmount(List<String[]> rows) {
+    private BigDecimal sumLine(List<String[]> rows, int colIndex) {
         BigDecimal total = BigDecimal.ZERO;
         for (String[] line : rows) {
-            if (line.length <= 9) continue;
-            String v = line[9];
+            if (line.length <= colIndex) continue;
+            String v = line[colIndex];
             if (v == null || v.isBlank()) continue;
             total = total.add(new BigDecimal(v.trim()));
         }

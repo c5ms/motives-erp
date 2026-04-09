@@ -29,7 +29,7 @@
       <el-table-column label="操作" width="180" fixed="right" align="center">
         <template #default="{ row }">
           <el-button size="small" type="primary" @click="handleEditDeclarationElements(row)">申报要素</el-button>
-          <el-button size="small" type="primary" @click="handleExportRow(row)">导出</el-button>
+          <el-button size="small" type="primary" @click="handleExportRow(row)">海运单据导出</el-button>
         </template>
       </el-table-column>
     </el-table>
