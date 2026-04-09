@@ -74,6 +74,7 @@ const saving = ref(false)
 const {
   markChanged,
   restore,
+  merge,
   startEditAll,
   editableItems,
   isAnyEditing,
@@ -197,7 +198,7 @@ const handleSave = async () => {
     })
     await deliveryBookingApi.updateDeclarationElements(updates)
     notifier.messageSuccess('保存成功')
-    restore()
+    merge()
     emits('saved')
   } catch (e) {
     notifier.messageError((e as Error)?.message ?? '保存失败')

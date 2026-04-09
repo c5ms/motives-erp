@@ -30,6 +30,7 @@ import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +82,7 @@ public class DeliveryBookingService {
     private final DeclarationElementTemplateRepository declarationElementTemplateRepository;
     private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
+    private final DictionaryReader dictionaryReader;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto create(DeliveryBookingCreateCommand command) {
@@ -816,6 +818,12 @@ public class DeliveryBookingService {
         var cusDeclareHead = file.getCusDeclareHead();
         var cusDeclareGoods = cusDeclareHead != null ? cusDeclareHead.getCusDeclareGoods() : null;
 
+        List<String[]> mergedLineRows = mergeLineRowsWithDeclareGoods(
+            groupResult.lineRows(),
+            cusDeclareGoods,
+            file.getGoodType()
+        );
+
         return new DeliveryBookingExportContext(
             groupResult.supplierName(), invoiceDate, groupResult.supplierTaxNo(), groupResult.incoterms(), groupResult.supplierAddress(), groupResult.paymentMethod(),
             dto.getInvoiceNo(), booking.getCurrency(),
@@ -825,7 +833,7 @@ public class DeliveryBookingService {
             seller != null ? seller.getName() : null,
             buyer != null ? buyer.getNameEn() : null,
             buyer != null ? buyer.getName() : null,
-            groupResult.lineRows(),
+            mergedLineRows,
             groupResult.packingRows(),
             groupResult.packingTotalNetWeight(),
             groupResult.packingTotalGrossWeight(),
@@ -834,6 +842,63 @@ public class DeliveryBookingService {
             cusDeclareGoods != null ? cusDeclareGoods : List.of(),
             file.getGoodType()
         );
+    }
+
+    private List<String[]> mergeLineRowsWithDeclareGoods(
+        List<String[]> lineRows,
+        List<CusDeclareGood> cusDeclareGoods,
+        DeliveryGoodType goodType
+    ) {
+        if (cusDeclareGoods == null || cusDeclareGoods.isEmpty()) {
+            return lineRows;
+        }
+
+        Map<Long, CusDeclareGood> materialIdToGood = cusDeclareGoods.stream()
+            .filter(g -> g.getMaterialId() != null)
+            .collect(java.util.stream.Collectors.toMap(
+                CusDeclareGood::getMaterialId,
+                g -> g,
+                (a, b) -> a
+            ));
+
+        Map<Long, CusDeclareGood> styleIdToGood = cusDeclareGoods.stream()
+            .filter(g -> g.getStyleId() != null)
+            .collect(java.util.stream.Collectors.toMap(
+                CusDeclareGood::getStyleId,
+                g -> g,
+                (a, b) -> a
+            ));
+
+        List<String[]> result = new ArrayList<>();
+        for (int i = 0; i < lineRows.size(); i++) {
+            String[] line = lineRows.get(i);
+            String[] newLine = Arrays.copyOf(line, line.length);
+
+            CusDeclareGood good = null;
+            if (goodType == DeliveryGoodType.MATERIAL && i < cusDeclareGoods.size()) {
+                good = cusDeclareGoods.get(i);
+            } else if (goodType == DeliveryGoodType.BULK && i < cusDeclareGoods.size()) {
+                good = cusDeclareGoods.get(i);
+            }
+
+            if (good != null) {
+                if (good.getGdsHsCode() != null && !good.getGdsHsCode().isBlank()) {
+                    newLine[4] = good.getGdsHsCode();
+                }
+                if (good.getGdsName() != null && !good.getGdsName().isBlank()) {
+                    newLine[10] = good.getGdsName();
+                }
+                if (good.getDeclUnit() != null && !good.getDeclUnit().isBlank()) {
+                    newLine[11] = good.getDeclUnit();
+                }
+                if (good.getDestPlaceCode() != null && !good.getDestPlaceCode().isBlank()) {
+                    newLine[12] = good.getDestPlaceCode();
+                }
+            }
+
+            result.add(newLine);
+        }
+        return result;
     }
 
     private record RequestHeaderAgg(String shipFrom, String destination, String transportMode) {}
@@ -1077,15 +1142,16 @@ public class DeliveryBookingService {
             String comp = mat != null ? mat.getComposition() : null;
             String hs = s.getHsCode();
             String country = supplier != null ? supplier.getCountry() : null;
-            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? a.shipQty().toPlainString() : null;
-            String unit = mat != null ? mat.getBaseUnit() : null;
+            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.shipQty(), 2) : null;
+            String unitCode = mat != null ? mat.getBaseUnit() : null;
+            String unit = getUnitLabel(unitCode);
             String unitPrice = null;
             if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                unitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).toPlainString();
+                unitPrice = a.totalAmount().divide(a.shipQty(), 2, RoundingMode.HALF_UP).toPlainString();
             } else if (item != null && item.getContractUnitPrice() != null) {
-                unitPrice = item.getContractUnitPrice().toPlainString();
+                unitPrice = formatDecimal(item.getContractUnitPrice(), 2);
             }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount().toPlainString() : null;
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalAmount(), 2) : null;
             String customsName = mat != null ? mat.getInvoiceName() : null;
             String domesticSource = supplier != null ? supplier.getAddress() : null;
             lineRows.add(new String[]{
@@ -1094,9 +1160,9 @@ public class DeliveryBookingService {
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
             String width = spec;
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? a.totalNet().toPlainString() : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? a.totalGross().toPlainString() : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? a.totalVol().toPlainString() : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalNet(), 2) : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalGross(), 2) : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalVol(), 3) : null;
             packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, null});
             packingNetTotal = packingNetTotal.add(a.totalNet());
             packingGrossTotal = packingGrossTotal.add(a.totalGross());
@@ -1111,9 +1177,9 @@ public class DeliveryBookingService {
             null,
             lineRows,
             packingRows,
-            packingNetTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingNetTotal.toPlainString(),
-            packingGrossTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingGrossTotal.toPlainString(),
-            packingVolumeTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingVolumeTotal.toPlainString(),
+            formatDecimal(packingNetTotal, 2),
+            formatDecimal(packingGrossTotal, 2),
+            formatDecimal(packingVolumeTotal, 3),
             ""
         );
     }
@@ -1149,23 +1215,24 @@ public class DeliveryBookingService {
             var order = s.getBulkOrder();
             String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : "";
-            String unit = style != null ? style.getGarmentUnit() : null;
+            String unitCode = style != null ? style.getGarmentUnit() : null;
+            String unit = getUnitLabel(unitCode);
             String qty = a.shipQty() > 0 ? String.valueOf(a.shipQty()) : null;
             String unitPrice = null;
             if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                unitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).toPlainString();
+                unitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), 2, RoundingMode.HALF_UP).toPlainString();
             } else if (order != null && order.getUnitPrice() != null) {
-                unitPrice = order.getUnitPrice().toPlainString();
+                unitPrice = formatDecimal(order.getUnitPrice(), 2);
             }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount().toPlainString() : null;
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalAmount(), 2) : null;
             lineRows.add(new String[]{
                 itemNoStr, desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
             });
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? a.totalNet().toPlainString() : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? a.totalGross().toPlainString() : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? a.totalVol().toPlainString() : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalNet(), 2) : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalGross(), 2) : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalVol(), 3) : null;
             String cartons = a.cartonQty() > 0 ? String.valueOf(a.cartonQty()) : null;
             packingRows.add(new String[]{desc, null, null, qty, unit, netW, grossW, vol, cartons});
             packingNetTotal = packingNetTotal.add(a.totalNet());
@@ -1182,10 +1249,10 @@ public class DeliveryBookingService {
             paymentMethod,
             lineRows,
             packingRows,
-            packingNetTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingNetTotal.toPlainString(),
-            packingGrossTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingGrossTotal.toPlainString(),
-            packingVolumeTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingVolumeTotal.toPlainString(),
-            packingCartonTotal.compareTo(BigDecimal.ZERO) == 0 ? "" : packingCartonTotal.toPlainString()
+            formatDecimal(packingNetTotal, 2),
+            formatDecimal(packingGrossTotal, 2),
+            formatDecimal(packingVolumeTotal, 3),
+            formatDecimal(packingCartonTotal, 0)
         );
     }
 
@@ -1255,12 +1322,10 @@ public class DeliveryBookingService {
         setCellValue(sheet, 10, 9, ctx.transportMode());   // J11: Mode of Shipment
 
         int bodyStartRow = 15;
-        int reservedCount = 14;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 6, null);
+        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 32, null);
 
         var totalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 33 + extra, 5, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        setCellValue(sheet, 54, 9, formatDecimal(totalAmount, 2));
     }
 
     private void fillPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1272,9 +1337,18 @@ public class DeliveryBookingService {
         int bodyStartRow = 15;
         int reservedCount = 14;
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
-        writeTableRows(sheet, bodyStartRow, 0, ctx.packingRows(), 7, null);
 
-        int totalRow = 29 + extra;
+        for (int i = 0; i < ctx.packingRows().size(); i++) {
+            Row row = sheet.getRow(bodyStartRow + i);
+            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            String[] line = ctx.packingRows().get(i);
+            setCellValue(row, 0, String.valueOf(i + 1));
+            for (int c = 0; c < line.length && c < 9; c++) {
+                setCellValue(row, 1 + c, line[c]);
+            }
+        }
+
+        int totalRow = bodyStartRow + ctx.packingRows().size() + extra;
         setCellValue(sheet, totalRow, 6, ctx.packingTotalNetWeight());
         setCellValue(sheet, totalRow, 7, ctx.packingTotalGrossWeight());
         setCellValue(sheet, totalRow, 8, ctx.packingTotalVolume());
@@ -1312,8 +1386,7 @@ public class DeliveryBookingService {
         }
 
         var contractTotalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 25 + extra, 5,
-            contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
+        setCellValue(sheet, 25 + extra, 5, formatDecimal(contractTotalAmount, 2));
     }
 
     private void fillBulkInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1356,15 +1429,15 @@ public class DeliveryBookingService {
             setCellValue(row, 4, unit);
             setCellValue(row, 5, unitPrice);
             setCellValue(row, 6, total);
-            
+
             Row detailRow1 = sheet.getRow(currentRow + 1);
             if (detailRow1 == null) detailRow1 = sheet.createRow(currentRow + 1);
             setCellValue(detailRow1, 1, composition);
-            
+
             Row detailRow2 = sheet.getRow(currentRow + 2);
             if (detailRow2 == null) detailRow2 = sheet.createRow(currentRow + 2);
             setCellValue(detailRow2, 1, "PO:" + po);
-            
+
             Row detailRow3 = sheet.getRow(currentRow + 3);
             if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
             setCellValue(detailRow3, 1, "BRAND: " + (line.length > 10 ? line[10] : ""));
@@ -1373,7 +1446,7 @@ public class DeliveryBookingService {
         var totalAmount = sumLine(ctx.lineRows(), 9);
         int totalRow = bodyStartRow + ctx.lineRows().size() * 4 + extra;
         setCellValue(sheet, totalRow, 3, "TTL:");
-        setCellValue(sheet, totalRow, 5, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        setCellValue(sheet, totalRow, 5, formatDecimal(totalAmount, 2));
     }
 
     private void fillBulkPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1411,15 +1484,15 @@ public class DeliveryBookingService {
             setCellValue(row, 3, qty);
             setCellValue(row, 5, netWeight);
             setCellValue(row, 6, grossWeight);
-            
+
             Row detailRow1 = sheet.getRow(currentRow + 1);
             if (detailRow1 == null) detailRow1 = sheet.createRow(currentRow + 1);
             setCellValue(detailRow1, 1, composition);
-            
+
             Row detailRow2 = sheet.getRow(currentRow + 2);
             if (detailRow2 == null) detailRow2 = sheet.createRow(currentRow + 2);
             setCellValue(detailRow2, 1, "PO:" + po);
-            
+
             Row detailRow3 = sheet.getRow(currentRow + 3);
             if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
             setCellValue(detailRow3, 1, "BRAND: " + (line.length > 10 ? line[10] : ""));
@@ -1462,9 +1535,9 @@ public class DeliveryBookingService {
         var totalAmount = sumLine(ctx.lineRows(), 9);
         int totalRow = bodyStartRow + ctx.lineRows().size() + extra + 2;
         setCellValue(sheet, totalRow, 1, "TOTAL");
-        setCellValue(sheet, totalRow, 2, totalQty.compareTo(BigDecimal.ZERO) == 0 ? "" : totalQty.toPlainString());
+        setCellValue(sheet, totalRow, 2, formatDecimal(totalQty, 0));
         setCellValue(sheet, totalRow, 3, "PCS");
-        setCellValue(sheet, totalRow, 7, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        setCellValue(sheet, totalRow, 7, formatDecimal(totalAmount, 2));
     }
 
     private void fillDeclareSheet(DeliveryBookingExportContext ctx, Sheet declareSheet) {
@@ -1553,8 +1626,8 @@ public class DeliveryBookingService {
         var totalAmount = sumLine(ctx.lineRows(), 9);
         int sumIdx = 22 + ctx.lineRows().size() + 1;
         setCellValue(sheet, sumIdx, 3, "TTL:");
-        setCellValue(sheet, sumIdx, 7, totalQty.compareTo(BigDecimal.ZERO) == 0 ? "" : totalQty.toPlainString());
-        setCellValue(sheet, sumIdx, 10, totalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : totalAmount.toPlainString());
+        setCellValue(sheet, sumIdx, 7, formatDecimal(totalQty, 0));
+        setCellValue(sheet, sumIdx, 10, formatDecimal(totalAmount, 2));
     }
 
     private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1612,8 +1685,7 @@ public class DeliveryBookingService {
         }
 
         var contractTotalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 32 + extra, 9,
-            contractTotalAmount.compareTo(BigDecimal.ZERO) == 0 ? "" : contractTotalAmount.toPlainString());
+        setCellValue(sheet, 32 + extra, 9, formatDecimal(contractTotalAmount, 2));
     }
 
     private void fillDeclarationElementSheet(DeliveryBookingExportContext ctx, Sheet sheet, DeliveryTradeMode tradeMode, DeliveryGoodType goodType) {
@@ -1734,6 +1806,27 @@ public class DeliveryBookingService {
         Cell cell = row.getCell(colIndex);
         if (cell == null) cell = row.createCell(colIndex);
         cell.setCellValue(value != null ? value : "");
+    }
+
+    private String formatDecimal(BigDecimal value, int scale) {
+        if (value == null || value.compareTo(BigDecimal.ZERO) == 0) return null;
+        return value.setScale(scale, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private String formatDecimal(String value, int scale) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            BigDecimal bd = new BigDecimal(value);
+            return formatDecimal(bd, scale);
+        } catch (NumberFormatException e) {
+            return value;
+        }
+    }
+
+    private String getUnitLabel(String unitCode) {
+        if (unitCode == null || unitCode.isBlank()) return null;
+        String label = dictionaryReader.getLabelIfExist("MaterialUnit", unitCode);
+        return label != null && !label.isBlank() ? label : unitCode;
     }
 
     /** 校验并获取导出发票数据（供其他处复用） */
