@@ -27,7 +27,6 @@ def main() -> None:
     targets = [
         (root / ".claude", ".claude"),
         (root / ".cursor", ".cursor"),
-        (root / ".trae", ".trae"),
     ]
 
     for base, label in targets:
@@ -41,7 +40,7 @@ def main() -> None:
             else:
                 print(f"  skip (missing): {agents / part}")
 
-    print("done: .agents 已同步到 .claude 和 .trae")
+    print("done: .agents 已同步到 .claude")
 
 
 if __name__ == "__main__":
