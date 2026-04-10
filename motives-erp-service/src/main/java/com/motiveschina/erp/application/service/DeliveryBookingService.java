@@ -1416,7 +1416,6 @@ public class DeliveryBookingService {
         setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: Invoice No
         setCellValue(sheet, 3, 6, ctx.invoiceDate());      // G4: Date
         setCellValue(sheet, 4, 0, ctx.sellerAddressEn());  // A5: Shipper address
-        setCellValue(sheet, 5, 0, ctx.sellerAddressEn());  // A6: Shipper address cont.
         setCellValue(sheet, 5, 4, ctx.invoiceNo());        // E6: 合同号
         setCellValue(sheet, 7, 0, ctx.buyerNameEn());      // A8: Buyer
         setCellValue(sheet, 7, 3, ctx.buyerNameEn());      // D8: Consignee
@@ -1425,18 +1424,17 @@ public class DeliveryBookingService {
         setCellValue(sheet, 13, 0, ctx.transportMode());   // A14: Vessel Name
         setCellValue(sheet, 13, 2, ctx.paymentMethod());   // C14: Payment Term
         setCellValue(sheet, 15, 0, ctx.invoiceDate());     // A16: ON BOARD DATE
+        setCellValue(sheet, 17, 4, ctx.incoterms());
 
-        int bodyStartRow = 19;
-        int reservedCount = 10;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-
+        int bodyStartRow = 18;
+        int bodyEndRow = 18;
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            int currentRow = bodyStartRow + i + extra;
+            int currentRow = bodyStartRow + i + 1;
             Row row = sheet.getRow(currentRow);
             if (row == null) row = sheet.createRow(currentRow);
             String[] line = ctx.lineRows().get(i);
             String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 1 ? line[1] : "";
+            String name = line.length > 10 ? line[10] : "";
             String composition = line.length > 3 ? line[3] : null;
             String po = line.length > 2 ? line[2] : null;
             String qty = line.length > 6 ? line[6] : null;
@@ -1460,13 +1458,19 @@ public class DeliveryBookingService {
 
             Row detailRow3 = sheet.getRow(currentRow + 3);
             if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + (line.length > 10 ? line[10] : ""));
+            setCellValue(detailRow3, 1, "BRAND: " + (line.length > 1 ? line[1] : ""));
+
+            bodyStartRow = currentRow + 3;
+            if (i == ctx.lineRows().size() - 1){
+                bodyEndRow = currentRow + 3;
+            }
         }
 
+        var totalQty = sumLine(ctx.lineRows(), 6);
         var totalAmount = sumLine(ctx.lineRows(), 9);
-        int totalRow = bodyStartRow + ctx.lineRows().size() * 4 + extra;
-        setCellValue(sheet, totalRow, 3, "TTL:");
-        setCellValue(sheet, totalRow, 5, formatDecimal(totalAmount, 2));
+        setCellValue(sheet, bodyEndRow + 2, 1, "Total");
+        setCellValue(sheet, bodyEndRow + 2, 3, formatDecimal(totalQty, 2));
+        setCellValue(sheet, bodyEndRow + 2, 6, formatDecimal(totalAmount, 2));
     }
 
     private void fillBulkPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1482,23 +1486,24 @@ public class DeliveryBookingService {
         setCellValue(sheet, 13, 0, ctx.transportMode());   // A14: Vessel Name
         setCellValue(sheet, 13, 2, ctx.paymentMethod());   // C14: Payment Term
         setCellValue(sheet, 15, 0, ctx.invoiceDate());     // A16: ON BOARD DATE
+        setCellValue(sheet, 17, 4, ctx.incoterms());
 
-        int bodyStartRow = 19;
-        int reservedCount = 10;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
+        int bodyStartRow = 18;
+        int bodyEndRow = 18;
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
-            int currentRow = bodyStartRow + i + extra;
+            int currentRow = bodyStartRow + i + 1;
             Row row = sheet.getRow(currentRow);
             if (row == null) row = sheet.createRow(currentRow);
             String[] line = ctx.packingRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 1 ? line[1] : "";
-            String composition = line.length > 3 ? line[3] : null;
-            String po = line.length > 2 ? line[2] : null;
-            String qty = line.length > 3 ? line[3] : null;
-            String netWeight = line.length > 5 ? line[5] : null;
-            String grossWeight = line.length > 6 ? line[6] : null;
+            String[] invoiceLine = ctx.lineRows().get(i);
+            String idx = String.valueOf(i + 1);
+            String name = invoiceLine.length > 10 ? invoiceLine[10] : "";
+            String composition = invoiceLine.length > 3 ? invoiceLine[3] : "";
+            String po = line.length > 2 && line[2] != null ? line[2] : "";
+            String qty = line.length > 3 ? line[3] : "";
+            String netWeight = line.length > 5 ? line[5] : "";
+            String grossWeight = line.length > 6 ? line[6] : "";
             setCellValue(row, 0, idx + "、");
             setCellValue(row, 1, name);
             setCellValue(row, 3, qty);
@@ -1515,12 +1520,25 @@ public class DeliveryBookingService {
 
             Row detailRow3 = sheet.getRow(currentRow + 3);
             if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + (line.length > 10 ? line[10] : ""));
+            setCellValue(detailRow3, 1, "BRAND: " + (invoiceLine.length > 1 ? invoiceLine[1] : ""));
+            bodyStartRow = currentRow + 3;
+            if (i == ctx.lineRows().size() - 1){
+                bodyEndRow = currentRow + 3;
+            }
         }
 
-        int totalRow = bodyStartRow + ctx.packingRows().size() * 4 + extra;
-        setCellValue(sheet, totalRow, 5, ctx.packingTotalNetWeight());
-        setCellValue(sheet, totalRow, 6, ctx.packingTotalGrossWeight());
+
+        var totalQty = sumLine(ctx.lineRows(), 6);
+        setCellValue(sheet, bodyEndRow + 2, 1, "Total");
+        setCellValue(sheet, bodyEndRow + 2, 3, formatDecimal(totalQty, 2));
+        setCellValue(sheet, bodyEndRow + 2, 5, ctx.packingTotalNetWeight());
+        setCellValue(sheet, bodyEndRow + 2, 6, ctx.packingTotalGrossWeight());
+
+        setCellValue(sheet, bodyEndRow + 4, 1, "Q.TTL:");
+        setCellValue(sheet, bodyEndRow + 5, 1, "G.TTL:  GW:");
+        setCellValue(sheet, bodyEndRow + 5, 2, ctx.packingTotalGrossWeight());
+        setCellValue(sheet, bodyEndRow + 6, 1, " NW:");
+        setCellValue(sheet, bodyEndRow + 6, 2, ctx.packingTotalNetWeight());
     }
 
     private void fillBulkContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
