@@ -1648,28 +1648,38 @@ public class DeliveryBookingService {
         setCellValue(sheet, 18, 4, LocalDate.now().plusDays(19).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));                  // E19: Sailing on or about
 
         int bodyStartRow = 22;
-        int reservedCount = 13;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
             Row row = sheet.getRow(bodyStartRow + i);
             if (row == null) row = sheet.createRow(bodyStartRow + i);
             String[] line = ctx.packingRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 1 ? line[1] : "";
-            String qty = line.length > 3 ? line[3] : null;
-            String netWeight = line.length > 5 ? line[5] : null;
-            String grossWeight = line.length > 6 ? line[6] : null;
-            setCellValue(row, 2, idx);           // A: Marks and number
-            setCellValue(row, 4, name);          // D: Description of goods
+            // desc, width, comp, qty, unit, netW, grossW, vol, null
+            String idx = String.valueOf(i + 1);
+            String name = line.length > 1 ? line[0] : "";
+            String width = line.length > 2 ? line[1] : "";
+            String comp = line.length > 3 ? line[2] : "";
+            String qty = line.length > 4 ? line[3] : null;
+            String unit = line.length > 5 ? line[4] : null;
+            String netW = line.length > 6 ? line[5] : null;
+            String grossW = line.length > 7 ? line[6] : null;
+            setCellValue(row, 2, idx);          // D: Description of goods
+            setCellValue(row, 3, name);          // D: Description of goods
+            setCellValue(row, 4, width);          // D: Description of goods
+            setCellValue(row, 5, comp);          // D: Description of goods
             setCellValue(row, 7, qty);           // H: Quantity
-            setCellValue(row, 9, netWeight);     // J: Net Weight
-            setCellValue(row, 11, grossWeight);  // L: Gross Weight
+            setCellValue(row, 8, unit);           // H: unit
+            setCellValue(row, 9, netW);     // J: Net Weight
+            setCellValue(row, 11, grossW);  // L: Gross Weight
         }
 
-        int totalRow = 36 + extra;
-        setCellValue(sheet, totalRow, 9, ctx.packingTotalNetWeight());
-        setCellValue(sheet, totalRow, 11, ctx.packingTotalGrossWeight());
+        var totalQty = sumLine(ctx.packingRows(), 3);
+        var totalNetWeight = sumLine(ctx.packingRows(), 5);
+        var totalGrossWeight = sumLine(ctx.packingRows(), 6);
+        int sumIdx = 22 + ctx.lineRows().size() + 1;
+        setCellValue(sheet, sumIdx, 3, "TTL:");
+        setCellValue(sheet, sumIdx, 7, formatDecimal(totalQty, 0));
+        setCellValue(sheet, sumIdx, 9, formatDecimal(totalNetWeight, 2));
+        setCellValue(sheet, sumIdx, 11, formatDecimal(totalGrossWeight, 2));
     }
 
     private void fillImportContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
@@ -1677,6 +1687,10 @@ public class DeliveryBookingService {
 
         setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: 合同编号
         setCellValue(sheet, 3, 10, ctx.invoiceDate());     // K4: 日期
+        setCellValue(sheet, 5, 2, ctx.sellerNameEn());
+        setCellValue(sheet, 5, 7, ctx.buyerNameCn());
+        setCellValue(sheet, 7, 2, ctx.sellerNameEn());
+        setCellValue(sheet, 9, 3, ctx.buyerNameEn());
 
         int bodyStartRow = 17;
         int reservedCount = 14;
