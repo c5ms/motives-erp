@@ -1349,10 +1349,11 @@ public class DeliveryBookingService {
         int bodyStartRow = 14;
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.packingRows().get(i);
-            setCellValue(row, 0, String.valueOf(i + 1));
+            String[] invoiceLine = i < ctx.lineRows().size() ? ctx.lineRows().get(i) : null;
+            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
+            setCellValue(row, 0, idx);
             for (int c = 0; c < line.length && c < 9; c++) {
                 setCellValue(row, 1 + c, line[c]);
             }
@@ -1383,21 +1384,15 @@ public class DeliveryBookingService {
         int bodyStartRow = 11;
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 1 ? line[1] : "";
-            String qty = line.length > 6 ? line[6] : null;
-            String unit = line.length > 7 ? line[7] : null;
-            String unitPrice = line.length > 8 ? line[8] : null;
-            String total = line.length > 9 ? line[9] : null;
+            String idx = getIdxFromLine(line, 0, i + 1);
             setCellValue(row, 0, idx);
-            setCellValue(row, 1, name);
-            setCellValue(row, 2, qty);
-            setCellValue(row, 3, unit);
-            setCellValue(row, 4, unitPrice);
-            setCellValue(row, 5, total);
+            setCellValue(row, 1, getLineValueOrEmpty(line, 1));
+            setCellValue(row, 2, getLineValue(line, 6));
+            setCellValue(row, 3, getLineValue(line, 7));
+            setCellValue(row, 4, getLineValue(line, 8));
+            setCellValue(row, 5, getLineValue(line, 9));
         }
 
         var contractTotalAmount = sumLine(ctx.lineRows(), 9);
@@ -1430,35 +1425,24 @@ public class DeliveryBookingService {
         int bodyEndRow = 18;
         for (int i = 0; i < ctx.lineRows().size(); i++) {
             int currentRow = bodyStartRow + i + 1;
-            Row row = sheet.getRow(currentRow);
-            if (row == null) row = sheet.createRow(currentRow);
+            Row row = getOrCreateRow(sheet, currentRow);
             String[] line = ctx.lineRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 10 ? line[10] : "";
-            String composition = line.length > 3 ? line[3] : null;
-            String po = line.length > 2 ? line[2] : null;
-            String qty = line.length > 6 ? line[6] : null;
-            String unit = line.length > 7 ? line[7] : null;
-            String unitPrice = line.length > 8 ? line[8] : null;
-            String total = line.length > 9 ? line[9] : null;
+            String idx = getIdxFromLine(line, 0, i + 1);
             setCellValue(row, 0, idx + "、");
-            setCellValue(row, 1, name);
-            setCellValue(row, 3, qty);
-            setCellValue(row, 4, unit);
-            setCellValue(row, 5, unitPrice);
-            setCellValue(row, 6, total);
+            setCellValue(row, 1, getLineValueOrEmpty(line, 10));
+            setCellValue(row, 3, getLineValue(line, 6));
+            setCellValue(row, 4, getLineValue(line, 7));
+            setCellValue(row, 5, getLineValue(line, 8));
+            setCellValue(row, 6, getLineValue(line, 9));
 
-            Row detailRow1 = sheet.getRow(currentRow + 1);
-            if (detailRow1 == null) detailRow1 = sheet.createRow(currentRow + 1);
-            setCellValue(detailRow1, 1, composition);
+            Row detailRow1 = getOrCreateRow(sheet, currentRow + 1);
+            setCellValue(detailRow1, 1, getLineValue(line, 3));
 
-            Row detailRow2 = sheet.getRow(currentRow + 2);
-            if (detailRow2 == null) detailRow2 = sheet.createRow(currentRow + 2);
-            setCellValue(detailRow2, 1, "PO:" + po);
+            Row detailRow2 = getOrCreateRow(sheet, currentRow + 2);
+            setCellValue(detailRow2, 1, "PO:" + getLineValue(line, 2));
 
-            Row detailRow3 = sheet.getRow(currentRow + 3);
-            if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + (line.length > 1 ? line[1] : ""));
+            Row detailRow3 = getOrCreateRow(sheet, currentRow + 3);
+            setCellValue(detailRow3, 1, "BRAND: " + getLineValueOrEmpty(line, 1));
 
             bodyStartRow = currentRow + 3;
             if (i == ctx.lineRows().size() - 1){
@@ -1493,34 +1477,24 @@ public class DeliveryBookingService {
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
             int currentRow = bodyStartRow + i + 1;
-            Row row = sheet.getRow(currentRow);
-            if (row == null) row = sheet.createRow(currentRow);
+            Row row = getOrCreateRow(sheet, currentRow);
             String[] line = ctx.packingRows().get(i);
             String[] invoiceLine = ctx.lineRows().get(i);
-            String idx = String.valueOf(i + 1);
-            String name = invoiceLine.length > 10 ? invoiceLine[10] : "";
-            String composition = invoiceLine.length > 3 ? invoiceLine[3] : "";
-            String po = line.length > 2 && line[2] != null ? line[2] : "";
-            String qty = line.length > 3 ? line[3] : "";
-            String netWeight = line.length > 5 ? line[5] : "";
-            String grossWeight = line.length > 6 ? line[6] : "";
+            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
             setCellValue(row, 0, idx + "、");
-            setCellValue(row, 1, name);
-            setCellValue(row, 3, qty);
-            setCellValue(row, 5, netWeight);
-            setCellValue(row, 6, grossWeight);
+            setCellValue(row, 1, getLineValueOrEmpty(invoiceLine, 10));
+            setCellValue(row, 3, getLineValueOrEmpty(line, 3));
+            setCellValue(row, 5, getLineValueOrEmpty(line, 5));
+            setCellValue(row, 6, getLineValueOrEmpty(line, 6));
 
-            Row detailRow1 = sheet.getRow(currentRow + 1);
-            if (detailRow1 == null) detailRow1 = sheet.createRow(currentRow + 1);
-            setCellValue(detailRow1, 1, composition);
+            Row detailRow1 = getOrCreateRow(sheet, currentRow + 1);
+            setCellValue(detailRow1, 1, getLineValueOrEmpty(invoiceLine, 3));
 
-            Row detailRow2 = sheet.getRow(currentRow + 2);
-            if (detailRow2 == null) detailRow2 = sheet.createRow(currentRow + 2);
-            setCellValue(detailRow2, 1, "PO:" + po);
+            Row detailRow2 = getOrCreateRow(sheet, currentRow + 2);
+            setCellValue(detailRow2, 1, "PO:" + getLineValueOrEmpty(line, 2));
 
-            Row detailRow3 = sheet.getRow(currentRow + 3);
-            if (detailRow3 == null) detailRow3 = sheet.createRow(currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + (invoiceLine.length > 1 ? invoiceLine[1] : ""));
+            Row detailRow3 = getOrCreateRow(sheet, currentRow + 3);
+            setCellValue(detailRow3, 1, "BRAND: " + getLineValueOrEmpty(invoiceLine, 1));
             bodyStartRow = currentRow + 3;
             if (i == ctx.lineRows().size() - 1){
                 bodyEndRow = currentRow + 3;
@@ -1554,21 +1528,14 @@ public class DeliveryBookingService {
         int bodyStartRow = 11;
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            String name = line.length > 10 ? line[10] : "";
-            String po = line.length > 2 ? line[2] : null;
-            String qty = line.length > 6 ? line[6] : null;
-            String unit = line.length > 7 ? line[7] : null;
-            String unitPrice = line.length > 8 ? line[8] : null;
-            String total = line.length > 9 ? line[9] : null;
-            setCellValue(row, 1, name);
-            setCellValue(row, 2, po);
-            setCellValue(row, 3, qty);
-            setCellValue(row, 4, unit);
-            setCellValue(row, 5, unitPrice);
-            setCellValue(row, 7, total);
+            setCellValue(row, 1, getLineValueOrEmpty(line, 10));
+            setCellValue(row, 2, getLineValue(line, 2));
+            setCellValue(row, 3, getLineValue(line, 6));
+            setCellValue(row, 4, getLineValue(line, 7));
+            setCellValue(row, 5, getLineValue(line, 8));
+            setCellValue(row, 7, getLineValue(line, 9));
         }
 
         var totalQty = sumLine(ctx.lineRows(), 6);
@@ -1612,36 +1579,22 @@ public class DeliveryBookingService {
         shiftFixedAreaIfOverflow(declareSheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = declareSheet.getRow(bodyStartRow + i);
-            if (row == null) row = declareSheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(declareSheet, bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1); // A
-            String hs = line.length > 4 ? line[4] : null;                                      // B
-            String name = line.length > 1 ? line[1] : null;                                    // D
-            String qty = line.length > 6 ? line[6] : null;                                     // G
-            String unit = line.length > 7 ? line[7] : null;                                    // H
-            String unitPrice = line.length > 8 ? line[8] : null;                               // I
-            String total = line.length > 9 ? line[9] : null;                                   // J
-            String currency = ctx.currency();                                                   // K
-            String origin = line.length > 5 ? line[5] : null;                                  // L
-            String dest = ctx.destination();                                                    // M
-            String domesticSource = line.length > 12 ? line[12] : null;                         // O
-            String exemption = null;                                                            // R（无字段）
-            String composition = line.length > 3 ? line[3] : null;                              // S
-
-            setCellValue(row, 0, idx);              // A
-            setCellValue(row, 1, hs);               // B
-            setCellValue(row, 3, name);             // D
-            setCellValue(row, 6, qty);              // G
-            setCellValue(row, 7, unit);             // H
-            setCellValue(row, 8, unitPrice);        // I
-            setCellValue(row, 9, total);            // J
-            setCellValue(row, 10, currency);        // K
-            setCellValue(row, 11, origin);          // L
-            setCellValue(row, 12, dest);            // M
-            setCellValue(row, 14, domesticSource);  // O
-            setCellValue(row, 17, exemption);       // R
-            setCellValue(row, 18, composition);     // S
+            String idx = getIdxFromLine(line, 0, i + 1);
+            setCellValue(row, 0, idx);
+            setCellValue(row, 1, getLineValue(line, 4));
+            setCellValue(row, 3, getLineValue(line, 1));
+            setCellValue(row, 6, getLineValue(line, 6));
+            setCellValue(row, 7, getLineValue(line, 7));
+            setCellValue(row, 8, getLineValue(line, 8));
+            setCellValue(row, 9, getLineValue(line, 9));
+            setCellValue(row, 10, ctx.currency());
+            setCellValue(row, 11, getLineValue(line, 5));
+            setCellValue(row, 12, ctx.destination());
+            setCellValue(row, 14, getLineValue(line, 12));
+            setCellValue(row, 17, null);
+            setCellValue(row, 18, getLineValue(line, 3));
         }
     }
 
@@ -1662,19 +1615,14 @@ public class DeliveryBookingService {
         int bodyStartRow = 22;
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            String idx = line.length > 0 && line[0] != null ? line[0] : String.valueOf(i + 1);
-            String name = line.length > 1 ? line[1] : "";
-            String qty = line.length > 6 ? line[6] : null;
-            String unitPrice = line.length > 8 ? line[8] : null;
-            String total = line.length > 9 ? line[9] : null;
-            setCellValue(row, 2, idx);           // A: Marks and number
-            setCellValue(row, 3, name);          // D: Description of goods
-            setCellValue(row, 7, qty);           // H: Quantity
-            setCellValue(row, 9, unitPrice);     // J: Unit Price
-            setCellValue(row, 10, total);        // K: Amount
+            String idx = getIdxFromLine(line, 0, i + 1);
+            setCellValue(row, 2, idx);
+            setCellValue(row, 3, getLineValueOrEmpty(line, 1));
+            setCellValue(row, 7, getLineValue(line, 6));
+            setCellValue(row, 9, getLineValue(line, 8));
+            setCellValue(row, 10, getLineValue(line, 9));
         }
 
         var totalQty = sumLine(ctx.lineRows(), 6);
@@ -1701,26 +1649,18 @@ public class DeliveryBookingService {
         int bodyStartRow = 22;
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.packingRows().get(i);
-            // desc, width, comp, qty, unit, netW, grossW, vol, null
-            String idx = String.valueOf(i + 1);
-            String name = line.length > 1 ? line[0] : "";
-            String width = line.length > 2 ? line[1] : "";
-            String comp = line.length > 3 ? line[2] : "";
-            String qty = line.length > 4 ? line[3] : null;
-            String unit = line.length > 5 ? line[4] : null;
-            String netW = line.length > 6 ? line[5] : null;
-            String grossW = line.length > 7 ? line[6] : null;
-            setCellValue(row, 2, idx);          // D: Description of goods
-            setCellValue(row, 3, name);          // D: Description of goods
-            setCellValue(row, 4, width);          // D: Description of goods
-            setCellValue(row, 5, comp);          // D: Description of goods
-            setCellValue(row, 7, qty);           // H: Quantity
-            setCellValue(row, 8, unit);           // H: unit
-            setCellValue(row, 9, netW);     // J: Net Weight
-            setCellValue(row, 11, grossW);  // L: Gross Weight
+            String[] invoiceLine = i < ctx.lineRows().size() ? ctx.lineRows().get(i) : null;
+            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
+            setCellValue(row, 2, idx);
+            setCellValue(row, 3, getLineValueOrEmpty(line, 0));
+            setCellValue(row, 4, getLineValueOrEmpty(line, 1));
+            setCellValue(row, 5, getLineValueOrEmpty(line, 2));
+            setCellValue(row, 7, getLineValue(line, 3));
+            setCellValue(row, 8, getLineValue(line, 4));
+            setCellValue(row, 9, getLineValue(line, 5));
+            setCellValue(row, 11, getLineValue(line, 6));
         }
 
         var totalQty = sumLine(ctx.packingRows(), 3);
@@ -1748,19 +1688,13 @@ public class DeliveryBookingService {
         int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = sheet.getRow(bodyStartRow + i);
-            if (row == null) row = sheet.createRow(bodyStartRow + i);
+            Row row = getOrCreateRow(sheet, bodyStartRow + i);
             String[] line = ctx.lineRows().get(i);
-            String name = line.length > 1 ? line[1] : "";
-            String qty = line.length > 6 ? line[6] : null;
-            String unit = line.length > 7 ? line[7] : null;
-            String unitPrice = line.length > 8 ? line[8] : null;
-            String total = line.length > 9 ? line[9] : null;
-            setCellValue(row, 2, name);          // C: 品名及规格
-            setCellValue(row, 5, qty);           // F: 数量
-            setCellValue(row, 6, unit);          // G: 单位
-            setCellValue(row, 8, unitPrice);     // I: 单价及其条款
-            setCellValue(row, 9, total);         // J: 金额
+            setCellValue(row, 2, getLineValueOrEmpty(line, 1));
+            setCellValue(row, 5, getLineValue(line, 6));
+            setCellValue(row, 6, getLineValue(line, 7));
+            setCellValue(row, 8, getLineValue(line, 8));
+            setCellValue(row, 9, getLineValue(line, 9));
         }
 
         var contractTotalAmount = sumLine(ctx.lineRows(), 9);
@@ -1896,6 +1830,31 @@ public class DeliveryBookingService {
         if (unitCode == null || unitCode.isBlank()) return null;
         String label = dictionaryReader.getLabelIfExist("MaterialUnit", unitCode);
         return label != null && !label.isBlank() ? label : unitCode;
+    }
+
+    private String getLineValue(String[] line, int index) {
+        if (line == null || index < 0 || index >= line.length) return null;
+        return line[index];
+    }
+
+    private String getLineValueOrEmpty(String[] line, int index) {
+        String value = getLineValue(line, index);
+        return value != null ? value : "";
+    }
+
+    private String getIdxFromLine(String[] line, int index) {
+        String idx = getLineValue(line, index);
+        return idx != null && !idx.isBlank() ? idx : null;
+    }
+
+    private String getIdxFromLine(String[] line, int index, int fallbackIndex) {
+        String idx = getIdxFromLine(line, index);
+        return idx != null ? idx : String.valueOf(fallbackIndex);
+    }
+
+    private Row getOrCreateRow(Sheet sheet, int rowIndex) {
+        Row row = sheet.getRow(rowIndex);
+        return row != null ? row : sheet.createRow(rowIndex);
     }
 
     /** 校验并获取导出发票数据（供其他处复用） */
