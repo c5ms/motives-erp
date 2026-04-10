@@ -1,0 +1,395 @@
+<script setup lang="ts">
+import {computed, ref, watch} from "vue";
+import {Check, Close, Refresh} from "@element-plus/icons-vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import type {VasBomDto} from "@/application/model/dto/VasBomDto";
+import type {VasBomSkuDto} from "@/application/model/dto/VasBomSkuDto";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import type {VasBomItemStatus} from "@/application/model/dto/VasBomSkuDto";
+import vasBomApi from "@/application/api/vasBomApi";
+import Notifier from "@/framework/util/Notifier";
+import {useLoading} from "@/framework/util/UseLoading";
+import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import SysDictionary from "@/application/dictionary/SysDictionary";
+import BizDictionary from "@/application/dictionary/BizDictionary";
+
+const props = defineProps<{ vasBom: VasBomDto }>();
+const emit = defineEmits<{ saved: [] }>();
+
+const loading = useLoading();
+const skus = ref<VasBomSkuDto[]>([]);
+const showMaterialSelect = ref(false);
+const currentSku = ref<VasBomSkuDto | null>(null);
+const editingItemId = ref<number | null>(null);
+const editingData = ref<{ materialId?: number; usageName: string; quantity: number; remark: string }>({
+  usageName: '',
+  quantity: 1,
+  remark: ''
+});
+
+interface TreeNode {
+  id: string;
+  code?: string;
+  po?: string;
+  garmentColor?: string;
+  garmentSize?: string;
+  totalQuantity?: number;
+  materialCount?: number;
+  isSku: boolean;
+  material?: MaterialDto;
+  status?: VasBomItemStatus;
+  usageName?: string;
+  quantity?: number;
+  remark?: string;
+  isPurchased?: boolean;
+  vasBomItemId?: number;
+  isEditing?: boolean;
+}
+
+const canConfirm = (material?: MaterialDto, status?: VasBomItemStatus) => {
+  return material && status !== 'CONFIRMED';
+};
+
+const canRevoke = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+  return status === 'CONFIRMED' && !isPurchased;
+};
+
+const canModify = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+  return !isPurchased && status !== 'CONFIRMED';
+};
+
+const canDelete = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+  return !isPurchased && status !== 'CONFIRMED';
+};
+
+const treeData = computed<TreeNode[]>(() => {
+  return skus.value.map(sku => {
+    const skuNode: TreeNode = {
+      id: sku.code!,
+      code: sku.code,
+      po: sku.po,
+      garmentColor: sku.garmentColor,
+      garmentSize: sku.garmentSize,
+      totalQuantity: sku.totalQuantity,
+      materialCount: sku.configuredMaterials?.length || 0,
+      isSku: true
+    };
+
+    if (sku.configuredMaterials && sku.configuredMaterials.length > 0) {
+      const materialNodes: TreeNode[] = sku.configuredMaterials.map(m => ({
+        id: `item-${m.vasBomItemId}`,
+        material: m.material,
+        status: m.status,
+        usageName: m.usageName,
+        quantity: m.quantity,
+        remark: m.remark,
+        isPurchased: m.isPurchased,
+        vasBomItemId: m.vasBomItemId,
+        isSku: false,
+        isEditing: editingItemId.value === m.vasBomItemId
+      }));
+      return {...skuNode, children: materialNodes};
+    }
+
+    return skuNode;
+  });
+});
+
+const loadSkus = async () => {
+  try {
+    loading.startLoading();
+    skus.value = await vasBomApi.listSkus(props.vasBom.id!);
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleAddMaterial = (sku: VasBomSkuDto) => {
+  currentSku.value = sku;
+  editingItemId.value = null;
+  editingData.value = {usageName: '', quantity: 1, remark: ''};
+  showMaterialSelect.value = true;
+};
+
+const handleMaterialSelected = async (material: MaterialDto) => {
+  try {
+    loading.startLoading();
+    await vasBomApi.addItem({
+      vasBomId: props.vasBom.id!,
+      skuCode: currentSku.value!.code!,
+      materialId: material.id!,
+      usageName: editingData.value.usageName,
+      quantity: editingData.value.quantity,
+    });
+    Notifier.messageSuccess('已添加');
+    showMaterialSelect.value = false;
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleStartEdit = (node: TreeNode) => {
+  editingItemId.value = node.vasBomItemId!;
+  editingData.value = {
+    materialId: node.material?.id,
+    usageName: node.usageName || '',
+    quantity: node.quantity || 0,
+    remark: node.remark || ''
+  };
+};
+
+const handleCancelEdit = () => {
+  editingItemId.value = null;
+};
+
+const handleSaveEdit = async (node: TreeNode) => {
+  try {
+    loading.startLoading();
+    await vasBomApi.updateItem({
+      id: node.vasBomItemId!,
+      materialId: editingData.value.materialId,
+      usageName: editingData.value.usageName,
+      quantity: editingData.value.quantity,
+      remark: editingData.value.remark
+    });
+    Notifier.messageSuccess('已保存');
+    editingItemId.value = null;
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleConfirmItem = async (node: TreeNode) => {
+  await Notifier.messageConfirm('确认该物料配置？确认后将参与物料需求计算。');
+  try {
+    loading.startLoading();
+    await vasBomApi.confirmItem(props.vasBom.id!, node.vasBomItemId!);
+    Notifier.messageSuccess('已确认');
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleRevokeItem = async (node: TreeNode) => {
+  await Notifier.messageConfirm('撤销该物料配置？撤销后将不再参与物料需求计算。');
+  try {
+    loading.startLoading();
+    await vasBomApi.revokeItem(props.vasBom.id!, node.vasBomItemId!);
+    Notifier.messageSuccess('已撤销');
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleRemoveMaterial = async (node: TreeNode) => {
+  await Notifier.messageConfirm('确定删除该物料配置？');
+  try {
+    loading.startLoading();
+    await vasBomApi.removeItem(props.vasBom.id!, node.vasBomItemId!);
+    Notifier.messageSuccess('已删除');
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleClearSku = async (sku: VasBomSkuDto) => {
+  await Notifier.messageConfirm(`确定清空SKU ${sku.code} 的所有物料配置吗？`);
+  try {
+    loading.startLoading();
+    await vasBomApi.clearSku(props.vasBom.id!, sku.code!);
+    Notifier.messageSuccess('已清空');
+    emit('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+watch(() => props.vasBom.version, loadSkus, {immediate: true});
+</script>
+
+<template>
+  <app-panel title="SKU物料配置">
+    <template #buttons>
+      <el-button :icon="Refresh" :loading="loading.isLoading" size="small" @click="loadSkus">刷新</el-button>
+    </template>
+
+    <el-table
+      v-loading="loading.isLoading"
+      :data="treeData"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+      row-key="id"
+      border
+      default-expand-all
+      empty-text="请先添加订单并配置SKU维度"
+    >
+      <el-table-column label="SKU编码" width="100">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="font-semibold">{{ row.code }}</span>
+          <span v-else class="text-gray-300">-</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="订单号" width="100">
+        <template #default="{row}">
+          <span v-if="row.isSku">{{ row.po || '-' }}</span>
+          <span v-else class="text-gray-300">-</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="颜色" width="80">
+        <template #default="{row}">
+          <span v-if="row.isSku">{{ row.garmentColor || '-' }}</span>
+          <span v-else>{{ row.material?.color || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="尺码" width="80">
+        <template #default="{row}">
+          <span v-if="row.isSku">{{ row.garmentSize || '-' }}</span>
+          <span v-else class="text-gray-300">-</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="物料ID" width="70" align="right">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else>{{ row.material?.id }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="供应商品号" width="100">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else>{{ row.material?.supplierArticle || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="品名" width="120">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else>{{ row.material?.invoiceName || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="规格" width="80">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else>{{ row.material?.specification || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="成分" width="100">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else>{{ row.material?.composition || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="价格" width="90">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <span v-else-if="row.material">
+            {{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}
+          </span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="用料名称" width="100">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <rich-cell-editor
+            v-else-if="row.isEditing"
+            v-model="editingData.usageName"
+            :is-editing="true"
+            type="text"
+          />
+          <span v-else class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.usageName || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column align="right" label="数量" width="70">
+        <template #default="{row}">
+          <span v-if="row.isSku">{{ row.totalQuantity }}</span>
+          <rich-cell-editor
+            v-else-if="row.isEditing"
+            v-model="editingData.quantity"
+            :is-editing="true"
+            type="number"
+            :precision="0"
+          />
+          <span v-else class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.quantity }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="确认状态" width="80">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <app-dict-render v-else :dictionary="SysDictionary.VasBomItemStatus" :value="row.status"/>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="采购状态" width="70">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <el-tag v-else :type="row.isPurchased ? 'success' : 'info'" size="small">
+            {{ row.isPurchased ? '已采购' : '待采购' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="备注" min-width="80">
+        <template #default="{row}">
+          <span v-if="row.isSku" class="text-gray-300">-</span>
+          <rich-cell-editor
+            v-else-if="row.isEditing"
+            v-model="editingData.remark"
+            :is-editing="true"
+            type="text"
+          />
+          <span v-else class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.remark || '-' }}</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column v-if="vasBom.$action?.addItem" label="操作" width="150" fixed="right">
+        <template #default="{row}">
+          <template v-if="row.isSku">
+            <el-button-group size="small">
+              <el-button type="primary" @click="handleAddMaterial(skus.find(s => s.code === row.code)!)">添加</el-button>
+              <el-button v-if="row.materialCount > 0" type="danger" @click="handleClearSku(skus.find(s => s.code === row.code)!)">清空</el-button>
+            </el-button-group>
+          </template>
+          <template v-else-if="row.isEditing">
+            <el-button-group size="small">
+              <el-button type="primary" @click="handleSaveEdit(row)">
+                <el-icon><Check /></el-icon>保存
+              </el-button>
+              <el-button @click="handleCancelEdit">
+                <el-icon><Close /></el-icon>取消
+              </el-button>
+            </el-button-group>
+          </template>
+          <template v-else>
+            <el-button-group size="small">
+              <el-button v-if="canConfirm(row.material, row.status)" type="success" @click="handleConfirmItem(row)">确认</el-button>
+              <el-button v-if="canRevoke(row.status, row.isPurchased)" type="warning" @click="handleRevokeItem(row)">撤销</el-button>
+              <el-button v-if="canModify(row.status, row.isPurchased)" type="primary" @click="handleStartEdit(row)">编辑</el-button>
+              <el-button v-if="canDelete(row.status, row.isPurchased)" type="danger" @click="handleRemoveMaterial(row)">删除</el-button>
+            </el-button-group>
+          </template>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <material-select-window
+      v-model="showMaterialSelect"
+      @change="handleMaterialSelected"
+    />
+  </app-panel>
+</template>

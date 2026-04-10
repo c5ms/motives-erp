@@ -67,6 +67,10 @@
             <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
             <el-button v-else :icon="Document" link @click="handleCreateBom(row)">去创建</el-button>
           </el-table-column>
+          <el-table-column label="随单物料" prop="vasBom.no" width="130" v-slot="{row}">
+            <vas-bom-link v-if="row.vasBom?.id && row.vasBom?.no" :id="row.vasBom.id" :display="row.vasBom.no"/>
+            <el-button v-else :icon="Document" link @click="handleCreateVasBom(row)">去创建</el-button>
+          </el-table-column>
           <el-table-column label="预算单" prop="bulkBudget.no" width="130" v-slot="{row}">
             <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
             <el-button v-else :icon="Document" link @click="handleCreateBudget(row)">去创建</el-button>
@@ -185,6 +189,7 @@ import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts
 import AppPage from "@/framework/layout/AppPage.vue";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import {useRouter} from "vue-router";
+import VasBomLink from "@/application/view/support/link/VasBomLink.vue";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
@@ -302,6 +307,18 @@ const handleCreateBudget = (bulkOrder: BulkOrderDto) => {
     styleId: bulkOrder.styleId,
   })
   router.push({name: SystemPages.bulk_budget_mgr});
+};
+
+const handleCreateVasBom = (bulkOrder: BulkOrderDto) => {
+  if (!bulkOrder?.id) {
+    return;
+  }
+  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_VAS_BOM, {
+    bulkOrderId: bulkOrder.id,
+    customerId: bulkOrder.customer?.id,
+    styleId: bulkOrder.styleId,
+  })
+  router.push({name: SystemPages.vas_bom_mgr});
 };
 
 onBackToList(() => queryBulkOrder())

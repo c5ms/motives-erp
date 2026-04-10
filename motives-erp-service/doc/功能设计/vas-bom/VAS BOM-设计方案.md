@@ -6,14 +6,13 @@
 
 ### 1.1 背景
 
-客户会发来一种 VAS（Value Added Service）物料清单，是根据订单 SKU 说明要使用多少纸箱、多少吊牌等随单物料。它们的特点是不像 BulkBOM 那样根据单耗 × SKU 数量得出物料需求，而是固定的采购数量。用户会指定一些订单 SKU 的打包要求，可能根据不同的打包需要不同的物料。
+客户会发来一种 VAS（Value Added Service）物料清单，是根据订单 SKU 说明要使用多少纸箱、多少吊牌等随单物料。它们的特点是不像 BulkBOM 那样根据单耗 × SKU 数量得出物料需求，而是固定的采购数量。
 
-例如：A 订单 36s 200 件打包成 A 包装，给 xx 门店，需要 3 个纸箱，200 个吊牌（吊牌印刷"xxx价格"）。而且客户会经常变更这些 VAS 随单物料，今天送 A 门店，明天送 B 门店。这种就是经销商为我们的上游客户的情况。
+例如：A 订单 36s SKU 需要 3 个纸箱，200 个吊牌（吊牌印刷"xxx价格"）。而且客户会经常变更这些 VAS 随单物料。
 
 ### 1.2 目标
 
 - 支持固定采购数量的随单物料需求管理
-- 支持分包管理（一个订单 SKU 可以拆分到多个包）
 - 支持需求变更跟踪和采购进度跟踪
 - 与 BulkBOM 分开不同业务线，独立管理
 
@@ -21,7 +20,6 @@
 
 **做什么**：
 - 创建和管理 VAS BOM（随单物料清单）
-- 支持分包管理（A 包、B 包等）
 - 生成物料需求，复用现有采购链路
 - 跟踪采购进度
 
@@ -61,13 +59,16 @@ VasBom
   └── VasBomItem (物料需求行)
         ├── material (物料)
         ├── bulkOrderItem (订单SKU)
-        ├── packageCode (分包标识)
         └── quantity (固定数量)
               ↓
-        MaterialRequest (物料需求，一对一)
-              ├── demandQty = VasBomItem.quantity
+        MaterialRequest (物料需求，按物料合并)
+              ├── vasBom (聚合根)
+              ├── material (物料)
+              ├── demandQty = SUM(items.quantity)
               ├── purchaseQty (已采购数量)
-              └── isCompleted (采购完成标记)
+              └── items: List<MaterialRequestItem>
+                    ├── MaterialRequestItem 1 (VasBomItem A, SKU A, qty)
+                    └── MaterialRequestItem 2 (VasBomItem B, SKU B, qty)
               ↓
         MaterialPurchaseSchedule (采购计划)
               ↓
@@ -82,7 +83,7 @@ VasBom
 |------|------|------|----------|
 | 上游 | BulkOrder | 订单信息、SKU 信息 | 注入 Repository |
 | 上游 | Material | 物料主数据 | 注入 Repository |
-| 下游 | MaterialRequest | 物料需求 | VasBomItem 一对一生成 |
+| 下游 | MaterialRequest | 物料需求 | 按物料合并生成 |
 | 下游 | MaterialPurchaseSchedule | 采购计划 | 复用现有流程 |
 
 ---
@@ -118,33 +119,18 @@ public class VasBom extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private VasBomStatus status = VasBomStatus.DRAFT;
 
-    @Column(name = "is_purchased", columnDefinition = "boolean default false")
-    private Boolean isPurchased = false;
-
     @Column(name = "remark")
     private String remark;
 
     @OneToMany(mappedBy = "vasBom", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VasBomItem> items = new ArrayList<>();
 
-    public void confirm() {
-        AssertionUtils.must(this.status == VasBomStatus.DRAFT, "只有草稿状态才能确认");
-        AssertionUtils.must(!this.items.isEmpty(), "物料需求行不能为空");
-        this.status = VasBomStatus.CONFIRMED;
+    public void submit() {
+        this.status = VasBomStatus.EFFECTIVE;
     }
 
-    public void revoke() {
-        AssertionUtils.must(this.status == VasBomStatus.CONFIRMED, "只有已确认状态才能撤销");
-        AssertionUtils.must(!this.isPurchased, "已采购状态不能撤销");
-        this.status = VasBomStatus.DRAFT;
-    }
-
-    public boolean isConfirmed() {
-        return this.status == VasBomStatus.CONFIRMED;
-    }
-
-    public void markPurchased() {
-        this.isPurchased = this.items.stream().allMatch(VasBomItem::getIsPurchased);
+    public boolean isEffective() {
+        return this.status == VasBomStatus.EFFECTIVE;
     }
 }
 ```
@@ -168,9 +154,6 @@ public class VasBomItem extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_order_item_id")
     private BulkOrderItem bulkOrderItem;
 
-    @Column(name = "package_code", length = 20)
-    private String packageCode;
-
     @Column(name = "quantity", precision = 19, scale = 4)
     private BigDecimal quantity = BigDecimal.ZERO;
 
@@ -184,6 +167,20 @@ public class VasBomItem extends AbstractDomainRoot {
         this.isPurchased = purchasedQty != null 
             && purchasedQty.compareTo(this.quantity) >= 0;
     }
+
+    /**
+     * 是否可以修改物料
+     */
+    public boolean canModifyMaterial() {
+        return !Boolean.TRUE.equals(this.isPurchased);
+    }
+
+    /**
+     * 是否可以删除
+     */
+    public boolean canDelete() {
+        return !Boolean.TRUE.equals(this.isPurchased);
+    }
 }
 ```
 
@@ -191,8 +188,8 @@ public class VasBomItem extends AbstractDomainRoot {
 
 ```java
 public enum VasBomStatus implements DomainEnum {
-    DRAFT,      
-    CONFIRMED   
+    DRAFT,      // 草稿
+    EFFECTIVE   // 已生效
 }
 ```
 
@@ -212,101 +209,106 @@ public class MaterialRequest extends AbstractDomainRoot {
     private BulkMaterial bulkMaterial;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vas_bom_item_id")
-    private VasBomItem vasBomItem;
+    @JoinColumn(name = "vas_bom_id")
+    private VasBom vasBom;
 
     @Embedded
     private MaterialRequestQuantity quantity = MaterialRequestQuantity.empty();
+
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialRequestItem> items = new ArrayList<>();
 
     @Column(name = "is_completed", columnDefinition = "boolean default false")
     private Boolean isCompleted = false;
 
     public boolean isVasScenario() {
-        return vasBomItem != null;
-    }
-
-    @PrePersist
-    @PreUpdate
-    public void tidy() {
-        if (isVasScenario() && bulkBom != null) {
-            throw new IllegalStateException("VAS 场景与大货场景不能同时存在");
-        }
-        if (isVasScenario() && bulkMaterial != null) {
-            throw new IllegalStateException("VAS 场景与大货物料不能同时存在");
-        }
-    }
-
-    public void syncToVasBomItem() {
-        if (vasBomItem != null) {
-            vasBomItem.updatePurchasedQty(this.quantity.getPurchaseQty());
-        }
+        return vasBom != null;
     }
 }
 ```
 
-#### MaterialPurchaseSchedule（采购计划 - 扩展）
+#### MaterialRequestItem（物料需求明细 - 扩展）
 
 ```java
 @Entity
-@Table(name = "material_purchase_schedule")
-public class MaterialPurchaseSchedule extends AbstractDomainRoot {
+@Table(name = "material_request_item")
+public class MaterialRequestItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "request_id")
-    private MaterialRequest request;
+    @JoinColumn(name = "plan_id")
+    private MaterialRequest plan;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_id")
+    private Material material;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vas_bom_item_id")
     private VasBomItem vasBomItem;
 
-    @PrePersist
-    @PreUpdate
-    public void tidy() {
-        if (request != null && request.isVasScenario()) {
-            this.vasBomItem = request.getVasBomItem();
-        }
+    @Column(name = "demand_qty")
+    private BigDecimal demandQty = BigDecimal.ZERO;
+
+    public static MaterialRequestItem create(VasBomItem vasBomItem) {
+        var item = new MaterialRequestItem();
+        item.material = vasBomItem.getMaterial();
+        item.vasBomItem = vasBomItem;
+        item.demandQty = vasBomItem.getQuantity();
+        return item;
     }
 }
 ```
 
 ### 3.2 关系说明
 
-**VasBomItem 与 MaterialRequest 是一对一关系**：
+**VasBomItem 与 MaterialRequest 是多对一关系（按物料合并）**：
 
-| VasBomItem | MaterialRequest |
-|------------|-----------------|
-| 一个物料需求行 | 对应一个物料需求 |
-| quantity | demandQty |
-| isPurchased | isCompleted |
+| VasBomItem | MaterialRequest | MaterialRequestItem |
+|------------|-----------------|---------------------|
+| 多个物料需求行（相同物料） | 合并为一个物料需求 | 每个 VasBomItem 对应一个明细 |
+| quantity | demandQty = SUM(items.quantity) | demandQty = VasBomItem.quantity |
+| isPurchased | isCompleted | 从 plan.purchaseQty 计算 |
+
+**合并维度**：按 `(vasBom + material)` 合并，相同物料的 VasBomItem 合并到同一个 MaterialRequest。
 
 **设计理由**：
-1. VAS 场景是固定数量，不需要按订单 SKU 汇总
-2. 一对一关系便于跟踪每个物料行的采购进度
-3. 与 BulkBOM 的多对一关系区分开
+1. 与 BulkBOM 合并模式一致，便于采购集中管理
+2. 通过 MaterialRequestItem 保留明细，可追踪每个 VasBomItem 的采购进度
+3. 相同物料合并后，采购合同更简洁
 
 ### 3.3 状态设计
 
 **状态流转图**：
 
 ```
-[草稿 DRAFT] --确认--> [已确认 CONFIRMED]
-[已确认 CONFIRMED] --撤销--> [草稿 DRAFT]
+[草稿 DRAFT] --提交--> [已生效 EFFECTIVE]
 ```
 
-**状态明细表**：
+**VasBom 状态规则表**：
 
-| 状态值 | 含义 | 可执行操作 |
-|--------|------|------------|
-| DRAFT | 草稿 | 编辑基本信息、编辑物料行、删除、确认 |
-| CONFIRMED | 已确认 | 生成物料需求、撤销（未采购时） |
+| 操作 | DRAFT | EFFECTIVE |
+|------|-------|-----------|
+| 编辑基本信息 | ✅ | ❌ |
+| 编辑物料行 | ✅ | ❌ |
+| 删除物料行 | ✅ | ❌ |
+| 删除 VAS BOM | ✅ | ❌ |
+| 提交生效 | ✅ | ❌ |
+| 计算物料需求 | ❌ | ✅ |
 
-**采购状态**：使用独立的 `isPurchased` 字段，与状态枚举分离。
+**VasBomItem 修改规则表**：
 
-**状态判断逻辑**：
-- `VasBom.isPurchased` = 所有 Item 都已采购完成
-- `VasBomItem.isPurchased` = 已采购数量 >= 计划数量
+| 操作 | 未采购 (isPurchased=false) | 已采购 (isPurchased=true) |
+|------|---------------------------|--------------------------|
+| 修改物料 | ✅ | ❌ |
+| 修改数量 | ✅ | ✅（重算需求） |
+| 删除 | ✅ | ❌ |
+
+**采购状态判断逻辑**：
+- `VasBomItem.isPurchased` = 已采购数量 >= 计划数量（由 PurchaseManager 同步）
 
 ### 3.4 业务规则
+
+**基本校验规则**：
 
 | 规则名称 | 规则描述 | 校验时机 | 实现位置 |
 |----------|----------|----------|----------|
@@ -314,11 +316,32 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 | 订单关联 | VAS BOM 必须关联订单 | 创建时 | Service |
 | 物料必填 | 物料需求行必须关联物料主数据 | 保存时 | Service |
 | 数量必填 | 物料需求行的数量必须大于 0 | 保存时 | Service |
-| 草稿可编辑 | 仅草稿状态可编辑 | 编辑时 | Service |
-| 草稿可删除 | 仅草稿状态可删除 | 删除时 | Service |
-| 确认校验 | 确认时物料行不能为空 | 确认时 | 实体 |
-| 撤销校验 | 已采购状态不能撤销 | 撤销时 | 实体 |
-| 采购状态同步 | 收料后同步更新 Item 和 BOM 的采购状态 | 收料时 | Manager |
+
+**物料需求计算规则**：
+
+| 规则名称 | 规则描述 |
+|----------|----------|
+| 计算前置条件 | VAS BOM 必须为已生效状态 |
+| 触发方式 | 人工点击"计算物料需求"按钮，不自动触发 |
+| 合并策略 | 相同物料的 VasBomItem 合并到同一个 MaterialRequest |
+| 明细保留 | 每个 VasBomItem 对应一个 MaterialRequestItem |
+| 需求数量 | demandQty = SUM(VasBomItem.quantity) |
+| 清理策略 | 不存在的物料自动清理对应的 MaterialRequest |
+| 生产需求 | 不计算（VAS 物料不参与生产发料） |
+
+**物料修改限制规则**：
+
+| 规则名称 | 规则描述 | 实现位置 |
+|----------|----------|----------|
+| 已采购不可改物料 | isPurchased=true 时不允许修改物料字段 | VasBomItem.canModifyMaterial() |
+| 已采购不可删除 | isPurchased=true 时不允许删除物料行 | VasBomItem.canDelete() |
+| 数量修改允许 | 始终允许修改数量，修改后需重新计算需求 | Service |
+
+**采购状态同步规则**：
+
+| 规则名称 | 规则描述 | 实现位置 |
+|----------|----------|----------|
+| 采购完成同步 | MaterialRequest.isCompleted=true 时同步到 VasBomItem | PurchaseManager |
 
 ### 3.5 接口设计
 
@@ -329,8 +352,7 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 | /api/vasBom.delete | POST | 删除 VAS BOM（仅草稿） |
 | /api/vasBom.getById | GET | 获取 VAS BOM 详情 |
 | /api/vasBom.query | GET | 分页查询 VAS BOM |
-| /api/vasBom.confirm | POST | 确认 VAS BOM |
-| /api/vasBom.revoke | POST | 撤销 VAS BOM |
+| /api/vasBom.submit | POST | 提交生效 VAS BOM |
 | /api/vasBom.saveItems | POST | 保存物料需求行 |
 | /api/vasBom.calculateMaterialRequest | POST | 生成物料需求 |
 | /api/vasBom.listMaterialRequests | GET | 查询物料需求列表 |
@@ -341,49 +363,119 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
 ### 4.1 物料需求生成逻辑
 
+**扩展 MaterialCalculator，新增 VAS 场景计算方法**：
+
+```java
+@Component
+public class MaterialCalculator {
+
+    // ==================== VAS 采购物料需求计算 ====================
+
+    /**
+     * 计算 VAS 物料需求（基于 VAS BOM）
+     * <p>
+     * 触发场景：VAS BOM 生效后，人工触发计算。
+     * 合并策略：按物料合并，相同物料的 VasBomItem 合并到同一个 MaterialRequest。
+     * </p>
+     *
+     * @param vasBom VAS 物料清单
+     * @return 计算结果
+     */
+    public PurchaseDemandResult calculatePurchaseDemand(VasBom vasBom) {
+        // 1. 获取现有需求
+        var existingRequests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+        var existingMap = existingRequests.stream()
+            .collect(Collectors.toMap(r -> r.getMaterial().getId(), r -> r));
+
+        // 2. 按 VasBomItem 的物料分组
+        var itemGroups = vasBom.getItems().stream()
+            .collect(Collectors.groupingBy(item -> item.getMaterial().getId()));
+
+        // 3. 合并更新
+        var savedRequests = new ArrayList<MaterialRequest>();
+        var processedMaterialIds = new HashSet<Long>();
+
+        for (var entry : itemGroups.entrySet()) {
+            var materialId = entry.getKey();
+            var vasBomItems = entry.getValue();
+            processedMaterialIds.add(materialId);
+
+            var requestItems = vasBomItems.stream()
+                .map(MaterialRequestItem::create)
+                .toList();
+
+            var existing = existingMap.get(materialId);
+            if (existing != null) {
+                existing.setItems(requestItems);
+                savedRequests.add(materialRequestRepository.save(existing));
+            } else {
+                var request = createPurchaseRequest(vasBom, requestItems);
+                savedRequests.add(materialRequestRepository.save(request));
+            }
+        }
+
+        // 4. 清理无效需求
+        var removedCount = 0;
+        for (var existing : existingRequests) {
+            if (!processedMaterialIds.contains(existing.getMaterial().getId())) {
+                removePurchaseRequest(existing);
+                removedCount++;
+            }
+        }
+
+        return new PurchaseDemandResult(savedRequests, removedCount);
+    }
+
+    /**
+     * 删除 VAS 物料需求
+     */
+    public int removePurchaseDemand(VasBom vasBom) {
+        var requests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+        for (var request : requests) {
+            removePurchaseRequest(request);
+        }
+        return requests.size();
+    }
+
+    private MaterialRequest createPurchaseRequest(VasBom vasBom, List<MaterialRequestItem> items) {
+        var material = items.get(0).getMaterial();
+        var request = new MaterialRequest();
+        request.setVasBom(vasBom);
+        request.setMaterial(material);
+        request.setSupplier(material.getSupplier());
+        request.setBulkOrder(vasBom.getBulkOrder());
+        request.setCustomer(vasBom.getCustomer());
+        request.setStyle(vasBom.getStyle());
+        request.setItems(items);
+        return request;
+    }
+}
+```
+
+**VasBomService 调用入口**：
+
 ```java
 @Service
 public class VasBomService {
 
+    private final MaterialCalculator materialCalculator;
+
+    /**
+     * 计算物料需求（人工触发）
+     * <p>
+     * 前置条件：VAS BOM 必须为已确认状态
+     * 计算内容：采购需求（按物料合并），不计算生产需求
+     * </p>
+     */
     @Transactional
     public List<MaterialRequest> calculateMaterialRequest(Long vasBomId) {
         var vasBom = vasBomRepository.require(vasBomId);
-        AssertionUtils.must(vasBom.isConfirmed(), "只有已确认状态才能生成物料需求");
-
-        var savedRequests = new ArrayList<MaterialRequest>();
-
-        for (var item : vasBom.getItems()) {
-            var requestOpt = materialRequestRepository.findByVasBomItem_Id(item.getId());
-            
-            MaterialRequest request;
-            if (requestOpt.isPresent()) {
-                request = requestOpt.get();
-                var newQuantity = request.getQuantity().withDemandQty(item.getQuantity());
-                request.setQuantity(newQuantity);
-            } else {
-                request = createMaterialRequest(item);
-            }
-            
-            savedRequests.add(materialRequestRepository.save(request));
-        }
-
-        return savedRequests;
-    }
-
-    private MaterialRequest createMaterialRequest(VasBomItem item) {
-        var request = new MaterialRequest();
-        request.setVasBomItem(item);
-        request.setMaterial(item.getMaterial());
-        request.setSupplier(item.getMaterial().getSupplier());
-        request.setBulkOrder(item.getVasBom().getBulkOrder());
-        request.setCustomer(item.getVasBom().getCustomer());
-        request.setStyle(item.getVasBom().getStyle());
         
-        var quantity = MaterialRequestQuantity.empty();
-        quantity.setDemandQty(item.getQuantity());
-        request.setQuantity(quantity);
+        // 校验状态：只有已生效状态才能计算
+        AssertionUtils.must(vasBom.isEffective(), "只有已生效状态才能计算物料需求");
         
-        return request;
+        var result = materialCalculator.calculatePurchaseDemand(vasBom);
+        return result.savedRequests();
     }
 }
 ```
@@ -442,13 +534,14 @@ public class PurchaseManager {
     }
 
     private void refreshVasBomPurchaseProgress(MaterialRequest request) {
-        var item = request.getVasBomItem();
-        item.updatePurchasedQty(request.getQuantity().getPurchaseQty());
-        vasBomItemRepository.save(item);
-
-        var vasBom = item.getVasBom();
-        vasBom.markPurchased();
-        vasBomRepository.save(vasBom);
+        // 更新 VasBomItem 的采购状态
+        for (var item : request.getItems()) {
+            var vasBomItem = item.getVasBomItem();
+            if (vasBomItem != null) {
+                vasBomItem.updatePurchasedQty(request.getQuantity().getPurchaseQty());
+                vasBomItemRepository.save(vasBomItem);
+            }
+        }
     }
 }
 ```
@@ -459,7 +552,26 @@ public class PurchaseManager {
 
 ### 4.3 变更处理逻辑
 
-**场景 1：用户修改 VasBomItem.quantity**
+**场景 1：用户修改 VasBomItem 物料**
+
+```java
+@Service
+public class VasBomService {
+
+    @Transactional
+    public void updateItemMaterial(Long itemId, Material newMaterial) {
+        var item = vasBomItemRepository.require(itemId);
+        
+        // 校验：已采购不允许修改物料
+        AssertionUtils.must(item.canModifyMaterial(), "已采购的物料不允许修改");
+        
+        item.setMaterial(newMaterial);
+        vasBomItemRepository.save(item);
+    }
+}
+```
+
+**场景 2：用户修改 VasBomItem.quantity**
 
 ```java
 @Service
@@ -468,27 +580,20 @@ public class VasBomService {
     @Transactional
     public void updateItemQuantity(Long itemId, BigDecimal newQuantity) {
         var item = vasBomItemRepository.require(itemId);
-        var oldQuantity = item.getQuantity();
+        var vasBom = item.getVasBom();
         
         item.setQuantity(newQuantity);
         vasBomItemRepository.save(item);
 
-        if (item.getVasBom().isConfirmed()) {
-            var request = materialRequestRepository.requireByVasBomItem_Id(itemId);
-            var newRequestQty = request.getQuantity().withDemandQty(newQuantity);
-            request.setQuantity(newRequestQty);
-            materialRequestRepository.save(request);
-
-            if (newQuantity.compareTo(oldQuantity) < 0) {
-                log.warn("VAS物料数量减少，可能需要调整采购计划: itemId={}, old={}, new={}", 
-                    itemId, oldQuantity, newQuantity);
-            }
+        if (vasBom.isEffective()) {
+            // 重新计算物料需求（合并模式需要重新汇总）
+            calculateMaterialRequest(vasBom.getId());
         }
     }
 }
 ```
 
-**场景 2：用户删除 VasBomItem**
+**场景 3：用户删除 VasBomItem**
 
 ```java
 @Service
@@ -497,22 +602,19 @@ public class VasBomService {
     @Transactional
     public void removeItem(Long itemId) {
         var item = vasBomItemRepository.require(itemId);
+        
+        // 校验：已采购不允许删除
+        AssertionUtils.must(item.canDelete(), "已采购的物料不允许删除");
+        
         var vasBom = item.getVasBom();
-        
-        AssertionUtils.must(vasBom.getStatus() == VasBomStatus.DRAFT, "只有草稿状态才能删除物料行");
-        
-        materialRequestRepository.findByVasBomItem_Id(itemId)
-            .ifPresent(request -> {
-                if (request.hasPurchaseAny()) {
-                    request.clear();
-                    materialRequestRepository.save(request);
-                } else {
-                    materialRequestRepository.delete(request);
-                }
-            });
-        
+
         vasBom.getItems().remove(item);
         vasBomItemRepository.delete(item);
+
+        if (vasBom.isEffective()) {
+            // 重新计算物料需求
+            calculateMaterialRequest(vasBom.getId());
+        }
     }
 }
 ```
@@ -537,7 +639,6 @@ BulkBom 使用 `mrpDirty` 标记来判断是否需要重算物料需求，原因
 |------|----------|------|------|
 | 是否需要记录物料需求的变更历史 | 变更跟踪功能 | ☑ 已确认 | 暂不实现 |
 | 是否需要支持物料调拨 | 采购进度跟踪 | ☑ 已确认 | 暂不实现 |
-| packageCode 是否需要预定义可选值 | 前端输入 | ☑ 已确认 | MVP 自由输入 |
 
 ---
 
@@ -548,11 +649,11 @@ BulkBom 使用 `mrpDirty` 标记来判断是否需要重算物料需求，原因
 - [ ] 创建 VasBom 实体
 - [ ] 创建 VasBomItem 实体（含 isPurchased 字段）
 - [ ] 创建 VasBomStatus 枚举
-- [ ] 扩展 MaterialRequest 实体（添加 vasBomItem 字段）
-- [ ] 扩展 MaterialPurchaseSchedule 实体（添加 vasBomItem 字段）
+- [ ] 扩展 MaterialRequest 实体（添加 vasBom 字段）
+- [ ] 扩展 MaterialRequestItem 实体（添加 vasBomItem 字段）
 - [ ] 创建 VasBomRepository
 - [ ] 创建 VasBomItemRepository
-- [ ] MaterialRequestRepository 添加 findByVasBomItem_Id 方法
+- [ ] MaterialRequestRepository 添加 findByVasBom_Id 方法
 
 ### Step 2：应用层逻辑调整
 
@@ -562,10 +663,9 @@ BulkBom 使用 `mrpDirty` 标记来判断是否需要重算物料需求，原因
 - [ ] 创建 VasBomDto、VasBomItemDto
 - [ ] 创建 VasBomQuery
 - [ ] 实现业务规则校验逻辑
-- [ ] 实现生成物料需求逻辑（一对一关系）
+- [ ] 实现生成物料需求逻辑（按物料合并）
 - [ ] 扩展 PurchaseManager（添加 refreshVasBomPurchaseProgress 方法）
 - [ ] 在 PurchaseManager.completePurchase/pendingPurchase 中集成 VAS 场景
-- [ ] 实现 VasBomItem 删除时的 MaterialRequest 清理逻辑
 
 ### Step 3：前端UI适配调整
 
@@ -580,7 +680,7 @@ BulkBom 使用 `mrpDirty` 标记来判断是否需要重算物料需求，原因
 ### Step 4：集成与验收
 
 - [ ] 完成与 BulkOrder 的集成
-- [ ] 完成与 MaterialRequest 的集成（一对一关系验证）
+- [ ] 完成与 MaterialRequest 的集成（按物料合并验证）
 - [ ] 完成与 MaterialPurchaseSchedule 的集成
 - [ ] 完成采购状态同步逻辑验证
 - [ ] 端到端测试验证

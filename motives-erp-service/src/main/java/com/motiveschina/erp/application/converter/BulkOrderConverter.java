@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.VasBomVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -45,6 +46,8 @@ public class BulkOrderConverter {
     private void enrichId(BulkOrder bulkOrder, BulkOrderDto dto) {
         dto.setCustomerId(bulkOrder.getCustomer() != null ? bulkOrder.getCustomer().getId() : null);
         dto.setBomId(bulkOrder.getBom() != null ? bulkOrder.getBom().getId() : null);
+        dto.setVasBomId(bulkOrder.getVasBom() != null ? bulkOrder.getVasBom().getId() : null);
+        dto.setVasBom(Optional.ofNullable(bulkOrder.getVasBom()).map(v -> modelMapper.map(v, VasBomVo.class)).orElse(null));
         dto.setTakingFactoryId(bulkOrder.getTakingFactory() != null ? bulkOrder.getTakingFactory().getId() : null);
         dto.setTakingFactory(Optional.ofNullable(bulkOrder.getTakingFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
         dto.setQuotationId(bulkOrder.getQuotation() != null ? bulkOrder.getQuotation().getId() : null);

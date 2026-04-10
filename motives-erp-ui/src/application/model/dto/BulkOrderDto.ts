@@ -35,6 +35,12 @@ export interface BulkOrderDto {
   quotation?: Partial<BulkQuotationDto>;
   bomId?: number;
   bom?: Partial<BulkBomDto>;
+  vasBomId?: number;
+  vasBom?: {
+    id?: number;
+    no?: string;
+    status?: string;
+  };
   budget?: Partial<BulkBudgetDto>;
   budgetItem?: Partial<BulkBudgetItemDto>;
   technicId?: number;

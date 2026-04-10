@@ -31,6 +31,20 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.vasBom,
+        MaterialRequest.Fields.items
+    })
+    List<MaterialRequest> findByVasBom_Id(@Param("vasBomId") Long vasBomId);
+
+    @EntityGraph(attributePaths = {
+        MaterialRequest.Fields.material,
+        MaterialRequest.Fields.supplier,
+        MaterialRequest.Fields.customer,
+        MaterialRequest.Fields.style,
+        MaterialRequest.Fields.bulkOrder,
+        MaterialRequest.Fields.bulkBom,
+        MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.vasBom,
         MaterialRequest.Fields.items
     })
     List<MaterialRequest> findByBulkBom_Id(@Param("bulkBomId") Long bulkBomId);
@@ -46,6 +60,7 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.vasBom,
         MaterialRequest.Fields.items
     })
     Page<MaterialRequest> findAll(@Nullable Specification<MaterialRequest> spec, @NotNull Pageable pageable);
@@ -58,6 +73,7 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
         MaterialRequest.Fields.bulkOrder,
         MaterialRequest.Fields.bulkBom,
         MaterialRequest.Fields.bulkMaterial,
+        MaterialRequest.Fields.vasBom,
         MaterialRequest.Fields.items
     })
     @Query("SELECT r FROM MaterialRequest r WHERE r.id = :id")

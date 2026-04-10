@@ -102,6 +102,12 @@ public class BulkOrderDto {
     @Schema(description = "大货物料清单信息")
     private BulkBomVo bom;
 
+    @Schema(description = "VAS物料清单ID")
+    private Long vasBomId;
+
+    @Schema(description = "VAS物料清单信息")
+    private VasBomVo vasBom;
+
 
     @Schema(description = "大货预算信息")
     private BulkBudgetVo budget;

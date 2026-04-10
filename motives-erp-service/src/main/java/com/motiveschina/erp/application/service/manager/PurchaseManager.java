@@ -6,6 +6,10 @@ import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
+import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
+import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
+import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
@@ -37,6 +41,8 @@ public class PurchaseManager {
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
+    private final VasBomRepository vasBomRepository;
+    private final VasBomItemRepository vasBomItemRepository;
 
     // ==================== 采购合同 ====================
 
@@ -293,6 +299,9 @@ public class PurchaseManager {
         if (request.getBulkBom() != null) {
             refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
+        if (request.isVasScenario()) {
+            refreshVasBomPurchaseProgress(request);
+        }
     }
 
     /**
@@ -318,6 +327,9 @@ public class PurchaseManager {
         if (request.getBulkBom() != null) {
             refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
+        if (request.isVasScenario()) {
+            refreshVasBomPurchaseProgress(request);
+        }
     }
 
     // ==================== 私有方法 ====================
@@ -332,5 +344,31 @@ public class PurchaseManager {
         bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
         bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
         bulkBomRepository.save(bulkBom);
+    }
+
+    /**
+     * 刷新 VAS BOM 的采购进度（按需求比例分配采购数量）
+     */
+    private void refreshVasBomPurchaseProgress(MaterialRequest request) {
+        var totalPurchaseQty = request.getQuantity().getPurchaseQty();
+        var totalTransferQty = request.getQuantity().getTransferQty();
+        var totalQty = NumberUtil.add(
+            totalPurchaseQty != null ? totalPurchaseQty : BigDecimal.ZERO,
+            totalTransferQty != null ? totalTransferQty : BigDecimal.ZERO
+        );
+
+        var totalDemandQty = request.getItems().stream()
+            .map(item -> item.getDemandQty() != null ? item.getDemandQty() : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        for (var item : request.getItems()) {
+            var vasBomItem = item.getVasBomItem();
+            if (vasBomItem != null && NumberUtil.isGreater(totalDemandQty, BigDecimal.ZERO)) {
+                var proportion = NumberUtil.div(item.getDemandQty(), totalDemandQty);
+                var allocatedQty = NumberUtil.mul(totalQty, proportion);
+                vasBomItem.updatePurchasedQty(allocatedQty);
+                vasBomItemRepository.save(vasBomItem);
+            }
+        }
     }
 }

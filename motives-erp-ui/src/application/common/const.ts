@@ -72,7 +72,8 @@ export const SystemDefaults={
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
   QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
   QUICK_ACTION_CREATE_BULK_BOM:'quick-action-create-bulk-bom',
-  QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget'
+  QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget',
+  QUICK_ACTION_CREATE_VAS_BOM:'quick-action-create-vas-bom'
 }
 
 export const SystemPages = {
@@ -107,6 +108,7 @@ export const SystemPages = {
   bulk_quotation_mgr:         'bulk.bulk-quotation.manager',
   bulk_order_mgr:             'bulk.order.manager',
   bulk_plan_mgr:              'bulk.plan.manager',
+  vas_bom_mgr:                'vas.bom.manager',
   bulk_budget_mgr:            'bulk.budget.mgr',
   bulk_technic_mgr:           'bulk.technic.manager',
   bulk_shipment_mgr:           'bulk.shipment.manager',

@@ -17,6 +17,7 @@ import WarehouseMgr from "@/application/view/manager/WarehouseMgr.vue";
 import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
 import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
 import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
+import VasBomMgr from "@/application/view/manager/VasBomMgr.vue";
 import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
@@ -133,6 +134,8 @@ export default createApplication({
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
+        {label: "随单物料", name: SystemPages.vas_bom_mgr, path: "/VasBomMgr", component: VasBomMgr},
+        // {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "出货管理", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },

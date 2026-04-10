@@ -84,6 +84,8 @@ public class DomainConstants {
     public static final String BIZ_SHIPMENT_COST = "ZKCB";
     // 付款申请
     public static final String BIZ_PAYMENT_REQUEST = "FKSQ";
+    // VAS BOM
+    public static final String BIZ_VAS_BOM = "VASBOM";
     // 物料测试申请
     public static final String BIZ_MATERIAL_TEST_REQUEST = "WLCS";
 

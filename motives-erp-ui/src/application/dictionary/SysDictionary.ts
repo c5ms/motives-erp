@@ -10,7 +10,9 @@ import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import BulkBomStatus from "@/application/model/enums/BulkBomStatus.ts";
+import VasBomStatus from "@/application/model/enums/VasBomStatus.ts";
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
+import VasBomItemStatus from "@/application/model/enums/VasBomItemStatus.ts";
 import CompleteStatus from "@/application/model/enums/CompleteStatus.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
@@ -101,6 +103,7 @@ export default {
   ClauseStatus: Dictionary.fromObject(ClauseStatus),
   BulkQuotationStatus: Dictionary.fromObject(BulkQuotationStatus),
   BulkBomStatus: Dictionary.fromObject(BulkBomStatus),
+  VasBomStatus: Dictionary.fromObject(VasBomStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
   MaterialPurchasePurpose: Dictionary.fromObject(MaterialPurchasePurpose),
@@ -108,6 +111,7 @@ export default {
   MaterialTransferScheduleStatus: Dictionary.fromObject(MaterialTransferScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
+  VasBomItemStatus: Dictionary.fromObject(VasBomItemStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),

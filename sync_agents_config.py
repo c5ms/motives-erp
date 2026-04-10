@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""将 .agents 下的配置（agents、skills）同步到 .cursor 和 .trae。"""
+"""将 .agents 下的配置（agents、skills）同步到 .cursor 。"""
 
 import shutil
 import sys

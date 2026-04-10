@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.material.request;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -54,6 +55,10 @@ public class MaterialRequest extends AbstractDomainRoot {
     private BulkMaterial bulkMaterial;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_id")
+    private VasBom vasBom;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
@@ -100,6 +105,10 @@ public class MaterialRequest extends AbstractDomainRoot {
 
     public boolean hasPurchaseAny() {
         return this.quantity.hasPurchaseAny();
+    }
+
+    public boolean isVasScenario() {
+        return vasBom != null;
     }
 
     public void clear() {

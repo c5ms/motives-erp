@@ -16,6 +16,8 @@ description: 开发后端 Spring Boot 代码，产出实体、Service、Controll
 
 ## 工作流程
 
+  按需根据下面的步骤设计并实现
+
 1. **判定模式**
    - 是否有子实体（Item/Entry/Fee/Schedule）？
      - 否 → 简单模式（见 `references/entity-design.md` → 简单实体）
@@ -23,16 +25,17 @@ description: 开发后端 Spring Boot 代码，产出实体、Service、Controll
    - 是否需要跨模块协调逻辑？
      - 涉及 ≥2 个模块 + 有价值封装 → 高级模式 + Manager（见 `references/manager.md`）
      - 简单跨模块 → 直接在 Service 内处理
-2. **领域层** → `references/entity-design.md`（实体设计、字段约定、生命周期方法）
-3. **应用层**
-   - Controller → `references/controller.md`
-   - Model（DTO/VO/Query/Command）→ `references/model.md`
-   - Converter → `references/converter.md`
-   - Service → `references/service.md`
-   - Manager（可选）→ `references/manager.md`
-4. **查询接口** → `references/query.md`（查询/搜索、Repository）
-5. **操作权限** → `references/model.md`（Action 定义）`references/service.md`（权限校验）
-6. **代码审查** → 检查写出的代码是否符合所有范式和原则
+2. **设计领域层**
+  - 枚举改动文件清单和改动点
+  - 自我评审上述涉及
+4. **实现领域层** 
+3. **设计应用层**
+   - 枚举改动的API清单和改动点
+   - 枚举改动文件清单和改动点
+   - 根据所有改动点查看范式和技术方案
+   - 按照业务规则考虑是否需要抽取逻辑到 manager 层
+   - 自我评审上述涉及
+4. **实现应用逻辑** 
 
 ## 分层设计
 
