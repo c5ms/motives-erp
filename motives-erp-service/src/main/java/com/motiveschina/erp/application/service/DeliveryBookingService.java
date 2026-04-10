@@ -1335,10 +1335,18 @@ public class DeliveryBookingService {
 
         setCellValue(sheet, 0, 1, ctx.sellerNameEn());     // B1: 卖方英文名
         setCellValue(sheet, 1, 1, ctx.sellerAddressEn());  // B2: 卖方地址
+        setCellValue(sheet, 3, 2, ctx.supplierName());     // C4: Importer Name
+        setCellValue(sheet, 4, 8, ctx.incoterms());        // I5: Terms of Sale
+        setCellValue(sheet, 5, 2, ctx.supplierAddress());  // C6: Importer's Full address
+        setCellValue(sheet, 6, 7, ctx.paymentMethod());    // H7: Terms of payment
+        setCellValue(sheet, 7, 2, ctx.invoiceNo());        // C8: Invoice No and Date
+        setCellValue(sheet, 7, 7, ctx.currency());         // H8: Invoice Currency
+        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9: Buyer
 
-        int bodyStartRow = 15;
-        int reservedCount = 14;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.packingRows().size());
+        // Place of Consignment :CN  Final Desitination: US  Mode of Shipment:SEA_FREIGHT
+        setCellValue(sheet, 10, 1, "Place of Consignment :" + ctx.shipFrom() + "  Final Desitination: " + ctx.destination() + "  Mode of Shipment:" + ctx.transportMode());        // C11: Place of Consignment
+
+        int bodyStartRow = 14;
 
         for (int i = 0; i < ctx.packingRows().size(); i++) {
             Row row = sheet.getRow(bodyStartRow + i);
@@ -1350,24 +1358,29 @@ public class DeliveryBookingService {
             }
         }
 
-        int totalRow = bodyStartRow + ctx.packingRows().size() + extra;
-        setCellValue(sheet, totalRow, 6, ctx.packingTotalNetWeight());
-        setCellValue(sheet, totalRow, 7, ctx.packingTotalGrossWeight());
-        setCellValue(sheet, totalRow, 8, ctx.packingTotalVolume());
-        setCellValue(sheet, totalRow, 9, ctx.packingTotalCartonQty());
+        setCellValue(sheet, 46, 6, ctx.packingTotalNetWeight());
+        setCellValue(sheet, 46, 7, ctx.packingTotalGrossWeight());
+        setCellValue(sheet, 46, 8, ctx.packingTotalVolume());
+        setCellValue(sheet, 46, 9, ctx.packingTotalCartonQty());
+
+        setCellValue(sheet, 48, 2, ctx.supplierName());
+        setCellValue(sheet, 49, 2, ctx.supplierAddress());
+        setCellValue(sheet, 50, 2, ctx.packingTotalNetWeight());
+        setCellValue(sheet, 51, 2, ctx.packingTotalGrossWeight());
+        setCellValue(sheet, 53, 2, ctx.packingTotalVolume());
+        setCellValue(sheet, 52, 2, ctx.packingTotalCartonQty());
     }
 
     private void fillContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
         if (sheet == null) return;
 
-        setCellValue(sheet, 2, 1, ctx.invoiceNo());        // B3: CONTRACT NO.
-        setCellValue(sheet, 2, 4, ctx.invoiceDate());      // E3: Date
+        setCellValue(sheet, 2, 2, ctx.invoiceNo());        // B3: CONTRACT NO.
+        setCellValue(sheet, 2, 5, ctx.invoiceDate());      // E3: Date
         setCellValue(sheet, 3, 2, ctx.sellerNameEn());     // C4: SELLERS
         setCellValue(sheet, 4, 2, ctx.buyerNameEn());      // C5: BUYER
+        setCellValue(sheet, 9, 4, ctx.incoterms());
 
         int bodyStartRow = 11;
-        int reservedCount = 14;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
 
         for (int i = 0; i < ctx.lineRows().size(); i++) {
             Row row = sheet.getRow(bodyStartRow + i);
@@ -1388,7 +1401,12 @@ public class DeliveryBookingService {
         }
 
         var contractTotalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 25 + extra, 5, formatDecimal(contractTotalAmount, 2));
+        setCellValue(sheet, 44, 5, formatDecimal(contractTotalAmount, 2));
+        setCellValue(sheet, 46, 2, ctx.incoterms());     // B1: 卖方英文名
+        setCellValue(sheet, 48, 2, ctx.shipFrom());     // C4: Importer Name
+        setCellValue(sheet, 49, 2, ctx.destination());
+        setCellValue(sheet, 53, 1, ctx.sellerNameEn());
+        setCellValue(sheet, 53, 4, ctx.buyerNameEn());
     }
 
     private void fillBulkInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
