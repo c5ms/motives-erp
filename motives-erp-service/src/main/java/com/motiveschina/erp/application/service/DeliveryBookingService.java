@@ -1818,7 +1818,7 @@ public class DeliveryBookingService {
                 for (int j = 0; j < elements.length; j++) {
                     String element = elements[j].trim();
                     if (!element.isEmpty()) {
-                        setCellValue(sheet, currentRow, 1, (j + 2) + ":" + element.split(";")[0] + ";");
+                        setCellValue(sheet, currentRow, 1, element.split(";")[0] + ";");
                         String[] parts = element.split(";");
                         if (parts.length > 1) {
                             setCellValue(sheet, currentRow, 2, parts[1].trim());
@@ -1890,16 +1890,6 @@ public class DeliveryBookingService {
     private String formatDecimal(BigDecimal value, int scale) {
         if (value == null || value.compareTo(BigDecimal.ZERO) == 0) return null;
         return value.setScale(scale, RoundingMode.HALF_UP).toPlainString();
-    }
-
-    private String formatDecimal(String value, int scale) {
-        if (value == null || value.isBlank()) return null;
-        try {
-            BigDecimal bd = new BigDecimal(value);
-            return formatDecimal(bd, scale);
-        } catch (NumberFormatException e) {
-            return value;
-        }
     }
 
     private String getUnitLabel(String unitCode) {
