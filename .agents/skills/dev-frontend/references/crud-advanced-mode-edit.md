@@ -130,16 +130,16 @@ onMounted(load)
         <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount) }}</hero-stat>
         <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(detail.data?.currency!) }}</hero-stat>
       </template>
-      
-      <!-- 工具栏按钮 -->
-      <template #buttons>
-        <el-button-group>
-          <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" type="primary" @click="handleSubmit()">提交</el-button>
-          <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" type="warning" @click="handleRevoke()">撤销</el-button>
-          <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" type="danger" @click="handleDelete()">删除</el-button>
-        </el-button-group>
-      </template>
     </hero-header>
+    
+    <!-- 工具栏按钮：注意 buttons 是 app-page 的插槽，不在 hero-header 内部 -->
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
     
     <!-- === 7. 内容组织 === -->
     <div class="space-y-1">
@@ -191,6 +191,7 @@ onMounted(load)
 - ✅ **meta slot**：放重要识别信息（客户/供应商 · 款号 · 数量），用 `·` 分隔
 - ✅ **stats slot**：放关键状态/汇总（状态、总金额、币种），使用 `hero-stat` 组件
 - ❌ 禁止在 meta slot 放状态（状态应在 stats slot）
+- ⚠️ **buttons slot 属于 app-page，不在 hero-header 内部**
 
 ### 子组件开发规范
 
