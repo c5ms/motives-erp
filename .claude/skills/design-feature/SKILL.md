@@ -121,15 +121,6 @@ description: 设计单功能优化方案，产出实体、状态、用例设计�
 
 ---
 
-## 与开发 Skill 的协作
-
-| 阶段 | 使用 Skill |
-|------|------------|
-| 产品设计完成 | `frontend-development`（前端实施） |
-| 产品设计完成 | `backend-development`（后端实施） |
-| 需要 UML 图 | `uml-diagrams` |
-| 开发完成后 | `code-review` |
-
 ---
 
 ## 触发判定

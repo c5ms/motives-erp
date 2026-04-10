@@ -45,7 +45,7 @@ agent: plan
 
 **必做步骤**：
 1. 阅读变更文件，理解代码结构
-2. 如果需要可以使用 GitNexus 工具探索上下游依赖：
+2. 使用 GitNexus 工具探索上下游依赖：
    - `gitnexus_context({name: "symbolName"})` - 查看符号的调用关系
    - `gitnexus_impact({target: "symbolName", direction: "upstream"})` - 分析影响范围
    - `gitnexus_query({query: "相关概念"})` - 查找相关执行流程
