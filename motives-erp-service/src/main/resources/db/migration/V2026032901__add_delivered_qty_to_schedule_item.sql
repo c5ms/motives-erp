@@ -1,1 +1,0 @@
-ALTER TABLE production_schedule_item ADD COLUMN delivered_qty INT DEFAULT 0;
