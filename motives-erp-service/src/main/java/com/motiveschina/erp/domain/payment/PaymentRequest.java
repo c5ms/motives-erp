@@ -100,9 +100,6 @@ public class PaymentRequest extends AbstractDomainRoot {
     @Column(name = "advance_remaining_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advanceRemainingAmount;
 
-    @OneToMany(mappedBy = "paymentRequest", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PaymentRequestLogisticsDept> logisticsDepts = Lists.newArrayList();
-
     public void submit() {
         AssertionUtils.must(this.status == PaymentRequestStatus.DRAFT, "只有草稿可提交");
         this.status = PaymentRequestStatus.SUBMITTED;

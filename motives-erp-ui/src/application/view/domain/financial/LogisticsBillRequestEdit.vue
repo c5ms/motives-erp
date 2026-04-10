@@ -90,6 +90,11 @@
               <el-switch v-if="detail.isEditing" v-model="detail.data.advancePayment"/>
               <span v-else>{{ detail.data.advancePayment ? "是" : "否" }}</span>
             </el-form-item>
+            <el-form-item label="付款状态" prop="paymentStatus">
+              <el-tag v-if="detail.data.paymentStatus === 'PAID'" type="success" size="small">已付款</el-tag>
+              <el-tag v-else-if="detail.data.paymentStatus === 'PARTIAL_PAID'" type="warning" size="small">部分付款</el-tag>
+              <el-tag v-else type="info" size="small">未付款</el-tag>
+            </el-form-item>
             <el-form-item class="col-span-3" label="备注" prop="remark">
               <el-input
                 v-if="detail.isEditing"
@@ -157,6 +162,12 @@
                 @change="handleDeptCompanyChange(row)"
               />
               <span v-else>{{ row.company?.name || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否付款" width="100" align="center">
+            <template #default="{ row }">
+              <el-tag v-if="row.isPaid" type="success" size="small">已付款</el-tag>
+              <el-tag v-else type="info" size="small">未付款</el-tag>
             </template>
           </el-table-column>
         </el-table>

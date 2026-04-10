@@ -11,7 +11,7 @@ export const SystemCurrency = {
 export const InvoiceCnyMoney = {currency: 'CNY', digits: 2}
 
 /**
- * 两金额是否相等（按「分」取整比较，避免 0.1+0.2 类浮点误差；�?el-input-number 精度 2 一致）
+ * 两金额是否相等（按「分」取整比较，避免 0.1+0.2 类浮点误差；�?el-input-number 精度 2 一致）
  */
 export function moneyAmountEquals(a: number, b: number): boolean {
   return Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
@@ -57,9 +57,7 @@ export function netPayableBySettlementIdForContract(
   return map;
 }
 
-/**
- * 预付款抵扣目标额：结算金�?> 预付池时须抵满预付池；否则最多抵结算金额（预付剩余保留）
- */
+
 export function expectedAdvanceOffsetTotal(need: number, prepaymentPool: number): number {
   const n = Number(need) || 0;
   const p = Number(prepaymentPool) || 0;

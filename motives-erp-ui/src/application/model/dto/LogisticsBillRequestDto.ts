@@ -27,6 +27,7 @@ export interface LogisticsBillRequestDto {
   remark?: string;
   currency?: string;
   status?: string;
+  paymentStatus?: string; // UNPAID | PARTIAL_PAID | PAID
   logisticsBillRequestItems?: Array<LogisticsBillRequestItemDto>;
   entries?: Array<LogisticsBillRequestEntryDto>;
   depts?: Array<LogisticsBillRequestDeptDto>;

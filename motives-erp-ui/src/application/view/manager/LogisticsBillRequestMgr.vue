@@ -50,6 +50,14 @@
             placeholder="全部"
           />
         </app-grid-param>
+        <app-grid-param label="付款状态">
+          <app-dict-select
+            v-model="gridParams.query.paymentStatus"
+            :dictionary="SysDictionary.LogisticsBillPaymentStatus"
+            clearable
+            placeholder="全部"
+          />
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -99,6 +107,11 @@
             align="center"
             :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestStatus)"
           />
+          <el-table-column label="付款状态" prop="paymentStatus" width="100" align="center" v-slot="{row}">
+            <el-tag v-if="row.paymentStatus === 'PAID'" type="success" size="small">已付款</el-tag>
+            <el-tag v-else-if="row.paymentStatus === 'PARTIAL_PAID'" type="warning" size="small">部分付款</el-tag>
+            <el-tag v-else type="info" size="small">未付款</el-tag>
+          </el-table-column>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemDefaults.currency}) }}</span>
           </el-table-column>

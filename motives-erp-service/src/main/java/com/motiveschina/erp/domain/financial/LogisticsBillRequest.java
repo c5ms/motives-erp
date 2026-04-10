@@ -31,6 +31,11 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class LogisticsBillRequest extends AbstractDomainRoot {
 
+    // 付款状态常量
+    public static final String PAYMENT_UNPAID = "UNPAID";
+    public static final String PAYMENT_PARTIAL = "PARTIAL_PAID";
+    public static final String PAYMENT_PAID = "PAID";
+
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
@@ -69,6 +74,9 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
 
     @Column(name = "is_paid")
     private Boolean isPaid = false;
+
+    @Column(name = "payment_status", length = 20)
+    private String paymentStatus = PAYMENT_UNPAID;
 
     @OneToMany(mappedBy = "logisticsBillRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LogisticsBillRequestEntry> entries = Lists.newArrayList();
@@ -186,11 +194,24 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
 
     public void updatePaidStatus() {
         if (depts == null || depts.isEmpty()) {
+            this.paymentStatus = PAYMENT_UNPAID;
             this.isPaid = false;
             return;
         }
-        boolean allPaid = depts.stream().allMatch(d -> Boolean.TRUE.equals(d.getIsPaid()));
-        this.isPaid = allPaid;
+        long paidCount = depts.stream()
+            .filter(d -> Boolean.TRUE.equals(d.getIsPaid()))
+            .count();
+        
+        if (paidCount == 0) {
+            this.paymentStatus = PAYMENT_UNPAID;
+            this.isPaid = false;
+        } else if (paidCount == depts.size()) {
+            this.paymentStatus = PAYMENT_PAID;
+            this.isPaid = true;
+        } else {
+            this.paymentStatus = PAYMENT_PARTIAL;
+            this.isPaid = false;
+        }
     }
 
     public void attachToPaymentRequest(PaymentRequest paymentRequest) {

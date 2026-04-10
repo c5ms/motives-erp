@@ -55,6 +55,7 @@ public class LogisticsBillRequestService {
             .and(query.getAdvancePayment() != null, (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.advancePayment), query.getAdvancePayment()))
             .and(query.getStatus() != null, (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.status), query.getStatus()))
             .and(StringUtils.isNotBlank(query.getCurrency()), (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.currency), query.getCurrency()))
+            .and(StringUtils.isNotBlank(query.getPaymentStatus()), (root, q, b) -> b.equal(root.get(LogisticsBillRequest.Fields.paymentStatus), query.getPaymentStatus()))
             .getSpec();
         return logisticsBillRequestRepository.findAll(spec, pageable).map(converter::toQueryResult);
     }

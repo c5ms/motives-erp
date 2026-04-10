@@ -127,7 +127,7 @@ public class PaymentRequestService {
         } else if (biz == PaymentRequestBiz.PRODUCTION_ADVANCE) {
             var factory = factoryRepository.require(payeeId);
             paymentRequest.setFactory(factory);
-        } else if (biz == PaymentRequestBiz.LOGISTICS) {
+        } else if (biz == PaymentRequestBiz.LOGISTICS || biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
             var forwarder = forwarderRepository.require(payeeId);
             paymentRequest.setForwarder(forwarder);
         }
@@ -363,6 +363,10 @@ public class PaymentRequestService {
     }
 
     private boolean hasSettlements(PaymentRequest paymentRequest) {
+        if (paymentRequest.getBiz() == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
+            var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+            return CollUtil.isNotEmpty(deliveryBookingSettlements);
+        }
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         return CollUtil.isNotEmpty(materialSettlements) || CollUtil.isNotEmpty(productionSettlements);

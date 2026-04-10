@@ -45,6 +45,7 @@ public class LogisticsBillRequestConverter {
         dto.setRemark(entity.getRemark());
         dto.setCurrency(entity.getCurrency());
         dto.setStatus(entity.getStatus());
+        dto.setPaymentStatus(entity.getPaymentStatus());
         return dto;
     }
 

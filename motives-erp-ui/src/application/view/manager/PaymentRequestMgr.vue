@@ -71,16 +71,9 @@
               <el-option
                 v-for="contract in availableContracts"
                 :key="contract.id"
-                :label="formatAdvanceContractLabel(contract)"
+                :label="formatAdvanceContractNo(contract)"
                 :value="contract.id!"
-              >
-                <div class="flex items-start justify-between gap-2 py-0.5">
-                  <span class="min-w-0 flex-1 truncate text-left">{{ formatAdvanceContractLabel(contract) }}</span>
-                  <span class="shrink-0 text-right text-xs text-[var(--el-text-color-secondary)]">
-                    {{ formatAdvanceContractAmounts(contract) }}
-                  </span>
-                </div>
-              </el-option>
+              />
             </el-select>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请输入预付款金额'}]" label="预付款金额" prop="amount">
@@ -98,7 +91,7 @@
           <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
             <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
           </el-form-item>
-          <el-form-item v-if="createEditor.data.biz === 'LOGISTICS'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT.name" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
             <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
@@ -148,7 +141,6 @@ import type { MaterialPurchaseContractDto } from "@/application/model/dto/Materi
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
 import PaymentRequestEdit from "@/application/view/domain/payment/PaymentRequestEdit.vue";
 import Notifier from "@/framework/util/Notifier";
-import utils from "@/framework/util/Utils";
 
 interface CreateFormData {
   biz: string;
@@ -173,37 +165,8 @@ const isAdvancePayment = computed(() => {
   return createEditor.data.biz === 'PURCHASE_ADVANCE' || createEditor.data.biz === 'PRODUCTION_ADVANCE';
 });
 
-function partnerShortName(partner: { shortName?: string; name?: string } | undefined) {
-  return partner?.shortName ?? partner?.name ?? '';
-}
-
-function formatAdvanceContractLabel(contract: MaterialPurchaseContractDto | ProductionContractDto) {
-  if (createEditor.data.biz === PaymentRequestBiz.PURCHASE_ADVANCE.name) {
-    const c = contract as MaterialPurchaseContractDto;
-    return [c.no, partnerShortName(c.customer), partnerShortName(c.supplier)].filter(Boolean).join(' · ');
-  }
-  const c = contract as ProductionContractDto;
-  const factory = c.paymentFactory ?? c.productionFactory;
-  return [c.no, partnerShortName(c.customer), partnerShortName(factory)].filter(Boolean).join(' · ');
-}
-
-function formatAdvanceContractAmounts(contract: MaterialPurchaseContractDto | ProductionContractDto) {
-  if (createEditor.data.biz === PaymentRequestBiz.PURCHASE_ADVANCE.name) {
-    const c = contract as MaterialPurchaseContractDto;
-    const tax = utils.formatter.money(c.totalAmountWithTax, { currency: c.currency });
-    const rem = c.advanceRemainingPoolAmount;
-    if (rem != null && rem !== undefined) {
-      return `${tax} · 预付剩余 ${utils.formatter.money(rem, { currency: c.currency })}`;
-    }
-    return tax;
-  }
-  const c = contract as ProductionContractDto;
-  const tax = utils.formatter.money(c.totalAmountWithTax, { currency: c.paymentCurrency ?? c.currency });
-  const rem = c.advanceRemainingPoolAmount;
-  if (rem != null && rem !== undefined) {
-    return `${tax} · 预付剩余 ${utils.formatter.money(rem, { currency: c.paymentCurrency ?? c.currency })}`;
-  }
-  return tax;
+function formatAdvanceContractNo(contract: MaterialPurchaseContractDto | ProductionContractDto) {
+  return contract.no ?? '';
 }
 
 const handleOpen = (row: PaymentRequestDto) => openById(row.id);

@@ -66,4 +66,7 @@ public class LogisticsBillRequestDto {
 
     @Schema(description = "部门列表")
     private List<LogisticsBillRequestDeptDto> depts;
+
+    @Schema(description = "付款状态: UNPAID-未付款, PARTIAL_PAID-部分付款, PAID-已付款")
+    private String paymentStatus;
 }
