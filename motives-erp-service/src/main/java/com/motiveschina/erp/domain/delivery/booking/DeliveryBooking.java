@@ -180,4 +180,11 @@ public class DeliveryBooking extends AbstractDomainRoot {
             .toList();
     }
 
+    public BigDecimal getTotalExpectedFeeAmount() {
+        return this.fees.stream()
+            .map(DeliveryBookingFee::getExpectedAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
 }

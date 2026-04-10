@@ -11,11 +11,18 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
 import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
+import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
@@ -37,6 +44,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -50,6 +58,8 @@ public class BulkShipmentCostService {
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
     private final ExchangeRateProvider exchangeRateProvider;
+    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -160,6 +170,8 @@ public class BulkShipmentCostService {
 
         var allShipments = shipmentRepository.findByShipmentCost_Id(costId);
         collectCurrencies(cost, allShipments);
+        generateShippingCostDetails(cost, allShipments);
+        calculateUsdCosts(cost, allShipments);
         costRepository.save(cost);
 
         return converter.toDto(cost);
@@ -189,8 +201,14 @@ public class BulkShipmentCostService {
             mc.getBulkShipment() != null && shipmentId.equals(mc.getBulkShipment().getId())
         );
 
+        cost.getShippingCostDetails().removeIf(d ->
+            d.getBulkShipment() != null && shipmentId.equals(d.getBulkShipment().getId())
+        );
+
         var shipments = shipmentRepository.findByShipmentCost_Id(costId);
         collectCurrencies(cost, shipments);
+        generateShippingCostDetails(cost, shipments);
+        calculateUsdCosts(cost, shipments);
         costRepository.save(cost);
 
         return converter.toDto(cost);
@@ -267,9 +285,9 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
 
-        cost.setShippingCost(command.getShippingCost() != null ? command.getShippingCost() : BigDecimal.ZERO);
         cost.setCustomsCost(command.getCustomsCost() != null ? command.getCustomsCost() : BigDecimal.ZERO);
         cost.setCommissionCost(command.getCommissionCost() != null ? command.getCommissionCost() : BigDecimal.ZERO);
+        cost.setTaxCostUsd(command.getTaxCostUsd() != null ? command.getTaxCostUsd() : BigDecimal.ZERO);
 
         cost.calculateUsdTotals();
         costRepository.save(cost);
@@ -288,6 +306,7 @@ public class BulkShipmentCostService {
         var shipments = shipmentRepository.findByShipmentCost_Id(costId);
 
         cost.getMaterialCosts().clear();
+        cost.getShippingCostDetails().clear();
 
         for (var shipment : shipments) {
             var materialCosts = shipmentCostManager.calculateMaterialCosts(shipment);
@@ -302,6 +321,7 @@ public class BulkShipmentCostService {
         }
 
         collectCurrencies(cost, shipments);
+        generateShippingCostDetails(cost, shipments);
         calculateUsdCosts(cost, shipments);
         costRepository.save(cost);
 
@@ -310,7 +330,7 @@ public class BulkShipmentCostService {
             .orElse(null);
     }
 
-    private void collectCurrencies(BulkShipmentCost cost, List<com.motiveschina.erp.domain.bulk.shipment.BulkShipment> shipments) {
+    private void collectCurrencies(BulkShipmentCost cost, List<BulkShipment> shipments) {
         Set<String> currencies = new HashSet<>();
 
         for (var shipment : shipments) {
@@ -328,6 +348,8 @@ public class BulkShipmentCostService {
             }
         }
 
+        collectBookingFeeCurrencies(currencies, shipments);
+
         var exchangeRates = cost.getExchangeRates();
         if (exchangeRates != null) {
             exchangeRates.clear();
@@ -339,6 +361,24 @@ public class BulkShipmentCostService {
             for (var currency : currencies) {
                 var er = cost.findOrCreateExchangeRate(currency);
                 er.setRate(rates.get(currency).orElse(null));
+            }
+        }
+    }
+
+    private void collectBookingFeeCurrencies(Set<String> currencies, List<BulkShipment> shipments) {
+        Set<Long> bookingIds = shipments.stream()
+            .map(BulkShipment::getDeliveryBookingId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        if (bookingIds.isEmpty()) {
+            return;
+        }
+
+        var fees = deliveryBookingFeeRepository.findByDeliveryBookingIdIn(new ArrayList<>(bookingIds));
+        for (var fee : fees) {
+            if (fee.getCurrency() != null && !SystemConstants.CURRENCY_USD.equals(fee.getCurrency())) {
+                currencies.add(fee.getCurrency());
             }
         }
     }
@@ -358,6 +398,7 @@ public class BulkShipmentCostService {
         }
 
         var shipments = shipmentRepository.findByShipmentCost_Id(costId);
+        recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
         
         int totalQty = shipments.stream()
@@ -369,7 +410,7 @@ public class BulkShipmentCostService {
         return converter.toDto(cost);
     }
 
-    private void calculateUsdCosts(BulkShipmentCost cost, List<com.motiveschina.erp.domain.bulk.shipment.BulkShipment> shipments) {
+    private void calculateUsdCosts(BulkShipmentCost cost, List<BulkShipment> shipments) {
         Map<String, BigDecimal> rateMap = cost.getRateMap();
 
         for (var mc : cost.getMaterialCosts()) {
@@ -423,5 +464,135 @@ public class BulkShipmentCostService {
         cost.setProcessingCostUsd(totalProcessingCostUsd);
 
         cost.calculateUsdTotals();
+    }
+
+    private void generateShippingCostDetails(BulkShipmentCost cost, List<BulkShipment> shipments) {
+        cost.getShippingCostDetails().clear();
+
+        Map<String, BigDecimal> rateMap = cost.getRateMap();
+
+        Map<Long, List<BulkShipment>> byBooking = shipments.stream()
+            .filter(s -> s.getDeliveryBookingId() != null)
+            .collect(Collectors.groupingBy(BulkShipment::getDeliveryBookingId));
+
+        for (var entry : byBooking.entrySet()) {
+            Long bookingId = entry.getKey();
+            var bookingShipments = entry.getValue();
+            var booking = deliveryBookingRepository.require(bookingId);
+            var fees = deliveryBookingFeeRepository.findByDeliveryBookingId(bookingId);
+
+            Map<String, BigDecimal> feesByCurrency = fees.stream()
+                .filter(f -> f.getCurrency() != null && f.getExpectedAmount() != null)
+                .collect(Collectors.groupingBy(
+                    DeliveryBookingFee::getCurrency,
+                    Collectors.reducing(BigDecimal.ZERO, DeliveryBookingFee::getExpectedAmount, BigDecimal::add)
+                ));
+
+            if (feesByCurrency.isEmpty()) {
+                continue;
+            }
+
+            var method = booking.getFeeAllocationMethod();
+            var weights = bookingShipments.stream()
+                .map(s -> getAllocationWeight(s, method))
+                .toList();
+            BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (totalWeight.compareTo(BigDecimal.ZERO) == 0) {
+                continue;
+            }
+
+            for (int i = 0; i < bookingShipments.size(); i++) {
+                var shipment = bookingShipments.get(i);
+                var weight = weights.get(i);
+
+                for (var feeEntry : feesByCurrency.entrySet()) {
+                    String currency = feeEntry.getKey();
+                    BigDecimal totalFee = feeEntry.getValue();
+
+                    BigDecimal share = totalFee.multiply(weight)
+                        .divide(totalWeight, 2, RoundingMode.HALF_UP);
+
+                    BigDecimal rate = rateMap.get(currency);
+                    if (rate == null) {
+                        rate = BigDecimal.ONE;
+                    }
+
+                    BigDecimal shareUsd;
+                    if (SystemConstants.CURRENCY_USD.equals(currency)) {
+                        shareUsd = share;
+                        rate = BigDecimal.ONE;
+                    } else {
+                        shareUsd = share.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+                    }
+
+                    var detail = new BulkShipmentCostDetail();
+                    detail.setShipmentCost(cost);
+                    detail.setBulkShipment(shipment);
+                    detail.setBookingId(bookingId);
+                    detail.setBookingNo(booking.getNo() != null ? booking.getNo().toString() : null);
+                    detail.setInvoiceNo(shipment.getInvoiceNo());
+                    detail.setShipDate(shipment.getShipDate());
+                    detail.setShipQuantity(shipment.getShipQuantity());
+                    detail.setCurrency(currency);
+                    detail.setShippingCostOriginal(share);
+                    detail.setRate(rate);
+                    detail.setShippingCostUsd(shareUsd);
+
+                    cost.getShippingCostDetails().add(detail);
+                }
+            }
+        }
+
+        BigDecimal totalShippingCost = cost.getShippingCostDetails().stream()
+            .map(BulkShipmentCostDetail::getShippingCostUsd)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        cost.setShippingCost(totalShippingCost);
+    }
+
+    private void recalculateShippingCostDetailsUsd(BulkShipmentCost cost) {
+        Map<String, BigDecimal> rateMap = cost.getRateMap();
+
+        for (var detail : cost.getShippingCostDetails()) {
+            if (detail.getCurrency() != null && detail.getShippingCostOriginal() != null) {
+                BigDecimal rate = rateMap.get(detail.getCurrency());
+                if (rate == null) {
+                    rate = BigDecimal.ONE;
+                }
+
+                if (SystemConstants.CURRENCY_USD.equals(detail.getCurrency())) {
+                    detail.setRate(BigDecimal.ONE);
+                    detail.setShippingCostUsd(detail.getShippingCostOriginal());
+                } else {
+                    detail.setRate(rate);
+                    detail.setShippingCostUsd(detail.getShippingCostOriginal().multiply(rate).setScale(2, RoundingMode.HALF_UP));
+                }
+            }
+        }
+
+        BigDecimal totalShippingCost = cost.getShippingCostDetails().stream()
+            .map(BulkShipmentCostDetail::getShippingCostUsd)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        cost.setShippingCost(totalShippingCost);
+    }
+
+    private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMethod method) {
+        if (method == null) {
+            method = FeeAllocationMethod.QUANTITY;
+        }
+        return switch (method) {
+            case QUANTITY -> shipment.getShipQuantity() != null
+                ? BigDecimal.valueOf(shipment.getShipQuantity()) : BigDecimal.ZERO;
+            case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
+                ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
+            case NET_WEIGHT -> shipment.getTotalNetWeight() != null
+                ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
+            case VOLUME -> shipment.getTotalVolume() != null
+                ? shipment.getTotalVolume() : BigDecimal.ZERO;
+            case VALUE -> shipment.getTotalAmount() != null
+                ? shipment.getTotalAmount() : BigDecimal.ZERO;
+        };
     }
 }

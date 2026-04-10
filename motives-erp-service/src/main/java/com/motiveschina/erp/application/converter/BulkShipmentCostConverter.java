@@ -4,10 +4,15 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ShipmentVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -32,9 +37,45 @@ public class BulkShipmentCostConverter {
 
         var dto = BeanUtil.copyProperties(entity, BulkShipmentCostDto.class);
         dto.setAction(actionManager.getPermission(entity));
-        dto.setNo(Optional.ofNullable(entity.getNo()).map(Object::toString).orElse(null));
-        dto.setStyleId(Optional.ofNullable(entity.getStyle()).map(Style::getId).orElse(null));
-        dto.setCustomerId(Optional.ofNullable(entity.getCustomer()).map(Customer::getId).orElse(null));
+
+        if (entity.getStyle() != null) {
+            dto.setStyleId(entity.getStyle().getId());
+            var styleVo = new StyleVo();
+            styleVo.setId(entity.getStyle().getId());
+            styleVo.setStyleNo(entity.getStyle().getStyleNo());
+            styleVo.setStyleDescription(entity.getStyle().getStyleDescription());
+            dto.setStyle(styleVo);
+        }
+
+        if (entity.getCustomer() != null) {
+            dto.setCustomerId(entity.getCustomer().getId());
+            var customerVo = new CustomerVo();
+            customerVo.setId(entity.getCustomer().getId());
+            customerVo.setShortName(entity.getCustomer().getShortName());
+            customerVo.setName(entity.getCustomer().getName());
+            dto.setCustomer(customerVo);
+        }
+
+        dto.setMaterialCost(entity.getMaterialCost());
+        dto.setProcessingCost(entity.getProcessingCost());
+        dto.setShippingCost(entity.getShippingCost());
+        dto.setCustomsCost(entity.getCustomsCost());
+        dto.setCommissionCost(entity.getCommissionCost());
+        dto.setTotalCost(entity.getTotalCost());
+
+        dto.setMaterialCostUsd(entity.getMaterialCostUsd());
+        dto.setProcessingCostUsd(entity.getProcessingCostUsd());
+        dto.setTotalCostUsd(entity.getTotalCostUsd());
+        dto.setUnitCostUsd(entity.getUnitCostUsd());
+
+        if (entity.getExchangeRates() != null) {
+            dto.setExchangeRates(entity.getExchangeRates().stream()
+                .map(this::toExchangeRateDto)
+                .collect(Collectors.toList()));
+        }
+
+        dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
+        dto.setCreateAt(entity.getCreateAt());
 
         if (entity.getMaterialCosts() != null) {
             var shipmentItems = buildShipmentItems(entity.getMaterialCosts());
@@ -49,6 +90,16 @@ public class BulkShipmentCostConverter {
                 dto.setUnitCost(entity.getTotalCost().divide(BigDecimal.valueOf(totalQty), 2, RoundingMode.HALF_UP));
             }
         }
+
+        return dto;
+    }
+
+    public CurrencyExchangeRateDto toExchangeRateDto(CurrencyExchangeRate entity) {
+        if (entity == null) return null;
+
+        var dto = new CurrencyExchangeRateDto();
+        dto.setCurrency(entity.getCurrency());
+        dto.setRate(entity.getRate());
 
         return dto;
     }
@@ -81,8 +132,7 @@ public class BulkShipmentCostConverter {
 
     public BulkMaterialCostDto toMaterialCostDto(BulkMaterialCost entity) {
         if (entity == null) return null;
-
-
+        
         var dto = BeanUtil.copyProperties(entity, BulkMaterialCostDto.class);
         if (entity.getBulkShipment() != null) {
             dto.setShipmentId(entity.getBulkShipment().getId());

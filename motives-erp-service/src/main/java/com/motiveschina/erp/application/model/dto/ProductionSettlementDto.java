@@ -83,6 +83,12 @@ public class ProductionSettlementDto {
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
+    @Schema(description = "本付款申请下已保存的预付款抵扣分摊金额（保存抵扣后落库，只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal allocatedAdvanceOffsetAmount;
+
+    @Schema(description = "抵扣后应付金额（嵌套在付款申请详情时按本合同抵扣额比例分摊，只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal netPayableAfterAdvanceOffset;
+
     @Schema(description = "已选择的合同费用ID列表")
     private List<Long> contractFeeIds;
 

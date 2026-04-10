@@ -1,11 +1,14 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "logistics_bill_request")
@@ -58,12 +63,21 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private LogisticsBillRequestStatus status = LogisticsBillRequestStatus.DRAFT;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_request_id")
+    private PaymentRequest paymentRequest;
+
+    @Column(name = "is_paid")
+    private Boolean isPaid = false;
 
     @OneToMany(mappedBy = "logisticsBillRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LogisticsBillRequestEntry> entries = Lists.newArrayList();
 
     @OneToMany(mappedBy = "logisticsBillRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LogisticsBillRequestItem> items = Lists.newArrayList();
+
+    @OneToMany(mappedBy = "logisticsBillRequest", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LogisticsBillRequestDept> depts = Lists.newArrayList();
 
     public LogisticsBillRequestItem findLogisticsBill(Long id) {
         return items.stream().filter(i -> i.hasTheSameId(id)).findFirst().orElseGet(() -> {
@@ -122,5 +136,90 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
         }
 
         entries.addAll(byKey.values());
+    }
+
+    public void recalcDepts(Map<Long, String> deptNameMap) {
+        Map<Long, BigDecimal> amountByDept = entries.stream()
+            .filter(e -> e.getDeptId() != null)
+            .collect(Collectors.groupingBy(
+                LogisticsBillRequestEntry::getDeptId,
+                Collectors.reducing(BigDecimal.ZERO,
+                    e -> e.getAmount() != null ? e.getAmount() : BigDecimal.ZERO,
+                    BigDecimal::add)
+            ));
+
+        Map<Long, Company> existingCompanyMap = (depts != null ? depts : List.<LogisticsBillRequestDept>of()).stream()
+            .filter(d -> d.getDeptId() != null && d.getCompany() != null)
+            .collect(Collectors.toMap(
+                LogisticsBillRequestDept::getDeptId,
+                LogisticsBillRequestDept::getCompany,
+                (a, b) -> a
+            ));
+
+        if (depts != null) {
+            depts.clear();
+        }
+
+        for (var entry : amountByDept.entrySet()) {
+            Long deptId = entry.getKey();
+            BigDecimal amount = entry.getValue();
+
+            var dept = new LogisticsBillRequestDept();
+            dept.setLogisticsBillRequest(this);
+            dept.setDeptId(deptId);
+            dept.setDeptName(deptNameMap.get(deptId));
+            dept.setAmount(amount);
+            dept.setCompany(existingCompanyMap.get(deptId));
+
+            if (depts != null) {
+                depts.add(dept);
+            }
+        }
+    }
+
+    public boolean isAllDeptsBound() {
+        if (depts == null || depts.isEmpty()) {
+            return false;
+        }
+        return depts.stream().allMatch(d -> d.getCompany() != null);
+    }
+
+    public void updatePaidStatus() {
+        if (depts == null || depts.isEmpty()) {
+            this.isPaid = false;
+            return;
+        }
+        boolean allPaid = depts.stream().allMatch(d -> Boolean.TRUE.equals(d.getIsPaid()));
+        this.isPaid = allPaid;
+    }
+
+    public void attachToPaymentRequest(PaymentRequest paymentRequest) {
+        AssertionUtils.must(this.status == LogisticsBillRequestStatus.SUBMITTED, "账单状态不正确");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "账单已付款");
+        AssertionUtils.must(this.paymentRequest == null, "账单已关联其他付款申请");
+        AssertionUtils.must(this.forwarder != null
+            && this.forwarder.getId().equals(paymentRequest.getForwarder().getId()), "收款方不一致");
+        AssertionUtils.must(this.currency != null
+            && this.currency.equals(paymentRequest.getCurrency()), "币种不一致");
+        this.paymentRequest = paymentRequest;
+    }
+
+    public void detachFromPaymentRequest() {
+        AssertionUtils.must(this.paymentRequest != null, "账单未关联付款申请");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "账单已付款，无法移除");
+        this.paymentRequest = null;
+    }
+
+    public void markPaid() {
+        AssertionUtils.must(this.status == LogisticsBillRequestStatus.SUBMITTED, "账单状态不正确");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "账单已付款");
+        AssertionUtils.must(this.paymentRequest != null, "账单未关联付款申请");
+        this.isPaid = true;
+    }
+
+    public void revokePayment() {
+        AssertionUtils.must(Boolean.TRUE.equals(this.isPaid), "账单未付款");
+        this.paymentRequest = null;
+        this.isPaid = false;
     }
 }

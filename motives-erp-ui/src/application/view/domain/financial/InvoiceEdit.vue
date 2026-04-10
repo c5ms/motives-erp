@@ -195,6 +195,7 @@ import { InvoiceCnyMoney, SystemFormats } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InvoiceService from "@/application/service/InvoiceService.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{ editor: UseDataEditor<InvoiceDto> }>();
 

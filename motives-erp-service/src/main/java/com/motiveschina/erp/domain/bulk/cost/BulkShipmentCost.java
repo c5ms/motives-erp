@@ -69,6 +69,10 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal materialCostUsd = BigDecimal.ZERO;
 
+    // 税金成本（美元）= sum(materialCosts.taxAmountUsd)
+    @Column(name = "tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxCostUsd = BigDecimal.ZERO;
+
     // 加工成本（美元）= sum(shipments.processingCostUsd)
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
@@ -87,6 +91,9 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkMaterialCost> materialCosts = new ArrayList<>();
+
+    @OneToMany(mappedBy = "shipmentCost", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkShipmentCostDetail> shippingCostDetails = new ArrayList<>();
 
     // 汇率列表，系统自动获取初始值，用户可修改
     @Type(JsonType.class)
@@ -178,6 +185,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,
+            this.taxCostUsd,
             this.processingCostUsd,
             this.shippingCost,
             this.customsCost,

@@ -9,7 +9,10 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -104,6 +107,28 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     // 币种，继承自 contract.currency
     @Column(name = "currency", length = 20)
     private String currency;
+
+    // 税率，继承自 contract.taxRate
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate = BigDecimal.ZERO;
+
+    // 物料颜色，继承自 material.color
+    @Column(name = "material_color", length = 100)
+    private String materialColor;
+
+    // 物料颜色（英），继承自 material.colorEn
+    @Column(name = "material_color_en", length = 100)
+    private String materialColorEn;
+
+    // 物料分类，继承自 material.category
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
+    // 合同编号，继承自 contract.no
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "contract_no", length = 50)
+    private OrderNo contractNo;
 
     // 出货日期，在成本生效时设置
     @Column(name = "ship_date")

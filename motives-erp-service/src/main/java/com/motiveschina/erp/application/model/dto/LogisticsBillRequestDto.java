@@ -63,4 +63,7 @@ public class LogisticsBillRequestDto {
 
     @Schema(description = "汇总条目列表")
     private List<LogisticsBillRequestEntryDto> entries;
+
+    @Schema(description = "部门列表")
+    private List<LogisticsBillRequestDeptDto> depts;
 }

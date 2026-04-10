@@ -29,7 +29,7 @@
               v-model="usageMap[row.id!].usedAmount"
               :controls="false"
               :min="0"
-              :max="row.surplusAmount ?? undefined"
+              :max="getMaxUsedAmount(row)"
               :precision="2"
               size="small"
               style="width: 90px"
@@ -83,6 +83,7 @@ const emit = defineEmits<{
 
 const rows = ref<InvoiceDto[]>([]);
 const usageMap = reactive<Record<number, { usedAmount?: number }>>({});
+const presetAllocMap = ref<Map<number, number>>(new Map());
 
 const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
 
@@ -94,9 +95,23 @@ const totalAmount = computed(() => {
   return rows.value.reduce((sum, x) => sum + (usageMap[x.id!]?.usedAmount ?? 0), 0);
 });
 
+const getMaxUsedAmount = (row: InvoiceDto) => {
+  if (!row?.id) return undefined;
+  const surplus = row.surplusAmount ?? 0;
+  const preset = presetAllocMap.value.get(row.id) ?? 0;
+  // 如果发票已全部用完（surplus<=0），仍然允许保留原有分配金额，不允许再增加
+  if (surplus <= 0 && preset > 0) {
+    return preset;
+  }
+  if (surplus > 0 && preset > 0) {
+    return surplus + preset;
+  }
+  return surplus > 0 ? surplus : undefined;
+};
+
 const clampUsedAmount = (row: InvoiceDto) => {
   if (!row?.id) return;
-  const max = row.surplusAmount ?? undefined;
+  const max = getMaxUsedAmount(row);
   const used = usageMap[row.id].usedAmount;
   if (used == null) return;
   if (used < 0) usageMap[row.id].usedAmount = 0;
@@ -105,9 +120,9 @@ const clampUsedAmount = (row: InvoiceDto) => {
 
 const fullAllocateRow = (row: InvoiceDto) => {
   if (!row?.id) return;
-  const surplus = row.surplusAmount ?? 0;
-  if (surplus > 0) {
-    usageMap[row.id].usedAmount = surplus;
+  const max = getMaxUsedAmount(row) ?? 0;
+  if (max > 0) {
+    usageMap[row.id].usedAmount = max;
   }
 };
 
@@ -116,18 +131,18 @@ const onOpen = () => {
   for (const key of Object.keys(usageMap)) {
     delete usageMap[Number(key)];
   }
+  presetAllocMap.value = new Map();
   for (const inv of rows.value) {
     usageMap[inv.id!] = { usedAmount: undefined };
   }
-  const presetAllocMap = new Map<number, number>();
   for (const a of props.presetAllocations ?? []) {
     if (!a?.invoiceId) continue;
-    presetAllocMap.set(a.invoiceId, a.usedAmountWithTax ?? 0);
+    presetAllocMap.value.set(a.invoiceId, a.usedAmountWithTax ?? 0);
   }
   for (const inv of rows.value) {
     const id = inv.id!;
-    if (presetAllocMap.has(id)) {
-      usageMap[id].usedAmount = presetAllocMap.get(id);
+    if (presetAllocMap.value.has(id)) {
+      usageMap[id].usedAmount = presetAllocMap.value.get(id);
     }
   }
 };

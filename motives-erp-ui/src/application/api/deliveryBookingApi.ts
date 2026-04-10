@@ -179,6 +179,10 @@ const deliveryBookingApi = {
     const material = materialId ?? '';
     return client.get<DeclarationElementTemplateDto>(`deliveryBooking.getLatestDeclarationElementTemplate?type=${type}&styleId=${style}&materialId=${material}`);
   },
+
+  allocateShippingCost(bookingId: number) {
+    return client.post(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
+  },
 };
 
 export default deliveryBookingApi;

@@ -1,10 +1,14 @@
 package com.motiveschina.erp.domain.payment;
 
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -15,6 +19,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "payment_request")
@@ -43,6 +48,10 @@ public class PaymentRequest extends AbstractDomainRoot {
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forwarder_id")
+    private Forwarder forwarder;
+
     @Column(name = "currency", length = 20)
     private String currency;
 
@@ -64,6 +73,35 @@ public class PaymentRequest extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_purchase_contract_id")
+    private MaterialPurchaseContract materialPurchaseContract;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_contract_id")
+    private ProductionContract productionContract;
+
+    @Column(name = "advance_payment_ratio", precision = 5, scale = 2)
+    private BigDecimal advancePaymentRatio;
+
+    @Column(name = "contract_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractTotalAmount;
+
+    /** 结算付款申请：本单预付款抵扣合计 */
+    @Column(name = "advance_offset_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceOffsetTotalAmount;
+
+    /** 预付款申请：已被核销抵扣的合计 */
+    @Column(name = "advance_consumed_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceConsumedAmount;
+
+    /** 预付款申请：剩余可抵扣金额 */
+    @Column(name = "advance_remaining_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceRemainingAmount;
+
+    @OneToMany(mappedBy = "paymentRequest", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PaymentRequestLogisticsDept> logisticsDepts = Lists.newArrayList();
 
     public void submit() {
         AssertionUtils.must(this.status == PaymentRequestStatus.DRAFT, "只有草稿可提交");
@@ -89,5 +127,22 @@ public class PaymentRequest extends AbstractDomainRoot {
 
     public boolean canDelete() {
         return this.status == PaymentRequestStatus.DRAFT;
+    }
+
+    public boolean isAdvancePayment() {
+        return this.biz == PaymentRequestBiz.PURCHASE_ADVANCE
+            || this.biz == PaymentRequestBiz.PRODUCTION_ADVANCE;
+    }
+
+    public boolean isLogisticsPayment() {
+        return this.biz == PaymentRequestBiz.LOGISTICS;
+    }
+
+    public boolean isDeliveryBookingSettlementPayment() {
+        return this.biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT;
+    }
+
+    public boolean hasContract() {
+        return this.materialPurchaseContract != null || this.productionContract != null;
     }
 }

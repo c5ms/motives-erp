@@ -19,6 +19,7 @@ import com.motiveschina.erp.domain.declaration.element.DeclarationElementTemplat
 import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
@@ -158,6 +159,7 @@ public class DeliveryBookingService {
     public DeliveryBookingDto submit(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
+        allocateShippingCost(id);
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
@@ -529,7 +531,7 @@ public class DeliveryBookingService {
             + (groupEmlHeadId != null ? groupEmlHeadId : 0L);
     }
 
-    private Map<String, DeliveryBookingFile> buildFileDocMap(java.util.List<DeliveryBookingFile> docs) {
+    private Map<String, DeliveryBookingFile> buildFileDocMap(List<DeliveryBookingFile> docs) {
         Map<String, DeliveryBookingFile> docMap = new HashMap<>();
         for (var d : docs) {
             String sourceType = d.getGoodType() != null ? d.getGoodType().name() : null;
@@ -736,7 +738,7 @@ public class DeliveryBookingService {
     public List<DeliveryBookingFileDto> getBookingFiles(Long bookingId) {
         var materialGroups = buildMaterialGroups(bookingId);
         var bulkGroups = buildBulkGroups(bookingId);
-        java.util.List<DeliveryBookingFileDto> baseList = new java.util.ArrayList<>();
+        List<DeliveryBookingFileDto> baseList = new ArrayList<>();
         materialGroups.forEach((k, v) -> {
             var dto = buildFileDtoFromMaterialGroup(v);
             if (dto != null) {
@@ -1812,6 +1814,72 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public void allocateShippingCost(Long bookingId) {
+        var booking = deliveryBookingRepository.require(bookingId);
+        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可执行费用分摊");
+
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(bookingId);
+        if (shipments.isEmpty()) return;
+
+        BigDecimal totalFee = booking.getTotalExpectedFeeAmount();
+        if (totalFee.compareTo(BigDecimal.ZERO) == 0) {
+            shipments.forEach(s -> s.setShippingCost(BigDecimal.ZERO));
+            bulkShipmentRepository.saveAll(shipments);
+            return;
+        }
+
+        var method = booking.getFeeAllocationMethod();
+        var weights = shipments.stream()
+            .map(s -> getAllocationWeight(s, method))
+            .toList();
+
+        BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) {
+            shipments.forEach(s -> s.setShippingCost(BigDecimal.ZERO));
+            bulkShipmentRepository.saveAll(shipments);
+            return;
+        }
+
+        BigDecimal allocated = BigDecimal.ZERO;
+        for (int i = 0; i < shipments.size(); i++) {
+            var shipment = shipments.get(i);
+            var weight = weights.get(i);
+
+            if (i == shipments.size() - 1) {
+                var tail = totalFee.subtract(allocated).setScale(2, RoundingMode.HALF_UP);
+                shipment.setShippingCost(tail);
+            } else {
+                var share = totalFee.multiply(weight)
+                    .divide(totalWeight, 2, RoundingMode.HALF_UP);
+                shipment.setShippingCost(share);
+                allocated = allocated.add(share);
+            }
+        }
+        bulkShipmentRepository.saveAll(shipments);
+    }
+
+    private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMethod method) {
+        switch (method) {
+            case QUANTITY:
+                return shipment.getShipQuantity() != null
+                    ? BigDecimal.valueOf(shipment.getShipQuantity()) : BigDecimal.ZERO;
+            case GROSS_WEIGHT:
+                return shipment.getTotalGrossWeight() != null
+                    ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
+            case NET_WEIGHT:
+                return shipment.getTotalNetWeight() != null
+                    ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
+            case VOLUME:
+                return shipment.getTotalVolume() != null
+                    ? shipment.getTotalVolume() : BigDecimal.ZERO;
+            case VALUE:
+                return shipment.getTotalAmount() != null
+                    ? shipment.getTotalAmount() : BigDecimal.ZERO;
+            default:
+                return BigDecimal.ZERO;
+        }
+    }
+
     public void updateDeclarationElement(DeclarationElementUpdateCommand command) {
         var good = cusDeclareGoodRepository.findById(command.getCusDeclareGoodId()).orElse(null);
         if (good == null) return;

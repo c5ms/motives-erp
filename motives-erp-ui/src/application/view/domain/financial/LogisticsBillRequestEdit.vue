@@ -141,6 +141,36 @@
         </el-table>
       </app-panel>
 
+      <app-panel :icon="List" title="部门列表">
+        <el-table :data="detail.data?.depts || []" border size="small" row-key="id" style="max-width: 720px">
+          <el-table-column label="部门" prop="deptName" width="150"/>
+          <el-table-column label="费用总额" prop="amount" width="120" align="right">
+            <template #default="{ row }">
+              {{ utils.formatter.money(row.amount ?? 0, { currency: detail.data?.currency || SystemDefaults.currency }) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="付款公司" min-width="200">
+            <template #default="{ row }">
+              <company-select
+                v-if="LogisticsBillRequestService.canEdit(detail.data)"
+                v-model="row.companyId"
+                @change="handleDeptCompanyChange(row)"
+              />
+              <span v-else>{{ row.company?.name || '-' }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="hasUnboundDept" class="mt-2 text-red-500">
+          存在未绑定付款方的部门，无法提交
+        </div>
+        <div v-else-if="detail.data?.depts?.length" class="mt-2 text-gray-500">
+          共 {{ detail.data?.depts?.length }} 个部门，均已绑定付款方
+        </div>
+        <div v-else class="mt-2 text-gray-400">
+          暂无部门数据，请先确认账单明细
+        </div>
+      </app-panel>
+
       <app-panel :icon="List" title="账单明细" class="mb-8">
         <template #buttons>
           <el-button
@@ -191,6 +221,7 @@
                   v-if="canEditLogisticsRow(row) && editingLogisticsRowIndex === $index"
                   v-model="row.deptId"
                   clearable
+                  @change="(_id: number | null, dept: DingDeptDto | null) => { row.deptName = dept?.name ?? null }"
                 />
                 <span v-else>{{ row.deptName || row.deptId || "-" }}</span>
               </div>
@@ -204,6 +235,7 @@
                   v-model="row.customerId"
                   clearable
                   placeholder="客户"
+                  @select="(customer: any) => { row.customerShortName = customer?.shortName || null }"
                 />
                 <span v-else>{{ row.customerShortName || "-" }}</span>
               </div>
@@ -398,14 +430,17 @@
 </template>
 
 <script lang="ts" setup>
+import { computed, ref, useTemplateRef } from 'vue';
+import XEUtils from 'xe-utils';
 import {Back, Check, Cpu, Delete, Document, Edit, List, Upload} from "@element-plus/icons-vue";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
-import {computed, ref, useTemplateRef} from "vue";
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import HeroStat from "@/application/view/common/HeroStat.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import logisticsBillRequestApi from "@/application/api/logisticsBillRequestApi.ts";
 import type {LogisticsBillRequestDto} from "@/application/model/dto/LogisticsBillRequestDto.ts";
@@ -419,7 +454,9 @@ import Notifier from "@/framework/util/Notifier.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import DeptSelect from "@/application/view/support/select/DeptSelect.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import LogisticsBillRequestImportDialog from "@/application/view/domain/financial/LogisticsBillRequestImportDialog.vue";
+import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
 
 const props = defineProps<{
   id: number;
@@ -434,6 +471,12 @@ const formRef = useTemplateRef<FormInstance>("formRef");
 const importDialogVisible = ref(false);
 const editingLogisticsRowIndex = ref<number | null>(null);
 const logisticsEditing = computed(() => editingLogisticsRowIndex.value != null);
+
+const hasUnboundDept = computed(() => {
+  const depts = detail.data?.depts;
+  if (!depts || depts.length === 0) return false;
+  return depts.some(d => !d.companyId);
+});
 
 const summaryList = computed(() => {
   const entries = detail.data?.entries ?? [];
@@ -593,6 +636,28 @@ const handleSubmit = async () => {
 
 const getLogisticsRowKey = (row: LogisticsBillRequestItemDto, index: number) => row.id ?? `new-${index}`;
 
+/** 单行保存后全量 load 会覆盖其它未保存行，合并保留其它行的本地编辑 */
+const mergeLogisticsItemsAfterItemSave = (saved: LogisticsBillRequestDto, savedItemId: number) => {
+  const oldItems: LogisticsBillRequestItemDto[] = XEUtils.clone(
+    detail.data?.logisticsBillRequestItems ?? [],
+    true,
+  );
+  detail.load(saved);
+  const serverItems = saved.logisticsBillRequestItems;
+  if (!detail.data?.logisticsBillRequestItems?.length || !serverItems?.length) {
+    return;
+  }
+  detail.data.logisticsBillRequestItems = serverItems.map((serverRow) => {
+    if (serverRow.id === savedItemId) {
+      return (
+        detail.data!.logisticsBillRequestItems!.find((r) => r.id === savedItemId) ?? serverRow
+      );
+    }
+    const local = oldItems.find((l) => l.id === serverRow.id);
+    return local != null ? XEUtils.clone(local, true) : XEUtils.clone(serverRow, true);
+  });
+};
+
 const removeLogisticsRow = async (row: { id?: number }, index: number) => {
   if (!detail.data?.logisticsBillRequestItems || !detail.data.id) return;
   if (row.id != null) {
@@ -651,10 +716,15 @@ const handleSaveLogistics = async () => {
     editingLogisticsRowIndex.value = null;
     return;
   }
+  const savedItemId = row.id;
+  if (savedItemId == null) {
+    Notifier.messageError("请先导入或保存账单后再维护部门与客户");
+    return;
+  }
   try {
     detail.startWriting();
     const saved = await logisticsBillRequestApi.saveLogisticsBill(detail.data.id, row as LogisticsBillRequestItemDto);
-    detail.load(saved);
+    mergeLogisticsItemsAfterItemSave(saved, savedItemId);
     editingLogisticsRowIndex.value = null;
     Notifier.messageSuccess("账单明细已保存");
   } finally {
@@ -670,10 +740,50 @@ const canEditLogisticsRow = (row: any) => {
   return !row.status || row.status === "UNCONFIRMED";
 };
 
-const handleLogisticsRowDblclick = (row: any) => {
-  if (!canEditLogisticsRow(row)) return;
-  const idx = detail.data?.logisticsBillRequestItems?.indexOf(row) ?? -1;
-  if (idx >= 0) editingLogisticsRowIndex.value = idx;
+const handleDeptCompanyChange = async (row: any) => {
+  if (!detail.data?.id || !row.deptId) return;
+  try {
+    detail.startWriting();
+    const saved = await logisticsBillRequestApi.saveDeptCompany(
+      detail.data.id,
+      row.deptId,
+      row.companyId
+    );
+    detail.merge(saved);
+    Notifier.messageSuccess("付款方已绑定");
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleLogisticsRowDblclick = async (row: LogisticsBillRequestItemDto) => {
+  if (!canEditLogisticsRow(row) || !detail.data?.logisticsBillRequestItems || !detail.data.id) return;
+  const items = detail.data.logisticsBillRequestItems;
+  const idx = items.indexOf(row);
+  if (idx < 0) return;
+
+  const targetId = row.id;
+  const prevIdx = editingLogisticsRowIndex.value;
+
+  if (prevIdx != null && prevIdx !== idx) {
+    const prevRow = items[prevIdx];
+    if (prevRow?.id != null) {
+      try {
+        detail.startWriting();
+        const saved = await logisticsBillRequestApi.saveLogisticsBill(detail.data.id, prevRow);
+        mergeLogisticsItemsAfterItemSave(saved, prevRow.id);
+      } catch {
+        return;
+      } finally {
+        detail.finishWriting();
+      }
+    }
+  }
+
+  const finalItems = detail.data.logisticsBillRequestItems ?? [];
+  const newIdx =
+    targetId != null ? finalItems.findIndex((r) => r.id === targetId) : finalItems.indexOf(row);
+  editingLogisticsRowIndex.value = newIdx >= 0 ? newIdx : null;
 };
 
 load();

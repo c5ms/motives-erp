@@ -21,6 +21,11 @@ export interface BulkMaterialCostDto {
   consumeAmount?: number
   consumeAmountUsd?: number
   currency?: string
+  materialColor?: string
+  materialColorEn?: string
+  materialCategory?: string
+  contractNo?: string
+  taxRate?: number
   shipDate?: string
   shipmentId?: number
   shipment?: Partial<ShipmentVo>

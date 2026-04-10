@@ -4,7 +4,7 @@
              destroy-on-close
              close-on-press-escape
              :show-close="false"
-             @closed="onClosed"
+             @closed="afterClosed"
              @opened="onOpened"
              header-class="hidden"
              class="p-0 m-0"
@@ -23,11 +23,14 @@
               <span class="ml-2 select-none">&nbsp;</span>
               <el-button link :icon="FullScreen" @click="handleFull" v-if="!state.full"/>
               <el-button link :icon="Aim" @click="handleFull" v-if="state.full"/>
-              <el-button link :icon="Close" @click="onClosed"/>
+              <el-button link :icon="Close" @click="requestClose"/>
             </div>
           </div>
           <div class="app-window--body" @drag.prevent.stop>
             <slot/>
+          </div>
+          <div v-if="$slots.footer" class="app-window--footer">
+            <slot name="footer"/>
           </div>
         </div>
       </div>
@@ -42,7 +45,7 @@ import {type Component, computed, reactive} from "vue";
 import {Aim, Close, FullScreen} from "@element-plus/icons-vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 
-const visible = defineModel();
+const visible = defineModel<boolean>({ default: false });
 
 interface Props {
   icon?: Component
@@ -72,10 +75,13 @@ const wrapStyle = computed<any>(_ => {
   }
 })
 
-const onClosed = () => {
+const requestClose = () => {
+  visible.value = false
+}
+
+const afterClosed = () => {
   emits('close')
-  // visible.value = false
-  state.full = false;
+  state.full = false
 }
 
 const onOpened = () => {
@@ -116,6 +122,10 @@ const handleFull = () => {
 }
 
 .app-window--body {
-  @apply grow overflow-auto bg-white relative;
+  @apply grow min-h-0 overflow-auto bg-white relative;
+}
+
+.app-window--footer {
+  @apply flex-none flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3;
 }
 </style>

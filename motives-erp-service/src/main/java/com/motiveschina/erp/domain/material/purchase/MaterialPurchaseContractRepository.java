@@ -7,9 +7,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -25,6 +28,11 @@ public interface MaterialPurchaseContractRepository extends DomainRepository<Mat
     @EntityGraph(attributePaths = {MaterialPurchaseContract.Fields.supplier, MaterialPurchaseContract.Fields.customer, MaterialPurchaseContract.Fields.contractFile, MaterialPurchaseContract.Fields.company, MaterialPurchaseContract.Fields.clause, MaterialPurchaseContract.Fields.fees})
     @NonNull
     Optional<MaterialPurchaseContract> findById(@NonNull Long id);
+
+    List<MaterialPurchaseContract> findByStatus(MaterialPurchaseContractStatus status);
+
+    @Query("SELECT c FROM MaterialPurchaseContract c WHERE c.status = :status")
+    List<MaterialPurchaseContract> findEffectiveContractsForAdvancePayment(@Param("status") MaterialPurchaseContractStatus status);
 
 }
 

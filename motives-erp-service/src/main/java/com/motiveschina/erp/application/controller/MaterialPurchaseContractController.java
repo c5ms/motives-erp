@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseContractService;
@@ -159,5 +160,10 @@ public class MaterialPurchaseContractController {
         materialPurchaseContractService.deleteContractFee(contractId, feeId);
     }
 
+    @Operation(summary = "按大货订单ID查询采购附加费用列表")
+    @GetMapping("MaterialPurchaseContract.listMaterialPurchaseFees")
+    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(@Parameter(description = "大货订单ID") @RequestParam Long bulkOrderId) {
+        return materialPurchaseContractService.listMaterialPurchaseFees(bulkOrderId);
+    }
 }
 

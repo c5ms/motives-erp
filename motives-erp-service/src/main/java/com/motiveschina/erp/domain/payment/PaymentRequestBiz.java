@@ -4,5 +4,9 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum PaymentRequestBiz implements DomainEnum {
     PURCHASE,
-    PRODUCTION
+    PRODUCTION,
+    PURCHASE_ADVANCE,
+    PRODUCTION_ADVANCE,
+    LOGISTICS,
+    DELIVERY_BOOKING_SETTLEMENT
 }

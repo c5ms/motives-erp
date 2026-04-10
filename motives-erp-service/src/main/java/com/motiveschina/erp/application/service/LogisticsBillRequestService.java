@@ -15,8 +15,10 @@ import com.motiveschina.erp.domain.financial.LogisticsBillRequestItemStatus;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +41,8 @@ public class LogisticsBillRequestService {
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final ForwarderRepository forwarderRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyRepository companyRepository;
+    private final DingDeptRepository dingDeptRepository;
     private final LogisticsBillRequestConverter converter;
 
     @Transactional(readOnly = true)
@@ -87,6 +93,7 @@ public class LogisticsBillRequestService {
 
         item.setDeptId(itemDto.getDeptId());
         item.setCustomer(Optional.ofNullable(itemDto.getCustomerId()).map(customerRepository::require).orElse(null));
+        item.setForwarder(Optional.ofNullable(itemDto.getForwarderId()).map(forwarderRepository::require).orElse(null));
         item.setWaybillNo(itemDto.getWaybillNo());
         item.setSendDate(itemDto.getSendDate());
         item.setOrigin(itemDto.getOrigin());
@@ -98,10 +105,21 @@ public class LogisticsBillRequestService {
         item.setVolume(itemDto.getVolume());
         item.setQuantity(itemDto.getQuantity());
         item.setFeeType(itemDto.getFeeType());
+        item.setHandler(itemDto.getHandler());
+        item.setAccountNo(itemDto.getAccountNo());
+        item.setProductName(itemDto.getProductName());
+        item.setSenderReference(itemDto.getSenderReference());
+        item.setSenderCompany(itemDto.getSenderCompany());
+        item.setReceiverCompany(itemDto.getReceiverCompany());
+        item.setFreightAmount(itemDto.getFreightAmount());
+        item.setRemoteFee(itemDto.getRemoteFee());
+        item.setOversizeFee(itemDto.getOversizeFee());
+        item.setOtherFee(itemDto.getOtherFee());
         item.setSettleAmount(itemDto.getSettleAmount());
 
         bill.recalcTotalAmount();
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -117,6 +135,7 @@ public class LogisticsBillRequestService {
         bill.getItems().remove(item);
         bill.recalcTotalAmount();
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -136,11 +155,13 @@ public class LogisticsBillRequestService {
         boolean allConfirmed = bill.getItems() == null || bill.getItems().stream()
             .allMatch(i -> i.getStatus() == LogisticsBillRequestItemStatus.CONFIRMED);
         AssertionUtils.must(allConfirmed, "所有账单明细全部确认后才能提交账单");
+        AssertionUtils.must(bill.isAllDeptsBound(), "请为所有部门设置付款方公司");
         bill.setStatus(LogisticsBillRequestStatus.SUBMITTED);
         if (bill.getItems() != null) {
             bill.getItems().forEach(item -> item.setStatus(LogisticsBillRequestItemStatus.CONFIRMED));
         }
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -157,6 +178,7 @@ public class LogisticsBillRequestService {
         AssertionUtils.must(item.getStatus() == LogisticsBillRequestItemStatus.UNCONFIRMED, "只有未确认明细可提交");
         item.setStatus(LogisticsBillRequestItemStatus.CONFIRMED);
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -171,6 +193,7 @@ public class LogisticsBillRequestService {
         AssertionUtils.must(item.getStatus() == LogisticsBillRequestItemStatus.CONFIRMED, "只有已确认明细可撤回");
         item.setStatus(LogisticsBillRequestItemStatus.UNCONFIRMED);
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
         return converter.toDto(bill);
     }
@@ -246,10 +269,43 @@ public class LogisticsBillRequestService {
         }
         bill.recalcTotalAmount();
         bill.recalcEntries();
+        recalcDepts(bill);
         logisticsBillRequestRepository.save(bill);
 
         String msg = failCount > 0 ? "部分行未导入：业务日期不能为空或需要转为文本格式" : "导入成功";
         return new LogisticsBillRequestItemIDto(true, msg, successCount, failCount);
+    }
+
+    private void recalcDepts(LogisticsBillRequest bill) {
+        Map<Long, String> deptNameMap = dingDeptRepository.findAll().stream()
+            .collect(Collectors.toMap(
+                d -> d.getDeptId(),
+                d -> d.getName(),
+                (a, b) -> a
+            ));
+        bill.recalcDepts(deptNameMap);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public LogisticsBillRequestDto saveDeptCompany(Long billId, Long deptId, Long companyId) {
+        var bill = logisticsBillRequestRepository.require(billId);
+        AssertionUtils.must(bill.getStatus() == LogisticsBillRequestStatus.DRAFT, "只有草稿可编辑");
+
+        var deptOpt = bill.getDepts().stream()
+            .filter(d -> deptId.equals(d.getDeptId()))
+            .findFirst();
+        AssertionUtils.must(deptOpt.isPresent(), "部门不存在");
+
+        var dept = deptOpt.get();
+        if (companyId != null) {
+            var company = companyRepository.require(companyId);
+            dept.setCompany(company);
+        } else {
+            dept.setCompany(null);
+        }
+
+        logisticsBillRequestRepository.save(bill);
+        return converter.toDto(bill);
     }
 
     private static boolean isImportRowBlank(LogisticsBillRequestItemImportDto row) {

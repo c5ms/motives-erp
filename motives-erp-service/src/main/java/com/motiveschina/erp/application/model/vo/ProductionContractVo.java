@@ -21,6 +21,27 @@ public class ProductionContractVo {
     @Schema(description = "合同编号")
     private OrderNo no;
 
+    @Schema(description = "生产工厂ID")
+    private Long productionFactoryId;
+
+    @Schema(description = "生产工厂")
+    private FactoryVo factory;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户")
+    private CustomerVo customer;
+
+    @Schema(description = "收款工厂ID")
+    private Long paymentFactoryId;
+
+    @Schema(description = "收款工厂")
+    private FactoryVo paymentFactory;
+
+    @Schema(description = "公司ID")
+    private Long companyId;
+
     @Schema(description = "状态")
     private ProductionContractStatus status;
 
@@ -53,6 +74,9 @@ public class ProductionContractVo {
 
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal extraAmount;
+
+    @Schema(description = "本合同下已付款预付款单剩余可抵扣合计（来源于付款申请）")
+    private BigDecimal advanceRemainingPoolAmount;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private java.time.LocalDateTime createAt;

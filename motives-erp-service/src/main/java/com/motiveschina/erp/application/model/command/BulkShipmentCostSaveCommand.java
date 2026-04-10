@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Schema(description = "走货成本单保存命令")
@@ -22,4 +23,7 @@ public class BulkShipmentCostSaveCommand {
 
     @Schema(description = "佣金成本")
     private BigDecimal commissionCost;
+
+    @Schema(description = "税金成本（美元）")
+    private BigDecimal taxCostUsd;
 }

@@ -1,6 +1,7 @@
 <template>
   <app-panel :icon="Money" title="本次出运费用预计">
     <template #buttons>
+      <el-button :disabled="!canAllocate" :icon="Coin" :loading="allocating" type="warning" @click="handleAllocate()">计算费用分摊</el-button>
       <el-button :disabled="!canEdit" :icon="Plus" type="primary" @click="handleAdd()">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
@@ -54,8 +55,8 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, watch} from "vue";
-import {Back, Check, Delete, Money, Plus} from "@element-plus/icons-vue";
+import {computed, ref, watch} from "vue";
+import {Back, Check, Coin, Delete, Money, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -78,7 +79,9 @@ const props = defineProps<{
 const emits = defineEmits<{ (e: "fees-changed"): void }>();
 
 const loading = useLoading();
+const allocating = ref(false);
 const canEdit = computed(() => props.booking != null && DeliveryBookingService.canEdit(props.booking));
+const canAllocate = computed(() => props.booking != null && DeliveryBookingService.canEdit(props.booking));
 
 const {
   markChanged,
@@ -142,6 +145,21 @@ async function saveAll() {
     Notifier.messageError((e as Error)?.message ?? "保存失败");
   } finally {
     loading.finishLoading();
+  }
+}
+
+async function handleAllocate() {
+  if (!props.booking?.id) return;
+  await Notifier.messageConfirm("确定要计算费用分摊吗？这将根据分摊方式重新计算各出货单的运输成本。");
+  try {
+    allocating.value = true;
+    await deliveryBookingApi.allocateShippingCost(props.booking.id);
+    Notifier.messageSuccess("费用分摊计算完成");
+    emits("fees-changed");
+  } catch (e) {
+    Notifier.messageError((e as Error)?.message ?? "计算失败");
+  } finally {
+    allocating.value = false;
   }
 }
 </script>

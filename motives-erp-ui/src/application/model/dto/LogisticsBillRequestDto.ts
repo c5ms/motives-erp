@@ -1,5 +1,6 @@
 import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 import type { LogisticsBillRequestItemDto } from '@/application/model/dto/LogisticsBillRequestItemDto.ts';
+import type { LogisticsBillRequestDeptDto } from '@/application/model/dto/LogisticsBillRequestDeptDto.ts';
 
 export interface LogisticsBillRequestEntryDto {
   deptId?: number;
@@ -28,4 +29,5 @@ export interface LogisticsBillRequestDto {
   status?: string;
   logisticsBillRequestItems?: Array<LogisticsBillRequestItemDto>;
   entries?: Array<LogisticsBillRequestEntryDto>;
+  depts?: Array<LogisticsBillRequestDeptDto>;
 }

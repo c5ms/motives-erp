@@ -59,6 +59,7 @@ public class StyleService {
     @Transactional(rollbackFor = Exception.class)
     public StyleDto save(StyleDto dto) {
         var style = java.util.Optional.ofNullable(dto.getId()).map(styleRepository::require).orElseGet(Style::new);
+        style.setStyleNo(dto.getStyleNo());
         style.setStyleName(dto.getStyleName());
         style.setStyleSeason(dto.getStyleSeason());
         style.setStyleYear(dto.getStyleYear());

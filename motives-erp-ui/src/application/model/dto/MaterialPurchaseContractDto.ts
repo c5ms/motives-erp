@@ -47,5 +47,7 @@ export interface MaterialPurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
+  /** 本合同下已付款预付款单剩余可抵扣合计（创建预付款选合同时展示） */
+  advanceRemainingPoolAmount?: number;
   entries?: Array<MaterialPurchaseContractEntryDto>;
 }
