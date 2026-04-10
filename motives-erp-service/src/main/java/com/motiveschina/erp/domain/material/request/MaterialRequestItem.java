@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.material.request;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -57,6 +58,10 @@ public class MaterialRequestItem {
     private BulkOrderItem bulkOrderItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_item_id")
+    private VasBomItem vasBomItem;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
@@ -78,9 +83,5 @@ public class MaterialRequestItem {
 
     public boolean isActive() {
         return this.demandQty != null && this.demandQty.compareTo(BigDecimal.ZERO) > 0;
-    }
-
-    public String groupKey() {
-        return this.material.getId() + ":" + this.supplier.getId();
     }
 }

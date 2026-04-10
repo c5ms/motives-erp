@@ -30,4 +30,7 @@ public class LogisticsBillRequestQuery {
 
     @Schema(description = "币种")
     private String currency;
+
+    @Schema(description = "付款状态: UNPAID-未付款, PARTIAL_PAID-部分付款, PAID-已付款")
+    private String paymentStatus;
 }

@@ -54,13 +54,18 @@
               <template #append>USD</template>
             </el-input>
           </el-form-item>
+          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="税金成本" prop="taxCostUsd">
+            <el-input v-model.number="detail.data!.taxCostUsd" :disabled="!detail.isEditing">
+              <template #append>USD</template>
+            </el-input>
+          </el-form-item>
           <el-form-item label="加工成本">
             <el-input :model-value="detail.data?.processingCostUsd" disabled>
               <template #append>USD</template>
             </el-input>
           </el-form-item>
-          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="出运成本" prop="shippingCost">
-            <el-input v-model.number="detail.data!.shippingCost" :disabled="!detail.isEditing">
+          <el-form-item label="出运成本">
+            <el-input :model-value="detail.data?.shippingCost" disabled>
               <template #append>USD</template>
             </el-input>
           </el-form-item>
@@ -163,7 +168,10 @@
             <template #default="{row}">{{ row.shipment?.shipDate ? utils.formatter.date(row.shipment.shipDate, SystemFormats.date) : '-' }}</template>
           </el-table-column>
           <el-table-column label="物料名称" min-width="180">
-            <template #default="{row}">{{ row.material?.invoiceName ?? '-' }}</template>
+            <template #default="{row}">
+              <div>{{ row.material?.invoiceName ?? '-' }}</div>
+              <div v-if="row.materialColor" class="text-xs text-gray-400">颜色：{{ row.materialColor }}</div>
+            </template>
           </el-table-column>
           <el-table-column label="物料分类" width="80" align="center">
             <template #default="{row}">
@@ -173,6 +181,9 @@
           </el-table-column>
           <el-table-column label="收料单号" width="120">
             <template #default="{row}">{{ row.receipt?.no ?? '-' }}</template>
+          </el-table-column>
+          <el-table-column label="合同编号" width="140">
+            <template #default="{row}">{{ row.contractNo ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="最后走货" prop="shipment.isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
           <el-table-column label="消耗数量" width="140" align="right">
@@ -243,6 +254,50 @@
           <el-table-column label="总成本额(美元)" prop="processingCostUsd" width="110" align="right" :formatter="appGridFormatter.money()"/>
         </el-table>
         <div v-else class="text-center py-8 text-gray-400">暂无加工成本明细</div>
+      </app-panel>
+
+      <app-panel :icon="Coin" title="出运费用明细">
+        <el-table :data="shipmentShippingCosts" border size="small" row-key="shipmentId">
+          <el-table-column type="expand">
+            <template #default="{row}">
+              <div class="p-4 bg-gray-50">
+                <div class="mb-2 text-sm text-gray-500">订舱分摊明细</div>
+                <el-table :data="getShipmentCostDetails(row.shipmentId)" border size="small">
+                  <el-table-column label="订舱编号" prop="bookingNo" width="140"/>
+                  <el-table-column label="币种" width="80" align="center">
+                    <template #default="{row}">
+                      <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="原币金额" prop="shippingCostOriginal" width="120" align="right" :formatter="appGridFormatter.money()"/>
+                  <el-table-column label="汇率" width="100" align="center">
+                    <template #default="{row}">{{ row.rate?.toFixed(4) ?? '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="美元金额" prop="shippingCostUsd" width="120" align="right" :formatter="appGridFormatter.money()"/>
+                </el-table>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="发票号" prop="invoiceNo" width="140"/>
+          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="订舱编号" width="120">
+            <template #default="{row}">{{ row.bookingNos.join(', ') || '-' }}</template>
+          </el-table-column>
+          <el-table-column label="最后走货" width="85" align="center">
+            <template #default="{row}">
+              <span v-if="detail.data?.shipments?.find(s => s.id === row.shipmentId)?.isFinal">最后走货</span>
+              <span v-else>分批走货</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="出运分摊(USD)" width="120" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd, {digits: 2}) }}</template>
+          </el-table-column>
+          <el-table-column label="船务运输成本(USD)" width="120" align="right">
+            <template #default="{row}">{{ utils.formatter.money(row.shippingCost, {digits: 2}) }}</template>
+          </el-table-column>
+        </el-table>
+        <div v-if="shipmentShippingCosts.length === 0" class="text-center py-8 text-gray-400">暂无出运费用明细</div>
       </app-panel>
     </div>
 
@@ -333,6 +388,53 @@ const canRecalculate = computed(() => !!detail.data?.$action?.edit && (detail.da
 const processingCosts = computed(() => {
   return detail.data?.shipments?.filter(s => s.processingCost != null && s.processingCost > 0) ?? []
 })
+
+const shippingCostDetails = computed(() => {
+  return detail.data?.shippingCostDetails ?? []
+})
+
+const hasShippingCostDetails = computed(() => {
+  return shippingCostDetails.value.length > 0
+})
+
+const shipmentShippingCosts = computed(() => {
+  const grouped = new Map<number, {
+    shipmentId: number
+    invoiceNo: string
+    shipDate: string
+    shipQuantity: number
+    bookingNos: string[]
+    shippingCostUsd: number
+    shippingCost: number
+  }>()
+
+  for (const item of shippingCostDetails.value) {
+    const shipmentId = item.bulkShipmentId
+    if (!shipmentId) continue
+
+    if (!grouped.has(shipmentId)) {
+      const shipment = detail.data?.shipments?.find(s => s.id === shipmentId)
+      grouped.set(shipmentId, {
+        shipmentId,
+        invoiceNo: item.invoiceNo ?? '',
+        shipDate: item.shipDate ?? '',
+        shipQuantity: item.shipQuantity ?? 0,
+        bookingNos: [],
+        shippingCostUsd: 0,
+        shippingCost: shipment?.shippingCost ?? 0
+      })
+    }
+    const group = grouped.get(shipmentId)!
+    if (item.bookingNo) group.bookingNos.push(item.bookingNo)
+    group.shippingCostUsd += item.shippingCostUsd ?? 0
+  }
+
+  return Array.from(grouped.values())
+})
+
+const getShipmentCostDetails = (shipmentId: number) => {
+  return shippingCostDetails.value.filter(d => d.bulkShipmentId === shipmentId)
+}
 
 const selectedTotalQty = computed(() => {
   return availableShipments.value
@@ -429,9 +531,9 @@ const handleSaveCost = async () => {
     detail.startWriting()
     const saved = await bulkShipmentCostApi.save({
       id: detail.data!.id!,
-      shippingCost: detail.data!.shippingCost ?? 0,
       customsCost: detail.data!.customsCost ?? 0,
       commissionCost: detail.data!.commissionCost ?? 0,
+      taxCostUsd: detail.data!.taxCostUsd ?? 0,
     })
     detail.merge(saved)
     detail.endEdit()

@@ -151,6 +151,12 @@ public class ShipmentCostManager {
         cost.setContract(contract);
         cost.setCompany(contract != null ? contract.getCompany() : null);
         cost.setCurrency(contract != null ? contract.getCurrency() : null);
+        cost.setTaxRate(contract != null ? contract.getTaxRate() : null);
+
+        cost.setMaterialColor(material != null ? material.getColor() : null);
+        cost.setMaterialColorEn(material != null ? material.getColorEn() : null);
+        cost.setMaterialCategory(material != null ? material.getCategory() : null);
+        cost.setContractNo(contract != null ? contract.getNo() : null);
 
         cost.setConversionRate(conversionRate);
         cost.setPurchaseUnit(material != null ? material.getPurchaseUnit() : null);

@@ -17,10 +17,12 @@ import WarehouseMgr from "@/application/view/manager/WarehouseMgr.vue";
 import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
 import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
 import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
+import VasBomMgr from "@/application/view/manager/VasBomMgr.vue";
 import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import MaterialPurchaseSettlementMgr from "@/application/view/manager/MaterialPurchaseSettlementMgr.vue";
+import DeliveryBookingSettlementMgr from "@/application/view/manager/DeliveryBookingSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
@@ -71,6 +73,7 @@ import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import DeclarationElementTemplateMgr from "@/application/view/manager/DeclarationElementTemplateMgr.vue";
+import MaterialTestRequestMgr from "@/application/view/manager/MaterialTestRequestMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -129,6 +132,7 @@ export default createApplication({
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
+        {label: "随单物料", name: SystemPages.vas_bom_mgr, path: "/VasBomMgr", component: VasBomMgr},
         // {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "出货管理", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
@@ -154,6 +158,7 @@ export default createApplication({
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
+        {label: "物料测试申请", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
       ]
     },
     {
@@ -175,16 +180,9 @@ export default createApplication({
         {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
-        // {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound",  isDeveloping: true},
-        // {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound",  isDeveloping: true},
-        // {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound",  isDeveloping: true},
-        // {label: "成衣出库", name: SystemPages.garment_outbound, path: "/GarmentOutbound",  isDeveloping: true},
-        // {label: "余料回收", name: SystemPages.surplus_recovery, path: "/SurplusRecovery",  isDeveloping: true},
-        // {label: "余料抵消", name: SystemPages.surplus_offset, path: "/SurplusOffset",  isDeveloping: true},
         {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},
-        // {label: "仓库理货", name: SystemPages.warehouse_sorting, path: "/WarehouseSorting",  isDeveloping: true},
       ]
     },
     {
@@ -193,6 +191,7 @@ export default createApplication({
       children: [
         {label: "采购费结算", name: SystemPages.material_purchase_settlement_mgr, path: "/MaterialPurchaseSettlementMgr", component: MaterialPurchaseSettlementMgr},
         {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
+        {label: "船务费结算", name: SystemPages.delivery_booking_settlement_mgr, path: "/DeliveryBookingSettlementMgr", component: DeliveryBookingSettlementMgr},
         {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
@@ -239,5 +238,3 @@ export default createApplication({
 
   ]
 })
-
-

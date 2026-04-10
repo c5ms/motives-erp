@@ -94,6 +94,9 @@ public class MaterialPurchaseContractVo {
     @Schema(description = "采购金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal purchaseAmount;
 
+    @Schema(description = "本合同下已付款预付款单剩余可抵扣合计（来源于付款申请）")
+    private BigDecimal advanceRemainingPoolAmount;
+
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 

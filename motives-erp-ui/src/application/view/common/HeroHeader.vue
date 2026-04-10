@@ -25,9 +25,14 @@ const props = defineProps({
           </div>
         </div>
       </div>
-      <!-- 通常放非输入或者重要信息，理解成本较低的信息 -->
-      <div v-if="$slots.stats" class="flex items-center gap-1 shrink-0 divide-x divide-gray-500">
-        <slot name="stats"/>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 通常放非输入或者重要信息，理解成本较低的信息 -->
+        <div v-if="$slots.stats" class="flex items-center gap-1 shrink-0 divide-x divide-gray-500">
+          <slot name="stats"/>
+        </div>
+        <div v-if="$slots.buttons" class="shrink-0">
+          <slot name="buttons"/>
+        </div>
       </div>
     </div>
   </header>

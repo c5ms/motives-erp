@@ -29,6 +29,8 @@ export interface ProductionContractDto {
   taxAmount?: number;
   extraAmount?: number;
   productAmount?: number;
+  /** 本合同下已付款预付款单剩余可抵扣合计（创建预付款选合同时展示） */
+  advanceRemainingPoolAmount?: number;
   companyId?: number;
   company?: Partial<CompanyDto>;
   clauseId?: number;
@@ -41,6 +43,7 @@ export interface ProductionContractDto {
   paymentFactoryId?: number;
   paymentFactory?: Partial<FactoryDto>;
   paymentCurrency?: string;
+  currency?: string;
   paymentTerm?: string;
   totalQuantity?: number;
 }

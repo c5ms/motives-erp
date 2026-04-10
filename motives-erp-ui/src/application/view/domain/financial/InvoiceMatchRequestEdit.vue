@@ -366,6 +366,28 @@ const progressLabel = computed(() => {
   return "待开票";
 });
 
+const recomputeInvoiceSurplusFromDetails = () => {
+  if (!detail.data?.items?.length || !selectedInvoices.value.length) return;
+  const usedByInvoice = new Map<number, number>();
+  for (const it of detail.data.items ?? []) {
+    if (!it?.invoiceDetails?.length) continue;
+    for (const d of it.invoiceDetails as any[]) {
+      const id = d?.invoiceId as number | undefined;
+      const amt = d?.usedAmountWithTax as number | undefined;
+      if (!id || !amt || amt <= 0) continue;
+      usedByInvoice.set(id, (usedByInvoice.get(id) ?? 0) + amt);
+    }
+  }
+  selectedInvoices.value = selectedInvoices.value.map((inv) => {
+    if (!inv?.id) return inv;
+    const total = inv.totalAmount ?? 0;
+    if (total <= 0) return { ...inv, surplusAmount: inv.surplusAmount ?? 0 };
+    const used = usedByInvoice.get(inv.id) ?? 0;
+    const surplus = Math.max(total - used, 0);
+    return { ...inv, surplusAmount: surplus };
+  });
+};
+
 const invoiceUsagePercent = (inv: InvoiceDto) => {
   const total = inv.totalAmount ?? 0;
   if (total <= 0) return 0;
@@ -492,6 +514,7 @@ const openInvoiceById = async (invoiceId: number) => {
 };
 
 const openInvoiceUsageDialog = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
+  recomputeInvoiceSurplusFromDetails();
   const rid = row.receiptItemId ?? row.item?.id;
   if (!rid || !detail.data) return;
   const it = detail.data.items?.find((x) => x.materialPurchaseReceiptItemId === rid);
@@ -600,6 +623,7 @@ const mergeSaved = async (saved: InvoiceMatchRequestDto, quiet: boolean) => {
     invoiceIds: [...(saved.invoiceIds || [])],
   });
   await loadDisplayRows(detail.data!);
+  recomputeInvoiceSurplusFromDetails();
   await loadMatchProgress();
   if (String(saved.id) !== props.id) {
     await router.replace({ path: route.path, query: { id: String(saved.id) } });

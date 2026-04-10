@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ForwarderVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.payment.PaymentRequestStatus;
@@ -55,6 +58,12 @@ public class PaymentRequestDto {
     @Schema(description = "收款方-工厂", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
+    @Schema(description = "收款方-货代ID")
+    private Long forwarderId;
+
+    @Schema(description = "收款方-货代", accessMode = Schema.AccessMode.READ_ONLY)
+    private ForwarderVo forwarder;
+
     @Schema(description = "币种")
     private String currency;
 
@@ -63,6 +72,15 @@ public class PaymentRequestDto {
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
+
+    @Schema(description = "预付款抵扣合计（采购/加工付款，只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal advanceOffsetTotalAmount;
+
+    @Schema(description = "预付款申请：已被核销抵扣的合计（只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal advanceConsumedAmount;
+
+    @Schema(description = "预付款申请：剩余可抵扣金额（只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal advanceRemainingAmount;
 
     @Schema(description = "状态")
     private PaymentRequestStatus status;
@@ -76,11 +94,38 @@ public class PaymentRequestDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "采购合同ID")
+    private Long materialPurchaseContractId;
+
+    @Schema(description = "采购合同", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPurchaseContractVo materialPurchaseContract;
+
+    @Schema(description = "加工合同ID")
+    private Long productionContractId;
+
+    @Schema(description = "加工合同", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionContractVo productionContract;
+
+    @Schema(description = "预付款比例")
+    private BigDecimal advancePaymentRatio;
+
+    @Schema(description = "合同总金额")
+    private BigDecimal contractTotalAmount;
+
     @Schema(description = "关联的采购费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialPurchaseSettlementDto> materialSettlements;
 
     @Schema(description = "关联的加工费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementDto> productionSettlements;
+
+    @Schema(description = "关联的物流部门费用列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PaymentRequestLogisticsDeptDto> logisticsDepts;
+
+    @Schema(description = "关联的船务费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<DeliveryBookingSettlementDto> deliveryBookingSettlements;
+
+    @Schema(description = "预付款抵扣明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PaymentRequestAdvanceOffsetDto> advanceOffsets;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)

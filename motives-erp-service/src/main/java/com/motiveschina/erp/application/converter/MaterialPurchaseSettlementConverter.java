@@ -12,6 +12,7 @@ import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseSettlementVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
@@ -49,9 +50,7 @@ public class MaterialPurchaseSettlementConverter {
             .orElse(null));
 
         dto.setContractId(Optional.ofNullable(settlement.getContract()).map(DomainRoot::getId).orElse(null));
-        dto.setContract(Optional.ofNullable(settlement.getContract())
-            .map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class))
-            .orElse(null));
+        dto.setContract(Optional.ofNullable(settlement.getContract()).map(this::toContractVo).orElse(null));
 
         var receipts = receiptRepository.findBySettlementId(settlement.getId());
         dto.setReceipts(receipts.stream()
@@ -94,9 +93,7 @@ public class MaterialPurchaseSettlementConverter {
             .orElse(null));
 
         dto.setContractId(Optional.ofNullable(settlement.getContract()).map(DomainRoot::getId).orElse(null));
-        dto.setContract(Optional.ofNullable(settlement.getContract())
-            .map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class))
-            .orElse(null));
+        dto.setContract(Optional.ofNullable(settlement.getContract()).map(this::toContractVo).orElse(null));
 
         dto.setReceipts(receipts.stream()
             .map(r -> BeanUtil.copyProperties(r, MaterialPurchaseReceiptVo.class))
@@ -119,6 +116,15 @@ public class MaterialPurchaseSettlementConverter {
         dto.setAction(actionManager.getPermission(settlement, MaterialPurchaseSettlementAction.class));
 
         return dto;
+    }
+
+    /** 合同金额等在 {@link com.motiveschina.erp.domain.shared.model.ContractAmount} 嵌入对象中，需展开到 Vo */
+    private MaterialPurchaseContractVo toContractVo(MaterialPurchaseContract contract) {
+        var vo = BeanUtil.copyProperties(contract, MaterialPurchaseContractVo.class);
+        if (contract.getAmount() != null) {
+            BeanUtil.copyProperties(contract.getAmount(), vo);
+        }
+        return vo;
     }
 
     private List<SettlementReceiptGroupDto> buildReceiptGroups(List<MaterialPurchaseReceipt> receipts) {

@@ -93,6 +93,15 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "total_quantity")
     private Integer totalQuantity = 0;
 
+    @Column(name = "advance_payment_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advancePaymentAmount = BigDecimal.ZERO;
+
+    @Column(name = "paid_advance_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidAdvanceAmount = BigDecimal.ZERO;
+
+    @Column(name = "remaining_advance_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal remainingAdvanceAmount = BigDecimal.ZERO;
+
 
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, "加工合同状态无效");
@@ -133,6 +142,24 @@ public class ProductionContract extends AbstractDomainRoot {
             .filter(java.util.Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
+    }
+
+    public void addAdvancePayment(BigDecimal amount) {
+        AssertionUtils.must(amount != null && amount.compareTo(BigDecimal.ZERO) > 0, "预付款金额必须大于0");
+        AssertionUtils.must(this.remainingAdvanceAmount.compareTo(amount) >= 0, "预付款金额不能超过剩余金额");
+        this.paidAdvanceAmount = this.paidAdvanceAmount.add(amount);
+        this.remainingAdvanceAmount = this.remainingAdvanceAmount.subtract(amount);
+    }
+
+    public void revokeAdvancePayment(BigDecimal amount) {
+        AssertionUtils.must(amount != null && amount.compareTo(BigDecimal.ZERO) > 0, "预付款金额必须大于0");
+        this.paidAdvanceAmount = this.paidAdvanceAmount.subtract(amount);
+        this.remainingAdvanceAmount = this.remainingAdvanceAmount.add(amount);
+    }
+
+    public void setAdvancePaymentAmount(BigDecimal advancePaymentAmount) {
+        this.advancePaymentAmount = advancePaymentAmount;
+        this.remainingAdvanceAmount = advancePaymentAmount.subtract(this.paidAdvanceAmount);
     }
 
 }

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.framework.core;
-
+// TODO 用 BusinessException 代替 NotFoundException
+@Deprecated
 public class NotFoundException extends RuntimeException {
 
     private NotFoundException(String message) {

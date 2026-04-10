@@ -102,4 +102,13 @@ public class LogisticsBillRequestController {
         var result = logisticsBillRequestService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
+
+    @Operation(summary = "保存部门付款方绑定")
+    @PostMapping("logisticsBillRequest.saveDeptCompany")
+    public LogisticsBillRequestDto saveDeptCompany(
+        @Parameter(description = "物流账单ID") @RequestParam Long id,
+        @Parameter(description = "部门ID") @RequestParam Long deptId,
+        @Parameter(description = "公司ID") @RequestParam(required = false) Long companyId) {
+        return logisticsBillRequestService.saveDeptCompany(id, deptId, companyId);
+    }
 }

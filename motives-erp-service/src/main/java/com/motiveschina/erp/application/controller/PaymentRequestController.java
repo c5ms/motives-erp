@@ -1,9 +1,15 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
+import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
+import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.service.PaymentRequestService;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -18,6 +24,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -128,5 +135,96 @@ public class PaymentRequestController {
     @PostMapping("paymentRequest.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         service.delete(id);
+    }
+
+    @Operation(summary = "创建预付款申请")
+    @PostMapping("paymentRequest.createAdvancePayment")
+    public PaymentRequestDto createAdvancePayment(
+        @Parameter(description = "业务类型") @RequestParam PaymentRequestBiz biz,
+        @Parameter(description = "合同ID") @RequestParam Long contractId,
+        @Parameter(description = "预付款金额") @RequestParam BigDecimal amount) {
+        return service.createAdvancePayment(biz, contractId, amount);
+    }
+
+    @Operation(summary = "查询可用的采购合同（预付款）")
+    @GetMapping("paymentRequest.listAvailableContractsForPurchaseAdvance")
+    public List<MaterialPurchaseContractVo> listAvailableContractsForPurchaseAdvance() {
+        return service.listAvailableContractsForPurchaseAdvance();
+    }
+
+    @Operation(summary = "查询可用的加工合同（预付款）")
+    @GetMapping("paymentRequest.listAvailableContractsForProductionAdvance")
+    public List<ProductionContractVo> listAvailableContractsForProductionAdvance() {
+        return service.listAvailableContractsForProductionAdvance();
+    }
+
+    @Operation(summary = "按结算合同分组：结算金额与可抵扣预付款")
+    @GetMapping("paymentRequest.listContractAdvanceGroups")
+    public List<PaymentRequestContractAdvanceGroupDto> listContractAdvanceGroups(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.listContractAdvanceGroups(paymentRequestId);
+    }
+
+    @Operation(summary = "保存预付款抵扣分配")
+    @PostMapping("paymentRequest.saveAdvanceOffsets")
+    public PaymentRequestDto saveAdvanceOffsets(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @RequestBody List<PaymentRequestAdvanceOffsetSaveItem> items) {
+        return service.saveAdvanceOffsets(paymentRequestId, items);
+    }
+
+    @Operation(summary = "按已付预付款自动分配抵扣")
+    @PostMapping("paymentRequest.autoAllocateAdvanceOffsets")
+    public PaymentRequestDto autoAllocateAdvanceOffsets(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.autoAllocateAdvanceOffsets(paymentRequestId);
+    }
+
+    @Operation(summary = "查询可添加的物流部门费用")
+    @GetMapping("paymentRequest.listAvailableLogisticsDeptFees")
+    public List<LogisticsBillRequestDeptDto> listAvailableLogisticsDeptFees(
+        @Parameter(description = "付款方公司ID") @RequestParam Long companyId,
+        @Parameter(description = "货代ID") @RequestParam(required = false) Long forwarderId,
+        @Parameter(description = "币种") @RequestParam(required = false) String currency) {
+        return service.listAvailableLogisticsDeptFees(companyId, forwarderId, currency);
+    }
+
+    @Operation(summary = "添加物流部门费用")
+    @PostMapping("paymentRequest.addLogisticsDeptFee")
+    public PaymentRequestDto addLogisticsDeptFee(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "部门费用ID") @RequestParam Long deptFeeId) {
+        return service.addLogisticsDeptFee(paymentRequestId, deptFeeId);
+    }
+
+    @Operation(summary = "移除物流部门费用")
+    @PostMapping("paymentRequest.removeLogisticsDeptFee")
+    public PaymentRequestDto removeLogisticsDeptFee(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "部门费用ID") @RequestParam Long deptFeeId) {
+        return service.removeLogisticsDeptFee(paymentRequestId, deptFeeId);
+    }
+
+    @Operation(summary = "查询可添加的船务费结算单")
+    @GetMapping("paymentRequest.listAvailableDeliveryBookingSettlements")
+    public List<DeliveryBookingSettlementDto> listAvailableDeliveryBookingSettlements(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.listAvailableDeliveryBookingSettlements(paymentRequestId);
+    }
+
+    @Operation(summary = "添加船务费结算单")
+    @PostMapping("paymentRequest.addDeliveryBookingSettlement")
+    public PaymentRequestDto addDeliveryBookingSettlement(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
+        return service.addDeliveryBookingSettlement(paymentRequestId, settlementId);
+    }
+
+    @Operation(summary = "移除船务费结算单")
+    @PostMapping("paymentRequest.removeDeliveryBookingSettlement")
+    public PaymentRequestDto removeDeliveryBookingSettlement(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
+        return service.removeDeliveryBookingSettlement(paymentRequestId, settlementId);
     }
 }

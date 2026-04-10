@@ -16,6 +16,8 @@ description: 开发后端 Spring Boot 代码，产出实体、Service、Controll
 
 ## 工作流程
 
+  按需根据下面的步骤设计并实现
+
 1. **判定模式**
    - 是否有子实体（Item/Entry/Fee/Schedule）？
      - 否 → 简单模式（见 `references/entity-design.md` → 简单实体）
@@ -23,16 +25,17 @@ description: 开发后端 Spring Boot 代码，产出实体、Service、Controll
    - 是否需要跨模块协调逻辑？
      - 涉及 ≥2 个模块 + 有价值封装 → 高级模式 + Manager（见 `references/manager.md`）
      - 简单跨模块 → 直接在 Service 内处理
-2. **领域层** → `references/entity-design.md`（实体设计、字段约定、生命周期方法）
-3. **应用层**
-   - Controller → `references/controller.md`
-   - Model（DTO/VO/Query/Command）→ `references/model.md`
-   - Converter → `references/converter.md`
-   - Service → `references/service.md`
-   - Manager（可选）→ `references/manager.md`
-4. **查询接口** → `references/query.md`（查询/搜索、Repository）
-5. **操作权限** → `references/model.md`（Action 定义）`references/service.md`（权限校验）
-6. **代码审查** → 检查写出的代码是否符合所有范式和原则
+2. **设计领域层**
+  - 枚举改动文件清单和改动点
+  - 自我评审上述涉及
+4. **实现领域层** 
+3. **设计应用层**
+   - 枚举改动的API清单和改动点
+   - 枚举改动文件清单和改动点
+   - 根据所有改动点查看范式和技术方案
+   - 按照业务规则考虑是否需要抽取逻辑到 manager 层
+   - 自我评审上述涉及
+4. **实现应用逻辑** 
 
 ## 分层设计
 
@@ -82,10 +85,28 @@ motives-erp-service/src/main/java/com/motiveschina/erp/
 | **实体设计** | 创建实体、定义字段约定、实现生命周期方法、设计实体关系 | `entity-design.md` |
 | **Service 设计** | 实现业务用例、跨模块协调、事务控制、权限校验 | `service.md` |
 | **Controller 设计** | 提供 REST API、处理 HTTP 请求 | `controller.md` |
-| **Model 设计** | 定义 DTO/VO/Query/Command、定义操作权限 | `model.md` |
+| **Model 设计** | 定义 DTO/VO/Query/Command、定义操作权限（**$action 序列化为 boolean**） | `model.md` |
 | **Converter 设计** | 实现实体↔DTO 转换、挂 $action、补平外键 | `converter.md` |
 | **Manager 设计** | 封装跨模块协调逻辑 | `manager.md` |
 | **查询设计** | 实现列表查询、搜索接口、Repository 查询方法 | `query.md` |
+
+### Action 机制要点
+
+后端 `Allow.java` 有 `@JsonValue` 注解，序列化时只输出 boolean，前端收到的是简单布尔值：
+
+```java
+// Allow.java - 只序列化 allow 字段
+@JsonValue
+private boolean allow = true;
+private String denyReason;  // 不传递给前端
+```
+
+```json
+// 前端收到
+{ "$action": { "edit": false, "submit": true } }
+```
+
+前端 DTO 不要写成 `{ allow: boolean }` 嵌套形式。
 
 
 ## 常见技术方案

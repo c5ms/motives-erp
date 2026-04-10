@@ -12,6 +12,10 @@ const thirdCompanyApi = {
     return client.get<ThirdCompanyDto>(`thirdCompany.getById?id=${id}`)
   },
 
+  search(keyword: string) {
+    return client.get<PageResult<ThirdCompanyDto>>('thirdCompany.search', { keyword: keyword || '' })
+  },
+
   save(thirdCompany: ThirdCompanyDto) {
     return client.post<ThirdCompanyDto>('thirdCompany.save', thirdCompany)
   },

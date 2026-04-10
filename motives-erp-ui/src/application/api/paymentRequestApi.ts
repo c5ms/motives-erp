@@ -3,6 +3,12 @@ import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDt
 import type { PaymentRequestQuery } from "@/application/model/query/PaymentRequestQuery";
 import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
+import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto";
+import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
+import type { PaymentRequestContractAdvanceGroupDto } from "@/application/model/dto/PaymentRequestContractAdvanceGroupDto";
+import type { LogisticsBillRequestDto } from "@/application/model/dto/LogisticsBillRequestDto";
+import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
 import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
 
 const paymentRequestApi = {
@@ -18,6 +24,20 @@ const paymentRequestApi = {
     return client.post<PaymentRequestDto>(
       `paymentRequest.create?biz=${biz}&companyId=${companyId}&payeeId=${payeeId}&currency=${currency}&paymentMethod=${paymentMethod}`
     );
+  },
+
+  createAdvancePayment(biz: string, contractId: number, amount: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.createAdvancePayment?biz=${biz}&contractId=${contractId}&amount=${amount}`
+    );
+  },
+
+  listAvailableContractsForPurchaseAdvance() {
+    return client.get<MaterialPurchaseContractDto[]>("paymentRequest.listAvailableContractsForPurchaseAdvance");
+  },
+
+  listAvailableContractsForProductionAdvance() {
+    return client.get<ProductionContractDto[]>("paymentRequest.listAvailableContractsForProductionAdvance");
   },
 
   save(dto: PaymentRequestDto) {
@@ -73,6 +93,78 @@ const paymentRequestApi = {
   removeProductionSettlement(paymentRequestId: number, settlementId: number) {
     return client.post<PaymentRequestDto>(
       `paymentRequest.removeProductionSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
+    );
+  },
+
+  listContractAdvanceGroups(paymentRequestId: number) {
+    return client.get<PaymentRequestContractAdvanceGroupDto[]>("paymentRequest.listContractAdvanceGroups", {
+      paymentRequestId,
+    });
+  },
+
+  saveAdvanceOffsets(paymentRequestId: number, items: Array<{ advancePaymentRequestId: number; amount: number }>) {
+    return client.post<PaymentRequestDto>(`paymentRequest.saveAdvanceOffsets?paymentRequestId=${paymentRequestId}`, items);
+  },
+
+  autoAllocateAdvanceOffsets(paymentRequestId: number) {
+    return client.post<PaymentRequestDto>(`paymentRequest.autoAllocateAdvanceOffsets?paymentRequestId=${paymentRequestId}`);
+  },
+
+  listAvailableLogisticsBillRequests() {
+    return client.get<LogisticsBillRequestDto[]>("paymentRequest.listAvailableLogisticsBillRequests");
+  },
+
+  listBoundLogisticsBillRequests(paymentRequestId: number) {
+    return client.get<LogisticsBillRequestDto[]>("paymentRequest.listBoundLogisticsBillRequests", { paymentRequestId });
+  },
+
+  addLogisticsBillRequest(paymentRequestId: number, logisticsBillRequestId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addLogisticsBillRequest?paymentRequestId=${paymentRequestId}&logisticsBillRequestId=${logisticsBillRequestId}`
+    );
+  },
+
+  removeLogisticsBillRequest(paymentRequestId: number, logisticsBillRequestId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeLogisticsBillRequest?paymentRequestId=${paymentRequestId}&logisticsBillRequestId=${logisticsBillRequestId}`
+    );
+  },
+
+  listAvailableLogisticsDeptFees(companyId: number, forwarderId?: number, currency?: string) {
+    return client.get<LogisticsBillRequestDeptDto[]>("paymentRequest.listAvailableLogisticsDeptFees", {
+      companyId,
+      forwarderId,
+      currency,
+    });
+  },
+
+  addLogisticsDeptFee(paymentRequestId: number, deptFeeId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addLogisticsDeptFee?paymentRequestId=${paymentRequestId}&deptFeeId=${deptFeeId}`
+    );
+  },
+
+  removeLogisticsDeptFee(paymentRequestId: number, deptFeeId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeLogisticsDeptFee?paymentRequestId=${paymentRequestId}&deptFeeId=${deptFeeId}`
+    );
+  },
+
+  listAvailableDeliveryBookingSettlements(paymentRequestId: number) {
+    return client.get<DeliveryBookingSettlementDto[]>("paymentRequest.listAvailableDeliveryBookingSettlements", {
+      paymentRequestId,
+    });
+  },
+
+  addDeliveryBookingSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addDeliveryBookingSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
+    );
+  },
+
+  removeDeliveryBookingSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeDeliveryBookingSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
     );
   },
 };

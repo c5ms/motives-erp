@@ -30,12 +30,22 @@
           <el-table-column fixed label="申请编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestStatus)"/>
           <el-table-column label="业务类型" prop="biz" align="center" width="110" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestBiz)"/>
-          <el-table-column label="收款方" min-width="120">
+          <el-table-column label="合同编号" min-width="130">
             <template #default="{ row }">
-              {{ row.supplier?.shortName ?? row.factory?.shortName ?? '' }}
+              {{ row.materialPurchaseContract?.no ?? row.productionContract?.no ?? '' }}
             </template>
           </el-table-column>
-          <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
+          <el-table-column label="收款方" min-width="120">
+            <template #default="{ row }">
+              {{ row.supplier?.shortName ?? row.factory?.shortName ?? row.forwarder?.shortName ?? '' }}
+            </template>
+          </el-table-column>
+          <el-table-column align="right" label="付款金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
+          <el-table-column label="预付款比例" align="center" width="100">
+            <template #default="{ row }">
+              {{ row.advancePaymentRatio ? `${row.advancePaymentRatio}%` : '' }}
+            </template>
+          </el-table-column>
           <el-table-column label="付款方" prop="company.name" min-width="100"/>
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
@@ -48,27 +58,49 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="createEditor" title="创建付款申请" width="500px" height="400px">
+  <app-editor-window :editor="createEditor" title="创建付款申请" width="640px" height="520px">
     <app-editor-view :editor="createEditor" @save="saveCreate">
       <el-form ref="createForm" :model="createEditor.data" label-width="7em" class="p-4 pr-6">
         <el-form-item :rules="[{required:true,message:'请选择业务类型'}]" label="业务类型" prop="biz">
           <app-dict-select v-model="createEditor.data.biz" :dictionary="SysDictionary.PaymentRequestBiz" placeholder="请选择业务类型" @change="handleBizChange"/>
         </el-form-item>
-        <el-form-item :rules="[{required:true,message:'请选择付款方'}]" label="付款方" prop="companyId">
-          <company-select v-model="createEditor.data.companyId" placeholder="请选择付款方"/>
-        </el-form-item>
-        <el-form-item v-if="createEditor.data.biz === 'PURCHASE'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
-          <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商"/>
-        </el-form-item>
-        <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
-          <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
-        </el-form-item>
-        <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
-          <app-dict-select v-model="createEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>
-        </el-form-item>
-        <el-form-item :rules="[{required:true,message:'请选择付款方式'}]" label="付款方式" prop="paymentMethod">
-          <app-dict-select v-model="createEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" placeholder="请选择付款方式"/>
-        </el-form-item>
+        
+        <template v-if="isAdvancePayment">
+          <el-form-item :rules="[{required:true,message:'请选择合同'}]" label="合同" prop="contractId">
+            <el-select v-model="createEditor.data.contractId" filterable placeholder="请选择合同" style="width: 100%">
+              <el-option
+                v-for="contract in availableContracts"
+                :key="contract.id"
+                :label="formatAdvanceContractNo(contract)"
+                :value="contract.id!"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'请输入预付款金额'}]" label="预付款金额" prop="amount">
+            <el-input-number v-model="createEditor.data.amount" :min="0" :precision="2" placeholder="请输入预付款金额" style="width: 100%"/>
+          </el-form-item>
+        </template>
+        
+        <template v-else>
+          <el-form-item :rules="[{required:true,message:'请选择付款方'}]" label="付款方" prop="companyId">
+            <company-select v-model="createEditor.data.companyId" placeholder="请选择付款方"/>
+          </el-form-item>
+          <el-form-item v-if="createEditor.data.biz === 'PURCHASE'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+            <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商"/>
+          </el-form-item>
+          <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+            <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
+          </el-form-item>
+          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT.name" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+            <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代"/>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
+            <app-dict-select v-model="createEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>
+          </el-form-item>
+          <el-form-item :rules="[{required:true,message:'请选择付款方式'}]" label="付款方式" prop="paymentMethod">
+            <app-dict-select v-model="createEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" placeholder="请选择付款方式"/>
+          </el-form-item>
+        </template>
       </el-form>
       <div class="text-center pt-2">
         <el-button :loading="createEditor.isLoading" type="primary" @click="saveCreate">创建</el-button>
@@ -80,7 +112,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, useTemplateRef } from "vue";
+import { ref, useTemplateRef, computed } from "vue";
 import type { FormInstance } from "element-plus";
 import { Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
@@ -92,6 +124,7 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import useDataGrid from "@/framework/util/useDataGrid";
 import useDataGridParams from "@/framework/util/useDataGridParams";
 import useDataEditor from "@/framework/util/useDataEditor";
@@ -100,9 +133,12 @@ import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import { SystemFormats } from "@/application/common/const";
+import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";
 import type { PaymentRequestQuery } from "@/application/model/query/PaymentRequestQuery";
+import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
+import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
 import PaymentRequestEdit from "@/application/view/domain/payment/PaymentRequestEdit.vue";
 import Notifier from "@/framework/util/Notifier";
 
@@ -112,6 +148,8 @@ interface CreateFormData {
   payeeId: number | null;
   currency: string;
   paymentMethod: string;
+  contractId: number | null;
+  amount: number | null;
 }
 
 const { id, backToList, openById } = useOpenById();
@@ -120,6 +158,16 @@ const params = useDataGridParams<PaymentRequestQuery>({});
 
 const createEditor = useDataEditor<CreateFormData>();
 const createForm = useTemplateRef<FormInstance>('createForm');
+
+const availableContracts = ref<(MaterialPurchaseContractDto | ProductionContractDto)[]>([]);
+
+const isAdvancePayment = computed(() => {
+  return createEditor.data.biz === 'PURCHASE_ADVANCE' || createEditor.data.biz === 'PRODUCTION_ADVANCE';
+});
+
+function formatAdvanceContractNo(contract: MaterialPurchaseContractDto | ProductionContractDto) {
+  return contract.no ?? '';
+}
 
 const handleOpen = (row: PaymentRequestDto) => openById(row.id);
 
@@ -150,39 +198,80 @@ const handleCreate = () => {
     payeeId: null,
     currency: '',
     paymentMethod: '',
+    contractId: null,
+    amount: null,
   });
+  availableContracts.value = [];
 };
 
-const handleBizChange = () => {
+const handleBizChange = async () => {
   createEditor.data.payeeId = null;
-};
-
-const handlePayeeSelect = () => {
+  createEditor.data.contractId = null;
+  createEditor.data.amount = null;
+  availableContracts.value = [];
+  
+  if (createEditor.data.biz === PaymentRequestBiz.PURCHASE_ADVANCE.name) {
+    try {
+      availableContracts.value = await paymentRequestApi.listAvailableContractsForPurchaseAdvance();
+    } catch (error) {
+      console.error('Failed to load purchase contracts', error);
+    }
+  } else if (createEditor.data.biz === PaymentRequestBiz.PRODUCTION_ADVANCE.name) {
+    try {
+      availableContracts.value = await paymentRequestApi.listAvailableContractsForProductionAdvance();
+    } catch (error) {
+      console.error('Failed to load production contracts', error);
+    }
+  }
 };
 
 const saveCreate = async () => {
   await createForm.value?.validate();
-  if (!createEditor.data.companyId) {
-    Notifier.messageWarning('请选择付款方');
-    return;
-  }
-  if (!createEditor.data.payeeId) {
-    Notifier.messageWarning('请选择收款方');
-    return;
-  }
-  try {
-    createEditor.startWriting();
-    const paymentRequest = await paymentRequestApi.create(
-      createEditor.data.biz,
-      createEditor.data.companyId!,
-      createEditor.data.payeeId!,
-      createEditor.data.currency,
-      createEditor.data.paymentMethod
-    );
-    createEditor.close();
-    openById(paymentRequest.id);
-  } finally {
-    createEditor.finishWriting();
+  
+  if (isAdvancePayment.value) {
+    if (!createEditor.data.contractId) {
+      Notifier.messageWarning('请选择合同');
+      return;
+    }
+    if (!createEditor.data.amount || createEditor.data.amount <= 0) {
+      Notifier.messageWarning('请输入有效的预付款金额');
+      return;
+    }
+    try {
+      createEditor.startWriting();
+      const paymentRequest = await paymentRequestApi.createAdvancePayment(
+        createEditor.data.biz,
+        createEditor.data.contractId!,
+        createEditor.data.amount!
+      );
+      createEditor.close();
+      openById(paymentRequest.id);
+    } finally {
+      createEditor.finishWriting();
+    }
+  } else {
+    if (!createEditor.data.companyId) {
+      Notifier.messageWarning('请选择付款方');
+      return;
+    }
+    if (!createEditor.data.payeeId) {
+      Notifier.messageWarning('请选择收款方');
+      return;
+    }
+    try {
+      createEditor.startWriting();
+      const paymentRequest = await paymentRequestApi.create(
+        createEditor.data.biz,
+        createEditor.data.companyId!,
+        createEditor.data.payeeId!,
+        createEditor.data.currency,
+        createEditor.data.paymentMethod
+      );
+      createEditor.close();
+      openById(paymentRequest.id);
+    } finally {
+      createEditor.finishWriting();
+    }
   }
 };
 

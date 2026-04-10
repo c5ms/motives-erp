@@ -6,4 +6,5 @@ export interface LogisticsBillRequestQuery {
   advancePayment?: boolean;
   status?: string;
   currency?: string;
+  paymentStatus?: string; // UNPAID | PARTIAL_PAID | PAID
 }

@@ -30,12 +30,8 @@ public class DingDeptController {
 
     @Operation(summary = "查询部门")
     @GetMapping("dept.search")
-    public List<DingDeptDto> searchDept(@ParameterObject DingDeptQuery qo,
-                                        @ParameterObject @SortDefault(sort = "id", direction = Direction.ASC) Sort sort) {
-        return dingDeptService.search(qo, sort)
-            .stream()
-            .map(dingDeptConvertor::toDto)
-            .toList();
+    public List<DingDeptDto> searchDept(@ParameterObject DingDeptQuery qo, @ParameterObject @SortDefault(sort = "id", direction = Direction.ASC) Sort sort) {
+        return dingDeptService.search(qo, sort).stream().map(dingDeptConvertor::toDto).toList();
     }
 
     @Operation(summary = "查询所有部门列表（树状结构）")

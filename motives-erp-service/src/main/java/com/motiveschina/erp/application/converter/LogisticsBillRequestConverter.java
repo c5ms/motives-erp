@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestEntryDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemDto;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
+import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestEntry;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestItem;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
@@ -43,6 +45,7 @@ public class LogisticsBillRequestConverter {
         dto.setRemark(entity.getRemark());
         dto.setCurrency(entity.getCurrency());
         dto.setStatus(entity.getStatus());
+        dto.setPaymentStatus(entity.getPaymentStatus());
         return dto;
     }
 
@@ -51,6 +54,7 @@ public class LogisticsBillRequestConverter {
         if (dto == null) return null;
         dto.setLogisticsBillRequestItems(toLogisticsDtos(entity.getItems()));
         dto.setEntries(toEntryDtos(entity.getEntries()));
+        dto.setDepts(toDeptDtos(entity.getDepts()));
         return dto;
     }
 
@@ -128,6 +132,39 @@ public class LogisticsBillRequestConverter {
         dto.setType(entry.getType());
         dto.setAmount(entry.getAmount());
         dto.setTicketCount(entry.getQuantity());
+        return dto;
+    }
+
+    public List<LogisticsBillRequestDeptDto> toDeptDtos(List<LogisticsBillRequestDept> depts) {
+        if (CollectionUtils.isEmpty(depts)) {
+            return Collections.emptyList();
+        }
+        return depts.stream().map(this::toDeptDto).toList();
+    }
+
+    private LogisticsBillRequestDeptDto toDeptDto(LogisticsBillRequestDept dept) {
+        if (dept == null) return null;
+        var dto = new LogisticsBillRequestDeptDto();
+        dto.setId(dept.getId());
+        dto.setDeptId(dept.getDeptId());
+        dto.setDeptName(dept.getDeptName());
+        dto.setAmount(dept.getAmount());
+        dto.setIsPaid(dept.getIsPaid());
+        if (dept.getLogisticsBillRequest() != null) {
+            dto.setLogisticsBillRequestId(dept.getLogisticsBillRequest().getId());
+            dto.setLogisticsBillRequestNo(dept.getLogisticsBillRequest().getNo() != null 
+                ? dept.getLogisticsBillRequest().getNo().toString() : null);
+        }
+        if (dept.getCompany() != null) {
+            dto.setCompanyId(dept.getCompany().getId());
+            var companyDto = new com.motiveschina.erp.application.model.dto.CompanyDto();
+            companyDto.setId(dept.getCompany().getId());
+            companyDto.setName(dept.getCompany().getName());
+            dto.setCompany(companyDto);
+        }
+        if (dept.getPaymentRequest() != null) {
+            dto.setPaymentRequestId(dept.getPaymentRequest().getId());
+        }
         return dto;
     }
 }

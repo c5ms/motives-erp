@@ -1,4 +1,5 @@
 import type { BulkShipmentDto } from './BulkShipmentDto'
+import type { BulkShipmentCostDetailDto } from './BulkShipmentCostDetailDto'
 import type { StyleDto } from './StyleDto'
 import type { CustomerDto } from './CustomerDto'
 import type { CurrencyExchangeRateDto } from './CurrencyExchangeRateDto'
@@ -22,6 +23,7 @@ export interface BulkShipmentCostDto {
   commissionCost?: number
   totalCost?: number
   materialCostUsd?: number
+  taxCostUsd?: number
   processingCostUsd?: number
   totalCostUsd?: number
   unitCostUsd?: number
@@ -29,6 +31,7 @@ export interface BulkShipmentCostDto {
   unitCost?: number
   status?: string
   shipments?: Partial<BulkShipmentDto>[]
+  shippingCostDetails?: BulkShipmentCostDetailDto[]
   exchangeRates?: CurrencyExchangeRateDto[]
   version?: number
   createAt?: string

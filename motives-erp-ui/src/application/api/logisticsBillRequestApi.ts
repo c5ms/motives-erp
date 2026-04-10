@@ -47,6 +47,12 @@ const logisticsBillRequestApi = {
     return client.post<LogisticsBillRequestItemIDto>(`logisticsBillRequest.importLogisticsBills?id=${id}`, formData);
   },
 
+  saveDeptCompany(id: number, deptId: number, companyId?: number) {
+    return client.post<LogisticsBillRequestDto>(
+      `logisticsBillRequest.saveDeptCompany?id=${id}&deptId=${deptId}${companyId ? `&companyId=${companyId}` : ''}`
+    );
+  },
+
 };
 
 export interface LogisticsBillRequestItemIDto {

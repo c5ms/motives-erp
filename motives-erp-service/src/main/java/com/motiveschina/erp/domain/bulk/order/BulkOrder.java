@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.bulk.order;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
@@ -108,6 +109,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bom_id")
     private BulkBom bom;
+
+    // VAS物料清单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_id")
+    private VasBom vasBom;
 
     // 工艺书ID
     @Column(name = "technic_id")

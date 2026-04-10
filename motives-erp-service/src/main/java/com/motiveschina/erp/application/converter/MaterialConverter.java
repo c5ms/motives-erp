@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialDto;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialTypeVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
@@ -20,6 +21,11 @@ public class MaterialConverter {
     public MaterialDto toDto(Material material) {
         if (material == null) return null;
         return modelMapper.map(material, MaterialDto.class);
+    }
+
+    public MaterialVo toVo(Material material) {
+        if (material == null) return null;
+        return modelMapper.map(material, MaterialVo.class);
     }
 
 

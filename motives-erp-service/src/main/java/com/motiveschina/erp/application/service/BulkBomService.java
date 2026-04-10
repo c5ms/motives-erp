@@ -203,52 +203,26 @@ public class BulkBomService {
             .toList();
     }
 
+    // todo 已重构到 MaterialCalculator.calculatePurchaseDemand(BulkBom, List<BulkOrder>)
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialRequestDto> calculateMaterialRequest(Long planId) {
         var bom = bulkBomRepository.require(planId);
 
+        // 1. 更新 BOM 订单聚合信息
         var orders = bulkOrderRepository.findByBulkBomId(bom.getId());
         bom.update(orders);
         bulkBomRepository.save(bom);
 
-        var boundOrderIds = orders.stream().map(BulkOrder::getId).collect(Collectors.toSet());
-        var requests = materialRequestRepository.findByBulkBom_Id(bom.getId());
-        var orphanOrderIds = requests.stream()
-            .map(r -> r.getBulkOrder() != null ? r.getBulkOrder().getId() : null)
-            .filter(Objects::nonNull)
-            .filter(id -> !boundOrderIds.contains(id))
-            .distinct()
-            .toList();
-        for (var orderId : orphanOrderIds) {
-            materialCalculator.removePurchaseDemand(bulkOrderRepository.require(orderId));
-        }
+        // 2. 计算采购物料需求
+        materialCalculator.calculatePurchaseDemand(bom, orders);
 
-        var effectiveOrders = orders.stream().filter(BulkOrder::isEffective).toList();
-        var invalidOrders = orders.stream().filter(o -> !o.isEffective()).toList();
+        // 3. 计算排产物料需求
+        materialCalculator.calculateProductionDemandBatch(bom, orders);
 
-        for (var order : invalidOrders) {
-            materialCalculator.removePurchaseDemand(order);
-        }
-
-        var materials = bom.getGroups().stream()
-            .flatMap(g -> g.getMaterials().stream())
-            .toList();
-
-        for (var material : materials) {
-            for (var order : effectiveOrders) {
-                materialCalculator.calculatePurchaseDemand(material, order);
-            }
-        }
-
-        for (var order : effectiveOrders) {
-            var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-            for (var schedule : schedules) {
-                materialCalculator.calculateProductionDemand(schedule, materials);
-            }
-        }
-
+        // 4. 标记已计算
         bom.markMrpCalculated();
         bulkBomRepository.save(bom);
+
         return listMaterialRequest(planId);
     }
 

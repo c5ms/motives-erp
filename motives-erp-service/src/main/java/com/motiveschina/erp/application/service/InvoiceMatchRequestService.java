@@ -180,8 +180,8 @@ public class InvoiceMatchRequestService {
             .filter(x -> Objects.equals(cmd.getMaterialPurchaseReceiptItemId(), x.getMaterialPurchaseReceiptItemId()))
             .findFirst()
             .orElseThrow(() -> BusinessException.of("收料匹配行不存在"));
-        var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
         invoiceMatch(item, cmd.getInvoiceDetails());
+        var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
         invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
@@ -246,8 +246,6 @@ public class InvoiceMatchRequestService {
 
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
-        invoiceManager.refreshSurplusAmountByInvoiceIds(new ArrayList<>(affectedInvoiceIds));
-
         for (var receiptItemId : byReceiptItem.keySet()) {
             var item = entity.getItems().stream()
                 .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
@@ -256,6 +254,8 @@ public class InvoiceMatchRequestService {
                 invoiceManager.calculateReceiptInvoicedAmount(item);
             }
         }
+
+        invoiceManager.refreshSurplusAmountByInvoiceIds(new ArrayList<>(affectedInvoiceIds));
 
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }

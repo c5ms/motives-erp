@@ -47,6 +47,8 @@ public class BulkShipmentCostDto {
 
     private BigDecimal materialCostUsd;
 
+    private BigDecimal taxCostUsd;
+
     private BigDecimal processingCostUsd;
 
     private BigDecimal totalCostUsd;
@@ -62,6 +64,9 @@ public class BulkShipmentCostDto {
     private List<CurrencyExchangeRateDto> exchangeRates;
 
     private List<BulkShipmentDto> shipments;
+
+    @Schema(description = "出运费用明细")
+    private List<BulkShipmentCostDetailDto> shippingCostDetails;
 
     private LocalDateTime createAt;
 

@@ -1,8 +1,10 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
+import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,5 +41,20 @@ public class DeliveryBookingFee extends AbstractDomainRoot {
 
     @Column(name = "remark")
     private String remark;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_id")
+    private DeliveryBookingSettlement settlement;
+
+    @Column(name = "is_settled", columnDefinition = "boolean default false")
+    private Boolean isSettled = false;
+
+    @PrePersist
+    @PreUpdate
+    public void tidy() {
+        if (Boolean.TRUE.equals(this.isSettled)) {
+            AssertionUtils.must(this.settlement != null, "已结算的费用必须关联结算单");
+        }
+    }
 
 }

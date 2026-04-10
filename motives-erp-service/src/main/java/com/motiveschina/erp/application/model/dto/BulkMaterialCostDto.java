@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -30,6 +32,16 @@ public class BulkMaterialCostDto {
     private BigDecimal consumeAmountUsd;
 
     private String currency;
+
+    private String materialColor;
+
+    private String materialColorEn;
+
+    private MaterialCategory materialCategory;
+
+    private OrderNo contractNo;
+
+    private BigDecimal taxRate;
 
     private LocalDate shipDate;
 

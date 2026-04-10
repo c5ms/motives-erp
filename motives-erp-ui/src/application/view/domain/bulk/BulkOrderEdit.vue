@@ -93,6 +93,9 @@
             <el-form-item label="物料清单" prop="bulkPlanId">
               <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
             </el-form-item>
+            <el-form-item label="随单物料" prop="vasBomId">
+              <vas-bom-link v-if="bulkOrderDetail.data.vasBom?.id && bulkOrderDetail.data.vasBom?.no" :id="bulkOrderDetail.data.vasBom.id" :display="bulkOrderDetail.data.vasBom.no"/>
+            </el-form-item>
             <div class="col-span-4 grid grid-cols-2">
               <el-form-item class="col-span-4" label="交货地址" prop="deliveryAddress">
                 <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
@@ -133,6 +136,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
+import VasBomLink from "@/application/view/support/link/VasBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
 import StyleCard from "@/application/view/domain/style/StyleCard.vue";

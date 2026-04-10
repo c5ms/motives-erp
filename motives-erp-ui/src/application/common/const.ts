@@ -10,6 +10,61 @@ export const SystemCurrency = {
 
 export const InvoiceCnyMoney = {currency: 'CNY', digits: 2}
 
+/**
+ * 两金额是否相等（按「分」取整比较，避免 0.1+0.2 类浮点误差；�?el-input-number 精度 2 一致）
+ */
+export function moneyAmountEquals(a: number, b: number): boolean {
+  return Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
+}
+
+export function roundMoneyAmount(n: number): number {
+  return Math.round(Number(n) * 100) / 100;
+}
+
+/**
+ * 同一合同下多笔结算单时，将「本合同抵扣合计」按各结算单金额占比分摊，得到每笔抵扣后应付（末笔吸收舍入误差）
+ */
+export function netPayableBySettlementIdForContract(
+  settlements: ReadonlyArray<{ id?: number; totalAmount?: number }>,
+  contractOffsetTotal: number
+): Map<number, number> {
+  const map = new Map<number, number>();
+  const list = settlements
+    .filter((s) => s.id != null)
+    .slice()
+    .sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+  const gross = list.reduce((a, s) => a + roundMoneyAmount(Number(s.totalAmount ?? 0)), 0);
+  if (gross <= 0 || list.length === 0) {
+    for (const s of list) {
+      map.set(s.id!, roundMoneyAmount(Number(s.totalAmount ?? 0)));
+    }
+    return map;
+  }
+  const pool = roundMoneyAmount(contractOffsetTotal);
+  let allocated = 0;
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i]!;
+    const amt = roundMoneyAmount(Number(s.totalAmount ?? 0));
+    const last = i === list.length - 1;
+    let share = last ? roundMoneyAmount(pool - allocated) : roundMoneyAmount((pool * amt) / gross);
+    if (!last) {
+      allocated = roundMoneyAmount(allocated + share);
+    }
+    if (share > amt) share = amt;
+    if (share < 0) share = 0;
+    map.set(s.id!, roundMoneyAmount(amt - share));
+  }
+  return map;
+}
+
+
+export function expectedAdvanceOffsetTotal(need: number, prepaymentPool: number): number {
+  const n = Number(need) || 0;
+  const p = Number(prepaymentPool) || 0;
+  if (p <= 0) return 0;
+  return n > p ? p : n;
+}
+
 export const SystemDefaults={
   currency:'USD',
   BUDGET_CURRENCY:'USD',
@@ -17,7 +72,8 @@ export const SystemDefaults={
   QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
   QUICK_ACTION_CREATE_PRODUCTION_CONTRACT:'quick-action-create-production-contract',
   QUICK_ACTION_CREATE_BULK_BOM:'quick-action-create-bulk-bom',
-  QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget'
+  QUICK_ACTION_CREATE_BULK_BUDGET:'quick-action-create-bulk-budget',
+  QUICK_ACTION_CREATE_VAS_BOM:'quick-action-create-vas-bom'
 }
 
 export const SystemPages = {
@@ -52,6 +108,7 @@ export const SystemPages = {
   bulk_quotation_mgr:         'bulk.bulk-quotation.manager',
   bulk_order_mgr:             'bulk.order.manager',
   bulk_plan_mgr:              'bulk.plan.manager',
+  vas_bom_mgr:                'vas.bom.manager',
   bulk_budget_mgr:            'bulk.budget.mgr',
   bulk_technic_mgr:           'bulk.technic.manager',
   bulk_shipment_mgr:           'bulk.shipment.manager',
@@ -76,6 +133,7 @@ export const SystemPages = {
   material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
+  material_test_request_mgr:    'material.test.request.manager',
   // 物流管理
   delivery_booking_mgr:        'delivery.booking.manager',
   delivery_request_mgr:        'delivery.request.manager',
@@ -106,6 +164,7 @@ export const SystemPages = {
   material_ledger_mgr:          'material.ledger.manager',
   bulk_shipment_cost_mgr:       'bulk.shipment.cost.manager',
   production_settlement_mgr:    'production.settlement.mgr',
+  delivery_booking_settlement_mgr: 'delivery.booking.settlement.manager',
   payment_production_mgr:       'payment.production.manager',
   payment_delivery_mgr:         'payment.delivery.manager',
   bill_fee_mgr:                 'bill.fee.manager',

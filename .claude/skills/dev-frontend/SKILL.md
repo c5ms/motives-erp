@@ -39,13 +39,8 @@ description: 开发前端 Vue 3 页面，产出列表页、详情页、弹窗、
 | **行编辑模式** | 批量编辑表格行                |
 
 
-### 3. 阅读模式文档
-
-阅读对应模式的核心文档，理解完整开发步骤。
-
-### 4. 开始开发
-
-按照模式文档的步骤开发，期间按需查阅辅助参考文档。
+### 3. 列出开发的修改文件清单以及主要职责
+### 4. 根据最终确定要开发的文件以及职责阅读对应的范式来具体开发
 
 ---
 
@@ -68,6 +63,7 @@ description: 开发前端 Vue 3 页面，产出列表页、详情页、弹窗、
 | 文档                                        | 说明                                  |
 | ----------------------------------------- | ----------------------------------- |
 | `references/framework-tools.md`           | **Framework 工具（必读）**                |
+| `references/dto.md`                       | **DTO 定义规范（$action 字段）**            |
 | `references/sub-component-development.md` | 子组件开发（Props设计+数据同步）                 |
 | `references/api.md`                       | API 封装规范                            |
 | `references/table-column-formatting.md`   | 表格列格式化                              |

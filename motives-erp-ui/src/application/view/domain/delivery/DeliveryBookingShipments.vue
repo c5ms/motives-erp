@@ -75,6 +75,7 @@
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="80"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalAmount" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="分摊费用" prop="shippingCost" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总纸箱" prop="cartonQuantity" width="95"/>
       <el-table-column label="备注" min-width="100" prop="remark" show-overflow-tooltip/>
     </el-table>

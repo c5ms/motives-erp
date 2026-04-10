@@ -217,6 +217,12 @@ public class DeliveryBookingController {
         deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
     }
 
+    @Operation(summary = "计算费用分摊")
+    @PostMapping("deliveryBooking.allocateShippingCost")
+    public void allocateShippingCost(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        deliveryBookingService.allocateShippingCost(bookingId);
+    }
+
     @Operation(summary = "更新申报要素")
     @PostMapping("deliveryBooking.updateDeclarationElement")
     public void updateDeclarationElement(@Valid @RequestBody DeclarationElementUpdateCommand command) {

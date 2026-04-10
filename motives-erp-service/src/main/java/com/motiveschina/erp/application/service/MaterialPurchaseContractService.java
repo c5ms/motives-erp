@@ -3,10 +3,12 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
@@ -52,6 +54,8 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseContractFeeConverter contractFeeConverter;
     private final MaterialPurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
+    private final MaterialPurchaseFeeConverter materialPurchaseFeeConverter;
+    private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -266,6 +270,17 @@ public class MaterialPurchaseContractService {
         contract.removeFee(feeId);
         materialPurchaseContractRepository.save(contract);
         purchaseManager.generateContractFileIfPossible(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseFeeDto> listMaterialPurchaseFees(Long bulkOrderId) {
+        if (bulkOrderId == null) {
+            return List.of();
+        }
+        return materialPurchaseFeeRepository.findByBulkOrder_IdOrderByIdDesc(bulkOrderId)
+            .stream()
+            .map(materialPurchaseFeeConverter::toDto)
+            .toList();
     }
 
 }

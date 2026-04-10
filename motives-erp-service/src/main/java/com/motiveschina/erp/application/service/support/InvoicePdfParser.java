@@ -125,45 +125,246 @@ public final class InvoicePdfParser {
         String itemContent = pdfText.substring(headerMatcher.end());
         String[] lines = itemContent.split("\\r?\\n");
 
-        for (String line : lines) {
-            line = line.trim();
-            if (line.isBlank() || line.contains("合 计") || line.contains("价税合计") ||
-                line.contains("备 注") || line.contains("开票人") || line.contains("下载次数")) {
+        // PDFBox 提取后的发票明细常见问题：
+        // 1) 规格型号跨行（如 slater 105* / 下一行 66cm/7道）
+        // 2) 数值列顺序不稳定：有的为「单位 数量 单价 金额 税率 税额」，有的会变成「税率 单位 金额 税额 单价 数量」
+        // 因此改为“状态机”解析：遇到项目名称行开始收集规格型号，遇到税率行/含税率行则落库一条 item。
+        String currentName = null;
+        StringBuilder currentSize = new StringBuilder();
+        InvoiceItem lastAdded = null;
+        boolean reachedRemarksOrFooter = false;
+
+        for (String rawLine : lines) {
+            if (reachedRemarksOrFooter) {
+                break;
+            }
+            String line = rawLine == null ? "" : rawLine.trim();
+            if (line.isBlank()) {
+                continue;
+            }
+            // 明细表体的结束信号：进入“合计/价税合计/备注/页脚”等区域后，后续文本都不应再参与明细解析
+            if (isEndOfItemsLine(line)) {
+                reachedRemarksOrFooter = true;
                 continue;
             }
 
-            String[] fields = line.split(" ");
-            if (fields.length != 7 && fields.length != 8) {
+            String[] tokens = line.split(" ");
+            if (tokens.length == 0) {
                 continue;
             }
 
-            InvoiceItem item = new InvoiceItem();
-            int index = 0;
-            item.setName(fields[index++]);
-            if (fields.length == 7) {
-                item.setSize("");
-            } else {
-                item.setSize(fields[index++]);
-            }
-            item.setUnit(index < fields.length ? fields[index++] : "");
-            BigDecimal qty = parseDecimal(index < fields.length ? fields[index++] : "");
-            item.setNumber(qty);
-            BigDecimal unitPrice = parseDecimal(index < fields.length ? fields[index++] : "");
-            item.setPrice(unitPrice);
-            BigDecimal lineAmount = parseDecimal(index < fields.length ? fields[index++] : "");
-            item.setAmount(lineAmount);
-            String rateStr = index < fields.length ? fields[index++] : "";
-            item.setRate(parseDecimal(rateStr.replace("%", "").replace("％", "")));
-            item.setTax(parseDecimal(index < fields.length ? fields[index++] : ""));
-            item.setSurplusQty(qty);
-            item.setSurplusAmount(lineAmount);
+            boolean isNameLine = tokens[0].contains("*") || line.startsWith("*");
+            int rateIdx = indexOfRateToken(tokens);
 
-            if (lineAmount.signum() == 0) {
+            // 名称行（新明细开始）
+            if (isNameLine && rateIdx < 0) {
+                currentName = tokens[0];
+                currentSize.setLength(0);
+                if (tokens.length > 1) {
+                    currentSize.append(joinTokens(tokens, 1, tokens.length));
+                }
                 continue;
             }
-            itemList.add(item);
+
+            // 名称行且同一行带税率（但规格型号可能在下一行续写）
+            if (isNameLine && rateIdx >= 0) {
+                currentName = tokens[0];
+                currentSize.setLength(0);
+
+                ParsedRateLine parsed = parseRateLine(tokens, rateIdx);
+                if (parsed == null) {
+                    // 兜底：先把税率前面的都当作规格型号
+                    if (rateIdx > 1) {
+                        currentSize.append(joinTokens(tokens, 1, rateIdx));
+                    }
+                    continue;
+                }
+                if (parsed.unitIdx > 1) {
+                    currentSize.append(joinTokens(tokens, 1, parsed.unitIdx));
+                }
+
+                InvoiceItem item = buildItem(currentName, currentSize.toString(), parsed);
+                if (item != null) {
+                    itemList.add(item);
+                    lastAdded = item;
+                }
+                currentName = null;
+                currentSize.setLength(0);
+                continue;
+            }
+
+            // 税率行（落地一条明细）
+            if (rateIdx >= 0) {
+                if (currentName == null || currentName.isBlank()) {
+                    continue;
+                }
+                ParsedRateLine parsed = parseRateLine(tokens, rateIdx);
+                if (parsed == null) {
+                    continue;
+                }
+                InvoiceItem item = buildItem(currentName, currentSize.toString(), parsed);
+                if (item != null) {
+                    itemList.add(item);
+                    lastAdded = item;
+                }
+                currentName = null;
+                currentSize.setLength(0);
+                continue;
+            }
+
+            // 规格型号跨行续写：
+            // - 如果正在收集当前 item 的规格型号，拼接到 currentSize
+            // - 如果刚刚落地了一条 item（同一行含税率），且下一行是规格型号续写，也要拼接到上一条 item 的 size
+            if (currentName != null && !currentName.isBlank()) {
+                appendWithSpace(currentSize, line);
+            } else if (lastAdded != null && isLikelySizeContinuation(line)) {
+                String existing = lastAdded.getSize() == null ? "" : lastAdded.getSize().trim();
+                lastAdded.setSize((existing.isBlank() ? line : existing + " " + line).trim());
+            }
         }
         return itemList;
+    }
+
+    private record ParsedRateLine(
+        int unitIdx,
+        BigDecimal rate,
+        String unit,
+        BigDecimal qty,
+        BigDecimal price,
+        BigDecimal amount,
+        BigDecimal tax
+    ) {
+    }
+
+    private static InvoiceItem buildItem(String name, String size, ParsedRateLine parsed) {
+        if (parsed == null) return null;
+        if (parsed.amount == null || parsed.amount.signum() == 0) return null;
+
+        InvoiceItem item = new InvoiceItem();
+        item.setName(name == null ? "" : name.trim());
+        item.setSize(size == null ? "" : size.trim());
+        item.setUnit(parsed.unit == null ? "" : parsed.unit.trim());
+        item.setNumber(parsed.qty == null ? BigDecimal.ZERO : parsed.qty);
+        item.setPrice(parsed.price == null ? BigDecimal.ZERO : parsed.price);
+        item.setAmount(parsed.amount);
+        item.setRate(parsed.rate == null ? BigDecimal.ZERO : parsed.rate);
+        item.setTax(parsed.tax == null ? BigDecimal.ZERO : parsed.tax);
+        item.setSurplusQty(item.getNumber());
+        item.setSurplusAmount(item.getAmount().add(item.getTax()));
+        return item;
+    }
+
+    /**
+     * 兼容两种常见列顺序：
+     * - A: 单位 数量 单价 金额 税率 税额（税率在行尾）
+     * - B: 税率 单位 金额 税额 单价 数量（税率在行首）
+     */
+    private static ParsedRateLine parseRateLine(String[] tokens, int rateIdx) {
+        // A: ... unit qty price amount rate tax
+        ParsedRateLine a = null;
+        if (rateIdx - 4 >= 0 && rateIdx + 1 < tokens.length) {
+            String unit = tokens[rateIdx - 4];
+            BigDecimal qty = parseDecimal(tokens[rateIdx - 3]);
+            BigDecimal price = parseDecimal(tokens[rateIdx - 2]);
+            BigDecimal amount = parseDecimal(tokens[rateIdx - 1]);
+            BigDecimal rate = parseDecimal(tokens[rateIdx].replace("%", "").replace("％", ""));
+            BigDecimal tax = parseDecimal(tokens[rateIdx + 1]);
+            a = new ParsedRateLine(rateIdx - 4, rate, unit, qty, price, amount, tax);
+        }
+
+        // B: rate unit amount tax price qty ...
+        ParsedRateLine b = null;
+        if (rateIdx + 5 < tokens.length) {
+            BigDecimal rate = parseDecimal(tokens[rateIdx].replace("%", "").replace("％", ""));
+            String unit = tokens[rateIdx + 1];
+            BigDecimal amount = parseDecimal(tokens[rateIdx + 2]);
+            BigDecimal tax = parseDecimal(tokens[rateIdx + 3]);
+            BigDecimal price = parseDecimal(tokens[rateIdx + 4]);
+            BigDecimal qty = parseDecimal(tokens[rateIdx + 5]);
+            b = new ParsedRateLine(rateIdx + 1, rate, unit, qty, price, amount, tax);
+        }
+
+        ParsedRateLine best = chooseBetter(a, b);
+        if (best == null) return null;
+        if (best.amount == null || best.amount.signum() == 0) return null;
+        return best;
+    }
+
+    private static ParsedRateLine chooseBetter(ParsedRateLine a, ParsedRateLine b) {
+        int sa = scoreParsed(a);
+        int sb = scoreParsed(b);
+        if (sa == 0 && sb == 0) return null;
+        return sa >= sb ? a : b;
+    }
+
+    private static int scoreParsed(ParsedRateLine p) {
+        if (p == null) return 0;
+        int score = 0;
+        if (p.amount != null && p.amount.signum() > 0) score += 3;
+        if (p.qty != null && p.qty.signum() > 0) score += 2;
+        if (p.price != null && p.price.signum() >= 0) score += 1;
+        if (p.tax != null && p.tax.signum() >= 0) score += 1;
+        if (p.rate != null && p.rate.signum() >= 0 && p.rate.compareTo(new BigDecimal("100")) <= 0) score += 1;
+        if (p.unit != null && !p.unit.isBlank()) score += 1;
+        return score;
+    }
+
+    private static int indexOfRateToken(String[] tokens) {
+        for (int i = 0; i < tokens.length; i++) {
+            String t = tokens[i] == null ? "" : tokens[i].trim();
+            if (t.isBlank()) continue;
+            if (t.endsWith("%") || t.endsWith("％")) {
+                String n = t.substring(0, t.length() - 1).trim();
+                if (n.matches("\\d+(\\.\\d+)?")) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static String joinTokens(String[] tokens, int fromInclusive, int toExclusive) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = fromInclusive; i < toExclusive; i++) {
+            String t = tokens[i] == null ? "" : tokens[i].trim();
+            if (t.isBlank()) continue;
+            if (!sb.isEmpty()) sb.append(" ");
+            sb.append(t);
+        }
+        return sb.toString();
+    }
+
+    private static void appendWithSpace(StringBuilder sb, String s) {
+        if (s == null) return;
+        String t = s.trim();
+        if (t.isBlank()) return;
+        if (!sb.isEmpty()) sb.append(" ");
+        sb.append(t);
+    }
+
+    private static boolean isLikelySizeContinuation(String line) {
+        if (line == null) return false;
+        String t = line.trim();
+        if (t.isBlank()) return false;
+        if (t.contains("合 计") || t.contains("价税合计") || t.contains("备 注") || t.contains("开票人")) return false;
+        // 常见规格型号续行特征：含 cm/mm、下划线、斜杠、连字符、字母数字混排等
+        return t.contains("/") || t.toLowerCase().contains("cm") || t.toLowerCase().contains("mm") ||
+            t.contains("_") || t.contains("-") || t.matches(".*[A-Za-z].*");
+    }
+
+    private static boolean isEndOfItemsLine(String line) {
+        if (line == null) return true;
+        String t = line.trim();
+        if (t.isBlank()) return false;
+        if (t.contains("合 计") || t.contains("价税合计")) return true;
+        // 备注区域（有的 PDF 会拆成两行：备 / 注）
+        if (t.contains("备 注") || t.equals("备") || t.equals("注") || t.startsWith("备注")) return true;
+        // 页脚/落款/下载信息等
+        if (t.contains("开票人") || t.contains("下载次数")) return true;
+        if (t.startsWith("销售方地址") || t.startsWith("购方开户银行") || t.startsWith("销方开户银行")) return true;
+        // 备注区常见的单据号/外部编号，如 MP262500077（应视为备注，不属于明细）
+        if (t.matches("(?i)^MP\\d+$")) return true;
+        return false;
     }
 
     private static LocalDate parseChineseInvoiceDate(String raw) {

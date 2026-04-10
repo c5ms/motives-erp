@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -120,6 +121,15 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialPurchaseContractStatus status = MaterialPurchaseContractStatus.DRAFT;
 
+    @Column(name = "advance_payment_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advancePaymentAmount = BigDecimal.ZERO;
+
+    @Column(name = "paid_advance_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidAdvanceAmount = BigDecimal.ZERO;
+
+    @Column(name = "remaining_advance_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal remainingAdvanceAmount = BigDecimal.ZERO;
+
     public void review() {
         this.status = MaterialPurchaseContractStatus.REVIEW;
     }
@@ -211,7 +221,23 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         this.amount = ContractAmount.create(totalAmountWithTax, this.taxRate);
     }
 
+    public void addAdvancePayment(BigDecimal amount) {
+        AssertionUtils.must(amount != null && amount.compareTo(BigDecimal.ZERO) > 0, "预付款金额必须大于0");
+        AssertionUtils.must(this.remainingAdvanceAmount.compareTo(amount) >= 0, "预付款金额不能超过剩余金额");
+        this.paidAdvanceAmount = this.paidAdvanceAmount.add(amount);
+        this.remainingAdvanceAmount = this.remainingAdvanceAmount.subtract(amount);
+    }
 
+    public void revokeAdvancePayment(BigDecimal amount) {
+        AssertionUtils.must(amount != null && amount.compareTo(BigDecimal.ZERO) > 0, "预付款金额必须大于0");
+        this.paidAdvanceAmount = this.paidAdvanceAmount.subtract(amount);
+        this.remainingAdvanceAmount = this.remainingAdvanceAmount.add(amount);
+    }
+
+    public void setAdvancePaymentAmount(BigDecimal advancePaymentAmount) {
+        this.advancePaymentAmount = advancePaymentAmount;
+        this.remainingAdvanceAmount = advancePaymentAmount.subtract(this.paidAdvanceAmount);
+    }
 
 
 }

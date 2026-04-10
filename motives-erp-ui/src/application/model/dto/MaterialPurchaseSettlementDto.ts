@@ -29,6 +29,10 @@ export interface MaterialPurchaseSettlementDto {
   totalContractFeeAmount: number;
   totalSettlementFeeAmount: number;
   totalAmount: number;
+  /** 保存抵扣后落库的按结算单分摊抵扣额 */
+  allocatedAdvanceOffsetAmount?: number;
+  /** 付款申请详情中按合同抵扣分摊后的应付 */
+  netPayableAfterAdvanceOffset?: number;
   contractFeeIds: number[];
   settlementFees: MaterialPurchaseSettlementFeeDto[];
   contractFees: MaterialPurchaseContractFeeDto[];
