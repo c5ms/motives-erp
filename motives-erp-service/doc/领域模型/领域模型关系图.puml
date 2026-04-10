@@ -1,168 +1,494 @@
 @startuml 领域模型关系图
 !define ENTITY_COLOR #E8F4E8
 !define AGGREGATION_COLOR #F4E8E8
+!define VALUE_OBJECT_COLOR #E8E8F4
 
 left to right direction
 
-package "客户与款式" ENTITY_COLOR {
+package "基础域 sys" ENTITY_COLOR {
   class Customer {
-    客户编码
-    客户名称
-    国家
-    付款方式
+    - id: Long
+    - code: String
+    - name: String
+    - country: String
+    - paymentMethod: String
+    - status: CustomerStatus
   }
   
   class Style {
-    款号
-    款名
-    季节/年份
-    图片
-  }
-}
-
-package "大货订单" AGGREGATION_COLOR {
-  class BulkOrder {
-    订单编号
-    PO号
-    订单日期
-    交期
-    总数量
-    总金额
+    - id: Long
+    - styleNo: String
+    - styleName: String
+    - styleSeason: String
+    - styleYear: Integer
+    - customer: Customer
+    - status: StyleStatus
   }
   
-  class BulkOrderItem {
-    尺码
-    颜色
-    数量
-    加裁数量
-  }
-}
-
-package "大货用料表" ENTITY_COLOR {
-  class BulkBom {
-    物料清单编号
-    需求数量
-    已完成数量
-  }
-  
-  class BulkMaterial {
-    部位
-    报价单耗
-    采购单耗
-    大货单耗
-    获取方式
-  }
-}
-
-package "物料需求" AGGREGATION_COLOR {
-  class MaterialRequest {
-    需求数量
-    采购数量
-    调拨数量
-    用途
-  }
-}
-
-package "采购管理" ENTITY_COLOR {
-  class MaterialPurchaseSchedule {
-    计划编号
-    计划数量
-    单价
-  }
-  
-  class MaterialPurchaseContract {
-    合同编号
-    签订日期
-    合同金额
-    税率
-  }
-  
-  class MaterialPurchaseContractEntry {
-    交货日期
-    采购数量
-    合同单价
-    已结算数量
-  }
-}
-
-package "收料结算" AGGREGATION_COLOR {
-  class MaterialPurchaseReceipt {
-    收料单编号
-    收料人
-    批次日期
-    已结算
-  }
-  
-  class MaterialPurchaseReceiptItem {
-    物料
-    收料数量
-    合同明细
-  }
-}
-
-package "生产排产" ENTITY_COLOR {
-  class ProductionSchedule {
-    排产数量
-    交期
-    加工单价
-    合同金额
-  }
-  
-  class ProductionScheduleItem {
-    排产数量
-    已走货数量
+  class Material {
+    - id: Long
+    - code: String
+    - name: String
+    - specification: String
+    - unit: String
+    - type: MaterialType
   }
   
   class Factory {
-    工厂编码
-    工厂名称
-  }
-}
-
-package "工厂发料" AGGREGATION_COLOR {
-  class MaterialTransferSchedule {
-    调拨数量
-    工厂
-  }
-}
-
-package "走货结算" ENTITY_COLOR {
-  class BulkShipment {
-    走货编号
-    走货数量
-    成本单
+    - id: Long
+    - code: String
+    - name: String
+    - address: String
+    - status: FactoryStatus
   }
   
-  class BulkCost {
-    成本单编号
-    成本金额
+  class Supplier {
+    - id: Long
+    - code: String
+    - name: String
+    - status: SupplierStatus
   }
 }
 
-Customer *-- Style : 款式归属
-Style *-- BulkOrder : 大货订单
-BulkOrder *-- BulkOrderItem : SKU明细
+package "大货订单域 bulk" AGGREGATION_COLOR {
+  class BulkOrder <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - customer: Customer
+    - style: Style
+    - po: String
+    - poItem: String
+    - unitPrice: BigDecimal
+    - deliveryDate: LocalDate
+    - status: BulkOrderStatus
+    - items: List<BulkOrderItem>
+    + tidy()
+    + submit()
+    + isEffective(): Boolean
+    + isDelivered(): Boolean
+  }
+  
+  class BulkOrderItem {
+    - id: Long
+    - bulkOrder: BulkOrder
+    - color: String
+    - size: String
+    - totalQuantity: Integer
+  }
+  
+  class BulkBom <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - customer: Customer
+    - style: Style
+    - status: BulkBomStatus
+    - groups: List<BulkBomGroup>
+    + submit()
+    + markMrpDirty()
+  }
+  
+  class BulkBomGroup {
+    - id: Long
+    - bulkBom: BulkBom
+    - name: String
+    - materials: List<BulkMaterial>
+  }
+  
+  class BulkMaterial {
+    - id: Long
+    - material: Material
+    - part: String
+    - quotationConsumption: BigDecimal
+    - purchaseConsumption: BigDecimal
+    - productionConsumption: BigDecimal
+    - acquireType: BulkMaterialAcquireType
+    - progress: BulkMaterialProgress
+    - status: BulkMaterialStatus
+    + confirm()
+    + revoke()
+    + isCompleted(): Boolean
+  }
+  
+  class BulkShipment <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - productionSchedule: ProductionSchedule
+    - customer: Customer
+    - style: Style
+    - factory: Factory
+    - shipQuantity: Integer
+    - stockedQuantity: Integer
+    - shipDate: LocalDate
+    - deliveryBookingId: Long
+    - status: BulkShipmentStatus
+    - items: List<BulkShipmentItem>
+    + ship()
+    + revoke()
+    + settle()
+  }
+  
+  class BulkShipmentItem {
+    - id: Long
+    - bulkShipment: BulkShipment
+    - color: String
+    - size: String
+    - quantity: Integer
+  }
+}
+
+package "物料管理域 material" ENTITY_COLOR {
+  class MaterialRequest <<聚合根>> {
+    - id: Long
+    - material: Material
+    - supplier: Supplier
+    - quantity: MaterialRequestQuantity
+    - bulkOrder: BulkOrder
+    - bulkMaterial: BulkMaterial
+    - status: MaterialRequestStatus
+    - isCompleted: Boolean
+    - items: List<MaterialRequestItem>
+    + completePurchase()
+    + pendingPurchase()
+    + updateQuantity()
+  }
+  
+  class MaterialRequestItem {
+    - id: Long
+    - materialRequest: MaterialRequest
+    - factory: Factory
+    - demandQty: BigDecimal
+    - purchaseQty: BigDecimal
+    - transferQty: BigDecimal
+  }
+  
+  class MaterialPurchaseSchedule <<聚合根>> {
+    - id: Long
+    - request: MaterialRequest
+    - supplier: Supplier
+    - bulkOrder: BulkOrder
+    - bulkMaterial: BulkMaterial
+    - purpose: MaterialPurchasePurpose
+    - purchaseQuantity: BigDecimal
+    - effectiveQty: BigDecimal
+    - contract: MaterialPurchaseContract
+    - contractEntry: MaterialPurchaseContractEntry
+    - status: MaterialPurchaseScheduleStatus
+    - expectedArrivalDate: LocalDate <<新增>>
+    + clearContract()
+    + tidy()
+  }
+  
+  class MaterialPurchaseContract <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - supplier: Supplier
+    - status: MaterialPurchaseContractStatus
+    - entries: List<MaterialPurchaseContractEntry>
+    - fees: List<MaterialPurchaseContractFee>
+    + tidy()
+    + submit()
+  }
+  
+  class MaterialPurchaseContractEntry {
+    - id: Long
+    - contract: MaterialPurchaseContract
+    - material: Material
+    - deliveryDate: LocalDate
+    - purchaseQuantity: BigDecimal
+    - unitPrice: BigDecimal
+    - settledQuantity: BigDecimal
+  }
+  
+  class MaterialPurchaseReceipt <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - contract: MaterialPurchaseContract
+    - supplier: Supplier
+    - receiptDate: LocalDate
+    - isSettled: Boolean
+    - items: List<MaterialPurchaseReceiptItem>
+    + settle()
+  }
+  
+  class MaterialPurchaseReceiptItem {
+    - id: Long
+    - receipt: MaterialPurchaseReceipt
+    - material: Material
+    - receiptQuantity: BigDecimal
+    - contractEntry: MaterialPurchaseContractEntry
+  }
+}
+
+package "生产管理域 production" AGGREGATION_COLOR {
+  class ProductionSchedule <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - bulkOrder: BulkOrder
+    - customer: Customer
+    - style: Style
+    - factory: Factory
+    - scheduleQty: Integer
+    - deliveredQty: Integer
+    - producedQty: Integer
+    - deliveryDate: LocalDate
+    - firstWeekCapacity: Integer
+    - secondWeekCapacity: Integer
+    - actualCuttingDate: LocalDate
+    - productionStartDate: LocalDate
+    - materialReadyDate: LocalDate
+    - packagingCompleteDate: LocalDate <<新增>>
+    - status: ProductionScheduleStatus
+    - contract: ProductionContract
+    - items: List<ProductionScheduleItem>
+    + create()
+    + tidy()
+    + updateDeliveredQuantity()
+    + updateProducedQuantity()
+  }
+  
+  class ProductionScheduleItem {
+    - id: Long
+    - productionSchedule: ProductionSchedule
+    - color: String
+    - size: String
+    - scheduleQty: Integer
+    - deliveredQty: Integer
+  }
+  
+  class ProductionContract <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - factory: Factory
+    - status: ProductionContractStatus
+    - fees: List<ProductionContractFee>
+    + submit()
+  }
+  
+  class ProductionMaterialRequest <<聚合根>> {
+    - id: Long
+    - productionSchedule: ProductionSchedule
+    - factory: Factory
+    - status: ProductionMaterialRequestStatus
+    - items: List<ProductionMaterialRequestItem>
+  }
+  
+  class ProductionMaterialRequestItem {
+    - id: Long
+    - request: ProductionMaterialRequest
+    - material: Material
+    - demandQty: BigDecimal
+    - issuedQty: BigDecimal
+  }
+  
+  class ProductionReport <<聚合根>> {
+    - id: Long
+    - productionSchedule: ProductionSchedule
+    - reportDate: LocalDate
+    - packagingQuantity: Integer
+    + submit()
+  }
+}
+
+package "交付域 delivery" ENTITY_COLOR {
+  class DeliveryRequest <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - customer: Customer
+    - status: DeliveryRequestStatus
+    + submit()
+  }
+  
+  class DeliveryBooking <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - forwarder: Forwarder
+    - shipDate: LocalDate
+    - status: DeliveryBookingStatus
+    - fees: List<DeliveryBookingFee>
+    + submit()
+  }
+}
+
+package "结算域 settlement" AGGREGATION_COLOR {
+  class MaterialPurchaseSettlement <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - supplier: Supplier
+    - contract: MaterialPurchaseContract
+    - status: SettlementStatus
+    - totalSettledAmount: BigDecimal
+    - totalSettlementFeeAmount: BigDecimal
+    - totalAmount: BigDecimal
+    - settlementDate: LocalDate
+    - isPaid: Boolean
+    - settlementFees: List<MaterialPurchaseSettlementFee>
+    + settle()
+  }
+  
+  class MaterialPurchaseSettlementFee {
+    - id: Long
+    - settlement: MaterialPurchaseSettlement
+    - receipt: MaterialPurchaseReceipt
+    - feeType: String
+    - amount: BigDecimal
+  }
+  
+  class ProductionSettlement <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - contract: ProductionContract
+    - factory: Factory
+    - status: SettlementStatus
+    - totalSettledQty: Integer
+    - totalSettledAmount: BigDecimal
+    - settlementDate: LocalDate
+    - isPaid: Boolean
+    - settlementFees: List<ProductionSettlementFee>
+    + settle()
+  }
+  
+  class ProductionSettlementFee {
+    - id: Long
+    - settlement: ProductionSettlement
+    - shipment: BulkShipment
+    - feeType: String
+    - amount: BigDecimal
+  }
+}
+
+package "库存域 inventory" ENTITY_COLOR {
+  class MaterialLedger <<聚合根>> {
+    - id: Long
+    - material: Material
+    - supplier: Supplier
+    - factory: Factory
+    - customer: Customer
+    - style: Style
+    - bulkOrder: BulkOrder
+    - contract: Contract
+    - settledUnitPrice: BigDecimal
+    - inQty: BigDecimal
+    - inAmount: BigDecimal
+    - outQty: BigDecimal
+    - outAmount: BigDecimal
+    - balanceQty: BigDecimal
+    - balanceAmount: BigDecimal
+    - invoiceStatus: InvoiceStatus
+    - transactions: List<MaterialLedgerTransaction>
+  }
+  
+  class MaterialLedgerTransaction {
+    - id: Long
+    - ledger: MaterialLedger
+    - bizType: String
+    - direction: String
+    - changeQty: BigDecimal
+    - amount: BigDecimal
+    - transactionTime: LocalDateTime
+  }
+  
+  class MaterialTransferSchedule <<聚合根>> {
+    - id: Long
+    - request: MaterialRequest
+    - factory: Factory
+    - transferQuantity: BigDecimal
+    - status: TransferStatus
+  }
+}
+
+package "财务域 financial" VALUE_OBJECT_COLOR {
+  class PaymentRequest <<聚合根>> {
+    - id: Long
+    - no: OrderNo
+    - supplier: Supplier
+    - factory: Factory
+    - currency: String
+    - totalAmount: BigDecimal
+    - status: PaymentRequestStatus
+    - paidAt: LocalDateTime
+  }
+  
+  class Invoice <<聚合根>> {
+    - id: Long
+    - no: String
+    - supplier: Supplier
+    - totalAmount: BigDecimal
+    - status: InvoiceStatus
+    - items: List<InvoiceItem>
+  }
+}
+
+' 关系定义
+Customer *-- "*" Style : 款式归属
+Style *-- "*" BulkOrder : 大货订单
+Customer --> "*" BulkOrder : 下达订单
+
+BulkOrder *-- "*" BulkOrderItem : SKU明细
 BulkOrder --> BulkBom : 用料表
-BulkBom *-- BulkMaterial : 物料清单
+BulkBom *-- "*" BulkBomGroup : 分组
+BulkBomGroup *-- "*" BulkMaterial : 物料清单
 
-BulkMaterial --> MaterialRequest : 需求核算
+BulkMaterial --> MaterialRequest : 生成需求
 
-MaterialRequest --> MaterialPurchaseSchedule : 采购计划
-MaterialPurchaseSchedule --> MaterialPurchaseContract : 合同签订
-MaterialPurchaseContract *-- MaterialPurchaseContractEntry : 合同明细
+MaterialRequest *-- "*" MaterialRequestItem : 明细
+MaterialRequest --> "*" MaterialPurchaseSchedule : 安排采购
+MaterialRequest --> MaterialTransferSchedule : 安排调拨
+
+MaterialPurchaseSchedule --> MaterialPurchaseContract : 签订合同
+MaterialPurchaseContract *-- "*" MaterialPurchaseContractEntry : 合同明细
+MaterialPurchaseContract *-- "*" MaterialPurchaseContractFee : 合同费用
 
 MaterialPurchaseContractEntry --> MaterialPurchaseReceiptItem : 收料依据
-MaterialPurchaseReceipt *-- MaterialPurchaseReceiptItem : 收料明细
+MaterialPurchaseReceipt *-- "*" MaterialPurchaseReceiptItem : 收料明细
+MaterialPurchaseReceipt --> MaterialPurchaseSettlement : 结算
 
-BulkOrder --> ProductionSchedule : 生产排产
-ProductionSchedule *-- ProductionScheduleItem : SKU排产
+MaterialPurchaseReceipt --> MaterialLedger : 记录台账
+MaterialLedger *-- "*" MaterialLedgerTransaction : 交易明细
+
+BulkOrder --> "*" ProductionSchedule : 创建排产
+ProductionSchedule *-- "*" ProductionScheduleItem : SKU排产
 ProductionSchedule --> Factory : 排产工厂
+ProductionSchedule --> ProductionContract : 签订合同
+ProductionSchedule --> ProductionMaterialRequest : 物料需求
+ProductionSchedule --> ProductionReport : 生产报告
 
-MaterialRequest --> MaterialTransferSchedule : 工厂发料
-MaterialTransferSchedule --> Factory : 送货至工厂
+ProductionMaterialRequest *-- "*" ProductionMaterialRequestItem : 明细
 
-ProductionScheduleItem --> BulkShipment : 多次走货
-BulkShipment --> BulkCost : 成本单
-BulkShipment --> ProductionContract : 结算
+ProductionSchedule --> "*" BulkShipment : 多次走货
+BulkShipment *-- "*" BulkShipmentItem : 走货明细
+BulkShipment --> DeliveryRequest : 出运委托
+DeliveryRequest --> DeliveryBooking : 订舱
+
+BulkShipment --> ProductionSettlement : 生产结算
+
+MaterialPurchaseSettlement --> PaymentRequest : 付款申请
+ProductionSettlement --> PaymentRequest : 付款申请
+
+MaterialPurchaseReceipt --> Invoice : 开票
+
+note right of BulkOrder
+  业务起点
+  客户订单下达
+end note
+
+note right of BulkBom
+  MRP核料
+  物料需求计算
+end note
+
+note right of MaterialPurchaseContract
+  采购核心
+  合同签订执行
+end note
+
+note right of ProductionSchedule
+  生产核心
+  排产执行跟踪
+end note
+
+note right of MaterialLedger
+  库存核心
+  物料进出追踪
+end note
 
 @enduml
