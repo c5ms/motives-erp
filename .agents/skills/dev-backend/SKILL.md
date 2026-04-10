@@ -82,10 +82,28 @@ motives-erp-service/src/main/java/com/motiveschina/erp/
 | **实体设计** | 创建实体、定义字段约定、实现生命周期方法、设计实体关系 | `entity-design.md` |
 | **Service 设计** | 实现业务用例、跨模块协调、事务控制、权限校验 | `service.md` |
 | **Controller 设计** | 提供 REST API、处理 HTTP 请求 | `controller.md` |
-| **Model 设计** | 定义 DTO/VO/Query/Command、定义操作权限 | `model.md` |
+| **Model 设计** | 定义 DTO/VO/Query/Command、定义操作权限（**$action 序列化为 boolean**） | `model.md` |
 | **Converter 设计** | 实现实体↔DTO 转换、挂 $action、补平外键 | `converter.md` |
 | **Manager 设计** | 封装跨模块协调逻辑 | `manager.md` |
 | **查询设计** | 实现列表查询、搜索接口、Repository 查询方法 | `query.md` |
+
+### Action 机制要点
+
+后端 `Allow.java` 有 `@JsonValue` 注解，序列化时只输出 boolean，前端收到的是简单布尔值：
+
+```java
+// Allow.java - 只序列化 allow 字段
+@JsonValue
+private boolean allow = true;
+private String denyReason;  // 不传递给前端
+```
+
+```json
+// 前端收到
+{ "$action": { "edit": false, "submit": true } }
+```
+
+前端 DTO 不要写成 `{ allow: boolean }` 嵌套形式。
 
 
 ## 常见技术方案

@@ -83,6 +83,11 @@ import DeliveryBookingSettlementStatus from "@/application/model/enums/DeliveryB
 import PaymentRequestStatus from "@/application/model/enums/PaymentRequestStatus.ts";
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
 import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
+import MaterialTestType from "@/application/model/enums/MaterialTestType.ts";
+import MaterialTestCategory from "@/application/model/enums/MaterialTestCategory.ts";
+import MaterialTestNature from "@/application/model/enums/MaterialTestNature.ts";
+import FeeBearer from "@/application/model/enums/FeeBearer.ts";
+import MaterialTestRequestStatus from "@/application/model/enums/MaterialTestRequestStatus.ts";
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -169,4 +174,9 @@ export default {
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   DeliveryBookingSettlementStatus: Dictionary.fromObject(DeliveryBookingSettlementStatus),
   DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
+  MaterialTestType: Dictionary.fromObject(MaterialTestType),
+  MaterialTestCategory: Dictionary.fromObject(MaterialTestCategory),
+  MaterialTestNature: Dictionary.fromObject(MaterialTestNature),
+  FeeBearer: Dictionary.fromObject(FeeBearer),
+  MaterialTestRequestStatus: Dictionary.fromObject(MaterialTestRequestStatus),
 };

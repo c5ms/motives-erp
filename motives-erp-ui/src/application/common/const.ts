@@ -131,6 +131,7 @@ export const SystemPages = {
   material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
+  material_test_request_mgr:    'material.test.request.manager',
   // 物流管理
   delivery_booking_mgr:        'delivery.booking.manager',
   delivery_request_mgr:        'delivery.request.manager',

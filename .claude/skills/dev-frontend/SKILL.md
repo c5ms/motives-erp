@@ -68,6 +68,7 @@ description: 开发前端 Vue 3 页面，产出列表页、详情页、弹窗、
 | 文档                                        | 说明                                  |
 | ----------------------------------------- | ----------------------------------- |
 | `references/framework-tools.md`           | **Framework 工具（必读）**                |
+| `references/dto.md`                       | **DTO 定义规范（$action 字段）**            |
 | `references/sub-component-development.md` | 子组件开发（Props设计+数据同步）                 |
 | `references/api.md`                       | API 封装规范                            |
 | `references/table-column-formatting.md`   | 表格列格式化                              |

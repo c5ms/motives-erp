@@ -1,7 +1,10 @@
 ---
-name: review
-description: 评审代码质量，检查模型设计、业务语义、分包结构与技术规范。触发：PR 审查、代码质量检查请求。
+description: 评审代码质量（模型/语义/分包/规范/风险/测试）。
+agent: plan
 ---
+
+评审 $1
+
 
 # 代码评审
 
@@ -42,7 +45,7 @@ description: 评审代码质量，检查模型设计、业务语义、分包结�
 
 **必做步骤**：
 1. 阅读变更文件，理解代码结构
-2. 使用 GitNexus 工具探索上下游依赖：
+2. 如果需要可以使用 GitNexus 工具探索上下游依赖：
    - `gitnexus_context({name: "symbolName"})` - 查看符号的调用关系
    - `gitnexus_impact({target: "symbolName", direction: "upstream"})` - 分析影响范围
    - `gitnexus_query({query: "相关概念"})` - 查找相关执行流程
@@ -60,8 +63,8 @@ description: 评审代码质量，检查模型设计、业务语义、分包结�
 ### 3.3 架构师评审代码质量
 
 **评审依据**：
-- 后端代码 → 参考 `dev-backend` SKILL.md 的 Review Checklist
-- 前端代码 → 参考 `dev-frontend` SKILL.md 的 Review Checklist
+- 后端代码 → 参考 `dev-backend` SKILL.md  根据代码相关的范式逐一评审
+- 前端代码 → 参考 `dev-frontend` SKILL.md  根据代码相关的范式逐一评审
 
 ### 3.4 BA 评审业务符合度
 

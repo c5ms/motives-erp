@@ -74,6 +74,7 @@ import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import DeclarationElementTemplateMgr from "@/application/view/manager/DeclarationElementTemplateMgr.vue";
+import MaterialTestRequestMgr from "@/application/view/manager/MaterialTestRequestMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -156,6 +157,7 @@ export default createApplication({
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
+        {label: "物料测试申请", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
       ]
     },
     {

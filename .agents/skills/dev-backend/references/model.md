@@ -170,6 +170,7 @@ public class MaterialPurchaseContractUpdateClauseCommand {
 - 实现 `Action` 接口
 - 默认值 `Allow.deny()`
 - 字段名与前端约定一致（camelCase）
+- **序列化机制**：`Allow` 有 `@JsonValue` 在 `allow` 字段上，序列化时只输出 boolean 值
 
 **典型代码**：
 
@@ -187,6 +188,24 @@ public class MaterialPurchaseContractAction implements Action {
     private Allow regenerateContract = Allow.deny();
 }
 ```
+
+**序列化结果**：
+
+```json
+{
+  "$action": {
+    "edit": false,
+    "submit": true,
+    "delete": false
+  }
+}
+```
+
+**注意要点**：
+
+- ✅ 前端接收的是简单 boolean，不是 `{ allow: boolean, denyReason?: string }` 对象
+- ✅ `denyReason` 在后端用于校验失败时抛异常，不传递给前端
+- ❌ 前端 DTO 不要写成 `edit?: { allow: boolean }`
 
 ---
 
