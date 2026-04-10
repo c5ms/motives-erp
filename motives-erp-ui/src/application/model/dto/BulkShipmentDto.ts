@@ -1,6 +1,4 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
-import type { CusExpDecDto } from '@/application/model/dto/CusExpDecDto.ts';
-import type { CusExpRequestDto } from '@/application/model/dto/CusExpRequestDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto.ts';
@@ -44,10 +42,6 @@ export interface BulkShipmentDto {
   deliveryRequest?: Partial<DeliveryRequestDto>;
   deliveryBookingId?: number;
   deliveryBooking?: Partial<DeliveryBookingDto>;
-  cusExpRequestId?: number;
-  cusExpRequest?: Partial<CusExpRequestDto>;
-  cusExpDecId?: number;
-  cusExpDec?: Partial<CusExpDecDto>;
   deliveryOrderId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
   shipQuantity?: number;

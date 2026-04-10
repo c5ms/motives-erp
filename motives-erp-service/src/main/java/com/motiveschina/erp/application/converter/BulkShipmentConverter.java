@@ -6,8 +6,6 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
-import com.motiveschina.erp.domain.customs.export.CusExpDecRepository;
-import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -25,8 +23,6 @@ public class BulkShipmentConverter {
 
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
-    private final CusExpRequestRepository cusExpRequestRepository;
-    private final CusExpDecRepository cusExpDecRepository;
     private final ProductionReportRepository productionReportRepository;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
@@ -47,8 +43,6 @@ public class BulkShipmentConverter {
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class)).orElse(null));
         dto.setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class)).orElse(null));
-        dto.setCusExpRequest(Optional.ofNullable(shipment.getCusExpRequestId()).flatMap(cusExpRequestRepository::findById).map(c -> BeanUtil.copyProperties(c, CusExpRequestVo.class)).orElse(null));
-        dto.setCusExpDec(Optional.ofNullable(shipment.getCusExpDecId()).flatMap(cusExpDecRepository::findById).map(c -> BeanUtil.copyProperties(c, CusExpDecVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {

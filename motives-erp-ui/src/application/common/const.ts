@@ -82,8 +82,6 @@ export const SystemPages = {
   delivery_plan_mgr:           'delivery.plan.manager',
 
   // 关务
-  cus_exp_request_mgr:         'cus.exp.request.manager',
-  cus_exp_dec_mgr:             'cus.exp.dec.manager',
   sas_npts_eml_mgr:            'sas.npts.eml.manager',
   sas_invt_head_mgr:           'sas.invt.head.manager',
   declaration_element_template_mgr: 'declaration.element.template.manager',

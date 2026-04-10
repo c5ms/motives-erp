@@ -60,8 +60,6 @@ import ShipmentOverview from "@/application/view/analysis/ShipmentOverview.vue";
 import CostOverview from "@/application/view/analysis/CostOverview.vue";
 import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCenter.vue";
 import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
-import CusExpRequestMgr from "@/application/view/manager/CusExpRequestMgr.vue";
-import CusExpDecMgr from "@/application/view/manager/CusExpDecMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
 import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
 import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMgr.vue";
@@ -165,8 +163,6 @@ export default createApplication({
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
         {label: "申报要素", name: SystemPages.declaration_element_template_mgr, path: "/DeclarationElementTemplateMgr", component: DeclarationElementTemplateMgr},
-        {label: "报关委托", name: SystemPages.cus_exp_request_mgr, path: "/CusExpRequestMgr", component: CusExpRequestMgr},
-        {label: "报关受理", name: SystemPages.cus_exp_dec_mgr, path: "/CusExpDecMgr", component: CusExpDecMgr},
         {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.sas_invt_head_mgr, path: "/SasInvtHeadMgr", component: SasInvtHeadMgr},

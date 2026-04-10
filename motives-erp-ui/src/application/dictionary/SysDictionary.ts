@@ -20,8 +20,6 @@ import BulkShipmentDeliveryStatus from "@/application/model/enums/BulkShipmentDe
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
 import DeliveryBookingStatus from "@/application/model/enums/DeliveryBookingStatus.ts";
 import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStatus.ts";
-import CusExpRequestStatus from "@/application/model/enums/CusExpRequestStatus.ts";
-import CusExpDecStatus from "@/application/model/enums/CusExpDecStatus.ts";
 import DeliveryType from "@/application/model/enums/DeliveryType.ts";
 import DeliveryTradeMode from "@/application/model/enums/DeliveryTradeMode.ts";
 import FeeAllocationMethod from "@/application/model/enums/FeeAllocationMethod.ts";
@@ -109,8 +107,6 @@ export default {
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
-  CusExpRequestStatus: Dictionary.fromObject(CusExpRequestStatus),
-  CusExpDecStatus: Dictionary.fromObject(CusExpDecStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
   DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
   FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),
