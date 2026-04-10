@@ -49,6 +49,7 @@ import WarehouseType from "@/application/model/enums/WarehouseType.ts";
 import StockCollateOrderStatus from "@/application/model/enums/StockCollateOrderStatus.ts";
 import StockStatus from "@/application/model/enums/StockStatus.ts";
 import StockType from "@/application/model/enums/StockType.ts";
+import MaterialStockType from "@/application/model/enums/MaterialStockType.ts";
 import StockTransactionType from "@/application/model/enums/StockTransactionType.ts";
 import StockTransactionBiz from "@/application/model/enums/StockTransactionBiz.ts";
 import StockTransferOrderStatus from "@/application/model/enums/StockTransferOrderStatus.ts";
@@ -82,6 +83,7 @@ import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
 import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
 
 export default {
+  MaterialStockType: Dictionary.fromObject(MaterialStockType),
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
   CompleteStatus: Dictionary.fromObject(CompleteStatus),
   BulkOrderStatus: Dictionary.fromObject(BulkOrderStatus),
@@ -162,8 +164,6 @@ export default {
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
-  PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
-  PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
 };
 

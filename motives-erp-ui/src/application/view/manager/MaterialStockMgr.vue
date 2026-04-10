@@ -8,7 +8,7 @@
       <template #form>
         <app-grid-param label="库存类型">
           <app-dict-select v-model="stockGridParams.query.stockType"
-            :dictionary="bizDictionary.MaterialStockType"
+            :dictionary="SysDictionary.MaterialStockType"
             clearable
             placeholder="全部"/>
         </app-grid-param>
@@ -139,7 +139,7 @@ const showDetail = ref(false);
 const selectedStockId = ref<number | undefined>();
 
 const stockTypeLabel = (code: string) => {
-  const entry = bizDictionary.MaterialStockType.findEntry(code);
+  const entry = SysDictionary.MaterialStockType.findEntry(code);
   if (entry) return entry.label;
   return SysDictionary.StockType.findLabel(code) ?? code;
 };
