@@ -177,33 +177,6 @@ onMounted(query)
 
 ---
 
-## 核心规则（精简）
-
-- ✅ 状态管理用 `useDataGrid` + `useDataEditor` + `useDataGridParams`
-- ✅ 表格列格式化用 `appGridFormatter`，禁止手写 formatter
-- ✅ 关联对象用 `prop="customer.shortName"`，无需 formatter
-- ✅ 状态判断用 `XxxService.canEdit(row)` 或 `row.$action?.edit`，禁止魔法值
-- ❌ 禁止手写格式化函数（如 `row => row.status === 'DRAFT' ? '草稿' : '已生效'`）
-- ❌ 禁止批量加 `-` 占位符（空值默认留空）
-
----
-
-## 常见问题（精简）
-
-**Q: 如何添加查询条件？**
-在 `#form` slot 加 `<app-grid-param>`，参考代码注释 `=== 5. 列表区 ===`。
-
-**Q: 如何添加表格列？**
-在 `el-table` 加 `el-table-column`，格式化方法见 `table-column-formatting.md`。
-
-**Q: 如何添加表单字段？**
-在 `el-form` 加 `el-form-item`，参考代码注释 `=== 6. 弹窗编辑区 ===`。
-
-**Q: Hooks API 如何使用？**
-详见 `framework-tools.md`。
-
----
-
 ## 典型案例
 
 - `application/view/manager/SupplierMgr.vue`（供应商管理）

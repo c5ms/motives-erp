@@ -81,7 +81,6 @@ pnpm run build                        # Build for production
 - **禁止魔法值**：使用 const、枚举、SysDictionary
 - **精简注释**：必要注释，业务含义
 - **语义化命名**：业务字段语义化，避免技术术语
-- **回答简练**：符号、表格、代码片段
 
 ---
 

@@ -202,7 +202,7 @@ const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => {
 
 ---
 
-## 核心规则（精简）
+## 核心规则
 
 ### 状态管理
 
@@ -210,39 +210,18 @@ const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => {
 - ✅ 通过 `watch version` 感知父组件数据变化
 - ✅ 状态显示使用 `AppArrayEditorState`
 - ❌ 禁止手动管理 `isEditing`/`isChanged` 状态
-- ❌ 禁止使用 `useArrayEditor(() => props.xxx)` 单独初始化
 
 ### 单元格编辑
 
-- ✅ 单元格编辑使用 `RichCellEditor`/`RichCellCheckbox`
-- ✅ 编辑时调用 `@change="markChanged(row)"` 标记变更
-- ❌ 禁止在单元格中直接使用 `el-input`/`el-select`
+- ✅ 使用 `RichCellEditor`/`RichCellCheckbox`
+- ✅ 编辑时调用 `@change="markChanged(row)"`
 
 ### 保存流程
 
-- ✅ 保存前调用 `getChangedItems()` 获取变更
-- ✅ 保存后调用 `merge()` 更新状态
-- ✅ 取消时调用 `restore()` 回滚
+- ✅ 保存前调用 `getChangedItems()`
+- ✅ 保存后调用 `merge()`
+- ✅ 取消时调用 `restore()`
 - ✅ 保存后通过 `emit('saved')` 通知父组件刷新
-
----
-
-## 常见问题（精简）
-
-**Q: 如何新增一行？**
-用 `addItem(newItem)`，然后 `startEdit(newRow)` 进入编辑状态。
-
-**Q: 如何标记行变更？**
-单元格编辑时调用 `@change="markChanged(row)"`。
-
-**Q: 如何获取变更数据？**
-用 `getChangedItems()` 返回 `{deleted, changed}`。
-
-**Q: 如何感知父组件数据变化？**
-watch `version` 字段：`watch(() => props.xxx.version, () => { initial(...) })`。
-
-**Q: useArrayEditor API 如何使用？**
-详见 `framework-tools.md`。
 
 ---
 

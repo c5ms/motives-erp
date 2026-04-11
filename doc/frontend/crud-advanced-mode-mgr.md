@@ -188,7 +188,7 @@ onMounted(query)
 
 ---
 
-## 核心规则（精简）
+## 核心规则
 
 - ✅ 列表/详情切换用 `useOpenById`，通过 URL 参数 `id` 控制
 - ✅ 列表页用 `v-show="!id"`，详情页用 `v-if="id"`
@@ -196,22 +196,6 @@ onMounted(query)
 - ✅ 创建后用 `openById(saved.id)` 直接打开详情页
 - ✅ 返回列表时用 `onBackToList(() => query())` 刷新列表
 - ❌ 禁止用 `v-if` 控制列表页（会导致组件重新渲染）
-
----
-
-## 常见问题（精简）
-
-**Q: 如何打开详情页？**
-用 `openById(row.id)`，URL 变为 `?id=123`，详情页自动显示。
-
-**Q: 如何返回列表时刷新？**
-用 `onBackToList(() => query())`，参考代码注释 `=== 3. 列表/详情切换 ===`。
-
-**Q: 创建后如何直接打开详情页？**
-保存后调用 `openById(saved.id)`，参考代码注释 `=== 5. CRUD 操作 ===`。
-
-**Q: useOpenById API 如何使用？**
-详见 `framework-tools.md`。
 
 ---
 

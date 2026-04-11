@@ -184,7 +184,7 @@ onMounted(load)
 
 ---
 
-## 核心规则（精简）
+## 核心规则
 
 ### HeroHeader 规范
 
@@ -195,36 +195,17 @@ onMounted(load)
 
 ### 子组件开发规范
 
-- ✅ Props 传递聚合根 DTO（`:xxx="detail.data"`），不传多个基础类型
-- ✅ watch `version` 感知数据变化（`watch(() => props.xxx.version, () => { initial(...) })`）
+- ✅ Props 传递聚合根 DTO（`:xxx="detail.data"`）
+- ✅ watch `version` 感知数据变化
 - ✅ 通过 `emit('saved')` 通知父组件刷新
 - ❌ 禁止使用 `useArrayEditor(() => props.xxx)` 单独初始化
 
 ### useDataDetail 规范
 
-- ✅ 状态判断用 `detail.data?.$action?.edit` 或 `XxxService.canEdit(detail.data)`
+- ✅ 状态判断用 `detail.data?.$action?.edit`
 - ✅ 保存后用 `detail.merge(saved)` 合并数据
 - ✅ 取消编辑用 `detail.cancelEdit()` 回滚数据
-- ❌ 禁止直接修改 `detail.data`（应通过 `merge` 合并）
-
----
-
-## 常见问题（精简）
-
-**Q: HeroHeader meta slot 应该放什么？**
-放重要识别信息（客户、款号、数量），用 `·` 分隔，参考代码注释 `=== 6. HeroHeader ===`。
-
-**Q: HeroHeader stats slot 应该放什么？**
-放关键状态/汇总（状态、总金额、币种），使用 `hero-stat` 组件带 label。
-
-**Q: 子组件如何感知数据变化？**
-watch `version` 字段：`watch(() => props.xxx.version, () => { initial(...) })`。
-
-**Q: 子组件保存后如何通知父组件？**
-通过 `emit('saved')`，父组件监听 `@saved="load"`。
-
-**Q: useDataDetail API 如何使用？**
-详见 `framework-tools.md`。
+- ❌ 禁止直接修改 `detail.data`
 
 ---
 
