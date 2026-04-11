@@ -103,27 +103,70 @@ Agent 以**中国服装外贸行业资深业务员**的业务直觉为默认视�
 
 | 选项 | 说明 |
 |------|------|
-| **存储到设计文档** | 输出到 `motives-erp-service/doc/功能设计/` |
+| **存储到方案文件** | 输出到 `dev/开发中/<模块短名>-方案.md` |
 | **直接开发** | 不输出文档，引导用户参考 `AGENTS.md` 场景索引 |
-| **暂存待定问题** | 输出待定问题列表，用户回来后继续 Step 1 |
 
 ---
 
 ### Step 6：输出到磁盘
 
-用户选择「存储到设计文档」时执行。
+用户选择「存储到方案文件」时执行。
 
-**输出路径**：`motives-erp-service/doc/功能设计/<模块短名>/<模块名>-设计方案.md`
+**输出路径**：`dev/开发中/<模块短名>-方案.md`
 
 **模板选择**：
 - 简单设计 → `references/output-template.md`
 - 中等/复杂设计 → `references/design-template.md`
+
+**任务生成规则**（关键，类似 OpenSpec instruction）：
+
+方案必须包含「实施任务」章节，任务按以下规则生成：
+
+1. **任务格式**：`- [ ] X.Y 任务描述`（分组编号 + 任务编号）
+2. **任务具体性**：包含文件名、具体位置、具体操作
+3. **任务粒度**：一个任务 = 一个代码文件或一个验证操作
+4. **任务顺序**：按依赖排序（实体 → Repository → Service → Controller → 前端）
+5. **任务可验证**：知道什么时候完成
+
+> **重要**：以下仅为**格式参考示例**，实际任务需根据实体设计章节的具体内容生成。
+> 必须将示例中的 ReceiptNote 替换为实际实体名，方法列表根据实际业务需求填写。
+> **禁止直接复制示例任务**。
+
+**格式参考示例**（以收料单模块为例）：
+
+```markdown
+## 实施任务
+
+### 后端任务
+
+- [ ] 1.1 创建实体类 ReceiptNote.java（domain/receipt）
+- [ ] 1.2 创建枚举 ReceiptNoteStatus.java（domain/receipt）
+- [ ] 1.3 创建 Repository ReceiptNoteRepository.java
+- [ ] 1.4 创建 Service ReceiptNoteService.java（含 save、query、complete 方法）
+- [ ] 1.5 创建 Converter ReceiptNoteConverter.java
+- [ ] 1.6 创建 Controller ReceiptNoteController.java（/api/receipt-notes）
+
+### 前端任务
+
+- [ ] 2.1 创建 DTO ReceiptNote.ts（model 目录）
+- [ ] 2.2 创建 API receipt-note.ts（api 目录）
+- [ ] 2.3 创建列表页 ReceiptNoteMgr.vue（view/manager 目录）
+- [ ] 2.4 创建详情页 ReceiptNoteEdit.vue（view/domain 目录）
+
+### 验证任务
+
+- [ ] 3.1 后端编译验证（./mvnw clean compile）
+- [ ] 3.2 前端类型验证（pnpm vue-tsc --noEmit）
+```
+
+> **实际任务生成**：根据方案的实体设计章节，替换上述示例中的实体名、方法、API路径等，生成实际可执行的任务清单。
 
 **落盘前检查**（使用 `references/domain-modeling-checklist.md`）：
 - [ ] 需求背景清晰
 - [ ] 业务上下文完整
 - [ ] 实体设计已描述
 - [ ] 业务规则已列出
+- [ ] 实施任务已列出（按上述规则）
 - [ ] 待定问题已记录
 
 ---
@@ -131,9 +174,8 @@ Agent 以**中国服装外贸行业资深业务员**的业务直觉为默认视�
 ## Output
 
 设计完成后，根据用户选择输出：
-- **存储到设计文档**：设计方案文件（.md）+ 待定问题列表（如有）
+- **存储到方案文件**：设计方案文件 `dev/开发中/<模块短名>-方案.md`
 - **直接开发**：不输出文档，引导用户参考 AGENTS.md
-- **暂存待定问题**：待定问题列表
 
 ---
 
@@ -143,7 +185,7 @@ Agent 以**中国服装外贸行业资深业务员**的业务直觉为默认视�
 - **按复杂度参与角色**：简单设计最多 1-2 角色，不要所有角色都参与
 - **必须记录待定问题**：用户回答不上时必须记录，不能跳过或猜测
 - **输出前必须验证**：用 domain-modeling-checklist.md 验证质量
-- **用户决策必须询问**：Step 5 必须用 AskUserQuestion，不能自动选择
+- **用户决策必须询问**：Step 5 必须用 AskUserQuestion，选项为：存储方案文件、直接开发
 
 ---
 

@@ -244,58 +244,45 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 ---
 
-## 5. 实施步骤
+## 5. 实施任务
 
-> **用途**：开发参考，按步骤执行。
-> **重要**：步骤数量根据实际设计动态决定，按需增减。
+> **用途**：开发执行清单，每个任务可独立完成并验证。
 
-### Step 1：数据模型调整
+**任务生成规则**：
+- 格式：`- [ ] X.Y 任务描述`（分组编号 + 任务编号）
+- 粒度：一个任务 = 一个代码文件或一个验证操作
+- 顺序：按依赖排序（实体 → Repository → Service → Controller → 前端）
+- 具体：包含文件名、位置、操作
 
-> **适用场景**：涉及实体、枚举、关联关系的创建或调整。
+> **重要**：以下仅为**格式参考示例**，实际任务需根据「3.1 实体设计」章节的具体内容生成。
+> 必须将示例中的 ReceiptNote 替换为实际实体名，方法列表根据实际业务需求填写。
+> **禁止直接复制示例任务**。
 
-- [ ] 确认实体包路径与命名
-- [ ] 创建/调整领域实体
-- [ ] 配置实体关联关系
-- [ ] 定义状态枚举
+---
 
-**对应参考**：`doc/backend/entity.md`
+**格式参考示例**（以收料单模块为例）：
 
-### Step 2：应用层逻辑调整
+### 后端任务
 
-> **适用场景**：涉及 Service、Controller、业务规则校验。
+- [ ] 1.1 创建实体类 ReceiptNote.java（domain/receipt）
+- [ ] 1.2 创建枚举 ReceiptNoteStatus.java（domain/receipt）
+- [ ] 1.3 创建 Repository ReceiptNoteRepository.java
+- [ ] 1.4 创建 Service ReceiptNoteService.java（含 save、query、complete 方法）
+- [ ] 1.5 创建 Converter ReceiptNoteConverter.java
+- [ ] 1.6 创建 Controller ReceiptNoteController.java（/api/receipt-notes）
 
-- [ ] 创建/调整 Service 层
-- [ ] 实现业务规则校验逻辑
-- [ ] 配置事务边界
+### 前端任务
 
-**对应参考**：`doc/backend/service.md`
+- [ ] 2.1 创建 DTO ReceiptNote.ts（model 目录）
+- [ ] 2.2 创建 API receipt-note.ts（api 目录）
+- [ ] 2.3 创建列表页 ReceiptNoteMgr.vue（view/manager 目录）
+- [ ] 2.4 创建详情页 ReceiptNoteEdit.vue（view/domain 目录）
 
-### Step 3：前端UI适配调整
+### 验证任务
 
-> **适用场景**：涉及前端页面、表单、批量操作。
+- [ ] 3.1 后端编译验证（./mvnw clean compile -f motives-erp-service/pom.xml）
+- [ ] 3.2 前端类型验证（pnpm vue-tsc --noEmit）
 
-- [ ] 创建/调整列表页
-- [ ] 创建/调整新增/编辑表单
-- [ ] 实现字段校验规则
-- [ ] 实现批量操作（如需）
+---
 
-**对应参考**：`doc/frontend/` 场景索引
-
-### Step 4：集成与验收
-
-> **适用场景**：涉及上下游模块集成、权限控制。
-
-- [ ] 完成上游模块集成
-- [ ] 完成下游模块集成
-- [ ] 集成权限控制
-- [ ] 端到端测试验证
-
-### Step 5：代码Review与整改
-
-> **适用场景**：模块开发完成后的质量验收。
-
-- [ ] 运行 lint 和类型检查
-- [ ] 代码Review
-- [ ] 完成整改项
-
-**对应参考**：AGENTS.md 分层依赖规则
+> **实际任务生成**：根据本方案的「3.1 实体设计」章节，替换上述示例中的实体名、方法、API路径等，生成实际可执行的任务清单。
