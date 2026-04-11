@@ -89,6 +89,7 @@ motives-erp-service/src/main/java/com/motiveschina/erp/
 | 选择器 | `doc/frontend/selector.md` |
 | 富单元格 | `doc/frontend/rich-cell.md` |
 | 字典定义 | `doc/frontend/dictionary.md` |
+| 菜单注册 | `doc/frontend/menu-registration.md` |
 | 常见问题速查 | `doc/frontend/common-patterns.md` |
 
 ---

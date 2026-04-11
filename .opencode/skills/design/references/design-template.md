@@ -227,15 +227,10 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 ### 3.4 接口设计（涉及新接口时填写）
 
 > **只列出 API 端点和作用，不需要 DTO 设计**。
-> **API 使用动词风格**：`entity.save`、`entity.getById`、`entity.delete`、`entity.query` 等。
 
 | API 端点 | 方法 | 作用 |
 |----------|------|------|
-| [entity].save | POST | 保存实体 |
-| [entity].getById | GET | 根据 ID 获取实体 |
-| [entity].delete | POST | 删除实体 |
-| [entity].query | GET | 分页查询实体 |
-| [entity].list | GET | 列表查询实体 |
+| /api/[路径] | POST/GET/PUT/DELETE | [接口作用] |
 
 ---
 
@@ -274,7 +269,7 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 - [ ] 1.3 创建 Repository ReceiptNoteRepository.java
 - [ ] 1.4 创建 Service ReceiptNoteService.java（含 save、query、complete 方法）
 - [ ] 1.5 创建 Converter ReceiptNoteConverter.java
-- [ ] 1.6 创建 Controller ReceiptNoteController.java（receiptNote.* 端点）
+- [ ] 1.6 创建 Controller ReceiptNoteController.java（/api/receipt-notes）
 
 ### 前端任务
 
