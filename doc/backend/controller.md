@@ -10,12 +10,11 @@
 - 只依赖 Service
 - 查询用 GET，写操作用 POST
 - 分页返回 `PageResult<Dto>`
-- 路由命名：`Xxx.query`、`Xxx.search`、`Xxx.getById`、`Xxx.save`、`Xxx.delete`
+- 路由命名：资源.动作 ，例如：`Xxx.query`、`Xxx.search`、`Xxx.getById`、`Xxx.save`、`Xxx.delete`
 
 **典型代码**：
 ```java
 @RestController
-@RequestMapping("api/material/purchase/contract")
 @RequiredArgsConstructor
 public class MaterialPurchaseContractController {
 
