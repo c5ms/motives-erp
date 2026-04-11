@@ -203,13 +203,13 @@ import { List, Plus, Delete } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
+import { SystemFormats } from "@/application/common/const";
 import {
   expectedAdvanceOffsetTotal,
   moneyAmountEquals,
   netPayableBySettlementIdForContract,
   roundMoneyAmount,
-  SystemFormats,
-} from "@/application/common/const";
+} from "./paymentUtils";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";
 import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";

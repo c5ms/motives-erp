@@ -8,64 +8,9 @@ export const SystemCurrency = {
   CNY: 'CNY',
 }
 
-export const InvoiceCnyMoney = {currency: 'CNY', digits: 2}
+export const InvoiceCnyMoney = { currency: 'CNY', digits: 2 }
 
-/**
- * 两金额是否相等（按「分」取整比较，避免 0.1+0.2 类浮点误差；�?el-input-number 精度 2 一致）
- */
-export function moneyAmountEquals(a: number, b: number): boolean {
-  return Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
-}
-
-export function roundMoneyAmount(n: number): number {
-  return Math.round(Number(n) * 100) / 100;
-}
-
-/**
- * 同一合同下多笔结算单时，将「本合同抵扣合计」按各结算单金额占比分摊，得到每笔抵扣后应付（末笔吸收舍入误差）
- */
-export function netPayableBySettlementIdForContract(
-  settlements: ReadonlyArray<{ id?: number; totalAmount?: number }>,
-  contractOffsetTotal: number
-): Map<number, number> {
-  const map = new Map<number, number>();
-  const list = settlements
-    .filter((s) => s.id != null)
-    .slice()
-    .sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
-  const gross = list.reduce((a, s) => a + roundMoneyAmount(Number(s.totalAmount ?? 0)), 0);
-  if (gross <= 0 || list.length === 0) {
-    for (const s of list) {
-      map.set(s.id!, roundMoneyAmount(Number(s.totalAmount ?? 0)));
-    }
-    return map;
-  }
-  const pool = roundMoneyAmount(contractOffsetTotal);
-  let allocated = 0;
-  for (let i = 0; i < list.length; i++) {
-    const s = list[i]!;
-    const amt = roundMoneyAmount(Number(s.totalAmount ?? 0));
-    const last = i === list.length - 1;
-    let share = last ? roundMoneyAmount(pool - allocated) : roundMoneyAmount((pool * amt) / gross);
-    if (!last) {
-      allocated = roundMoneyAmount(allocated + share);
-    }
-    if (share > amt) share = amt;
-    if (share < 0) share = 0;
-    map.set(s.id!, roundMoneyAmount(amt - share));
-  }
-  return map;
-}
-
-
-export function expectedAdvanceOffsetTotal(need: number, prepaymentPool: number): number {
-  const n = Number(need) || 0;
-  const p = Number(prepaymentPool) || 0;
-  if (p <= 0) return 0;
-  return n > p ? p : n;
-}
-
-export const SystemDefaults={
+export const SystemDefaults = {
   currency:'USD',
   BUDGET_CURRENCY:'USD',
 
