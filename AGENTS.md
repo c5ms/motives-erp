@@ -61,6 +61,27 @@ motives-erp-service/src/main/java/com/motiveschina/erp/
 
 ---
 
+## 开发命令
+
+### 前端（motives-erp-ui/）
+
+| 命令 | 说明 |
+|------|------|
+| `npm run dev` | 启动开发服务器 |
+| `npm run build` | 构建生产版本 |
+| `npm run preview` | 预览构建结果 |
+
+### 后端（motives-erp-service/）
+
+| 命令 | 说明 |
+|------|------|
+| `./mvnw compile` | 编译源码 |
+| `./mvnw package` | 打包（生成 jar） |
+| `./mvnw spring-boot:run` | 运行应用 |
+| `./mvnw clean package -DskipTests` | 跳过测试打包 |
+
+---
+
 ## 核心开发要求
 
 - **禁止魔法值**：使用 const、枚举、SysDictionary
