@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
-import { Plus, Delete, Search, RefreshLeft, CircleCheck, VideoPlay, CircleClose } from '@element-plus/icons-vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
+import { Plus, Delete, Search, RefreshLeft, CircleCheck, VideoPlay, CircleClose, Finished } from '@element-plus/icons-vue'
 import type { FormInstance } from 'element-plus'
 import AppPage from '@/framework/layout/AppPage.vue'
 import AppGridView from '@/framework/component/AppGridView.vue'
@@ -49,7 +49,7 @@ const handleEdit = async (row: MaterialTestRequestDto) => {
   try {
     const detail = await materialTestRequestApi.getById(row.id!)
     editor.edit(detail)
-  } finally {
+  } catch (error) {
     editor.close()
   }
 }
@@ -119,6 +119,42 @@ const handleRevoke = async (row: MaterialTestRequestDto) => {
   }
 }
 
+const completionDialog = ref(false)
+const completionForm = ref<{ id: number, reportNo: string, reportDate: string }>({ id: 0, reportNo: '', reportDate: '' })
+
+const handleComplete = (row: MaterialTestRequestDto) => {
+  completionForm.value = { id: row.id!, reportNo: '', reportDate: '' }
+  completionDialog.value = true
+}
+
+const submitCompletion = async () => {
+  if (!completionForm.value.reportNo) {
+    Notifier.messageError('报告号不能为空')
+    return
+  }
+  if (!completionForm.value.reportDate) {
+    Notifier.messageError('报告日期不能为空')
+    return
+  }
+  
+  await Notifier.messageConfirm(`确定完成测试？测试项：${grid.rows.find(r => r.id === completionForm.value.id)?.testItem || ''}`)
+  
+  try {
+    editor.startWriting()
+    const res = await materialTestRequestApi.complete(
+      completionForm.value.id,
+      completionForm.value.reportNo,
+      completionForm.value.reportDate
+    )
+    completionDialog.value = false
+    editor.merge(res)
+    editor.addSuccess('已完成测试')
+    await query()
+  } finally {
+    editor.finishWriting()
+  }
+}
+
 onMounted(query)
 </script>
 
@@ -161,6 +197,7 @@ onMounted(query)
             <el-button-group>
               <el-button v-if="row.$action?.submit" :icon="CircleCheck" @click="handleSubmit(row)"/>
               <el-button v-if="row.$action?.start" :icon="VideoPlay" @click="handleStart(row)"/>
+              <el-button v-if="row.$action?.complete" :icon="Finished" @click="handleComplete(row)"/>
               <el-button v-if="row.$action?.revoke" :icon="CircleClose" @click="handleRevoke(row)"/>
               <el-button :disabled="!row.$action?.delete" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>
@@ -175,6 +212,7 @@ onMounted(query)
             <el-button :disabled="editor.data?.id && !editor.data?.$action?.edit" :loading="editor.isLoading" type="primary" @click="save">保存</el-button>
             <el-button v-if="editor.data?.$action?.submit" :loading="editor.isLoading" :icon="CircleCheck" @click="handleSubmit(editor.data!)">提交</el-button>
             <el-button v-if="editor.data?.$action?.start" :loading="editor.isLoading" :icon="VideoPlay" @click="handleStart(editor.data!)">开始测试</el-button>
+            <el-button v-if="editor.data?.$action?.complete" :loading="editor.isLoading" :icon="Finished" @click="handleComplete(editor.data!)">完成</el-button>
             <el-button v-if="editor.data?.$action?.revoke" :loading="editor.isLoading" :icon="CircleClose" @click="handleRevoke(editor.data!)">撤销</el-button>
             <el-button v-if="editor.data?.$action?.delete" :loading="editor.isLoading" :icon="Delete" @click="handleDelete(editor.data!)">删除</el-button>
           </el-button-group>
@@ -219,18 +257,6 @@ onMounted(query)
                     <material-select-v2 v-model="editor.data.materialId"/>
                   </el-form-item>
                 </div>
-                <el-divider content-position="left">结果信息</el-divider>
-                <div class="grid grid-cols-2">
-                  <el-form-item label="报告号" prop="reportNo">
-                    <el-input v-model="editor.data.reportNo" maxlength="100"/>
-                  </el-form-item>
-                  <el-form-item label="报告日期" prop="reportDate">
-                    <el-date-picker v-model="editor.data.reportDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期"/>
-                  </el-form-item>
-                  <el-form-item label="结算金额" prop="settlementAmount">
-                    <el-input-number v-model="editor.data.settlementAmount" :precision="2" :min="0"/>
-                  </el-form-item>
-                </div>
                 <el-form-item label="备注" prop="remark">
                   <el-input v-model="editor.data.remark" type="textarea" :rows="3" maxlength="500"/>
                 </el-form-item>
@@ -240,5 +266,20 @@ onMounted(query)
         </template>
       </app-editor-view>
     </app-editor-window>
+    
+    <el-dialog v-model="completionDialog" title="完成测试" width="500px">
+      <el-form label-width="8em">
+        <el-form-item label="报告号" required>
+          <el-input v-model="completionForm.reportNo" maxlength="100" placeholder="请输入报告号"/>
+        </el-form-item>
+        <el-form-item label="报告日期" required>
+          <el-date-picker v-model="completionForm.reportDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%"/>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="completionDialog = false">取消</el-button>
+        <el-button type="primary" @click="submitCompletion">确定</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>

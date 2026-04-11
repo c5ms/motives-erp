@@ -90,12 +90,6 @@ public class MaterialTestRequestService {
         if (dto.getTestOrgId() != null) {
             request.setTestOrg(thirdCompanyRepository.require(dto.getTestOrgId()));
         }
-        if (dto.getBulkOrderId() != null) {
-            request.setBulkOrder(bulkOrderRepository.require(dto.getBulkOrderId()));
-        }
-        if (dto.getMaterialId() != null) {
-            request.setMaterial(materialRepository.require(dto.getMaterialId()));
-        }
         if (dto.getCustomerId() != null) {
             request.setCustomer(customerRepository.require(dto.getCustomerId()));
         }
@@ -103,29 +97,26 @@ public class MaterialTestRequestService {
         if (request.isNew()) {
             request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_TEST_REQUEST));
 
-            validateTypeAssociation(request);
+            if (request.getTestType() == MaterialTestType.GARMENT) {
+                AssertionUtils.must(dto.getBulkOrderId() != null, "成衣测试必须关联大货订单");
+                request.setBulkOrder(bulkOrderRepository.require(dto.getBulkOrderId(),"大货订单不存在"));
+            }
+            if (request.getTestType() == MaterialTestType.FABRIC || request.getTestType() == MaterialTestType.ACCESSORY) {
+                AssertionUtils.must(dto.getMaterialId() != null, "面料/辅料测试必须关联物料");
+                request.setMaterial(materialRepository.require(dto.getMaterialId(), "物料不存在"));
+            }
+
         }
 
         repository.save(request);
         return converter.toDto(request);
     }
 
-    private void validateTypeAssociation(MaterialTestRequest request) {
-        if (request.getTestType() == MaterialTestType.GARMENT) {
-            AssertionUtils.must(request.getBulkOrder() != null, "成衣测试必须关联大货订单");
-            AssertionUtils.must(request.getMaterial() == null, "成衣测试不能关联物料");
-        }
-        if (request.getTestType() == MaterialTestType.FABRIC || request.getTestType() == MaterialTestType.ACCESSORY) {
-            AssertionUtils.must(request.getMaterial() != null, "面料/辅料测试必须关联物料");
-            AssertionUtils.must(request.getBulkOrder() == null, "面料/辅料测试不能关联大货订单");
-        }
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var request = repository.require(id);
         AssertionUtils.must(
-            request.getStatus() == MaterialTestRequestStatus.DRAFT 
+            request.getStatus() == MaterialTestRequestStatus.DRAFT
             || request.getStatus() == MaterialTestRequestStatus.REVOKED,
             "只有草稿或撤销状态可删除");
         repository.delete(request);
