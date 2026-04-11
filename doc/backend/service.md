@@ -104,3 +104,73 @@ public class MaterialPurchaseContractService {
 | Service 加 `@Transactional` | Manager 加事务 |
 | Manager 可多次 save | 循环 save() |
 | 权限校验调用 `mustAllow()` | 仅靠前端隐藏按钮 |
+
+---
+
+## 复杂业务校验示例
+
+```java
+@Transactional(rollbackFor = Exception.class)
+public MaterialPurchaseReceiptDto submit(Long id) {
+    var receipt = materialPurchaseReceiptRepository.require(id);
+    
+    // 基础状态校验
+    AssertionUtils.must(
+        receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT 
+        || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, 
+        "只有草稿或撤销状态可提交"
+    );
+    
+    // 关联数据完整性校验
+    AssertionUtils.must(receipt.getSupplier() != null, "收料单必须指定供应商");
+    AssertionUtils.must(receipt.getMaterialCategory() != null, "收料单必须指定物料类别");
+    AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
+    
+    // 字段有效性校验
+    AssertionUtils.must(
+        receipt.getItems().stream().allMatch(item -> item.getExpectedQty() != null && item.getExpectedQty().compareTo(BigDecimal.ZERO) > 0),
+        "预计数量必须大于 0"
+    );
+    AssertionUtils.must(
+        receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0),
+        "每个收料批次的入库数量必须大于0"
+    );
+    
+    // 跨实体状态校验
+    for (var item : receipt.getItems()) {
+        if (item.getContractEntry() != null && item.getContractEntry().isPrepareMaterial()) {
+            AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");
+        } else {
+            AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
+        }
+    }
+    
+    receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
+    materialPurchaseReceiptRepository.saveAndFlush(receipt);
+    
+    // 联动更新
+    purchaseManager.refreshContractReceiptTotals(receipt.getContract());
+    stockManager.confirmMaterialPurchaseReceipt(receipt);
+    productionManager.syncMaterialRequestReceivedQty(receipt);
+    
+    return materialPurchaseReceiptConverter.toDto(receipt);
+}
+```
+
+---
+
+## 校验规则表格
+
+| 校验类型 | 示例 | 说明 |
+|---------|------|------|
+| 基础状态校验 | `entity.getStatus() == Status.DRAFT` | 状态机前置条件 |
+| 关联数据完整性 | `entity.getItems() != null && !entity.getItems().isEmpty()` | 明细完整性 |
+| 字段有效性 | `entity.getItems().stream().allMatch(item -> item.getQty() != null)` | 明细字段校验 |
+| 跨实体状态 | `contract.getStatus() == ContractStatus.EFFECTIVE` | 关联实体状态校验 |
+
+---
+
+## 典型案例
+
+- `application/service/MaterialPurchaseReceiptService.java`（收料单提交校验）
+- `application/service/MaterialPurchaseContractService.java`（合同保存校验）

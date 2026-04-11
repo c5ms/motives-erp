@@ -92,3 +92,82 @@ for (var entry : entries) {
     entry.update(entryItems);
 }
 ```
+
+---
+
+## 典型职责示例
+
+| 职责类型 | 示例方法 | 说明 |
+|---------|---------|------|
+| 跨模块协调 | `submitContract()` | 合同生效 → 同步物料需求、采购计划状态 |
+| 状态同步 | `syncContractSchedules()` | 批量查询 → 内存计算 → 批量更新 |
+| 文件生成 | `generateContractFileIfPossible()` | 条件判断 → 生成文件 → 关联实体 |
+| 批量操作 | `bindSchedulesToContract()` | 多实体批量保存 |
+
+---
+
+## 状态同步示例
+
+```java
+public void submitContract(MaterialPurchaseContract contract) {
+    contract.submit();
+    materialPurchaseContractRepository.save(contract);
+    
+    syncContractSchedules(contract);  // 同步关联数据
+}
+
+private void syncContractSchedules(MaterialPurchaseContract contract) {
+    var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+    
+    for (MaterialPurchaseSchedule schedule : purchaseSchedules) {
+        var request = schedule.getRequest();
+        var allSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        request.updateQuantity(allSchedules);  // 重算需求数量
+        materialRequestRepository.save(request);
+        
+        schedule.tidy();
+        materialPurchaseScheduleRepository.save(schedule);
+    }
+    
+    // 更新物料需求采购状态
+    for (MaterialRequest request : affectedRequests) {
+        if (isPurchaseCompleted(request)) {
+            completePurchase(request);
+        } else {
+            pendingPurchase(request);
+        }
+    }
+}
+```
+
+---
+
+## 批量操作示例
+
+```java
+public void bindSchedulesToContract(MaterialPurchaseContract contract, List<Long> newScheduleIds) {
+    var newSchedules = materialPurchaseScheduleRepository.findAllById(newScheduleIds)
+        .stream()
+        .filter(contract::isMatch)
+        .toList();
+    
+    var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+    allSchedules.addAll(newSchedules);
+    
+    contract.bindSchedules(allSchedules);  // 生成合同明细
+    
+    // 批量保存
+    materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
+    materialPurchaseContractRepository.save(contract);
+    materialPurchaseScheduleRepository.saveAll(allSchedules);
+    
+    generateContractFileIfPossible(contract);
+}
+```
+
+---
+
+## 典型案例
+
+- `application/service/manager/PurchaseManager.java`（采购业务协调）
+- `application/service/manager/ProductionManager.java`（生产业务协调）
