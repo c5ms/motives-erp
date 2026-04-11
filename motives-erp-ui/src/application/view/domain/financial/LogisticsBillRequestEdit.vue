@@ -84,7 +84,7 @@
               />
             </el-form-item>
             <el-form-item label="总金额" prop="totalAmount">
-              <span>{{ utils.formatter.money(detail.data.totalAmount ?? 0, {currency: detail.data.currency || SystemDefaults.currency}) }}</span>
+              <span>{{ utils.formatter.money(detail.data.totalAmount ?? 0, {currency: detail.data.currency || SystemConsts.default_currency}) }}</span>
             </el-form-item>
             <el-form-item label="是否垫付" prop="advancePayment">
               <el-switch v-if="detail.isEditing" v-model="detail.data.advancePayment"/>
@@ -140,7 +140,7 @@
             </template>
           </el-table-column>
           <el-table-column label="金额" prop="amount" width="140" align="right">
-            <template #default="{ row }">{{ utils.formatter.money(row.amount ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</template>
+            <template #default="{ row }">{{ utils.formatter.money(row.amount ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</template>
           </el-table-column>
           <el-table-column label="票数" prop="ticketCount" width="100" align="right"/>
         </el-table>
@@ -151,7 +151,7 @@
           <el-table-column label="部门" prop="deptName" width="150"/>
           <el-table-column label="费用总额" prop="amount" width="120" align="right">
             <template #default="{ row }">
-              {{ utils.formatter.money(row.amount ?? 0, { currency: detail.data?.currency || SystemDefaults.currency }) }}
+              {{ utils.formatter.money(row.amount ?? 0, { currency: detail.data?.currency || SystemConsts.default_currency }) }}
             </template>
           </el-table-column>
           <el-table-column label="付款公司" min-width="200">
@@ -293,8 +293,8 @@
               <el-date-picker
                 v-if="detail.isEditing"
                 v-model="row.sendDate"
-                :format="SystemFormats.date"
-                :value-format="SystemFormats.date"
+                :format="SystemConsts.format_date"
+                :value-format="SystemConsts.format_date"
                 clearable
                 placeholder="日期"
                 type="date"
@@ -371,31 +371,31 @@
           <el-table-column label="运费" width="110" align="right">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model.number="row.freightAmount" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.freightAmount ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</span>
+              <span v-else>{{ utils.formatter.money(row.freightAmount ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="偏远地区费" width="120" align="right">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model.number="row.remoteFee" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.remoteFee ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</span>
+              <span v-else>{{ utils.formatter.money(row.remoteFee ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="超规格附加费" width="130" align="right">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model.number="row.oversizeFee" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.oversizeFee ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</span>
+              <span v-else>{{ utils.formatter.money(row.oversizeFee ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="其他费用" width="110" align="right">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model.number="row.otherFee" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.otherFee ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</span>
+              <span v-else>{{ utils.formatter.money(row.otherFee ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="结算金额" width="110" align="right">
             <template #default="{ row }">
               <el-input v-if="detail.isEditing" v-model.number="row.settleAmount" type="number"/>
-              <span v-else>{{ utils.formatter.money(row.settleAmount ?? 0, {currency: detail.data?.currency || SystemDefaults.currency}) }}</span>
+              <span v-else>{{ utils.formatter.money(row.settleAmount ?? 0, {currency: detail.data?.currency || SystemConsts.default_currency}) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200" fixed="right" align="center">
@@ -459,7 +459,7 @@ import type {LogisticsBillRequestItemDto} from "@/application/model/dto/Logistic
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
@@ -557,7 +557,7 @@ const summaryMethod = ({columns, data}: any) => {
         0,
       );
       sums[index] = utils.formatter.money(totalAmount, {
-        currency: detail.data?.currency || SystemDefaults.currency,
+        currency: detail.data?.currency || SystemConsts.default_currency,
       });
       return;
     }

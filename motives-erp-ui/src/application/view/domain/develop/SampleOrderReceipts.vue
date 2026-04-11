@@ -26,7 +26,7 @@
         </template>
         <el-form class="grid grid-cols-3" label-width="6em">
           <el-form-item label="签收日期" label-width="6em">
-            <el-date-picker v-model="r.receiptDate" :disabled="!isEditing(r)" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
+            <el-date-picker v-model="r.receiptDate" :disabled="!isEditing(r)" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="存放仓库" label-width="6em">
             <el-input v-model="r.warehouse" :disabled="!isEditing(r)" clearable placeholder="请输入仓库"/>
@@ -53,7 +53,7 @@ import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import type {SampleOrderReceiptDto} from "@/application/model/dto/SampleOrderReceiptDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SampleOrderReceiptService from "@/application/service/SampleOrderReceiptService.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

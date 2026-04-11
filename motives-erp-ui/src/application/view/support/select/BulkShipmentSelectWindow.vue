@@ -40,7 +40,7 @@
             <el-table-column label="客户" prop="customer.shortName" width="100"/>
             <el-table-column label="款号" prop="style.styleNo" width="100"/>
             <el-table-column label="走货日期" prop="shipDate" width="100" align="center"
-              :formatter="appGridFormatter.date(SystemFormats.date)"/>
+              :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
             <el-table-column label="走货数量" prop="shipQuantity" width="100" align="right"
               :formatter="appGridFormatter.number(0)"/>
             <el-table-column label="最后走货" prop="isFinal" align="center" width="85"
@@ -71,7 +71,7 @@ import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue"
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue"
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue"
-import { SystemFormats } from "@/application/common/const.ts"
+import { SystemConsts } from "@/application/common/const.ts"
 
 const emits = defineEmits<{ change: [item: BulkShipmentDto | null] }>()
 const visible = defineModel<boolean>({ required: true })

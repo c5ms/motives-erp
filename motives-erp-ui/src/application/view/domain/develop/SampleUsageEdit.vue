@@ -39,7 +39,7 @@
             <app-dict-select v-model="detail.data!.purpose" :dictionary="SysDictionary.SampleUsagePurpose" clearable placeholder="请选择"/>
           </el-form-item>
           <el-form-item label="领用日期" prop="issueDate">
-            <el-date-picker v-model="detail.data!.issueDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width:100%" type="date"/>
+            <el-date-picker v-model="detail.data!.issueDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
           <el-form-item label="数量" prop="quantity">
             <el-input v-model="detail.data!.quantity" type="number"/>
@@ -70,7 +70,7 @@ import sampleUsageApi from "@/application/api/sampleUsageApi.ts";
 import type {SampleUsageDto} from "@/application/model/dto/SampleUsageDto"
 import SampleUsageService from "@/application/service/SampleUsageService.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import {get} from "@vueuse/core";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";

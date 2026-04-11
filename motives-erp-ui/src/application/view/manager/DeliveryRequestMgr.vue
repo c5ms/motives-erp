@@ -49,7 +49,7 @@
           <el-table-column label="报关模式" prop="tradeMode" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)"/>
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)"/>
-          <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="发票号" prop="invoiceNo" min-width="140" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="总毛重" prop="totalGrossWeight" width="85" align="right"/>
           <el-table-column label="总净重" prop="totalNetWeight" width="85" align="right"/>
@@ -122,7 +122,7 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
-import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -128,7 +128,7 @@ public class MaterialSampleOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialSampleOrderItemDto> saveItems(Long orderId, List<MaterialSampleOrderItemDto> itemDtos) {
-        var order = materialSampleOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
+        var order = materialSampleOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT || order.getStatus() == MaterialSampleOrderStatus.ONGOING, "仅草稿或办理中可保存明细");
         if (itemDtos == null) {
             itemDtos = new ArrayList<>();

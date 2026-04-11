@@ -57,7 +57,7 @@
                 </template>
               </el-table-column>
               <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(settlementStatusDict)"/>
-              <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+              <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
               <el-table-column align="right" label="金额" min-width="120">
                 <template #default="{ row: s }">
                   {{ utils.formatter.money(s.totalAmount, { currency: paymentRequest?.currency }) }}
@@ -203,7 +203,7 @@ import { List, Plus, Delete } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import {
   expectedAdvanceOffsetTotal,
   moneyAmountEquals,

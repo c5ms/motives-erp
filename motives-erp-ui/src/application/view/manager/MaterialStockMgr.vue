@@ -90,9 +90,9 @@
             </template>
           </el-table-column>
           <el-table-column label="入库时间" prop="stockInTime" width="110"
-            :formatter="(row: StockDto) => row.stockInTime ? utils.formatter.date(row.stockInTime, SystemFormats.date) : '-'"/>
+            :formatter="(row: StockDto) => row.stockInTime ? utils.formatter.date(row.stockInTime, SystemConsts.format_date) : '-'"/>
           <el-table-column label="出库时间" prop="stockOutTime" width="110"
-            :formatter="(row: StockDto) => row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemFormats.date) : '-'"/>
+            :formatter="(row: StockDto) => row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemConsts.format_date) : '-'"/>
           <el-table-column label="库存状态" prop="status" width="100" align="center"
             :formatter="appGridFormatter.dict(SysDictionary.StockStatus)"/>
           <el-table-column label="操作" width="100" align="center" fixed="right">
@@ -126,7 +126,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';

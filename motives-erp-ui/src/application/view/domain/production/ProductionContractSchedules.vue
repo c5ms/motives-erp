@@ -41,7 +41,7 @@
             <template v-if="isEditingItems">
               <el-date-picker v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD"/>
             </template>
-            <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+            <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
           </div>
         </div>
       </el-table-column>
@@ -110,7 +110,7 @@
         <el-table-column v-slot="{row}" align="center" label="数量" width="80">
           <span>{{ utils.formatter.number(row.scheduleQty, {digits: 0}) || '-' }}</span>
         </el-table-column>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="排产交期" prop="deliveryDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="排产交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
         <el-table-column v-slot="{row}" align="right" label="排产金额" prop="totalAmount" width="100">
           <span class="font-bold text-orange-600">{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency}) : '-' }}</span>
@@ -141,7 +141,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import {get} from "@vueuse/core";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";

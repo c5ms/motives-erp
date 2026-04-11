@@ -19,7 +19,7 @@
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
       <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="船期" prop="shipDate" width="105"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" min-width="140" prop="invoiceNo"/>
       <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
       <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
@@ -115,7 +115,7 @@
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" align="center" label="报关模式" prop="tradeMode" width="75"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="启运港" prop="portOfLoading" width="90"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Port)" label="目的港" prop="portOfDestination" width="90"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="105"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="船期" prop="shipDate" width="105"/>
         <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" min-width="140" prop="invoiceNo"/>
         <el-table-column align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
         <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85"/>
@@ -146,7 +146,7 @@ import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDt
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

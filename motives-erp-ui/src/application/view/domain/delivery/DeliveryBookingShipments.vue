@@ -67,7 +67,7 @@
         </template>
       </el-table-column>
       <el-table-column label="走货发票号" prop="invoiceNo" width="110"/>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="走货船期" prop="shipDate" width="105"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="走货船期" prop="shipDate" width="105"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="85"/>
@@ -183,7 +183,7 @@ import type {MaterialPurchaseShipmentDto} from "@/application/model/dto/Material
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import notifier from "@/framework/util/Notifier.ts";
 import AppTag from "@/framework/component/AppTag.vue";

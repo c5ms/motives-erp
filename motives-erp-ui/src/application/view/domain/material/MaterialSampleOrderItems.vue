@@ -40,7 +40,7 @@
       </el-table-column>
       <el-table-column label="交期" prop="item.deliveryDate" width="100" v-slot="{ row }">
         <el-date-picker v-if="row.isEditing && canHandle" v-model="row.item.deliveryDate" value-format="YYYY-MM-DD" placeholder="交期" size="small" type="date" @change="() => onItemChanged(row)"/>
-        <span v-else>{{ row.item.deliveryDate ? Utils.formatter.date(row.item.deliveryDate, SystemFormats.date) : '-' }}</span>
+        <span v-else>{{ row.item.deliveryDate ? Utils.formatter.date(row.item.deliveryDate, SystemConsts.format_date) : '-' }}</span>
       </el-table-column>
       <el-table-column label="结算方式" prop="item.settlementMethod" width="90" v-slot="{ row }">
         <app-dict-select v-if="row.isEditing && canHandle" v-model="row.item.settlementMethod" :dictionary="SysDictionary.SettlementMethod" clearable placeholder="结算方式" size="small" @change="() => onItemChanged(row)"/>
@@ -124,7 +124,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 

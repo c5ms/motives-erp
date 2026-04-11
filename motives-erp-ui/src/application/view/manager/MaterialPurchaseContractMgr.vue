@@ -104,7 +104,7 @@
                   <div class="flex items-center gap-2">
                     <span>付款方式：<app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="contract.paymentMethod" plain/></span>
                   </div>
-                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemFormats.date) : '' }}</span>
+                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemConsts.format_date) : '' }}</span>
                 </div>
               </div>
             </template>
@@ -199,7 +199,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"
@@ -329,7 +329,7 @@ const handleReviewContract = async (contract: MaterialPurchaseContractDto) => {
   }
 };
 
-onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contractData: any) => {
+onQuickAction(SystemConsts.quick_action_create_purchase_contract, async (contractData: any) => {
   contractCreator.edit({
     supplierId: contractData.supplierId,
     customerId: contractData.customerId,

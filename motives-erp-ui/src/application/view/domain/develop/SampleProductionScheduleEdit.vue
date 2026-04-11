@@ -30,7 +30,7 @@
           <el-descriptions-item label="款式名称">{{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式季节">{{ detail.data?.sampleOrder?.style?.styleSeason ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式年份">{{ detail.data?.sampleOrder?.style?.styleYear ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="打样单交期">{{ detail.data?.sampleOrder?.deliveryDate ? utils.formatter.date(detail.data.sampleOrder.deliveryDate, SystemFormats.date) : '-' }}</el-descriptions-item>
+          <el-descriptions-item label="打样单交期">{{ detail.data?.sampleOrder?.deliveryDate ? utils.formatter.date(detail.data.sampleOrder.deliveryDate, SystemConsts.format_date) : '-' }}</el-descriptions-item>
           <el-descriptions-item label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</el-descriptions-item>
           <el-descriptions-item label="打样单类型">
             <app-dict-render :dictionary="SysDictionary.SampleOrderType" :value="detail.data?.sampleOrder?.type"/>
@@ -58,7 +58,7 @@
             <factory-select-v2 v-model="detail.data!.factoryId" placeholder="请选择加工厂"/>
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择要求交期' }]" label="要求交期" prop="requiredDeliveryDate">
-            <el-date-picker v-model="detail.data!.requiredDeliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" style="width:100%" type="date"/>
+            <el-date-picker v-model="detail.data!.requiredDeliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -78,7 +78,7 @@ import sampleProductionScheduleApi from "@/application/api/sampleProductionSched
 import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleProductionScheduleService from "@/application/service/SampleProductionScheduleService.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import type {FormInstance} from "element-plus";

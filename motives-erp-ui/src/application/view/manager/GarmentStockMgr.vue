@@ -82,12 +82,12 @@
           </el-table-column>
           <el-table-column label="入库时间" prop="stockInTime" width="150">
             <template #default="{row}">
-              {{ row.stockInTime ? utils.formatter.date(row.stockInTime, SystemFormats.datetime) : '-' }}
+              {{ row.stockInTime ? utils.formatter.date(row.stockInTime, SystemConsts.format_datetime) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="出库时间" prop="stockOutTime" width="150">
             <template #default="{row}">
-              {{ row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemFormats.datetime) : '-' }}
+              {{ row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemConsts.format_datetime) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="100" align="center" fixed="right">
@@ -124,7 +124,7 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StockDetail from "@/application/view/domain/stock/StockDetail.vue";
 

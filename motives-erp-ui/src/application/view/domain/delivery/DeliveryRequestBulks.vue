@@ -39,7 +39,7 @@
       <el-table-column label="手册项号" prop="emlItemNo" width="90"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="出货工厂" prop="outboundFactory.shortName" width="100"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="接单工厂" prop="takingFactory.shortName" width="100"/>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="走货船期" prop="shipDate" width="100"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="走货船期" prop="shipDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Incoterms)" label="价格条款" prop="incoterms" width="90"/>
@@ -78,7 +78,7 @@
         </el-table-column>
         <el-table-column label="加贸手册号" prop="emlHead.emlNo" width="130"/>
         <el-table-column label="手册项号" prop="emlItemNo" width="90"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="船期" prop="shipDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="船期" prop="shipDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="90"/>
         <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="85"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" label="运输方式" prop="transportType" width="90"/>
@@ -101,7 +101,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

@@ -29,7 +29,7 @@
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="出货日期" prop="shipDate" width="100"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100"/>
       <el-table-column label="款号" width="100">
         <template #default="{ row }">
           {{ row.style?.styleNo || '-' }}
@@ -122,7 +122,7 @@
             {{ row.style?.styleNo }}
           </template>
         </el-table-column>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="出货日期" prop="shipDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100"/>
         <el-table-column align="right" label="出货数量" prop="shipQuantity" width="100"/>
         <el-table-column align="right" label="排产单价" width="100">
           <template #default="{ row }">
@@ -164,7 +164,7 @@ import { computed, ref, toRef, watch, withDefaults } from "vue";
 import { Check, Delete, Edit, Plus, Refresh, RefreshLeft, Tickets } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
-import { SystemFormats, SystemPages } from "@/application/common/const";
+import { SystemConsts, SystemPages } from "@/application/common/const";
 import utils from "@/framework/util/Utils";
 import productionSettlementApi from "@/application/api/productionSettlementApi";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";

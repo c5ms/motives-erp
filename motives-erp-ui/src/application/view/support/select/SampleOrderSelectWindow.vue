@@ -27,7 +27,7 @@
             <el-table-column label="客户" prop="customer.shortName" width="120"/>
             <el-table-column label="款式" width="150" :formatter="fmtStyleDisplay"/>
             <el-table-column label="件数" prop="totalQuantity" align="right" width="70" :formatter="appGridFormatter.number(0)"/>
-            <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+            <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           </el-table>
         </template>
       </app-grid-view>
@@ -50,7 +50,7 @@ import type {SampleOrderQuery} from "@/application/model/query/SampleOrderQuery"
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 const emits = defineEmits<{ change: [order: SampleOrderDto | null] }>()
 

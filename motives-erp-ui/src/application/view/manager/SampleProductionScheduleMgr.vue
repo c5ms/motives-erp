@@ -44,8 +44,8 @@
             <span>{{ utils.formatter.money(row.sampleOrder?.totalChargeAmount, {currency: row.sampleOrder?.chargeCurrency}) }}</span>
           </el-table-column>
           <el-table-column label="收费币种" prop="sampleOrder.chargeCurrency" align="center" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
-          <el-table-column label="打样单交期" prop="sampleOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="要求交期" prop="requiredDeliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="打样单交期" prop="sampleOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+          <el-table-column label="要求交期" prop="requiredDeliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="打样单类型" prop="sampleOrder.type" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderType)"/>
           <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleProductionScheduleStatus)"/>
           <el-table-column label="备注" prop="sampleOrder.remark" width="200" :formatter="appGridFormatter.onEmpty('-')"/>
@@ -78,7 +78,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleProductionScheduleEdit from "@/application/view/domain/develop/SampleProductionScheduleEdit.vue";

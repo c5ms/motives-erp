@@ -36,8 +36,8 @@
           <el-table-column label="款季" prop="season" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="物料类别" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="受理时间" prop="acceptedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="办结时间" prop="completedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="受理时间" prop="acceptedAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="办结时间" prop="completedAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialDevOrderStatus)"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
             <el-button-group>
@@ -99,7 +99,7 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
 import type {MaterialDevOrderQuery} from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";

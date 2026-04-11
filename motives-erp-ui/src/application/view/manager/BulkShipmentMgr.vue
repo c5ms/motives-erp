@@ -52,7 +52,7 @@
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="款名" prop="style.styleName" width="120"/>
-          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="出货数量" prop="shipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="到仓数量" prop="stockedQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="客户订单号" width="120" v-slot="{row}">
@@ -218,7 +218,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"
 import utils from "@/framework/util/Utils.ts"
 import SysDictionary from "@/application/dictionary/SysDictionary.ts"
 import BizDictionary from "@/application/dictionary/BizDictionary.ts"
-import { SystemFormats } from "@/application/common/const.ts"
+import { SystemConsts } from "@/application/common/const.ts"
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts"
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts"
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"

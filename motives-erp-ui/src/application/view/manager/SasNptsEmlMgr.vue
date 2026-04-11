@@ -45,8 +45,8 @@
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="收发货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="申报时间" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="申报时间" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="状态" prop="status" width="100">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="row.status"/>
@@ -85,7 +85,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import {useOpenById} from '@/framework/util/useOpenById.ts';
-import {SystemFormats} from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';

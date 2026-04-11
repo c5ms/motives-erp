@@ -49,7 +49,7 @@
           <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
           <el-table-column label="对应报关单编号" prop="entryNo" width="160" show-overflow-tooltip/>
           <el-table-column label="清单申报时间" prop="invtDclTime" width="140"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
             <el-button :icon="Delete" type="danger" @click.stop="handleDelete(row)">删除</el-button>
           </el-table-column>
@@ -74,7 +74,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import {useOpenById} from '@/framework/util/useOpenById.ts';
-import {SystemFormats} from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

@@ -31,9 +31,9 @@
             <template #default="{ row }">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join("-") || "–" }}</template>
           </el-table-column>
           <el-table-column label="原排产交期" width="110">
-            <template #default="{ row }">{{ row.fromSchedule?.deliveryDate ? utils.formatter.date(row.fromSchedule.deliveryDate, SystemFormats.date) : "–" }}</template>
+            <template #default="{ row }">{{ row.fromSchedule?.deliveryDate ? utils.formatter.date(row.fromSchedule.deliveryDate, SystemConsts.format_date) : "–" }}</template>
           </el-table-column>
-          <el-table-column label="新排产交期" prop="deliveryDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="新排产交期" prop="deliveryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="原工厂" width="100">
             <template #default="{ row }">{{ row.fromFactory?.shortName ?? row.fromFactory?.code ?? "–" }}</template>
           </el-table-column>
@@ -99,7 +99,7 @@ import type { ProductionTransferDto } from "@/application/model/dto/ProductionTr
 import type { ProductionTransferQuery } from "@/application/model/query/ProductionTransferQuery";
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import ProductionScheduleSelect from "@/application/view/support/select/ProductionScheduleSelect.vue";

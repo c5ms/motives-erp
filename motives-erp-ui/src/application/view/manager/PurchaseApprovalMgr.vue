@@ -109,8 +109,8 @@
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" width="100" align="center" fixed="right">
             <template #default="{row}">
               <el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button>
@@ -228,7 +228,7 @@ import type {DingApprovalExecuteCommand} from "@/application/model/command/DingA
 import type {DingApprovalForwardCommand} from "@/application/model/command/DingApprovalForwardCommand"
 import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";

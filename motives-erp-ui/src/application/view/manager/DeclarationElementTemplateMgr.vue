@@ -35,7 +35,7 @@
           <el-table-column label="申报要素" prop="declarationElement" min-width="300"/>
           <el-table-column label="单位" prop="unit" min-width="80"/>
           <el-table-column label="境内货源地" prop="domesticSource" min-width="120"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" label="创建时间" prop="createAt" width="160"/>
 
           <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
             <el-button-group>
@@ -128,7 +128,7 @@ import declarationElementTemplateApi from '@/application/api/declarationElementT
 import type { DeclarationElementTemplateDto } from '@/application/model/dto/DeclarationElementTemplateDto'
 import StyleSelect from '@/application/view/support/select/StyleSelectV2.vue'
 import MaterialSelect from '@/application/view/support/select/MaterialSelectV2.vue'
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 
 const formRef = useTemplateRef<FormInstance>('formRef')

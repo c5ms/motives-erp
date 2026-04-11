@@ -59,8 +59,8 @@
                 <app-tag v-if="row.active" type="success">启用</app-tag>
                 <app-tag v-else type="warning">禁用</app-tag>
               </el-table-column>
-              <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="130"/>
-              <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
+              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="入职日期" prop="hiredDate" width="130"/>
+              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
               <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
                 <el-button :icon="Refresh" type="success" @click="handleSync(row)"/>
               </el-table-column>
@@ -174,7 +174,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto";
 import type {DingUserQuery} from "@/application/model/query/DingUserQuery";

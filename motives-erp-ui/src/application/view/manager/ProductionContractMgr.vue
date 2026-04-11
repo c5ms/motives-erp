@@ -55,7 +55,7 @@
               </div>
               <div class="flex items-center gap-1">
                 <span class="text-gray-500 w-18 shrink-0">签订日期：</span>
-                <span>{{ contract.signingDate ? utils.formatter.date(contract.signingDate, SystemFormats.date) : '-' }}</span>
+                <span>{{ contract.signingDate ? utils.formatter.date(contract.signingDate, SystemConsts.format_date) : '-' }}</span>
               </div>
               <div class="flex items-center gap-1">
                 <span class="text-gray-500 w-18 shrink-0">总加工数量：</span>
@@ -81,7 +81,7 @@
                 </div>
                 <div class="flex justify-between items-center text-xs text-gray-500">
                   <span>收款工厂：{{ contract.paymentFactory?.name || '-' }}</span>
-                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemFormats.date) : '' }}</span>
+                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemConsts.format_date) : '' }}</span>
                 </div>
               </div>
             </template>
@@ -164,7 +164,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
@@ -211,17 +211,17 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
 
 const handleCreateContract = async () => {
   contractCreator.edit({
-    signingDate: utils.formatter.date(new Date(), SystemFormats.date),
+    signingDate: utils.formatter.date(new Date(), SystemConsts.format_date),
   });
 };
 
-onQuickAction<any>(SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT, (data) => {
+onQuickAction<any>(SystemConsts.quick_action_create_production_contract, (data) => {
     contractCreator.edit({
-      paymentCurrency: data?.currency ?? SystemDefaults.currency,
+      paymentCurrency: data?.currency ?? SystemConsts.default_currency,
       productionFactoryId: data?.factoryId,
       paymentFactoryId: data?.factoryId,
       customerId: data?.customerId,
-      signingDate: utils.formatter.date(new Date(), SystemFormats.date),
+      signingDate: utils.formatter.date(new Date(), SystemConsts.format_date),
     });
   }
 );

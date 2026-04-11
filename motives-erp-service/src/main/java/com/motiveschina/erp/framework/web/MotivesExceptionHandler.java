@@ -2,7 +2,6 @@ package com.motiveschina.erp.framework.web;
 
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.ErrorResult;
-import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.ValidationErrorResult;
 import com.motiveschina.erp.framework.log.RequestLogContext;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -98,9 +97,6 @@ public class MotivesExceptionHandler {
         // inner error system
         else if (e instanceof BusinessException ex) {
             var problem = ErrorResult.of(ex.getError(), ex.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
-        } else if (e instanceof NotFoundException ex) {
-            var problem = ErrorResult.notFound(ex.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
         }
 

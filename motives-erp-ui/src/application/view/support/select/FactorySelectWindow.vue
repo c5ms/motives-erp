@@ -36,7 +36,7 @@
             <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="是否海外" prop="isOversea" width="90"/>
             <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="进出口权" prop="importExportRight" width="90"/>
             <el-table-column align="right" label="付款账期" prop="paymentTerm" width="100"/>
-            <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="合作日期" prop="cooperationDate" width="130"/>
+            <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="合作日期" prop="cooperationDate" width="130"/>
             <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" fixed="right" label="状态" prop="status" width="90"></el-table-column>
           </el-table>
         </template>
@@ -60,7 +60,7 @@ import type {FactoryQuery} from "@/application/model/query/FactoryQuery";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 const emits = defineEmits<{
   change: [factory: FactoryDto | null]

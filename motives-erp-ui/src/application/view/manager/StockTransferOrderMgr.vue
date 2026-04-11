@@ -40,8 +40,8 @@
           </el-table-column>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.StockTransferOrderStatus)"/>
           <el-table-column label="备注" prop="remark" min-width="180"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
             <el-button-group>
               <el-button :disabled="!StockTransferOrderService.canConfirm(row)" :icon="CircleCheck" title="提交" type="success" @click="handleConfirmOrder(row)">提交</el-button>
@@ -95,7 +95,7 @@ import { useOpenById } from "@/framework/util/useOpenById.ts";
 import stockTransferOrderApi from "@/application/api/stockTransferOrderApi.ts";
 import type { StockTransferOrderDto } from "@/application/model/dto/StockTransferOrderDto.ts";
 import type { StockTransferOrderQuery } from "@/application/model/query/StockTransferOrderQuery.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";

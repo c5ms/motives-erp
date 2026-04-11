@@ -30,7 +30,7 @@
           <el-table-column label="清单编号" prop="no" width="150" :formatter="appGridFormatter.link(handleOpen)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.VasBomStatus)"/>
           <el-table-column label="物料需求" align="center" width="110" :formatter="appGridFormatter.yesOrNo('需重新计算', '已计算', true)"/>
-          <el-table-column label="计算时间" prop="mrpCalculatedAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="计算时间" prop="mrpCalculatedAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="style.styleNo" width="120"/>
           <el-table-column label="款名" prop="style.styleName" width="180"/>
@@ -97,7 +97,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 const grid = useDataGrid<VasBomDto>();
 const params = useDataGridParams<VasBomQuery>()
@@ -107,7 +107,7 @@ const createForm = useTemplateRef<FormInstance>('createForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
 
 // 监听批量订单相关的快速创建请求
-onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_VAS_BOM, (data) => {
+onQuickAction(SystemConsts.quick_action_create_vas_bom, (data) => {
   creator.edit({
     customerId: data.customerId,
     styleId: data.styleId

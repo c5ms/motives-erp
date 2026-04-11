@@ -71,7 +71,7 @@
             label="单据日期"
             prop="billDate"
             width="120"
-            :formatter="appGridFormatter.date(SystemFormats.date)"
+            :formatter="appGridFormatter.date(SystemConsts.format_date)"
           />
           <el-table-column
             label="费用类型"
@@ -88,7 +88,7 @@
           />
           <el-table-column label="金额" prop="amount" width="120" align="right" v-slot="{ row }">
             <span>
-              {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemDefaults.currency }) }}
+              {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.default_currency }) }}
             </span>
           </el-table-column>
           <el-table-column
@@ -125,13 +125,13 @@
             label="创建时间"
             prop="createAt"
             width="160"
-            :formatter="appGridFormatter.date(SystemFormats.datetime)"
+            :formatter="appGridFormatter.date(SystemConsts.format_datetime)"
           />
           <el-table-column
             label="更新时间"
             prop="updateAt"
             width="160"
-            :formatter="appGridFormatter.date(SystemFormats.datetime)"
+            :formatter="appGridFormatter.date(SystemConsts.format_datetime)"
           />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="200">
             <el-button-group>
@@ -182,7 +182,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemDefaults, SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import billFeeApi from "@/application/api/billFeeApi.ts";

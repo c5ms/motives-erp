@@ -49,10 +49,10 @@
           <el-table-column label="付款方" prop="company.name" min-width="100"/>
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-          <el-table-column label="提交时间" prop="submittedAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="付款时间" prop="paidAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="提交时间" prop="submittedAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="付款时间" prop="paidAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="备注" min-width="140" prop="remark"/>
-          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -132,7 +132,7 @@ import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";

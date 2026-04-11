@@ -22,7 +22,7 @@
           <el-table-column :formatter="appGridFormatter.link(openEditFromRow)" align="center" label="月" prop="month" width="80"/>
           <el-table-column align="center" label="币种数" prop="currencyCount" width="100"/>
           <el-table-column label="维护人" prop="maintainedBy" min-width="120"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="维护时间" prop="maintainedAt" width="170"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" label="维护时间" prop="maintainedAt" width="170"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -44,7 +44,7 @@
               <el-input-number
                 v-model="row.rate"
                 :controls="false"
-                :disabled="row.currency === SystemCurrency.USD"
+                :disabled="row.currency === SystemConsts.currency_usd"
                 :min="0"
                 :precision="6"
                 class="w-full"
@@ -75,7 +75,7 @@ import exchangeRateApi from '@/application/api/exchangeRateApi.ts'
 import type { MonthlyExchangeRateSummaryDto } from '@/application/model/dto/MonthlyExchangeRateSummaryDto'
 import type { ExchangeRateMonthSummaryQuery } from '@/application/api/exchangeRateApi'
 import Notifier from '@/framework/util/Notifier.ts'
-import { SystemFormats, SystemCurrency } from '@/application/common/const.ts'
+import { SystemConsts } from '@/application/common/const.ts'
 
 interface RateRow {
   currency: string
@@ -119,7 +119,7 @@ const loadEditorRows = async (year: number, month: number) => {
   const byCode = new Map((bundle.rates ?? []).filter(r => r.currency).map(r => [r.currency!, r.rate]))
   rateRows.value = currencies.map(c => {
     const code = c.code ?? ''
-    const isUsd = code === SystemCurrency.USD
+    const isUsd = code === SystemConsts.currency_usd
     return {
       currency: code,
       label: c.label,
@@ -178,7 +178,7 @@ const submitEditor = async () => {
     return
   }
   for (const r of rateRows.value) {
-    if (r.currency === SystemCurrency.USD) {
+    if (r.currency === SystemConsts.currency_usd) {
       continue
     }
     if (r.rate == null || r.rate <= 0) {
@@ -191,7 +191,7 @@ const submitEditor = async () => {
     await exchangeRateApi.maintain({
       year: editYear.value,
       month: editMonth.value,
-      rates: rateRows.value.map(r => ({ currency: r.currency, rate: r.currency === SystemCurrency.USD ? 1 : r.rate! })),
+      rates: rateRows.value.map(r => ({ currency: r.currency, rate: r.currency === SystemConsts.currency_usd ? 1 : r.rate! })),
     })
     Notifier.messageSuccess('保存成功')
     editorVisible.value = false

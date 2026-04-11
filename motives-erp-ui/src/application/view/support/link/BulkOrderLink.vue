@@ -136,7 +136,7 @@
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="100"/>
           <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="additionalRate" width="90"/>
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.SampleType)" label="样品类型" prop="sampleType" width="80" />
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交付日期" prop="deliveryDate" width="120"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="交付日期" prop="deliveryDate" width="120"/>
           <el-table-column :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="90"/>
           <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip/>
         </el-table>
@@ -157,7 +157,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";

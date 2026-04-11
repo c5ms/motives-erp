@@ -39,7 +39,7 @@
           <el-table-column label="计划加贸手册" width="140" show-overflow-tooltip>
             <template #default="{ row }">{{ row.planEmlHead?.emlNo ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`采购单评论 - ${row.no}`"/>
@@ -114,7 +114,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import CommentLink from "@/application/view/support/link/CommentLink.vue";
-import {SystemFormats} from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus";
 
 const {id, backToList, openById} = useOpenById();

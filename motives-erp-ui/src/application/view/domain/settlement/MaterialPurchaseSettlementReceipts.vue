@@ -18,7 +18,7 @@
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="批次日期" prop="batchDate" width="110"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="批次日期" prop="batchDate" width="110"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)" align="center" label="状态" prop="status" width="90"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类别" prop="materialCategory" width="110"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="80">
@@ -45,7 +45,7 @@
       >
         <el-table-column align="center" type="selection" width="50"/>
         <el-table-column label="收料单号" prop="no" width="140"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="批次日期" prop="batchDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="批次日期" prop="batchDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)" align="center" label="状态" prop="status" width="80"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类别" prop="materialCategory" width="80"/>
         <el-table-column align="center" label="条目数" width="80">
@@ -53,7 +53,7 @@
             {{ row.items?.length ?? 0 }}
           </template>
         </el-table-column>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" label="创建时间" prop="createAt" width="160"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -74,7 +74,7 @@ import { Delete, Plus, Refresh, Tickets } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
-import { SystemFormats, SystemPages } from "@/application/common/const";
+import { SystemConsts, SystemPages } from "@/application/common/const";
 import materialPurchaseSettlementApi from "@/application/api/materialPurchaseSettlementApi";
 import Notifier from "@/framework/util/Notifier";
 import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto";

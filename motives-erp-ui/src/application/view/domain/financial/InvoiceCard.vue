@@ -51,7 +51,7 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { InvoiceCnyMoney } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
@@ -66,7 +66,7 @@ const emit = defineEmits<{
   remove: [];
 }>();
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 const progressPercent = computed(() => {
   const total = props.invoice.totalAmount ?? 0;

@@ -43,7 +43,7 @@
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" min-width="100"/>
           <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo"/>
-          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
           <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
@@ -108,7 +108,7 @@ import MaterialScheduler from "@/application/view/domain/material/MaterialSchedu
 import MaterialPurchaseScheduleService from "@/application/service/MaterialPurchaseScheduleService.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {useRouter} from "vue-router";
-import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
+import { SystemConsts, SystemPages } from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
@@ -175,7 +175,7 @@ const handleEditSaved = () => {
 };
 
 const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
+  putQuickActions(SystemConsts.quick_action_create_purchase_contract, {
     supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,
     currency: purchaseSchedule.currency,

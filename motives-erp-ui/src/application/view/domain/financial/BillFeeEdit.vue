@@ -12,8 +12,8 @@
       <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
         <el-date-picker
           v-model="editor.data.billDate"
-          :format="SystemFormats.date"
-          :value-format="SystemFormats.date"
+          :format="SystemConsts.format_date"
+          :value-format="SystemConsts.format_date"
           type="date"
           clearable
           placeholder="选择日期"
@@ -193,7 +193,7 @@ import BulkOrderSelect from "@/application/view/support/select/BulkOrderSelect.v
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";

@@ -298,7 +298,7 @@ import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application
 import type { ElTable } from "element-plus";
 import type { SupplierDto } from "@/application/model/dto/SupplierDto.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { InvoiceCnyMoney } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
@@ -336,7 +336,7 @@ const matchProgress = ref<InvoiceMatchProgressDto | null>(null);
 const selectedReceiptItems = ref<MaterialPurchaseSettlementPickReceiptItemDto[]>([]);
 const receiptTableRef = ref<InstanceType<typeof ElTable>>();
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 const canEdit = computed(() => InvoiceMatchRequestService.isDraft(detail.data ?? undefined));
 const canSubmit = computed(() => canEdit.value && !!detail.data?.supplierId);

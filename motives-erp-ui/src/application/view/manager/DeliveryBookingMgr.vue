@@ -46,7 +46,7 @@
         <el-table-column label="总价值" prop="totalValue" width="95" align="right" :formatter="appGridFormatter.number(2)"/>
         <el-table-column label="总集装箱数" prop="totalContainerQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="备注" prop="remark" min-width="120"/>
-        <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+        <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
         <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
           <el-button :disabled="!DeliveryBookingService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)">删除</el-button>
         </el-table-column>
@@ -98,7 +98,7 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import DeliveryBookingEdit from "@/application/view/domain/delivery/DeliveryBookingEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

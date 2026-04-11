@@ -49,9 +49,9 @@
           <el-table-column align="right" label="扣补款" min-width="120" prop="totalSettlementFeeAmount" :formatter="appGridFormatter.money()"/>
           <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.money()"/>
           <el-table-column label="结算人" prop="settler" min-width="90"/>
-          <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -99,7 +99,7 @@ import useDataEditor from "@/framework/util/useDataEditor";
 import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import productionSettlementApi from "@/application/api/productionSettlementApi";
 import productionContractApi from "@/application/api/productionContractApi";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";

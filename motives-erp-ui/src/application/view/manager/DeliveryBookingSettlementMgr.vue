@@ -47,8 +47,8 @@
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
           <el-table-column label="备注" min-width="140" prop="remark"/>
-          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -95,7 +95,7 @@ import Notifier from "@/framework/util/Notifier"
 import appGridFormatter from "@/framework/component/AppGridFormatter"
 import SysDictionary from "@/application/dictionary/SysDictionary"
 import BizDictionary from "@/application/dictionary/BizDictionary"
-import { SystemFormats } from "@/application/common/const"
+import { SystemConsts } from "@/application/common/const"
 import deliveryBookingSettlementApi from "@/application/api/deliveryBookingSettlementApi"
 import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto"
 import type { DeliveryBookingSettlementQuery } from "@/application/model/query/DeliveryBookingSettlementQuery"

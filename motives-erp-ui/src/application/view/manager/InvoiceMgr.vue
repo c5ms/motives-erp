@@ -29,7 +29,7 @@
           <el-table-column label="ID" prop="id" width="90" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="发票号" prop="invoiceNo" min-width="172" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvoiceStatus)"/>
-          <el-table-column label="发票日期" prop="invoiceDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="发票日期" prop="invoiceDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
 
           <el-table-column label="购买方" min-width="160" class-name="rich-cell" v-slot="{row}">
             <div class="text-xs flex flex-col gap-0.5 leading-snug">
@@ -45,19 +45,19 @@
           </el-table-column>
 
           <el-table-column label="金额(不含税)" width="130" align="right" v-slot="{row}">
-            <span>{{ row.amount != null ? utils.formatter.money(Number(row.amount), InvoiceCnyMoney) : "-" }}</span>
+            <span>{{ row.amount != null ? utils.formatter.money(Number(row.amount), SystemConsts.invoice_cny_money) : "-" }}</span>
           </el-table-column>
           <el-table-column label="税率(%)" width="90" align="right" v-slot="{row}">
             <span>{{ row.taxRate != null ? utils.formatter.number(Number(row.taxRate), {digits: 2}) + "%" : "-" }}</span>
           </el-table-column>
           <el-table-column label="税额" width="110" align="right" v-slot="{row}">
-            <span>{{ row.tax != null ? utils.formatter.money(Number(row.tax), InvoiceCnyMoney) : "-" }}</span>
+            <span>{{ row.tax != null ? utils.formatter.money(Number(row.tax), SystemConsts.invoice_cny_money) : "-" }}</span>
           </el-table-column>
           <el-table-column label="价税合计" width="130" align="right" v-slot="{row}">
-            <span>{{ row.totalAmount != null ? utils.formatter.money(Number(row.totalAmount), InvoiceCnyMoney) : "-" }}</span>
+            <span>{{ row.totalAmount != null ? utils.formatter.money(Number(row.totalAmount), SystemConsts.invoice_cny_money) : "-" }}</span>
           </el-table-column>
           <el-table-column label="发票余量" width="130" align="right" v-slot="{row}">
-            <span class="text-red-600 font-semibold">{{ row.surplusAmount != null ? utils.formatter.money(Number(row.surplusAmount), InvoiceCnyMoney) : "-" }}</span>
+            <span class="text-red-600 font-semibold">{{ row.surplusAmount != null ? utils.formatter.money(Number(row.surplusAmount), SystemConsts.invoice_cny_money) : "-" }}</span>
           </el-table-column>
 
           <el-table-column label="操作" fixed="right" width="240" align="center" v-slot="{row}">
@@ -97,7 +97,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import {InvoiceCnyMoney, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import invoiceApi from "@/application/api/invoiceApi.ts";
 import InvoiceService from "@/application/service/InvoiceService.ts";
 import type {InvoiceDto} from "@/application/model/dto/InvoiceDto.ts";

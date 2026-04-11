@@ -34,8 +34,8 @@
           <el-table-column label="款号" prop="style.styleNo" width="100"/>
           <el-table-column label="款名" prop="style.styleName" width="150"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
               <el-button :disabled="!BulkTechnicService.canDelete(row)" :icon="Delete" @click="deleteBulkTechnic(row)"/>
@@ -94,7 +94,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkTechnicEdit from "@/application/view/domain/bulk/BulkTechnicEdit.vue";
 import {get} from "@vueuse/core";
 import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";

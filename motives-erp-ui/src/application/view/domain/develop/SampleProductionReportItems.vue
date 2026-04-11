@@ -10,8 +10,8 @@
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无报产" @row-dblclick="handleRowDblClick">
         <el-table-column label="#" type="index" width="50"/>
         <el-table-column v-slot="{ row }" label="日期" width="160">
-          <el-date-picker v-if="row.isEditing && SampleProductionScheduleService.canReport(schedule)" v-model="row.item.reportDate" :format="SystemFormats.date" :value-format="SystemFormats.date" placeholder="选择日期" style="width:100%" type="date"/>
-          <span v-else>{{ row.item.reportDate ? utils.formatter.date(row.item.reportDate, SystemFormats.date) : '-' }}</span>
+          <el-date-picker v-if="row.isEditing && SampleProductionScheduleService.canReport(schedule)" v-model="row.item.reportDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" placeholder="选择日期" style="width:100%" type="date"/>
+          <span v-else>{{ row.item.reportDate ? utils.formatter.date(row.item.reportDate, SystemConsts.format_date) : '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{ row }" align="right" label="数量" prop="item.quantity" width="120">
           <rich-cell-editor v-model="row.item.quantity" :is-editing="row.isEditing && SampleProductionScheduleService.canReport(schedule)" :precision="0" type="number" @change="markChanged(row)"/>
@@ -45,7 +45,7 @@ import XEUtils from "xe-utils/ctor";
 import SampleProductionScheduleService from "@/application/service/SampleProductionScheduleService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 
@@ -82,7 +82,7 @@ const saveAll = async () => {
   }
 };
 
-const addNew = () => addItem({sampleProductionScheduleId: props.scheduleId, reportDate: XEUtils.toDateString(new Date(), SystemFormats.date), quantity: undefined, remark: ""} as SampleProductionReportDto);
+const addNew = () => addItem({sampleProductionScheduleId: props.scheduleId, reportDate: XEUtils.toDateString(new Date(), SystemConsts.format_date), quantity: undefined, remark: ""} as SampleProductionReportDto);
 
 const copyOne = (idx: number, from: SampleProductionReportDto) => {
   const cloned = XEUtils.clone(from, true) as SampleProductionReportDto;

@@ -59,24 +59,24 @@
           </el-table-column>
           <el-table-column align="right" label="发票金额汇总" prop="invoiceTotalAmount" width="120">
             <template #default="{ row }">
-              {{ utils.formatter.money(row.invoiceTotalAmount ?? 0, InvoiceCnyMoney) }}
+              {{ utils.formatter.money(row.invoiceTotalAmount ?? 0, SystemConsts.invoice_cny_money) }}
             </template>
           </el-table-column>
           <el-table-column align="right" label="结算金额汇总" prop="settlementTotalAmount" width="120">
             <template #default="{ row }">
-              {{ utils.formatter.money(row.settlementTotalAmount ?? 0, InvoiceCnyMoney) }}
+              {{ utils.formatter.money(row.settlementTotalAmount ?? 0, SystemConsts.invoice_cny_money) }}
             </template>
           </el-table-column>
           <el-table-column align="right" label="已分配发票总额" prop="matchedInvoiceTotalAmount" width="120">
             <template #default="{ row }">
-              {{ utils.formatter.money(row.matchedInvoiceTotalAmount ?? 0, InvoiceCnyMoney) }}
+              {{ utils.formatter.money(row.matchedInvoiceTotalAmount ?? 0, SystemConsts.invoice_cny_money) }}
             </template>
           </el-table-column>
           <el-table-column
             label="创建时间"
             prop="createAt"
             width="150"
-            :formatter="appGridFormatter.date(SystemFormats.datetime)"
+            :formatter="appGridFormatter.date(SystemConsts.format_datetime)"
           />
           <el-table-column align="center" fixed="right" label="操作" width="130">
             <template #default="{ row }">
@@ -132,7 +132,7 @@ import invoiceMatchRequestApi from "@/application/api/invoiceMatchRequestApi.ts"
 import type { InvoiceMatchRequestDto } from "@/application/model/dto/InvoiceMatchRequestDto.ts";
 import type { InvoiceMatchRequestQuery } from "@/application/api/invoiceMatchRequestApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { InvoiceCnyMoney, SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import InvoiceMatchRequestEdit from "@/application/view/domain/financial/InvoiceMatchRequestEdit.vue";

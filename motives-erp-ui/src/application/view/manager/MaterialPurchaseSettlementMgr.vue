@@ -38,7 +38,7 @@
               <app-tag v-else type="info" size="small">未付</app-tag>
             </template>
           </el-table-column>
-          <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="结算人" prop="settler" min-width="90"/>
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
           <el-table-column label="客户" min-width="100">
@@ -64,8 +64,8 @@
           <el-table-column align="right" label="结算附加费用" min-width="120" prop="totalSettlementFeeAmount" :formatter="appGridFormatter.moneyFromRow(r => r.contract?.currency)"/>
           <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.contract?.currency)"/>
           <el-table-column label="备注" min-width="140" prop="remark"/>
-          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="版本" prop="version" align="center" width="64"/>
         </el-table>
       </template>
@@ -116,7 +116,7 @@ import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import materialPurchaseSettlementApi from "@/application/api/materialPurchaseSettlementApi";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi";
 import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";

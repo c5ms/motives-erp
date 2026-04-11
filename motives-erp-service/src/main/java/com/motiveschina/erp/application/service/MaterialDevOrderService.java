@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
-import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -121,7 +121,7 @@ public class MaterialDevOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialDevRequirementDto> saveRequirements(Long orderId, List<MaterialDevRequirementDto> requirementDtos) {
-        var order = materialDevOrderRepository.findByIdWithRequirements(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
+        var order = materialDevOrderRepository.findByIdWithRequirements(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅草稿或开发中可保存开发需求");
         if (requirementDtos == null) {
             requirementDtos = new ArrayList<>();
@@ -159,7 +159,7 @@ public class MaterialDevOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialDevRecordDto> saveRecords(Long orderId, List<MaterialDevRecordDto> recordDtos) {
-        var order = materialDevOrderRepository.findByIdWithRecords(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
+        var order = materialDevOrderRepository.findByIdWithRecords(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可保存采购记录");
         if (recordDtos == null) {
             recordDtos = new ArrayList<>();

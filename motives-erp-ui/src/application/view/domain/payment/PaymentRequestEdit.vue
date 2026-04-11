@@ -184,7 +184,7 @@ import utils from "@/framework/util/Utils";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import { expectedAdvanceOffsetTotal, moneyAmountEquals } from "./paymentUtils";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";

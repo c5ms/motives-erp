@@ -30,7 +30,7 @@
           <el-descriptions-item label="加工厂">{{ fromSchedule?.factory?.shortName ?? fromSchedule?.factory?.name ?? "–" }}</el-descriptions-item>
           <el-descriptions-item label="订单编号">{{ fromSchedule?.bulkOrder?.no ?? "–" }}</el-descriptions-item>
           <el-descriptions-item label="客户订单号">{{ [fromSchedule?.bulkOrder?.po, fromSchedule?.bulkOrder?.poItem].filter(Boolean).join("-") || "–" }}</el-descriptions-item>
-          <el-descriptions-item label="原工厂交期">{{ fromSchedule?.deliveryDate ? utils.formatter.date(fromSchedule.deliveryDate, SystemFormats.date) : "–" }}</el-descriptions-item>
+          <el-descriptions-item label="原工厂交期">{{ fromSchedule?.deliveryDate ? utils.formatter.date(fromSchedule.deliveryDate, SystemConsts.format_date) : "–" }}</el-descriptions-item>
           <el-descriptions-item label="原加工数量">{{ fromSchedule?.scheduleQty != null ? utils.formatter.number(fromSchedule.scheduleQty) : "–" }}</el-descriptions-item>
           <el-descriptions-item label="原加工费单价">{{ fromSchedule?.unitPrice != null && fromSchedule?.currency ? utils.formatter.money(fromSchedule.unitPrice, { currency: fromSchedule.currency }) : "–" }}</el-descriptions-item>
           <el-descriptions-item label="原加工手册">
@@ -106,7 +106,7 @@ import type { ProductionTransferDto } from "@/application/model/dto/ProductionTr
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import { SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import ProductionScheduleSelect from "@/application/view/support/select/ProductionScheduleSelect.vue";

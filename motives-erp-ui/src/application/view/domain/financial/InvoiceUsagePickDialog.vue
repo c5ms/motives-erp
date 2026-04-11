@@ -67,7 +67,7 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { InvoiceCnyMoney } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const visible = defineModel<boolean>({ default: false });
@@ -85,7 +85,7 @@ const rows = ref<InvoiceDto[]>([]);
 const usageMap = reactive<Record<number, { usedAmount?: number }>>({});
 const presetAllocMap = ref<Map<number, number>>(new Map());
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 const selectedCount = computed(() => {
   return rows.value.filter((x) => (usageMap[x.id!]?.usedAmount ?? 0) > 0).length;

@@ -31,7 +31,7 @@
             <el-table-column label="合同编号" prop="contract.no" width="140"/>
             <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
             <el-table-column label="物料类型" prop="materialCategory" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-            <el-table-column label="收料日期" prop="receiveDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+            <el-table-column label="收料日期" prop="receiveDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
             <el-table-column label="收料人" prop="receiver" width="100"/>
             <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)"/>
             <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
@@ -56,7 +56,7 @@ import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialP
 import type {MaterialPurchaseReceiptQuery} from "@/application/model/query/MaterialPurchaseReceiptQuery";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 const emits = defineEmits<{
   change: [receipt: MaterialPurchaseReceiptDto | null]

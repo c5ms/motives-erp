@@ -113,7 +113,7 @@
             <el-tag v-else type="info" size="small">未付款</el-tag>
           </el-table-column>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemDefaults.currency}) }}</span>
+            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemConsts.default_currency}) }}</span>
           </el-table-column>
           <el-table-column label="是否垫付" prop="advancePayment" width="90" align="center" v-slot="{row}">
             <span>{{ row.advancePayment ? '是' : '否' }}</span>
@@ -124,8 +124,8 @@
             min-width="160"
             :formatter="appGridFormatter.onEmpty('-')"
           />
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" width="140" fixed="right" align="center" v-slot="{row}">
             <el-button-group>
               <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
@@ -226,7 +226,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
 import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";

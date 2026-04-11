@@ -32,7 +32,7 @@
           <el-table-column label="文件大小" prop="size" v-slot="{row}" align="right" width="130">
             <span>{{ utils.formatter.fileSize(row.size) }}</span>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
               <el-button :icon="Download" @click="handleDownloadFile(row)">下载</el-button>
@@ -103,7 +103,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import type {SysFileDto} from "@/application/model/dto/SysFileDto";
 import type {SysFileQuery} from "@/application/model/query/SysFileQuery";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const uploadForm = useTemplateRef<FormInstance>("uploadForm");

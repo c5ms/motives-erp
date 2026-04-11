@@ -10,7 +10,6 @@ import com.motiveschina.erp.domain.financial.InvoiceItem;
 import com.motiveschina.erp.domain.financial.InvoiceRepository;
 import com.motiveschina.erp.domain.financial.InvoiceStatus;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -93,7 +92,7 @@ public class InvoiceService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceDto submit(Long id) {
-        var entity = invoiceRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceRepository.require(id, "发票不存在");
         AssertionUtils.must(entity.getStatus() == InvoiceStatus.DRAFT, "只有草稿可提交");
         entity.setStatus(InvoiceStatus.SUBMITTED);
         invoiceRepository.save(entity);
@@ -102,7 +101,7 @@ public class InvoiceService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceDto cancelInvoice(Long id) {
-        var entity = invoiceRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceRepository.require(id, "发票不存在");
         AssertionUtils.must(entity.getStatus() == InvoiceStatus.SUBMITTED, "只有已提交发票可取消");
         entity.setStatus(InvoiceStatus.CANCEL);
         invoiceRepository.save(entity);

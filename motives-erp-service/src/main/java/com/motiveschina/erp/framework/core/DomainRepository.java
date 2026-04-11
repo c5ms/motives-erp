@@ -7,12 +7,11 @@ import org.springframework.data.repository.NoRepositoryBean;
 @NoRepositoryBean
 public interface DomainRepository<D, ID> extends JpaRepository<D, ID>, JpaSpecificationExecutor<D> {
 
-    // todo 使用 com.motiveschina.erp.framework.core.DomainRepository.require(ID, java.lang.String)
-    default D require(ID id) throws NotFoundException {
-        return findById(id).orElseThrow(NotFoundException::empty);
+    default D require(ID id) {
+        return findById(id).orElseThrow(() -> BusinessException.of("数据不存在"));
     }
 
     default D require(ID id, String message) {
-        return findById(id).orElseThrow(() -> NotFoundException.of(message));
+        return findById(id).orElseThrow(() -> BusinessException.of(message));
     }
 }

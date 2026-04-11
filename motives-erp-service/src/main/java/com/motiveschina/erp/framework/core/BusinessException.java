@@ -20,4 +20,8 @@ public class BusinessException extends RuntimeException {
         return new BusinessException("ERROR", message);
     }
 
+    public static BusinessException notFound( String message) {
+        return BusinessException.of("NOT_FOUND", message);
+    }
+
 }

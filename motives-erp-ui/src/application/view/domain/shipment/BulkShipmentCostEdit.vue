@@ -35,7 +35,7 @@
           <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款号">{{ detail.data?.style?.styleNo ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款描">{{ detail.data?.style?.styleDescription ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ detail.data?.createAt ? utils.formatter.date(detail.data.createAt, SystemFormats.datetime) : '-' }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detail.data?.createAt ? utils.formatter.date(detail.data.createAt, SystemConsts.format_datetime) : '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
@@ -136,7 +136,7 @@
           <el-table-column label="排产工厂" width="100">
             <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
           <el-table-column label="物料成本(USD)" prop="materialCostUsd" width="120" align="right" :formatter="appGridFormatter.money()"/>
@@ -165,7 +165,7 @@
             <template #default="{row}">{{ row.shipment?.invoiceNo ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="出货日期" width="100" align="center">
-            <template #default="{row}">{{ row.shipment?.shipDate ? utils.formatter.date(row.shipment.shipDate, SystemFormats.date) : '-' }}</template>
+            <template #default="{row}">{{ row.shipment?.shipDate ? utils.formatter.date(row.shipment.shipDate, SystemConsts.format_date) : '-' }}</template>
           </el-table-column>
           <el-table-column label="物料名称" min-width="180">
             <template #default="{row}">
@@ -223,7 +223,7 @@
           </el-table-column>
           <el-table-column label="出货单号" prop="no" width="120"/>
           <el-table-column label="发票号" prop="invoiceNo" width="120"/>
-          <el-table-column label="走货日期" prop="shipDate" width="90" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="走货日期" prop="shipDate" width="90" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="订单编号" width="120">
             <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
           </el-table-column>
@@ -279,7 +279,7 @@
             </template>
           </el-table-column>
           <el-table-column label="发票号" prop="invoiceNo" width="140"/>
-          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="订舱编号" width="120">
             <template #default="{row}">{{ row.bookingNos.join(', ') || '-' }}</template>
@@ -312,7 +312,7 @@
       >
         <el-table-column align="center" type="selection" width="50"/>
         <el-table-column label="发票号" prop="invoiceNo" width="140"/>
-        <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
         <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="排产工厂" width="100">
           <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
@@ -356,7 +356,7 @@ import utils from '@/framework/util/Utils'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
 import SysDictionary from '@/application/dictionary/SysDictionary'
 import BizDictionary from '@/application/dictionary/BizDictionary'
-import { SystemFormats } from '@/application/common/const'
+import { SystemConsts } from '@/application/common/const'
 import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'

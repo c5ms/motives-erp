@@ -78,8 +78,8 @@
 <!--          <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">-->
 <!--            <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>-->
 <!--          </el-table-column>-->
-          <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+          <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="操作" align="center" fixed="right" width="140" v-slot="{row}">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`"/>
@@ -104,10 +104,10 @@
             <style-select-v2 v-model="bulkOrderCreator.data.styleId"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '订单日期必填'}]" label="来单日期" prop="orderDate">
-            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
-            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '客户订单号必填'}]" label="客户订单号" prop="po">
             <el-input v-model.trim="bulkOrderCreator.data.po" clearable maxlength="50" placeholder="请输入客户订单号"/>
@@ -176,7 +176,7 @@ import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
-import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
+import { SystemConsts, SystemPages } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
@@ -249,7 +249,7 @@ const handleCreateBulkOrder = () => {
     status: BulkOrderStatus.DRAFT.name,
     sizes: [],
     items: [],
-    orderDate: utils.formatter.date(new Date(), SystemFormats.date)
+    orderDate: utils.formatter.date(new Date(), SystemConsts.format_date)
   });
 };
 
@@ -289,7 +289,7 @@ const handleCreateBom = (bulkOrder: BulkOrderDto) => {
   if (!bulkOrder?.id) {
     return;
   }
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_BULK_BOM, {
+  putQuickActions(SystemConsts.quick_action_create_bulk_bom, {
     bulkOrderId: bulkOrder.id,
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,
@@ -301,7 +301,7 @@ const handleCreateBudget = (bulkOrder: BulkOrderDto) => {
   if (!bulkOrder?.id) {
     return;
   }
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_BULK_BUDGET, {
+  putQuickActions(SystemConsts.quick_action_create_bulk_budget, {
     bulkOrderId: bulkOrder.id,
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,
@@ -313,7 +313,7 @@ const handleCreateVasBom = (bulkOrder: BulkOrderDto) => {
   if (!bulkOrder?.id) {
     return;
   }
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_VAS_BOM, {
+  putQuickActions(SystemConsts.quick_action_create_vas_bom, {
     bulkOrderId: bulkOrder.id,
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,

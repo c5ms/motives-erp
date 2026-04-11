@@ -12,7 +12,7 @@
       </div>
       <div class="text-xs">
         <span class="text-gray-400">交期：</span>
-        <span class=" text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemFormats.date) : '' }}</span>
+        <span class=" text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemConsts.format_date) : '' }}</span>
       </div>
       <div class="text-xs">
         <span class="text-gray-400">颜色：</span>
@@ -30,7 +30,7 @@
 <script lang="ts" setup>
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import utils from '@/framework/util/Utils.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import AppTag from '@/framework/component/AppTag.vue';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 

@@ -34,7 +34,7 @@
             <el-input v-model="detail.data!.roundNo" clearable placeholder="请输入打样轮次"/>
           </el-form-item>
           <el-form-item label="交期" prop="deliveryDate">
-            <el-date-picker v-model="detail.data!.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width:100%" type="date"/>
+            <el-date-picker v-model="detail.data!.deliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" style="width:100%" type="date"/>
           </el-form-item>
           <el-form-item label="收费币种" prop="chargeCurrency">
             <el-input v-model="detail.data!.chargeCurrency" clearable placeholder="请输入币种"/>
@@ -74,7 +74,7 @@ import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleOrderService from "@/application/service/SampleOrderService.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import type {FormInstance} from "element-plus";

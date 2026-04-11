@@ -84,7 +84,7 @@
                 </div>
                 <div class="text-xs space-x-1">
                   <span class="text-gray-500">交期</span>
-                  <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+                  <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
                 </div>
                 <div class="text-xs space-x-1">
                   <span class="text-gray-500">手册</span>
@@ -159,7 +159,7 @@ import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemDefaults, SystemFormats, SystemPages} from "@/application/common/const.ts";
+import { SystemConsts, SystemPages } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
 import StyleCell from "@/application/view/support/cell/StyleCell.vue";
@@ -237,7 +237,7 @@ const handleCancelSchedule = async () => {
 
 
 const handleCreateContract = (schedule: ProductionScheduleDto) => {
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PRODUCTION_CONTRACT, {
+  putQuickActions(SystemConsts.quick_action_create_production_contract, {
     factoryId: schedule.factory?.id,
     customerId: schedule.customer?.id || schedule.bulkOrder?.customer?.id,
     currency: schedule.currency,

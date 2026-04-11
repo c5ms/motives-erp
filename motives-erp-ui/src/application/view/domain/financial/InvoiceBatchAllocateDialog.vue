@@ -80,7 +80,7 @@
 import { computed, ref, watch } from "vue";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
 import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts";
-import { InvoiceCnyMoney } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import type { InvoiceMatchRequestBatchAllocateCommand } from "@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts";
 
@@ -95,7 +95,7 @@ const emit = defineEmits<{
   confirm: [command: InvoiceMatchRequestBatchAllocateCommand];
 }>();
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 const selectedInvoiceId = ref<number | undefined>(undefined);
 const allocateMode = ref<"RATIO" | "EQUAL">("RATIO");

@@ -33,10 +33,10 @@
                 <el-date-picker v-else v-model="detail.data!.planEndDate" type="date" value-format="YYYY-MM-DD" placeholder="计划结束" style="width:100%"/>
               </el-form-item>
               <el-form-item label="创建时间" prop="createAt">
-                <span>{{ detail.data!.createAt ? utils.formatter.date(detail.data!.createAt, SystemFormats.datetime) : '-' }}</span>
+                <span>{{ detail.data!.createAt ? utils.formatter.date(detail.data!.createAt, SystemConsts.format_datetime) : '-' }}</span>
               </el-form-item>
               <el-form-item label="修改时间" prop="updateAt">
-                <span>{{ detail.data!.updateAt ? utils.formatter.date(detail.data!.updateAt, SystemFormats.datetime) : '-' }}</span>
+                <span>{{ detail.data!.updateAt ? utils.formatter.date(detail.data!.updateAt, SystemConsts.format_datetime) : '-' }}</span>
               </el-form-item>
             </div>
             <div v-if="detail.data!.actualEndDate" class="grid grid-cols-4 gap-x-12">
@@ -72,7 +72,7 @@ import StockCollateOrderService from "@/application/service/StockCollateOrderSer
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import StockCollateOrderItems from "@/application/view/domain/stock/StockCollateOrderItems.vue";
 
 const props = defineProps<{

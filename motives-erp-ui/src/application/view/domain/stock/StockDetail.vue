@@ -46,10 +46,10 @@
           <el-descriptions-item label="成本价">{{ formatMoney(detail.data.unitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="总成本">{{ formatMoney(detail.data.totalValue) }}</el-descriptions-item>
           <el-descriptions-item label="入库时间">
-            {{ detail.data.stockInTime ? utils.formatter.date(detail.data.stockInTime, SystemFormats.datetime) : '-' }}
+            {{ detail.data.stockInTime ? utils.formatter.date(detail.data.stockInTime, SystemConsts.format_datetime) : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="出库时间">
-            {{ detail.data.stockOutTime ? utils.formatter.date(detail.data.stockOutTime, SystemFormats.datetime) : '-' }}
+            {{ detail.data.stockOutTime ? utils.formatter.date(detail.data.stockOutTime, SystemConsts.format_datetime) : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </app-panel>
@@ -76,12 +76,12 @@
           </el-table-column>
           <el-table-column label="业务日期" prop="businessDate" width="120">
             <template #default="{row}">
-              {{ row.businessDate ? utils.formatter.date(row.businessDate, SystemFormats.date) : '-' }}
+              {{ row.businessDate ? utils.formatter.date(row.businessDate, SystemConsts.format_date) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="操作时间" prop="transactionTime" width="170">
             <template #default="{row}">
-              {{ row.transactionTime ? utils.formatter.date(row.transactionTime, SystemFormats.datetime) : '-' }}
+              {{ row.transactionTime ? utils.formatter.date(row.transactionTime, SystemConsts.format_datetime) : '-' }}
             </template>
           </el-table-column>
         </el-table>
@@ -108,7 +108,7 @@ import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
 import MaterialPurchaseOrderCell from '@/application/view/support/cell/MaterialPurchaseOrderCell.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppTag from '@/framework/component/AppTag.vue';
 

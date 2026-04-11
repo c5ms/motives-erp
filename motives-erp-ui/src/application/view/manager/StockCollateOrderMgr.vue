@@ -36,13 +36,13 @@
         >
           <el-table-column label="ID" prop="id" align="center" width="80"/>
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="盘点单号" prop="no" width="160"/>
-          <el-table-column label="计划开始" prop="planStartDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="计划结束" prop="planEndDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="计划开始" prop="planStartDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+          <el-table-column label="计划结束" prop="planEndDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="状态" v-slot="{row}" width="120" align="center">
             <app-dict-render :dictionary="SysDictionary.StockCollateOrderStatus" :value="row.status"/>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="修改时间" prop="updateAt" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="180" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="修改时间" prop="updateAt" width="180" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
@@ -102,7 +102,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const orderGrid = useDataGrid<StockCollateOrderDto>();

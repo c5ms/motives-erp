@@ -38,7 +38,7 @@
           <el-table-column label="申请类别" prop="applyCategory" width="100"/>
           <el-table-column label="金额" prop="amount" align="right" width="100" :formatter="appGridFormatter.money()"/>
           <el-table-column label="数量" prop="quantity" align="right" width="80" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="期望交期" prop="expectedDeliveryDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="期望交期" prop="expectedDeliveryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialSampleOrderStatus)"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
             <el-button-group>
@@ -107,7 +107,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"
 import type {MaterialSampleOrderQuery} from "@/application/model/query/MaterialSampleOrderQuery"
 import materialSampleApi from "@/application/api/materialSampleApi.ts";

@@ -119,7 +119,7 @@ import commentApi from "@/application/api/commentApi.ts";
 import type CommentDto from "@/application/model/dto/CommentDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 
 const PAGE_SIZE = 15;
 
@@ -185,7 +185,7 @@ const commentTree = computed<CommentNode[]>(() => {
 
 function formatTime(s?: string) {
   if (!s) return "";
-  return utils.formatter.date(s, SystemFormats.datetime);
+  return utils.formatter.date(s, SystemConsts.format_datetime);
 }
 
 async function loadPage(isMore: boolean) {

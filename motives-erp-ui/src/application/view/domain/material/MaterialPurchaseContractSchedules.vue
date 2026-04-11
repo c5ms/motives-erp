@@ -54,7 +54,7 @@
          <material-purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no"/>
        </el-table-column>
        <el-table-column label="PO号" width="120" :formatter="formatPo"/>
-       <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+       <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
        <el-table-column label="订单颜色" prop="bulkOrder.color" width="80"/>
        <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
        <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
@@ -89,7 +89,7 @@ import {Calendar, Delete, List, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import MaterialPurchaseOrderLink from "@/application/view/support/link/MaterialPurchaseOrderLink.vue";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";

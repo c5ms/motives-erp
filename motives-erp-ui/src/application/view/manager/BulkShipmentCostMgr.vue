@@ -41,7 +41,7 @@
           <el-table-column label="总数量" prop="totalShipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="总成本" prop="totalCost" width="110" align="right" :formatter="appGridFormatter.money(2)"/>
           <el-table-column label="单位成本" prop="unitCost" width="100" align="right" :formatter="appGridFormatter.money(2)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>
               <el-button type="primary" link @click="handleOpen(row)">详情</el-button>
@@ -98,7 +98,7 @@
                   <el-table-column label="排产工厂" width="100">
                     <template #default="{row}">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
                   </el-table-column>
-                  <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+                  <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
                   <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
                   <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
                   <el-table-column label="币种" width="60" align="center">
@@ -148,7 +148,7 @@ import { useOpenById } from '@/framework/util/useOpenById'
 import Notifier from '@/framework/util/Notifier'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
 import SysDictionary from '@/application/dictionary/SysDictionary'
-import { SystemFormats } from '@/application/common/const'
+import { SystemConsts } from '@/application/common/const'
 import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
 import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipmentCostQuery'

@@ -29,7 +29,7 @@
         <el-table-column label="款式" prop="style.styleName" width="150" :formatter="appGridFormatter.onEmpty('-')"/>
         <el-table-column label="数量" prop="quantity" align="right" width="80" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="用途" prop="purpose" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.SampleUsagePurpose)"/>
-        <el-table-column label="领用日期" prop="issueDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="领用日期" prop="issueDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
         <el-table-column label="备注" prop="remark" min-width="120" :formatter="appGridFormatter.onEmpty('-')"/>
         <el-table-column label="操作" align="center" fixed="right" width="100">
           <template #default="{row}">
@@ -54,7 +54,7 @@
             <app-dict-select v-model="creator.data.purpose" :dictionary="SysDictionary.SampleUsagePurpose" clearable placeholder="请选择"/>
           </el-form-item>
           <el-form-item label="领用日期" prop="issueDate">
-            <el-date-picker v-model="creator.data.issueDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date" style="width:100%"/>
+            <el-date-picker v-model="creator.data.issueDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" style="width:100%"/>
           </el-form-item>
           <el-form-item label="数量" prop="quantity">
             <el-input v-model="creator.data.quantity" type="number"/>
@@ -99,7 +99,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleUsageEdit from "@/application/view/domain/develop/SampleUsageEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import {get} from "@vueuse/core";
 

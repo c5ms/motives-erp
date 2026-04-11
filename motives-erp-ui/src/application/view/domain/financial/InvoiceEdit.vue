@@ -10,7 +10,7 @@
         </div>
         <div>
           <div class="text-gray-500 text-xs mb-1">开票日期</div>
-          <div>{{ editor.data.invoiceDate ? utils.formatter.date(editor.data.invoiceDate, SystemFormats.date) : '-' }}</div>
+          <div>{{ editor.data.invoiceDate ? utils.formatter.date(editor.data.invoiceDate, SystemConsts.format_date) : '-' }}</div>
         </div>
         <div>
           <div class="text-gray-500 text-xs mb-1">状态</div>
@@ -157,7 +157,7 @@
             </template>
           </el-table-column>
           <el-table-column label="登记时间" width="160">
-            <template #default="{ row }">{{ row.createAt ? utils.formatter.datetime(row.createAt, SystemFormats.datetime) : '-' }}</template>
+            <template #default="{ row }">{{ row.createAt ? utils.formatter.datetime(row.createAt, SystemConsts.format_datetime) : '-' }}</template>
           </el-table-column>
         </el-table>
       </div>
@@ -191,7 +191,7 @@
 import { computed } from "vue";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { InvoiceCnyMoney, SystemFormats } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InvoiceService from "@/application/service/InvoiceService.ts";
@@ -199,7 +199,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{ editor: UseDataEditor<InvoiceDto> }>();
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 const canEdit = computed(() => InvoiceService.isDraft(props.editor.data));
 

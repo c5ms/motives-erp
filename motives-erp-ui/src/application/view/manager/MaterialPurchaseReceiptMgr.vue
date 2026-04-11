@@ -44,7 +44,7 @@
           <el-table-column label="客户指定" prop="contract.isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.yesOrNo('是', '否')"/>
           <el-table-column label="合同账期" prop="contract.paymentTerm" width="100"/>
           <el-table-column label="合同金额" prop="contract.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.moneyFromRow((row) => row.contract?.currency)"/>
-          <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="物料类型" prop="materialCategory" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptStatus)"/>
           <el-table-column label="结算状态" align="center" width="100">
@@ -52,7 +52,7 @@
               <app-tag :type="row.isSettled ? 'success' : 'warning'" text>{{ row.isSettled ? '已结算' : '未结算' }}</app-tag>
             </template>
           </el-table-column>
-          <el-table-column label="创建日期" prop="createAt" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="创建日期" prop="createAt" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :icon="CopyDocument" title="复制" type="primary" @click="handleCopyReceipt(row)"/>
@@ -116,7 +116,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import MaterialPurchaseReceiptEdit from "@/application/view/domain/material/MaterialPurchaseReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

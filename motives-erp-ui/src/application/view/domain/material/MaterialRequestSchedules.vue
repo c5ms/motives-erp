@@ -134,7 +134,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {useRouter} from "vue-router";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
+import { SystemConsts, SystemPages } from "@/application/common/const.ts";
 
 const props = defineProps<{
   request: MaterialRequestDto;
@@ -191,7 +191,7 @@ const handleRefresh = async () => {
 };
 
 const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
-  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
+  putQuickActions(SystemConsts.quick_action_create_purchase_contract, {
     supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,
     currency: purchaseSchedule.currency,

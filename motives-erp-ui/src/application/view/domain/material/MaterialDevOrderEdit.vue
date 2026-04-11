@@ -45,10 +45,10 @@
                 <app-dict-render :dictionary="SysDictionary.MaterialDevOrderStatus" :value="orderDetail.data.status"/>
               </el-form-item>
               <el-form-item label="受理时间" prop="acceptedAt">
-                <span>{{ orderDetail.data.acceptedAt ? Utils.formatter.date(orderDetail.data.acceptedAt, SystemFormats.datetime) : '-' }}</span>
+                <span>{{ orderDetail.data.acceptedAt ? Utils.formatter.date(orderDetail.data.acceptedAt, SystemConsts.format_datetime) : '-' }}</span>
               </el-form-item>
               <el-form-item label="办结时间" prop="completedAt">
-                <span>{{ orderDetail.data.completedAt ? Utils.formatter.date(orderDetail.data.completedAt, SystemFormats.datetime) : '-' }}</span>
+                <span>{{ orderDetail.data.completedAt ? Utils.formatter.date(orderDetail.data.completedAt, SystemConsts.format_datetime) : '-' }}</span>
               </el-form-item>
               <el-form-item class="col-span-4" label="备注" prop="remark">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" :rows="3" maxlength="1000" placeholder="请输入备注" show-word-limit type="textarea"/>
@@ -81,7 +81,7 @@ import MaterialDevRequirements from "@/application/view/domain/material/Material
 import MaterialDevRecords from "@/application/view/domain/material/MaterialDevRecords.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import Utils from "@/framework/util/Utils.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{

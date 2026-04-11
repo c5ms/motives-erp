@@ -11,7 +11,7 @@
     >
       <el-table-column label="结算单编号" prop="no" min-width="130"/>
       <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingSettlementStatus)"/>
-      <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
       <el-table-column label="结算人" prop="settler" align="center" width="80"/>
       <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120"/>
       <el-table-column label="付款方" prop="payer.name" min-width="120"/>
@@ -32,7 +32,7 @@ import { ref, watch } from "vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemFormats } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/const";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto";
 

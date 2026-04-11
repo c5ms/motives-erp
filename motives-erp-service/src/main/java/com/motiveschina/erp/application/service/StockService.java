@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.StockTransactionDto;
 import com.motiveschina.erp.application.model.query.StockQuery;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;
-import com.motiveschina.erp.framework.core.NotFoundException;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionRepository;
 import com.motiveschina.erp.domain.inventory.stock.StockType;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -96,7 +96,7 @@ public class StockService {
 
     @Transactional(readOnly = true)
     public StockDto getById(Long id) {
-        return stockConverter.toDto(stockRepository.findByIdForDetail(id).orElseThrow(NotFoundException::empty));
+        return stockConverter.toDto(stockRepository.findByIdForDetail(id).orElseThrow(() -> BusinessException.of("库存不存在")));
     }
 
     @Transactional(readOnly = true)

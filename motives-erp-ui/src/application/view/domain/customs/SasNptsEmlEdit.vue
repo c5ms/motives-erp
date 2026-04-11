@@ -153,7 +153,7 @@
       </app-panel>
       <app-panel title="文件记录">
         <el-table :data="fileList" border empty-text="暂无上传文件（导入 Excel 后将在此展示）" row-key="id" show-overflow-tooltip>
-          <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
           <el-table-column label="文件名" prop="originalName" min-width="200" show-overflow-tooltip/>
           <el-table-column label="文件大小" prop="size" width="130" align="right">
             <template #default="{ row }">
@@ -187,7 +187,7 @@ import factoryApi from '@/application/api/factoryApi.ts';
 import sysFileApi from '@/application/api/sysFileApi.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemFormats } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();

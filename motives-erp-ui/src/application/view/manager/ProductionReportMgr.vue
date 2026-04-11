@@ -34,7 +34,7 @@
         <el-table :data="reportGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80"/>
           <el-table-column label="款名" prop="style.styleName" width="150"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="日期" prop="reportDate" width="110"/>
           <el-table-column label="工厂" prop="factory.shortName"/>
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link :no="row.bulkOrder.no"/>
@@ -49,7 +49,7 @@
           <el-table-column label="下单数量" prop="bulkOrder.totalOrderQuantity" v-slot="{row}" align="right" width="100">
             <span class="font-semibold text-gray-700">{{ utils.formatter.number(row.bulkOrder?.totalOrderQuantity || 0) }}</span>
           </el-table-column>
-          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="在册人数" prop="registeredCount" v-slot="{row}" align="right" width="90">
             {{ utils.formatter.number(row.registeredCount || 0) }}
           </el-table-column>
@@ -93,7 +93,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";

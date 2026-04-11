@@ -23,7 +23,7 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60"/>
       <el-table-column label="颜色" prop="color" width="90"/>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="交期" prop="deliveryDate" width="100"/>
       <el-table-column label="备注" min-width="200" prop="remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">
         <template #default="{row}">
@@ -52,8 +52,8 @@
         <el-table-column label="颜色" prop="color"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="来单日期" prop="orderDate" width="100"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交货日期" prop="deliveryDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="来单日期" prop="orderDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="交货日期" prop="deliveryDate" width="100"/>
         <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="100">
           <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
         </el-table-column>
@@ -81,7 +81,7 @@ import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {BulkBomDto} from "@/application/model/dto/BulkBomDto"
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

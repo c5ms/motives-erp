@@ -67,7 +67,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
 import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from "@/application/model/dto/InvoiceMatchRequestItemDto.ts";
 import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts";
-import { InvoiceCnyMoney } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
@@ -82,7 +82,7 @@ const emit = defineEmits<{
   openInvoice: [invoiceId: number];
 }>();
 
-const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, InvoiceCnyMoney);
+const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
 interface InvoiceDetailRow extends InvoiceMatchRequestItemInvoiceUsageDetailDto {
   invoiceNo?: string;

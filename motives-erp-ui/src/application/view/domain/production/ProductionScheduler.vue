@@ -31,11 +31,11 @@
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><b>下单日期</b></template>
-        {{ bulkOrder?.orderDate ? utils.formatter.date(bulkOrder.orderDate, SystemFormats.date) : '-' }}
+        {{ bulkOrder?.orderDate ? utils.formatter.date(bulkOrder.orderDate, SystemConsts.format_date) : '-' }}
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><b>交期</b></template>
-        {{ bulkOrder?.deliveryDate ? utils.formatter.date(bulkOrder.deliveryDate, SystemFormats.date) : '-' }}
+        {{ bulkOrder?.deliveryDate ? utils.formatter.date(bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
       </el-descriptions-item>
     </el-descriptions>
     <el-form ref="formRef" :model="formData" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
@@ -108,7 +108,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
 import AppTag from '@/framework/component/AppTag.vue';
-import { SystemFormats } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/const.ts';
 import utils from '@/framework/util/Utils.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 

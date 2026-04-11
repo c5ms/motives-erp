@@ -19,7 +19,6 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemR
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +66,7 @@ public class InvoiceMatchRequestService {
     public InvoiceMatchRequestDto save(InvoiceMatchRequestDto dto) {
         AssertionUtils.must(dto.getSupplierId() != null, "供应商不能为空");
         var entity = Optional.ofNullable(dto.getId())
-            .map(id -> invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty))
+            .map(id -> invoiceMatchRequestRepository.require(id, "发票匹配请求不存在"))
             .orElseGet(InvoiceMatchRequest::new);
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         entity.setSupplier(supplierRepository.require(dto.getSupplierId()));
@@ -84,7 +83,7 @@ public class InvoiceMatchRequestService {
         if (cmd == null) {
             cmd = new InvoiceMatchRequestInvoiceIdsCommand();
         }
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var existingIds = entity.getInvoiceIds() != null ? new ArrayList<>(entity.getInvoiceIds()) : new ArrayList<Long>();
         var newIds = Optional.ofNullable(cmd.getInvoiceIds()).orElse(List.of());
@@ -97,7 +96,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto removeInvoice(Long id, Long invoiceId) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var currentIds = entity.getInvoiceIds() != null ? new ArrayList<>(entity.getInvoiceIds()) : new ArrayList<Long>();
         var removed = currentIds.removeIf(i -> Objects.equals(i, invoiceId));
@@ -114,7 +113,7 @@ public class InvoiceMatchRequestService {
         if (cmd == null) {
             cmd = new InvoiceMatchRequestItemsCommand();
         }
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var itemDtos = Optional.ofNullable(cmd.getItems()).orElse(List.of());
 
@@ -160,7 +159,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto removeReceiptItem(Long id, Long materialPurchaseReceiptItemId) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var affectedInvoiceIds = extractInvoiceIdsByReceiptItemId(entity, materialPurchaseReceiptItemId);
         entity.getItems().removeIf(it -> Objects.equals(materialPurchaseReceiptItemId, it.getMaterialPurchaseReceiptItemId()));
@@ -174,7 +173,7 @@ public class InvoiceMatchRequestService {
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto saveInvoiceReceiptAllocation(Long id, InvoiceMatchRequestInvoiceReceiptAllocationCommand cmd) {
         AssertionUtils.must(cmd != null && cmd.getMaterialPurchaseReceiptItemId() != null, "收料条目不能为空");
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var item = entity.getItems().stream()
             .filter(x -> Objects.equals(cmd.getMaterialPurchaseReceiptItemId(), x.getMaterialPurchaseReceiptItemId()))
@@ -191,7 +190,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto clearInvoiceReceiptAllocation(Long id, Long materialPurchaseReceiptItemId) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var item = entity.getItems().stream()
             .filter(x -> Objects.equals(materialPurchaseReceiptItemId, x.getMaterialPurchaseReceiptItemId()))
@@ -208,7 +207,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto batchAllocate(Long id, InvoiceMatchRequestBatchAllocateCommand cmd) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
 
         var allocations = Optional.ofNullable(cmd.getAllocations()).orElse(List.of());
@@ -262,7 +261,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(readOnly = true)
     public InvoiceMatchProgressDto getMatchProgress(Long id) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
 
         var dto = new InvoiceMatchProgressDto();
         dto.setInvoiceTotalAmount(cn.hutool.core.util.NumberUtil.nullToZero(entity.getInvoiceTotalAmount()));
@@ -303,7 +302,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto submit(Long id) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(
             entity.getStatus() == InvoiceMatchRequestStatus.DRAFT
                 || entity.getStatus() == InvoiceMatchRequestStatus.CANCELLED,
@@ -319,7 +318,7 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto revoke(Long id) {
-        var entity = invoiceMatchRequestRepository.findById(id).orElseThrow(NotFoundException::empty);
+        var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.EFFECTIVE, "只有生效可撤销");
         entity.setStatus(InvoiceMatchRequestStatus.CANCELLED);
         invoiceMatchRequestRepository.save(entity);
