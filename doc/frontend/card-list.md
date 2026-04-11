@@ -18,86 +18,6 @@
 > 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
 
 ```vue
-<script setup lang="ts">
-// === 1. 引入依赖 ===
-import { onMounted } from "vue"
-import { Plus, CopyDocument, Delete, Check, Search, RefreshLeft } from "@element-plus/icons-vue"
-import AppPage from "@/framework/component/AppPage.vue"
-import AppGridView from "@/framework/component/AppGridView.vue"
-import AppPanel from "@/framework/component/AppPanel.vue"
-import AppTag from "@/framework/component/AppTag.vue"
-import AppDictRender from "@/framework/component/AppDictRender.vue"
-import AppGridParam from "@/framework/component/AppGridParam.vue"
-import useDataGrid from "@/framework/util/useDataGrid"
-import useDataGridParams from "@/framework/util/useDataGridParams"
-import useOpenById from "@/framework/util/useOpenById"
-import Notifier from "@/framework/util/Notifier"
-import SysDictionary from "@/application/dictionary/SysDictionary"
-import xxxApi from "@/application/api/xxxApi"
-import type { XxxDto } from "@/application/model/dto/XxxDto"
-import type { XxxQuery } from "@/application/model/query/XxxQuery"
-import XxxEdit from '@/application/view/domain/xxx/XxxEdit.vue'
-
-// === 2. 核心状态 ===
-const formRef = useTemplateRef<FormInstance>('formRef')
-const grid = useDataGrid<XxxDto>()
-const creator = useDataEditor<XxxDto>()  // 创建弹窗（关键）
-const params = useDataGridParams<XxxQuery>({})
-
-// === 3. 列表/详情切换 ===
-const { id, backToList, openById, onBackToList } = useOpenById()
-
-onBackToList(() => query())
-
-// === 4. 查询逻辑 ===
-const query = async (reset = false) => {
-  try {
-    reset && params.reset()
-    grid.startLoading()
-    const result = await xxxApi.query(params.query, grid.pagination)
-    grid.updatePage(result)
-  } finally {
-    grid.finishLoading()
-  }
-}
-
-// === 5. CRUD 操作 ===
-const handleCreate = () => {
-  creator.edit({ status: XxxStatus.DRAFT.name })
-}
-
-const handleOpen = (row: XxxDto) => {
-  openById(row.id)
-}
-
-const save = async () => {
-  await formRef.value?.validate()
-  try {
-    creator.startWriting()
-    const saved = await xxxApi.save(creator.data!)
-    creator.close()
-    openById(saved.id)  // 创建后直接打开详情页（关键）
-    await query()
-  } finally {
-    creator.finishWriting()
-  }
-}
-
-const handleDelete = async (row: XxxDto) => {
-  await Notifier.messageConfirm('确定删除？')
-  try {
-    grid.startLoading()
-    await xxxApi.delete(row.id!)
-    await query()
-    Notifier.messageSuccess("已删除")
-  } finally {
-    grid.finishLoading()
-  }
-}
-
-onMounted(query)
-</script>
-
 <template>
   <!-- 列表页：有 id 时隐藏 -->
   <app-page v-show="!id">
@@ -188,6 +108,88 @@ onMounted(query)
   <!-- 详情页 -->
   <xxx-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
+
+
+<script setup lang="ts">
+// === 1. 引入依赖 ===
+import { onMounted } from "vue"
+import { Plus, CopyDocument, Delete, Check, Search, RefreshLeft } from "@element-plus/icons-vue"
+import AppPage from "@/framework/component/AppPage.vue"
+import AppGridView from "@/framework/component/AppGridView.vue"
+import AppPanel from "@/framework/component/AppPanel.vue"
+import AppTag from "@/framework/component/AppTag.vue"
+import AppDictRender from "@/framework/component/AppDictRender.vue"
+import AppGridParam from "@/framework/component/AppGridParam.vue"
+import useDataGrid from "@/framework/util/useDataGrid"
+import useDataGridParams from "@/framework/util/useDataGridParams"
+import useOpenById from "@/framework/util/useOpenById"
+import Notifier from "@/framework/util/Notifier"
+import SysDictionary from "@/application/dictionary/SysDictionary"
+import xxxApi from "@/application/api/xxxApi"
+import type { XxxDto } from "@/application/model/dto/XxxDto"
+import type { XxxQuery } from "@/application/model/query/XxxQuery"
+import XxxEdit from '@/application/view/domain/xxx/XxxEdit.vue'
+
+// === 2. 核心状态 ===
+const formRef = useTemplateRef<FormInstance>('formRef')
+const grid = useDataGrid<XxxDto>()
+const creator = useDataEditor<XxxDto>()  // 创建弹窗（关键）
+const params = useDataGridParams<XxxQuery>({})
+
+// === 3. 列表/详情切换 ===
+const { id, backToList, openById, onBackToList } = useOpenById()
+
+onBackToList(() => query())
+
+// === 4. 查询逻辑 ===
+const query = async (reset = false) => {
+  try {
+    reset && params.reset()
+    grid.startLoading()
+    const result = await xxxApi.query(params.query, grid.pagination)
+    grid.updatePage(result)
+  } finally {
+    grid.finishLoading()
+  }
+}
+
+// === 5. CRUD 操作 ===
+const handleCreate = () => {
+  creator.edit({ status: XxxStatus.DRAFT.name })
+}
+
+const handleOpen = (row: XxxDto) => {
+  openById(row.id)
+}
+
+const save = async () => {
+  await formRef.value?.validate()
+  try {
+    creator.startWriting()
+    const saved = await xxxApi.save(creator.data!)
+    creator.close()
+    openById(saved.id)  // 创建后直接打开详情页（关键）
+    await query()
+  } finally {
+    creator.finishWriting()
+  }
+}
+
+const handleDelete = async (row: XxxDto) => {
+  await Notifier.messageConfirm('确定删除？')
+  try {
+    grid.startLoading()
+    await xxxApi.delete(row.id!)
+    await query()
+    Notifier.messageSuccess("已删除")
+  } finally {
+    grid.finishLoading()
+  }
+}
+
+onMounted(query)
+</script>
+
 ```
 
 ---

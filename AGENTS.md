@@ -137,7 +137,7 @@ motives-erp-service/src/main/java/com/motiveschina/erp/
 | **Controller** | Service | Repository、Manager、Converter、Domain |
 | **Service** | Repository、Manager、Converter、Domain | Controller、其他 Service、EntityManager |
 | **Manager** | Repository、Domain | Service、EntityManager |
-| **Converter** | Domain、Model | Repository、Service、Manager |
+| **Converter** | Domain、Model | Repository、Service、Manager,Converter |
 | **Domain（实体）** | 无 | 所有应用层类 |
 
 ---

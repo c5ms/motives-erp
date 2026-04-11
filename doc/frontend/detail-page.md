@@ -20,6 +20,80 @@
 > 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
 
 ```vue
+<template>
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
+    <!-- === 6. HeroHeader（头部展示）=== -->
+    <hero-header :title="detail.data?.no ?? 'XXX 详情'">
+      <!-- meta: 重要识别信息（用 · 分隔）-->
+      <template #meta>
+        <div class="space-x-1">
+          <span>{{ detail.data!.customer?.shortName ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ detail.data!.amount ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ detail.data!.currency ?? '-' }}</span>
+        </div>
+      </template>
+      
+      <!-- stats: 关键状态/汇总（用 hero-stat）-->
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.XxxStatus" :value="detail.data?.status" text/>
+        </hero-stat>
+        <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount) }}</hero-stat>
+        <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(detail.data?.currency!) }}</hero-stat>
+      </template>
+    </hero-header>
+    
+    <!-- 工具栏按钮：注意 buttons 是 app-page 的插槽，不在 hero-header 内部 -->
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" type="primary" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
+    
+    <!-- === 7. 内容组织 === -->
+    <div class="space-y-1">
+      <!-- 基本信息 Panel -->
+      <app-panel title="基本信息">
+        <template #buttons>
+          <el-button-group>
+            <el-button v-if="!detail.isEditing" :disabled="!detail.data?.$action?.edit" :icon="Check" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button v-if="detail.isEditing" :icon="Check" type="success" @click="handleSave()">保存</el-button>
+            <el-button v-if="detail.isEditing" :icon="Back" @click="handleCancelEdit()">取消</el-button>
+          </el-button-group>
+        </template>
+        
+        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data">
+          <div class="grid grid-cols-2">
+            <!-- 客户：必填 -->
+            <el-form-item :rules="[{required:true}]" label="客户" prop="customerId">
+              <customer-select-v2 v-model="detail.data.customerId" v-model:customer="detail.data.customer"/>
+            </el-form-item>
+            <!-- 日期：必填 -->
+            <el-form-item :rules="[{required:true}]" label="日期" prop="orderDate">
+              <el-date-picker v-model="detail.data.orderDate" type="date" value-format="YYYY-MM-DD"/>
+            </el-form-item>
+          </div>
+        </el-form>
+      </app-panel>
+      
+      <!-- Tabs：明细/费用 -->
+      <el-tabs type="border-card">
+        <el-tab-pane label="明细">
+          <!-- 子组件：传递聚合根 DTO，@saved 触发父组件刷新 -->
+          <xxx-items :xxx="detail.data" @saved="load"/>
+        </el-tab-pane>
+        <el-tab-pane label="费用">
+          <xxx-fees :xxx="detail.data" @saved="load"/>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+  </app-page>
+</template>
+
 <script setup lang="ts">
 // === 1. 引入依赖 ===
 import { onMounted, useTemplateRef, watch } from "vue"
@@ -108,80 +182,6 @@ const handleDelete = async () => {
 
 onMounted(load)
 </script>
-
-<template>
-  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-    <!-- === 6. HeroHeader（头部展示）=== -->
-    <hero-header :title="detail.data?.no ?? 'XXX 详情'">
-      <!-- meta: 重要识别信息（用 · 分隔）-->
-      <template #meta>
-        <div class="space-x-1">
-          <span>{{ detail.data!.customer?.shortName ?? '-' }}</span>
-          <span>·</span>
-          <span>{{ detail.data!.amount ?? '-' }}</span>
-          <span>·</span>
-          <span>{{ detail.data!.currency ?? '-' }}</span>
-        </div>
-      </template>
-      
-      <!-- stats: 关键状态/汇总（用 hero-stat）-->
-      <template #stats>
-        <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.XxxStatus" :value="detail.data?.status" text/>
-        </hero-stat>
-        <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount) }}</hero-stat>
-        <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(detail.data?.currency!) }}</hero-stat>
-      </template>
-    </hero-header>
-    
-    <!-- 工具栏按钮：注意 buttons 是 app-page 的插槽，不在 hero-header 内部 -->
-    <template #buttons>
-      <el-button-group>
-        <el-button :disabled="!detail.data?.$action?.submit" :icon="Upload" type="primary" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" type="warning" @click="handleRevoke()">撤销</el-button>
-        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" type="danger" @click="handleDelete()">删除</el-button>
-      </el-button-group>
-    </template>
-    
-    <!-- === 7. 内容组织 === -->
-    <div class="space-y-1">
-      <!-- 基本信息 Panel -->
-      <app-panel title="基本信息">
-        <template #buttons>
-          <el-button-group>
-            <el-button v-if="!detail.isEditing" :disabled="!detail.data?.$action?.edit" :icon="Check" type="primary" @click="detail.startEdit()">编辑</el-button>
-            <el-button v-if="detail.isEditing" :icon="Check" type="success" @click="handleSave()">保存</el-button>
-            <el-button v-if="detail.isEditing" :icon="Back" @click="handleCancelEdit()">取消</el-button>
-          </el-button-group>
-        </template>
-        
-        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data">
-          <div class="grid grid-cols-2">
-            <!-- 客户：必填 -->
-            <el-form-item :rules="[{required:true}]" label="客户" prop="customerId">
-              <customer-select-v2 v-model="detail.data.customerId" v-model:customer="detail.data.customer"/>
-            </el-form-item>
-            <!-- 日期：必填 -->
-            <el-form-item :rules="[{required:true}]" label="日期" prop="orderDate">
-              <el-date-picker v-model="detail.data.orderDate" type="date" value-format="YYYY-MM-DD"/>
-            </el-form-item>
-          </div>
-        </el-form>
-      </app-panel>
-      
-      <!-- Tabs：明细/费用 -->
-      <el-tabs type="border-card">
-        <el-tab-pane label="明细">
-          <!-- 子组件：传递聚合根 DTO，@saved 触发父组件刷新 -->
-          <xxx-items :xxx="detail.data" @saved="load"/>
-        </el-tab-pane>
-        <el-tab-pane label="费用">
-          <xxx-fees :xxx="detail.data" @saved="load"/>
-        </el-tab-pane>
-      </el-tabs>
-    </div>
-  </app-page>
-</template>
 ```
 
 ---

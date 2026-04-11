@@ -18,6 +18,80 @@
 > 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
 
 ```vue
+<template>
+  <!-- === 6. 列表页：有 id 时隐藏 === -->
+  <app-page v-show="!id">
+    <app-grid-view :grid="grid" pagination query-form-label-width="5em" show-query-form @query="query">
+      <!-- 查询表单 -->
+      <template #form>
+        <app-grid-param label="编号">
+          <el-input v-model="params.query.no" clearable placeholder="请输入编号"/>
+        </app-grid-param>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="params.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.XxxStatus" clearable placeholder="全部"/>
+        </app-grid-param>
+      </template>
+      
+      <!-- 工具栏 -->
+      <template #title>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
+      </template>
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
+      </template>
+      
+      <!-- 表格 -->
+      <template #data>
+        <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
+          <!-- 编号：点击打开详情页 -->
+          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpen)"/>
+          <!-- 状态：字典列 -->
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.XxxStatus)"/>
+          <!-- 客户：关联对象 -->
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
+          
+          <!-- 操作列 -->
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="150">
+            <el-button-group>
+              <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
+              <el-button :disabled="!row.$action?.delete" :icon="Delete" @click="handleDelete(row)"/>
+            </el-button-group>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+    
+    <!-- === 7. 创建弹窗 === -->
+    <app-editor-window :editor="creator" title="创建 XXX" width="1000px">
+      <app-editor-view :editor="creator" show-logs @save="save">
+        <el-form ref="formRef" :model="creator.data" label-width="10em" @submit.prevent>
+          <div class="grid grid-cols-2 pt-8 pr-12">
+            <!-- 客户：必填 -->
+            <el-form-item :rules="[{required:true}]" label="客户" prop="customerId">
+              <customer-select-v2 v-model="creator.data.customerId"/>
+            </el-form-item>
+            <!-- 日期：必填 -->
+            <el-form-item :rules="[{required:true}]" label="日期" prop="orderDate">
+              <el-date-picker v-model="creator.data.orderDate" type="date" value-format="YYYY-MM-DD"/>
+            </el-form-item>
+          </div>
+        </el-form>
+        
+        <div class="text-center">
+          <el-button :loading="creator.isLoading" type="primary" @click="save">保存</el-button>
+        </div>
+      </app-editor-view>
+    </app-editor-window>
+  </app-page>
+  
+  <!-- === 8. 详情页：有 id 时显示 === -->
+  <xxx-edit v-if="id" :id="id" @deleted="backToList"/>
+</template>
+
 <script setup lang="ts">
 // === 1. 引入依赖 ===
 import { onMounted, useTemplateRef } from "vue"
@@ -112,80 +186,6 @@ const handleCopy = async (row: XxxDto) => {
 
 onMounted(query)
 </script>
-
-<template>
-  <!-- === 6. 列表页：有 id 时隐藏 === -->
-  <app-page v-show="!id">
-    <app-grid-view :grid="grid" pagination query-form-label-width="5em" show-query-form @query="query">
-      <!-- 查询表单 -->
-      <template #form>
-        <app-grid-param label="编号">
-          <el-input v-model="params.query.no" clearable placeholder="请输入编号"/>
-        </app-grid-param>
-        <app-grid-param label="客户">
-          <customer-select-v2 v-model="params.query.customerId" clearable placeholder="全部"/>
-        </app-grid-param>
-        <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.XxxStatus" clearable placeholder="全部"/>
-        </app-grid-param>
-      </template>
-      
-      <!-- 工具栏 -->
-      <template #title>
-        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
-      </template>
-      <template #buttons>
-        <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
-        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
-      </template>
-      
-      <!-- 表格 -->
-      <template #data>
-        <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
-          <!-- 编号：点击打开详情页 -->
-          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpen)"/>
-          <!-- 状态：字典列 -->
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.XxxStatus)"/>
-          <!-- 客户：关联对象 -->
-          <el-table-column label="客户" prop="customer.shortName" width="130"/>
-          
-          <!-- 操作列 -->
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="150">
-            <el-button-group>
-              <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
-              <el-button :disabled="!row.$action?.delete" :icon="Delete" @click="handleDelete(row)"/>
-            </el-button-group>
-          </el-table-column>
-        </el-table>
-      </template>
-    </app-grid-view>
-    
-    <!-- === 7. 创建弹窗 === -->
-    <app-editor-window :editor="creator" title="创建 XXX" width="1000px">
-      <app-editor-view :editor="creator" show-logs @save="save">
-        <el-form ref="formRef" :model="creator.data" label-width="10em" @submit.prevent>
-          <div class="grid grid-cols-2 pt-8 pr-12">
-            <!-- 客户：必填 -->
-            <el-form-item :rules="[{required:true}]" label="客户" prop="customerId">
-              <customer-select-v2 v-model="creator.data.customerId"/>
-            </el-form-item>
-            <!-- 日期：必填 -->
-            <el-form-item :rules="[{required:true}]" label="日期" prop="orderDate">
-              <el-date-picker v-model="creator.data.orderDate" type="date" value-format="YYYY-MM-DD"/>
-            </el-form-item>
-          </div>
-        </el-form>
-        
-        <div class="text-center">
-          <el-button :loading="creator.isLoading" type="primary" @click="save">保存</el-button>
-        </div>
-      </app-editor-view>
-    </app-editor-window>
-  </app-page>
-  
-  <!-- === 8. 详情页：有 id 时显示 === -->
-  <xxx-edit v-if="id" :id="id" @deleted="backToList"/>
-</template>
 ```
 
 ---
