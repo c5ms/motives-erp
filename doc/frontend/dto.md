@@ -11,6 +11,7 @@
 | 一个聚合根一个 DTO 文件 | 放在 `application/model/dto/XxxDto.ts` |
 | 全部字段可选 | 使用 `?` |
 | 外键与嵌套成对 | `xxxId?: number` + `xxx?: Partial<XxxDto>` |
+| 禁止创建独立 Vo 文件 | 前端不需要 `XxxVo.ts`，用 `Partial<XxxDto>` |
 | `$action` 字段名固定 | 与后端 `@JsonProperty(value = "$action")` 对应 |
 | `$action` 是简单 boolean | 不是 `{ allow: boolean }` 对象 |
 
