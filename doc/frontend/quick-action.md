@@ -16,6 +16,10 @@
 > 从详情页发起跨页面操作，创建关联数据。
 
 ```vue
+<template>
+  <el-button type="primary" @click="handleQuickCreate">快速创建</el-button>
+</template>
+
 <script setup lang="ts">
 // === 1. 引入依赖 ===
 import { useRouter } from "vue-router"
@@ -37,10 +41,6 @@ const handleQuickCreate = () => {
   router.push('/xxx/mgr')
 }
 </script>
-
-<template>
-  <el-button type="primary" @click="handleQuickCreate">快速创建</el-button>
-</template>
 ```
 
 ---

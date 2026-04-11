@@ -1,7 +1,0 @@
-schema: spec-driven
-
-projectFiles:
-  - AGENTS.md
-  - doc/frontend/*.md
-  - doc/backend/*.md
-

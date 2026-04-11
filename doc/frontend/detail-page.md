@@ -13,11 +13,10 @@
 
 ---
 
-## 完整代码示例
+## 代码示例
 
 > **文件路径**：`application/view/domain/xxx/XxxEdit.vue`
->
-> 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
+
 
 ```vue
 <template>
@@ -216,6 +215,18 @@ onMounted(load)
 > **应用场景**：详情页内打开弹窗添加数据（如收料明细）
 
 ```vue
+<template>
+  <!-- 弹窗组件：注意 ref 和 @success -->
+  <xxx-add-dialog
+    ref="addDialogRef"
+    :xxx-id="detail.data?.id"
+    :entry="addDialog.currentEntry"
+    @success="handleAddSuccess"/>
+  
+  <!-- 触发按钮 -->
+  <el-button :icon="Plus" @click="handleOpenAddDialog(entry)">添加</el-button>
+</template>
+
 <script setup lang="ts">
 // === 1. 弹窗 ref（关键）===
 const addDialogRef = ref<InstanceType<typeof XxxAddDialog>>()
@@ -235,18 +246,6 @@ const handleAddSuccess = async () => {
   emit('saved')
 }
 </script>
-
-<template>
-  <!-- 弹窗组件：注意 ref 和 @success -->
-  <xxx-add-dialog
-    ref="addDialogRef"
-    :xxx-id="detail.data?.id"
-    :entry="addDialog.currentEntry"
-    @success="handleAddSuccess"/>
-  
-  <!-- 触发按钮 -->
-  <el-button :icon="Plus" @click="handleOpenAddDialog(entry)">添加</el-button>
-</template>
 ```
 
 ---
@@ -256,6 +255,16 @@ const handleAddSuccess = async () => {
 > **应用场景**：详情页需要加载并显示关联实体（如收料单显示合同信息）
 
 ```vue
+<template>
+  <!-- 显示关联实体信息 -->
+  <app-panel :is-loading="contractLoading">
+    <el-descriptions v-if="contract" :column="4" border>
+      <el-descriptions-item label="合同编号">{{ contract.no }}</el-descriptions-item>
+      <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
+    </el-descriptions>
+  </app-panel>
+</template>
+
 <script setup lang="ts">
 // === 1. 关联实体 ref（关键）===
 const contract = ref<ContractDto | null>(null)
@@ -290,16 +299,6 @@ watch(
   {immediate: true}
 )
 </script>
-
-<template>
-  <!-- 显示关联实体信息 -->
-  <app-panel :is-loading="contractLoading">
-    <el-descriptions v-if="contract" :column="4" border>
-      <el-descriptions-item label="合同编号">{{ contract.no }}</el-descriptions-item>
-      <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
-    </el-descriptions>
-  </app-panel>
-</template>
 ```
 
 ---

@@ -10,11 +10,40 @@
 
 ---
 
-## 完整代码示例
+## 代码示例
 
 > **文件路径**：`application/view/manager/XxxMgr.vue`
 
 ```vue
+<template>
+  <!-- === 2. 列表操作列：多按钮（关键）=== -->
+  <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+    <el-button-group>
+      <!-- 提交：只有 DRAFT 状态可操作 -->
+      <el-button v-if="XxxService.canSubmit(row)" :icon="Upload" @click="handleSubmit(row)"/>
+      <!-- 启用：只有 DISABLED 状态可操作 -->
+      <el-button v-if="XxxService.canEnable(row)" :icon="Check" @click="handleEnable(row)"/>
+      <!-- 停用：只有 ENABLED 状态可操作 -->
+      <el-button v-if="XxxService.canDisable(row)" :icon="Close" @click="handleDisable(row)"/>
+      <!-- 删除：只有 DRAFT 状态可操作 -->
+      <el-button :disabled="!XxxService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
+    </el-button-group>
+  </el-table-column>
+  
+  <!-- === 3. 弹窗内多按钮（关键）=== -->
+  <app-editor-window :editor="editor">
+    <template #buttons>
+      <el-button-group>
+        <el-button :disabled="!XxxService.canEdit(editor.data)" :icon="Check" @click="save">保存</el-button>
+        <el-button :disabled="!XxxService.canSubmit(editor.data)" :icon="Upload" @click="handleSubmit(editor.data)">提交</el-button>
+        <el-button :disabled="!XxxService.canEnable(editor.data)" :icon="Check" @click="handleEnable(editor.data)">启用</el-button>
+        <el-button :disabled="!XxxService.canDisable(editor.data)" :icon="Close" @click="handleDisable(editor.data)">停用</el-button>
+        <el-button :disabled="!XxxService.canDelete(editor.data)" :icon="Delete" @click="handleDelete(editor.data)">删除</el-button>
+      </el-button-group>
+    </template>
+  </app-editor-window>
+</template>
+
 <script setup lang="ts">
 import XxxService from "@/application/service/XxxService"
 import XxxStatus from "@/application/model/enums/XxxStatus"
@@ -59,35 +88,6 @@ const handleDisable = async (row: XxxDto) => {
   }
 }
 </script>
-
-<template>
-  <!-- === 2. 列表操作列：多按钮（关键）=== -->
-  <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
-    <el-button-group>
-      <!-- 提交：只有 DRAFT 状态可操作 -->
-      <el-button v-if="XxxService.canSubmit(row)" :icon="Upload" @click="handleSubmit(row)"/>
-      <!-- 启用：只有 DISABLED 状态可操作 -->
-      <el-button v-if="XxxService.canEnable(row)" :icon="Check" @click="handleEnable(row)"/>
-      <!-- 停用：只有 ENABLED 状态可操作 -->
-      <el-button v-if="XxxService.canDisable(row)" :icon="Close" @click="handleDisable(row)"/>
-      <!-- 删除：只有 DRAFT 状态可操作 -->
-      <el-button :disabled="!XxxService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
-    </el-button-group>
-  </el-table-column>
-  
-  <!-- === 3. 弹窗内多按钮（关键）=== -->
-  <app-editor-window :editor="editor">
-    <template #buttons>
-      <el-button-group>
-        <el-button :disabled="!XxxService.canEdit(editor.data)" :icon="Check" @click="save">保存</el-button>
-        <el-button :disabled="!XxxService.canSubmit(editor.data)" :icon="Upload" @click="handleSubmit(editor.data)">提交</el-button>
-        <el-button :disabled="!XxxService.canEnable(editor.data)" :icon="Check" @click="handleEnable(editor.data)">启用</el-button>
-        <el-button :disabled="!XxxService.canDisable(editor.data)" :icon="Close" @click="handleDisable(editor.data)">停用</el-button>
-        <el-button :disabled="!XxxService.canDelete(editor.data)" :icon="Delete" @click="handleDelete(editor.data)">删除</el-button>
-      </el-button-group>
-    </template>
-  </app-editor-window>
-</template>
 ```
 
 ---

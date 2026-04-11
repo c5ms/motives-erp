@@ -15,6 +15,10 @@
 > **适用场景**：字段少、无复杂关联、无需生成新编号
 
 ```vue
+<template>
+  <el-button :icon="CopyDocument" @click="handleCopy(row)">复制</el-button>
+</template>
+
 <script setup lang="ts">
 import XEUtils from "xe-utils/ctor"
 import XxxStatus from "@/application/model/enums/XxxStatus"
@@ -37,10 +41,6 @@ const handleCopy = (row: XxxDto) => {
   editor.edit(cloned)
 }
 </script>
-
-<template>
-  <el-button :icon="CopyDocument" @click="handleCopy(row)">复制</el-button>
-</template>
 ```
 
 ---
@@ -50,6 +50,10 @@ const handleCopy = (row: XxxDto) => {
 > **适用场景**：字段多、有复杂关联、需要生成新编号、需要后端业务逻辑
 
 ```vue
+<template>
+  <el-button :icon="CopyDocument" @click="handleCopy(row)">复制</el-button>
+</template>
+
 <script setup lang="ts">
 const handleCopy = async (row: XxxDto) => {
   await Notifier.messageConfirm('确定复制？')
@@ -64,10 +68,6 @@ const handleCopy = async (row: XxxDto) => {
   }
 }
 </script>
-
-<template>
-  <el-button :icon="CopyDocument" @click="handleCopy(row)">复制</el-button>
-</template>
 ```
 
 ---

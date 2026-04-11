@@ -11,13 +11,66 @@
 
 ---
 
-## 完整代码示例
+## 代码示例
 
 > **文件路径**：`application/view/domain/xxx/XxxItems.vue`
->
-> 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
+
 
 ```vue
+<template>
+  <app-panel title="明细列表">
+    <!-- === 10. 工具栏 === -->
+    <template #buttons>
+      <el-button :disabled="!canEdit" :icon="Plus" @click="handleAdd()">新增</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" @click="cancelEdit()">取消</el-button>
+    </template>
+
+    <!-- === 11. 表格 === -->
+    <el-table :data="editableItems" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
+      <!-- 状态列 -->
+      <el-table-column v-slot="{row}" align="center" label="状态" width="60">
+        <app-array-editor-state :item="row"/>
+      </el-table-column>
+
+      <!-- 名称：文本编辑 -->
+      <el-table-column v-slot="{row}" label="名称">
+        <rich-cell-editor 
+          v-model="row.item.name" 
+          :is-editing="row.isEditing && canEdit" 
+          type="text" 
+          @change="markChanged(row)"/>
+      </el-table-column>
+
+      <!-- 金额：数字编辑 -->
+      <el-table-column v-slot="{row}" align="right" label="金额">
+        <rich-cell-editor 
+          v-model="row.item.amount" 
+          :is-editing="row.isEditing && canEdit" 
+          :precision="2" 
+          type="number" 
+          @change="markChanged(row)"/>
+      </el-table-column>
+
+      <!-- 启用：布尔编辑 -->
+      <el-table-column v-slot="{row}" align="center" label="启用">
+        <rich-cell-checkbox 
+          v-model="row.item.enabled" 
+          :is-editing="row.isEditing && canEdit" 
+          @change="markChanged(row)"/>
+      </el-table-column>
+
+      <!-- 操作列 -->
+      <el-table-column v-slot="{row}" align="center" label="操作" width="130">
+        <el-button-group>
+          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" @click="startEdit(row)"/>
+          <el-button :disabled="!canEdit" :icon="Delete" @click="markDeleted(row)"/>
+        </el-button-group>
+      </el-table-column>
+    </el-table>
+  </app-panel>
+</template>
+
 <script setup lang="ts">
 // === 1. 引入依赖 ===
 import { watch, computed } from 'vue'
@@ -144,60 +197,6 @@ const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>
-
-<template>
-  <app-panel title="明细列表">
-    <!-- === 10. 工具栏 === -->
-    <template #buttons>
-      <el-button :disabled="!canEdit" :icon="Plus" @click="handleAdd()">新增</el-button>
-      <el-button v-if="isAnyEditing" :icon="Check" type="success" @click="saveAll()">保存</el-button>
-      <el-button v-if="isAnyEditing" :icon="Back" @click="cancelEdit()">取消</el-button>
-    </template>
-
-    <!-- === 11. 表格 === -->
-    <el-table :data="editableItems" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
-      <!-- 状态列 -->
-      <el-table-column v-slot="{row}" align="center" label="状态" width="60">
-        <app-array-editor-state :item="row"/>
-      </el-table-column>
-
-      <!-- 名称：文本编辑 -->
-      <el-table-column v-slot="{row}" label="名称">
-        <rich-cell-editor 
-          v-model="row.item.name" 
-          :is-editing="row.isEditing && canEdit" 
-          type="text" 
-          @change="markChanged(row)"/>
-      </el-table-column>
-
-      <!-- 金额：数字编辑 -->
-      <el-table-column v-slot="{row}" align="right" label="金额">
-        <rich-cell-editor 
-          v-model="row.item.amount" 
-          :is-editing="row.isEditing && canEdit" 
-          :precision="2" 
-          type="number" 
-          @change="markChanged(row)"/>
-      </el-table-column>
-
-      <!-- 启用：布尔编辑 -->
-      <el-table-column v-slot="{row}" align="center" label="启用">
-        <rich-cell-checkbox 
-          v-model="row.item.enabled" 
-          :is-editing="row.isEditing && canEdit" 
-          @change="markChanged(row)"/>
-      </el-table-column>
-
-      <!-- 操作列 -->
-      <el-table-column v-slot="{row}" align="center" label="操作" width="130">
-        <el-button-group>
-          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" @click="startEdit(row)"/>
-          <el-button :disabled="!canEdit" :icon="Delete" @click="markDeleted(row)"/>
-        </el-button-group>
-      </el-table-column>
-    </el-table>
-  </app-panel>
-</template>
 ```
 
 ---

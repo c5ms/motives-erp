@@ -11,11 +11,10 @@
 
 ---
 
-## 完整代码示例
+## 代码示例
 
 > **文件路径**：`application/view/manager/XxxMgr.vue`
->
-> 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
+
 
 ```vue
 <template>

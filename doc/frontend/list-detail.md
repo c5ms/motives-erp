@@ -11,11 +11,10 @@
 
 ---
 
-## 完整代码示例
+## 代码示例
 
 > **文件路径**：`application/view/manager/XxxMgr.vue`
->
-> 直接复制改业务字段名即可使用，关键点已用 `===` 注释标记。
+
 
 ```vue
 <template>
@@ -206,6 +205,13 @@ onMounted(query)
 > **应用场景**：选择器选择后自动预填关联数据
 
 ```vue
+<template>
+  <!-- 选择器：注意 @select 事件 -->
+  <supplier-select-v2 
+    v-model="creator.data.supplierId" 
+    @select="handleSupplierSelect"/>
+</template>
+
 <script setup lang="ts">
 // === 选择器选择回调（关键）===
 const handleSupplierSelect = (supplier: SupplierDto | null) => {
@@ -225,13 +231,6 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
   }
 }
 </script>
-
-<template>
-  <!-- 选择器：注意 @select 事件 -->
-  <supplier-select-v2 
-    v-model="creator.data.supplierId" 
-    @select="handleSupplierSelect"/>
-</template>
 ```
 
 ---
@@ -241,17 +240,6 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
 > **应用场景**：选择器选择后显示关联信息，确认选择正确
 
 ```vue
-<script setup lang="ts">
-// === 关联实体 ref（关键）===
-const selectedContract = ref<ContractDto | null>(null)
-
-// === 选择器选择回调 ===
-const handleSelectContract = (contract: ContractDto | null) => {
-  selectedContract.value = contract
-  creator.data.contractId = contract?.id  // 同时设置 ID
-}
-</script>
-
 <template>
   <!-- 选择器：注意 @select 事件 -->
   <material-purchase-contract-select 
@@ -267,6 +255,17 @@ const handleSelectContract = (contract: ContractDto | null) => {
     </div>
   </el-form-item>
 </template>
+
+<script setup lang="ts">
+// === 关联实体 ref（关键）===
+const selectedContract = ref<ContractDto | null>(null)
+
+// === 选择器选择回调 ===
+const handleSelectContract = (contract: ContractDto | null) => {
+  selectedContract.value = contract
+  creator.data.contractId = contract?.id  // 同时设置 ID
+}
+</script>
 ```
 
 ---
