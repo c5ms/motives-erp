@@ -267,19 +267,19 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 ### 后端任务
 
-- [ ] 1.1 新增 ReceiptNote.java（domain/receipt）—— 实体定义，参考 AGENTS.md 实体规范
+- [ ] 1.1 新增 ReceiptNote.java（domain/receipt）—— 实体定义，参考  xxx
 - [ ] 1.2 新增 ReceiptNoteStatus.java（domain/receipt）—— 枚举定义
-- [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考 AGENTS.md 查询规范
-- [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考 doc/backend/service.md
-- [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考 doc/backend/converter.md
-- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考 doc/backend/controller.md
+- [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考  xxx
+- [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考  xxx
+- [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考  xxx
+- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考  xxx
 
 ### 前端任务
 
-- [ ] 2.1 新增 ReceiptNote.ts（model 目录）—— DTO 定义，参考 AGENTS.md 数据层规范
-- [ ] 2.2 新增 receipt-note.ts（api 目录）—— API 封装，参考 AGENTS.md 数据层规范
-- [ ] 2.3 新增 ReceiptNoteMgr.vue（view/manager 目录）—— 简单页面，参考 page-simple.md
-- [ ] 2.4 新增 ReceiptNoteEdit.vue（view/domain 目录）—— 详情页，参考 page-advanced.md
+- [ ] 2.1 新增 ReceiptNote.ts（model 目录）—— DTO 定义，参考  xxx
+- [ ] 2.2 新增 receipt-note.ts（api 目录）—— API 封装，参考   xxx
+- [ ] 2.3 新增 ReceiptNoteMgr.vue（view/manager 目录）—— 简单页面，参考  xxx
+- [ ] 2.4 新增 ReceiptNoteEdit.vue（view/domain 目录）—— 详情页，参考  xxx
 
 ### 验证任务
 
