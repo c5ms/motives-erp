@@ -95,7 +95,7 @@
 import { onMounted, useTemplateRef } from "vue"
 import { Plus, Delete, Search, RefreshLeft } from "@element-plus/icons-vue"
 import type { FormInstance } from "element-plus"
-import AppPage from "@/framework/component/AppPage.vue"
+import AppPage from "@/framework/layout/AppPage.vue"
 import AppGridView from "@/framework/component/AppGridView.vue"
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue"
 import AppEditorView from "@/framework/component/AppEditorView.vue"

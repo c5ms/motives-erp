@@ -248,11 +248,14 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 > **用途**：开发执行清单，每个任务可独立完成并验证。
 
-**任务生成规则**：
-- 格式：`- [ ] X.Y 任务描述`（分组编号 + 任务编号）
-- 粒度：一个任务 = 一个代码文件或一个验证操作
-- 顺序：按依赖排序（实体 → Repository → Service → Controller → 前端）
-- 具体：包含文件名、位置、操作
+### 任务生成前置步骤
+
+1. **先查阅既有范式**：使用 `gitnexus_query` 和 `AGENTS.md` 场景索引了解现有代码风格
+2. **符合范式则引用**：任务描述中标注参考文档，如"参考 page-simple.md"
+
+**修改类型**：新增 / 修改 / 引用
+
+**任务格式**：`- [ ] X.Y [操作类型] [文件名]（[目录]）—— [参考文档（可选）]`
 
 > **重要**：以下仅为**格式参考示例**，实际任务需根据「3.1 实体设计」章节的具体内容生成。
 > 必须将示例中的 ReceiptNote 替换为实际实体名，方法列表根据实际业务需求填写。
@@ -264,19 +267,19 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 ### 后端任务
 
-- [ ] 1.1 创建实体类 ReceiptNote.java（domain/receipt）
-- [ ] 1.2 创建枚举 ReceiptNoteStatus.java（domain/receipt）
-- [ ] 1.3 创建 Repository ReceiptNoteRepository.java
-- [ ] 1.4 创建 Service ReceiptNoteService.java（含 save、query、complete 方法）
-- [ ] 1.5 创建 Converter ReceiptNoteConverter.java
-- [ ] 1.6 创建 Controller ReceiptNoteController.java（/api/receipt-notes）
+- [ ] 1.1 新增 ReceiptNote.java（domain/receipt）—— 实体定义，参考 AGENTS.md 实体规范
+- [ ] 1.2 新增 ReceiptNoteStatus.java（domain/receipt）—— 枚举定义
+- [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考 AGENTS.md 查询规范
+- [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考 doc/backend/service.md
+- [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考 doc/backend/converter.md
+- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考 doc/backend/controller.md
 
 ### 前端任务
 
-- [ ] 2.1 创建 DTO ReceiptNote.ts（model 目录）
-- [ ] 2.2 创建 API receipt-note.ts（api 目录）
-- [ ] 2.3 创建列表页 ReceiptNoteMgr.vue（view/manager 目录）
-- [ ] 2.4 创建详情页 ReceiptNoteEdit.vue（view/domain 目录）
+- [ ] 2.1 新增 ReceiptNote.ts（model 目录）—— DTO 定义，参考 AGENTS.md 数据层规范
+- [ ] 2.2 新增 receipt-note.ts（api 目录）—— API 封装，参考 AGENTS.md 数据层规范
+- [ ] 2.3 新增 ReceiptNoteMgr.vue（view/manager 目录）—— 简单页面，参考 page-simple.md
+- [ ] 2.4 新增 ReceiptNoteEdit.vue（view/domain 目录）—— 详情页，参考 page-advanced.md
 
 ### 验证任务
 
@@ -285,4 +288,4 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 ---
 
-> **实际任务生成**：根据本方案的「3.1 实体设计」章节，替换上述示例中的实体名、方法、API路径等，生成实际可执行的任务清单。
+> **实际任务生成**：根据本方案的「3.1 实体设计」章节，替换上述示例中的实体名、方法、API路径等，生成实际可执行的任务清单。每个任务必须标注操作类型（新增/修改/引用）和开发范式引用。
