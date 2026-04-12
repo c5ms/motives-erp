@@ -1,34 +1,30 @@
 # [模块名称] 设计方案
 
 > **简化规则**：以下章节按需填写，无相关内容时跳过并在文档中注明"不涉及"。
-> - 无状态流转 → 跳过 3.2 状态设计
+> - 无状态流转 → 状态流转图可跳过，业务规则表仍需填写字段校验规则
 > - 无上下游交互 → 2.2 依赖图简化为文字描述
 > - 单实体变更 → 可合并章节
-> - 无新增接口 → 跳过 3.4 接口设计
+> - 无新增接口 → 跳过 3.3 接口设计
 
 ---
 
-## 1. 需求背景
+## 1. 业务目标
 
-> **用途**：明确为什么要做、达成什么目标、边界在哪里。
+> **用途**：明确为什么要做、达成什么目标、影响哪些系统。
 
-### 1.1 背景
+### 1.1 业务现状
 
-[业务背景描述：当前问题、痛点、触发原因]
+[一句话描述当前业务痛点或问题]
 
-### 1.2 目标
+### 1.2 业务目标
 
 [期望达成的业务目标，如：提升效率、减少错误、支持新业务场景]
 
-### 1.3 范围
+### 1.3 影响范围
 
-**做什么**：
-- [功能点1]
-- [功能点2]
-- ...
-
-**不做什么**：
-- [明确排除的范围，避免蔓延]
+**功能边界**：[本次新增或修改的功能点]
+**系统影响**：[对现有系统的影响，如：菜单、权限、通知]
+**明确排除**：[不做什么，避免蔓延]
 
 ---
 
@@ -73,158 +69,71 @@ graph LR
 
 #### [实体名称]
 
-**设计说明**：[为什么要设计/调整这个实体，解决什么业务问题]
+[实体的业务定位，解决什么业务问题]
 
-```java
-@Entity
-public class [实体名] extends AbstractDomainRoot {
+**属性**：
 
-    // 新增：[属性的业务含义、与其他实体的关系]
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "[字段名]")
-    private [类型] [属性名];
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| [属性1] | [类型] | [业务含义] |
+| [属性2] | [类型] | [业务含义] |
 
-    // 新增：[行为的作用、调用时机]
-    public [返回类型] [方法名]() {
-        // 简单实现逻辑（可选）
-    }
-}
-```
+**行为**（涉及状态流转时填写）：
+
+- [行为1]：[业务结果]
+- [行为2]：[业务结果]
 
 ---
 
-> **以下为参考示例（采购单完善模块），请根据实际模块独立设计，不要复制粘贴。**
+> **示例**：
+> 
+> #### Equipment（设备）
+> 
+> 设备台账的核心实体，记录设备基本信息和状态。
+> 
+> **属性**：
+> 
+> | 属性 | 类型 | 说明 |
+> |------|------|------|
+> | code | 字符串 | 设备编号，唯一标识 |
+> | name | 字符串 | 设备名称 |
+> | category | 分类 | 设备分类（办公设备、生产设备等） |
+> | status | 状态 | 设备状态（草稿/可用/借用中/维护中/报废） |
+> 
+> **行为**：
+> 
+> - 提交：设备从草稿变为可用
+> - 借用：设备从可用变为借用中
+> - 归还：设备从借用中恢复为可用
 
-#### MaterialPurchaseReceiptItem（收料条目）
+### 3.2 业务规则
 
-**设计说明**：支持采购单场景的收料关联，让采购单生成的物料需求能够走合同收料流程。
-
-```java
-@Entity
-public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
-
-    // 新增：采购单场景的物料需求来源，与大货场景的生产需求互斥
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_request_id")
-    private MaterialRequest materialRequest;
-
-    // 新增：采购单场景的采购安排，用于跟踪收料进度
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_purchase_schedule_id")
-    private MaterialPurchaseSchedule materialPurchaseSchedule;
-
-    // 新增：场景判断，识别当前是采购单场景还是大货场景
-    public boolean isPurchaseOrderScenario() {
-        return materialRequest != null && materialPurchaseSchedule != null;
-    }
-
-    // 新增：场景完整性校验，确保同一场景的关联属性完整填写
-    @PrePersist
-    @PreUpdate
-    public void tidy() {
-        if (isPurchaseOrderScenario() && isProductionScenario()) {
-            throw new IllegalStateException("采购单场景与大货场景不能同时存在");
-        }
-    }
-}
-```
-
----
-
-#### MaterialPurchaseSchedule（采购安排）
-
-**设计说明**：跟踪采购安排的收料进度，支持多次收料和收料完成判断。
-
-```java
-@Entity
-public class MaterialPurchaseSchedule extends AbstractDomainRoot {
-
-    // 新增：累计已收料数量，用于判断是否完成收料
-    @Column(name = "received_qty", precision = 19, scale = 4)
-    private BigDecimal receivedQty = BigDecimal.ZERO;
-
-    // 新增：开始收料，从合同生效转为部分收料
-    public void markReceiving(BigDecimal firstReceivedQty) {
-        AssertionUtils.must(this.status == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE, 
-            "只有合同生效状态才能开始收料");
-        this.status = MaterialPurchaseScheduleStatus.RECEIVING;
-        this.receivedQty = firstReceivedQty;
-    }
-
-    // 新增：追加收料，累加收料数量并自动判断是否完成
-    public void updateReceivedQty(BigDecimal additionalQty) {
-        this.receivedQty = this.receivedQty.add(additionalQty);
-        if (this.receivedQty.compareTo(this.purchaseQuantity) >= 0) {
-            this.status = MaterialPurchaseScheduleStatus.RECEIVED;
-        }
-    }
-}
-```
-
----
-
-#### MaterialPurchaseScheduleStatus（采购安排状态）
-
-**设计说明**：新增收料状态，支持收料进度跟踪。
-
-```java
-public enum MaterialPurchaseScheduleStatus implements DomainEnum {
-    
-    CONTRACT_PENDING,    // 待合同
-    CONTRACT_DRAFT,      // 合同草稿
-    CONTRACT_EFFECTIVE,  // 合同生效
-    
-    RECEIVING,           // 新增：部分收料，已开始收料但未完成
-    RECEIVED;            // 新增：收料完成，已收数量达到采购数量
-}
-```
-
-> **参考示例结束。**
-
-### 3.2 状态设计（涉及状态流转时填写）
-
-> **适用条件**：实体有明确状态枚举和流转规则时才填写。
-> **不适用场景**：无状态实体、简单启用/禁用标记（Boolean字段）。
-
-**状态流转图**：
+**状态流转**（涉及状态流转时填写）：
 
 ```
-[待合同] --关联合同--> [合同草稿] --合同生效--> [合同生效]
-                           |                      |
-                           +--撤销合同--> [待合同]  |
-                                                  |
-                          [合同生效] --首次收料--> [部分收料]
-                                                  |
-                          [部分收料] --追加收料--> [收料完成]
+[状态1] --操作A--> [状态2] --操作B--> [状态3]
+              ↓
+           [异常状态]
 ```
 
-**状态明细表**：
+**业务规格**：
 
-| 状态值 | 含义 | 可执行操作 | 说明 |
-|--------|------|------------|------|
-| CONTRACT_PENDING | 待合同 | 关联合同 | 采购安排已生成，等待关联合同 |
-| CONTRACT_EFFECTIVE | 合同生效 | 收料、撤销合同 | 合同已生效，可以进行收料 |
-| RECEIVING | 部分收料 | 追加收料 | 已开始收料，但未完成 |
-| RECEIVED | 收料完成 | 无 | 收料数量已达采购数量（终态） |
+#### [操作名称]
 
-**流转规则表**：
+[业务语言描述：做了这个操作后，业务会发生什么变化]
 
-| 动作 | 前置状态 | 目标状态 | 业务规则 |
-|------|----------|----------|----------|
-| 首次收料 | CONTRACT_EFFECTIVE | RECEIVING | 收料数量 > 0 |
-| 追加收料 | RECEIVING | RECEIVING/RECEIVED | 已收数量≥采购数量时自动转为 RECEIVED |
-| 撤销合同 | CONTRACT_EFFECTIVE | CONTRACT_PENDING | 无未完成收料 |
+> **示例**：
+> 
+> #### 提交设备
+> 设备编号必须唯一。设备从草稿状态变为可用状态，可以开始借用。
+> 
+> #### 借用设备
+> 只有可用状态的设备才能借用。自动创建借用记录，记录借用人和借用时间。设备状态变为借用中。
+> 
+> #### 归还设备
+> 只有借用中的设备才能归还。记录归还时间。设备状态恢复为可用。
 
-### 3.3 业务规则
-
-> **业务规则必须表格形式，确保规则清晰、可追溯**。
-
-| 规则名称 | 规则描述 | 校验时机 | 实现位置 |
-|----------|----------|----------|----------|
-| [规则1] | [描述] | [提交时/保存时] | [Service/实体/Controller] |
-| [规则2] | [描述] | [提交时/保存时] | [Service/实体/Controller] |
-
-### 3.4 接口设计（涉及新接口时填写）
+### 3.3 接口设计（涉及新接口时填写）
 
 > **只列出 API 端点和作用，不需要 DTO 设计**。
 
@@ -244,48 +153,32 @@ public enum MaterialPurchaseScheduleStatus implements DomainEnum {
 
 ---
 
-## 5. 实施任务
+## 5. 功能验收清单
 
-> **用途**：开发执行清单，每个任务可独立完成并验证。
+> **用途**：交付验收标准，具体实现方式由开发阶段决定。
 
-### 任务生成前置步骤
+### 后端功能
 
-1. **先查阅既有范式**：使用 `gitnexus_query` 和 `AGENTS.md` 场景索引了解现有代码风格
-2. **符合范式则引用**：任务描述中标注参考文档，如"参考 page-simple.md"
+- [ ] [功能项1]：[验收标准]
+- [ ] [功能项2]：[验收标准]
 
-**修改类型**：新增 / 修改 / 引用
+### 前端功能
 
-**任务格式**：`- [ ] X.Y [操作类型] [文件名]（[目录]）—— [参考文档（可选）]`
-
-> **重要**：以下仅为**格式参考示例**，实际任务需根据「3.1 实体设计」章节的具体内容生成。
-> 必须将示例中的 ReceiptNote 替换为实际实体名，方法列表根据实际业务需求填写。
-> **禁止直接复制示例任务**。
+- [ ] [功能项1]：[验收标准]
+- [ ] [功能项2]：[验收标准]
 
 ---
 
-**格式参考示例**（以收料单模块为例）：
-
-### 后端任务
-
-- [ ] 1.1 新增 ReceiptNote.java（domain/receipt）—— 实体定义，参考  xxx
-- [ ] 1.2 新增 ReceiptNoteStatus.java（domain/receipt）—— 枚举定义
-- [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考  xxx
-- [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考  xxx
-- [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考  xxx
-- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考  xxx
-
-### 前端任务
-
-- [ ] 2.1 新增 ReceiptNote.ts（model 目录）—— DTO 定义，参考  xxx
-- [ ] 2.2 新增 receipt-note.ts（api 目录）—— API 封装，参考   xxx
-- [ ] 2.3 新增 ReceiptNoteMgr.vue（view/manager 目录）—— 简单页面，参考  xxx
-- [ ] 2.4 新增 ReceiptNoteEdit.vue（view/domain 目录）—— 详情页，参考  xxx
-
-### 验证任务
-
-- [ ] 3.1 后端编译验证（./mvnw clean compile -f motives-erp-service/pom.xml）
-- [ ] 3.2 前端类型验证（pnpm vue-tsc --noEmit）
-
----
-
-> **实际任务生成**：根据本方案的「3.1 实体设计」章节，替换上述示例中的实体名、方法、API路径等，生成实际可执行的任务清单。每个任务必须标注操作类型（新增/修改/引用）和开发范式引用。
+> **示例**：
+> 
+> ### 后端功能
+> 
+> - [ ] 设备分类管理：创建、编辑、启用/禁用分类，分类编码唯一
+> - [ ] 设备台账管理：创建、编辑、提交设备，设备编号唯一校验
+> - [ ] 设备借用归还：借用、归还操作，状态流转符合业务规则
+> 
+> ### 前端功能
+> 
+> - [ ] 设备分类列表页：展示分类列表，支持启用/禁用操作
+> - [ ] 设备台账列表页：展示设备列表，支持按分类、状态筛选
+> - [ ] 设备借用页面：借用操作、归还操作，显示借用历史
