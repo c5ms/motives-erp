@@ -38,34 +38,38 @@
 │  前端（Vue 3 + Element Plus + Vite）                │
 │                                                    │
 │  application/                                      │
-│  ├── view/          页面视图（manager/domain）      │
-│  ├── api/           API 封装（按资源分文件）         │
+│  ├── view/          页面视图                       │
+│  │   ├── analysis/   分析报表页（概览、趋势分析）   │
+│  │   ├── common/     公共组件（HeroHeader等）      │
+│  │   ├── domain/     业务详情页（按模块分子目录）   │
+│  │   ├── manager/    列表管理页（XxxMgr.vue）      │
+│  │   └── support/    支持组件（选择器、对话框）     │
+│  ├── api/           API 封装（按资源分文件）        │
 │  ├── model/         DTO/Query/VO/Enums             │
 │  ├── dictionary/    SysDictionary、BizDictionary   │
 │  └── common/        共享常量                        │
 │                                                    │
-│  framework/        框架层（基础设施，禁止修改）       │
+│  framework/        框架层（基础设施，禁止修改）      │
 │  ├── component/    通用组件                        │
 │  ├── util/         Hooks + 工具类                  │
 │  └── layout/       布局组件                        │
 └────────────────────────────────────────────────────┘
-                        ↓ REST API
+                         ↓ REST API
 ┌────────────────────────────────────────────────────┐
 │  后端（Spring Boot + JPA）                          │
 │                                                    │
 │  application/                                      │
-│  ├── controller/    REST 入口（参数校验、响应封装）  │
-│  ├── service/       业务用例（事务控制、权限校验）   │
-│  │   └── manager/   跨模块协调（复杂业务流程）       │
+│  ├── controller/    REST 入口（参数校验、响应封装） │
+│  ├── service/       业务用例（事务控制、权限校验）  │
+│  │   └── manager/   跨模块协调（复杂业务流程）      │
 │  ├── model/         DTO/VO/Query/Command/Action    │
 │  ├── converter/     实体 ↔ DTO 转换                │
 │  └── actions/       操作权限定义                    │
 │                                                    │
 │  domain/           领域层（业务实体、业务规则）      │
-│  ├── bulk/         大货模块                        │
-│  ├── material/     物料模块                        │
-│  ├── production/   生产模块                        │
-│  └── sys/          系统模块                        │
+│  ├── sys/          系统模块（User、Role、Dept等）   │
+│  ├── shared/       共享模块（枚举、常量、值对象）   │
+│  ├── ...           其他业务模块（可新增）           │
 │                                                    │
 │  framework/        框架层（核心基类、工具类）        │
 └────────────────────────────────────────────────────┘
@@ -127,32 +131,103 @@
 ---
 
 <!-- gitnexus:start -->
-# GitNexus — 代码智能
+# GitNexus — Code Intelligence
 
-本项目已由 GitNexus 索引为 **motives-erp**。使用 GitNexus MCP 工具理解代码、评估影响、安全导航。
+This project is indexed by GitNexus as **motives-erp** (15430 symbols, 41500 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
-> 若 GitNexus 工具提示索引过期，先在终端运行 `npx gitnexus analyze`
+> If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
-## 必须执行
+## Always Do
 
-- **编辑任何符号前，必须运行影响分析**：`gitnexus_impact({target: "symbolName", direction: "upstream"})`，并报告影响范围
-- **提交前，必须运行变更检测**：`gitnexus_detect_changes()`，验证变更只影响预期符号
+- **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
+- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
+- **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
+- When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
+- When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
 
-## 工具速查
+## When Debugging
 
-| 工具 | 使用场景 |
-|-----|---------|
-| `query` | 概念搜索 |
-| `context` | 单符号 360° 视图 |
-| `impact` | 编辑前影响分析 |
-| `detect_changes` | 提交前变更检测 |
-| `rename` | 安全多文件重命名 |
+1. `gitnexus_query({query: "<error or symptom>"})` — find execution flows related to the issue
+2. `gitnexus_context({name: "<suspect function>"})` — see all callers, callees, and process participation
+3. `READ gitnexus://repo/motives-erp/process/{processName}` — trace the full execution flow step by step
+4. For regressions: `gitnexus_detect_changes({scope: "compare", base_ref: "main"})` — see what your branch changed
 
-## 资源
+## When Refactoring
 
-| 资源 | 用途 |
-|-----|------|
-| `gitnexus://repo/motives-erp/context` | 代码库概览 |
-| `gitnexus://repo/motives-erp/processes` | 所有执行流 |
+- **Renaming**: MUST use `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})` first. Review the preview — graph edits are safe, text_search edits need manual review. Then run with `dry_run: false`.
+- **Extracting/Splitting**: MUST run `gitnexus_context({name: "target"})` to see all incoming/outgoing refs, then `gitnexus_impact({target: "target", direction: "upstream"})` to find all external callers before moving code.
+- After any refactor: run `gitnexus_detect_changes({scope: "all"})` to verify only expected files changed.
+
+## Never Do
+
+- NEVER edit a function, class, or method without first running `gitnexus_impact` on it.
+- NEVER ignore HIGH or CRITICAL risk warnings from impact analysis.
+- NEVER rename symbols with find-and-replace — use `gitnexus_rename` which understands the call graph.
+- NEVER commit changes without running `gitnexus_detect_changes()` to check affected scope.
+
+## Tools Quick Reference
+
+| Tool | When to use | Command |
+|------|-------------|---------|
+| `query` | Find code by concept | `gitnexus_query({query: "auth validation"})` |
+| `context` | 360-degree view of one symbol | `gitnexus_context({name: "validateUser"})` |
+| `impact` | Blast radius before editing | `gitnexus_impact({target: "X", direction: "upstream"})` |
+| `detect_changes` | Pre-commit scope check | `gitnexus_detect_changes({scope: "staged"})` |
+| `rename` | Safe multi-file rename | `gitnexus_rename({symbol_name: "old", new_name: "new", dry_run: true})` |
+| `cypher` | Custom graph queries | `gitnexus_cypher({query: "MATCH ..."})` |
+
+## Impact Risk Levels
+
+| Depth | Meaning | Action |
+|-------|---------|--------|
+| d=1 | WILL BREAK — direct callers/importers | MUST update these |
+| d=2 | LIKELY AFFECTED — indirect deps | Should test |
+| d=3 | MAY NEED TESTING — transitive | Test if critical path |
+
+## Resources
+
+| Resource | Use for |
+|----------|---------|
+| `gitnexus://repo/motives-erp/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/motives-erp/clusters` | All functional areas |
+| `gitnexus://repo/motives-erp/processes` | All execution flows |
+| `gitnexus://repo/motives-erp/process/{name}` | Step-by-step execution trace |
+
+## Self-Check Before Finishing
+
+Before completing any code modification task, verify:
+1. `gitnexus_impact` was run for all modified symbols
+2. No HIGH/CRITICAL risk warnings were ignored
+3. `gitnexus_detect_changes()` confirms changes match expected scope
+4. All d=1 (WILL BREAK) dependents were updated
+
+## Keeping the Index Fresh
+
+After committing code changes, the GitNexus index becomes stale. Re-run analyze to update it:
+
+```bash
+npx gitnexus analyze
+```
+
+If the index previously included embeddings, preserve them by adding `--embeddings`:
+
+```bash
+npx gitnexus analyze --embeddings
+```
+
+To check whether embeddings exist, inspect `.gitnexus/meta.json` — the `stats.embeddings` field shows the count (0 means no embeddings). **Running analyze without `--embeddings` will delete any previously generated embeddings.**
+
+> Claude Code users: A PostToolUse hook handles this automatically after `git commit` and `git merge`.
+
+## CLI
+
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
