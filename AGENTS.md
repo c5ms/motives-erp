@@ -106,7 +106,7 @@
 | Controller | REST 入口、参数校验 | Service | Repository、Manager | Repository 会绕过 Service 的业务校验和事务控制 |
 | Service | 业务用例、事务控制 | Repository、Manager、Converter | EntityManager、其他 Service | EntityManager 会绕过 Repository 的统一查询封装；其他 Service 会导致循环依赖 |
 | Manager | 跨模块协调、复杂流程 | Repository、Domain | Service、EntityManager | 会形成 Manager → Service → Manager 循环依赖 |
-| Converter | 数据转换 | Domain、Model | Repository、Service、Manager | Converter 只负责数据转换，不应触发业务操作 |
+| Converter | 数据转换 | Domain、Model | Repository、Service、Manager,Converter | Converter 只负责数据转换，不应触发业务操作 |
 | Domain | 业务实体、业务规则 | 无 | 所有应用层类 | Domain 是领域层，不应依赖应用层类 |
 
 ---
