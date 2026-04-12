@@ -59,10 +59,13 @@
 
 ### 7. 实施任务
 
-**任务生成规则**：
-- 格式：`- [ ] X.Y 任务描述`（分组编号 + 任务编号）
-- 粒度：一个任务 = 一个代码文件或一个验证操作
-- 具体：包含文件名、位置、操作
+**任务生成前置步骤**：
+1. **先查阅既有范式**：使用 `gitnexus_query` 和 `AGENTS.md` 场景索引了解现有代码风格
+2. **符合范式则引用**：任务描述中标注参考文档，如"参考 page-simple.md"
+
+**修改类型**：新增 / 修改 / 引用
+
+**任务格式**：`- [ ] X.Y [操作类型] [文件名]（[目录]）—— [参考文档（可选）]`
 
 > **重要**：以下仅为**格式参考示例**，实际任务需根据「1. 实体设计」章节的具体内容生成。
 > **禁止直接复制示例任务**。
@@ -73,17 +76,17 @@
 
 #### 后端任务
 
-- [ ] 1.1 创建实体类 ReceiptNote.java（domain/receipt）
-- [ ] 1.2 创建枚举 ReceiptNoteStatus.java（domain/receipt）
-- [ ] 1.3 创建 Repository ReceiptNoteRepository.java
-- [ ] 1.4 创建 Service ReceiptNoteService.java
-- [ ] 1.5 创建 Controller ReceiptNoteController.java
+- [ ] 1.1 新增 ReceiptNote.java（domain/receipt）—— 实体定义，参考 AGENTS.md 实体规范
+- [ ] 1.2 新增 ReceiptNoteStatus.java（domain/receipt）—— 枚举定义
+- [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考 AGENTS.md 查询规范
+- [ ] 1.4 新增 ReceiptNoteService.java —— Service，参考 doc/backend/service.md
+- [ ] 1.5 新增 ReceiptNoteController.java —— Controller，参考 doc/backend/controller.md
 
 #### 前端任务
 
-- [ ] 2.1 创建 DTO ReceiptNote.ts
-- [ ] 2.2 创建 API receipt-note.ts
-- [ ] 2.3 创建列表页 ReceiptNoteMgr.vue
+- [ ] 2.1 新增 ReceiptNote.ts（model 目录）—— DTO 定义，参考 AGENTS.md 数据层规范
+- [ ] 2.2 新增 receipt-note.ts（api 目录）—— API 封装，参考 AGENTS.md 数据层规范
+- [ ] 2.3 新增 ReceiptNoteMgr.vue（view/manager 目录）—— 简单页面，参考 page-simple.md
 
 #### 验证任务
 
