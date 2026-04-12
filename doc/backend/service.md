@@ -6,14 +6,14 @@
 
 ## 核心规则
 
-| 规则 | 说明 |
-|------|------|
-| 注入 Repository 和 Converter | 不注入 EntityManager |
-| 加载实体用 `repository.require(id)` | 自动抛异常 |
-| 唯一性校验用 `AssertionUtils.must()` | 统一错误处理 |
-| 新建判断用 `entity.isNew()` | 判断是否有 ID |
-| Service 加 `@Transactional` | Manager 不加 |
-| 权限校验调用 `mustAllow()` | 与前端 $action 同口径 |
+| 规则 | ✅ 正确做法 | ❌ 错误做法 | 原因 |
+|-----|-----------|-----------|------|
+| Service 加事务 | Service 加 `@Transactional` | Manager 加事务 | Service 是事务边界，Manager 跨模块 |
+| 加载实体 | `repository.require(id)` | `getById()` + 手动判空 | require 自动抛异常，代码简洁 |
+| 唯一性校验 | `AssertionUtils.must()` | if-throw | 统一错误处理 |
+| 新建判断 | `entity.isNew()` | `getId() == null` | isNew 语义清晰 |
+| Manager 多次 save | Manager 可多次 save | 循环 `save()` | Manager 在 Service 事务内可多次保存 |
+| 权限校验 | `mustAllow()` | 仅靠前端隐藏按钮 | 前端隐藏不能保证后端安全 |
 
 ---
 
@@ -23,7 +23,7 @@
 
 ---
 
-## 标准 Service 模板
+## 常规 Service 模板
 
 ```java
 @Service
@@ -84,11 +84,10 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto submit(Long id) {
         var contract = repository.require(id);
 
-        // 权限校验
         var permission = actionManager.getPermission(contract, MaterialPurchaseContractAction.class);
         permission.getSubmit().mustAllow();
 
-        manager.submitContract(contract);  // Manager 可多次 save
+        manager.submitContract(contract);
         return converter.toDto(contract);
     }
 }
@@ -96,77 +95,27 @@ public class MaterialPurchaseContractService {
 
 ---
 
-## 注意要点
-
-| ✅ 正确做法 | ❌ 错误做法 |
-|-----------|-----------|
-| `repository.require(id)` | `getById(id)` + 手动判空 |
-| Service 加 `@Transactional` | Manager 加事务 |
-| Manager 可多次 save | 循环 save() |
-| 权限校验调用 `mustAllow()` | 仅靠前端隐藏按钮 |
-
----
-
-## 复杂业务校验示例
+## 复杂业务校验示例（关键片段）
 
 ```java
-@Transactional(rollbackFor = Exception.class)
-public MaterialPurchaseReceiptDto submit(Long id) {
-    var receipt = materialPurchaseReceiptRepository.require(id);
-    
-    // 基础状态校验
-    AssertionUtils.must(
-        receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT 
-        || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, 
-        "只有草稿或撤销状态可提交"
-    );
-    
-    // 关联数据完整性校验
-    AssertionUtils.must(receipt.getSupplier() != null, "收料单必须指定供应商");
-    AssertionUtils.must(receipt.getMaterialCategory() != null, "收料单必须指定物料类别");
-    AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
-    
-    // 字段有效性校验
-    AssertionUtils.must(
-        receipt.getItems().stream().allMatch(item -> item.getExpectedQty() != null && item.getExpectedQty().compareTo(BigDecimal.ZERO) > 0),
-        "预计数量必须大于 0"
-    );
-    AssertionUtils.must(
-        receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0),
-        "每个收料批次的入库数量必须大于0"
-    );
-    
-    // 跨实体状态校验
-    for (var item : receipt.getItems()) {
-        if (item.getContractEntry() != null && item.getContractEntry().isPrepareMaterial()) {
-            AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");
-        } else {
-            AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
-        }
-    }
-    
-    receipt.setStatus(MaterialPurchaseReceiptStatus.EFFECTIVE);
-    materialPurchaseReceiptRepository.saveAndFlush(receipt);
-    
-    // 联动更新
-    purchaseManager.refreshContractReceiptTotals(receipt.getContract());
-    stockManager.confirmMaterialPurchaseReceipt(receipt);
-    productionManager.syncMaterialRequestReceivedQty(receipt);
-    
-    return materialPurchaseReceiptConverter.toDto(receipt);
-}
+// 基础状态校验
+AssertionUtils.must(
+    receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT, 
+    "只有草稿可提交"
+);
+
+// 关联数据完整性校验
+AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "必须有明细");
+
+// 字段有效性校验
+AssertionUtils.must(
+    receipt.getItems().stream().allMatch(item -> item.getQty() != null), 
+    "明细数量必填"
+);
+
+// 跨实体状态校验
+AssertionUtils.must(contract.getStatus() == ContractStatus.EFFECTIVE, "关联合同必须已生效");
 ```
-
----
-
-## 校验规则表格
-
-| 校验类型 | 示例 | 说明 |
-|---------|------|------|
-| 基础状态校验 | `entity.getStatus() == Status.DRAFT` | 状态机前置条件 |
-| 关联数据完整性 | `entity.getItems() != null && !entity.getItems().isEmpty()` | 明细完整性 |
-| 字段有效性 | `entity.getItems().stream().allMatch(item -> item.getQty() != null)` | 明细字段校验 |
-| 跨实体状态 | `contract.getStatus() == ContractStatus.EFFECTIVE` | 关联实体状态校验 |
 
 ---
 

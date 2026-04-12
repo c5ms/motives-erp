@@ -6,12 +6,18 @@
 
 ## 1. 创建简单实体
 
-| 规则 | 说明 |
-|------|------|
-| 继承 `AbstractDomainRoot` | 自动拥有 id/version/createAt/updateAt |
-| 状态默认 `DRAFT` | 使用枚举，禁止魔法值 |
-| 唯一性字段 `unique=true` | length=50-64 |
-| 状态枚举用 STRING | `@Enumerated(EnumType.STRING)` |
+### 规则清单（必须遵守）
+
+| 规则 | 明确定义 | 代码示例 |
+|-----|---------|---------|
+| 继承基类 | 继承 `AbstractDomainRoot` 获得 id/version/createAt/updateAt | `public class Customer extends AbstractDomainRoot` |
+| 状态枚举 | 使用 `@Enumerated(EnumType.STRING)`，建议默认值 `DRAFT`（如有草稿状态） | `private CustomerStatus status = CustomerStatus.DRAFT` |
+| 编码字段 | `unique=true`，长度根据业务需要选择 | `@Column(name = "code", length = 64, unique = true)` |
+| 名称字段 | `length=200, nullable=false` | `@Column(name = "name", length = 200, nullable = false)` |
+| 金额字段 | 根据业务需要设置精度和 scale | `@Column(precision = 19, scale = 4)` |
+| 日期字段 | 使用 `LocalDate`（不含时分秒） | `private LocalDate signingDate` |
+
+### 完整示例
 
 ```java
 @Entity
@@ -19,15 +25,15 @@
 @Getter @Setter
 public class Customer extends AbstractDomainRoot {
 
-    @Column(name = "code", length = 64, unique = true)
+    @Column(name = "code", length = 64, unique = true)  // 编码字段：唯一、50-64位
     private String code;
 
     @Column(name = "name", length = 200, nullable = false)
     private String name;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)  // 状态枚举：STRING 存储
     @Column(name = "status", length = 32, nullable = false)
-    private CustomerStatus status = CustomerStatus.DRAFT;
+    private CustomerStatus status = CustomerStatus.DRAFT;  // 默认 DRAFT
 
     public void submit() {
         AssertionUtils.must(this.status == CustomerStatus.DRAFT, "只有草稿可提交");
@@ -40,12 +46,16 @@ public class Customer extends AbstractDomainRoot {
 
 ## 2. 创建主从结构实体
 
-| 规则 | 说明 |
-|------|------|
-| 主实体 `@OneToMany(mappedBy, cascade=ALL, orphanRemoval=true)` | 级联保存删除 |
-| 子实体 `@ManyToOne(fetch=LAZY)` | 懒加载 |
-| 主实体提供集合管理方法 | `addItem/removeItem/findItem` |
-| 子实体命名 | Item/Entry/Fee/Schedule |
+### 规则清单（必须遵守）
+
+| 规则 | 明确定义 | 代码示例 |
+|-----|---------|---------|
+| 主实体关联 | `@OneToMany(mappedBy, cascade=ALL, orphanRemoval=true)` | `@OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)` |
+| 子实体关联 | `@ManyToOne(fetch=LAZY)` | `@ManyToOne(fetch = FetchType.LAZY)` |
+| 集合管理 | 主实体提供 `addItem/removeItem/findItem` | `public void addItem(MaterialPurchaseContractItem item)` |
+| 子实体命名 | Item/Entry/Fee/Schedule（不用 List/Detail） | `MaterialPurchaseContractItem` |
+
+### 完整示例
 
 ```java
 @Entity
@@ -75,30 +85,19 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
 ---
 
-## 3. 字段类型约定
-
-| 类型 | 约定 | 示例 |
-|------|------|------|
-| 唯一性字段 | `length=50-64, unique=true` | `@Column(name = "code", length = 64, unique = true)` |
-| 状态枚举 | `STRING, 默认 DRAFT` | `@Enumerated(EnumType.STRING)` |
-| 金额字段 | `precision=19, scale=4` | `@Column(precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)` |
-| 日期字段 | `LocalDate` | `@Column(name = "signing_date")` |
-| 布尔字段 | `Boolean, 默认 false` | `@Column(name = "is_xxx", columnDefinition = "boolean default false")` |
-| 关联字段 | `@ManyToOne(fetch=LAZY)` | 懒加载 |
-| 值对象 | `@Embedded` | 强相关字段组合 |
-| JSON 字段 | `@Type(JsonType.class)` | 使用 hibernate-types |
-
----
-
 ## 4. 生命周期方法
 
-| 规则 | 说明 |
-|------|------|
-| 使用 `@PrePersist`、`@PreUpdate` | 保存前自动执行 |
-| 方法名统一 `tidy()` | 只做汇总计算和状态机 |
-| ❌ 禁止调用 Repository | 会导致递归或事务问题 |
-| ❌ 禁止耗时操作 | 影响保存性能 |
-| ❌ 禁止调用其他业务方法 | 保持职责单一 |
+### 规则清单（必须遵守）
+
+| 规则 | 明确定义 | 代码示例 |
+|-----|---------|---------|
+| 使用注解 | `@PrePersist`、`@PreUpdate` | `@PrePersist @PreUpdate public void tidy()` |
+| 方法命名 | 统一使用 `tidy()` | `public void tidy()` |
+| ❌ 禁止调用 Repository | 会导致递归或事务问题 | 不调用 `repository.save()` |
+| ❌ 禁止耗时操作 | 影响保存性能 | 不调用远程 API |
+| ❌ 禁止调用业务方法 | 保持职责单一 | 不调用 `submit()` |
+
+### 完整示例
 
 ```java
 @PrePersist
@@ -123,11 +122,15 @@ public void tidy() {
 
 ## 5. 上下游实体关系
 
-| 规则 | 说明 |
-|------|------|
-| 下游存储上游实体关系 | 而非只存 ID |
-| 创建时从上游带出 | Customer、Style 等常用字段 |
-| 提供静态 `create(上游)` 方法 | 便于创建 |
+### 规则清单（必须遵守）
+
+| 规则 | 明确定义 | 代码示例 |
+|-----|---------|---------|
+| 下游存储上游实体 | 存储 `@ManyToOne` 关系，不只存 ID | `@ManyToOne private BulkOrder bulkOrder` |
+| 创建时从上游带出 | Customer、Style 等常用字段从上游复制 | `schedule.setCustomer(bulkOrder.getCustomer())` |
+| 提供静态工厂方法 | `public static Xxx create(上游)` | `public static ProductionSchedule create(BulkOrder bulkOrder)` |
+
+### 完整示例
 
 ```java
 @Entity
@@ -144,7 +147,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
     public static ProductionSchedule create(BulkOrder bulkOrder) {
         var schedule = new ProductionSchedule();
         schedule.setBulkOrder(bulkOrder);
-        schedule.setCustomer(bulkOrder.getCustomer());
+        schedule.setCustomer(bulkOrder.getCustomer());  // 从上游带出
         return schedule;
     }
 }
