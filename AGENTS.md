@@ -88,6 +88,17 @@
 | Dictionary | 纯数据定义（字典） | 无 | Api、View、Service | Dictionary 是数据定义，不应触发任何操作 |
 | Framework | 基础设施（组件、Hooks、工具） | 无 | Application 层 | Framework 是底层，不应反向依赖 Application |
 
+#### support 目录规范
+
+| 目录 | 用途 | 文件命名 |
+|------|------|---------|
+| `select/` | 选择器组件 | `XxxSelect.vue` + `XxxSelectWindow.vue` |
+| `cell/` | 单元格渲染 | `XxxCell.vue` |
+| `link/` | 链接跳转 | `XxxLink.vue` |
+
+- ✅ 按组件类型放文件，不按业务模块
+- ❌ 禁止在 support 下建业务子目录（如 `equipment/`、`material/`）
+
 #### 后端分层
 
 | 模块 | 职责 | ✅ 允许调用 | ❌ 禁止调用 | 禁止原因（因果锚点） |
@@ -106,27 +117,27 @@
 
 | 场景 | 文档 | 说明 |
 |------|------|------|
-| 首次开发 | `doc/frontend/framework-tools.md` | Hooks 和组件 |
-| 简单列表 | `doc/frontend/simple-list.md` | CRUD 模板 |
-| 详情页 | `doc/frontend/detail-page.md` | 详情页开发 |
-| 选择器 | `doc/frontend/selector.md` | 选择器组件 |
-| 字典定义 | `doc/frontend/dictionary.md` | SysDictionary vs BizDictionary |
-| 列格式化 | `doc/frontend/column-format.md` | 表格列格式化 |
+| 简单页面 | `doc/frontend/page-simple.md` | CRUD简单模式（主数据管理） |
+| 复杂页面 | `doc/frontend/page-advanced.md` | 列表+详情/详情页/卡片列表（业务单据） |
+| 子组件开发 | `doc/frontend/component-development.md` | 行编辑模式/Props规范/单元格组件 |
+| 支持组件 | `doc/frontend/support-components.md` | 选择器/跨页面操作 |
+| 数据层 | `doc/frontend/data-layer.md` | API封装/DTO定义/列格式化/字典规范 |
+| 操作模式 | `doc/frontend/operations.md` | 复制操作/多状态流转/按钮权限控制 |
+| 框架工具 | `doc/frontend/framework-tools.md` | Hooks(11)/组件(16)/工具类(12) |
 | 常见问题 | `doc/frontend/common-patterns.md` | 速查表 |
-| API 封装 | `doc/frontend/api.md` | API 规范 |
 
 ### 后端开发场景
 
-| 场景 | 文档 | 典型案例 |
-|------|------|---------|
-| 创建实体 | `doc/backend/entity.md` | `Customer.java` |
-| 业务用例 | `doc/backend/service.md` | `CustomerService.java` |
-| REST API | `doc/backend/controller.md` | `CustomerController.java` |
-| 定义 Model | `doc/backend/model.md` | DTO/VO/Query/Action |
-| DTO 转换 | `doc/backend/converter.md` | `CustomerConverter.java` |
-| 跨模块协调 | `doc/backend/manager.md` | `PurchaseManager.java` |
-| 查询接口 | `doc/backend/query.md` | 动态查询构建 |
-| 常见问题 | `doc/backend/common-patterns.md` | 事务控制、实体操作 |
+| 场景 | 文档 | 说明 |
+|------|------|------|
+| 创建实体 | `doc/backend/entity.md` | 定义领域实体/字段映射/枚举定义 |
+| 业务用例 | `doc/backend/service.md` | Service层开发/事务控制/权限校验 |
+| REST API | `doc/backend/controller.md` | Controller层开发/参数校验/响应封装 |
+| 定义 Model | `doc/backend/model.md` | DTO/VO/Query/Command/Action定义 |
+| DTO 转换 | `doc/backend/converter.md` | 实体↔DTO转换/MapStruct使用 |
+| 跨模块协调 | `doc/backend/manager.md` | Manager层开发/复杂业务流程协调 |
+| 查询接口 | `doc/backend/query.md` | 动态查询构建/Specification规范 |
+| 常见问题 | `doc/backend/common-patterns.md` | 事务控制/实体操作/常见错误 |
 
 ---
 
