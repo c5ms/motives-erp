@@ -64,18 +64,15 @@ public class BulkShipmentCostConverter {
         dto.setMaterialCost(entity.getMaterialCost());
         dto.setProcessingCost(entity.getProcessingCost());
         dto.setShippingCost(entity.getShippingCost());
-        dto.setCustomsCost(entity.getCustomsCost());
         dto.setCommissionCost(entity.getCommissionCost());
         dto.setTotalCost(entity.getTotalCost());
 
         dto.setMaterialCostUsd(entity.getMaterialCostUsd());
         dto.setProcessingCostUsd(entity.getProcessingCostUsd());
+        dto.setCoreCostUsd(entity.getCoreCostUsd());
         dto.setTotalCostUsd(entity.getTotalCostUsd());
-        dto.setUnitCostUsd(entity.getUnitCostUsd());
-        
+
         dto.setCustomsDeclarationDate(entity.getCustomsDeclarationDate());
-        dto.setQuotedGp(entity.getQuotedGp());
-        dto.setBudgetGp(entity.getBudgetGp());
         dto.setOtherCost(entity.getOtherCost());
         dto.setForeignExchangeAmount(entity.getForeignExchangeAmount());
         dto.setProfit(entity.getProfit());
@@ -92,12 +89,8 @@ public class BulkShipmentCostConverter {
         dto.setTotalShipQuantity(entity.getTotalShipQuantity());
 
         if (entity.getMaterialCosts() != null) {
-            var shipmentItems = buildShipmentItems(entity.getMaterialCosts());
+            var shipmentItems = buildShipmentItems(entity.getMaterialCosts(), entity.getShippingCostDetails());
             dto.setShipments(shipmentItems);
-
-            if (entity.getTotalShipQuantity() != null && entity.getTotalShipQuantity() > 0 && entity.getTotalCost() != null) {
-                dto.setUnitCost(entity.getTotalCost().divide(BigDecimal.valueOf(entity.getTotalShipQuantity()), 2, RoundingMode.HALF_UP));
-            }
         }
 
         return dto;
@@ -113,15 +106,27 @@ public class BulkShipmentCostConverter {
         return dto;
     }
 
-    private List<BulkShipmentDto> buildShipmentItems(List<BulkMaterialCost> materialCosts) {
+    private List<BulkShipmentDto> buildShipmentItems(List<BulkMaterialCost> materialCosts, List<BulkShipmentCostDetail> shippingCostDetails) {
         Map<Long, List<BulkMaterialCost>> groupedByShipment = materialCosts.stream()
             .filter(mc -> mc.getBulkShipment() != null)
             .collect(Collectors.groupingBy(mc -> mc.getBulkShipment().getId()));
+
+        Map<Long, BigDecimal> shippingCostUsdByShipment = new HashMap<>();
+        if (shippingCostDetails != null) {
+            shippingCostDetails.stream()
+                .filter(d -> d.getBulkShipment() != null && d.getShippingCostUsd() != null)
+                .forEach(d -> {
+                    Long shipmentId = d.getBulkShipment().getId();
+                    shippingCostUsdByShipment.merge(shipmentId, d.getShippingCostUsd(), BigDecimal::add);
+                });
+        }
 
         List<BulkShipmentDto> items = new ArrayList<>();
         for (Map.Entry<Long, List<BulkMaterialCost>> entry : groupedByShipment.entrySet()) {
             var shipment = entry.getValue().get(0).getBulkShipment();
             var shipmentDto = toShipmentDto(shipment);
+
+            shipmentDto.setShippingCostUsd(shippingCostUsdByShipment.getOrDefault(entry.getKey(), BigDecimal.ZERO));
 
             var mcDtos = entry.getValue().stream()
                 .map(this::toMaterialCostDto)
@@ -141,7 +146,7 @@ public class BulkShipmentCostConverter {
 
     public BulkMaterialCostDto toMaterialCostDto(BulkMaterialCost entity) {
         if (entity == null) return null;
-        
+
         var dto = BeanUtil.copyProperties(entity, BulkMaterialCostDto.class);
         if (entity.getBulkShipment() != null) {
             dto.setShipmentId(entity.getBulkShipment().getId());
@@ -197,18 +202,32 @@ public class BulkShipmentCostConverter {
         dto.setCostId(Optional.ofNullable(entity.getShipmentCost()).map(DomainRoot::getId).orElse(null));
         dto.setCostNo(Optional.ofNullable(entity.getShipmentCost()).map(c -> c.getNo().toString()).orElse(null));
         dto.setCostStatus(Optional.ofNullable(entity.getShipmentCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
-        
+
+        dto.setBulkOrder(Optional.ofNullable(entity.getBulkOrder())
+            .map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class))
+            .orElse(null));
+
         dto.setUnitPrice(Optional.ofNullable(entity.getBulkOrder())
             .map(o -> o.getUnitPrice())
             .orElse(null));
-        
+
         dto.setSettlementCompany(Optional.ofNullable(entity.getSettlementCompany())
             .map(c -> BeanUtil.copyProperties(c, CompanyVo.class))
             .orElse(null));
         dto.setPaymentFactory(Optional.ofNullable(entity.getPaymentFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class))
             .orElse(null));
-        
+
+        dto.setQuotedGp(Optional.ofNullable(entity.getBulkOrder())
+            .map(o -> o.getQuotation())
+            .map(q -> q.getGp())
+            .orElse(null));
+
+        dto.setBudgetGp(Optional.ofNullable(entity.getBulkOrder())
+            .map(o -> o.getBudgetItem())
+            .map(b -> b.getGp())
+            .orElse(null));
+
         return dto;
     }
 }

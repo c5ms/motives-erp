@@ -204,7 +204,7 @@ const handleFeeSaved = () => {
 
 const formatInvoicePrice = (v?: number) => {
   if (v == null || v === 0) return '-';
-  return v.toFixed(2);
+  return v;
 };
 
 watch(() => props.version, () => {

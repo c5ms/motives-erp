@@ -386,7 +386,7 @@ public class BulkShipment extends AbstractDomainRoot {
         }
         if (settledQty != null && settledQty > 0 && settledAmount != null) {
             BigDecimal total = settledAmount.add(totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO);
-            invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.HALF_UP);
+            invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
         }
     }
 

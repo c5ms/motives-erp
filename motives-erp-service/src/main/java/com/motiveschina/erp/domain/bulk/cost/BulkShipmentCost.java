@@ -54,10 +54,6 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
 
-    // 报关成本（美元），用户填写
-    @Column(name = "customs_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsCost = BigDecimal.ZERO;
-
     // 佣金成本（美元），用户填写
     @Column(name = "commission_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal commissionCost = BigDecimal.ZERO;
@@ -78,13 +74,13 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
 
-    // 总成本（美元）= 物料成本 + 加工成本 + 出运成本 + 报关成本 + 佣金成本
+    // 总成本（美元）= 美金成本合计 + 税金 + 佣金 + 其他杂费
     @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCostUsd = BigDecimal.ZERO;
 
-    // 单位成本（美元）= 总成本 ÷ 总数量
-    @Column(name = "unit_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitCostUsd = BigDecimal.ZERO;
+    // 美金成本合计（美元）= 物料成本(扣税) + 加工成本(扣税) + 出运成本
+    @Column(name = "core_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal coreCostUsd = BigDecimal.ZERO;
 
     // 出口报关日期
     @Column(name = "customs_declaration_date")
@@ -154,7 +150,6 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             this.materialCost,
             this.processingCost,
             this.shippingCost,
-            this.customsCost,
             this.commissionCost
         );
     }
@@ -191,26 +186,18 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        this.totalCostUsd = NumberUtil.add(
+        this.coreCostUsd = NumberUtil.add(
             this.materialCostUsd,
-            this.taxCostUsd,
             this.processingCostUsd,
-            this.shippingCost,
-            this.customsCost,
-            this.commissionCost
+            this.shippingCost
         );
-    }
 
-    public void calculateUnitCostUsd(Integer totalQuantity) {
-        if (totalQuantity != null && totalQuantity > 0 && this.totalCostUsd != null) {
-            this.unitCostUsd = this.totalCostUsd.divide(
-                BigDecimal.valueOf(totalQuantity),
-                2,
-                RoundingMode.HALF_UP
-            );
-        } else {
-            this.unitCostUsd = BigDecimal.ZERO;
-        }
+        this.totalCostUsd = NumberUtil.add(
+            this.coreCostUsd,
+            this.taxCostUsd,
+            this.commissionCost,
+            this.otherCost
+        );
     }
 
     public boolean hasAllExchangeRates() {
@@ -218,10 +205,8 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     }
 
     public void calculateProfit() {
-        BigDecimal totalUsdCost = NumberUtil.add(this.totalCostUsd, this.otherCost);
-        
         if (this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0) {
-            this.profit = this.foreignExchangeAmount.subtract(totalUsdCost != null ? totalUsdCost : BigDecimal.ZERO);
+            this.profit = this.foreignExchangeAmount.subtract(this.totalCostUsd != null ? this.totalCostUsd : BigDecimal.ZERO);
             this.profitRate = this.profit
                 .divide(this.foreignExchangeAmount, 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100))

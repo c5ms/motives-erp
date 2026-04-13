@@ -40,8 +40,6 @@ public class BulkShipmentCostDto {
 
     private BigDecimal shippingCost;
 
-    private BigDecimal customsCost;
-
     private BigDecimal commissionCost;
 
     private BigDecimal totalCost;
@@ -54,16 +52,11 @@ public class BulkShipmentCostDto {
 
     private BigDecimal totalCostUsd;
 
-    private BigDecimal unitCostUsd;
+    @Schema(description = "美金成本合计（不含税）= 物料(扣税) + 加工(扣税) + 出运")
+    private BigDecimal coreCostUsd;
 
     @Schema(description = "出口报关日期")
     private LocalDate customsDeclarationDate;
-
-    @Schema(description = "报价GP（毛利，美元）")
-    private BigDecimal quotedGp;
-
-    @Schema(description = "预算GP（毛利，美元）")
-    private BigDecimal budgetGp;
 
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
@@ -78,8 +71,6 @@ public class BulkShipmentCostDto {
     private BigDecimal profitRate;
 
     private Integer totalShipQuantity;
-
-    private BigDecimal unitCost;
 
     private String status;
 

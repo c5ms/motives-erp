@@ -37,6 +37,9 @@ public class BulkShipmentCostDetail extends AbstractDomainRoot {
     @Column(name = "fee_type", length = 50)
     private String feeType;
 
+    @Column(name = "fee_type_cate", length = 20)
+    private String feeTypeCate;
+
     @Column(name = "forwarder_name", length = 100)
     private String forwarderName;
 

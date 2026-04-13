@@ -27,6 +27,12 @@ export interface BulkShipmentCostSummaryItemDto {
   totalUsdCost?: number
   totalRmbCost?: number
   shippingCostUsd?: number
+  domesticFreightRmb?: number
+  foreignFreightUsd?: number
+  originPortFeeRmb?: number
+  originPortFeeUsd?: number
+  destPortFeeRmb?: number
+  destPortFeeUsd?: number
   taxCostUsd?: number
   otherCostUsd?: number
   foreignExchangeAmountUsd?: number
