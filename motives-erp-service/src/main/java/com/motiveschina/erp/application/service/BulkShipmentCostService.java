@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.ShipmentManager;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
@@ -65,7 +64,6 @@ public class BulkShipmentCostService {
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
-    private final CostManager costManager;
     private final DictionaryReader dictionaryReader;
 
     @Transactional(readOnly = true)
@@ -175,7 +173,7 @@ public class BulkShipmentCostService {
             shipment.setShipmentCost(cost);
             shipment.setIsCost(true);
 
-            var materialCosts = costManager.calculateMaterialCosts(shipment);
+            var materialCosts = shipmentManager.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -258,7 +256,7 @@ public class BulkShipmentCostService {
         cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
         costRepository.save(cost);
 
-        costManager.generateSummary(cost);
+        shipmentManager.generateSummary(cost);
 
         return converter.toDto(cost);
     }
@@ -271,7 +269,7 @@ public class BulkShipmentCostService {
 
         shipmentManager.revokeShipmentCost(cost.getMaterialCosts());
 
-        costManager.deleteSummary(cost.getId());
+        shipmentManager.deleteSummary(cost.getId());
 
         cost.setStatus(BulkShipmentCostStatus.DRAFT);
         costRepository.save(cost);
@@ -343,7 +341,7 @@ public class BulkShipmentCostService {
         cost.getShippingCostDetails().clear();
 
         for (var shipment : shipments) {
-            var materialCosts = costManager.calculateMaterialCosts(shipment);
+            var materialCosts = shipmentManager.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
