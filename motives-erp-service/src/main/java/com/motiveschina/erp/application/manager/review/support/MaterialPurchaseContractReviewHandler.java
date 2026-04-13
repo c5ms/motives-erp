@@ -1,11 +1,11 @@
-package com.motiveschina.erp.application.manager.support;
+package com.motiveschina.erp.application.manager.review.support;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest.FormComponentValueVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.Approver;
+import com.motiveschina.erp.application.manager.review.ReviewHandler;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
@@ -21,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -33,7 +32,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MaterialPurchaseContractApprover implements Approver<MaterialPurchaseContract> {
+public class MaterialPurchaseContractReviewHandler implements ReviewHandler<MaterialPurchaseContract> {
 
     public static final String BUSINESS_TYPE = "采购合同";
 
@@ -54,22 +53,22 @@ public class MaterialPurchaseContractApprover implements Approver<MaterialPurcha
 
     @Override
     public DingApproval startReview(MaterialPurchaseContract contract) {
-        DingUser user = (DingUser) ServiceUtils.getCurrentUser();
+        DingUser dingUser = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getPurchase();
         String title = buildTitle(contract);
 
         DingApproval approval = new DingApproval();
         approval.setProcessCode(processCode);
         approval.setTitle(title);
-        approval.setOriginatorUserId(user.getUserId());
-        approval.setAllExecutedUserIds(Lists.newArrayList(user.getUserId()));
+        approval.setOriginatorUserId(dingUser.getUserId());
+        approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
         approval.getBasicInfo().setId(contract.getId());
         approval.getBasicInfo().setNo(contract.getNo());
         approval.getBasicInfo().setName(BUSINESS_TYPE);
 
         List<FormComponentValueVo> formValues = buildFormValues(contract);
-        String processInstanceId = dingClient.startProcessInstance(processCode, user.getUserId(), user.getDeptId(), formValues);
+        String processInstanceId = dingClient.startProcessInstance(processCode, dingUser.getUserId(), dingUser.getDeptId(), formValues);
         approval.setProcessInstanceId(processInstanceId);
 
         return approval;

@@ -1,6 +1,6 @@
-package com.motiveschina.erp.application.manager.support;
+package com.motiveschina.erp.application.manager.review.support;
 
-import com.motiveschina.erp.application.manager.Approver;
+import com.motiveschina.erp.application.manager.review.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -18,8 +18,8 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ProductionContractApprover
-    implements Approver<ProductionContract> {
+public class ProductionContractReviewHandler
+    implements ReviewHandler<ProductionContract> {
 
     public static final String BUSINESS_TYPE = "加工合同";
 

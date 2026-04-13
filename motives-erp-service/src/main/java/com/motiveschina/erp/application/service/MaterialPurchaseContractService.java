@@ -5,15 +5,12 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseContractConver
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
-import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseFeeDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractFeeDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
-import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
-import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.review.ReviewManager;
+import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
+import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
@@ -56,6 +53,7 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
     private final MaterialPurchaseFeeConverter materialPurchaseFeeConverter;
     private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
+    private final ReviewManager reviewManager;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -192,8 +190,12 @@ public class MaterialPurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContractDto review(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
-        // 合同生效
-        purchaseManager.submitContract(contract);
+        reviewManager.startReview(contract);
+        //        purchaseManager.submitContract(contract);
+
+        contract.setStatus(MaterialPurchaseContractStatus.REVIEW);
+        materialPurchaseContractRepository.save(contract);
+
         return materialPurchaseContractConverter.toDto(contract);
     }
 

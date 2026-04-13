@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
-import com.motiveschina.erp.application.manager.support.MaterialPurchaseContractGenerator;
+import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager;
+package com.motiveschina.erp.application.manager.review;
 
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -16,7 +16,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
  * - 泛型 T 必须是具体的业务实体类
  * - onApprovalResult 中需自行从 approval.getBasicInfo().getId() 加载业务对象
  */
-public interface Approver<T extends AbstractDomainRoot> {
+public interface ReviewHandler<T extends AbstractDomainRoot> {
 
     /**
      * 判断能否处理该领域实体的审批发起

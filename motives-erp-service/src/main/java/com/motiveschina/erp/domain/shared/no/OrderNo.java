@@ -6,12 +6,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 // 单据号。格式：业务类型码 + 日期(yyMMdd) + 5位流水号，可选后缀 -子序号。示例：SO25011600001、CGHT25011600001-2
 @Getter
-public class OrderNo {
+public class OrderNo implements Serializable {
     // 日期部分格式
     public static final String DATE_FORMAT = "yyMMdd";
 

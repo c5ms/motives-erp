@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager;
+package com.motiveschina.erp.application.manager.review;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse.FormComponentValueVo;
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse.OperationRecordsVo;
@@ -28,11 +28,11 @@ import java.util.List;
  */
 @Component
 @RequiredArgsConstructor
-public class ApprovalManager {
+public class ReviewManager {
 
     private final DingClient dingClient;
     private final DingApprovalRepository dingApprovalRepository;
-    private final List<Approver<?>> handlers;
+    private final List<ReviewHandler<?>> handlers;
     private final DingProperties dingProperties;
 
     /**
@@ -43,16 +43,19 @@ public class ApprovalManager {
      * 2. 筛选支持该业务类型的Handler
      * 3. 若Handler返回审批实例，则立即同步数据
      * <p>
-     * 设计说明：一个业务对象可触发多个审批流程（如财务审批+供应商审批）
+     * 设计说明：一个业务对象可触发多个审批流程
      */
+    @SuppressWarnings("unchecked")
     public void startReview(AbstractDomainRoot entity) {
-        handlers.stream()
+        var approval = handlers.stream()
             .filter(handler -> handler.supports(entity))
             .findFirst()
-            .map(handler -> (Approver<AbstractDomainRoot>) handler)
+            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler)
             .map(handler -> handler.startReview(entity))
-            .ifPresent(this::refreshReview);
+            .orElseThrow(() -> BusinessException.of("触发审批失败"));
 
+        this.refreshReview(approval);
+        dingApprovalRepository.save(approval);
     }
 
     /**
