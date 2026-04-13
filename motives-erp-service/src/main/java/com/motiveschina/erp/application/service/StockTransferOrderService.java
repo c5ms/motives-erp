@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.converter.StockTransferOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderStatus;

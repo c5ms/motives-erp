@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;

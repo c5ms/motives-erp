@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.MaterialSampleOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrder;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderItem;
 import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderRepository;

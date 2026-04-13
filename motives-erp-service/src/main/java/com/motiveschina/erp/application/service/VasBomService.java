@@ -15,7 +15,7 @@ import com.motiveschina.erp.application.model.command.VasBomRemoveItemCommand;
 import com.motiveschina.erp.application.model.command.VasBomUpdateItemCommand;
 import com.motiveschina.erp.application.model.query.VasBomQuery;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;

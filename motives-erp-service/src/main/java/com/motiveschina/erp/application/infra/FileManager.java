@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.infra;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.crypto.digest.DigestUtil;

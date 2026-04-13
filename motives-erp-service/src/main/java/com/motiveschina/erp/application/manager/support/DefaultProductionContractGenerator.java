@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.generator;
+package com.motiveschina.erp.application.manager.support;
 
 import cn.hutool.extra.template.Template;
 import cn.hutool.extra.template.TemplateConfig;
@@ -6,7 +6,7 @@ import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.common.SystemConstants;
-import com.motiveschina.erp.application.support.FileManager;
+import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;

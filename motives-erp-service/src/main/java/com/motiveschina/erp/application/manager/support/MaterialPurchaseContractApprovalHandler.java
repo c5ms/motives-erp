@@ -1,11 +1,11 @@
-package com.motiveschina.erp.application.manager.handler;
+package com.motiveschina.erp.application.manager.support;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.manager.ApprovalHandler;
 import com.motiveschina.erp.application.manager.PurchaseManager;
-import com.motiveschina.erp.application.support.DingClient;
+import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;

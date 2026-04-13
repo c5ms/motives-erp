@@ -5,7 +5,7 @@ import cn.hutool.core.io.IoUtil;
 import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
-import com.motiveschina.erp.application.support.FileManager;
+import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.core.BusinessException;

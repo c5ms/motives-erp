@@ -8,7 +8,8 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
 import com.motiveschina.erp.application.manager.ShipmentCostManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.BulkShipmentCostSummaryManager;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
@@ -63,7 +64,7 @@ public class BulkShipmentCostService {
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
-    private final BulkShipmentCostSummaryService summaryService;
+    private final BulkShipmentCostSummaryManager summaryManager;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -255,7 +256,7 @@ public class BulkShipmentCostService {
         cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
         costRepository.save(cost);
 
-        summaryService.generateSummary(cost);
+        summaryManager.generateSummary(cost);
 
         return converter.toDto(cost);
     }
@@ -268,7 +269,7 @@ public class BulkShipmentCostService {
 
         shipmentCostManager.revokeShipmentCost(cost.getMaterialCosts());
 
-        summaryService.deleteSummary(cost.getId());
+        summaryManager.deleteSummary(cost.getId());
 
         cost.setStatus(BulkShipmentCostStatus.DRAFT);
         costRepository.save(cost);

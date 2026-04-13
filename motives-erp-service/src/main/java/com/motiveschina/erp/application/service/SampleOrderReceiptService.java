@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.SampleOrderReceiptConverter;
 import com.motiveschina.erp.application.model.dto.SampleOrderReceiptDto;
 import com.motiveschina.erp.application.manager.StockManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceiptRepository;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceiptStatus;

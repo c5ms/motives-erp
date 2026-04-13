@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
-import com.motiveschina.erp.application.support.FileManager;
+import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.application.manager.SasManager;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;

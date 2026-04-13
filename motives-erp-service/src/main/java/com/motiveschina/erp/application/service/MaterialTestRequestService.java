@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.MaterialTestRequestConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTestRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialTestRequestQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.testing.MaterialTestRequest;
 import com.motiveschina.erp.domain.material.testing.MaterialTestRequestRepository;
