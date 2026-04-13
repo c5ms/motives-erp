@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.MaterialTransferConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferQuery;
-import com.motiveschina.erp.application.service.manager.StockManager;
+import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;

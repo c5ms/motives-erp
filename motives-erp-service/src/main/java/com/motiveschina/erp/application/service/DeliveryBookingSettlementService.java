@@ -10,8 +10,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingSettlementQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
@@ -20,9 +19,7 @@ import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFeeReposi
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementRepository;
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -56,11 +53,11 @@ public class DeliveryBookingSettlementService {
         var deliveryBooking = deliveryBookingRepository.require(deliveryBookingId);
         var payer = companyRepository.require(payerId);
         var payee = forwarderRepository.require(payeeId);
-        
+
         var settlement = DeliveryBookingSettlement.create(deliveryBooking, payer, payee, currency);
         settlement.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_BOOKING_SETTLEMENT));
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -68,12 +65,12 @@ public class DeliveryBookingSettlementService {
     public List<DeliveryBookingFeeDto> availableFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         var deliveryBookingId = settlement.getDeliveryBooking().getId();
         var payeeId = settlement.getPayee().getId();
         var currency = settlement.getCurrency();
         var linkedFeeIds = new HashSet<>(settlementFeeRepository.findAllLinkedDeliveryBookingFeeIds());
-        
+
         return deliveryBookingFeeRepository.findAll().stream()
             .filter(fee -> fee.getDeliveryBooking().getId().equals(deliveryBookingId))
             .filter(fee -> fee.getForwarder() != null && fee.getForwarder().getId().equals(payeeId))
@@ -88,7 +85,7 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto addFees(Long settlementId, List<Long> feeIds) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         var fees = deliveryBookingFeeRepository.findAllById(feeIds);
         for (var fee : fees) {
             AssertionUtils.must(fee.getDeliveryBooking().getId().equals(settlement.getDeliveryBooking().getId()),
@@ -97,18 +94,18 @@ public class DeliveryBookingSettlementService {
                 "费用货代不一致");
             AssertionUtils.must(Objects.equals(fee.getCurrency(), settlement.getCurrency()),
                 "费用币种不一致");
-            AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()), 
+            AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()),
                 "费用已被结算");
             AssertionUtils.must(!settlementFeeRepository.existsByDeliveryBookingFee_Id(fee.getId()),
                 "费用已绑定其他结算单");
-            
+
             var settlementFee = DeliveryBookingSettlementFee.from(fee);
             settlement.addFee(settlementFee);
         }
-        
+
         settlement.calculateTotalAmount();
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -116,11 +113,11 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto removeFee(Long settlementId, Long feeId) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         settlement.removeFee(feeId);
         settlement.calculateTotalAmount();
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -128,7 +125,7 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto addCustomFee(Long settlementId, AddCustomFeeCommand command) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         var customFee = DeliveryBookingSettlementFee.createCustom(
             command.getFeeType(),
             command.getExpectedAmount(),
@@ -138,7 +135,7 @@ public class DeliveryBookingSettlementService {
         settlement.addFee(customFee);
         settlement.calculateTotalAmount();
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -146,7 +143,7 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto updateFee(Long settlementId, Long feeId, DeliveryBookingSettlementFeeDto feeDto) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         settlement.getSettlementFees().stream()
             .filter(f -> f.hasTheSameId(feeId))
             .findFirst()
@@ -160,10 +157,10 @@ public class DeliveryBookingSettlementService {
                 fee.setActualAmount(feeDto.getActualAmount());
                 fee.setRemark(feeDto.getRemark());
             });
-        
+
         settlement.calculateTotalAmount();
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -171,13 +168,13 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto save(DeliveryBookingSettlementDto dto) {
         var settlement = settlementRepository.require(dto.getId());
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-        
+
         settlement.setSettlementDate(dto.getSettlementDate());
         settlement.setSettler(dto.getSettler());
         settlement.setRemark(dto.getRemark());
         settlement.setInvoiceRemark(dto.getInvoiceRemark());
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -186,16 +183,16 @@ public class DeliveryBookingSettlementService {
         var settlement = settlementRepository.findDetailById(id)
             .orElseThrow(() -> new IllegalArgumentException("结算单不存在: " + id));
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
-        
+
         AssertionUtils.must(settlement.getSettlementDate() != null, "结算日期不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(settlement.getSettlementFees()), "请先添加费用明细");
-        
+
         for (var fee : settlement.getSettlementFees()) {
-            AssertionUtils.must(fee.getActualAmount() != null 
+            AssertionUtils.must(fee.getActualAmount() != null
                 && fee.getActualAmount().compareTo(java.math.BigDecimal.ZERO) > 0,
                 "请填写实际金额");
         }
-        
+
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
                 var deliveryBookingFee = settlementFee.getDeliveryBookingFee();
@@ -206,10 +203,10 @@ public class DeliveryBookingSettlementService {
                 }
             }
         }
-        
+
         settlement.setStatus(DeliveryBookingSettlementStatus.EFFECTIVE);
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -217,9 +214,9 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto revoke(Long id) {
         var settlement = settlementRepository.findDetailById(id)
             .orElseThrow(() -> new IllegalArgumentException("结算单不存在: " + id));
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.EFFECTIVE, 
+        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.EFFECTIVE,
             "只有生效状态可撤销");
-        
+
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
                 var deliveryBookingFee = settlementFee.getDeliveryBookingFee();
@@ -230,15 +227,15 @@ public class DeliveryBookingSettlementService {
                 }
             }
         }
-        
+
         if (Boolean.TRUE.equals(settlement.getIsPaid())) {
             settlement.setIsPaid(false);
             settlement.setPaymentRequest(null);
         }
-        
+
         settlement.setStatus(DeliveryBookingSettlementStatus.CANCELED);
         settlementRepository.save(settlement);
-        
+
         return converter.toDto(settlement);
     }
 
@@ -247,7 +244,7 @@ public class DeliveryBookingSettlementService {
         var settlement = settlementRepository.findDetailById(id)
             .orElseThrow(() -> new IllegalArgumentException("结算单不存在: " + id));
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可删除");
-        
+
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
                 var deliveryBookingFee = settlementFee.getDeliveryBookingFee();
@@ -258,7 +255,7 @@ public class DeliveryBookingSettlementService {
                 }
             }
         }
-        
+
         settlementRepository.delete(settlement);
     }
 
@@ -277,24 +274,24 @@ public class DeliveryBookingSettlementService {
             .and(StrUtil.isNotBlank(query.getDeliveryBookingNo()),
                 (root, q, b) -> {
                     var join = root.join(DeliveryBookingSettlement.Fields.deliveryBooking, JoinType.LEFT);
-                    return b.like(join.get("no").as(String.class), 
+                    return b.like(join.get("no").as(String.class),
                         "%" + query.getDeliveryBookingNo() + "%");
                 })
             .and(Objects.nonNull(query.getStatus()),
                 (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getPayerId()),
-                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.payer).get("id"), 
+                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.payer).get("id"),
                     query.getPayerId()))
             .and(Objects.nonNull(query.getPayeeId()),
-                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.payee).get("id"), 
+                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.payee).get("id"),
                     query.getPayeeId()))
             .and(Objects.nonNull(query.getDeliveryBookingId()),
-                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.deliveryBooking).get("id"), 
+                (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.deliveryBooking).get("id"),
                     query.getDeliveryBookingId()))
             .and(StrUtil.isNotBlank(query.getCurrency()),
                 (root, q, b) -> b.equal(root.get(DeliveryBookingSettlement.Fields.currency), query.getCurrency()))
             .getSpec();
-        
+
         return settlementRepository.findAll(spec, pageable).map(converter::toDto);
     }
 }

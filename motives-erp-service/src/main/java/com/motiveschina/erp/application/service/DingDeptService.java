@@ -5,7 +5,7 @@ import cn.hutool.json.JSONObject;
 import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.model.dto.DingDeptDto;
 import com.motiveschina.erp.application.model.query.DingDeptQuery;
-import com.motiveschina.erp.application.service.support.DingClient;
+import com.motiveschina.erp.application.support.DingClient;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;

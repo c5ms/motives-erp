@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.converter.BulkTechnicConverter;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkTechnicDto;
 import com.motiveschina.erp.application.model.query.BulkTechnicQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;

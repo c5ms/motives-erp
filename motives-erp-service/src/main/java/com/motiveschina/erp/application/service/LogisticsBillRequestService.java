@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemIDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemImportDto;
 import com.motiveschina.erp.application.model.query.LogisticsBillRequestQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestItem;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestItemStatus;

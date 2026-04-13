@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.SampleProductionScheduleConver
 import com.motiveschina.erp.application.model.command.SampleProductionScheduleCommand;
 import com.motiveschina.erp.application.model.dto.SampleProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.SampleProductionScheduleQuery;
-import com.motiveschina.erp.application.service.manager.DevelopManager;
+import com.motiveschina.erp.application.manager.DevelopManager;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.develop.production.SampleProductionSchedule;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;

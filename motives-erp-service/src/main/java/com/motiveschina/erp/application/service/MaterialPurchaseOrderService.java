@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseOrderConverter
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
-import com.motiveschina.erp.application.service.manager.MaterialCalculator;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderItemRepository;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;

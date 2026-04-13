@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.ProductionReportConverter;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;

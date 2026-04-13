@@ -10,10 +10,10 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemAdd
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
-import com.motiveschina.erp.application.service.manager.PurchaseManager;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.manager.StockManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.StockManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
@@ -249,7 +249,7 @@ public class MaterialPurchaseReceiptService {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
         var request = productionMaterialRequestRepository.require(productionMaterialRequestId, "生产物料需求不存在");
-        
+
         var item = new MaterialPurchaseReceiptItem();
         item.setReceipt(receipt);
         item.setContractEntry(contractEntry);
@@ -283,18 +283,18 @@ public class MaterialPurchaseReceiptService {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
         var factory = factoryRepository.require(factoryId, "工厂不存在");
-        
+
         AssertionUtils.must(contractEntry.isPrepareMaterial(), "该合同条目不是备料类型");
-        
+
         var item = new MaterialPurchaseReceiptItem();
         item.setReceipt(receipt);
         item.setContractEntry(contractEntry);
         item.setMaterial(contractEntry.getMaterial());
         item.setSupplier(contractEntry.getSupplier());
         item.setReceiveFactory(factory);
-        
+
         var contractUnitPrice = contractEntry.getContractUnitPrice() != null ? contractEntry.getContractUnitPrice() : BigDecimal.ZERO;
-        
+
         item.setExpectedQty(receiveQty);
         item.setDispatchQty(receiveQty);
         item.setReceiveQty(receiveQty);
@@ -302,7 +302,7 @@ public class MaterialPurchaseReceiptService {
         item.setSettledQty(receiveQty);
         item.setSettledUnitPrice(contractUnitPrice);
         item.setSettledAmount(NumberUtil.mul(receiveQty, contractUnitPrice));
-        
+
         receipt.getItems().add(item);
         var saved = materialPurchaseReceiptRepository.save(receipt);
         purchaseManager.refreshContractReceiptTotals(saved.getContract());

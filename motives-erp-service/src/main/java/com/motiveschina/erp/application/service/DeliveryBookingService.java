@@ -4,11 +4,12 @@ import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;

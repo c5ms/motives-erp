@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BillFeeConverter;
 import com.motiveschina.erp.application.model.dto.BillFeeDto;
 import com.motiveschina.erp.application.model.query.BillFeeQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;

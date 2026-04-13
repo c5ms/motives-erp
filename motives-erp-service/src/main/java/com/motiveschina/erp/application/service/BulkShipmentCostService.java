@@ -7,8 +7,8 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
-import com.motiveschina.erp.application.service.manager.ShipmentCostManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.ShipmentCostManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
@@ -22,7 +22,6 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocation;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocationRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
@@ -31,9 +30,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -326,7 +323,7 @@ public class BulkShipmentCostService {
         calculateUsdCosts(cost, shipments);
         cost.calculateUsdTotals();
         cost.calculateProfit();
-        
+
         costRepository.save(cost);
 
         return converter.toDto(cost);
@@ -441,7 +438,7 @@ public class BulkShipmentCostService {
         recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
-        
+
         cost.calculateTotalShipQuantity(shipments);
         cost.calculateUnitCostUsd(cost.getTotalShipQuantity());
         cost.calculateProfit();
@@ -515,14 +512,14 @@ public class BulkShipmentCostService {
                 BigDecimal originalAmount = detail.getShippingCostOriginal();
                 BigDecimal rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
                 BigDecimal usdAmount;
-                
+
                 if (SystemConstants.CURRENCY_USD.equals(currency)) {
                     rate = BigDecimal.ONE;
                     usdAmount = originalAmount;
                 } else {
                     usdAmount = originalAmount.divide(rate, 2, RoundingMode.HALF_UP);
                 }
-                
+
                 detail.setRate(rate);
                 detail.setShippingCostUsd(usdAmount);
             }
@@ -637,7 +634,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
 
     private void validateCurrencyConsistency(List<BulkShipment> existingShipments, List<BulkShipment> newShipments) {
         String baseCurrency = null;
-        
+
         if (!existingShipments.isEmpty()) {
             baseCurrency = existingShipments.stream()
                 .filter(s -> s.getCurrency() != null)
@@ -645,7 +642,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
                 .map(BulkShipment::getCurrency)
                 .orElse(null);
         }
-        
+
         if (baseCurrency == null && !newShipments.isEmpty()) {
             baseCurrency = newShipments.stream()
                 .filter(s -> s.getCurrency() != null)
@@ -653,18 +650,18 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
                 .map(BulkShipment::getCurrency)
                 .orElse(null);
         }
-        
+
         if (baseCurrency == null) {
             return;
         }
-        
+
         for (var shipment : newShipments) {
             AssertionUtils.must(
                 shipment.getCurrency() != null && shipment.getCurrency().equals(baseCurrency),
                 "出货单币种不一致，成本单只允许添加相同币种的出货单。当前币种: " + baseCurrency + ", 出货单币种: " + shipment.getCurrency()
             );
         }
-        
+
         for (var shipment : existingShipments) {
             if (shipment.getCurrency() != null) {
                 AssertionUtils.must(
@@ -680,25 +677,25 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
             cost.setForeignExchangeAmount(BigDecimal.ZERO);
             return;
         }
-        
+
         String baseCurrency = shipments.stream()
             .filter(s -> s.getCurrency() != null)
             .findFirst()
             .map(BulkShipment::getCurrency)
             .orElse(null);
-        
+
         if (baseCurrency == null) {
             cost.setForeignExchangeAmount(BigDecimal.ZERO);
             return;
         }
-        
+
         BigDecimal totalOriginalAmount = shipments.stream()
             .filter(s -> s.getTotalAmount() != null)
             .map(BulkShipment::getTotalAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
+
         Map<String, BigDecimal> rateMap = cost.getRateMap();
-        
+
         if (SystemConstants.CURRENCY_USD.equals(baseCurrency)) {
             cost.setForeignExchangeAmount(totalOriginalAmount);
         } else {

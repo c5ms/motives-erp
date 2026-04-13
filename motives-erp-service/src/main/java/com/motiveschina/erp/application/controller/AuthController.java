@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.dto.AuthenticationDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
 import com.motiveschina.erp.application.service.DingUserService;
-import com.motiveschina.erp.application.service.support.DingClient;
+import com.motiveschina.erp.application.support.DingClient;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;

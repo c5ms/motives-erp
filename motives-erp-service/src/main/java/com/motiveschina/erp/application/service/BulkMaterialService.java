@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
-import com.motiveschina.erp.application.service.manager.MaterialCalculator;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;

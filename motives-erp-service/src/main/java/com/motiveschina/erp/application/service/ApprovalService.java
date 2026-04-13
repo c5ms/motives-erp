@@ -9,9 +9,9 @@ import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
-import com.motiveschina.erp.application.service.manager.ApprovalManager;
-import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.ApprovalManager;
+import com.motiveschina.erp.application.support.DingClient;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;

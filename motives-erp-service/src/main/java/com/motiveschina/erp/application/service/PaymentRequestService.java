@@ -20,8 +20,8 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
-import com.motiveschina.erp.application.service.manager.PaymentRequestManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.PaymentRequestManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
@@ -41,7 +41,6 @@ import com.motiveschina.erp.domain.payment.PaymentRequestStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementRepository;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
@@ -799,7 +798,7 @@ public class PaymentRequestService {
             }
             BigDecimal pool = poolByContract.get(contractId);
             if (need.compareTo(pool) > 0) {
-                AssertionUtils.must(false, 
+                AssertionUtils.must(false,
                     "合同「" + contractId + "」下已付预付款不足以抵扣该合同结算金额，需要: " + need + ", 可用: " + pool);
             }
             BigDecimal remaining = need;

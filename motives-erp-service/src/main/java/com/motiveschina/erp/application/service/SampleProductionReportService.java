@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleProductionReportConverter;
 import com.motiveschina.erp.application.model.dto.SampleProductionReportDto;
-import com.motiveschina.erp.application.service.manager.DevelopManager;
+import com.motiveschina.erp.application.manager.DevelopManager;
 import com.motiveschina.erp.domain.develop.production.SampleProductionReport;
 import com.motiveschina.erp.domain.develop.production.SampleProductionReportRepository;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;

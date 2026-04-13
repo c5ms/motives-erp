@@ -5,9 +5,9 @@ import com.motiveschina.erp.application.model.command.CreateProductionMaterialRe
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.manager.StockManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.StockManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;

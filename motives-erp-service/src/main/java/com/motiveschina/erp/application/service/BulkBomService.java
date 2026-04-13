@@ -8,9 +8,9 @@ import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
-import com.motiveschina.erp.application.service.manager.MaterialCalculator;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
@@ -18,7 +18,6 @@ import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -38,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

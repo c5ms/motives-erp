@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleOrderDeliveryConverter;
 import com.motiveschina.erp.application.model.dto.SampleOrderDeliveryDto;
-import com.motiveschina.erp.application.service.manager.StockManager;
+import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDeliveryRepository;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDeliveryStatus;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;

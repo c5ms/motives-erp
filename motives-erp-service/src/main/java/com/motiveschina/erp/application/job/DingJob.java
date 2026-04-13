@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.job;
 
-import com.motiveschina.erp.application.service.manager.ApprovalManager;
+import com.motiveschina.erp.application.manager.ApprovalManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;

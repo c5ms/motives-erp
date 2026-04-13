@@ -7,8 +7,8 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
-import com.motiveschina.erp.application.service.manager.BulkShipmentValidator;
-import com.motiveschina.erp.application.service.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.BulkShipmentValidator;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
@@ -22,7 +22,7 @@ import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRep
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.support.ServiceUtils;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -182,7 +182,7 @@ public class BulkShipmentService {
         bulkShipmentValidator.validate(schedule);
         shipment.ship();
         bulkShipmentRepository.save(shipment);
-        
+
         productionManager.recalculateDeliveredQuantity(schedule);
     }
 
@@ -192,9 +192,9 @@ public class BulkShipmentService {
         Long deliveryRequestId = shipment.getDeliveryRequestId();
         shipment.revoke();
         bulkShipmentRepository.save(shipment);
-        
+
         productionManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
-        
+
         if (deliveryRequestId != null) {
             var request = deliveryRequestRepository.require(deliveryRequestId);
             var added = bulkShipmentRepository.findByDeliveryRequestId(deliveryRequestId);
@@ -223,12 +223,12 @@ public class BulkShipmentService {
             item.setColor(itemDto.getColor());
             item.setShipQuantity(itemDto.getShipQuantity());
             item.setRemark(itemDto.getRemark());
-            
+
             if (itemDto.getBulkOrderItemId() != null) {
                 var bulkOrderItem = bulkOrderItemRepository.require(itemDto.getBulkOrderItemId());
                 item.setBulkOrderItem(bulkOrderItem);
             }
-            
+
             saved.add(bulkShipmentConverter.toItemDto(item));
         }
 
