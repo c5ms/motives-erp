@@ -33,7 +33,7 @@ public class ApprovalManager {
 
     private final DingClient dingClient;
     private final DingApprovalRepository dingApprovalRepository;
-    private final List<ApprovalHandler> handlers;
+    private final List<Approver> handlers;
     private final DingProperties dingProperties;
 
     /**

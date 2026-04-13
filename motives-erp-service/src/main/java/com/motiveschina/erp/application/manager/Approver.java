@@ -3,8 +3,6 @@ package com.motiveschina.erp.application.manager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 
-import java.util.Optional;
-
 /**
  * 审批流程回调处理器接口
  * <p>
@@ -18,7 +16,7 @@ import java.util.Optional;
  * - 泛型 T 必须是具体的业务实体类
  * - onApprovalResult 中需自行从 approval.getBasicInfo().getId() 加载业务对象
  */
-public interface ApprovalHandler<T extends AbstractDomainRoot> {
+public interface Approver<T extends AbstractDomainRoot> {
 
     /**
      * 判断能否处理该领域实体的审批发起
@@ -42,7 +40,7 @@ public interface ApprovalHandler<T extends AbstractDomainRoot> {
      * @param domain 业务对象（泛型约束，编译时类型安全）
      * @return 审批实例（若发起成功）
      */
-    Optional<DingApproval> startReview(T domain);
+    DingApproval startReview(T domain);
 
     /**
      * 处理审批结果回调

@@ -5,10 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @FieldNameConstants
-public class DingApprovalBasicInfo {
+public class DingApprovalBasicInfo implements Serializable {
 
     /**
      * 单号
