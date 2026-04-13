@@ -15,8 +15,8 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.application.manager.support.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;

@@ -10,7 +10,7 @@ import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractGenerator;
+
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AmountUtil;
@@ -30,12 +30,11 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
-public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchaseContractGenerator {
+public class MaterialPurchaseContractGenerator {
 
     private final FileManager fileManager;
     private final DictionaryReader dictionaryReader;
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(MaterialPurchaseContract contract) throws IOException {
         var fileName = String.format("采购合同-%s.html", contract.getNo().toString());
