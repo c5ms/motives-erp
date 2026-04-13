@@ -52,7 +52,7 @@
       </el-table-column>
       <el-table-column label="备注" min-width="90" prop="remark" show-overflow-tooltip/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" align="center" label="状态" prop="status" width="85"/>
-      <el-table-column align="center" fixed="right" label="操作" width="170">
+      <el-table-column align="center" fixed="right" label="操作" width="220">
         <template #default="{ row }">
           <template v-if="editingPackingRowId === row.id">
             <el-button-group>
@@ -76,6 +76,13 @@
           </template>
           <template v-else>
             <el-button
+              :icon="Printer"
+              size="small"
+              @click="handlePrint(row)"
+            >
+              打印
+            </el-button>
+            <el-button
               :icon="Edit"
               size="small"
               @click="handleEditActualPacking(row)"
@@ -95,6 +102,8 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <DeliveryRequestPrintContent ref="printContentRef" :request="printRequest"/>
 
     <el-dialog v-model="showSelector" title="选择出运委托" width="1000px">
       <div class="mb-4">
@@ -138,7 +147,7 @@
 
 <script lang="ts" setup>
 import {ref, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@element-plus/icons-vue";
+import {Back, Check, Delete, Edit, List, Plus, Printer, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
@@ -152,6 +161,7 @@ import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import DeliveryRequestPrintContent from "@/application/view/domain/delivery/DeliveryRequestPrintContent.vue";
 
 const props = defineProps<{
   booking: DeliveryBookingDto;
@@ -163,6 +173,15 @@ const loading = useLoading();
 const showSelector = ref(false);
 const availableGrid = useDataGrid<DeliveryRequestDto>();
 const requests = ref<DeliveryRequestDto[]>([]);
+
+const printContentRef = ref<InstanceType<typeof DeliveryRequestPrintContent> | null>(null);
+const printRequest = ref<DeliveryRequestDto | undefined>(undefined);
+
+const handlePrint = async (row: DeliveryRequestDto) => {
+  printRequest.value = row;
+  await new Promise(resolve => setTimeout(resolve, 100));
+  printContentRef.value?.handlePrint();
+};
 
 // 实际箱号行内编辑状态
 const editingPackingRowId = ref<number | null>(null);
