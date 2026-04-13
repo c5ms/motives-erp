@@ -11,27 +11,41 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
+/**
+ * 加工合同审批处理器
+ *
+ * TODO: 功能待实现
+ * - startReview: 发起加工合同审批流程
+ * - onApprovalResult: 处理审批结果回调
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ProductionContractApprovalHandler implements ApprovalHandler {
+public class ProductionContractApprovalHandler
+    implements ApprovalHandler<ProductionContract> {
 
-    public final static String PRODUCTION_CONTRACT = "加工合同";
+    public static final String BUSINESS_TYPE = "加工合同";
 
     @Override
-    public Optional<DingApproval> startReview(AbstractDomainRoot domain, DingUser user) {
-        if (domain instanceof ProductionContract contract) {
+    public boolean supports(AbstractDomainRoot domain) {
+        return domain instanceof ProductionContract;
+    }
 
-        }
+    @Override
+    public boolean supports(DingApproval approval) {
+        return BUSINESS_TYPE.equals(approval.getBasicInfo().getName());
+    }
+
+    @Override
+    public Optional<DingApproval> startReview(ProductionContract contract, DingUser user) {
+        // TODO: 实现加工合同审批发起逻辑
+        log.warn("加工合同审批功能未实现，contractId: {}", contract.getId());
         return Optional.empty();
     }
 
     @Override
-    public void approvalResult(DingApproval approval) {
-        if (PRODUCTION_CONTRACT.equals(approval.getBasicInfo().getName())) {
-            log.info("加工合同审批结果处理, approvalId: {}", approval.getId());
-        }
+    public void handleResult(DingApproval approval) {
+        // TODO: 实现加工合同审批结果处理逻辑
+        log.warn("加工合同审批结果处理功能未实现，approvalId: {}", approval.getId());
     }
-
 }
-

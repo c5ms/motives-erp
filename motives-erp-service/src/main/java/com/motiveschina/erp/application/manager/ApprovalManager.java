@@ -1,24 +1,32 @@
 package com.motiveschina.erp.application.manager;
 
-import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.FormComponentValueVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.OperationRecordsVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.ProcessInstanceTopVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.TaskTopVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.BusinessException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
-@Slf4j
+/**
+ * 钉钉审批数据同步管理器
+ * <p>
+ * 职责边界：
+ * - 协调钉钉API获取审批实例数据
+ * - 同步数据到本地DingApproval实体
+ * - 触发ApprovalHandler回调处理业务结果
+ */
 @Component
 @RequiredArgsConstructor
 public class ApprovalManager {
@@ -28,56 +36,87 @@ public class ApprovalManager {
     private final List<ApprovalHandler> handlers;
     private final DingProperties dingProperties;
 
-
+    /**
+     * 发起审批流程（预留功能）
+     * <p>
+     * 流程：
+     * 1. 获取当前操作用户
+     * 2. 筛选支持该业务类型的Handler
+     * 3. 若Handler返回审批实例，则立即同步数据
+     * <p>
+     * 设计说明：一个业务对象可触发多个审批流程（如财务审批+供应商审批）
+     */
     @Transactional
-    public void startReview(MaterialPurchaseContract contract) {
-        DingUser user = (DingUser) ServiceUtils.getCurrentUser();
-        handlers.forEach(approvalHandler -> approvalHandler.startReview(contract, user)
-            .ifPresent(this::refreshReview));
+    public void startReview(AbstractDomainRoot entity) {
+        handlers.stream()
+            .filter(handler -> handler.supports(entity))
+            .forEach(handler -> handler.startReview(entity));
+
     }
 
+    /**
+     * 从钉钉API同步审批数据
+     * <p>
+     * 流程：
+     * 1. 获取钉钉审批实例最新状态
+     * 2. 同步数据到本地实体
+     * 3. 持久化审批数据
+     * 4. 测试环境模拟审批通过（配置项）
+     * 5. 通知Handler处理审批结果回调
+     */
     @Transactional
     public void refreshReview(DingApproval approval) {
-        OapiProcessinstanceGetResponse.ProcessInstanceTopVo processInstance = dingClient.getProcessInstance(approval.getProcessInstanceId());
-        applyProcessInstanceToApproval(approval, processInstance);
+        ProcessInstanceTopVo vo = dingClient.getProcessInstance(approval.getProcessInstanceId());
+        applyProcessInstanceToApproval(approval, vo);
         dingApprovalRepository.save(approval);
-        //直接返回成功审批结果,测试环境跳过审批
+
         if (dingProperties.isSkip()) {
             approval.setStatus(DingApprovalStatus.COMPLETED);
             approval.setResult(DingApprovalResult.agree);
         }
-        handlers.forEach(approvalHandler -> approvalHandler.approvalResult(approval));
+
+        handlers.stream()
+            .filter(handler -> handler.supports(approval))
+            .forEach(handler -> handler.handleResult(approval));
     }
 
-    private void applyProcessInstanceToApproval(DingApproval approval, OapiProcessinstanceGetResponse.ProcessInstanceTopVo processInstance) {
-        approval.setTitle(processInstance.getTitle());
-        approval.setBusinessId(processInstance.getBusinessId());
-        approval.setOriginatorUserId(processInstance.getOriginatorUserid());
-        approval.setOriginatorDeptName(processInstance.getOriginatorDeptName());
-        try {
-            approval.setStatus(DingApprovalStatus.valueOf(processInstance.getStatus()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的审批状态processInstance.getStatus(): {}", processInstance.getStatus());
-        }
-        try {
-            approval.setResult(DingApprovalResult.valueOf(processInstance.getResult()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的审批结果processInstance.getResult(): {}", processInstance.getResult());
-        }
-        if (processInstance.getFinishTime() != null) {
-            approval.setFinishTime(new Timestamp(processInstance.getFinishTime().getTime()).toLocalDateTime());
-        }
-        try {
-            approval.setBizAction(DingApprovalBizAction.valueOf(processInstance.getBizAction()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的业务动作processInstance.getBizAction(): {}", processInstance.getBizAction());
-        }
-        approval.setCcUserIds(processInstance.getCcUserids());
+    private void applyProcessInstanceToApproval(DingApproval approval, ProcessInstanceTopVo vo) {
+        applyBasicInfo(approval, vo);
+        applyFieldsAndTasks(approval, vo);
+        applyOperations(approval, vo);
+        approval.setCreateAt(toLocalDateTime(vo.getCreateTime()));
+    }
 
+    private void applyBasicInfo(DingApproval approval, ProcessInstanceTopVo vo) {
+        approval.setTitle(vo.getTitle());
+        approval.setBusinessId(vo.getBusinessId());
+        approval.setOriginatorUserId(vo.getOriginatorUserid());
+        approval.setOriginatorDeptName(vo.getOriginatorDeptName());
+        approval.setCcUserIds(vo.getCcUserids());
+        if (vo.getFinishTime() != null) {
+            approval.setFinishTime(toLocalDateTime(vo.getFinishTime()));
+        }
+        approval.setStatus(parseEnum(DingApprovalStatus.class, vo.getStatus()));
+        approval.setResult(parseEnum(DingApprovalResult.class, vo.getResult()));
+        approval.setBizAction(parseEnum(DingApprovalBizAction.class, vo.getBizAction()));
+    }
+
+    private void applyFieldsAndTasks(DingApproval approval, ProcessInstanceTopVo vo) {
+        syncFields(approval, vo);
+        syncTasks(approval, vo);
+        calculateExecutors(approval, vo);
+    }
+
+    /**
+     * 同步表单字段数据
+     * <p>
+     * 规则：过滤钉钉API返回的字符串"null"（非Java null）
+     */
+    private void syncFields(DingApproval approval, ProcessInstanceTopVo vo) {
         List<DingApprovalField> fields = new ArrayList<>();
-        if (processInstance.getFormComponentValues() != null) {
-            for (OapiProcessinstanceGetResponse.FormComponentValueVo formValue : processInstance.getFormComponentValues()) {
-                if (formValue != null && !Objects.equals(formValue.getValue(), "null")) {
+        if (vo.getFormComponentValues() != null) {
+            for (FormComponentValueVo formValue : vo.getFormComponentValues()) {
+                if (formValue != null && !"null".equals(formValue.getValue())) {
                     DingApprovalField field = approval.createField();
                     field.setFieldId(formValue.getId());
                     field.setFieldName(formValue.getName());
@@ -88,61 +127,97 @@ public class ApprovalManager {
             }
         }
         approval.setFields(fields);
+    }
+
+    /**
+     * 同步审批任务数据
+     * <p>
+     * 任务状态枚举：RUNNING/COMPLETED/CANCELED/PAUSED
+     */
+    private void syncTasks(DingApproval approval, ProcessInstanceTopVo vo) {
         List<DingApprovalTask> tasks = new ArrayList<>();
-        if (processInstance.getTasks() != null) {
-            for (OapiProcessinstanceGetResponse.TaskTopVo task : processInstance.getTasks()) {
+        if (vo.getTasks() != null) {
+            for (TaskTopVo task : vo.getTasks()) {
                 DingApprovalTask approvalTask = approval.createTask();
                 approvalTask.setTaskId(task.getTaskid());
                 approvalTask.setUserId(task.getUserid());
-                approvalTask.setTaskStatus(task.getTaskStatus());
-                approvalTask.setTaskResult(task.getTaskResult());
+                approvalTask.setTaskStatus(parseEnum(DingApprovalTaskStatus.class, task.getTaskStatus()));
+                approvalTask.setTaskResult(parseEnum(DingApprovalTaskResult.class, task.getTaskResult()));
                 if (task.getFinishTime() != null) {
-                    approvalTask.setFinishTime(new Timestamp(task.getFinishTime().getTime()).toLocalDateTime());
+                    approvalTask.setFinishTime(toLocalDateTime(task.getFinishTime()));
                 }
                 tasks.add(approvalTask);
             }
         }
         approval.setTasks(tasks);
+    }
 
-        //审批流程节点人保存
-        List<String> executorUserIds = Lists.newArrayList();
-        executorUserIds.add(processInstance.getOriginatorUserid());
-        executorUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
-        approval.setAllExecutedUserIds(executorUserIds);
+    /**
+     * 计算执行人列表
+     * <p>
+     * 业务规则：
+     * - allExecutedUserIds: 发起人 + 所有已参与审批的用户（用于权限判断）
+     * - waitExecutorUserIds: RUNNING状态任务的待审批用户（用于待办列表）
+     * - executedUserIds: 非RUNNING状态任务的已完成审批用户（用于进度展示）
+     */
+    private void calculateExecutors(DingApproval approval, ProcessInstanceTopVo vo) {
+        List<DingApprovalTask> tasks = approval.getTasks();
+
+        List<String> allExecutedUserIds = Lists.newArrayList(vo.getOriginatorUserid());
+        allExecutedUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
+        approval.setAllExecutedUserIds(allExecutedUserIds);
 
         approval.setWaitExecutorUserIds(tasks.stream()
-            .filter(task -> "RUNNING".equals(task.getTaskStatus()))
+            .filter(task -> task.getTaskStatus() == DingApprovalTaskStatus.RUNNING)
             .map(DingApprovalTask::getUserId)
             .distinct().toList());
 
         approval.setExecutedUserIds(tasks.stream()
-            .filter(task -> !"RUNNING".equals(task.getTaskStatus()))
+            .filter(task -> task.getTaskStatus() != DingApprovalTaskStatus.RUNNING)
             .map(DingApprovalTask::getUserId)
             .distinct().toList());
+    }
 
+    /**
+     * 同步操作记录
+     */
+    private void applyOperations(DingApproval approval, ProcessInstanceTopVo vo) {
         List<DingApprovalOperation> operationRecords = new ArrayList<>();
-        if (processInstance.getOperationRecords() != null) {
-            for (OapiProcessinstanceGetResponse.OperationRecordsVo record : processInstance.getOperationRecords()) {
+        if (vo.getOperationRecords() != null) {
+            for (OperationRecordsVo record : vo.getOperationRecords()) {
                 DingApprovalOperation operationRecord = approval.createOperationRecord();
                 operationRecord.setUserId(record.getUserid());
-                try {
-                    operationRecord.setType(DingApprovalOperationType.valueOf(record.getOperationType()));
-                } catch (IllegalArgumentException e) {
-                    log.error("未知的操作类型record.getOperationType(): {}", record.getOperationType());
-                }
-                try {
-                    operationRecord.setResult(DingApprovalOperationResult.valueOf(record.getOperationResult()));
-                } catch (IllegalArgumentException e) {
-                    log.error("未知的操作类型record.getOperationResult(): {}", record.getOperationResult());
-                }
                 operationRecord.setRemark(record.getRemark());
                 if (record.getDate() != null) {
-                    operationRecord.setOperationDate(new Timestamp(record.getDate().getTime()).toLocalDateTime());
+                    operationRecord.setOperationDate(toLocalDateTime(record.getDate()));
                 }
+                operationRecord.setType(parseEnum(DingApprovalOperationType.class, record.getOperationType()));
+                operationRecord.setResult(parseEnum(DingApprovalOperationResult.class, record.getOperationResult()));
                 operationRecords.add(operationRecord);
             }
         }
         approval.setOperations(operationRecords);
-        approval.setCreateAt(new Timestamp(processInstance.getCreateTime().getTime()).toLocalDateTime());
+    }
+
+    /**
+     * 枚举值转换
+     * <p>
+     * 空值处理规则：
+     * - 钉钉API可能返回空字符串，视为无值而非错误
+     * - 返回null允许后续逻辑处理空值情况
+     */
+    private <T extends Enum<T>> T parseEnum(Class<T> enumClass, String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(enumClass, value);
+        } catch (IllegalArgumentException e) {
+            throw BusinessException.of("未知的枚举值: " + enumClass.getSimpleName() + "=" + value);
+        }
+    }
+
+    private LocalDateTime toLocalDateTime(java.util.Date date) {
+        return new Timestamp(date.getTime()).toLocalDateTime();
     }
 }

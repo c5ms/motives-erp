@@ -83,8 +83,8 @@ public class ApprovalService {
             for (DingApprovalTask task : approval.getTasks()) {
                 DingApprovalDetailDto.TaskDto dto = new DingApprovalDetailDto.TaskDto()
                     .setTaskId(task.getTaskId())
-                    .setTaskStatus(task.getTaskStatus())
-                    .setTaskResult(task.getTaskResult())
+                    .setTaskStatus(task.getTaskStatus() != null ? task.getTaskStatus().name() : null)
+                    .setTaskResult(task.getTaskResult() != null ? task.getTaskResult().name() : null)
                     .setUserId(task.getUserId());
                 if (task.getCreateAt() != null) {
                     dto.setCreateTime(Timestamp.valueOf(task.getCreateAt()).getTime());
