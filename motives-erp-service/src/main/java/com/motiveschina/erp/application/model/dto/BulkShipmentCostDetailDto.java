@@ -16,6 +16,9 @@ public class BulkShipmentCostDetailDto {
     @Schema(description = "出货单ID")
     private Long bulkShipmentId;
 
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
     @Schema(description = "发票号")
     private String invoiceNo;
 
@@ -30,6 +33,15 @@ public class BulkShipmentCostDetailDto {
 
     @Schema(description = "订舱编号")
     private String bookingNo;
+
+    @Schema(description = "费用项ID")
+    private Long deliveryBookingFeeId;
+
+    @Schema(description = "费用类型")
+    private String feeType;
+
+    @Schema(description = "货代公司")
+    private String forwarderName;
 
     @Schema(description = "币种")
     private String currency;

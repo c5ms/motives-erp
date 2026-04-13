@@ -266,8 +266,6 @@ public class ProductionSettlementService {
             shipmentRepository.save(shipment);
         }
 
-        feeRepository.deleteBySettlementId(id);
-
         if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
             var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
             for (var fee : fees) {
@@ -282,6 +280,9 @@ public class ProductionSettlementService {
         }
 
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
+        for (var fee : settlement.getSettlementFees()) {
+            fee.setSettlement(null);
+        }
         settlement.getSettlementFees().clear();
         settlement.calculateTotalAmount(Collections.emptyList(), Collections.emptyList());
         settlementRepository.save(settlement);

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @Tag(name = "出运订舱", description = "订舱管理接口")
@@ -221,6 +222,27 @@ public class DeliveryBookingController {
     @PostMapping("deliveryBooking.allocateShippingCost")
     public void allocateShippingCost(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         deliveryBookingService.allocateShippingCost(bookingId);
+    }
+
+    @Operation(summary = "查询费用分摊明细")
+    @GetMapping("deliveryBooking.listFeeAllocations")
+    public List<DeliveryBookingFeeAllocationDto> listFeeAllocations(
+        @Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.listFeeAllocations(bookingId);
+    }
+
+    @Operation(summary = "查询出货单费用分摊明细")
+    @GetMapping("deliveryBooking.listShipmentFeeAllocations")
+    public List<DeliveryBookingFeeAllocationDto> listShipmentFeeAllocations(
+        @Parameter(description = "出货单ID") @RequestParam Long shipmentId) {
+        return deliveryBookingService.listShipmentFeeAllocations(shipmentId);
+    }
+
+    @Operation(summary = "查询订舱下所有出货单的费用分摊明细")
+    @GetMapping("deliveryBooking.listShipmentFeeAllocationsByBooking")
+    public Map<Long, List<DeliveryBookingFeeAllocationDto>> listShipmentFeeAllocationsByBooking(
+        @Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.listShipmentFeeAllocationsByBooking(bookingId);
     }
 
     @Operation(summary = "更新申报要素")

@@ -174,4 +174,9 @@ public class MaterialPurchaseSettlement extends AbstractDomainRoot {
         this.paymentRequest = null;
         this.isPaid = false;
     }
+
+    public boolean canEdit() {
+        return this.status == MaterialPurchaseSettlementStatus.DRAFT
+            || this.status == MaterialPurchaseSettlementStatus.CANCELED;
+    }
 }

@@ -799,40 +799,29 @@ public class PaymentRequestService {
             }
             BigDecimal pool = poolByContract.get(contractId);
             if (need.compareTo(pool) > 0) {
-                for (var adv : eligible) {
-                    BigDecimal cap = resolveAdvanceRemaining(adv);
-                    if (cap.compareTo(BigDecimal.ZERO) <= 0) {
-                        continue;
-                    }
-                    var row = new PaymentRequestAdvanceOffset();
-                    row.setSettlementPaymentRequest(pr);
-                    row.setAdvancePaymentRequest(adv);
-                    row.setAmount(cap);
-                    advanceOffsetRepository.save(row);
-                    affectedAdvances.add(adv.getId());
-                }
-            } else {
-                BigDecimal remaining = need;
-                for (var adv : eligible) {
-                    if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
-                        break;
-                    }
-                    BigDecimal cap = resolveAdvanceRemaining(adv);
-                    BigDecimal use = cap.min(remaining);
-                    if (use.compareTo(BigDecimal.ZERO) <= 0) {
-                        continue;
-                    }
-                    var row = new PaymentRequestAdvanceOffset();
-                    row.setSettlementPaymentRequest(pr);
-                    row.setAdvancePaymentRequest(adv);
-                    row.setAmount(use);
-                    advanceOffsetRepository.save(row);
-                    affectedAdvances.add(adv.getId());
-                    remaining = remaining.subtract(use);
-                }
-                AssertionUtils.must(remaining.compareTo(BigDecimal.ZERO) <= 0,
-                    "合同「" + contractId + "」下已付预付款不足以抵扣该合同结算金额");
+                AssertionUtils.must(false, 
+                    "合同「" + contractId + "」下已付预付款不足以抵扣该合同结算金额，需要: " + need + ", 可用: " + pool);
             }
+            BigDecimal remaining = need;
+            for (var adv : eligible) {
+                if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+                    break;
+                }
+                BigDecimal cap = resolveAdvanceRemaining(adv);
+                BigDecimal use = cap.min(remaining);
+                if (use.compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+                var row = new PaymentRequestAdvanceOffset();
+                row.setSettlementPaymentRequest(pr);
+                row.setAdvancePaymentRequest(adv);
+                row.setAmount(use);
+                advanceOffsetRepository.save(row);
+                affectedAdvances.add(adv.getId());
+                remaining = remaining.subtract(use);
+            }
+            AssertionUtils.must(remaining.compareTo(BigDecimal.ZERO) <= 0,
+                "合同「" + contractId + "」下已付预付款不足以抵扣该合同结算金额");
         }
 
         validateAdvanceOffsetsDoNotExceedPrepayment(affectedAdvances);
