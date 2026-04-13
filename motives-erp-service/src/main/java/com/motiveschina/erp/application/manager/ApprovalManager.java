@@ -10,7 +10,6 @@ import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +32,7 @@ public class ApprovalManager {
 
     private final DingClient dingClient;
     private final DingApprovalRepository dingApprovalRepository;
-    private final List<Approver> handlers;
+    private final List<Approver<?>> handlers;
     private final DingProperties dingProperties;
 
     /**
@@ -46,11 +45,13 @@ public class ApprovalManager {
      * <p>
      * 设计说明：一个业务对象可触发多个审批流程（如财务审批+供应商审批）
      */
-    @Transactional
     public void startReview(AbstractDomainRoot entity) {
         handlers.stream()
             .filter(handler -> handler.supports(entity))
-            .forEach(handler -> handler.startReview(entity));
+            .findFirst()
+            .map(handler -> (Approver<AbstractDomainRoot>) handler)
+            .map(handler -> handler.startReview(entity))
+            .ifPresent(this::refreshReview);
 
     }
 
@@ -64,7 +65,6 @@ public class ApprovalManager {
      * 4. 测试环境模拟审批通过（配置项）
      * 5. 通知Handler处理审批结果回调
      */
-    @Transactional
     public void refreshReview(DingApproval approval) {
         ProcessInstanceTopVo vo = dingClient.getProcessInstance(approval.getProcessInstanceId());
         applyProcessInstanceToApproval(approval, vo);

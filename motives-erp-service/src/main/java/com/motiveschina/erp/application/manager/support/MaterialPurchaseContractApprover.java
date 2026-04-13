@@ -76,7 +76,6 @@ public class MaterialPurchaseContractApprover implements Approver<MaterialPurcha
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void handleResult(DingApproval approval) {
         Long contractId = approval.getBasicInfo().getId();
         MaterialPurchaseContract contract = materialPurchaseContractRepository.require(contractId);
