@@ -3,35 +3,52 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
+import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
+import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
+import com.motiveschina.erp.application.model.vo.StyleVo;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFeeRepository;
 import com.motiveschina.erp.domain.settlement.ProductionSettlement;
+import com.motiveschina.erp.domain.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementFeeRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
 public class ProductionSettlementConverter {
 
-    private final BulkShipmentConverter shipmentConverter;
-    private final ProductionSettlementFeeConverter feeConverter;
     private final BulkShipmentRepository shipmentRepository;
     private final ProductionSettlementFeeRepository feeRepository;
     private final ProductionContractFeeRepository contractFeeRepository;
+    private final DeliveryRequestRepository deliveryRequestRepository;
+    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ProductionReportRepository productionReportRepository;
     private final ActionManager actionManager;
 
     public ProductionSettlementDto toQueryResult(ProductionSettlement entity) {
@@ -83,14 +100,14 @@ public class ProductionSettlementConverter {
 
         var shipments = shipmentRepository.findBySettlementId(entity.getId());
         if (CollUtil.isNotEmpty(shipments)) {
-            dto.setShipments(shipments.stream().map(shipmentConverter::toDto).toList());
+            dto.setShipments(shipments.stream().map(this::toShipmentDto).toList());
         } else {
             dto.setShipments(Collections.emptyList());
         }
 
         var fees = feeRepository.findBySettlementId(entity.getId());
         if (CollUtil.isNotEmpty(fees)) {
-            dto.setSettlementFees(fees.stream().map(feeConverter::toDto).toList());
+            dto.setSettlementFees(fees.stream().map(this::toSettlementFeeDto).toList());
         } else {
             dto.setSettlementFees(Collections.emptyList());
         }
@@ -122,6 +139,111 @@ public class ProductionSettlementConverter {
         dto.setAmount(entity.getAmount());
         dto.setRemark(entity.getRemark());
         dto.setIsSettled(entity.getIsSettled());
+        return dto;
+    }
+
+    private ProductionSettlementFeeDto toSettlementFeeDto(ProductionSettlementFee fee) {
+        if (fee == null) return null;
+        var dto = BeanUtil.copyProperties(fee, ProductionSettlementFeeDto.class);
+        if (fee.getSettlement() != null) {
+            dto.setSettlementId(fee.getSettlement().getId());
+        }
+        if (fee.getShipment() != null) {
+            dto.setShipmentId(fee.getShipment().getId());
+            if (fee.getShipment().getNo() != null) {
+                dto.setShipmentNo(fee.getShipment().getNo().toString());
+            }
+        }
+        return dto;
+    }
+
+    private BulkShipmentDto toShipmentDto(BulkShipment shipment) {
+        if (shipment == null) return null;
+        var outbound = shipment.getOutboundFactory();
+        var taking = shipment.getTakingFactory();
+        var emlFactory = shipment.getEmlFactory();
+        if (emlFactory == null && shipment.getEmlHead() != null) {
+            emlFactory = shipment.getEmlHead().getFactory();
+        }
+
+        var dto = BeanUtil.copyProperties(shipment, BulkShipmentDto.class);
+        dto.setOutboundFactoryId(outbound != null ? outbound.getId() : null);
+        dto.setOutboundFactory(Optional.ofNullable(outbound).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setTakingFactoryId(taking != null ? taking.getId() : null);
+        dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
+        dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class)).orElse(null));
+        dto.setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class)).orElse(null));
+
+        var schedule = shipment.getProductionSchedule();
+        if (schedule != null) {
+            dto.setProductionScheduleId(schedule.getId());
+            var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
+            var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+                .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
+                .sum();
+            scheduleVo.setProducedQty(producedQty);
+            if (CollectionUtils.isNotEmpty(schedule.getItems())) {
+                var deliveredSum = schedule.getItems().stream()
+                    .mapToInt(i -> i.getDeliveredQty() != null ? i.getDeliveredQty() : 0)
+                    .sum();
+                scheduleVo.setDeliveredQty(deliveredSum);
+            }
+            dto.setProductionSchedule(scheduleVo);
+            if (schedule.getContract() != null && schedule.getContract().getCompany() != null) {
+                dto.setCompany(BeanUtil.copyProperties(schedule.getContract().getCompany(), CompanyVo.class));
+            }
+        }
+
+        if (shipment.getEmlHead() != null) {
+            dto.setEmlHeadId(shipment.getEmlHead().getId());
+            var emlVo = new SasNptsEmlHeadVo();
+            emlVo.setId(shipment.getEmlHead().getId());
+            emlVo.setEmlNo(shipment.getEmlHead().getEmlNo());
+            emlVo.setEmlType(shipment.getEmlHead().getEmlType());
+            emlVo.setBizopEtpsNm(shipment.getEmlHead().getBizopEtpsNm());
+            dto.setEmlHead(emlVo);
+        }
+
+        dto.setEmlItemNo(shipment.getEmlItemNo());
+        dto.setItemNo(shipment.getItemNo());
+
+        var cost = shipment.getShipmentCost();
+        if (cost != null) {
+            dto.setIsCost(shipment.getIsCost());
+            dto.setCostId(cost.getId());
+            dto.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
+            dto.setCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+        } else {
+            dto.setIsCost(false);
+            dto.setCostId(null);
+            dto.setCostNo(null);
+            dto.setCostStatus(null);
+        }
+
+        if (shipment.getItems() != null) {
+            dto.setItems(shipment.getItems().stream()
+                .map(this::toShipmentItemDto)
+                .collect(Collectors.toList()));
+        }
+
+        dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
+        dto.setProcessingCost(shipment.getProcessingCost());
+        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
+        dto.setShippingCost(shipment.getShippingCost());
+        dto.setTotalCostUsd(shipment.getTotalCostUsd());
+        dto.setCurrency(shipment.getCurrency());
+
+        return dto;
+    }
+
+    private BulkShipmentItemDto toShipmentItemDto(BulkShipmentItem item) {
+        if (item == null) return null;
+        var dto = BeanUtil.copyProperties(item, BulkShipmentItemDto.class);
+        if (item.getBulkOrderItem() != null) {
+            dto.setBulkOrderItemId(item.getBulkOrderItem().getId());
+        }
         return dto;
     }
 }

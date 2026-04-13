@@ -139,7 +139,28 @@
 
 ***
 
-## 三、场景索引（按开发任务导航）
+## 三、编译与测试命令
+
+### 前端命令
+
+| 命令 | 说明 | 执行目录 |
+|------|------|---------|
+| `npm run dev` | 启动开发服务器 | motives-erp-ui |
+| `npm run build` | 构建生产版本 | motives-erp-ui |
+| `npm run typecheck` | TypeScript 类型检查 | motives-erp-ui |
+
+### 后端命令
+
+| 命令 | 说明 | 执行目录 |
+|------|------|---------|
+| `./mvnw compile` | 编译源代码 | motives-erp-service |
+| `./mvnw test` | 运行单元测试 | motives-erp-service |
+| `./mvnw test -Dtest=ApplicationArchitectureTest` | 运行架构约束测试 | motives-erp-service |
+| `./mvnw clean package -DskipTests` | 清理并打包（跳过测试） | motives-erp-service |
+
+***
+
+## 四、场景索引（按开发任务导航）
 
 ### 前端开发场景
 

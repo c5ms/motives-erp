@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 public class ProductionScheduleConverter {
 
     private final ModelMapper modelMapper;
-    private final ProductionContractConverter productionContractConverter;
     private final ActionManager actionManager;
 
     public ProductionScheduleDto toDto(ProductionSchedule schedule) {

@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractGenerator;
+
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-public class DefaultProductionContractGenerator implements ProductionContractGenerator {
+public class ProductionContractGenerator {
 
     private final FileManager fileManager;
     private final ProductionScheduleRepository productionScheduleRepository;
@@ -45,7 +45,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBomRepository bulkBomRepository;
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(ProductionContract contract) throws IOException {
         var fileName = String.format("生产加工合同-%s.html", contract.getNo().toString());
