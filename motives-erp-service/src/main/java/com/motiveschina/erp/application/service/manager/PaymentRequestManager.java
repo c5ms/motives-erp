@@ -88,7 +88,7 @@ public class PaymentRequestManager {
 
         BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         if (net.compareTo(BigDecimal.ZERO) < 0) {
-            net = BigDecimal.ZERO.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
         }
         paymentRequest.setTotalAmount(net);
     }

@@ -166,7 +166,9 @@ public class InvoiceMatchRequestService {
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
         invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
-        //todo 需要更新收料信息,和发票上的余量  (如果匹配了发票)
+        for (var item : entity.getItems()) {
+            invoiceManager.calculateReceiptInvoicedAmount(item);
+        }
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 

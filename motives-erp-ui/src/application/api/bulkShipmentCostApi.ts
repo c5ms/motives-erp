@@ -1,6 +1,10 @@
 import client from '@/framework/util/apiClient.ts'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts'
+import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto.ts'
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto.ts'
+import type { BulkShipmentCostSummaryDto } from '@/application/model/dto/BulkShipmentCostSummaryDto.ts'
+import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto.ts'
+import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery.ts'
 import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipmentCostQuery.ts'
 import type { BulkShipmentCostSaveCommand } from '@/application/model/command/BulkShipmentCostSaveCommand.ts'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts'
@@ -30,6 +34,10 @@ const bulkShipmentCostApi = {
 
   listMaterialCosts(costId: number) {
     return client.get<BulkMaterialCostDto[]>('bulkShipmentCost.listMaterialCosts', { costId })
+  },
+
+  listShippingCostDetails(costId: number) {
+    return client.get<BulkShipmentCostDetailDto[]>('bulkShipmentCost.listShippingCostDetails', { costId })
   },
 
   addShipments(costId: number, shipmentIds: number[]) {
@@ -62,6 +70,14 @@ const bulkShipmentCostApi = {
 
   delete(id: number) {
     return client.delete<void>('bulkShipmentCost.delete', { id })
+  },
+
+  getSummary(costId: number) {
+    return client.get<BulkShipmentCostSummaryDto>('bulkShipmentCost.getSummary', { costId })
+  },
+
+  querySummary(params: BulkShipmentCostSummaryQuery, page: PageQuery) {
+    return client.get<PageResult<BulkShipmentCostSummaryItemDto>>('bulkShipmentCostSummary.query', { ...params, ...page })
   },
 }
 

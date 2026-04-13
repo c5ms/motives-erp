@@ -88,14 +88,18 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
     private List<LogisticsBillRequestDept> depts = Lists.newArrayList();
 
     public LogisticsBillRequestItem findLogisticsBill(Long id) {
-        return items.stream().filter(i -> i.hasTheSameId(id)).findFirst().orElseGet(() -> {
+        if (id == null) {
             var newItem = new LogisticsBillRequestItem();
             newItem.setLogisticsBillRequest(this);
             newItem.setForwarder(this.forwarder);
             newItem.setStatus(LogisticsBillRequestItemStatus.UNCONFIRMED);
             this.items.add(newItem);
             return newItem;
-        });
+        }
+        return items.stream()
+            .filter(i -> i.hasTheSameId(id))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("明细不存在: " + id));
     }
 
     public Optional<LogisticsBillRequestItem> findLogisticsBillById(Long itemId) {

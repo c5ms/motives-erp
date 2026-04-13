@@ -67,9 +67,7 @@ public class DeliveryBookingSettlementService {
     @Transactional(readOnly = true)
     public List<DeliveryBookingFeeDto> availableFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         var deliveryBookingId = settlement.getDeliveryBooking().getId();
         var payeeId = settlement.getPayee().getId();
@@ -89,9 +87,7 @@ public class DeliveryBookingSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingSettlementDto addFees(Long settlementId, List<Long> feeIds) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         var fees = deliveryBookingFeeRepository.findAllById(feeIds);
         for (var fee : fees) {
@@ -119,9 +115,7 @@ public class DeliveryBookingSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingSettlementDto removeFee(Long settlementId, Long feeId) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         settlement.removeFee(feeId);
         settlement.calculateTotalAmount();
@@ -133,9 +127,7 @@ public class DeliveryBookingSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingSettlementDto addCustomFee(Long settlementId, AddCustomFeeCommand command) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         var customFee = DeliveryBookingSettlementFee.createCustom(
             command.getFeeType(),
@@ -151,12 +143,9 @@ public class DeliveryBookingSettlementService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBookingSettlementDto updateFee(Long settlementId, Long feeId, 
-                                                    DeliveryBookingSettlementFeeDto feeDto) {
+    public DeliveryBookingSettlementDto updateFee(Long settlementId, Long feeId, DeliveryBookingSettlementFeeDto feeDto) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         settlement.getSettlementFees().stream()
             .filter(f -> f.hasTheSameId(feeId))
@@ -181,9 +170,7 @@ public class DeliveryBookingSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingSettlementDto save(DeliveryBookingSettlementDto dto) {
         var settlement = settlementRepository.require(dto.getId());
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
         
         settlement.setSettlementDate(dto.getSettlementDate());
         settlement.setSettler(dto.getSettler());
@@ -198,9 +185,7 @@ public class DeliveryBookingSettlementService {
     public DeliveryBookingSettlementDto submit(Long id) {
         var settlement = settlementRepository.findDetailById(id)
             .orElseThrow(() -> new IllegalArgumentException("结算单不存在: " + id));
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可提交");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
         
         AssertionUtils.must(settlement.getSettlementDate() != null, "结算日期不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(settlement.getSettlementFees()), "请先添加费用明细");
@@ -261,9 +246,7 @@ public class DeliveryBookingSettlementService {
     public void delete(Long id) {
         var settlement = settlementRepository.findDetailById(id)
             .orElseThrow(() -> new IllegalArgumentException("结算单不存在: " + id));
-        AssertionUtils.must(settlement.getStatus() == DeliveryBookingSettlementStatus.DRAFT
-            || settlement.getStatus() == DeliveryBookingSettlementStatus.CANCELED, 
-            "只有草稿或撤销状态可删除");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可删除");
         
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {

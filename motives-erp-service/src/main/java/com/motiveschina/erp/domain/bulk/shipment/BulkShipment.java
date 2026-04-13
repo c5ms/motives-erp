@@ -320,8 +320,11 @@ public class BulkShipment extends AbstractDomainRoot {
                 totalNetWeight = netWeight.multiply(qty);
             }
         }
-        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
-            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
+        if (bulkOrder != null) {
+            this.currency = bulkOrder.getCurrency();
+            if (bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
+                totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
+            }
         }
     }
 

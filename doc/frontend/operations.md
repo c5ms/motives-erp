@@ -2,19 +2,20 @@
 
 > **解决场景**：操作模式（复制操作、多状态流转、按钮权限控制）
 
----
+***
 
 # 复制操作
 
 > **应用场景**：快速创建相似数据，从现有数据复制
 
 **核心特征**：
+
 - 两种模式：前端复制（简单）vs API 复制（复杂）
 - 前端复制：`XEUtils.clone()` + 删除 ID + 重置状态
 - API 复制：调用后端接口，生成新编号
 - 适用：供应商复制、合同复制、订单复制
 
----
+***
 
 ## 前端复制（推荐简单场景）
 
@@ -49,7 +50,7 @@ const handleCopy = (row: XxxDto) => {
 </script>
 ```
 
----
+***
 
 ## API 复制（推荐复杂场景）
 
@@ -76,7 +77,7 @@ const handleCopy = async (row: XxxDto) => {
 </script>
 ```
 
----
+***
 
 ## 部分复制（选择字段复制）
 
@@ -106,48 +107,49 @@ const handleCopy = (row: XxxDto) => {
 </script>
 ```
 
----
+***
 
 ## 选择标准
 
-| 判断条件 | 前端复制 | API 复制 |
-|---------|---------|---------|
-| 字段数量 | ≤ 20 个 | > 20 个 |
-| 关联数据 | 无复杂关联 | 有明细子表、需要级联复制 |
-| 编号生成 | 无需新编号 | 需要后端生成新编号 |
-| 业务逻辑 | 无特殊逻辑 | 需要后端业务处理（如重算金额） |
+| 判断条件 | 前端复制   | API 复制          |
+| ---- | ------ | --------------- |
+| 字段数量 | ≤ 20 个 | > 20 个          |
+| 关联数据 | 无复杂关联  | 有明细子表、需要级联复制    |
+| 编号生成 | 无需新编号  | 需要后端生成新编号       |
+| 业务逻辑 | 无特殊逻辑  | 需要后端业务处理（如重算金额） |
 
----
+***
 
 ## 核心规则
 
-| 规则 | 说明 |
-|------|------|
-| 必须删除 ID | `delete cloned.id`，否则会更新原数据 |
-| 必须重置状态 | `cloned.status = DRAFT`，复制后是草稿 |
-| 清除时间戳 | `createAt/updateAt/version` 清空 |
-| 复杂场景用 API | 有明细子表、需要新编号、有业务逻辑 |
+| 规则        | 说明                             |
+| --------- | ------------------------------ |
+| 必须删除 ID   | `delete cloned.id`，否则会更新原数据    |
+| 必须重置状态    | `cloned.status = DRAFT`，复制后是草稿 |
+| 清除时间戳     | `createAt/updateAt/version` 清空 |
+| 复杂场景用 API | 有明细子表、需要新编号、有业务逻辑              |
 
----
+***
 
 ## 典型案例
 
 - `application/view/manager/SupplierMgr.vue`（前端复制：供应商）
 - `application/view/manager/MaterialPurchaseContractMgr.vue`（部分复制：采购合同）
 
----
+***
 
 # 多状态操作
 
 > **应用场景**：业务单据有多个状态切换按钮（提交、启用、停用、审核等）
 
 **核心特征**：
+
 - 多按钮：每个状态对应一个操作按钮
 - 权限分离：每个按钮有独立的权限判断
 - Service 层：前端 Service 封装权限逻辑
 - 适用：供应商管理、客户管理、业务单据状态流转
 
----
+***
 
 ## 代码示例
 
@@ -229,7 +231,7 @@ const handleDisable = async (row: XxxDto) => {
 </script>
 ```
 
----
+***
 
 ## 前端 Service 封装
 
@@ -275,41 +277,31 @@ export default {
 }
 ```
 
----
+***
 
 ## 核心规则
 
-| 规则 | 说明 |
-|------|------|
-| 多按钮用 `v-if` | 不同状态显示不同按钮，不是 `:disabled` |
+| 规则            | 说明                                  |
+| ------------- | ----------------------------------- |
+| 多按钮用 `v-if`   | 不同状态显示不同按钮，不是 `:disabled`           |
 | 权限判断用 Service | `XxxService.canSubmit(row)`，不用魔法字符串 |
-| 操作后刷新列表 | `await query()` 更新列表状态 |
-| 弹窗内用相同逻辑 | 列表和弹窗用相同的 Service 方法 |
+| 操作后刷新列表       | `await query()` 更新列表状态              |
+| 弹窗内用相同逻辑      | 列表和弹窗用相同的 Service 方法                |
 
----
-
-## 状态流转图示例
-
-```
-DRAFT → SUBMIT → ENABLED → DISABLED → ENABLED
-                  ↓
-                DELETE（仅 DRAFT 可删除）
-```
-
----
+***
 
 ## 典型案例
 
 - `application/view/manager/SupplierMgr.vue`（供应商：提交/启用/停用）
 - `application/view/manager/CustomerMgr.vue`（客户：提交/启用/停用）
 
----
+***
 
 # 按钮权限控制
 
 > **应用场景**：控制按钮是否可用（编辑/删除/提交等）
 
----
+***
 
 ## 核心概念
 
@@ -317,7 +309,7 @@ DRAFT → SUBMIT → ENABLED → DISABLED → ENABLED
 - 后端根据业务状态计算可用操作
 - 前端直接使用 `$action.xxx` 控制按钮
 
----
+***
 
 ## DTO 定义规范
 
@@ -339,18 +331,18 @@ export interface BulkOrderDto {
 }
 ```
 
----
+***
 
 ## 使用方式
 
-| 场景 | 用法 | 示例 |
-|------|------|------|
-| 列表页表格 | `row.$action?.edit` | `:disabled="!row.$action?.delete"` |
-| 详情页 | `detail.data?.$action?.edit` | `:disabled="!detail.data?.$action?.submit"` |
-| 子组件 | `props.xxx?.$action?.edit` | `v-if="props.contract?.$action?.edit"` |
-| 行编辑权限 | `xxx.$action?.editItems` | `computed(() => props.xxx.$action?.editItems)` |
+| 场景    | 用法                           | 示例                                             |
+| ----- | ---------------------------- | ---------------------------------------------- |
+| 列表页表格 | `row.$action?.edit`          | `:disabled="!row.$action?.delete"`             |
+| 详情页   | `detail.data?.$action?.edit` | `:disabled="!detail.data?.$action?.submit"`    |
+| 子组件   | `props.xxx?.$action?.edit`   | `v-if="props.contract?.$action?.edit"`         |
+| 行编辑权限 | `xxx.$action?.editItems`     | `computed(() => props.xxx.$action?.editItems)` |
 
----
+***
 
 ## 代码示例
 
@@ -401,33 +393,34 @@ const canEdit = computed(() => {
 </template>
 ```
 
----
+***
 
 ## 最佳实践对比
 
-| 问题 | ✅ 正确做法 | ❌ 错误做法 | 原因 |
-|------|------------|------------|------|
+| 问题   | ✅ 正确做法              | ❌ 错误做法                   | 原因           |
+| ---- | ------------------- | ------------------------ | ------------ |
 | 按钮权限 | `row.$action?.edit` | `row.status === 'DRAFT'` | 禁止硬编码，后端统一计算 |
 
----
+***
 
 ## Checks.ts 工具（简要）
 
 用于 Service 层组合判断（前端 `$action` 模式通常不需要）：
 
-| 函数 | 用途 |
-|------|------|
-| `isExisting(id)` | 判断 id 是否存在 |
-| `isStatusEqual(status, target)` | 判断状态是否等于目标 |
-| `isStatusIn(status, range)` | 判断状态是否在范围内 |
-| `allTrue([...])` | 判断所有条件都为 true |
+| 函数                              | 用途            |
+| ------------------------------- | ------------- |
+| `isExisting(id)`                | 判断 id 是否存在    |
+| `isStatusEqual(status, target)` | 判断状态是否等于目标    |
+| `isStatusIn(status, range)`     | 判断状态是否在范围内    |
+| `allTrue([...])`                | 判断所有条件都为 true |
 
 详见 `doc/frontend/framework-tools.md`
 
----
+***
 
 ## 典型案例
 
 - `application/view/domain/material/MaterialPurchaseContractEdit.vue`（详情页按钮权限）
 - `application/view/manager/BulkOrderMgr.vue`（列表页按钮权限）
 - `application/view/domain/material/MaterialPurchaseContractFees.vue`（子组件行编辑权限）
+

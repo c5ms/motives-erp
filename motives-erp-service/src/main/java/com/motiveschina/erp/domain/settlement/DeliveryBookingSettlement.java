@@ -138,4 +138,9 @@ public class DeliveryBookingSettlement extends AbstractDomainRoot {
         this.paymentRequest = null;
         this.isPaid = false;
     }
+
+    public boolean canEdit() {
+        return this.status == DeliveryBookingSettlementStatus.DRAFT
+            || this.status == DeliveryBookingSettlementStatus.CANCELED;
+    }
 }

@@ -76,6 +76,7 @@ public class InvoiceService {
         Invoice entity = Optional.ofNullable(dto.getId())
                 .flatMap(invoiceRepository::findById)
                 .orElseGet(Invoice::create);
+        AssertionUtils.must(entity.getStatus() == InvoiceStatus.DRAFT, "只有草稿状态可修改备注");
         entity.setRemarks(dto.getRemarks());
         invoiceRepository.save(entity);
         return invoiceConverter.toDto(entity);

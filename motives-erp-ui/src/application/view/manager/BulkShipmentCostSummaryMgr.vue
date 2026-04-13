@@ -1,0 +1,236 @@
+<template>
+  <app-page>
+    <app-grid-view :grid="grid" pagination query-form-label-width="5em" show-query-form @query="query">
+      <template #form>
+        <app-grid-param label="客户">
+          <customer-select-v2 v-model="params.query.customerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="款号">
+          <style-select-v2 v-model="params.query.styleId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="提交时间">
+          <el-date-picker v-model="params.query.submitDateStart" clearable placeholder="开始日期" type="date" value-format="YYYY-MM-DD"/>
+        </app-grid-param>
+        <app-grid-param label="至">
+          <el-date-picker v-model="params.query.submitDateEnd" clearable placeholder="结束日期" type="date" value-format="YYYY-MM-DD"/>
+        </app-grid-param>
+        <app-grid-param label="发票号">
+          <el-input v-model="params.query.invoiceNo" clearable placeholder="模糊搜索"/>
+        </app-grid-param>
+        <app-grid-param label="订单PO">
+          <el-input v-model="params.query.orderPo" clearable placeholder="模糊搜索"/>
+        </app-grid-param>
+      </template>
+
+      <template #title>
+        <span class="text-lg font-bold">走货成本统计报表</span>
+      </template>
+
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
+      </template>
+
+      <template #data>
+        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="基础资料" align="center">
+            <el-table-column label="成本单编号" prop="costNo" width="120" fixed="left"/>
+            <el-table-column label="客户" prop="customerShortName" width="100"/>
+            <el-table-column label="款号" prop="styleNo" width="100"/>
+            <el-table-column label="往来账户" prop="companyName" width="100"/>
+            <el-table-column label="出口发票号" prop="invoiceNo" width="140"/>
+            <el-table-column label="订单PO号" prop="orderPo" width="120"/>
+            <el-table-column label="船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+            <el-table-column label="海关手册号" prop="emlHead" width="120"/>
+            <el-table-column label="加工厂" prop="factoryName" width="100"/>
+            <el-table-column label="数量" prop="shipQuantity" width="80" align="right" :formatter="appGridFormatter.number(0)"/>
+            <el-table-column label="汇率" prop="exchangeRate" width="80" align="center" :formatter="appGridFormatter.number(4)"/>
+          </el-table-column>
+
+          <el-table-column label="国内走货成本(不含税)" align="center">
+            <el-table-column label="面料(USD)" prop="fabricCostUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="辅料(USD)" prop="accessoryCostUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="面料(RMB)" prop="fabricCostRmb" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="辅料(RMB)" prop="accessoryCostRmb" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="加工费(USD)" prop="processingCostUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="加工费(RMB)" prop="processingCostRmb" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="含税加工费(RMB)" prop="processingCostWithTaxRmb" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="美金成本合计" prop="totalUsdCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="人民币成本合计" prop="totalRmbCost" width="120" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="CIF海运费(USD)" prop="shippingCostUsd" width="120" align="right" :formatter="appGridFormatter.money()"/>
+          </el-table-column>
+
+          <el-table-column label="瑞忠" align="center">
+            <el-table-column label="面料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '瑞忠', 'FABRIC')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="辅料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '瑞忠', 'ACCESSORY')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="加工费" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '瑞忠', 'PROCESSING')?.amount ?? 0) }}</template>
+            </el-table-column>
+          </el-table-column>
+
+          <el-table-column label="景泰蓝" align="center">
+            <el-table-column label="面料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '景泰蓝', 'FABRIC')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="辅料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '景泰蓝', 'ACCESSORY')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="加工费" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, '景泰蓝', 'PROCESSING')?.amount ?? 0) }}</template>
+            </el-table-column>
+          </el-table-column>
+
+          <el-table-column label="International" align="center">
+            <el-table-column label="面料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'International', 'FABRIC')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="辅料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'International', 'ACCESSORY')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="加工费" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'International', 'PROCESSING')?.amount ?? 0) }}</template>
+            </el-table-column>
+          </el-table-column>
+
+          <el-table-column label="SG" align="center">
+            <el-table-column label="面料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'SG', 'FABRIC')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="辅料" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'SG', 'ACCESSORY')?.amount ?? 0) }}</template>
+            </el-table-column>
+            <el-table-column label="加工费" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, 'SG', 'PROCESSING')?.amount ?? 0) }}</template>
+            </el-table-column>
+          </el-table-column>
+
+          <el-table-column label="蒙迪夫成本(USD)" align="center">
+            <el-table-column label="税金" prop="taxCostUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="其他费用" prop="otherCostUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+          </el-table-column>
+
+          <el-table-column label="汇总" align="center" fixed="right">
+            <el-table-column label="成本合计" prop="totalUsdCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="收汇合计" prop="foreignExchangeAmountUsd" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="利润" prop="profitUsd" width="100" align="right">
+              <template #default="{row}">
+                <span :class="row.profitUsd >= 0 ? 'text-green-600' : 'text-red-600'">{{ utils.formatter.money(row.profitUsd) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="利润率(%)" prop="profitRate" width="100" align="right">
+              <template #default="{row}">
+                <span :class="row.profitRate >= 0 ? 'text-green-600' : 'text-red-600'">{{ utils.formatter.number(row.profitRate, {digits: 2}) }}</span>
+              </template>
+            </el-table-column>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+
+    <div class="mt-4 p-4 bg-gray-50 rounded">
+      <div class="grid grid-cols-7 gap-4 text-center">
+        <div>
+          <div class="text-gray-500 text-sm">总数量</div>
+          <div class="text-xl font-bold text-gray-800">{{ utils.formatter.number(totalShipQuantity, {digits: 0}) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">面料成本(USD)</div>
+          <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalFabricCostUsd) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">辅料成本(USD)</div>
+          <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalAccessoryCostUsd) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">加工费(USD)</div>
+          <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalProcessingCostUsd) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">成本合计(USD)</div>
+          <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalCostUsd) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">收汇合计(USD)</div>
+          <div class="text-xl font-bold text-green-600">{{ utils.formatter.money(totalForeignExchange) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500 text-sm">总利润(USD)</div>
+          <div class="text-xl font-bold" :class="totalProfit >= 0 ? 'text-green-600' : 'text-red-600'">{{ utils.formatter.money(totalProfit) }}</div>
+        </div>
+      </div>
+    </div>
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import { computed, onMounted } from 'vue'
+import { RefreshLeft, Search } from '@element-plus/icons-vue'
+import AppPage from '@/framework/layout/AppPage.vue'
+import AppGridView from '@/framework/component/AppGridView.vue'
+import AppGridParam from '@/framework/component/AppGridParam.vue'
+import useDataGrid from '@/framework/util/useDataGrid'
+import useDataGridParams from '@/framework/util/useDataGridParams'
+import Notifier from '@/framework/util/Notifier'
+import appGridFormatter from '@/framework/component/AppGridFormatter'
+import utils from '@/framework/util/Utils'
+import { SystemConsts } from '@/application/common/const'
+import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
+import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto'
+import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery'
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
+
+const grid = useDataGrid<BulkShipmentCostSummaryItemDto>()
+const params = useDataGridParams<BulkShipmentCostSummaryQuery>({})
+
+const getCompanyCost = (row: BulkShipmentCostSummaryItemDto, companyName: string, costType: string) => {
+  return row.companyCosts?.find(c => c.companyName === companyName && c.costType === costType)
+}
+
+const query = async (reset = false) => {
+  try {
+    if (reset) params.reset()
+    grid.startLoading()
+    const result = await bulkShipmentCostApi.querySummary(params.query, grid.pagination)
+    grid.updatePage(result)
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '查询失败')
+  } finally {
+    grid.finishLoading()
+  }
+}
+
+const totalShipQuantity = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.shipQuantity ?? 0), 0)
+})
+
+const totalFabricCostUsd = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.fabricCostUsd ?? 0), 0)
+})
+
+const totalAccessoryCostUsd = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.accessoryCostUsd ?? 0), 0)
+})
+
+const totalProcessingCostUsd = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.processingCostUsd ?? 0), 0)
+})
+
+const totalCostUsd = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.totalUsdCost ?? 0), 0)
+})
+
+const totalForeignExchange = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.foreignExchangeAmountUsd ?? 0), 0)
+})
+
+const totalProfit = computed(() => {
+  return grid.rows.reduce((sum, row) => sum + (row.profitUsd ?? 0), 0)
+})
+
+onMounted(query)
+</script>

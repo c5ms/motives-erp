@@ -142,6 +142,9 @@ public class BulkShipmentDto {
     @Schema(description = "纸箱数量")
     private Integer cartonQuantity;
 
+    @Schema(description = "订单单价（来自大货订单）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal unitPrice;
+
     @Schema(description = "总价（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
 

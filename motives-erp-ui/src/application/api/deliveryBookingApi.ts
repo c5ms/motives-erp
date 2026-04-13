@@ -51,6 +51,18 @@ export interface DeliveryBookingFileDto {
   declaredAmount?: string;
 }
 
+export interface DeliveryBookingFeeAllocationDto {
+  id: number;
+  deliveryBookingId?: number;
+  deliveryBookingFeeId?: number;
+  feeType?: string;
+  bulkShipmentId?: number;
+  invoiceNo?: string;
+  currency?: string;
+  allocatedAmount?: number;
+  forwarderName?: string;
+}
+
 const deliveryBookingApi = {
   query(params: DeliveryBookingQuery, page: PageQuery) {
     return client.get<PageResult<DeliveryBookingDto>>("deliveryBooking.query", { ...params, ...page });
@@ -182,6 +194,18 @@ const deliveryBookingApi = {
 
   allocateShippingCost(bookingId: number) {
     return client.post(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
+  },
+
+  listFeeAllocations(bookingId: number) {
+    return client.get<DeliveryBookingFeeAllocationDto[]>(`deliveryBooking.listFeeAllocations?bookingId=${bookingId}`);
+  },
+
+  listShipmentFeeAllocations(shipmentId: number) {
+    return client.get<DeliveryBookingFeeAllocationDto[]>(`deliveryBooking.listShipmentFeeAllocations?shipmentId=${shipmentId}`);
+  },
+
+  listShipmentFeeAllocationsByBooking(bookingId: number) {
+    return client.get<Record<number, DeliveryBookingFeeAllocationDto[]>>(`deliveryBooking.listShipmentFeeAllocationsByBooking?bookingId=${bookingId}`);
   },
 };
 

@@ -2,37 +2,114 @@
 
 > **解决场景**：子组件开发（行编辑模式、Props设计规范、单元格组件）
 
----
+***
 
 # 行编辑模式
 
 > **应用场景**：批量编辑表格行（明细子表、费用清单、批量编辑场景）
 
 **核心特征**：
+
 - 批量编辑表格行：新增/编辑/删除/批量保存
 - Hooks：`useArrayEditor`（EditableItem 状态管理）
 - 单元格编辑器：`RichCellEditor` + `RichCellCheckbox`
 - 状态显示：`AppArrayEditorState`（新增/删除/变更标记）
 - 适用：明细子表、费用清单、批量编辑场景
 
----
+***
 
-## 代码示例
+## 三种初始化模式
 
-> **文件路径**：`application/view/domain/xxx/XxxItems.vue`
+### 模式A：直接传数组（推荐）
 
+适用场景：数据直接从父组件 props 传入，父组件负责刷新。
+
+```typescript
+const {
+  markChanged,
+  markDeleted,
+  startEdit,
+  startEditAll,      // 批量编辑
+  addItem,
+  insertItem,
+  getChangedItems,
+  merge,
+  restore,
+  editableItems,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<XxxItemDto>(props.xxx.items ?? [])
+
+// 无需 watch version，props 变化时父组件会重新传入 items
+```
+
+**典型案例**：
+
+- `BulkOrderItems.vue`（订单明细）
+- `BulkShipmentItems.vue`（出货明细）
+
+***
+
+### 模式B：Getter 函数
+
+适用场景：需要响应 props 变化，但不想依赖父组件刷新。
+
+```typescript
+const {
+  ...  // 同上
+} = useArrayEditor<XxxItemDto>(() => props.xxx?.items ?? [])
+
+// getter 模式：自动响应 props 变化
+```
+
+**典型案例**：
+
+- `SampleOrderItems.vue`（打样条目）
+- `SampleOrderCharges.vue`（打样费用）
+
+***
+
+### 模式C：独立 API 加载
+
+适用场景：数据需要独立 API 获取，不从父组件 props 传入。
+
+```typescript
+const {
+  ...  // 同上
+  initial,           // 重置数据
+} = useArrayEditor<XxxItemDto>([])
+
+const load = async () => {
+  if (!props.xxx?.id) {
+    initial([])
+    return
+  }
+  const data = await xxxApi.listItems(props.xxx.id)
+  initial(data || [])
+}
+
+// 必须 watch version 感知父组件数据变化
+watch(() => props.xxx?.version, load, { immediate: true })
+```
+
+**典型案例**：
+
+- `MaterialPurchaseContractFees.vue`（附加费用）
+
+***
+
+## 代码示例（模式A - 推荐）
 
 ```vue
 <template>
   <app-panel title="明细列表">
-    <!-- === 10. 工具栏 === -->
     <template #buttons>
-      <el-button :disabled="!canEdit" :icon="Plus" @click="handleAdd()">新增</el-button>
-      <el-button v-if="isAnyEditing" :icon="Check" type="success" @click="saveAll()">保存</el-button>
-      <el-button v-if="isAnyEditing" :icon="Back" @click="cancelEdit()">取消</el-button>
+      <el-button v-if="xxx.$action?.edit" :icon="Plus" @click="addNew()">添加</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="!isAnyEditing && xxx.$action?.edit" :icon="Edit" type="primary" @click="startEditAll()">编辑</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
 
-    <!-- === 11. 表格 === -->
     <el-table :data="editableItems" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
       <!-- 状态列 -->
       <el-table-column v-slot="{row}" align="center" label="状态" width="60">
@@ -41,36 +118,20 @@
 
       <!-- 名称：文本编辑 -->
       <el-table-column v-slot="{row}" label="名称">
-        <rich-cell-editor 
-          v-model="row.item.name" 
-          :is-editing="row.isEditing && canEdit" 
-          type="text" 
-          @change="markChanged(row)"/>
+        <rich-cell-editor v-model="row.item.name" :is-editing="row.isEditing && xxx.$action?.edit" @change="markChanged(row)"/>
       </el-table-column>
 
       <!-- 金额：数字编辑 -->
       <el-table-column v-slot="{row}" align="right" label="金额">
-        <rich-cell-editor 
-          v-model="row.item.amount" 
-          :is-editing="row.isEditing && canEdit" 
-          :precision="2" 
-          type="number" 
-          @change="markChanged(row)"/>
-      </el-table-column>
-
-      <!-- 启用：布尔编辑 -->
-      <el-table-column v-slot="{row}" align="center" label="启用">
-        <rich-cell-checkbox 
-          v-model="row.item.enabled" 
-          :is-editing="row.isEditing && canEdit" 
-          @change="markChanged(row)"/>
+        <rich-cell-editor v-model="row.item.amount" :is-editing="row.isEditing && xxx.$action?.edit" :precision="2" type="number" @change="markChanged(row)"/>
       </el-table-column>
 
       <!-- 操作列 -->
-      <el-table-column v-slot="{row}" align="center" label="操作" width="130">
+      <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
         <el-button-group>
-          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" @click="startEdit(row)"/>
-          <el-button :disabled="!canEdit" :icon="Delete" @click="markDeleted(row)"/>
+          <el-button :disabled="row.isEditing || !xxx.$action?.edit" :icon="Edit" type="primary" @click="startEdit(row)"/>
+          <el-button :disabled="!xxx.$action?.edit" :icon="CopyDocument" type="primary" @click="copyOne($index, row.item)"/>
+          <el-button :disabled="!xxx.$action?.edit" :icon="Delete" type="warning" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -78,148 +139,104 @@
 </template>
 
 <script setup lang="ts">
-// === 1. 引入依赖 ===
-import { watch, computed } from 'vue'
-import { Plus, Check, Back, Delete, Edit } from "@element-plus/icons-vue"
-import { useArrayEditor, EditableItem } from '@/framework/util/useArrayEditor'
-import AppPanel from "@/framework/component/AppPanel.vue"
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue"
-import RichCellEditor from "@/application/view/common/RichCellEditor.vue"
-import RichCellCheckbox from "@/application/view/common/RichCellCheckbox.vue"
-import Notifier from "@/framework/util/Notifier"
-import xxxApi from "@/application/api/xxxApi"
-import type { XxxDto } from "@/application/model/dto/XxxDto"
-import type { XxxItemDto } from "@/application/model/dto/XxxItemDto"
+import { useLoading } from "@/framework/util/UseLoading.ts"
+import { EditableItem, useArrayEditor } from "@/framework/util/useArrayEditor.ts"
+import XEUtils from "xe-utils/ctor"
 
-// === 2. Props 定义（接收聚合根 DTO）===
-const props = defineProps<{
-  xxx: XxxDto
-}>()
+const props = defineProps<{ xxx: XxxDto }>()
+const loading = useLoading()
+const emits = defineEmits(['saved'])
 
-const emit = defineEmits<{
-  saved: []  // 保存后通知父组件刷新
-}>()
-
-// === 3. 核心状态 ===
 const {
-  markChanged,      // 标记变更
-  markDeleted,      // 标记删除
-  startEdit,        // 开始编辑
-  addItem,          // 新增行
-  getChangedItems,  // 获取变更项
-  merge,            // 保存后合并
-  restore,          // 取消编辑回滚
-  editableItems,    // EditableItem[] 数组
-  isAnyEditing,     // 是否有任何编辑项
-  isAnyChange       // 是否有任何变更
-} = useArrayEditor<XxxItemDto>(props.xxx.items || [])
+  markChanged,
+  markDeleted,
+  startEdit,
+  startEditAll,
+  addItem,
+  insertItem,
+  getChangedItems,
+  merge,
+  restore,
+  editableItems,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<XxxItemDto>(props.xxx.items ?? [])
 
-// === 4. watch version 感知数据变化 ===
-watch(() => props.xxx.version, () => {
-  initial(props.xxx.items || [])
-})
+const addNew = () => addItem({} as XxxItemDto)
 
-// === 5. 编辑权限 ===
-const canEdit = computed(() => {
-  return props.xxx.$action?.editItems ?? false
-})
-
-// === 6. 新增与编辑 ===
-const handleAdd = () => {
-  const newItem: XxxItemDto = {
-    name: undefined,
-    amount: undefined,
-    enabled: false
-  }
-  addItem(newItem)
-  // 自动进入编辑状态
-  const newRow = editableItems.find(item => !item.item.id && item.item === newItem)
-  if (newRow) {
-    startEdit(newRow)
-  }
+const copyOne = (idx: number, from: XxxItemDto) => {
+  const cloned = XEUtils.clone(from, true) as XxxItemDto
+  delete cloned.id
+  insertItem(idx + 1, cloned)
 }
 
 const handleRowDblClick = (row: EditableItem<XxxItemDto>) => {
-  if (!row.isEditing && canEdit.value) {
-    startEdit(row)
-  }
+  if (props.xxx.$action?.edit && !row.isEditing) startEdit(row)
 }
 
-// === 7. 批量保存 ===
+const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => 
+  row.isDeleted ? 'text-gray-300 line-through' : ''
+
+const cancelEdit = async () => {
+  if (isAnyChange.value) await Notifier.messageConfirm('您有更改未保存，确认取消？')
+  restore()
+}
+
 const saveAll = async () => {
   try {
     loading.startLoading()
-    const {deleted, changed} = getChangedItems()
-
-    // 校验
-    for (let i = 0; i < editableItems.length; i++) {
-      const item = editableItems[i]
-      if (item.isDeleted) continue
-
-      // 业务校验：名称必填
-      if (!item.item.name) {
-        Notifier.messageError(`第${i + 1}行：名称必填`)
-        return
-      }
-    }
-
-    // 删除已标记项
+    const { deleted, changed } = getChangedItems()
+    
     if (deleted.length > 0) {
-      for (const item of deleted) {
-        if (item.id) {
-          await xxxApi.deleteItem(props.xxx.id, item.id)
-        }
-      }
+      const ids = deleted.map(item => item?.id).filter(id => id != null)
+      await xxxApi.deleteItems(props.xxx.id!, ids)
     }
-
-    // 保存变更项
+    
     if (changed.length > 0) {
-      const savedItems = await xxxApi.saveItems(props.xxx.id, changed)
-      XEUtils.merge(changed, savedItems)
+      const savedItems = await xxxApi.saveItems(props.xxx.id!, changed)
+      XEUtils.merge(changed!, savedItems)
     }
-
-    merge()  // 更新状态
+    
+    merge()
+    emits('saved')
     Notifier.messageSuccess("已保存")
-    emit('saved')  // 通知父组件刷新
   } catch (e) {
-    if (e !== 'cancel') {
-      Notifier.messageError("保存失败: " + (e as Error).message)
-    }
+    Notifier.messageError("保存失败: " + (e as Error).message)
   } finally {
     loading.finishLoading()
   }
 }
-
-// === 8. 取消编辑 ===
-const cancelEdit = async () => {
-  if (isAnyChange.value) {
-    await Notifier.messageConfirm('您有更改未保存，确认要取消编辑吗？')
-  }
-  restore()
-}
-
-// === 9. 样式控制 ===
-const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => {
-  return row.isDeleted ? 'text-gray-300 line-through' : ''
-}
 </script>
 ```
 
----
+***
 
 ## 核心规则
+
+### 初始化选择
+
+| 场景           | 选择模式                | watch version |
+| ------------ | ------------------- | ------------- |
+| 数据从 props 传入 | 模式A（直接传数组）          | ❌ 不需要         |
+| 需响应 props 变化 | 模式B（getter 函数）      | ❌ 不需要         |
+| 独立 API 加载    | 模式C（initial + load） | ✅ 必须          |
 
 ### 状态管理
 
 - ✅ 使用 `useArrayEditor` 管理编辑状态
-- ✅ 通过 `watch version` 感知父组件数据变化
 - ✅ 状态显示使用 `AppArrayEditorState`
 - ❌ 禁止手动管理 `isEditing`/`isChanged` 状态
 
-### 单元格编辑
+### 编辑操作
 
-- ✅ 使用 `RichCellEditor`/`RichCellCheckbox`
-- ✅ 编辑时调用 `@change="markChanged(row)"`
+| 方法                      | 用途        |
+| ----------------------- | --------- |
+| `startEdit(row)`        | 单行编辑      |
+| `startEditAll()`        | 批量编辑所有行   |
+| `markChanged(row)`      | 标记变更      |
+| `markDeleted(row)`      | 标记删除      |
+| `addItem(item)`         | 新增行       |
+| `insertItem(idx, item)` | 插入行（用于复制） |
 
 ### 保存流程
 
@@ -228,39 +245,42 @@ const getRowClass = ({row}: { row: EditableItem<XxxItemDto> }) => {
 - ✅ 取消时调用 `restore()`
 - ✅ 保存后通过 `emit('saved')` 通知父组件刷新
 
----
+***
 
 ## 典型案例
 
-- `application/view/domain/material/MaterialPurchaseContractFees.vue`（采购合同费用）
-- `application/view/domain/bulk/BulkOrderItems.vue`（订单明细）
+| 文件                                 | 模式 | 说明           |
+| ---------------------------------- | -- | ------------ |
+| `BulkOrderItems.vue`               | A  | 订单明细         |
+| `SampleOrderItems.vue`             | B  | 打样条目         |
+| `MaterialPurchaseContractFees.vue` | C  | 附加费用（独立 API） |
 
----
+***
 
 # 子组件开发规范
 
 > **应用场景**：开发详情页子组件、明细面板等子组件
 
----
+***
 
 ## 核心规则
 
-| 规则 | 说明 |
-|------|------|
-| Props 传递聚合根 DTO | `:xxx="xxx"`，不传多个基础类型 |
+| 规则                 | 说明                                    |
+| ------------------ | ------------------------------------- |
+| Props 传递聚合根 DTO    | `:xxx="xxx"`，不传多个基础类型                 |
 | watch version 感知变化 | `watch(() => props.xxx.version, ...)` |
-| 通过 emit 通知父组件 | `emit('saved')` 触发父组件刷新 |
+| 通过 emit 通知父组件      | `emit('saved')` 触发父组件刷新               |
 
----
+***
 
 ## Props 设计规范
 
-| ❌ 错误做法 | ✅ 正确做法 |
-|-----------|-----------|
+| ❌ 错误做法                    | ✅ 正确做法       |
+| ------------------------- | ------------ |
 | `:id :name :code :status` | `:xxx="xxx"` |
-| 传递多个基础类型 props | 传递聚合根 DTO |
+| 传递多个基础类型 props            | 传递聚合根 DTO    |
 
----
+***
 
 ## 数据同步规范
 
@@ -274,7 +294,7 @@ watch(() => props.xxx.version, () => {
 const { rows } = useArrayEditor(() => props.xxx.items ?? [])  // 错误
 ```
 
----
+***
 
 ## 父组件通信
 
@@ -294,34 +314,34 @@ const saveAll = async () => {
 </script>
 ```
 
----
+***
 
 ## 常用 emit 事件
 
-| 事件 | 说明 |
-|------|------|
-| `saved` | 保存成功，通知父组件刷新 |
-| `changed` | 数据变更 |
-| `deleted` | 删除成功 |
+| 事件        | 说明           |
+| --------- | ------------ |
+| `saved`   | 保存成功，通知父组件刷新 |
+| `changed` | 数据变更         |
+| `deleted` | 删除成功         |
 
----
+***
 
 # 单元格组件开发
 
 > **应用场景**：自定义单元格渲染
 
----
+***
 
 ## 核心规则
 
-| 规则 | 说明 |
-|------|------|
-| 复用现有 Cell 组件 | 优先使用已有组件 |
+| 规则             | 说明                                  |
+| -------------- | ----------------------------------- |
+| 复用现有 Cell 组件   | 优先使用已有组件                            |
 | 无现有组件时创建新 Cell | 放在 `application/view/support/cell/` |
-| 接受单个对象 prop | 使用 TypeScript 类型 |
-| ❌ 禁止在表格中手写复杂模板 | 使用 Cell 组件封装 |
+| 接受单个对象 prop    | 使用 TypeScript 类型                    |
+| ❌ 禁止在表格中手写复杂模板 | 使用 Cell 组件封装                        |
 
----
+***
 
 ## 简单单元格模板
 
@@ -341,7 +361,7 @@ const props = defineProps<{
 </script>
 ```
 
----
+***
 
 ## 使用方式
 
@@ -350,3 +370,4 @@ const props = defineProps<{
   <customer-cell :customer="row.customer"/>
 </el-table-column>
 ```
+

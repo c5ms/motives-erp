@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -54,6 +55,27 @@ public class BulkShipmentCostDto {
     private BigDecimal totalCostUsd;
 
     private BigDecimal unitCostUsd;
+
+    @Schema(description = "出口报关日期")
+    private LocalDate customsDeclarationDate;
+
+    @Schema(description = "报价GP（毛利，美元）")
+    private BigDecimal quotedGp;
+
+    @Schema(description = "预算GP（毛利，美元）")
+    private BigDecimal budgetGp;
+
+    @Schema(description = "其他杂费（美元）")
+    private BigDecimal otherCost;
+
+    @Schema(description = "收汇金额（美元）")
+    private BigDecimal foreignExchangeAmount;
+
+    @Schema(description = "利润（美元）")
+    private BigDecimal profit;
+
+    @Schema(description = "利润率（%）")
+    private BigDecimal profitRate;
 
     private Integer totalShipQuantity;
 

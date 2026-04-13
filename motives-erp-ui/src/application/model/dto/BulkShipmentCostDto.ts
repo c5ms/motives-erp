@@ -27,6 +27,13 @@ export interface BulkShipmentCostDto {
   processingCostUsd?: number
   totalCostUsd?: number
   unitCostUsd?: number
+  customsDeclarationDate?: string
+  quotedGp?: number
+  budgetGp?: number
+  otherCost?: number
+  foreignExchangeAmount?: number
+  profit?: number
+  profitRate?: number
   totalShipQuantity?: number
   unitCost?: number
   status?: string
