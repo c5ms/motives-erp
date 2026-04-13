@@ -3,6 +3,7 @@ package com.motiveschina;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Disabled;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -48,6 +49,20 @@ class ApplicationArchitectureTest {
     static final ArchRule support_should_not_depend_on_other_application_layers =
         noClasses().that().resideInAPackage("..support..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..", "..model..")
+            .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..","..model..")
             .because("support 是应用层支持类，不应依赖 Controller/Service/Manager/Converter/Model");
+
+    // Service 不能直接使用 EntityManager
+    @ArchTest
+    static final ArchRule service_should_not_use_entity_manager =
+        noClasses().that().resideInAPackage("..service..")
+            .should().dependOnClassesThat().areAssignableTo(EntityManager.class)
+            .because("Service 不能直接使用 EntityManager，应通过 Repository 统一查询封装");
+
+    // Manager 不能直接使用 EntityManager
+    @ArchTest
+    static final ArchRule manager_should_not_use_entity_manager =
+        noClasses().that().resideInAPackage("..manager..")
+            .should().dependOnClassesThat().areAssignableTo(EntityManager.class)
+            .because("Manager 不能直接使用 EntityManager，应通过 Repository");
 }
