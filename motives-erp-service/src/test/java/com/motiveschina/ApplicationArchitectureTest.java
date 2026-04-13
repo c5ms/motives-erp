@@ -4,11 +4,10 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.Disabled;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-@Disabled
+
 @AnalyzeClasses(packages = "com.motiveschina.erp.application")
 class ApplicationArchitectureTest {
 

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.handler;
+package com.motiveschina.erp.application.manager.support;
 
 import com.motiveschina.erp.application.manager.ApprovalHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;

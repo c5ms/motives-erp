@@ -43,16 +43,29 @@
 │  │   ├── common/     公共组件（HeroHeader等）      │
 │  │   ├── domain/     业务详情页（按模块分子目录）   │
 │  │   ├── manager/    列表管理页（XxxMgr.vue）      │
-│  │   └── support/    支持组件（选择器、对话框）     │
+│  │   └── support/    支持组件（选择器、单元格、链接）│
+│  │       ├── select/  选择器组件                   │
+│  │       ├── cell/    单元格渲染                   │
+│  │       └── link/    链接跳转                     │
 │  ├── api/           API 封装（按资源分文件）        │
 │  ├── model/         DTO/Query/VO/Enums             │
+│  │   ├── command/    命令对象                      │
+│  │   ├── dto/        数据传输对象                  │
+│  │   ├── query/      查询对象                      │
+│  │   ├── vo/         视图对象                      │
+│  │   └── enums/      枚举定义                      │
 │  ├── dictionary/    SysDictionary、BizDictionary   │
+│  ├── service/       权限判断、状态判断              │
+│  ├── store/         状态管理                        │
+│  ├── page/          页面/路由配置                   │
+│  ├── assets/        静态资源                        │
 │  └── common/        共享常量                        │
 │                                                    │
 │  framework/        框架层（基础设施，禁止修改）      │
 │  ├── component/    通用组件                        │
 │  ├── util/         Hooks + 工具类                  │
-│  └── layout/       布局组件                        │
+│  ├── layout/       布局组件                        │
+│  └── theme/        主题配置                        │
 └────────────────────────────────────────────────────┘
                          ↓ REST API
 ┌────────────────────────────────────────────────────┐
@@ -61,15 +74,25 @@
 │  application/                                      │
 │  ├── controller/    REST 入口（参数校验、响应封装） │
 │  ├── service/       业务用例（事务控制、权限校验）  │
-│  │   └── manager/   跨模块协调（复杂业务流程）      │
+│  │   └── support/   Service 层支持类               │
+│  ├── manager/       跨模块协调（业务核心逻辑）      │
+│  │   └── support/   Manager 层支持类               │
 │  ├── model/         DTO/VO/Query/Command/Action    │
+│  │   ├── command/   命令对象                       │
+│  │   ├── dto/       数据传输对象                   │
+│  │   ├── query/     查询对象                       │
+│  │   └── vo/        视图对象                       │
 │  ├── converter/     实体 ↔ DTO 转换                │
+│  ├── infra/         应用层基础设施（所有层可调用）  │
+│  ├── job/           定时任务                        │
+│  ├── listener/      事件监听器                      │
+│  ├── common/        应用层公共类（配置、常量）      │
 │  └── actions/       操作权限定义                    │
 │                                                    │
 │  domain/           领域层（业务实体、业务规则）      │
-│  ├── sys/          系统模块（User、Role、Dept等）   │
+│  ├── sys/          系统模块（User、Partner等）      │
 │  ├── shared/       共享模块（枚举、常量、值对象）   │
-│  ├── ...           其他业务模块（可新增）           │
+│  └── ...           其他业务模块                     │
 │                                                    │
 │  framework/        框架层（核心基类、工具类）        │
 └────────────────────────────────────────────────────┘
@@ -79,34 +102,39 @@
 
 #### 前端分层
 
-| 模块 | 职责 | ✅ 允许调用 | ❌ 禁止调用 | 禁止原因（因果锚点） |
-|-----|------|----------|----------|---------------------|
-| View | 页面渲染、用户交互 | Service、Api、Model、Framework | apiClient（应通过 Api） | Api 层封装 HTTP 请求，View 不应绕过 |
-| Service | 权限判断、状态判断 | Model、Framework/Checks | Api、View | Service 只做判断逻辑，不应触发 API 请求 |
-| Api | HTTP 请求封装 | apiClient、Model | View、Service | Api 是被调用方，不应反向调用 |
-| Model | 纯数据定义（DTO/VO/Enums） | 无 | Api、View、Service | Model 是数据定义，不应触发任何操作 |
-| Dictionary | 纯数据定义（字典） | 无 | Api、View、Service | Dictionary 是数据定义，不应触发任何操作 |
-| Framework | 基础设施（组件、Hooks、工具） | 无 | Application 层 | Framework 是底层，不应反向依赖 Application |
-
-#### support 目录规范
-
-| 目录 | 用途 | 文件命名 |
-|------|------|---------|
-| `select/` | 选择器组件 | `XxxSelect.vue` + `XxxSelectWindow.vue` |
-| `cell/` | 单元格渲染 | `XxxCell.vue` |
-| `link/` | 链接跳转 | `XxxLink.vue` |
-
-- ✅ 按组件类型放文件，不按业务模块
-- ❌ 禁止在 support 下建业务子目录（如 `equipment/`、`material/`）
+| 目录 | 职责 | ✅ 允许调用 | ❌ 禁止调用 | 禁止原因（因果锚点） |
+|------|------|------------|------------|---------------------|
+| `api/` | HTTP 请求封装 | apiClient、model | view、service | Api 是被调用方，不应反向调用 |
+| `assets/` | 静态资源 | 无 | 所有模块 | 纯静态资源 |
+| `common/` | 共享常量 | 无 | api、view、service | 纯常量定义，不应触发任何操作 |
+| `dictionary/` | 字典定义 | 无 | api、view、service | 纯数据定义，不应触发任何操作 |
+| `model/` | DTO/VO/Query/Enums | 无 | api、view、service | 纯数据定义，不应触发任何操作 |
+| `page/` | 页面/路由配置 | framework | api、service | 纯配置，不应触发API请求 |
+| `service/` | 权限/状态判断 | model、framework | api、view | Service 只做判断逻辑，不应触发API请求 |
+| `store/` | 状态管理 | api、model、framework | view | Store 是数据层，不应直接依赖 View |
+| `view/` | 页面视图 | service、api、model、framework | apiClient | Api 层封装 HTTP 请求，View 不应绕过 |
+| `view/analysis/` | 分析报表页 | 同 view | 同 view | 继承 view 规则 |
+| `view/common/` | 公共组件 | 同 view | 同 view | 继承 view 规则，如 HeroHeader 等 |
+| `view/domain/` | 业务详情页 | 同 view | 同 view | 继承 view 规则，按模块分子目录 |
+| `view/manager/` | 列表管理页 | 同 view | 同 view | 继承 view 规则，`XxxMgr.vue` |
+| `view/support/` | 支持组件 | 同 view | 同 view | 继承 view 规则 |
+| `view/support/cell/` | 单元格渲染 | 同 view | 同 view | `XxxCell.vue` |
+| `view/support/link/` | 链接跳转 | 同 view | 同 view | `XxxLink.vue` |
+| `view/support/select/` | 选择器组件 | 同 view | 同 view | `XxxSelect.vue` + `XxxSelectWindow.vue` |
+| `framework/` | 框架基础设施 | 无 | application 层 | Framework 是底层，不应反向依赖 Application |
 
 #### 后端分层
 
 | 模块 | 职责 | ✅ 允许调用 | ❌ 禁止调用 | 禁止原因（因果锚点） |
 |-----|------|----------|----------|---------------------|
-| Controller | REST 入口、参数校验 | Service | Repository、Manager | Repository 会绕过 Service 的业务校验和事务控制 |
-| Service | 业务用例、事务控制 | Repository、Manager、Converter | EntityManager、其他 Service | EntityManager 会绕过 Repository 的统一查询封装；其他 Service 会导致循环依赖 |
-| Manager | 跨模块协调、复杂流程 | Repository、Domain | Service、EntityManager | 会形成 Manager → Service → Manager 循环依赖 |
-| Converter | 数据转换 | Domain、Model、Repository | Service、Manager、Converter | Converter 可访问 Repository 补平关联数据，但不应触发业务操作 |
+| Controller | REST 入口、参数校验 | Service | Repository、Manager | Manager 会绕过 Service 层事务控制 |
+| Service | 业务用例、事务控制 | Repository、Manager、Converter、Infra | EntityManager、其他 Service | EntityManager 绕过 Repository 的统一查询封装；Service 间循环依赖 |
+| Manager | 跨模块协调、复杂流程 | Repository、Domain、Infra | Service、EntityManager | 会形成 Manager → Service → Manager 循环依赖 |
+| Converter | 数据转换 | Domain、Model、Repository、Infra | Service、Manager、其他 Converter | Converter 不应触发业务操作；Converter 间循环依赖 |
+| Infra | 应用层基础设施 | Common、Framework、Domain | Controller、Service、Manager、Converter、Model | Infra 是底层支持，不应反向依赖应用层 |
+| Job | 定时任务调度 | Service、Manager、Infra | Repository、EntityManager | 应通过 Service/Manager 保持事务一致性 |
+| Listener | 事件监听处理 | Service、Manager、Infra | Repository、EntityManager | 应通过 Service/Manager 保持事务一致性 |
+| Common | 配置、常量定义 | 无 | 所有模块 | 纯配置/常量，不应有任何依赖 |
 | Domain | 业务实体、业务规则 | 无 | 所有应用层类 | Domain 是领域层，不应依赖应用层类 |
 
 ---

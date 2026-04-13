@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.handler;
+package com.motiveschina.erp.application.manager.support;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
