@@ -72,7 +72,7 @@ import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue"
 import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
-import DeclarationElementTemplateMgr from "@/application/view/manager/DeclarationElementTemplateMgr.vue";
+import DeclarationElementMgr from "@/application/view/manager/DeclarationElementMgr.vue";
 import MaterialTestRequestMgr from "@/application/view/manager/MaterialTestRequestMgr.vue";
 
 export default createApplication({
@@ -167,7 +167,7 @@ export default createApplication({
       children: [
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
-        {label: "申报要素", name: SystemPages.declaration_element_template_mgr, path: "/DeclarationElementTemplateMgr", component: DeclarationElementTemplateMgr},
+        {label: "申报要素", name: SystemPages.declaration_element_mgr, path: "/DeclarationElementMgr", component: DeclarationElementMgr},
         {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", isDeveloping: true},
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.sas_invt_head_mgr, path: "/SasInvtHeadMgr", component: SasInvtHeadMgr},

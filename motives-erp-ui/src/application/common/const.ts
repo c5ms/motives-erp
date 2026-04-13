@@ -91,7 +91,7 @@ export const SystemPages = {
   // 关务
   sas_npts_eml_mgr: 'sas.npts.eml.manager',
   sas_invt_head_mgr: 'sas.invt.head.manager',
-  declaration_element_template_mgr: 'declaration.element.template.manager',
+  declaration_element_mgr: 'declaration.element.manager',
 
   // 库存
   material_stock_mgr: 'material.stock.manager',

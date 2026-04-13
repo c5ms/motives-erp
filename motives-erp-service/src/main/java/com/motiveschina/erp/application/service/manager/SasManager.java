@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.customs.sas.*;
+import com.motiveschina.erp.domain.customs.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

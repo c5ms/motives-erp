@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
-import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
+import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
 import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
@@ -237,7 +237,7 @@ public class DeliveryBookingController {
 
     @Operation(summary = "获取最新申报要素")
     @GetMapping("deliveryBooking.getLatestDeclarationElementTemplate")
-    public java.util.Optional<DeclarationElementTemplateDto> getLatestDeclarationElementTemplate(
+    public java.util.Optional<DeclarationElementDto> getLatestDeclarationElementTemplate(
             @Parameter(description = "类型（BULK/MATERIAL）") @RequestParam DeclarationElementType type,
             @Parameter(description = "款式ID") @RequestParam(required = false) Long styleId,
             @Parameter(description = "物料ID") @RequestParam(required = false) Long materialId) {

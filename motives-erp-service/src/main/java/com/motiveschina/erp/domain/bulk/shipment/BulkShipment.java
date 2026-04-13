@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.bulk.shipment;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.TransportType;

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.command;
 
-import com.motiveschina.erp.domain.declaration.element.DeclarationElementType;
+import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

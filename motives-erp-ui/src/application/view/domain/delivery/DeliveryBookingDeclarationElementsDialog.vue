@@ -50,7 +50,7 @@ import { ref, watch } from 'vue'
 import { Loading, Edit, Check, Back } from '@element-plus/icons-vue'
 import { useArrayEditor, EditableItem } from '@/framework/util/useArrayEditor'
 import deliveryBookingApi from '@/application/api/deliveryBookingApi'
-import declarationElementTemplateApi from '@/application/api/declarationElementTemplateApi'
+import declarationElementApi from '@/application/api/declarationElementApi'
 import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto'
 import DeclarationElementType from '@/application/model/enums/DeclarationElementType'
 import notifier from '@/framework/util/Notifier'
@@ -109,7 +109,7 @@ const fillLatestTemplates = async (goods: CusDeclareGoodDto[]) => {
   for (const good of goods) {
     if (good.styleId) {
       try {
-        const template = await declarationElementTemplateApi.getLatestByStyle(good.styleId)
+        const template = await declarationElementApi.getLatestByStyle(good.styleId)
         if (template) {
           if (!good.hsCode) good.hsCode = template.hsCode
           if (!good.declarationName) good.declarationName = template.declarationName
@@ -117,7 +117,7 @@ const fillLatestTemplates = async (goods: CusDeclareGoodDto[]) => {
           if (!good.unit) good.unit = template.unit
           if (!good.domesticSource) good.domesticSource = template.domesticSource
         } else {
-          const defaultElement = await declarationElementTemplateApi.buildDefault('BULK', good.styleId, undefined)
+          const defaultElement = await declarationElementApi.buildDefault('BULK', good.styleId, undefined)
           if (defaultElement && !good.declarationElement) {
             good.declarationElement = defaultElement
           }
@@ -127,7 +127,7 @@ const fillLatestTemplates = async (goods: CusDeclareGoodDto[]) => {
       }
     } else if (good.materialId) {
       try {
-        const template = await declarationElementTemplateApi.getLatestByMaterial(good.materialId)
+        const template = await declarationElementApi.getLatestByMaterial(good.materialId)
         if (template) {
           if (!good.hsCode) good.hsCode = template.hsCode
           if (!good.declarationName) good.declarationName = template.declarationName
@@ -135,7 +135,7 @@ const fillLatestTemplates = async (goods: CusDeclareGoodDto[]) => {
           if (!good.unit) good.unit = template.unit
           if (!good.domesticSource) good.domesticSource = template.domesticSource
         } else {
-          const defaultElement = await declarationElementTemplateApi.buildDefault('MATERIAL', undefined, good.materialId)
+          const defaultElement = await declarationElementApi.buildDefault('MATERIAL', undefined, good.materialId)
           if (defaultElement && !good.declarationElement) {
             good.declarationElement = defaultElement
           }

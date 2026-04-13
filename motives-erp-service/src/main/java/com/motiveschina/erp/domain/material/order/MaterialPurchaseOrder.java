@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.order;
 
-import com.motiveschina.erp.domain.customs.sas.SasNptsEmlHead;
+import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;

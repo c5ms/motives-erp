@@ -11,7 +11,7 @@ import type { DeliveryBookingMarkCargoReadyCommand } from "@/application/model/c
 import type { DeliveryBookingMarkShippedCommand } from "@/application/model/command/DeliveryBookingMarkShippedCommand"
 import type { DeliveryBookingMarkDeliveredCommand } from "@/application/model/command/DeliveryBookingMarkDeliveredCommand"
 import type { CusDeclareGoodDto } from "@/application/model/dto/CusDeclareGoodDto"
-import type { DeclarationElementTemplateDto } from "@/application/model/dto/DeclarationElementTemplateDto"
+import type { DeclarationElementDto } from "@/application/model/dto/DeclarationElementDto"
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 export interface DeliveryBookingFileDto {
@@ -177,7 +177,7 @@ const deliveryBookingApi = {
   getLatestDeclarationElementTemplate(type: string, styleId?: number, materialId?: number) {
     const style = styleId ?? '';
     const material = materialId ?? '';
-    return client.get<DeclarationElementTemplateDto>(`deliveryBooking.getLatestDeclarationElementTemplate?type=${type}&styleId=${style}&materialId=${material}`);
+    return client.get<DeclarationElementDto>(`deliveryBooking.getLatestDeclarationElementTemplate?type=${type}&styleId=${style}&materialId=${material}`);
   },
 
   allocateShippingCost(bookingId: number) {

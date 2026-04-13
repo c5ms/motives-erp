@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
-import com.motiveschina.erp.domain.customs.sas.CusDeclareHead;
+import com.motiveschina.erp.domain.customs.CusDeclareHead;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.customs.sas.SasInvtHeadImpexpType;
-import com.motiveschina.erp.domain.customs.sas.SasInvtHeadListType;
-import com.motiveschina.erp.domain.customs.sas.SasInvtHead;
-import com.motiveschina.erp.domain.customs.sas.SasInvtList;
+import com.motiveschina.erp.domain.customs.SasInvtHeadImpexpType;
+import com.motiveschina.erp.domain.customs.SasInvtHeadListType;
+import com.motiveschina.erp.domain.customs.SasInvtHead;
+import com.motiveschina.erp.domain.customs.SasInvtList;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
