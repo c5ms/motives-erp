@@ -49,7 +49,7 @@ class ApplicationArchitectureTest {
         noClasses().that().resideInAPackage("..infra..")
             .should().dependOnClassesThat()
             .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..","..model..")
-            .because("support 是应用层支持类，不应依赖 Controller/Service/Manager/Converter/Model");
+            .because("infra 是应用层基础设施，不应依赖 Controller/Service/Manager/Converter/Model");
 
     // Service 不能直接使用 EntityManager
     @ArchTest
