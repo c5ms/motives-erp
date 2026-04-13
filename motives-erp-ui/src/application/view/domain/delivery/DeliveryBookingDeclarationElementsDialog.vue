@@ -9,7 +9,7 @@
         <el-button v-show="isAnyEditing" :icon="Check" :loading="saving" type="success" @click="handleSave()">保存</el-button>
         <el-button v-show="isAnyEditing" :icon="Back" @click="cancelEdit()">取消</el-button>
       </div>
-      <el-table :data="editableItems" border row-key="id" show-overflow-tooltip :row-class-name="getRowClass" :max-height="400">
+      <el-table :data="editableItems" border row-key="id" show-overflow-tooltip :row-class-name="getRowClass" height="300">
         <el-table-column label="项号" prop="item.gdsNo" width="70"/>
         <el-table-column label="商品编码" prop="item.gdsHsCode" width="120"/>
         <el-table-column label="商品名称" prop="item.gdsName" min-width="150"/>
@@ -27,7 +27,15 @@
         </el-table-column>
         <el-table-column label="申报要素" min-width="300">
           <template #default="{ row }">
-            <rich-cell-editor v-model="row.item.declarationElement" :is-editing="row.isEditing" type="textarea" :rows="2" @change="markChanged(row)"/>
+            <div v-if="row.isEditing" class="autosize-textarea-wrapper">
+              <textarea
+                v-model="row.item.declarationElement"
+                class="autosize-textarea"
+                @input="autoResizeTextarea"
+                @change="markChanged(row)"
+              ></textarea>
+            </div>
+            <pre v-else class="whitespace-pre-wrap text-wrap leading-4">{{ row.item.declarationElement }}</pre>
           </template>
         </el-table-column>
         <el-table-column label="单位" min-width="80">
@@ -215,4 +223,37 @@ const handleClose = () => {
 const getRowClass = ({ row }: { row: EditableItem<CusDeclareGoodDto> }) => {
   return row.isChanged ? 'bg-yellow-50' : ''
 }
+
+const autoResizeTextarea = (event: Event) => {
+  const textarea = event.target as HTMLTextAreaElement
+  textarea.style.height = 'auto'
+  textarea.style.height = textarea.scrollHeight + 'px'
+}
 </script>
+
+<style scoped>
+.autosize-textarea-wrapper {
+  width: 100%;
+  min-height: 32px;
+}
+
+.autosize-textarea {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  resize: none;
+  overflow: hidden;
+  background-color: #fefce8;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.autosize-textarea:focus {
+  border-color: #409eff;
+  background-color: #fef9c3;
+}
+</style>
