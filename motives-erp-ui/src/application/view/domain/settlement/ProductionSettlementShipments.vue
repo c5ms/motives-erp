@@ -340,7 +340,7 @@ const handleFeeSaved = () => {
 
 const formatInvoicePrice = (v?: number) => {
   if (v == null || v === 0) return '-';
-  return v.toFixed(4);
+  return v;
 };
 
 watch(() => props.settlement?.version, () => {

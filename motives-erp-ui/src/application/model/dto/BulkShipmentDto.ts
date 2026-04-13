@@ -84,6 +84,8 @@ export interface BulkShipmentDto {
   processingCostUsd?: number;
   /** 运输成本 */
   shippingCost?: number;
+  /** 出运成本（美元）= 出运费用明细汇总 */
+  shippingCostUsd?: number;
   /** 总成本（美元） */
   totalCostUsd?: number;
   currency?: string;
@@ -101,4 +103,8 @@ export interface BulkShipmentDto {
   /** 收款工厂（结算时从结算单继承） */
   paymentFactory?: Partial<FactoryDto>;
   fees?: ProductionSettlementFeeDto[];
+  /** 报价GP（来自报价单） */
+  quotedGp?: number;
+  /** 预算GP（来自预算明细） */
+  budgetGp?: number;
 }

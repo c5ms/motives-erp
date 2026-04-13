@@ -91,6 +91,24 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "CIF海运费USD")
     private BigDecimal shippingCostUsd;
 
+    @Schema(description = "国内运费RMB")
+    private BigDecimal domesticFreightRmb;
+
+    @Schema(description = "国外运费USD")
+    private BigDecimal foreignFreightUsd;
+
+    @Schema(description = "始发港杂费RMB")
+    private BigDecimal originPortFeeRmb;
+
+    @Schema(description = "始发港杂费USD")
+    private BigDecimal originPortFeeUsd;
+
+    @Schema(description = "目的港杂费RMB")
+    private BigDecimal destPortFeeRmb;
+
+    @Schema(description = "目的港杂费USD")
+    private BigDecimal destPortFeeUsd;
+
     @Schema(description = "税金USD")
     private BigDecimal taxCostUsd;
 

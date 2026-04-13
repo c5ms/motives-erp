@@ -19,14 +19,14 @@ export interface BulkShipmentCostDto {
   materialCost?: number
   processingCost?: number
   shippingCost?: number
-  customsCost?: number
   commissionCost?: number
   totalCost?: number
   materialCostUsd?: number
   taxCostUsd?: number
   processingCostUsd?: number
+  /** 美金成本合计（不含税）= 物料(扣税) + 加工(扣税) + 出运 */
+  coreCostUsd?: number
   totalCostUsd?: number
-  unitCostUsd?: number
   customsDeclarationDate?: string
   quotedGp?: number
   budgetGp?: number
@@ -35,7 +35,6 @@ export interface BulkShipmentCostDto {
   profit?: number
   profitRate?: number
   totalShipQuantity?: number
-  unitCost?: number
   status?: string
   shipments?: Partial<BulkShipmentDto>[]
   shippingCostDetails?: BulkShipmentCostDetailDto[]
