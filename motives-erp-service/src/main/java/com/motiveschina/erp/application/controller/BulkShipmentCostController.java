@@ -3,11 +3,16 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
+import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
 import com.motiveschina.erp.application.service.BulkShipmentCostService;
+import com.motiveschina.erp.application.service.BulkShipmentCostSummaryService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +33,7 @@ import java.util.Optional;
 public class BulkShipmentCostController {
 
     private final BulkShipmentCostService service;
+    private final BulkShipmentCostSummaryService summaryService;
     private final BulkShipmentCostConverter converter;
 
     @Operation(summary = "分页查询")
@@ -71,6 +77,12 @@ public class BulkShipmentCostController {
     @GetMapping("bulkShipmentCost.listMaterialCosts")
     public List<BulkMaterialCostDto> listMaterialCosts(@Parameter(description = "成本单ID") @RequestParam Long costId) {
         return service.listMaterialCosts(costId);
+    }
+
+    @Operation(summary = "查询出运费用明细")
+    @GetMapping("bulkShipmentCost.listShippingCostDetails")
+    public List<BulkShipmentCostDetailDto> listShippingCostDetails(@Parameter(description = "成本单ID") @RequestParam Long costId) {
+        return service.listShippingCostDetails(costId);
     }
 
     @Operation(summary = "添加出货单")
@@ -132,5 +144,20 @@ public class BulkShipmentCostController {
                 return er;
             })
             .toList());
+    }
+
+    @Operation(summary = "查询成本汇总统计")
+    @GetMapping("bulkShipmentCost.getSummary")
+    public Optional<BulkShipmentCostSummaryDto> getSummary(@Parameter(description = "成本单ID") @RequestParam Long costId) {
+        return summaryService.getSummary(costId);
+    }
+
+    @Operation(summary = "查询成本明细统计报表")
+    @GetMapping("bulkShipmentCostSummary.query")
+    public PageResult<BulkShipmentCostSummaryItemDto> querySummary(
+            @ParameterObject BulkShipmentCostSummaryQuery query,
+            @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var page = summaryService.query(query, pageable);
+        return PageResult.of(page.getContent(), page.getTotalElements());
     }
 }

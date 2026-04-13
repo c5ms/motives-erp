@@ -79,8 +79,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto save(MaterialPurchaseSettlementDto dto) {
         var settlement = settlementRepository.require(dto.getId());
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         settlement.setSettlementDate(dto.getSettlementDate());
         settlement.setSettler(dto.getSettler());
@@ -133,8 +132,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto addReceipts(Long settlementId, List<Long> receiptIds) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var receipts = receiptRepository.findAllById(receiptIds);
         for (var receipt : receipts) {
@@ -165,8 +163,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto removeReceipt(Long settlementId, Long receiptId) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var receipt = receiptRepository.require(receiptId);
         AssertionUtils.must(receipt.getSettlement() != null && receipt.getSettlement().hasTheSameId(settlementId),
@@ -284,8 +281,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto updateItems(Long id, List<MaterialPurchaseReceiptItemDto> itemDtos) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         for (var itemDto : itemDtos) {
             var itemOpt = receiptRepository.findById(itemDto.getReceiptId())
@@ -312,8 +308,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto selectContractFees(Long id, List<Long> contractFeeIds) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         if (CollUtil.isNotEmpty(contractFeeIds)) {
             var fees = contractFeeRepository.findAllById(contractFeeIds);
@@ -337,8 +332,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto addFee(Long id, MaterialPurchaseSettlementFeeDto feeDto) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var fee = feeConverter.toEntity(feeDto);
         settlement.addSettlementFee(fee);
@@ -355,8 +349,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto updateFee(Long id, MaterialPurchaseSettlementFeeDto feeDto) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         settlement.getSettlementFees().stream()
             .filter(f -> f.hasTheSameId(feeDto.getId()))
@@ -379,8 +372,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto removeFee(Long id, Long feeId) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         settlement.removeSettlementFee(feeId);
 
@@ -396,8 +388,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto updateItemFees(Long settlementId, Long itemId, List<MaterialPurchaseSettlementFeeDto> feeDtos) {
         var settlement = settlementRepository.require(settlementId);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可编辑");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         var item = receiptItemRepository.require(itemId);
         AssertionUtils.must(item.getSettlement() != null && item.getSettlement().hasTheSameId(settlementId),
@@ -435,8 +426,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseSettlementDto submit(Long id) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可提交");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
 
         AssertionUtils.must(settlement.getSettlementDate() != null, "结算日期不能为空");
 
@@ -500,8 +490,7 @@ public class MaterialPurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.getStatus() == MaterialPurchaseSettlementStatus.DRAFT
-            || settlement.getStatus() == MaterialPurchaseSettlementStatus.CANCELED, "只有草稿或撤销状态可删除");
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可删除");
 
         var receipts = receiptRepository.findBySettlementId(id);
         for (var receipt : receipts) {

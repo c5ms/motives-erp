@@ -18,4 +18,12 @@ public final class SystemConstants {
     public final static String CURRENCY_USD = "USD";
     public final static String CURRENCY_CNY = "CNY";
 
+    public static boolean isRmbCurrency(String currency) {
+        return CURRENCY_CNY.equals(currency);
+    }
+
+    public static boolean isUsdCurrency(String currency) {
+        return CURRENCY_USD.equals(currency);
+    }
+
 }

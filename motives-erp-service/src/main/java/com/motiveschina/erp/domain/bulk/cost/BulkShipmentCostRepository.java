@@ -12,6 +12,8 @@ public interface BulkShipmentCostRepository extends DomainRepository<BulkShipmen
         SELECT DISTINCT c FROM BulkShipmentCost c
         LEFT JOIN FETCH c.materialCosts mc
         LEFT JOIN FETCH mc.bulkShipment bs
+        LEFT JOIN FETCH bs.settlementCompany
+        LEFT JOIN FETCH bs.paymentFactory
         LEFT JOIN FETCH bs.customer
         LEFT JOIN FETCH bs.style
         LEFT JOIN FETCH bs.productionSchedule ps

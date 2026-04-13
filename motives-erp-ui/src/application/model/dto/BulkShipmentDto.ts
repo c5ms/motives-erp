@@ -54,6 +54,9 @@ export interface BulkShipmentDto {
   hangingMethod?: string;
   cartonType?: string;
   cartonQuantity?: number;
+  /** 订单单价（来自大货订单） */
+  unitPrice?: number;
+  /** 总价（订单单价×走货数量） */
   totalAmount?: number;
   packing?: string;
   remark?: string;

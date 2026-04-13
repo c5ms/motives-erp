@@ -17,6 +17,7 @@ import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -85,6 +86,38 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "unit_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitCostUsd = BigDecimal.ZERO;
 
+    // 出口报关日期
+    @Column(name = "customs_declaration_date")
+    private LocalDate customsDeclarationDate;
+
+    // 报价GP（毛利，美元）
+    @Column(name = "quoted_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quotedGp;
+
+    // 预算GP（毛利，美元）
+    @Column(name = "budget_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal budgetGp;
+
+    // 其他杂费（美元）
+    @Column(name = "other_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal otherCost = BigDecimal.ZERO;
+
+    // 收汇金额（美元）
+    @Column(name = "foreign_exchange_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal foreignExchangeAmount = BigDecimal.ZERO;
+
+    // 利润（美元）= 收汇金额 - 美金成本合计
+    @Column(name = "profit", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal profit;
+
+    // 利润率（%）= 利润 / 收汇金额 * 100
+    @Column(name = "profit_rate", precision = 5, scale = 2)
+    private BigDecimal profitRate;
+
+    // 走货总数量 = sum(shipments.shipQuantity)
+    @Column(name = "total_ship_quantity")
+    private Integer totalShipQuantity = 0;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkShipmentCostStatus status = BulkShipmentCostStatus.DRAFT;
@@ -109,31 +142,6 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     public void removeMaterialCost(Long materialCostId) {
         this.materialCosts.removeIf(cost -> cost.hasTheSameId(materialCostId));
-    }
-
-    public void calculateTotalCostFromShipments(List<BulkShipment> shipments) {
-        this.materialCost = shipments.stream()
-            .map(BulkShipment::getMaterialCostUsd)
-            .filter(cost -> cost != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.processingCost = shipments.stream()
-            .map(BulkShipment::getProcessingCostUsd)
-            .filter(cost -> cost != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.shippingCost = shipments.stream()
-            .map(BulkShipment::getShippingCost)
-            .filter(cost -> cost != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.totalCost = NumberUtil.add(
-            this.materialCost,
-            this.processingCost,
-            this.shippingCost,
-            this.customsCost,
-            this.commissionCost
-        );
     }
 
     public void calculateTotalCost() {
@@ -207,5 +215,27 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     public boolean hasAllExchangeRates() {
         return this.exchangeRates.stream().allMatch(CurrencyExchangeRate::hasRate);
+    }
+
+    public void calculateProfit() {
+        BigDecimal totalUsdCost = NumberUtil.add(this.totalCostUsd, this.otherCost);
+        
+        if (this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0) {
+            this.profit = this.foreignExchangeAmount.subtract(totalUsdCost != null ? totalUsdCost : BigDecimal.ZERO);
+            this.profitRate = this.profit
+                .divide(this.foreignExchangeAmount, 4, RoundingMode.HALF_UP)
+                .multiply(BigDecimal.valueOf(100))
+                .setScale(2, RoundingMode.HALF_UP);
+        } else {
+            this.profit = BigDecimal.ZERO;
+            this.profitRate = BigDecimal.ZERO;
+        }
+    }
+
+    public void calculateTotalShipQuantity(List<BulkShipment> shipments) {
+        this.totalShipQuantity = shipments.stream()
+            .filter(s -> s.getShipQuantity() != null)
+            .mapToInt(BulkShipment::getShipQuantity)
+            .sum();
     }
 }
