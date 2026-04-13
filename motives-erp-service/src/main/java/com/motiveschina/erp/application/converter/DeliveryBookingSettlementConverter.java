@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class DeliveryBookingSettlementConverter {
 
-    private final DeliveryBookingSettlementFeeConverter feeConverter;
     private final ActionManager actionManager;
 
     public DeliveryBookingSettlementDto toDto(DeliveryBookingSettlement settlement) {
@@ -53,10 +53,31 @@ public class DeliveryBookingSettlementConverter {
             .orElse(null));
 
         dto.setSettlementFees(CollUtil.isNotEmpty(settlement.getSettlementFees())
-            ? settlement.getSettlementFees().stream().map(feeConverter::toDto).toList()
+            ? settlement.getSettlementFees().stream().map(this::toFeeDto).toList()
             : Collections.emptyList());
 
         dto.setAction(actionManager.getPermission(settlement, DeliveryBookingSettlementAction.class));
+
+        return dto;
+    }
+
+    private DeliveryBookingSettlementFeeDto toFeeDto(DeliveryBookingSettlementFee fee) {
+        if (fee == null) return null;
+        
+        var dto = BeanUtil.copyProperties(fee, DeliveryBookingSettlementFeeDto.class,
+            DeliveryBookingSettlementFee.Fields.deliveryBookingFee);
+
+        dto.setDeliveryBookingFeeId(Optional.ofNullable(fee.getDeliveryBookingFee())
+            .map(DomainRoot::getId).orElse(null));
+
+        var bookingFee = fee.getDeliveryBookingFee();
+        dto.setCurrency(bookingFee != null ? bookingFee.getCurrency()
+            : Optional.ofNullable(fee.getSettlement()).map(DeliveryBookingSettlement::getCurrency).orElse(null));
+        dto.setBookingFeeSettled(bookingFee != null
+            ? Boolean.TRUE.equals(bookingFee.getIsSettled())
+            : false);
+        dto.setSettlementPaid(Boolean.TRUE.equals(Optional.ofNullable(fee.getSettlement())
+            .map(DeliveryBookingSettlement::getIsPaid).orElse(false)));
 
         return dto;
     }
