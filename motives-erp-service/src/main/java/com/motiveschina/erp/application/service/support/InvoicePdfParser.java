@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.financial.Invoice;
 import com.motiveschina.erp.domain.financial.InvoiceItem;

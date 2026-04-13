@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.infra;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;

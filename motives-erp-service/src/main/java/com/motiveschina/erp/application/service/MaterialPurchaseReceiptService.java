@@ -13,7 +13,7 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.StockManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;

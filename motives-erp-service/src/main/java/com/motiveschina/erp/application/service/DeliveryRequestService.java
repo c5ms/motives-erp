@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;

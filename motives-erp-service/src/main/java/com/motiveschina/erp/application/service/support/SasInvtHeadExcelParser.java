@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.customs.SasInvtHead;
 import com.motiveschina.erp.domain.customs.SasInvtHeadListType;

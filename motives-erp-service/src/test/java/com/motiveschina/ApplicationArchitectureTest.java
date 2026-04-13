@@ -21,7 +21,7 @@ class ApplicationArchitectureTest {
     @ArchTest
     static final ArchRule service_should_not_access_other_service =
         noClasses().that().resideInAPackage("..service..")
-            .should().dependOnClassesThat().resideInAPackage("..service..")
+            .should().dependOnClassesThat().resideInAPackage("..service")
             .because("Service 之间不应相互依赖，会导致循环依赖；跨模块协调应使用 Manager");
 
     @ArchTest
@@ -44,10 +44,10 @@ class ApplicationArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("..converter..")
             .because("Converter 之间不应相互依赖，会导致循环依赖");
 
-    // support 不应依赖应用层其他模块
+    // infra 不应依赖应用层其他模块
     @ArchTest
-    static final ArchRule support_should_not_depend_on_other_application_layers =
-        noClasses().that().resideInAPackage("..support..")
+    static final ArchRule infra_should_not_depend_on_other_application_layers =
+        noClasses().that().resideInAPackage("..infra..")
             .should().dependOnClassesThat()
             .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..","..model..")
             .because("support 是应用层支持类，不应依赖 Controller/Service/Manager/Converter/Model");

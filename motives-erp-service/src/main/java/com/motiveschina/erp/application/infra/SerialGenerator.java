@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.infra;
 
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.serial.Serial;

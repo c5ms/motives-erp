@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.infra;
 
 import com.aliyun.dingtalkstorage_2_0.Client;
 import com.aliyun.dingtalkstorage_2_0.models.*;

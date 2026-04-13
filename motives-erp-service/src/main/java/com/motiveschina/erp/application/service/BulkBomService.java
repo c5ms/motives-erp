@@ -10,7 +10,7 @@ import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;

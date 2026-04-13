@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.StockCollateOrderConverter;
 import com.motiveschina.erp.application.model.dto.StockCollateOrderDto;
 import com.motiveschina.erp.application.model.dto.StockCollateOrderSaveItemDto;
 import com.motiveschina.erp.application.model.query.StockCollateOrderQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderRepository;

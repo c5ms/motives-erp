@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.CommentDto;
 import com.motiveschina.erp.application.model.query.CommentQuery;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.sys.comment.Comment;
 import com.motiveschina.erp.domain.sys.comment.CommentImportance;
 import com.motiveschina.erp.domain.sys.comment.CommentLevel;

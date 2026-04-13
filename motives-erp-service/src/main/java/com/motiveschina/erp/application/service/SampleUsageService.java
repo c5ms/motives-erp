@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.SampleUsageDto;
 import com.motiveschina.erp.application.model.query.SampleUsageQuery;
 import com.motiveschina.erp.application.model.vo.SampleUsageInventoryVo;
 import com.motiveschina.erp.application.manager.StockManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageRepository;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageStatus;

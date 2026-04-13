@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.support;
+package com.motiveschina.erp.application.infra;
 
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;

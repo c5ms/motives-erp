@@ -5,7 +5,8 @@ import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.support.ServiceUtils;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
@@ -781,34 +782,6 @@ public class DeliveryBookingService {
         return baseList;
     }
 
-    /** 发票导出上下文：表头区 11 项 + 表体行（每行 13 列：序号、货物描述、规格、成分、HS编码、原产国、数量、计量单位、单价、总价、报关品名、单位、境内货源地） */
-    private record DeliveryBookingExportContext(
-        String supplierName,
-        String invoiceDate,
-        String supplierTaxNo,
-        String incoterms,
-        String supplierAddress,
-        String paymentMethod,
-        String invoiceNo,
-        String currency,
-        String shipFrom,
-        String destination,
-        String transportMode,
-        String sellerNameEn,
-        String sellerAddressEn,
-        String sellerNameCn,
-        String buyerNameEn,
-        String buyerNameCn,
-        String buyerAddressEn,
-        List<String[]> lineRows,
-        List<String[]> packingRows,
-        String packingTotalNetWeight,
-        String packingTotalGrossWeight,
-        String packingTotalVolume,
-        String packingTotalCartonQty,
-        List<CusDeclareGood> cusDeclareGoods,
-        DeliveryGoodType goodType
-    ) {}
 
     /** 按订舱发票分组获取导出用表头与表体行数据。 */
     @Transactional(readOnly = true)
@@ -919,7 +892,6 @@ public class DeliveryBookingService {
         return result;
     }
 
-    private record RequestHeaderAgg(String shipFrom, String destination, String transportMode) {}
 
     private RequestHeaderAgg aggregateRequestHeader(List<DeliveryRequest> requests) {
         if (requests == null || requests.isEmpty()) {
@@ -950,58 +922,6 @@ public class DeliveryBookingService {
         return new RequestHeaderAgg(shipFrom, destination, transportMode);
     }
 
-    private record GroupBuildResult(
-        String supplierName,
-        String supplierTaxNo,
-        String incoterms,
-        String supplierAddress,
-        String paymentMethod,
-        List<String[]> lineRows,
-        List<String[]> packingRows,
-        String packingTotalNetWeight,
-        String packingTotalGrossWeight,
-        String packingTotalVolume,
-        String packingTotalCartonQty
-    ) {}
-
-    /** 导出用：按项号排序；相同非空项号合并数量与金额 */
-    private record MaterialExportAgg(
-        Integer itemNo,
-        MaterialPurchaseShipment first,
-        BigDecimal shipQty,
-        BigDecimal totalAmount,
-        BigDecimal totalNet,
-        BigDecimal totalGross,
-        BigDecimal totalVol
-    ) {
-        static MaterialExportAgg from(MaterialPurchaseShipment s) {
-            return new MaterialExportAgg(
-                s.getItemNo(),
-                s,
-                nzDec(s.getShipQuantity()),
-                nzDec(s.getTotalAmount()),
-                nzDec(s.getTotalNetWeight()),
-                nzDec(s.getTotalGrossWeight()),
-                nzDec(s.getTotalVolume())
-            );
-        }
-
-        MaterialExportAgg merge(MaterialPurchaseShipment s) {
-            return new MaterialExportAgg(
-                itemNo,
-                first,
-                shipQty.add(nzDec(s.getShipQuantity())),
-                totalAmount.add(nzDec(s.getTotalAmount())),
-                totalNet.add(nzDec(s.getTotalNetWeight())),
-                totalGross.add(nzDec(s.getTotalGrossWeight())),
-                totalVol.add(nzDec(s.getTotalVolume()))
-            );
-        }
-
-        private static BigDecimal nzDec(BigDecimal b) {
-            return b != null ? b : BigDecimal.ZERO;
-        }
-    }
 
     private List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialPurchaseShipment> group) {
         if (group == null || group.isEmpty()) {
@@ -1041,50 +961,6 @@ public class DeliveryBookingService {
         return aggs;
     }
 
-    private record BulkExportAgg(
-        Integer itemNo,
-        BulkShipment first,
-        int shipQty,
-        BigDecimal totalAmount,
-        BigDecimal totalNet,
-        BigDecimal totalGross,
-        BigDecimal totalVol,
-        int cartonQty
-    ) {
-        static BulkExportAgg from(BulkShipment s) {
-            int q = s.getShipQuantity() != null ? s.getShipQuantity() : 0;
-            int c = s.getCartonQuantity() != null ? s.getCartonQuantity() : 0;
-            return new BulkExportAgg(
-                s.getItemNo(),
-                s,
-                q,
-                nzDec(s.getTotalAmount()),
-                nzDec(s.getTotalNetWeight()),
-                nzDec(s.getTotalGrossWeight()),
-                nzDec(s.getTotalVolume()),
-                c
-            );
-        }
-
-        BulkExportAgg merge(BulkShipment s) {
-            int q = s.getShipQuantity() != null ? s.getShipQuantity() : 0;
-            int c = s.getCartonQuantity() != null ? s.getCartonQuantity() : 0;
-            return new BulkExportAgg(
-                itemNo,
-                first,
-                shipQty + q,
-                totalAmount.add(nzDec(s.getTotalAmount())),
-                totalNet.add(nzDec(s.getTotalNetWeight())),
-                totalGross.add(nzDec(s.getTotalGrossWeight())),
-                totalVol.add(nzDec(s.getTotalVolume())),
-                cartonQty + c
-            );
-        }
-
-        private static BigDecimal nzDec(BigDecimal b) {
-            return b != null ? b : BigDecimal.ZERO;
-        }
-    }
 
     private List<BulkExportAgg> buildBulkExportAggs(List<BulkShipment> group) {
         if (group == null || group.isEmpty()) {
@@ -1905,9 +1781,6 @@ public class DeliveryBookingService {
         byte[] bytes = buildInvoiceExcelBytes(id, tradeMode);
         return new DocumentExportResult("出运订舱_" + invNo + ".xlsx", bytes);
     }
-
-    /** 订舱单据导出结果：文件名 + 字节数组 */
-    public record DocumentExportResult(String filename, byte[] bytes) {}
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto markBooked(Long id, DeliveryBookingMarkBookedCommand command) {
