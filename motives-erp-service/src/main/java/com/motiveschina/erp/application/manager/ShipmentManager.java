@@ -23,7 +23,7 @@ import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
-public class ShipmentCostManager {
+public class ShipmentManager {
 
     private final MaterialLedgerRepository ledgerRepository;
     private final MaterialLedgerTransactionRepository transactionRepository;

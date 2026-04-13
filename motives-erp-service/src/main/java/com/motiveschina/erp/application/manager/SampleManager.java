@@ -16,7 +16,7 @@ import java.util.Objects;
  */
 @Component
 @RequiredArgsConstructor
-public class DevelopManager {
+public class SampleManager {
 
     private final SampleProductionScheduleRepository sampleProductionScheduleRepository;
     private final SampleProductionReportRepository sampleProductionReportRepository;

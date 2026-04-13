@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetailRepository
 import com.motiveschina.erp.domain.financial.InvoiceRepository;
 import com.motiveschina.erp.domain.financial.InvoiceUsageDetail;
 import com.motiveschina.erp.domain.financial.InvoiceUsageDetailRepository;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +24,24 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * 财务金额计算器
+ * <p>
+ * 负责：发票金额计算、付款金额计算、台账金额计算
+ * <p>
+ * 来源：InvoiceManager、PaymentRequestManager、LedgerManager 的计算逻辑
+ */
 @Component
 @RequiredArgsConstructor
-public class InvoiceManager {
+public class FinancialManager {
 
     private final InvoiceRepository invoiceRepository;
     private final InvoiceUsageDetailRepository invoiceUsageDetailRepository;
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialLedgerRepository ledgerRepository;
+
+    // ==================== 发票金额计算（来源：InvoiceManager） ====================
 
     @Transactional(rollbackFor = Exception.class)
     public void calculateInvoiceSurplusAmount(InvoiceMatchRequestItem matchItem) {
@@ -93,12 +104,6 @@ public class InvoiceManager {
         invoiceRepository.saveAll(invoices);
     }
 
-    /**
-     * 计算收货明细的发票匹配金额和状态
-     * 1. 汇总发票使用明细的金额
-     * 2. 更新收货明细的发票金额
-     * 3. 根据匹配金额判断发票状态
-     */
     @Transactional(rollbackFor = Exception.class)
     public void calculateReceiptInvoicedAmount(InvoiceMatchRequestItem matchItem) {
         if (matchItem == null || matchItem.getMaterialPurchaseReceiptItemId() == null) {
@@ -175,5 +180,61 @@ public class InvoiceManager {
         u.setUsedAmountWithTax(usageDetail.getUsedAmountWithTax());
         return u;
     }
-}
 
+    // ==================== 台账发票信息同步（来源：LedgerManager） ====================
+
+    public void syncInvoiceInfoFromMatch(Long receiptItemId, List<Long> invoiceIds, BigDecimal invoicedAmount) {
+        if (receiptItemId == null) return;
+
+        var ledger = ledgerRepository.findByReceiptItemId(receiptItemId).orElse(null);
+        if (ledger == null) return;
+
+        if (invoiceIds == null || invoiceIds.isEmpty()) {
+            ledger.setInvoiceNos(List.of());
+            ledger.setInvoicedAmount(BigDecimal.ZERO);
+            ledger.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.NONE);
+            ledgerRepository.save(ledger);
+            return;
+        }
+
+        var invoices = invoiceRepository.findAllById(invoiceIds);
+        var invoiceNos = invoices.stream()
+            .filter(Objects::nonNull)
+            .map(Invoice::getInvoiceNo)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toList());
+
+        var settledAmount = ledger.getInAmount();
+        var invoiceStatus = determineInvoiceStatus(invoicedAmount, settledAmount);
+
+        ledger.setInvoiceNos(invoiceNos);
+        ledger.setInvoicedAmount(invoicedAmount != null ? invoicedAmount : BigDecimal.ZERO);
+        ledger.setInvoiceStatus(invoiceStatus);
+        ledgerRepository.save(ledger);
+    }
+
+    public void clearInvoiceInfo(Long receiptItemId) {
+        if (receiptItemId == null) return;
+
+        var ledger = ledgerRepository.findByReceiptItemId(receiptItemId).orElse(null);
+        if (ledger == null) return;
+
+        ledger.setInvoiceNos(List.of());
+        ledger.setInvoicedAmount(BigDecimal.ZERO);
+        ledger.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.NONE);
+        ledgerRepository.save(ledger);
+    }
+
+    private MaterialPurchaseReceiptInvoiceStatus determineInvoiceStatus(BigDecimal invoicedAmount, BigDecimal settledAmount) {
+        if (invoicedAmount == null || invoicedAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return MaterialPurchaseReceiptInvoiceStatus.NONE;
+        }
+        if (settledAmount == null || settledAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            return MaterialPurchaseReceiptInvoiceStatus.NONE;
+        }
+        if (NumberUtil.sub(invoicedAmount, settledAmount).abs().compareTo(BigDecimal.valueOf(0.01)) <= 0) {
+            return MaterialPurchaseReceiptInvoiceStatus.FULL;
+        }
+        return MaterialPurchaseReceiptInvoiceStatus.PARTIAL;
+    }
+}

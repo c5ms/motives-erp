@@ -24,7 +24,7 @@ import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
-public class PaymentRequestManager {
+public class PaymentManager {
 
     private final MaterialPurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;

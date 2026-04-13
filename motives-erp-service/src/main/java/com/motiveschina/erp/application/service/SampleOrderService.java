@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.SampleOrderConverter;
 import com.motiveschina.erp.application.model.dto.SampleOrderDto;
 import com.motiveschina.erp.application.model.query.SampleOrderQuery;
-import com.motiveschina.erp.application.manager.DevelopManager;
+import com.motiveschina.erp.application.manager.SampleManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.develop.order.*;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;
@@ -31,7 +31,7 @@ public class SampleOrderService {
     private final com.motiveschina.erp.domain.develop.order.SampleOrderRepository sampleOrderRepository;
     private final SampleOrderItemRepository sampleOrderItemRepository;
     private final SampleProductionScheduleRepository sampleProductionScheduleRepository;
-    private final DevelopManager developManager;
+    private final SampleManager sampleManager;
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
     private final SampleOrderConverter sampleOrderConverter;
@@ -124,7 +124,7 @@ public class SampleOrderService {
         var order = sampleOrderRepository.findByIdWithItemsAndCharges(id).orElseThrow();
         AssertionUtils.must(order.getStatus() == SampleOrderStatus.DRAFT, "只有草稿状态可提交");
         order.submit();
-        developManager.planFor(order);
+        sampleManager.planFor(order);
         sampleOrderRepository.save(order);
         return sampleOrderRepository.findByIdWithItemsAndCharges(order.getId())
             .map(sampleOrderConverter::toDto)

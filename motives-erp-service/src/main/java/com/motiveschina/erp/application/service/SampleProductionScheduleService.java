@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.SampleProductionScheduleConver
 import com.motiveschina.erp.application.model.command.SampleProductionScheduleCommand;
 import com.motiveschina.erp.application.model.dto.SampleProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.SampleProductionScheduleQuery;
-import com.motiveschina.erp.application.manager.DevelopManager;
+import com.motiveschina.erp.application.manager.SampleManager;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.develop.production.SampleProductionSchedule;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;
@@ -30,7 +30,7 @@ public class SampleProductionScheduleService {
     private final SampleProductionScheduleRepository sampleProductionScheduleRepository;
     private final SampleOrderRepository sampleOrderRepository;
     private final FactoryRepository factoryRepository;
-    private final DevelopManager developManager;
+    private final SampleManager sampleManager;
     private final SampleProductionScheduleConverter sampleProductionScheduleConverter;
 
     @Transactional(readOnly = true)
@@ -56,13 +56,13 @@ public class SampleProductionScheduleService {
     public SampleProductionScheduleDto schedule(SampleProductionScheduleCommand command) {
         var order = sampleOrderRepository.require(command.getSampleOrderId());
         var schedule = sampleProductionScheduleRepository.findBySampleOrderId(order.getId())
-            .orElseGet(() -> developManager.ensureScheduleFor(order));
+            .orElseGet(() -> sampleManager.ensureScheduleFor(order));
 
         AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.PENDING, "只有待排产状态才能排产");
 
         schedule.setFactory(command.getFactoryId() != null ? factoryRepository.require(command.getFactoryId()) : null);
         schedule.setRequiredDeliveryDate(command.getRequiredDeliveryDate());
-        developManager.schedule(schedule);
+        sampleManager.schedule(schedule);
 
         return sampleProductionScheduleConverter.toDto(schedule);
     }

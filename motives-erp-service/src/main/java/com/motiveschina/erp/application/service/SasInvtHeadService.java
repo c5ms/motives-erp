@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.SasInvtHeadConverter;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadImportResult;
 import com.motiveschina.erp.application.model.query.SasInvtHeadQuery;
-import com.motiveschina.erp.application.manager.SasManager;
+import com.motiveschina.erp.application.manager.CustomsManager;
 import com.motiveschina.erp.application.service.support.SasInvtHeadExcelParser;
 import com.motiveschina.erp.application.service.support.SasInvtHeadPdfParser;
 import com.motiveschina.erp.domain.customs.SasInvtHead;
@@ -32,7 +32,7 @@ public class SasInvtHeadService {
     private final SasInvtHeadPdfParser sasInvtHeadPdfParser;
     private final SasInvtHeadExcelParser sasInvtHeadExcelParser;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
-    private final SasManager sasManager;
+    private final CustomsManager customsManager;
 
     @Transactional(readOnly = true)
     public Page<SasInvtHeadDto> query(SasInvtHeadQuery query, Pageable pageable) {
@@ -114,7 +114,7 @@ public class SasInvtHeadService {
             return;
         }
         // 统一委托给 SasHandbookUsageManager，保持原有增量/回退逻辑
-        sasManager.applyUsageFromInvt(head, rollback);
+        customsManager.applyUsageFromInvt(head, rollback);
         // 在 Service 层统一持久化手册
         sasNptsEmlHeadRepository.save(handbook);
     }

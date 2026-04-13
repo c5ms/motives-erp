@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  */
 @Component
 @RequiredArgsConstructor
-public class SasManager {
+public class CustomsManager {
 
     /**
      * 根据核注清单对加贸手册用量做增量/回退计算。

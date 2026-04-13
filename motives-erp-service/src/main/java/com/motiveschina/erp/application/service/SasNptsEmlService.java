@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
 import com.motiveschina.erp.application.infra.FileManager;
-import com.motiveschina.erp.application.manager.SasManager;
+import com.motiveschina.erp.application.manager.CustomsManager;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -44,7 +44,7 @@ public class SasNptsEmlService {
     private final SasNptsEmlConverter sasNptsEmlConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final SasManager sasManager;
+    private final CustomsManager customsManager;
     private final FactoryRepository factoryRepository;
     private final FileManager fileManager;
     private final SysFileConverter sysFileConverter;
@@ -213,7 +213,7 @@ public class SasNptsEmlService {
                 List<SasInvtHead> invtHeads = head.getSasInvtHeads();
                 if (invtHeads != null && !invtHeads.isEmpty()) {
                     for (SasInvtHead invtHead : invtHeads) {
-                        sasManager.applyUsageFromInvt(invtHead, false);
+                        customsManager.applyUsageFromInvt(invtHead, false);
                     }
                     head = sasNptsEmlHeadRepository.save(head);
                 }
