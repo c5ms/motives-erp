@@ -13,40 +13,25 @@ import java.time.LocalDateTime;
 @Setter
 public class DingApprovalTask extends AbstractDomainRoot {
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ding_approval_id")
     private DingApproval dingApproval;
 
-    /**
-     * 任务ID
-     */
     @Column(name = "task_id")
     private String taskId;
 
-    /**
-     * 处理人用户ID
-     */
     @Column(name = "user_id")
     private String userId;
 
-    /**
-     * 任务状态
-     */
+    @Enumerated(EnumType.STRING)
     @Column(name = "task_status")
-    private String taskStatus;
+    private DingApprovalTaskStatus taskStatus;
 
-    /**
-     * 任务结果
-     */
+    @Enumerated(EnumType.STRING)
     @Column(name = "task_result")
-    private String taskResult;
+    private DingApprovalTaskResult taskResult;
 
-    /**
-     * 结束时间
-     */
     @Column(name = "finish_time")
     private LocalDateTime finishTime;
-
 }
 

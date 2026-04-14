@@ -46,6 +46,10 @@ public enum DingApprovalOperationType implements DomainEnum {
     /**
      * 抄送
      */
-    PROCESS_CC
+    PROCESS_CC,
+    /**
+     * 自动执行任务
+     */
+    EXECUTE_TASK_AUTO
 }
 

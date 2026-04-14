@@ -6,7 +6,7 @@ import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
 import com.motiveschina.erp.application.common.DingProperties;
-import com.motiveschina.erp.application.manager.ApprovalManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ public class DingTalkListener implements CommandLineRunner {
 
     private final DingProperties dingProperties;
 
-    private final ApprovalManager approvalManager;
+    private final ReviewManager reviewManager;
 
     // 心跳时间：记录核心逻辑最后一次活跃的时间
     private LocalDateTime lastActiveTime = LocalDateTime.now();
@@ -48,7 +48,7 @@ public class DingTalkListener implements CommandLineRunner {
                         //处理事件
                         DingApproval dingApproval = new DingApproval();
                         dingApproval.setProcessInstanceId(bizData.getString("processInstanceId"));
-                        approvalManager.refreshReview(dingApproval);
+                        reviewManager.refreshReview(dingApproval);
                         //消费成功
                         return EventAckStatus.SUCCESS;
                     } catch (Exception e) {

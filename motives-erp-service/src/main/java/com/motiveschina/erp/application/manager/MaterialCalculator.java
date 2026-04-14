@@ -53,7 +53,7 @@ import java.util.stream.Collectors;
  *   <li>VAS BOM生效 → calculatePurchaseDemand(VasBom) → VasBomService</li>
  *   <li>排产确认 → calculateProductionDemandBatch → BulkBomService</li>
  *   <li>物料采购订单 → calculatePurchaseDemand(MaterialPurchaseOrder) → MaterialPurchaseOrderService</li>
- *   <li>走货成本 → calculateMaterialConsumption → ShipmentCostManager</li>
+ *   <li>走货成本 → calculateMaterialConsumption → CostCalculator</li>
  *   <li>核料 → calculateExpectedConsumeQty → ProductionManager</li>
  * </ul>
  *

@@ -41,7 +41,7 @@ def main() -> None:
             else:
                 print(f"  skip (missing): {agents / part}")
 
-    print("done: .agents 已同步到 .claude、.cursor、.opencode")
+    print("done: .agents 已同步到 .claude、.opencode")
 
 
 if __name__ == "__main__":

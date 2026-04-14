@@ -19,7 +19,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class BulkShipmentValidator {
+public class ShipmentValidator {
 
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;

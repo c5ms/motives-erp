@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.job;
 
-import com.motiveschina.erp.application.manager.ApprovalManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
@@ -17,7 +17,7 @@ import java.util.List;
 public class DingJob {
 
     private final DingApprovalRepository dingApprovalRepository;
-    private final ApprovalManager approvalManager;
+    private final ReviewManager reviewManager;
 
 
     // @Scheduled(fixedRate = 1000*60*5)
@@ -28,7 +28,7 @@ public class DingJob {
             for (DingApproval approval : runningApprovals) {
                 if (StringUtils.isNotBlank(approval.getProcessInstanceId())) {
                     try {
-                        approvalManager.refreshReview(approval);
+                        reviewManager.refreshReview(approval);
                         log.info("成功刷新审批，processInstanceId={}", approval.getProcessInstanceId());
                     } catch (Exception e) {
                         log.error("刷新审批失败，processInstanceId={}", approval.getProcessInstanceId(), e);

@@ -9,10 +9,11 @@ import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
-import com.motiveschina.erp.application.manager.ApprovalManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
+import com.motiveschina.erp.domain.sys.user.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
@@ -39,7 +40,7 @@ public class ApprovalService {
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final DingClient dingClient;
-    private final ApprovalManager approvalManager;
+    private final ReviewManager reviewManager;
     private final DingProperties dingProperties;
     private final PurchaseApprovalConverter purchaseApprovalConverter;
 
@@ -47,13 +48,14 @@ public class ApprovalService {
     public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!SecurityUtils.isAnonymous()) {
-            String currentUserId = ((DingUser) ServiceUtils.getCurrentUser()).getUserId();
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
             DingApprovalTabType tabType = query.getTabType();
-            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = currentUserId;
-            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = currentUserId;
-            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds = currentUserId;
-            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = currentUserId;
-            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = currentUserId;
+            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds =dingUser.getUserId();
+            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = dingUser.getUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getNo(),
@@ -83,8 +85,8 @@ public class ApprovalService {
             for (DingApprovalTask task : approval.getTasks()) {
                 DingApprovalDetailDto.TaskDto dto = new DingApprovalDetailDto.TaskDto()
                     .setTaskId(task.getTaskId())
-                    .setTaskStatus(task.getTaskStatus())
-                    .setTaskResult(task.getTaskResult())
+                    .setTaskStatus(task.getTaskStatus() != null ? task.getTaskStatus().name() : null)
+                    .setTaskResult(task.getTaskResult() != null ? task.getTaskResult().name() : null)
                     .setUserId(task.getUserId());
                 if (task.getCreateAt() != null) {
                     dto.setCreateTime(Timestamp.valueOf(task.getCreateAt()).getTime());
@@ -264,7 +266,7 @@ public class ApprovalService {
 
     @Transactional(rollbackFor = Exception.class)
     public void refreshFromProcessInstance(DingApproval approval) {
-        approvalManager.refreshReview(approval);
+        reviewManager.refreshReview(approval);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -274,7 +276,7 @@ public class ApprovalService {
             for (DingApproval approval : runningApprovals) {
                 if (StringUtils.isNotBlank(approval.getProcessInstanceId())) {
                     try {
-                        approvalManager.refreshReview(approval);
+                        reviewManager.refreshReview(approval);
                         log.info("成功刷新审批，processInstanceId={}", approval.getProcessInstanceId());
                     } catch (Exception e) {
                         log.error("刷新审批失败，processInstanceId={}", approval.getProcessInstanceId(), e);
@@ -290,7 +292,7 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void refresh(Long id) {
         DingApproval approval = dingApprovalRepository.require(id);
-        approvalManager.refreshReview(approval);
+        reviewManager.refreshReview(approval);
     }
 
     private org.springframework.data.jpa.domain.Specification<DingApproval> buildDingApprovalSpec(String processInstanceId, String title, String status,

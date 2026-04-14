@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.BulkShipmentCostSummaryConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
@@ -177,6 +178,48 @@ public class BulkShipmentCostSummaryService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
         dto.setShippingCostUsd(shippingCostUsd);
+
+        if (cost != null && cost.getShippingCostDetails() != null) {
+            var shipmentDetails = cost.getShippingCostDetails().stream()
+                .filter(d -> d.getBulkShipment() != null
+                    && item.getShipment() != null
+                    && d.getBulkShipment().getId().equals(item.getShipment().getId()))
+                .toList();
+
+            BigDecimal domesticFreightRmb = BigDecimal.ZERO;
+            BigDecimal foreignFreightUsd = BigDecimal.ZERO;
+            BigDecimal originPortFeeRmb = BigDecimal.ZERO;
+            BigDecimal originPortFeeUsd = BigDecimal.ZERO;
+            BigDecimal destPortFeeRmb = BigDecimal.ZERO;
+            BigDecimal destPortFeeUsd = BigDecimal.ZERO;
+
+
+            for (var detail : shipmentDetails) {
+                String cate = detail.getFeeTypeCate();
+                boolean isRmb = SystemConstants.isRmbCurrency(detail.getCurrency());
+                BigDecimal amount = isRmb
+                    ? (detail.getShippingCostOriginal() != null ? detail.getShippingCostOriginal() : BigDecimal.ZERO)
+                    : (detail.getShippingCostUsd() != null ? detail.getShippingCostUsd() : BigDecimal.ZERO);
+
+                if (SystemConstants.FEE_TYPE_CATE_FREIGHT.equals(cate)) {
+                    if (isRmb) domesticFreightRmb = domesticFreightRmb.add(amount);
+                    else foreignFreightUsd = foreignFreightUsd.add(amount);
+                } else if (SystemConstants.FEE_TYPE_CATE_ORIGIN_PORT.equals(cate)) {
+                    if (isRmb) originPortFeeRmb = originPortFeeRmb.add(amount);
+                    else originPortFeeUsd = originPortFeeUsd.add(amount);
+                } else if (SystemConstants.FEE_TYPE_CATE_DEST_PORT.equals(cate)) {
+                    if (isRmb) destPortFeeRmb = destPortFeeRmb.add(amount);
+                    else destPortFeeUsd = destPortFeeUsd.add(amount);
+                }
+            }
+
+            dto.setDomesticFreightRmb(domesticFreightRmb);
+            dto.setForeignFreightUsd(foreignFreightUsd);
+            dto.setOriginPortFeeRmb(originPortFeeRmb);
+            dto.setOriginPortFeeUsd(originPortFeeUsd);
+            dto.setDestPortFeeRmb(destPortFeeRmb);
+            dto.setDestPortFeeUsd(destPortFeeUsd);
+        }
 
         dto.setCompanyCosts(item.getCompanyCosts().stream()
             .map(converter::toCompanyCostDto)

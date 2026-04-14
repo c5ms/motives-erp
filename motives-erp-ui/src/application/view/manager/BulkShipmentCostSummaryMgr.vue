@@ -58,6 +58,12 @@
             <el-table-column label="美金成本合计" prop="totalUsdCost" width="110" align="right" :formatter="appGridFormatter.money()"/>
             <el-table-column label="人民币成本合计" prop="totalRmbCost" width="120" align="right" :formatter="appGridFormatter.money()"/>
             <el-table-column label="CIF海运费(USD)" prop="shippingCostUsd" width="120" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="国内运费RMB" prop="domesticFreightRmb" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="国外运费USD" prop="foreignFreightUsd" width="100" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="始发港杂费RMB" prop="originPortFeeRmb" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="始发港杂费USD" prop="originPortFeeUsd" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="目的港杂费RMB" prop="destPortFeeRmb" width="110" align="right" :formatter="appGridFormatter.money()"/>
+            <el-table-column label="目的港杂费USD" prop="destPortFeeUsd" width="110" align="right" :formatter="appGridFormatter.money()"/>
           </el-table-column>
 
           <el-table-column label="瑞忠" align="center">

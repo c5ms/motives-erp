@@ -10,8 +10,7 @@ import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoiceUsageDetailDto;
 import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
-import com.motiveschina.erp.application.manager.InvoiceManager;
-import com.motiveschina.erp.application.manager.LedgerManager;
+import com.motiveschina.erp.application.manager.FinancialManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
@@ -41,8 +40,7 @@ public class InvoiceMatchRequestService {
     private final SupplierRepository supplierRepository;
     private final InvoiceRepository invoiceRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
-    private final InvoiceManager invoiceManager;
-    private final LedgerManager ledgerManager;
+    private final FinancialManager financialManager;
     private final InvoiceMatchRequestConverter invoiceMatchRequestConverter;
 
     @Transactional(readOnly = true)
@@ -163,9 +161,9 @@ public class InvoiceMatchRequestService {
         entity.getItems().removeIf(it -> Objects.equals(materialPurchaseReceiptItemId, it.getMaterialPurchaseReceiptItemId()));
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
-        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
         for (var item : entity.getItems()) {
-            invoiceManager.calculateReceiptInvoicedAmount(item);
+            financialManager.calculateReceiptInvoicedAmount(item);
         }
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
@@ -183,8 +181,8 @@ public class InvoiceMatchRequestService {
         var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
-        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
-        invoiceManager.calculateReceiptInvoicedAmount(item);
+        financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        financialManager.calculateReceiptInvoicedAmount(item);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
@@ -200,8 +198,8 @@ public class InvoiceMatchRequestService {
         item.getInvoiceDetails().clear();
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
-        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
-        invoiceManager.calculateReceiptInvoicedAmount(item);
+        financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        financialManager.calculateReceiptInvoicedAmount(item);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
 
@@ -250,11 +248,11 @@ public class InvoiceMatchRequestService {
                 .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
                 .findFirst().orElse(null);
             if (item != null) {
-                invoiceManager.calculateReceiptInvoicedAmount(item);
+                financialManager.calculateReceiptInvoicedAmount(item);
             }
         }
 
-        invoiceManager.refreshSurplusAmountByInvoiceIds(new ArrayList<>(affectedInvoiceIds));
+        financialManager.refreshSurplusAmountByInvoiceIds(new ArrayList<>(affectedInvoiceIds));
 
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
     }
@@ -326,7 +324,7 @@ public class InvoiceMatchRequestService {
         if (entity.getItems() != null) {
             for (var item : entity.getItems()) {
                 if (item.getMaterialPurchaseReceiptItemId() != null) {
-                    ledgerManager.clearInvoiceInfo(item.getMaterialPurchaseReceiptItemId());
+                    financialManager.clearInvoiceInfo(item.getMaterialPurchaseReceiptItemId());
                 }
             }
         }
@@ -359,7 +357,7 @@ public class InvoiceMatchRequestService {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            ledgerManager.syncInvoiceInfoFromMatch(entry.getKey(), invoiceIds, invoicedAmount);
+            financialManager.syncInvoiceInfoFromMatch(entry.getKey(), invoiceIds, invoicedAmount);
         }
     }
 
@@ -388,7 +386,7 @@ public class InvoiceMatchRequestService {
         AssertionUtils.must(entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许删除");
         var affectedInvoiceIds = extractInvoiceIds(entity);
         invoiceMatchRequestRepository.delete(entity);
-        invoiceManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
+        financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
     }
 
     private static List<Long> extractInvoiceIdsByReceiptItemId(InvoiceMatchRequest request, Long materialPurchaseReceiptItemId) {

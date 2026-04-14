@@ -12,11 +12,12 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 /**
- * 打样领域管理器，负责 SampleProductionSchedule 的生成、已生产数同步等。
+ * 样品管理器
+ * 职责：打样排产的生成与已生产数同步
  */
 @Component
 @RequiredArgsConstructor
-public class DevelopManager {
+public class SampleManager {
 
     private final SampleProductionScheduleRepository sampleProductionScheduleRepository;
     private final SampleProductionReportRepository sampleProductionReportRepository;

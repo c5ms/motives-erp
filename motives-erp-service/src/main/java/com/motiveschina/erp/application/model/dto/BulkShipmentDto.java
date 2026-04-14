@@ -199,6 +199,9 @@ public class BulkShipmentDto {
     @Schema(description = "运输成本")
     private BigDecimal shippingCost;
 
+    @Schema(description = "出运成本（美元）= 出运费用明细汇总")
+    private BigDecimal shippingCostUsd;
+
     @Schema(description = "总成本（美元）")
     private BigDecimal totalCostUsd;
 
@@ -243,4 +246,10 @@ public class BulkShipmentDto {
 
     @Schema(description = "物料成本明细（成本单视角）", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkMaterialCostDto> materialCosts;
+
+    @Schema(description = "报价GP（来自报价单）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal quotedGp;
+
+    @Schema(description = "预算GP（来自预算明细）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal budgetGp;
 }

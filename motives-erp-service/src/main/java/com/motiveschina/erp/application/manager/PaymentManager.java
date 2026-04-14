@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
@@ -7,11 +8,8 @@ import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.payment.PaymentRequestAdvanceOffsetRepository;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
-import com.motiveschina.erp.domain.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
@@ -22,9 +20,13 @@ import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 付款管理器
+ * 职责：付款金额计算、付款结算确认、结算解绑
+ */
 @Component
 @RequiredArgsConstructor
-public class PaymentRequestManager {
+public class PaymentManager {
 
     private final MaterialPurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
@@ -33,11 +35,23 @@ public class PaymentRequestManager {
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
 
+    // ==================== 公开方法（付款金额计算） ====================
+
     /**
-     * 采购/加工付款：总金额 = 关联结算单合计 − 本单预付款抵扣合计（即本次尚需实际支付；预付足额冲抵结算时可为 0）。
-     * 物流付款：总金额 = 关联部门费用合计。
-     * 船务费结算付款：总金额 = 关联船务结算单合计。
-     * 预付款申请单：不由此方法改写总金额。
+     * 重算付款总金额
+     * <p>
+     * 场景：结算单绑定/解绑、预付款抵扣变更、提交付款申请
+     * <br>
+     * 流程：计算结算单合计 → 计算预付款抵扣 → 计算净金额 → 设置付款金额
+     * </p>
+     *
+     * <h3>计算规则</h3>
+     * <ul>
+     *   <li>采购/加工付款：总金额 = 结算单合计 − 预付款抵扣合计</li>
+     *   <li>物流付款：总金额 = 部门费用合计</li>
+     *   <li>船务结算付款：总金额 = 船务结算单合计</li>
+     *   <li>预付款申请：不由此方法改写总金额</li>
+     * </ul>
      */
     public void recalculateTotalAmount(PaymentRequest paymentRequest) {
         if (paymentRequest.isAdvancePayment()) {
@@ -46,39 +60,45 @@ public class PaymentRequestManager {
 
         BigDecimal gross = BigDecimal.ZERO;
 
+        // 1. 采购结算单金额合计
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
             if (settlement.getTotalAmount() != null) {
-                gross = gross.add(settlement.getTotalAmount());
+                gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
         }
 
+        // 2. 加工结算单金额合计
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
             if (settlement.getTotalAmount() != null) {
-                gross = gross.add(settlement.getTotalAmount());
+                gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
         }
 
+        // 3. 物流部门费用合计
         var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var deptFee : deptFees) {
             if (deptFee.getAmount() != null) {
-                gross = gross.add(deptFee.getAmount());
+                gross = NumberUtil.add(gross, deptFee.getAmount());
             }
         }
 
+        // 4. 船务结算单金额合计
         var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : deliveryBookingSettlements) {
             if (settlement.getTotalAmount() != null) {
-                gross = gross.add(settlement.getTotalAmount());
+                gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
         }
 
+        // 5. 计算预付款抵扣（仅采购/加工）
         BigDecimal offsetSum = BigDecimal.ZERO;
-        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE || paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
+        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE 
+            || paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
             for (var o : advanceOffsetRepository.findBySettlementPaymentRequestIdOrderById(paymentRequest.getId())) {
                 if (o.getAmount() != null) {
-                    offsetSum = offsetSum.add(o.getAmount());
+                    offsetSum = NumberUtil.add(offsetSum, o.getAmount());
                 }
             }
         }
@@ -86,32 +106,47 @@ public class PaymentRequestManager {
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
-        BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        if (net.compareTo(BigDecimal.ZERO) < 0) {
+        // 6. 计算净金额：结算合计 − 预付抵扣
+        BigDecimal net = NumberUtil.sub(gross, offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        if (NumberUtil.isLess(net, BigDecimal.ZERO)) {
             throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
         }
         paymentRequest.setTotalAmount(net);
     }
 
+    // ==================== 公开方法（付款结算确认） ====================
+
+    /**
+     * 确认付款结算
+     * <p>
+     * 场景：付款确认后，标记结算单已付款
+     * <br>
+     * 流程：标记结算单已付款 → 更新物流账单付款状态（仅物流付款）
+     * </p>
+     */
     public void confirmPaymentSettlements(PaymentRequest paymentRequest) {
+        // 1. 标记采购结算单已付款
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
             settlement.markPaid();
             materialSettlementRepository.save(settlement);
         }
 
+        // 2. 标记加工结算单已付款
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
             settlement.markPaid();
             productionSettlementRepository.save(settlement);
         }
 
+        // 3. 标记船务结算单已付款
         var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : deliveryBookingSettlements) {
             settlement.markPaid();
             deliveryBookingSettlementRepository.save(settlement);
         }
 
+        // 4. 更新物流账单付款状态（仅物流付款）
         if (paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS) {
             var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
             Set<LogisticsBillRequest> billsToUpdate = new HashSet<>();
@@ -130,25 +165,39 @@ public class PaymentRequestManager {
         }
     }
 
+    // ==================== 公开方法（结算解绑） ====================
+
+    /**
+     * 解绑结算单
+     * <p>
+     * 场景：删除付款申请时，解除结算单关联
+     * <br>
+     * 流程：解绑结算单 → 重置物流账单付款状态（仅物流付款）
+     * </p>
+     */
     public void detachSettlements(PaymentRequest paymentRequest) {
+        // 1. 解绑采购结算单
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
             settlement.detachFromPaymentRequest(paymentRequest);
             materialSettlementRepository.save(settlement);
         }
 
+        // 2. 解绑加工结算单
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
             settlement.detachFromPaymentRequest(paymentRequest);
             productionSettlementRepository.save(settlement);
         }
 
+        // 3. 解绑船务结算单
         var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : deliveryBookingSettlements) {
             settlement.detachFromPaymentRequest(paymentRequest);
             deliveryBookingSettlementRepository.save(settlement);
         }
 
+        // 4. 重置物流账单付款状态（仅物流付款）
         if (paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS) {
             var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
             Set<LogisticsBillRequest> billsToUpdate = new HashSet<>();

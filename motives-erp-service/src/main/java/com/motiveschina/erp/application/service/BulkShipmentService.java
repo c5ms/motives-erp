@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
-import com.motiveschina.erp.application.manager.BulkShipmentValidator;
+import com.motiveschina.erp.application.manager.ShipmentValidator;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
@@ -49,7 +49,7 @@ public class BulkShipmentService {
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
-    private final BulkShipmentValidator bulkShipmentValidator;
+    private final ShipmentValidator shipmentValidator;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final ProductionManager productionManager;
 
@@ -179,7 +179,7 @@ public class BulkShipmentService {
     public void ship(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
         var schedule = shipment.getProductionSchedule();
-        bulkShipmentValidator.validate(schedule);
+        shipmentValidator.validate(schedule);
         shipment.ship();
         bulkShipmentRepository.save(shipment);
 

@@ -7,6 +7,10 @@ export interface BulkShipmentCostDetailDto {
   shipQuantity: number
   bookingId: number
   bookingNo: string
+  deliveryBookingFeeId?: number
+  feeType?: string
+  feeTypeCate?: string
+  forwarderName?: string
   currency: string
   shippingCostOriginal: number
   rate: number

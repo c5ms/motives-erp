@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.support;
+package com.motiveschina.erp.application.manager.contract;
 
 import cn.hutool.extra.template.Template;
 import cn.hutool.extra.template.TemplateConfig;

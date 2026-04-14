@@ -38,6 +38,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 库存管理器
+ * 职责：库存交易管理（入库/出库/调拨）、库存盘点、样衣库存
+ */
 @Component
 @RequiredArgsConstructor
 public class StockManager {
@@ -47,6 +51,16 @@ public class StockManager {
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
 
+    // ==================== 库存整理 ====================
+
+    /**
+     * 整理库存余额
+     * <p>
+     * 场景：每次库存交易后重算余额、更新出库时间
+     * <br>
+     * 流程：汇总交易变更 → 更新余额 → 清理空库存（无交易记录）
+     * </p>
+     */
     private void tidyStock(Stock stock) {
         var stockId = stock.getId();
         var totalQty = stockTransactionRepository.sumChangeQtyByStockId(stockId);
@@ -61,6 +75,22 @@ public class StockManager {
         stockRepository.save(stock);
     }
 
+    // ==================== 采购收料 ====================
+
+    /**
+     * 确认采购收料入库
+     * <p>
+     * 场景：采购收料确认时，为备料物料创建库存和入库交易
+     * <br>
+     * 流程：遍历收料明细 → 匹配采购计划 → 创建库存 → 创建入库交易 → 整理余额
+     * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>仅处理备料类型的合同明细</li>
+     *   <li>收料数量 > 0 才创建库存</li>
+     * </ul>
+     */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
             return;
@@ -103,6 +133,14 @@ public class StockManager {
         }
     }
 
+    /**
+     * 撤销采购收料入库
+     * <p>
+     * 场景：采购收料撤销时，删除入库交易
+     * <br>
+     * 前置条件：入库后无出库记录
+     * </p>
+     */
     public void cancelMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null) {
             return;
@@ -121,6 +159,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 库存调拨 ====================
+
+    /**
+     * 确认调拨单
+     * <p>
+     * 场景：调拨单确认时，执行所有调拨计划
+     * <br>
+     * 流程：遍历调拨计划 → 执行单笔调拨
+     * </p>
+     */
     public void confirmStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
@@ -138,6 +186,12 @@ public class StockManager {
         }
     }
 
+    /**
+     * 撤销调拨单
+     * <p>
+     * 场景：调拨单撤销时，删除所有出库和入库交易
+     * </p>
+     */
     public void cancelStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
@@ -159,6 +213,20 @@ public class StockManager {
         }
     }
 
+    /**
+     * 执行单笔调拨
+     * <p>
+     * 场景：调拨单确认时，执行单个调拨计划
+     * <br>
+     * 流程：锁定检查 → 源库存出库 → 目标库存入库
+     * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>源库存不可锁定</li>
+     *   <li>源库存可用数量 ≥ 调拨数量</li>
+     * </ul>
+     */
     public void confirmTransfer(MaterialTransferSchedule materialTransfer) {
         if (materialTransfer == null || materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
             || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
@@ -198,6 +266,12 @@ public class StockManager {
 
     }
 
+    /**
+     * 撤销单笔调拨
+     * <p>
+     * 场景：调拨计划撤销时，删除出库和入库交易
+     * </p>
+     */
     public void cancelTransfer(MaterialTransferSchedule materialTransfer) {
         if (materialTransfer == null || materialTransfer.getId() == null) {
             return;
@@ -216,6 +290,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 库存盘点 ====================
+
+    /**
+     * 执行盘点
+     * <p>
+     * 场景：盘点单确认时，调整库存到盘点数量
+     * <br>
+     * 流程：遍历盘点明细 → 计算差额 → 创建调整交易
+     * </p>
+     */
     public void collateInventory(StockCollateOrder order) {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
             return;
@@ -249,6 +333,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 生产退料 ====================
+
+    /**
+     * 处理生产退料
+     * <p>
+     * 场景：生产退料确认时，为余料创建库存
+     * <br>
+     * 流程：遍历退料请求 → 创建余料库存 → 创建入库交易
+     * </p>
+     */
     public void processProductionReturn(ProductionMaterialReturn returnDoc, List<ProductionMaterialRequest> requests) {
         if (returnDoc == null || CollectionUtils.isEmpty(requests)) {
             return;
@@ -269,6 +363,14 @@ public class StockManager {
         }
     }
 
+    /**
+     * 撤销生产退料
+     * <p>
+     * 场景：生产退料撤销时，扣除余料库存
+     * <br>
+     * 流程：查询入库交易 → 创建反向出库交易 → 整理余额
+     * </p>
+     */
     public void revokeProductionReturn(ProductionMaterialReturn returnDoc) {
         if (returnDoc == null || returnDoc.getId() == null) {
             return;
@@ -286,6 +388,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 样衣签收 ====================
+
+    /**
+     * 确认样衣签收入库
+     * <p>
+     * 场景：样衣签收确认时，创建样衣库存
+     * <br>
+     * 流程：查找现有库存（同款式同客户） → 无则创建 → 创建入库交易
+     * </p>
+     */
     public void confirmSampleReceipt(SampleOrderReceipt receipt) {
         if (receipt == null || receipt.getQuantity() == null || receipt.getQuantity() <= 0) {
             return;
@@ -313,6 +425,14 @@ public class StockManager {
         tidyStock(stock);
     }
 
+    /**
+     * 撤销样衣签收入库
+     * <p>
+     * 场景：样衣签收撤销时，删除入库交易
+     * <br>
+     * 前置条件：入库后无出库记录
+     * </p>
+     */
     public void cancelSampleReceipt(SampleOrderReceipt receipt) {
         if (receipt == null || receipt.getId() == null) {
             return;
@@ -329,6 +449,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 样衣使用 ====================
+
+    /**
+     * 确认样衣使用出库
+     * <p>
+     * 场景：样衣使用确认时，FIFO扣减样衣库存
+     * <br>
+     * 流程：查找款式库存 → 检查总可用量 → FIFO扣减
+     * </p>
+     */
     public void confirmSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getQuantity() == null || usage.getQuantity() <= 0) {
             return;
@@ -361,6 +491,12 @@ public class StockManager {
         }
     }
 
+    /**
+     * 撤销样衣使用出库
+     * <p>
+     * 场景：样衣使用撤销时，删除出库交易
+     * </p>
+     */
     public void cancelSampleUsage(SampleUsage usage) {
         if (usage == null || usage.getId() == null) {
             return;
@@ -374,6 +510,16 @@ public class StockManager {
         }
     }
 
+    // ==================== 样衣交付 ====================
+
+    /**
+     * 确认样衣交付出库
+     * <p>
+     * 场景：样衣交付确认时，FIFO扣减样衣库存
+     * <br>
+     * 流程：查找款式库存 → 检查总可用量 → FIFO扣减
+     * </p>
+     */
     public void confirmSampleDelivery(SampleOrderDelivery delivery) {
         if (delivery == null || delivery.getQuantity() == null || delivery.getQuantity() <= 0) {
             return;
@@ -410,6 +556,14 @@ public class StockManager {
         }
     }
 
+    /**
+     * 撤销样衣交付出库
+     * <p>
+     * 场景：样衣交付撤销时，删除出库交易
+     * <br>
+     * 前置条件：出库后无新的出库记录
+     * </p>
+     */
     public void cancelSampleDelivery(SampleOrderDelivery delivery) {
         if (delivery == null || delivery.getId() == null) {
             return;

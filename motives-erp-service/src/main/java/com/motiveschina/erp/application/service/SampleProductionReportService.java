@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleProductionReportConverter;
 import com.motiveschina.erp.application.model.dto.SampleProductionReportDto;
-import com.motiveschina.erp.application.manager.DevelopManager;
+import com.motiveschina.erp.application.manager.SampleManager;
 import com.motiveschina.erp.domain.develop.production.SampleProductionReport;
 import com.motiveschina.erp.domain.develop.production.SampleProductionReportRepository;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;
@@ -19,7 +19,7 @@ public class SampleProductionReportService {
 
     private final SampleProductionReportRepository sampleProductionReportRepository;
     private final SampleProductionScheduleRepository sampleProductionScheduleRepository;
-    private final DevelopManager developManager;
+    private final SampleManager sampleManager;
     private final SampleProductionReportConverter sampleProductionReportConverter;
 
 
@@ -41,7 +41,7 @@ public class SampleProductionReportService {
         report.setQuantity(dto.getQuantity());
         report.setRemark(dto.getRemark());
         report = sampleProductionReportRepository.save(report);
-        developManager.syncProducedQuantity(schedule);
+        sampleManager.syncProducedQuantity(schedule);
         return sampleProductionReportConverter.toDto(report);
     }
 
@@ -50,6 +50,6 @@ public class SampleProductionReportService {
         var report = sampleProductionReportRepository.require(id);
         var schedule = report.getSchedule();
         sampleProductionReportRepository.delete(report);
-        developManager.syncProducedQuantity(schedule);
+        sampleManager.syncProducedQuantity(schedule);
     }
 }

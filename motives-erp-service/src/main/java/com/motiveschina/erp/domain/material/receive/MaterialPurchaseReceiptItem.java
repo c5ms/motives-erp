@@ -128,7 +128,7 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
         BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount);
 
         if (settledQty != null && settledQty.compareTo(BigDecimal.ZERO) > 0 && totalSettledAmount != null) {
-            this.invoiceUnitPrice = NumberUtil.div(totalSettledAmount, settledQty, DomainConstants.INVOICE_UNIT_PRICE_SCALE);
+            this.invoiceUnitPrice = totalSettledAmount.divide(settledQty, DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
         } else {
             this.invoiceUnitPrice = null;
         }

@@ -1,0 +1,222 @@
+package com.motiveschina.erp.application.manager;
+
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.FormComponentValueVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.OperationRecordsVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.ProcessInstanceTopVo;
+import com.dingtalk.api.response.OapiProcessinstanceGetResponse.TaskTopVo;
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.common.DingProperties;
+import com.motiveschina.erp.application.infra.DingClient;
+import com.motiveschina.erp.domain.approval.*;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.BusinessException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 审批管理器
+ * 职责：钉钉审批数据同步与审批流程触发
+ */
+@Component
+@RequiredArgsConstructor
+public class ReviewManager {
+
+    private final DingClient dingClient;
+    private final DingApprovalRepository dingApprovalRepository;
+    private final List<ReviewHandler<?>> handlers;
+    private final DingProperties dingProperties;
+
+    /**
+     * 发起审批流程（预留功能）
+     * <p>
+     * 流程：
+     * 1. 获取当前操作用户
+     * 2. 筛选支持该业务类型的Handler
+     * 3. 若Handler返回审批实例，则立即同步数据
+     * <p>
+     * 设计说明：一个业务对象可触发多个审批流程
+     */
+    @SuppressWarnings("unchecked")
+    public void startReview(AbstractDomainRoot entity) {
+        var approval = handlers.stream()
+            .filter(handler -> handler.supports(entity))
+            .findFirst()
+            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler)
+            .map(handler -> handler.startReview(entity))
+            .orElseThrow(() -> BusinessException.of("触发审批失败"));
+
+        this.refreshReview(approval);
+        dingApprovalRepository.save(approval);
+    }
+
+    /**
+     * 从钉钉API同步审批数据
+     * <p>
+     * 流程：
+     * 1. 获取钉钉审批实例最新状态
+     * 2. 同步数据到本地实体
+     * 3. 持久化审批数据
+     * 4. 测试环境模拟审批通过（配置项）
+     * 5. 通知Handler处理审批结果回调
+     */
+    public void refreshReview(DingApproval approval) {
+        ProcessInstanceTopVo vo = dingClient.getProcessInstance(approval.getProcessInstanceId());
+        applyProcessInstanceToApproval(approval, vo);
+        dingApprovalRepository.save(approval);
+
+        if (dingProperties.isSkip()) {
+            approval.setStatus(DingApprovalStatus.COMPLETED);
+            approval.setResult(DingApprovalResult.agree);
+        }
+
+        handlers.stream()
+            .filter(handler -> handler.supports(approval))
+            .forEach(handler -> handler.handleResult(approval));
+    }
+
+    private void applyProcessInstanceToApproval(DingApproval approval, ProcessInstanceTopVo vo) {
+        applyBasicInfo(approval, vo);
+        applyFieldsAndTasks(approval, vo);
+        applyOperations(approval, vo);
+        approval.setCreateAt(toLocalDateTime(vo.getCreateTime()));
+    }
+
+    private void applyBasicInfo(DingApproval approval, ProcessInstanceTopVo vo) {
+        approval.setTitle(vo.getTitle());
+        approval.setBusinessId(vo.getBusinessId());
+        approval.setOriginatorUserId(vo.getOriginatorUserid());
+        approval.setOriginatorDeptName(vo.getOriginatorDeptName());
+        approval.setCcUserIds(vo.getCcUserids());
+        if (vo.getFinishTime() != null) {
+            approval.setFinishTime(toLocalDateTime(vo.getFinishTime()));
+        }
+        approval.setStatus(parseEnum(DingApprovalStatus.class, vo.getStatus()));
+        approval.setResult(parseEnum(DingApprovalResult.class, vo.getResult()));
+        approval.setBizAction(parseEnum(DingApprovalBizAction.class, vo.getBizAction()));
+    }
+
+    private void applyFieldsAndTasks(DingApproval approval, ProcessInstanceTopVo vo) {
+        syncFields(approval, vo);
+        syncTasks(approval, vo);
+        calculateExecutors(approval, vo);
+    }
+
+    /**
+     * 同步表单字段数据
+     * <p>
+     * 规则：过滤钉钉API返回的字符串"null"（非Java null）
+     */
+    private void syncFields(DingApproval approval, ProcessInstanceTopVo vo) {
+        List<DingApprovalField> fields = new ArrayList<>();
+        if (vo.getFormComponentValues() != null) {
+            for (FormComponentValueVo formValue : vo.getFormComponentValues()) {
+                if (formValue != null && !"null".equals(formValue.getValue())) {
+                    DingApprovalField field = approval.createField();
+                    field.setFieldId(formValue.getId());
+                    field.setFieldName(formValue.getName());
+                    field.setFieldValue(formValue.getValue());
+                    field.setComponentType(formValue.getComponentType());
+                    fields.add(field);
+                }
+            }
+        }
+        approval.setFields(fields);
+    }
+
+    /**
+     * 同步审批任务数据
+     * <p>
+     * 任务状态枚举：RUNNING/COMPLETED/CANCELED/PAUSED
+     */
+    private void syncTasks(DingApproval approval, ProcessInstanceTopVo vo) {
+        List<DingApprovalTask> tasks = new ArrayList<>();
+        if (vo.getTasks() != null) {
+            for (TaskTopVo task : vo.getTasks()) {
+                DingApprovalTask approvalTask = approval.createTask();
+                approvalTask.setTaskId(task.getTaskid());
+                approvalTask.setUserId(task.getUserid());
+                approvalTask.setTaskStatus(parseEnum(DingApprovalTaskStatus.class, task.getTaskStatus()));
+                approvalTask.setTaskResult(parseEnum(DingApprovalTaskResult.class, task.getTaskResult()));
+                if (task.getFinishTime() != null) {
+                    approvalTask.setFinishTime(toLocalDateTime(task.getFinishTime()));
+                }
+                tasks.add(approvalTask);
+            }
+        }
+        approval.setTasks(tasks);
+    }
+
+    /**
+     * 计算执行人列表
+     * <p>
+     * 业务规则：
+     * - allExecutedUserIds: 发起人 + 所有已参与审批的用户（用于权限判断）
+     * - waitExecutorUserIds: RUNNING状态任务的待审批用户（用于待办列表）
+     * - executedUserIds: 非RUNNING状态任务的已完成审批用户（用于进度展示）
+     */
+    private void calculateExecutors(DingApproval approval, ProcessInstanceTopVo vo) {
+        List<DingApprovalTask> tasks = approval.getTasks();
+
+        List<String> allExecutedUserIds = Lists.newArrayList(vo.getOriginatorUserid());
+        allExecutedUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
+        approval.setAllExecutedUserIds(allExecutedUserIds);
+
+        approval.setWaitExecutorUserIds(tasks.stream()
+            .filter(task -> task.getTaskStatus() == DingApprovalTaskStatus.RUNNING)
+            .map(DingApprovalTask::getUserId)
+            .distinct().toList());
+
+        approval.setExecutedUserIds(tasks.stream()
+            .filter(task -> task.getTaskStatus() != DingApprovalTaskStatus.RUNNING)
+            .map(DingApprovalTask::getUserId)
+            .distinct().toList());
+    }
+
+    /**
+     * 同步操作记录
+     */
+    private void applyOperations(DingApproval approval, ProcessInstanceTopVo vo) {
+        List<DingApprovalOperation> operationRecords = new ArrayList<>();
+        if (vo.getOperationRecords() != null) {
+            for (OperationRecordsVo record : vo.getOperationRecords()) {
+                DingApprovalOperation operationRecord = approval.createOperationRecord();
+                operationRecord.setUserId(record.getUserid());
+                operationRecord.setRemark(record.getRemark());
+                if (record.getDate() != null) {
+                    operationRecord.setOperationDate(toLocalDateTime(record.getDate()));
+                }
+                operationRecord.setType(parseEnum(DingApprovalOperationType.class, record.getOperationType()));
+                operationRecord.setResult(parseEnum(DingApprovalOperationResult.class, record.getOperationResult()));
+                operationRecords.add(operationRecord);
+            }
+        }
+        approval.setOperations(operationRecords);
+    }
+
+    /**
+     * 枚举值转换
+     * <p>
+     * 空值处理规则：
+     * - 钉钉API可能返回空字符串，视为无值而非错误
+     * - 返回null允许后续逻辑处理空值情况
+     */
+    private <T extends Enum<T>> T parseEnum(Class<T> enumClass, String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(enumClass, value);
+        } catch (IllegalArgumentException e) {
+            throw BusinessException.of("未知的枚举值: " + enumClass.getSimpleName() + "=" + value);
+        }
+    }
+
+    private LocalDateTime toLocalDateTime(java.util.Date date) {
+        return new Timestamp(date.getTime()).toLocalDateTime();
+    }
+}

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.MaterialCalculateResultDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.VasBomDto;
 import com.motiveschina.erp.application.model.dto.VasBomSkuDto;
@@ -121,7 +122,7 @@ public class VasBomController {
 
     @Operation(summary = "计算物料需求")
     @PostMapping("vasBom.calculateMaterialRequest")
-    public List<MaterialRequestDto> calculateMaterialRequest(
+    public MaterialCalculateResultDto calculateMaterialRequest(
         @Parameter(description = "VAS清单ID") @RequestParam Long vasBomId
     ) {
         return vasBomService.calculateMaterialRequest(vasBomId);

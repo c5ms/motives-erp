@@ -20,7 +20,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
-import com.motiveschina.erp.application.manager.PaymentRequestManager;
+import com.motiveschina.erp.application.manager.PaymentManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
@@ -101,7 +101,7 @@ public class PaymentRequestService {
     private final LogisticsBillRequestConverter logisticsBillRequestConverter;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
-    private final PaymentRequestManager paymentRequestManager;
+    private final PaymentManager paymentManager;
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod) {
@@ -205,7 +205,7 @@ public class PaymentRequestService {
         settlement.attachToPaymentRequest(paymentRequest);
         materialSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -221,7 +221,7 @@ public class PaymentRequestService {
         settlement.attachToPaymentRequest(paymentRequest);
         productionSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -243,7 +243,7 @@ public class PaymentRequestService {
         settlement.detachFromPaymentRequest(paymentRequest);
         materialSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         syncAdvancePaymentBalances(affectedAdvances);
@@ -267,7 +267,7 @@ public class PaymentRequestService {
         settlement.detachFromPaymentRequest(paymentRequest);
         productionSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         syncAdvancePaymentBalances(affectedAdvances);
@@ -287,12 +287,12 @@ public class PaymentRequestService {
         } else if (paymentRequest.isLogisticsPayment()) {
             var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
             AssertionUtils.must(!deptFees.isEmpty(), "请添加物流账单");
-            paymentRequestManager.recalculateTotalAmount(paymentRequest);
+            paymentManager.recalculateTotalAmount(paymentRequest);
             paymentRequestRepository.save(paymentRequest);
         } else {
             var hasSettlements = hasSettlements(paymentRequest);
             AssertionUtils.must(hasSettlements, "请添加结算单");
-            paymentRequestManager.recalculateTotalAmount(paymentRequest);
+            paymentManager.recalculateTotalAmount(paymentRequest);
             paymentRequestRepository.save(paymentRequest);
             validateSettlementAdvanceOffsets(paymentRequest);
         }
@@ -309,7 +309,7 @@ public class PaymentRequestService {
         AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
 
         if (!paymentRequest.isAdvancePayment()) {
-            paymentRequestManager.recalculateTotalAmount(paymentRequest);
+            paymentManager.recalculateTotalAmount(paymentRequest);
             validateSettlementAdvanceOffsets(paymentRequest);
         }
 
@@ -318,7 +318,7 @@ public class PaymentRequestService {
         if (paymentRequest.isAdvancePayment()) {
             syncAdvancePaymentBalance(paymentRequest.getId());
         } else {
-            paymentRequestManager.confirmPaymentSettlements(paymentRequest);
+            paymentManager.confirmPaymentSettlements(paymentRequest);
         }
 
         paymentRequestRepository.save(paymentRequest);
@@ -331,7 +331,7 @@ public class PaymentRequestService {
         var paymentRequest = paymentRequestRepository.require(id);
         paymentRequest.revoke();
         if (!paymentRequest.isAdvancePayment()) {
-            paymentRequestManager.recalculateTotalAmount(paymentRequest);
+            paymentManager.recalculateTotalAmount(paymentRequest);
         }
         paymentRequestRepository.save(paymentRequest);
 
@@ -354,7 +354,7 @@ public class PaymentRequestService {
             affectedAdvances.addAll(advanceOffsetRepository.findAdvancePaymentRequestIdsBySettlementPaymentRequestId(id));
         }
 
-        paymentRequestManager.detachSettlements(paymentRequest);
+        paymentManager.detachSettlements(paymentRequest);
         settlementOffsetRepository.deleteBySettlementPaymentRequestId(id);
         advanceOffsetRepository.deleteBySettlementPaymentRequestId(id);
         syncAdvancePaymentBalances(affectedAdvances);
@@ -710,7 +710,7 @@ public class PaymentRequestService {
         advanceOffsetRepository.deleteBySettlementPaymentRequestId(paymentRequestId);
 
         if (CollUtil.isEmpty(items)) {
-            paymentRequestManager.recalculateTotalAmount(pr);
+            paymentManager.recalculateTotalAmount(pr);
             paymentRequestRepository.save(pr);
             syncAdvancePaymentBalances(affectedAdvances);
             rebuildSettlementOffsetAllocations(paymentRequestId);
@@ -743,7 +743,7 @@ public class PaymentRequestService {
         }
 
         validateAdvanceOffsetsDoNotExceedPrepayment(affectedAdvances);
-        paymentRequestManager.recalculateTotalAmount(pr);
+        paymentManager.recalculateTotalAmount(pr);
         paymentRequestRepository.save(pr);
         syncAdvancePaymentBalances(affectedAdvances);
         rebuildSettlementOffsetAllocations(paymentRequestId);
@@ -764,7 +764,7 @@ public class PaymentRequestService {
                 .map(o -> o.getAdvancePaymentRequest().getId())
                 .collect(Collectors.toCollection(HashSet::new));
             advanceOffsetRepository.deleteBySettlementPaymentRequestId(paymentRequestId);
-            paymentRequestManager.recalculateTotalAmount(pr);
+            paymentManager.recalculateTotalAmount(pr);
             paymentRequestRepository.save(pr);
             syncAdvancePaymentBalances(affectedAdvances);
             rebuildSettlementOffsetAllocations(paymentRequestId);
@@ -824,7 +824,7 @@ public class PaymentRequestService {
         }
 
         validateAdvanceOffsetsDoNotExceedPrepayment(affectedAdvances);
-        paymentRequestManager.recalculateTotalAmount(pr);
+        paymentManager.recalculateTotalAmount(pr);
         paymentRequestRepository.save(pr);
         syncAdvancePaymentBalances(affectedAdvances);
         rebuildSettlementOffsetAllocations(paymentRequestId);
@@ -1051,7 +1051,7 @@ public class PaymentRequestService {
         settlement.attachToPaymentRequest(paymentRequest);
         deliveryBookingSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
@@ -1066,7 +1066,7 @@ public class PaymentRequestService {
         settlement.detachFromPaymentRequest(paymentRequest);
         deliveryBookingSettlementRepository.save(settlement);
 
-        paymentRequestManager.recalculateTotalAmount(paymentRequest);
+        paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);

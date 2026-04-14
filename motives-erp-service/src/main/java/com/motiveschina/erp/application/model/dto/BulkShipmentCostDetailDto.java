@@ -40,6 +40,9 @@ public class BulkShipmentCostDetailDto {
     @Schema(description = "费用类型")
     private String feeType;
 
+    @Schema(description = "费用类型类别")
+    private String feeTypeCate;
+
     @Schema(description = "货代公司")
     private String forwarderName;
 
