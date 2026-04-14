@@ -28,6 +28,7 @@ export interface DeliveryBookingFileDto {
   groupInvoiceNo?: string;
   groupSplitLabel?: string;
   groupEmlHeadId?: number;
+  groupEmlNo?: string;
   remark?: string;
 
   invoiceNo?: string;

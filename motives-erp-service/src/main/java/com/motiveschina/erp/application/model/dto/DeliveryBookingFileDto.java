@@ -43,6 +43,9 @@ public class DeliveryBookingFileDto {
     @Schema(description = "分组用手册ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long groupEmlHeadId;
 
+    @Schema(description = "加贸手册号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String groupEmlNo;
+
     @Schema(description = "备注")
     private String remark;
 

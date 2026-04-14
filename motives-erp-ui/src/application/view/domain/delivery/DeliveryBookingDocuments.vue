@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="Document" title="订舱单据">
+  <app-panel :icon="Document" title="报关单据">
     <template #buttons>
       <div class="flex flex-row items-center gap-2">
         <el-button
@@ -21,7 +21,11 @@
       row-key="id"
       @current-change="selectedRow = $event ?? null"
     >
-      <el-table-column prop="invoiceNo" label="发票号" min-width="120" />
+      <el-table-column label="加贸手册号/发票号" min-width="120">
+        <template #default="{ row }">
+          {{ row.goodType === 'BULK' ? (row.groupEmlNo || '-') : (row.invoiceNo || '-') }}
+        </template>
+      </el-table-column>
       <el-table-column prop="goodType" label="来源" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
       <el-table-column prop="groupSplitLabel" label="分组分票标注" min-width="120" />
       <el-table-column prop="createAt" label="生成时间" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
