@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.ShipmentManager;
+import com.motiveschina.erp.application.manager.CostCalculator;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
@@ -56,7 +56,7 @@ public class BulkShipmentCostService {
     private final BulkShipmentRepository shipmentRepository;
     private final BulkMaterialCostRepository materialCostRepository;
     private final BulkShipmentCostDetailRepository shippingCostDetailRepository;
-    private final ShipmentManager shipmentManager;
+    private final CostCalculator costCalculator;
     private final BulkShipmentCostConverter converter;
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
@@ -173,7 +173,7 @@ public class BulkShipmentCostService {
             shipment.setShipmentCost(cost);
             shipment.setIsCost(true);
 
-            var materialCosts = shipmentManager.calculateMaterialCosts(shipment);
+            var materialCosts = costCalculator.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -246,7 +246,7 @@ public class BulkShipmentCostService {
 
         for (var mc : cost.getMaterialCosts()) {
             if (mc.getBulkShipment() != null) {
-                shipmentManager.effectShipmentCost(
+                costCalculator.applyShipmentCost(
                     List.of(mc),
                     mc.getBulkShipment().getShipDate()
                 );
@@ -256,7 +256,7 @@ public class BulkShipmentCostService {
         cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
         costRepository.save(cost);
 
-        shipmentManager.generateSummary(cost);
+        costCalculator.generateSummary(cost);
 
         return converter.toDto(cost);
     }
@@ -267,9 +267,9 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE, "只有生效可撤销");
 
-        shipmentManager.revokeShipmentCost(cost.getMaterialCosts());
+        costCalculator.revokeShipmentCost(cost.getMaterialCosts());
 
-        shipmentManager.deleteSummary(cost.getId());
+        costCalculator.deleteSummary(cost.getId());
 
         cost.setStatus(BulkShipmentCostStatus.DRAFT);
         costRepository.save(cost);
@@ -341,7 +341,7 @@ public class BulkShipmentCostService {
         cost.getShippingCostDetails().clear();
 
         for (var shipment : shipments) {
-            var materialCosts = shipmentManager.calculateMaterialCosts(shipment);
+            var materialCosts = costCalculator.calculateMaterialCosts(shipment);
 
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);

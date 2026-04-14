@@ -19,12 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 钉钉审批数据同步管理器
- * <p>
- * 职责边界：
- * - 协调钉钉API获取审批实例数据
- * - 同步数据到本地DingApproval实体
- * - 触发ApprovalHandler回调处理业务结果
+ * 审批管理器
+ * 职责：钉钉审批数据同步与审批流程触发
  */
 @Component
 @RequiredArgsConstructor

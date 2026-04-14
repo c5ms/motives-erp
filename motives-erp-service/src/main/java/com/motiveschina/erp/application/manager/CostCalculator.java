@@ -18,6 +18,7 @@ import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerTransaction;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,13 +34,30 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 出货成本管理器
+ * 成本计算器
  * <p>
- * 负责：出货成本计算（FIFO）、成本生效/撤销、成本汇总生成
+ * 负责：成本计算（FIFO）、成本生效/撤销、成本汇总生成
+ * </p>
+ *
+ * <h3>核心概念</h3>
+ * <ul>
+ *   <li>消耗数量 = 台账数量 × 换算率</li>
+ *   <li>成本金额 = 台账数量 × 开票单价</li>
+ *   <li>FIFO：按结算日期排序，先入先出扣减台账余额</li>
+ *   <li>末次出货：清空所有台账余额，不计消耗数量</li>
+ * </ul>
+ *
+ * <h3>触发场景</h3>
+ * <ul>
+ *   <li>添加出货单 → calculateMaterialCosts → BulkShipmentCostService.addShipments()</li>
+ *   <li>成本生效 → applyShipmentCost → BulkShipmentCostService.submit()</li>
+ *   <li>成本撤销 → revokeShipmentCost → BulkShipmentCostService.revoke()</li>
+ *   <li>汇总生成 → generateSummary → BulkShipmentCostService.submit()</li>
+ * </ul>
  */
 @Component
 @RequiredArgsConstructor
-public class ShipmentManager {
+public class CostCalculator {
 
     private final MaterialLedgerRepository ledgerRepository;
     private final MaterialLedgerTransactionRepository transactionRepository;
@@ -50,6 +68,20 @@ public class ShipmentManager {
 
     // ==================== 成本计算（FIFO） ====================
 
+    /**
+     * 计算出货物料成本
+     * <p>
+     * 场景：添加出货单到成本单时，计算物料消耗成本
+     * <br>
+     * 流程：解析BOM物料 → 区分末次/普通出货 → FIFO计算成本明细
+     * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>末次出货：清空该排产所有台账余额，生成成本明细</li>
+     *   <li>普通出货：按需求消耗数量，FIFO扣减台账余额</li>
+     * </ul>
+     */
     public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment bulkShipment) {
         AssertionUtils.must(bulkShipment != null, "出货单不能为空");
         AssertionUtils.must(bulkShipment.getProductionSchedule() != null, "出货单未关联排产");
@@ -64,28 +96,42 @@ public class ShipmentManager {
         var isFinal = Boolean.TRUE.equals(bulkShipment.getIsFinal());
 
         if (isFinal) {
-            return finalShipmentOut(scheduleId, materialCalculator.resolveMaterialIds(bulkMaterials, items));
+            return calculateFinalShipmentCosts(scheduleId, materialCalculator.resolveMaterialIds(bulkMaterials, items));
         }
 
         Map<Long, BigDecimal> materialConsumption = materialCalculator.calculateMaterialConsumption(bulkMaterials, items);
         List<BulkMaterialCost> result = new ArrayList<>();
         for (var entry : materialConsumption.entrySet()) {
-            result.addAll(fifoOut(scheduleId, entry.getKey(), entry.getValue()));
+            result.addAll(calculateFifoCosts(scheduleId, entry.getKey(), entry.getValue()));
         }
         return result;
     }
 
     // ==================== 成本生效/撤销 ====================
 
-    public void effectShipmentCost(List<BulkMaterialCost> materialCosts, LocalDate shipDate) {
+    /**
+     * 生效出货成本
+     * <p>
+     * 场景：成本单提交生效时，将物料成本写入台账
+     * <br>
+     * 流程：校验未重复生效 → 设置出货日期 → 台账出库登记 → 保存交易记录
+     * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>每条成本明细只能生效一次</li>
+     *   <li>台账不存在时抛异常阻断（确保数据一致性）</li>
+     * </ul>
+     */
+    public void applyShipmentCost(List<BulkMaterialCost> materialCosts, LocalDate shipDate) {
         for (var cost : materialCosts) {
             var existing = transactionRepository.findByBulkMaterialCostId(cost.getId());
             AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
 
             cost.setShipDate(shipDate);
 
-            var ledger = ledgerRepository.findByReceiptItemId(cost.getReceiptItem().getId()).orElse(null);
-            if (ledger == null) continue;
+            var ledger = ledgerRepository.findByReceiptItemId(cost.getReceiptItem().getId())
+                .orElseThrow(() -> new IllegalStateException("台账不存在，无法生效成本: 收料明细ID=" + cost.getReceiptItem().getId()));
 
             var transaction = MaterialLedgerTransaction.out(
                 MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
@@ -98,6 +144,14 @@ public class ShipmentManager {
         }
     }
 
+    /**
+     * 撤销出货成本
+     * <p>
+     * 场景：成本单撤销时，回退台账出库记录
+     * <br>
+     * 流程：查询交易记录 → 删除交易 → 重算台账余额
+     * </p>
+     */
     public void revokeShipmentCost(List<BulkMaterialCost> materialCosts) {
         for (var cost : materialCosts) {
             var transactions = transactionRepository.findByBulkMaterialCostId(cost.getId());
@@ -114,6 +168,14 @@ public class ShipmentManager {
 
     // ==================== 成本汇总 ====================
 
+    /**
+     * 生成成本汇总
+     * <p>
+     * 场景：成本单生效后，生成汇总报表用于利润分析
+     * <br>
+     * 流程：删除旧汇总 → 按出货单分组物料成本 → 生成汇总明细 → 计算总额
+     * </p>
+     */
     public void generateSummary(BulkShipmentCost cost) {
         AssertionUtils.must(cost != null, "成本单不能为空");
 
@@ -138,7 +200,7 @@ public class ShipmentManager {
             .collect(Collectors.groupingBy(d -> d.getBulkShipment().getId()));
 
         for (var shipment : shipments) {
-            var item = createSummaryItem(shipment, materialCostsByShipment, shippingDetailsByShipment);
+            var item = buildSummaryItem(shipment, materialCostsByShipment, shippingDetailsByShipment);
             summary.addItem(item);
         }
 
@@ -146,14 +208,26 @@ public class ShipmentManager {
         summaryRepository.save(summary);
     }
 
+    /**
+     * 删除成本汇总
+     * <p>
+     * 场景：成本单撤销时，删除汇总报表
+     * </p>
+     */
     public void deleteSummary(Long costId) {
         summaryRepository.deleteByShipmentCostId(costId);
     }
 
     // ==================== 私有方法（FIFO 算法） ====================
 
-    private List<BulkMaterialCost> fifoOut(Long scheduleId, Long materialId, BigDecimal requiredConsumeQty) {
-        var ledgers = findLedgersSorted(scheduleId, materialId);
+    /**
+     * FIFO成本计算
+     * <p>
+     * 规则：按结算日期升序，先入先出扣减台账余额
+     * </p>
+     */
+    private List<BulkMaterialCost> calculateFifoCosts(Long scheduleId, Long materialId, BigDecimal requiredConsumeQty) {
+        var ledgers = findLedgersSortedBySettlementDate(scheduleId, materialId);
         if (ledgers.isEmpty()) return List.of();
 
         var conversionRate = getConversionRate(ledgers);
@@ -166,7 +240,7 @@ public class ShipmentManager {
 
             var deductLedgerQty = NumberUtil.min(remainingLedgerQty, availableQty);
             var deductConsumeQty = NumberUtil.mul(deductLedgerQty, conversionRate);
-            result.add(createMaterialCost(ledger, deductConsumeQty, deductLedgerQty, conversionRate));
+            result.add(buildMaterialCost(ledger, deductConsumeQty, deductLedgerQty, conversionRate));
 
             remainingLedgerQty = NumberUtil.sub(remainingLedgerQty, deductLedgerQty);
             if (NumberUtil.isLessOrEqual(remainingLedgerQty, BigDecimal.ZERO)) break;
@@ -174,7 +248,13 @@ public class ShipmentManager {
         return result;
     }
 
-    private List<BulkMaterialCost> finalShipmentOut(Long scheduleId, Set<Long> materialIds) {
+    /**
+     * 末次出货成本计算
+     * <p>
+     * 规则：清空该排产所有台账余额，不计消耗数量约束
+     * </p>
+     */
+    private List<BulkMaterialCost> calculateFinalShipmentCosts(Long scheduleId, Set<Long> materialIds) {
         List<BulkMaterialCost> result = new ArrayList<>();
         for (var materialId : materialIds) {
             var ledgers = findLedgers(scheduleId, materialId);
@@ -186,13 +266,19 @@ public class ShipmentManager {
                 if (NumberUtil.isLessOrEqual(ledgerQty, BigDecimal.ZERO)) continue;
 
                 var consumeQty = NumberUtil.mul(ledgerQty, conversionRate);
-                result.add(createMaterialCost(ledger, consumeQty, ledgerQty, conversionRate));
+                result.add(buildMaterialCost(ledger, consumeQty, ledgerQty, conversionRate));
             }
         }
         return result;
     }
 
-    private BulkMaterialCost createMaterialCost(MaterialLedger ledger, BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
+    /**
+     * 构建物料成本明细
+     * <p>
+     * 规则：从台账继承收料明细的所有业务属性
+     * </p>
+     */
+    private BulkMaterialCost buildMaterialCost(MaterialLedger ledger, BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
         var receiptItem = ledger.getReceiptItem();
         var material = receiptItem.getMaterial();
         var receipt = receiptItem.getReceipt();
@@ -235,7 +321,7 @@ public class ShipmentManager {
             scheduleId, materialId, BigDecimal.ZERO);
     }
 
-    private List<MaterialLedger> findLedgersSorted(Long scheduleId, Long materialId) {
+    private List<MaterialLedger> findLedgersSortedBySettlementDate(Long scheduleId, Long materialId) {
         return findLedgers(scheduleId, materialId).stream()
             .sorted(Comparator.comparing(
                 ledger -> ledger.getSettlement().getSettlementDate(),
@@ -253,7 +339,13 @@ public class ShipmentManager {
 
     // ==================== 私有方法（汇总计算） ====================
 
-    private BulkShipmentCostSummaryItem createSummaryItem(
+    /**
+     * 构建汇总明细项
+     * <p>
+     * 规则：按出货单归集物料成本、船务费用，计算面料/辅料/加工费
+     * </p>
+     */
+    private BulkShipmentCostSummaryItem buildSummaryItem(
         BulkShipment shipment,
         Map<Long, List<BulkMaterialCost>> materialCostsByShipment,
         Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment
@@ -275,6 +367,7 @@ public class ShipmentManager {
 
         var materialCosts = materialCostsByShipment.getOrDefault(shipment.getId(), List.of());
 
+        // 面料成本USD：非RMB币种的面料
         var fabricCostsUsd = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
             .filter(mc -> !SystemConstants.isRmbCurrency(mc.getCurrency()))
@@ -282,6 +375,7 @@ public class ShipmentManager {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         item.setFabricCostUsd(fabricCostsUsd);
 
+        // 面料成本RMB：RMB币种的面料
         var fabricCostsRmb = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
             .filter(mc -> SystemConstants.isRmbCurrency(mc.getCurrency()))
@@ -289,6 +383,7 @@ public class ShipmentManager {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         item.setFabricCostRmb(fabricCostsRmb);
 
+        // 辅料成本USD：非RMB币种的辅料
         var accessoryCostsUsd = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
             .filter(mc -> !SystemConstants.isRmbCurrency(mc.getCurrency()))
@@ -296,6 +391,7 @@ public class ShipmentManager {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         item.setAccessoryCostUsd(accessoryCostsUsd);
 
+        // 辅料成本RMB：RMB币种的辅料
         var accessoryCostsRmb = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
             .filter(mc -> SystemConstants.isRmbCurrency(mc.getCurrency()))
@@ -303,6 +399,7 @@ public class ShipmentManager {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         item.setAccessoryCostRmb(accessoryCostsRmb);
 
+        // 加工费：按币种区分USD/RMB，RMB含税价需加税
         var processingCurrency = shipment.getProductionSchedule() != null
             ? shipment.getProductionSchedule().getCurrency() : null;
 
@@ -316,17 +413,23 @@ public class ShipmentManager {
             item.setProcessingCostRmb(shipment.getProcessingCost() != null
                 ? shipment.getProcessingCost() : BigDecimal.ZERO);
             item.setProcessingCostWithTaxRmb(NumberUtil.mul(item.getProcessingCostRmb(),
-                NumberUtil.add(BigDecimal.ONE, BigDecimal.valueOf(0.13))));
+                NumberUtil.add(BigDecimal.ONE, DomainConstants.DEFAULT_TAX_RATE)));
         }
 
-        generateCompanyCosts(item, materialCosts, shipment);
+        buildCompanyCosts(item, materialCosts, shipment);
 
         item.calculateTotals();
 
         return item;
     }
 
-    private void generateCompanyCosts(
+    /**
+     * 构建公司成本明细
+     * <p>
+     * 规则：按公司分组物料成本，区分面料/辅料/加工费
+     * </p>
+     */
+    private void buildCompanyCosts(
         BulkShipmentCostSummaryItem item,
         List<BulkMaterialCost> materialCosts,
         BulkShipment shipment

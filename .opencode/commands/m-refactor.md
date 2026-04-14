@@ -16,6 +16,8 @@ description: 技术代码重构（命名、职责、坏味道、分层约束、�
 8. 类型安全检查？（魔法值、instanceof、字符串匹配）
 9. 异常处理合理吗？（吞异常 vs 抛异常、重复 try-catch）
 10. 核心业务场景描述清楚吗？（业务意图、核心规则）
+11. 是否充分利用了Utils类（如 AssertionUtils、CollUtil、NumberUtils 等）？
+12. 是否充分符合 AGENTS.md 中的开发规范？
 
 ---
 
@@ -158,81 +160,42 @@ description: 技术代码重构（命名、职责、坏味道、分层约束、�
 
 ### 一、类级别注释
 
-#### 1.1 基本结构
+#### 1.1 基本原则
+
+类注释应简洁明了，只描述业务定位和核心职责范围，不需要具体的功能细节。
+
+#### 1.2 基本结构
 
 ```java
 /**
  * [业务名称][Manager/Calculator/Validator]
- * <p>
- * 负责：[一句话职责描述]
- * </p>
- *
- * <h3>核心概念</h3>
- * <ul>
- *   <li>[业务概念1] = [计算公式/业务规则]</li>
- *   <li>[业务概念2] = [计算公式/业务规则]</li>
- * </ul>
- *
- * <h3>[业务规则标题]</h3>
- * <ul>
- *   <li>[规则描述1]</li>
- *   <li>[规则描述2]</li>
- * </ul>
- *
- * <h3>触发场景</h3>
- * <ul>
- *   <li>[触发点1] → [方法名] → [调用者]</li>
- *   <li>[触发点2] → [方法名] → [调用者]</li>
- * </ul>
+ * 职责：[一句话描述核心职责范围]
  */
 ```
-
-#### 1.2 注释要素说明
-
-| 要素 | 必需性 | 说明 | 示例 |
-|------|--------|------|------|
-| 职责描述 | 必需 | 一句话说明该类解决什么业务问题 | "负责：付款金额计算、付款结算确认" |
-| 核心概念 | 推荐 | 列出关键业务概念和计算公式 | "采购付款金额 = 采购结算单合计 − 预付款抵扣合计" |
-| 业务规则 | 可选 | 复杂业务规则需单独列出 | "开票金额 ≈ 结算金额（误差≤0.01） → FULL" |
-| 触发场景 | 推荐 | 列出主要调用链，便于理解业务流程 | "发票匹配生效 → syncInvoiceSurplus → InvoiceMatchRequestService" |
 
 #### 1.3 最佳实践示例
 
-**示例1：复杂业务逻辑（CustomsManager）**
-```java
-/**
- * 加贸手册用量计算器
- * <p>
- * 负责：核注清单导入/删除时的手册用量同步
- * </p>
- *
- * <h3>核心概念</h3>
- * <ul>
- *   <li>料件进口：进口数量 = 现有进口数量 + 申报数量</li>
- *   <li>成品出口：出口数量 + 料件消耗（按单耗计算）</li>
- *   <li>料件出口：消耗数量 = 现有消耗数量 + 申报数量</li>
- * </ul>
- *
- * <h3>三种场景</h3>
- * <ul>
- *   <li>IMPORT + MATERIAL → syncMaterialImportUsage（料件进口）</li>
- *   <li>EXPORT + BULK → syncBulkExportUsage（成品出口）</li>
- *   <li>EXPORT + MATERIAL → syncMaterialExportUsage（料件出口）</li>
- * </ul>
- *
- * <h3>触发场景</h3>
- * <ul>
- *   <li>核注清单导入 → syncXxxUsage(rollback=false) → SasInvtHeadService</li>
- *   <li>核注清单删除 → syncXxxUsage(rollback=true) → SasInvtHeadService</li>
- * </ul>
- */
-```
-
-**示例2：简洁职责（ProductionManager）**
+**示例1：Manager 类**
 ```java
 /**
  * 生产业务协调器
  * 职责：封装排产生命周期、合同关联、核料流程的核心业务逻辑
+ */
+```
+
+**示例2：Calculator 类**
+```java
+/**
+ * 付款金额计算器
+ * 职责：付款金额计算、付款结算确认
+ */
+```
+
+**示例3：Service 类**
+```java
+/**
+ * 付款申请服务
+ * 职责：付款申请的CRUD、状态流转、权限校验
  */
 ```
 
@@ -323,7 +286,7 @@ private MaterialPurchaseReceiptInvoiceStatus determineInvoiceStatus(
 
 #### 3.1 步骤标注
 
-在复杂方法中，用数字标注关键步骤：
+在多步骤的方法中，注关键步骤：
 
 ```java
 public void recalculateTotalAmount(PaymentRequest paymentRequest) {
@@ -333,30 +296,30 @@ public void recalculateTotalAmount(PaymentRequest paymentRequest) {
 
     BigDecimal gross = BigDecimal.ZERO;
 
-    // 1. 采购结算单金额合计
+    // 1采购结算单金额合计
     gross = gross.add(materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
         .stream()
         .map(MaterialPurchaseSettlement::getTotalAmount)
         .filter(Objects::nonNull)
         .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-    // 2. 加工结算单金额合计
+    // 加工结算单金额合计
     gross = gross.add(productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
         .stream()
         .map(ProductionSettlement::getTotalAmount)
         .filter(Objects::nonNull)
         .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-    // 3. 物流部门费用合计
+    // 物流部门费用合计
     // ...
 
-    // 4. 船务结算单金额合计
+    // 船务结算单金额合计
     // ...
 
-    // 5. 计算预付款抵扣（仅采购/加工）
+    // 计算预付款抵扣（仅采购/加工）
     BigDecimal offsetSum = calculateAdvanceOffset(paymentRequest);
 
-    // 6. 计算净金额：结算合计 − 预付抵扣
+    // 计算净金额：结算合计 − 预付抵扣
     BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
     if (net.compareTo(BigDecimal.ZERO) < 0) {
         throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
