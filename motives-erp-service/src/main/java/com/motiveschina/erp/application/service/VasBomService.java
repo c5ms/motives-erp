@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.VasBomConverter;
 import com.motiveschina.erp.application.actions.VasBomAction;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.MaterialCalculateResultDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.VasBomDto;
 import com.motiveschina.erp.application.model.dto.VasBomSkuDto;
@@ -338,21 +339,19 @@ public class VasBomService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialRequestDto> calculateMaterialRequest(Long vasBomId) {
+    public MaterialCalculateResultDto calculateMaterialRequest(Long vasBomId) {
         VasBom vasBom = vasBomRepository.require(vasBomId);
         AssertionUtils.must(vasBom.isEffective(), "只有已生效状态才能计算物料需求");
-
-        var confirmedItems = vasBom.getItems().stream()
-            .filter(VasBomItem::isConfirmed)
-            .toList();
-        AssertionUtils.must(!confirmedItems.isEmpty(), "已确认的物料需求行不能为空");
 
         materialCalculator.calculatePurchaseDemand(vasBom);
 
         vasBom.markMrpCalculated();
         vasBomRepository.save(vasBom);
 
-        return listMaterialRequests(vasBomId);
+        return new MaterialCalculateResultDto(
+            vasBomConverter.toDto(vasBom),
+            listMaterialRequests(vasBomId)
+        );
     }
 
     @Transactional(readOnly = true)

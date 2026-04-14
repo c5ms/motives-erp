@@ -23,6 +23,11 @@ export interface VasBomUpdateItemRequest {
   remark?: string;
 }
 
+export interface MaterialCalculateResult {
+  vasBom: VasBomDto;
+  materialRequests: MaterialRequestDto[];
+}
+
 const vasBomApi = {
   query(params: VasBomQuery, page: PageQuery) {
     return client.get<PageResult<VasBomDto>>('vasBom.query', {...params, ...page})
@@ -77,7 +82,7 @@ const vasBomApi = {
   },
 
   calculateMaterialRequest(vasBomId: number) {
-    return client.post<MaterialRequestDto[]>(`vasBom.calculateMaterialRequest?vasBomId=${vasBomId}`)
+    return client.post<MaterialCalculateResult>(`vasBom.calculateMaterialRequest?vasBomId=${vasBomId}`)
   },
 
   listMaterialRequests(vasBomId: number) {
