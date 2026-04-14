@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeCon
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.review.ReviewManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.*;

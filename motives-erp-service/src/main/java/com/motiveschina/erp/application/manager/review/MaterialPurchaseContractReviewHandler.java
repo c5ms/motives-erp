@@ -1,11 +1,11 @@
-package com.motiveschina.erp.application.manager.review.support;
+package com.motiveschina.erp.application.manager.review;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest.FormComponentValueVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.review.ReviewHandler;
+import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;

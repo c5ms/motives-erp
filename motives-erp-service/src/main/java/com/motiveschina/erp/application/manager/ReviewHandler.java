@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.review;
+package com.motiveschina.erp.application.manager;
 
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

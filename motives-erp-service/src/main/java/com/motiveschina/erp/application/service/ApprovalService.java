@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
-import com.motiveschina.erp.application.manager.review.ReviewManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.manager.review;
+package com.motiveschina.erp.application.manager;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse.FormComponentValueVo;
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse.OperationRecordsVo;

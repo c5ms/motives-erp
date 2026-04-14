@@ -1,6 +1,6 @@
-package com.motiveschina.erp.application.manager.review.support;
+package com.motiveschina.erp.application.manager.review;
 
-import com.motiveschina.erp.application.manager.review.ReviewHandler;
+import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

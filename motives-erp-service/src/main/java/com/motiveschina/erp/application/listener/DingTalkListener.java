@@ -6,7 +6,7 @@ import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
 import com.motiveschina.erp.application.common.DingProperties;
-import com.motiveschina.erp.application.manager.review.ReviewManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
