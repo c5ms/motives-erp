@@ -47,8 +47,9 @@
         <el-table-column label="总集装箱数" prop="totalContainerQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="备注" prop="remark" min-width="120"/>
         <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
-          <el-button :disabled="!DeliveryBookingService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)">删除</el-button>
+        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="140">
+          <el-button :icon="Printer" size="small" @click="handlePrint(row)">打印</el-button>
+          <el-button :disabled="!DeliveryBookingService.canDelete(row)" :icon="Delete" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
         </el-table-column>
       </el-table>
     </template>
@@ -76,15 +77,19 @@
   </app-editor-window>
 
   <delivery-booking-edit v-if="id" :id="id" @deleted="backToList"/>
+
+  <DeliveryBookingPrintContent ref="printContentRef" :booking="printBooking" :requests="printRequests"/>
 </template>
 
 <script lang="ts" setup>
+import {ref} from "vue";
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Check, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
+import {Check, Delete, Plus, Printer, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
+import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {DeliveryBookingQuery} from "@/application/model/query/DeliveryBookingQuery"
 import type {DeliveryBookingCreateCommand} from "@/application/model/command/DeliveryBookingCreateCommand"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -102,6 +107,7 @@ import { SystemConsts } from "@/application/common/const.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import DeliveryBookingEdit from "@/application/view/domain/delivery/DeliveryBookingEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import DeliveryBookingPrintContent from "@/application/view/domain/delivery/DeliveryBookingPrintContent.vue";
 
 const bookingGrid = useDataGrid<DeliveryBookingDto>();
 const bookingGridQuery = useDataGridParams<DeliveryBookingQuery>({});
@@ -109,6 +115,10 @@ const bookingCreator = useDataEditor<DeliveryBookingCreateCommand>();
 
 const CreateFormRef = useTemplateRef<FormInstance>("CreateFormRef");
 const {id, backToList, openById, onBackToList} = useOpenById();
+
+const printContentRef = ref<InstanceType<typeof DeliveryBookingPrintContent> | null>(null);
+const printBooking = ref<DeliveryBookingDto | undefined>();
+const printRequests = ref<DeliveryRequestDto[]>([]);
 
 const queryBooking = async (reset = false) => {
   if (reset) bookingGridQuery.reset();
@@ -155,6 +165,18 @@ const handleDelete = async (row: DeliveryBookingDto) => {
   await deliveryBookingApi.delete(row.id!);
   Notifier.messageSuccess("已删除");
   await queryBooking();
+};
+
+const handlePrint = async (row: DeliveryBookingDto) => {
+  try {
+    const requests = await deliveryBookingApi.listBoundDeliveryRequests(row.id!);
+    printBooking.value = row;
+    printRequests.value = requests ?? [];
+    await new Promise(resolve => setTimeout(resolve, 50));
+    printContentRef.value?.handlePrint();
+  } catch (e) {
+    Notifier.messageError("打印失败");
+  }
 };
 
 onBackToList(() => queryBooking());
