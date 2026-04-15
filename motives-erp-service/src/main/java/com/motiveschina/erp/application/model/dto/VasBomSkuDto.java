@@ -38,7 +38,7 @@ public class VasBomSkuDto {
         private Long materialId;
         private MaterialVo material;
         private VasBomItemStatus status;
-        private String usageName;
+        private String purpose;
         private Integer quantity;
         private Boolean isPurchased;
         private String remark;

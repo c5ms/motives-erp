@@ -4,7 +4,7 @@ export interface BulkBudgetMaterialDto {
   createAt?: string;
   updateAt?: string;
   category?: string;
-  part?: string;
+  purpose?: string;
   specification?: string;
   composition?: string;
   width?: string;

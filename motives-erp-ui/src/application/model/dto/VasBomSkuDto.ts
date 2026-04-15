@@ -14,7 +14,7 @@ export interface VasBomSkuDto {
     materialId?: number;
     material?: MaterialDto;
     status?: VasBomItemStatus;
-    usageName?: string;
+    purpose?: string;
     quantity?: number;
     isPurchased?: boolean;
     remark?: string;

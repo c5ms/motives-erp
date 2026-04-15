@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRef, watch, withDefaults } from "vue";
+import { computed, ref, toRef, watch } from "vue";
 import { Document } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

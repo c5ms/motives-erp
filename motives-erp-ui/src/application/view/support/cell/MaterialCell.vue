@@ -1,18 +1,24 @@
 <template>
   <div v-loading="loading" :class="{'rich-cell-box':border}">
     <div class="flex flex-col h-full">
-      <div v-if="material" class="w-full">
-        <div class="font-semibold gap-1 w-full flex items-center">
-          <div>#{{ material?.id }}</div>
-          <div class="truncate text-ellipsis ">
+      <div v-if="material" class="w-full space-y-1">
+        <div  class=" flex items-center gap-3">
+          <div class=" space-x-0.5 text-xs">
+            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="material?.category" />
+          </div>
+
+          <div class="">#{{ material?.id }}</div>
+
+          <div class="truncate text-ellipsis font-semibold">
             <span>{{ material?.supplierArticle }}</span>
           </div>
-          <div class="text-orange-500 space-x-0.5 text-xs">
+
+          <div class="text-orange-500  space-x-0.5 text-xs">
             <span>{{ material.price }}</span>
             <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
           </div>
         </div>
-        <div  class="text-xs flex flex-wrap space-x-2">
+        <div  class="text-xs flex flex-wrap space-x-2 ">
           <div v-if="showMain" class="text-nowrap" title="品名">
             <span class="text-gray-400">品名：</span>
             <span>{{ material?.invoiceName || '-' }}</span>
@@ -90,6 +96,9 @@ import MaterialSelectWindow from "@/application/view/support/select/MaterialSele
 import materialApi from "@/application/api/materialApi.ts";
 import {CircleClose, Search} from "@element-plus/icons-vue";
 import notifier from "@/framework/util/Notifier.ts";
+import sysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
 const props = defineProps<{
   material?: MaterialDto | null;
@@ -98,7 +107,6 @@ const props = defineProps<{
   showId?: boolean
   showMain?: boolean
   showOthers?: boolean
-  showCategory?: boolean;
   columns?: number
   editable?: boolean;
   filterCategory?: string;

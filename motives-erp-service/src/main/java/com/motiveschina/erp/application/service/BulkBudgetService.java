@@ -219,7 +219,7 @@ public class BulkBudgetService {
 //                    bulkBudgetMaterial.setCategory(material.getCategory());
 //                });
             bulkBudgetMaterial.setCategory(dto.getCategory());
-            bulkBudgetMaterial.setPart(dto.getPart());
+            bulkBudgetMaterial.setPurpose(dto.getPurpose());
             bulkBudgetMaterial.setName(dto.getName());
             bulkBudgetMaterial.setRemark(dto.getRemark());
             bulkBudgetMaterial.setConsumption(dto.getConsumption());

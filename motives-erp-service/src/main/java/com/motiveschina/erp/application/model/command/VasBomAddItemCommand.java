@@ -24,8 +24,8 @@ public class VasBomAddItemCommand {
     @Schema(description = "物料ID")
     private Long materialId;
 
-    @Schema(description = "用料名称")
-    private String usageName;
+    @Schema(description = "用途")
+    private String purpose;
 
     @NotNull(message = "数量不能为空")
     @Schema(description = "数量")

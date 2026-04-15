@@ -16,8 +16,8 @@ public class VasBomItemVo {
     @Schema(description = "SKU编码")
     private String skuCode;
 
-    @Schema(description = "用料名称")
-    private String usageName;
+    @Schema(description = "用途")
+    private String purpose;
 
     @Schema(description = "数量")
     private BigDecimal quantity;

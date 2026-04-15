@@ -1,8 +1,8 @@
 ---
-description: 调查代码如何工作（业务规则、代码逻辑、执行流程）。用法：/m-research <问题描述>
+description: 调查代码如何工作（业务规则、代码逻辑、执行流程）。
 ---
 
-调查问题：$ARGUMENTS
+调查问题：$1
 
 调用 motives-research skill 执行代码调查。
 

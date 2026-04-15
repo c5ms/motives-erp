@@ -65,7 +65,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="receiptCreator" title="创建采购收料单" width="500px">
+  <app-editor-window :editor="receiptCreator" title="创建采购收料单" width="500px" height="600px">
     <app-editor-view :editor="receiptCreator" @save="saveReceipt">
       <el-form ref="receiptCreateForm" :model="receiptCreator.data" label-width="7em" class="p-4 pr-6">
         <el-form-item :rules="[{required:true,message:'请选择合同'}]" label="采购合同" prop="contractNo">

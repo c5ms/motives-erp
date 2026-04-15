@@ -30,4 +30,7 @@ public class MaterialRequestQuery {
 
     @Schema(description = "供应商ID")
     private Long supplierId;
+
+    @Schema(description = "物料需求分类")
+    private String category;
 }

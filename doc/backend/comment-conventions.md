@@ -227,7 +227,7 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 
 ## 六、注释检查清单
 
-重构时，按以下清单检查注释质量：
+按以下清单检查注释质量：
 
 - [ ] 类注释是否包含职责描述？
 - [ ] 公开方法是否说明业务场景和流程？

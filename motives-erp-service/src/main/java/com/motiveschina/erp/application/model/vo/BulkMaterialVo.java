@@ -17,8 +17,8 @@ public class BulkMaterialVo {
     @Schema(description = "类型")
     private MaterialCategory category;
 
-    @Schema(description = "部位")
-    private String part;
+    @Schema(description = "用途")
+    private String purpose;
 
     @Schema(description = "物料类型")
     private String type;
