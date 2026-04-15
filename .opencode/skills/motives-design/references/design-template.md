@@ -1,4 +1,4 @@
-# [模块名称] 设计方案
+# [设计对象名称] 设计方案
 
 ---
 
@@ -96,9 +96,15 @@ graph LR
 
 ### 3.3 接口设计
 
-| API 端点 | 方法 | 作用 |
-|----------|------|------|
-| /api/[路径] | POST/GET/PUT/DELETE | [接口作用] |
+> 路由格式查阅项目现有 Controller 确认（如 dot notation: `resourceName.action`）
+
+| 操作 | 接口命名 | 作用 |
+|------|----------|------|
+| 保存 | [资源名].save | 创建/更新实体 |
+| 查询 | [资源名].query | 查询列表 |
+| 详情 | [资源名].getById | 获取单条详情 |
+| 删除 | [资源名].delete | 删除实体 |
+| 提交 | [资源名].submit | 状态流转（生效） |
 
 ---
 
@@ -138,7 +144,7 @@ graph LR
 - [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考 AGENTS.md 查询规范
 - [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考 doc/backend/service.md
 - [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考 doc/backend/converter.md
-- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考 doc/backend/controller.md
+- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（receiptNote.save/query/getById/delete），参考 doc/backend/controller.md
 
 ### 前端任务
 
