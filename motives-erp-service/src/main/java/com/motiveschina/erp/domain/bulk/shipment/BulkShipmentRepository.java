@@ -45,6 +45,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
            "LEFT JOIN FETCH s.paymentFactory " +
            "LEFT JOIN FETCH s.productionSchedule ps " +
            "LEFT JOIN FETCH ps.bulkOrder " +
+           "LEFT JOIN FETCH ps.contract " +
            "WHERE s.shipmentCost.id = :costId")
     List<BulkShipment> findByShipmentCost_IdWithDetails(@Param("costId") Long costId);
 

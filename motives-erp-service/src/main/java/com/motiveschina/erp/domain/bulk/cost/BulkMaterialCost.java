@@ -39,6 +39,10 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @JoinColumn(name = "shipment_cost_id")
     private BulkShipmentCost shipmentCost;
 
+    // 出货单ID（直接字段，避免懒加载）
+    @Column(name = "bulk_shipment_id", insertable = false, updatable = false)
+    private Long bulkShipmentId;
+
     // 出货单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")

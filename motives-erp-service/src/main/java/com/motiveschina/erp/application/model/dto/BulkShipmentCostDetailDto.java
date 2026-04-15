@@ -57,4 +57,10 @@ public class BulkShipmentCostDetailDto {
 
     @Schema(description = "美元分摊金额")
     private BigDecimal shippingCostUsd;
+
+    @Schema(description = "付款方ID")
+    private Long payerId;
+
+    @Schema(description = "付款方名称（往来账户）")
+    private String payerName;
 }

@@ -54,9 +54,13 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
 
-    // 佣金成本（美元），用户填写
-    @Column(name = "commission_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal commissionCost = BigDecimal.ZERO;
+    // 佣金成本1（美元），用户填写
+    @Column(name = "commission_cost1", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost1 = BigDecimal.ZERO;
+
+    // 佣金成本2（美元），用户填写
+    @Column(name = "commission_cost2", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost2 = BigDecimal.ZERO;
 
     // 总成本（原币），已废弃，系统统一使用美元成本
     @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -66,13 +70,13 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal materialCostUsd = BigDecimal.ZERO;
 
-    // 税金成本（美元）= sum(materialCosts.taxAmountUsd)
-    @Column(name = "tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal taxCostUsd = BigDecimal.ZERO;
-
     // 加工成本（美元）= sum(shipments.processingCostUsd)
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
+
+    // 税金成本（美元）= sum(materialCosts.taxAmountUsd)
+    @Column(name = "tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxCostUsd = BigDecimal.ZERO;
 
     // 总成本（美元）= 美金成本合计 + 税金 + 佣金 + 其他杂费
     @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -97,6 +101,10 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     // 其他杂费（美元）
     @Column(name = "other_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal otherCost = BigDecimal.ZERO;
+
+    // 面辅料出口运费（美元），用户填写，分摊到出货单
+    @Column(name = "fabric_accessory_export_freight_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fabricAccessoryExportFreightUsd = BigDecimal.ZERO;
 
     // 收汇金额（美元）
     @Column(name = "foreign_exchange_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -150,7 +158,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             this.materialCost,
             this.processingCost,
             this.shippingCost,
-            this.commissionCost
+            this.commissionCost1
         );
     }
 
@@ -195,7 +203,8 @@ public class BulkShipmentCost extends AbstractDomainRoot {
         this.totalCostUsd = NumberUtil.add(
             this.coreCostUsd,
             this.taxCostUsd,
-            this.commissionCost,
+            this.commissionCost1,
+            this.commissionCost2,
             this.otherCost
         );
     }
@@ -222,5 +231,83 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             .filter(s -> s.getShipQuantity() != null)
             .mapToInt(BulkShipment::getShipQuantity)
             .sum();
+    }
+
+    public void allocateCostsToShipments(List<BulkShipment> shipments) {
+        if (shipments == null || shipments.isEmpty()) return;
+
+        var totalCommission1 = this.commissionCost1 != null ? this.commissionCost1 : BigDecimal.ZERO;
+        var totalCommission2 = this.commissionCost2 != null ? this.commissionCost2 : BigDecimal.ZERO;
+        var totalOther = this.otherCost != null ? this.otherCost : BigDecimal.ZERO;
+        var totalFreight = this.fabricAccessoryExportFreightUsd != null ? this.fabricAccessoryExportFreightUsd : BigDecimal.ZERO;
+
+        BigDecimal totalForexUsd = shipments.stream()
+            .map(this::getShipmentForexUsd)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (totalForexUsd.compareTo(BigDecimal.ZERO) == 0) {
+            shipments.forEach(this::setAllocatedCostsToZero);
+            return;
+        }
+
+        BigDecimal allocatedCost1Sum = BigDecimal.ZERO;
+        BigDecimal allocatedCost2Sum = BigDecimal.ZERO;
+        BigDecimal allocatedOtherSum = BigDecimal.ZERO;
+        BigDecimal allocatedFreightSum = BigDecimal.ZERO;
+
+        List<BulkShipment> sortedShipments = shipments.stream()
+            .sorted((a, b) -> {
+                var aForex = getShipmentForexUsd(a);
+                var bForex = getShipmentForexUsd(b);
+                return bForex.compareTo(aForex);
+            })
+            .toList();
+
+        for (int i = 0; i < sortedShipments.size(); i++) {
+            var shipment = sortedShipments.get(i);
+            var forexUsd = getShipmentForexUsd(shipment);
+
+            if (forexUsd.compareTo(BigDecimal.ZERO) == 0) {
+                setAllocatedCostsToZero(shipment);
+                continue;
+            }
+
+            if (i == sortedShipments.size() - 1) {
+                shipment.setCommissionCost1Usd(totalCommission1.subtract(allocatedCost1Sum));
+                shipment.setCommissionCost2Usd(totalCommission2.subtract(allocatedCost2Sum));
+                shipment.setAllocatedOtherCostUsd(totalOther.subtract(allocatedOtherSum));
+                shipment.setAllocatedFabricAccessoryExportFreightUsd(totalFreight.subtract(allocatedFreightSum));
+            } else {
+                BigDecimal ratio = forexUsd.divide(totalForexUsd, 6, RoundingMode.HALF_UP);
+
+                BigDecimal allocatedCost1 = totalCommission1.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal allocatedCost2 = totalCommission2.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal allocatedOther = totalOther.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal allocatedFreight = totalFreight.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+
+                shipment.setCommissionCost1Usd(allocatedCost1);
+                shipment.setCommissionCost2Usd(allocatedCost2);
+                shipment.setAllocatedOtherCostUsd(allocatedOther);
+                shipment.setAllocatedFabricAccessoryExportFreightUsd(allocatedFreight);
+
+                allocatedCost1Sum = allocatedCost1Sum.add(allocatedCost1);
+                allocatedCost2Sum = allocatedCost2Sum.add(allocatedCost2);
+                allocatedOtherSum = allocatedOtherSum.add(allocatedOther);
+                allocatedFreightSum = allocatedFreightSum.add(allocatedFreight);
+            }
+        }
+    }
+
+    private BigDecimal getShipmentForexUsd(BulkShipment shipment) {
+        if (shipment == null || shipment.getTotalAmount() == null) return BigDecimal.ZERO;
+        return shipment.getTotalAmount();
+    }
+
+    private void setAllocatedCostsToZero(BulkShipment shipment) {
+        if (shipment == null) return;
+        shipment.setCommissionCost1Usd(BigDecimal.ZERO);
+        shipment.setCommissionCost2Usd(BigDecimal.ZERO);
+        shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO);
+        shipment.setAllocatedFabricAccessoryExportFreightUsd(BigDecimal.ZERO);
     }
 }

@@ -86,8 +86,26 @@ export interface BulkShipmentDto {
   shippingCost?: number;
   /** 出运成本（美元）= 出运费用明细汇总 */
   shippingCostUsd?: number;
+  /** 佣金成本1分摊（美元） */
+  commissionCost1Usd?: number;
+  /** 佣金成本2分摊（美元） */
+  commissionCost2Usd?: number;
+  /** 税金分摊（美元） */
+  allocatedTaxCostUsd?: number;
+  /** 其他杂费分摊（美元） */
+  allocatedOtherCostUsd?: number;
   /** 总成本（美元） */
   totalCostUsd?: number;
+  /** FOB金额(USD) = 物料成本 + 加工成本 + 人民币出运费用 */
+  fobAmountUsd?: number;
+  /** 清关单价(USD) = FOB金额 ÷ 出货数量 */
+  customsUnitPrice?: number;
+  /** 报关税率(%)，用户输入 */
+  customsTaxRate?: number;
+  /** 报关税金(USD) = 清关单价 × 税率 × 数量 */
+  customsTaxAmountUsd?: number;
+  /** 面辅料出口运费分摊(USD) */
+  allocatedFabricAccessoryExportFreightUsd?: number;
   currency?: string;
   /** 是否已完成加工费结算 */
   isSettled?: boolean;

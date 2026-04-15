@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,6 +21,9 @@ public class BulkShipmentCostDetail extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_cost_id")
     private BulkShipmentCost shipmentCost;
+
+    @Column(name = "bulk_shipment_id", insertable = false, updatable = false)
+    private Long bulkShipmentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")
@@ -63,4 +67,14 @@ public class BulkShipmentCostDetail extends AbstractDomainRoot {
 
     @Column(name = "shipping_cost_usd", precision = 19, scale = 4)
     private BigDecimal shippingCostUsd;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payer_id")
+    private Company payer;
+
+    @Column(name = "payer_id", insertable = false, updatable = false)
+    private Long payerId;
+
+    @Column(name = "payer_name", length = 100)
+    private String payerName;
 }

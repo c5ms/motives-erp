@@ -230,7 +230,6 @@ public class ProductionSettlementConverter {
 
         dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setProcessingCost(shipment.getProcessingCost());
-        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
         dto.setShippingCost(shipment.getShippingCost());
         dto.setTotalCostUsd(shipment.getTotalCostUsd());
         dto.setCurrency(shipment.getCurrency());

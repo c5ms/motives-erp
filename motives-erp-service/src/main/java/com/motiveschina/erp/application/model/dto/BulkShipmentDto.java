@@ -202,8 +202,35 @@ public class BulkShipmentDto {
     @Schema(description = "出运成本（美元）= 出运费用明细汇总")
     private BigDecimal shippingCostUsd;
 
+    @Schema(description = "佣金成本1分摊（美元）")
+    private BigDecimal commissionCost1Usd;
+
+    @Schema(description = "佣金成本2分摊（美元）")
+    private BigDecimal commissionCost2Usd;
+
+    @Schema(description = "税金分摊（美元）")
+    private BigDecimal allocatedTaxCostUsd;
+
+    @Schema(description = "其他杂费分摊（美元）")
+    private BigDecimal allocatedOtherCostUsd;
+
     @Schema(description = "总成本（美元）")
     private BigDecimal totalCostUsd;
+
+    @Schema(description = "FOB金额(USD) = 物料成本 + 加工成本 + 人民币出运费用")
+    private BigDecimal fobAmountUsd;
+
+    @Schema(description = "清关单价(USD) = FOB金额 ÷ 出货数量")
+    private BigDecimal customsUnitPrice;
+
+    @Schema(description = "报关税率(%)，用户输入")
+    private BigDecimal customsTaxRate;
+
+    @Schema(description = "报关税金(USD) = 清关单价 × 税率 × 数量")
+    private BigDecimal customsTaxAmountUsd;
+
+    @Schema(description = "面辅料出口运费分摊(USD)")
+    private BigDecimal allocatedFabricAccessoryExportFreightUsd;
 
     @Schema(description = "货币")
     private String currency;

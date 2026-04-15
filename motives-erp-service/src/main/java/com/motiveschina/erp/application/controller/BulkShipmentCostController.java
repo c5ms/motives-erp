@@ -6,11 +6,13 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
+import com.motiveschina.erp.application.model.command.BulkShipmentCustomsTaxRateCommand;
 import com.motiveschina.erp.application.service.BulkShipmentCostService;
 import com.motiveschina.erp.application.service.BulkShipmentCostSummaryService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -146,6 +148,14 @@ public class BulkShipmentCostController {
             .toList());
     }
 
+    @Operation(summary = "更新出货单报关税率")
+    @PostMapping("bulkShipmentCost.updateCustomsTaxRates")
+    public BulkShipmentCostDto updateCustomsTaxRates(
+            @Parameter(description = "成本单ID") @RequestParam Long costId,
+            @RequestBody List<BulkShipmentCustomsTaxRateCommand> commands) {
+        return service.updateCustomsTaxRates(costId, commands);
+    }
+
     @Operation(summary = "查询成本汇总统计")
     @GetMapping("bulkShipmentCost.getSummary")
     public Optional<BulkShipmentCostSummaryDto> getSummary(@Parameter(description = "成本单ID") @RequestParam Long costId) {
@@ -154,10 +164,9 @@ public class BulkShipmentCostController {
 
     @Operation(summary = "查询成本明细统计报表")
     @GetMapping("bulkShipmentCostSummary.query")
-    public PageResult<BulkShipmentCostSummaryItemDto> querySummary(
+    public BulkShipmentCostSummaryQueryResultDto querySummary(
             @ParameterObject BulkShipmentCostSummaryQuery query,
             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var page = summaryService.query(query, pageable);
-        return PageResult.of(page.getContent(), page.getTotalElements());
+        return summaryService.query(query, pageable);
     }
 }

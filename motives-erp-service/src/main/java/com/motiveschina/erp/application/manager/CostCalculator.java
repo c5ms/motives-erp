@@ -25,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -65,6 +66,7 @@ public class CostCalculator {
     private final BulkShipmentCostSummaryRepository summaryRepository;
     private final BulkShipmentRepository shipmentRepository;
     private final MaterialCalculator materialCalculator;
+
 
     // ==================== 成本计算（FIFO） ====================
 
@@ -191,6 +193,9 @@ public class CostCalculator {
 
         var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
 
+        var rateMap = cost.getRateMap();
+        var cnyRate = rateMap.get(SystemConstants.CURRENCY_CNY);
+
         Map<Long, List<BulkMaterialCost>> materialCostsByShipment = cost.getMaterialCosts().stream()
             .filter(mc -> mc.getBulkShipment() != null)
             .collect(Collectors.groupingBy(mc -> mc.getBulkShipment().getId()));
@@ -200,7 +205,8 @@ public class CostCalculator {
             .collect(Collectors.groupingBy(d -> d.getBulkShipment().getId()));
 
         for (var shipment : shipments) {
-            var item = buildSummaryItem(shipment, materialCostsByShipment, shippingDetailsByShipment);
+            var item = buildSummaryItem(shipment, materialCostsByShipment, shippingDetailsByShipment, cnyRate);
+            item.setExchangeRate(cnyRate);
             summary.addItem(item);
         }
 
@@ -348,7 +354,8 @@ public class CostCalculator {
     private BulkShipmentCostSummaryItem buildSummaryItem(
         BulkShipment shipment,
         Map<Long, List<BulkMaterialCost>> materialCostsByShipment,
-        Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment
+        Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment,
+        BigDecimal cnyRate
     ) {
         var item = new BulkShipmentCostSummaryItem();
         item.setShipment(shipment);
@@ -364,59 +371,142 @@ public class CostCalculator {
 
         item.setShipDate(shipment.getShipDate());
         item.setShipQuantity(shipment.getShipQuantity());
+        item.setCommissionCost1Usd(shipment.getCommissionCost1Usd() != null
+            ? shipment.getCommissionCost1Usd() : BigDecimal.ZERO);
+        item.setCommissionCost2Usd(shipment.getCommissionCost2Usd() != null
+            ? shipment.getCommissionCost2Usd() : BigDecimal.ZERO);
 
         var materialCosts = materialCostsByShipment.getOrDefault(shipment.getId(), List.of());
 
-        // 面料成本USD：非RMB币种的面料
-        var fabricCostsUsd = materialCosts.stream()
+        var rate = cnyRate;
+
+        var fabricMaterialCosts = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
-            .filter(mc -> !SystemConstants.isRmbCurrency(mc.getCurrency()))
-            .map(mc -> mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        item.setFabricCostUsd(fabricCostsUsd);
+            .toList();
 
-        // 面料成本RMB：RMB币种的面料
-        var fabricCostsRmb = materialCosts.stream()
-            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
-            .filter(mc -> SystemConstants.isRmbCurrency(mc.getCurrency()))
-            .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        item.setFabricCostRmb(fabricCostsRmb);
+        BigDecimal fabricCostOriginalTotal = BigDecimal.ZERO;
+        BigDecimal fabricCostOriginalWithoutTaxTotal = BigDecimal.ZERO;
+        BigDecimal fabricCostUsdTotal = BigDecimal.ZERO;
+        String fabricCurrency = null;
 
-        // 辅料成本USD：非RMB币种的辅料
-        var accessoryCostsUsd = materialCosts.stream()
-            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
-            .filter(mc -> !SystemConstants.isRmbCurrency(mc.getCurrency()))
-            .map(mc -> mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        item.setAccessoryCostUsd(accessoryCostsUsd);
+        for (var mc : fabricMaterialCosts) {
+            var currency = mc.getCurrency();
+            var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
+            var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
+            var amountUsd = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
 
-        // 辅料成本RMB：RMB币种的辅料
-        var accessoryCostsRmb = materialCosts.stream()
-            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
-            .filter(mc -> SystemConstants.isRmbCurrency(mc.getCurrency()))
-            .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        item.setAccessoryCostRmb(accessoryCostsRmb);
+            fabricCostOriginalTotal = fabricCostOriginalTotal.add(amount);
+            if (fabricCurrency == null) fabricCurrency = currency;
 
-        // 加工费：按币种区分USD/RMB，RMB含税价需加税
-        var processingCurrency = shipment.getProductionSchedule() != null
-            ? shipment.getProductionSchedule().getCurrency() : null;
-
-        if (!SystemConstants.isRmbCurrency(processingCurrency)) {
-            item.setProcessingCostUsd(shipment.getProcessingCostUsd() != null
-                ? shipment.getProcessingCostUsd() : BigDecimal.ZERO);
-            item.setProcessingCostRmb(BigDecimal.ZERO);
-            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
-        } else {
-            item.setProcessingCostUsd(BigDecimal.ZERO);
-            item.setProcessingCostRmb(shipment.getProcessingCost() != null
-                ? shipment.getProcessingCost() : BigDecimal.ZERO);
-            item.setProcessingCostWithTaxRmb(NumberUtil.mul(item.getProcessingCostRmb(),
-                NumberUtil.add(BigDecimal.ONE, DomainConstants.DEFAULT_TAX_RATE)));
+            if (SystemConstants.isRmbCurrency(currency)) {
+                BigDecimal amountWithoutTax;
+                if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                    amountWithoutTax = amount.divide(divisor, 2, RoundingMode.HALF_UP);
+                } else {
+                    amountWithoutTax = amount;
+                }
+                fabricCostOriginalWithoutTaxTotal = fabricCostOriginalWithoutTaxTotal.add(amountWithoutTax);
+            } else if (SystemConstants.CURRENCY_USD.equals(currency)) {
+                fabricCostUsdTotal = fabricCostUsdTotal.add(amountUsd);
+            } else {
+                var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+                    ? amount.divide(rate, 2, RoundingMode.HALF_UP) : amountUsd;
+                fabricCostUsdTotal = fabricCostUsdTotal.add(costUsd);
+            }
         }
 
-        buildCompanyCosts(item, materialCosts, shipment);
+        item.setFabricCostOriginal(fabricCostOriginalTotal);
+        item.setFabricCostOriginalWithoutTax(fabricCostOriginalWithoutTaxTotal);
+        item.setFabricCostCurrency(fabricCurrency);
+        item.setFabricCostUsd(fabricCostUsdTotal);
+        item.setFabricCostRmb(SystemConstants.isRmbCurrency(fabricCurrency) ? fabricCostOriginalTotal : BigDecimal.ZERO);
+
+        var accessoryMaterialCosts = materialCosts.stream()
+            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
+            .toList();
+
+        BigDecimal accessoryCostOriginalTotal = BigDecimal.ZERO;
+        BigDecimal accessoryCostOriginalWithoutTaxTotal = BigDecimal.ZERO;
+        BigDecimal accessoryCostUsdTotal = BigDecimal.ZERO;
+        String accessoryCurrency = null;
+
+        for (var mc : accessoryMaterialCosts) {
+            var currency = mc.getCurrency();
+            var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
+            var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
+            var amountUsd = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
+
+            accessoryCostOriginalTotal = accessoryCostOriginalTotal.add(amount);
+            if (accessoryCurrency == null) accessoryCurrency = currency;
+
+            if (SystemConstants.isRmbCurrency(currency)) {
+                BigDecimal amountWithoutTax;
+                if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                    amountWithoutTax = amount.divide(divisor, 2, RoundingMode.HALF_UP);
+                } else {
+                    amountWithoutTax = amount;
+                }
+                accessoryCostOriginalWithoutTaxTotal = accessoryCostOriginalWithoutTaxTotal.add(amountWithoutTax);
+            } else if (SystemConstants.CURRENCY_USD.equals(currency)) {
+                accessoryCostUsdTotal = accessoryCostUsdTotal.add(amountUsd);
+            } else {
+                var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+                    ? amount.divide(rate, 2, RoundingMode.HALF_UP) : amountUsd;
+                accessoryCostUsdTotal = accessoryCostUsdTotal.add(costUsd);
+            }
+        }
+
+        item.setAccessoryCostOriginal(accessoryCostOriginalTotal);
+        item.setAccessoryCostOriginalWithoutTax(accessoryCostOriginalWithoutTaxTotal);
+        item.setAccessoryCostCurrency(accessoryCurrency);
+        item.setAccessoryCostUsd(accessoryCostUsdTotal);
+        item.setAccessoryCostRmb(SystemConstants.isRmbCurrency(accessoryCurrency) ? accessoryCostOriginalTotal : BigDecimal.ZERO);
+
+        var processingCurrency = shipment.getProductionSchedule() != null
+            ? shipment.getProductionSchedule().getCurrency() : null;
+        var processingCost = shipment.getProcessingCost() != null
+            ? shipment.getProcessingCost() : BigDecimal.ZERO;
+
+        item.setProcessingCostOriginal(processingCost);
+        item.setProcessingCostCurrency(processingCurrency);
+
+        if (SystemConstants.CURRENCY_USD.equals(processingCurrency)) {
+            item.setProcessingCostRmb(BigDecimal.ZERO);
+            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
+            item.setProcessingCostOriginalWithoutTax(processingCost);
+            item.setProcessingCostUsd(processingCost);
+        } else if (SystemConstants.isRmbCurrency(processingCurrency)) {
+            item.setProcessingCostRmb(processingCost);
+            item.setProcessingCostWithTaxRmb(item.getProcessingCostRmb());
+            var taxRate = shipment.getProductionSchedule() != null
+                && shipment.getProductionSchedule().getContract() != null
+                ? shipment.getProductionSchedule().getContract().getTaxRate() : BigDecimal.ZERO;
+            BigDecimal amountWithoutTax;
+            if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                amountWithoutTax = processingCost.divide(divisor, 2, RoundingMode.HALF_UP);
+            } else {
+                amountWithoutTax = processingCost;
+            }
+            item.setProcessingCostOriginalWithoutTax(amountWithoutTax);
+            item.setProcessingCostUsd(rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+                ? amountWithoutTax.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
+        } else if (processingCurrency != null) {
+            item.setProcessingCostRmb(BigDecimal.ZERO);
+            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
+            item.setProcessingCostOriginalWithoutTax(processingCost);
+            item.setProcessingCostUsd(rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+                ? processingCost.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
+        } else {
+            item.setProcessingCostRmb(BigDecimal.ZERO);
+            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
+            item.setProcessingCostOriginalWithoutTax(BigDecimal.ZERO);
+            item.setProcessingCostUsd(BigDecimal.ZERO);
+        }
+
+        buildCompanyCosts(item, materialCosts, shipment, rate, shippingDetailsByShipment);
 
         item.calculateTotals();
 
@@ -426,13 +516,16 @@ public class CostCalculator {
     /**
      * 构建公司成本明细
      * <p>
-     * 规则：按公司分组物料成本，区分面料/辅料/加工费
+     * 规则：按公司分组物料成本，区分面料/辅料/加工费/出运费用
+     * 人民币扣税转USD，非人民币直接转USD
      * </p>
      */
     private void buildCompanyCosts(
         BulkShipmentCostSummaryItem item,
         List<BulkMaterialCost> materialCosts,
-        BulkShipment shipment
+        BulkShipment shipment,
+        BigDecimal rate,
+        Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment
     ) {
         Map<Long, List<BulkMaterialCost>> byCompany = materialCosts.stream()
             .filter(mc -> mc.getCompany() != null)
@@ -452,14 +545,23 @@ public class CostCalculator {
                 .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
                 .toList();
 
-            for (var mc : fabricCosts) {
+            var totalFabricAmount = fabricCosts.stream()
+                .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (!fabricCosts.isEmpty() && totalFabricAmount.compareTo(BigDecimal.ZERO) > 0) {
+                var firstMc = fabricCosts.get(0);
+                var currency = firstMc.getCurrency();
+                var taxRate = firstMc.getTaxRate() != null ? firstMc.getTaxRate() : BigDecimal.ZERO;
+                BigDecimal totalFabricAmountUsd = calculateAmountUsd(totalFabricAmount, currency, taxRate, rate);
+
                 var cost = new BulkShipmentCostSummaryCompanyCost();
                 cost.setCompany(company);
                 cost.setCompanyName(companyName);
                 cost.setCostType(CostType.FABRIC);
-                cost.setAmount(mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO);
-                cost.setAmountUsd(mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO);
-                cost.setCurrency(mc.getCurrency());
+                cost.setAmount(totalFabricAmount);
+                cost.setAmountUsd(totalFabricAmountUsd);
+                cost.setCurrency(currency);
                 item.addCompanyCost(cost);
             }
 
@@ -467,14 +569,23 @@ public class CostCalculator {
                 .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
                 .toList();
 
-            for (var mc : accessoryCosts) {
+            var totalAccessoryAmount = accessoryCosts.stream()
+                .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (!accessoryCosts.isEmpty() && totalAccessoryAmount.compareTo(BigDecimal.ZERO) > 0) {
+                var firstMc = accessoryCosts.get(0);
+                var currency = firstMc.getCurrency();
+                var taxRate = firstMc.getTaxRate() != null ? firstMc.getTaxRate() : BigDecimal.ZERO;
+                BigDecimal totalAccessoryAmountUsd = calculateAmountUsd(totalAccessoryAmount, currency, taxRate, rate);
+
                 var cost = new BulkShipmentCostSummaryCompanyCost();
                 cost.setCompany(company);
                 cost.setCompanyName(companyName);
                 cost.setCostType(CostType.ACCESSORY);
-                cost.setAmount(mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO);
-                cost.setAmountUsd(mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO);
-                cost.setCurrency(mc.getCurrency());
+                cost.setAmount(totalAccessoryAmount);
+                cost.setAmountUsd(totalAccessoryAmountUsd);
+                cost.setCurrency(currency);
                 item.addCompanyCost(cost);
             }
         }
@@ -485,16 +596,70 @@ public class CostCalculator {
                 ? company.getShortName() : company.getName();
             var currency = shipment.getProductionSchedule() != null
                 ? shipment.getProductionSchedule().getCurrency() : null;
+            var processingTaxRate = shipment.getProductionSchedule() != null
+                && shipment.getProductionSchedule().getContract() != null
+                ? shipment.getProductionSchedule().getContract().getTaxRate() : BigDecimal.ZERO;
+            var amount = shipment.getProcessingCost();
+            BigDecimal amountUsd = calculateAmountUsd(amount, currency, processingTaxRate, rate);
 
             var cost = new BulkShipmentCostSummaryCompanyCost();
             cost.setCompany(company);
             cost.setCompanyName(companyName);
             cost.setCostType(CostType.PROCESSING);
-            cost.setAmount(shipment.getProcessingCost());
-            cost.setAmountUsd(shipment.getProcessingCostUsd() != null
-                ? shipment.getProcessingCostUsd() : BigDecimal.ZERO);
+            cost.setAmount(amount);
+            cost.setAmountUsd(amountUsd);
             cost.setCurrency(currency);
             item.addCompanyCost(cost);
         }
+
+        var shippingDetails = shippingDetailsByShipment.getOrDefault(shipment.getId(), List.of());
+        Map<Long, List<BulkShipmentCostDetail>> shippingByPayer = shippingDetails.stream()
+            .filter(d -> d.getPayer() != null)
+            .collect(Collectors.groupingBy(d -> d.getPayer().getId()));
+
+        for (var payerEntry : shippingByPayer.entrySet()) {
+            var payer = payerEntry.getValue().stream()
+                .findFirst()
+                .map(BulkShipmentCostDetail::getPayer)
+                .orElse(null);
+            if (payer == null) continue;
+
+            var payerName = payer.getShortName() != null ? payer.getShortName() : payer.getName();
+            var totalShippingUsd = payerEntry.getValue().stream()
+                .map(d -> d.getShippingCostUsd() != null ? d.getShippingCostUsd() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            var cost = new BulkShipmentCostSummaryCompanyCost();
+            cost.setCompany(payer);
+            cost.setCompanyName(payerName);
+            cost.setCostType(CostType.SHIPPING);
+            cost.setAmount(totalShippingUsd);
+            cost.setAmountUsd(totalShippingUsd);
+            cost.setCurrency(SystemConstants.CURRENCY_USD);
+            item.addCompanyCost(cost);
+        }
+    }
+
+    private BigDecimal calculateAmountUsd(BigDecimal amount, String currency, BigDecimal taxRate, BigDecimal rate) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
+
+        if (SystemConstants.CURRENCY_USD.equals(currency)) {
+            return amount;
+        }
+
+        if (SystemConstants.isRmbCurrency(currency)) {
+            BigDecimal amountWithoutTax;
+            if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                amountWithoutTax = amount.divide(divisor, 2, RoundingMode.HALF_UP);
+            } else {
+                amountWithoutTax = amount;
+            }
+            return rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+                ? amountWithoutTax.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+        }
+
+        return rate != null && rate.compareTo(BigDecimal.ZERO) > 0
+            ? amount.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
     }
 }

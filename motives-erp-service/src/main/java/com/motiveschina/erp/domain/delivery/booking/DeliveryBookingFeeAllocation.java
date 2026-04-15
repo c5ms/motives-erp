@@ -16,13 +16,22 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class DeliveryBookingFeeAllocation extends AbstractDomainRoot {
 
+    @Column(name = "delivery_booking_id", insertable = false, updatable = false)
+    private Long deliveryBookingId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_booking_id")
     private DeliveryBooking deliveryBooking;
 
+    @Column(name = "delivery_booking_fee_id", insertable = false, updatable = false)
+    private Long deliveryBookingFeeId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_booking_fee_id")
     private DeliveryBookingFee deliveryBookingFee;
+
+    @Column(name = "bulk_shipment_id", insertable = false, updatable = false)
+    private Long bulkShipmentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")

@@ -45,6 +45,7 @@ public class BulkShipmentCostSummaryCompanyCost extends AbstractDomainRoot {
     public enum CostType {
         FABRIC,
         ACCESSORY,
-        PROCESSING
+        PROCESSING,
+        SHIPPING
     }
 }
