@@ -197,15 +197,6 @@ public class MaterialPurchaseReceiptService {
         return materialPurchaseReceiptConverter.toDto(receipt);
     }
 
-    @Transactional(readOnly = true)
-    public List<MaterialPurchaseContractEntryDto> listAvailableContractEntries(Long receiptId) {
-        var receipt = materialPurchaseReceiptRepository.require(receiptId);
-        var contractId = receipt.getContract().getId();
-        var allEntries = materialPurchaseContractEntryRepository.findByContractId(contractId);
-        return allEntries.stream()
-            .map(materialPurchaseReceiptConverter::toContractEntryDto)
-            .toList();
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseReceiptDto addItems(Long receiptId, Long contractEntryId, List<MaterialPurchaseReceiptItemAddRequest> requests) {
@@ -219,14 +210,18 @@ public class MaterialPurchaseReceiptService {
             var item = new MaterialPurchaseReceiptItem();
             item.setReceipt(receipt);
             item.setContractEntry(contractEntry);
-            item.setMaterial(contractEntry.getMaterial());
-            item.setSupplier(contractEntry.getSupplier());
             item.setProductionMaterialRequest(productionMaterialRequest);
+            item.setVasBom(productionMaterialRequest.getVasBom());
+            item.setVasBomItem(productionMaterialRequest.getVasBomItem());
+            item.setBulkBom(productionMaterialRequest.getBulkBom());
+            item.setBulkMaterial(productionMaterialRequest.getBulkMaterial());
+            item.setBulkOrder(productionMaterialRequest.getBulkOrder());
             item.setProductionSchedule(productionMaterialRequest.getSchedule());
             item.setReceiveFactory(productionMaterialRequest.getFactory());
             item.setCustomer(productionMaterialRequest.getCustomer());
             item.setStyle(productionMaterialRequest.getStyle());
-            item.setBulkOrder(productionMaterialRequest.getBulkOrder());
+            item.setMaterial(productionMaterialRequest.getMaterial());
+            item.setSupplier(productionMaterialRequest.getSupplier());
 
             var dispatchQty = request.getDispatchQty() != null ? request.getDispatchQty() : BigDecimal.ZERO;
             item.setExpectedQty(dispatchQty);
@@ -244,39 +239,6 @@ public class MaterialPurchaseReceiptService {
         return materialPurchaseReceiptConverter.toDto(saved);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseReceiptDto addItem(Long receiptId, Long contractEntryId, Long productionMaterialRequestId, BigDecimal dispatchQty) {
-        var receipt = materialPurchaseReceiptRepository.require(receiptId);
-        var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
-        var request = productionMaterialRequestRepository.require(productionMaterialRequestId, "生产物料需求不存在");
-
-        var item = new MaterialPurchaseReceiptItem();
-        item.setReceipt(receipt);
-        item.setContractEntry(contractEntry);
-        item.setMaterial(contractEntry.getMaterial());
-        item.setSupplier(contractEntry.getSupplier());
-        item.setProductionMaterialRequest(request);
-        item.setProductionSchedule(request.getSchedule());
-        item.setReceiveFactory(request.getFactory());
-        item.setCustomer(request.getCustomer());
-        item.setStyle(request.getStyle());
-        item.setBulkOrder(request.getBulkOrder());
-
-        var expectedQty = dispatchQty != null ? dispatchQty : NumberUtil.sub(contractEntry.getPurchaseQty(), contractEntry.getSettledQty());
-        var contractUnitPrice = contractEntry.getContractUnitPrice() != null ? contractEntry.getContractUnitPrice() : BigDecimal.ZERO;
-
-        item.setExpectedQty(expectedQty);
-        item.setDispatchQty(expectedQty);
-        item.setContractUnitPrice(contractUnitPrice);
-        item.setSettledQty(expectedQty);
-        item.setSettledUnitPrice(contractUnitPrice);
-        item.setSettledAmount(NumberUtil.mul(expectedQty, contractUnitPrice));
-
-        receipt.getItems().add(item);
-        var saved = materialPurchaseReceiptRepository.save(receipt);
-        purchaseManager.refreshContractReceiptTotals(saved.getContract());
-        return materialPurchaseReceiptConverter.toDto(saved);
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseReceiptDto addItemForPrepareMaterial(Long receiptId, Long contractEntryId, Long factoryId, BigDecimal receiveQty) {

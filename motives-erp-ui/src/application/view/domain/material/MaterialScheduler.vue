@@ -32,7 +32,7 @@
       </div>
 
       <!-- 订单信息卡片 -->
-      <div class="bg-white rounded border border-gray-200 p-3 space-y-1">
+      <div v-if="request.bulkOrder?.id" class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-semibold text-gray-700">大货订单</span>
           <app-dict-render :dictionary="sysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text />
@@ -200,7 +200,7 @@
         </app-panel>
       </div>
       <!-- 调拨计划 -->
-      <div v-if="props.request.bulkOrder?.id" class="flex space-x-1 flex-1">
+      <div class="flex space-x-1 flex-1">
         <app-panel title="已规划调拨" class="grow">
           <el-table :data="transfers" border highlight-current-row row-key="id" height="100%" @row-click="handleEditTransfer">
             <el-table-column label="ID" prop="id" align="center" width="80" />
@@ -325,6 +325,8 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import PurchaseContractCell from '@/application/view/support/cell/MaterialPurchaseContractCell.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
+import factoryApi from '@/application/api/factoryApi.ts';
+import MaterialRequestCategory from '@/application/model/enums/MaterialRequestCategory.ts';
 
 const props = defineProps<{
   request: MaterialRequestDto;
@@ -393,11 +395,15 @@ const loadBulkOrderDetail = async () => {
 
 const loadReceivableFactories = async () => {
   receivableFactories.value = [];
-  if (!props.request.id || !props.request.bulkOrder?.id) {
+  if (!props.request.id) {
     return;
   }
   try {
-    receivableFactories.value = await materialRequestApi.getReceiveFactories(props.request.id);
+    if (props.request.bulkOrder?.id) {
+      receivableFactories.value = await materialRequestApi.getReceiveFactories(props.request.id);
+    } else {
+      receivableFactories.value = await factoryApi.list({});
+    }
   } catch (e) {
     console.error('加载收料工厂失败:', e);
   }
@@ -430,6 +436,7 @@ const handleDeletePurchase = async (purchaseSchedule: MaterialPurchaseScheduleDt
     await queryPurchases();
     await refreshRequest();
     initializePurchaseEdit();
+    emits('saved');
   } finally {
     isPurchaseLoading.value = false;
   }

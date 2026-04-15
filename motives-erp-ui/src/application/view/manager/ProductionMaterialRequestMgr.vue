@@ -48,8 +48,16 @@
           <el-table-column label="年份" prop="style.styleYear"  min-width="60"/>
           <el-table-column label="加工厂" prop="factory.shortName"  min-width="80"/>
           <el-table-column label="交期" prop="schedule.deliveryDate"  min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
-          <el-table-column label="BOM编号" prop="bulkBom.no"  min-width="120"/>
-          <el-table-column label="部位" prop="bulkMaterial.part"  min-width="80"/>
+          <el-table-column label="物料清单" min-width="120">
+            <template #default="{row}">
+              {{ row.vasBom?.no || row.bulkBom?.no || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="用途" min-width="80">
+            <template #default="{row}">
+              {{ row.vasBomItem?.purpose || row.bulkMaterial?.purpose || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="140"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle"  min-width="120"/>
           <el-table-column label="客户品号" prop="material.customerArticle"  min-width="120"/>

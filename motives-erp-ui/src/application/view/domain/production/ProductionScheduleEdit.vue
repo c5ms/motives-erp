@@ -114,7 +114,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="用料部位" prop="bulkMaterial.part" width="100"/>
+          <el-table-column label="用途" prop="bulkMaterial.purpose" width="100"/>
           <el-table-column label="开票品名" prop="material.invoiceName" width="100"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
           <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>

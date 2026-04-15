@@ -111,7 +111,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRefs, watch, withDefaults } from "vue";
+import { computed, ref, toRefs, watch } from "vue";
 import { Check, Edit, List, Refresh, RefreshLeft } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";

@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -37,7 +38,12 @@ public class MaterialRequestService {
 
     @Transactional(readOnly = true)
     public Page<MaterialRequestDto> query(MaterialRequestQuery query, Pageable pageable) {
+        MaterialRequestCategory category = StringUtils.isNotBlank(query.getCategory())
+            ? MaterialRequestCategory.valueOf(query.getCategory())
+            : MaterialRequestCategory.BULK;
+
         var spec = Specifications.query(MaterialRequest.class)
+            .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.category), category))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.material).get("code"), "%" + query.getMaterialName() + "%"))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkOrder).get("id"), query.getBulkOrderId()))

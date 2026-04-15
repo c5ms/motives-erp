@@ -1,6 +1,6 @@
 ---
 description: 评审代码质量（模型/语义/分包/规范/风险/测试）。用法：/m-review <代码文件路径>
-agent: plan
+subtask: true
 ---
 
 评审文件：$1

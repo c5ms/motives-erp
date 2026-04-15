@@ -70,6 +70,10 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialRequestStatus status = MaterialRequestStatus.EFFECTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", length = 20)
+    private MaterialRequestCategory category = MaterialRequestCategory.BULK;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
@@ -105,10 +109,6 @@ public class MaterialRequest extends AbstractDomainRoot {
 
     public boolean hasPurchaseAny() {
         return this.quantity.hasPurchaseAny();
-    }
-
-    public boolean isVasScenario() {
-        return vasBom != null;
     }
 
     public void clear() {

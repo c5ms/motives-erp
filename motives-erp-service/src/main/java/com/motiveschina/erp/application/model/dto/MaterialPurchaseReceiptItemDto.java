@@ -85,6 +85,30 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "VAS清单ID")
+    private Long vasBomId;
+
+    @Schema(description = "VAS清单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private VasBomVo vasBom;
+
+    @Schema(description = "VAS物料行ID")
+    private Long vasBomItemId;
+
+    @Schema(description = "VAS物料行信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private VasBomItemVo vasBomItem;
+
+    @Schema(description = "大货清单ID")
+    private Long bulkBomId;
+
+    @Schema(description = "大货清单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkBomVo bulkBom;
+
+    @Schema(description = "大货物料ID")
+    private Long bulkMaterialId;
+
+    @Schema(description = "大货物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkMaterialVo bulkMaterial;
+
     @Schema(description = "预计数量（供应商出厂数量）")
     private BigDecimal expectedQty;
 

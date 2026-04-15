@@ -8,6 +8,8 @@ import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
+import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto.ts';
 
 export interface ProductionMaterialRequestDto {
   id?: number;
@@ -21,6 +23,8 @@ export interface ProductionMaterialRequestDto {
   isReady?: boolean;
   bulkMaterial?: Partial<BulkMaterialDto>;
   bulkBom?: Partial<BulkBomDto>;
+  vasBom?: Partial<VasBomDto>;
+  vasBomItem?: Partial<VasBomItemDto>;
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
   bulkOrder?: Partial<BulkOrderDto>;

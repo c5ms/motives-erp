@@ -28,9 +28,11 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
     @JoinColumn(name = "budget_id")
     private BulkBudget budget;
 
-    // 部位
-    @Column(name = "part")
-    private String part;
+    /**
+     * 用途
+     */
+    @Column(name = "purpose")
+    private String purpose;
 
     // 物料
     @ManyToOne(fetch = FetchType.LAZY)

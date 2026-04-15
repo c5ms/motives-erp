@@ -1,7 +1,11 @@
 package com.motiveschina.erp.domain.material.receive;
 
 import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
+import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
@@ -70,6 +74,22 @@ public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_id")
+    private VasBom vasBom;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_item_id")
+    private VasBomItem vasBomItem;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_bom_id")
+    private BulkBom bulkBom;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_material_id")
+    private BulkMaterial bulkMaterial;
 
     @Column(name = "expected_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
     private BigDecimal expectedQty;

@@ -14,9 +14,9 @@
       <el-table-column label="品名" prop="item.material.invoiceName" min-width="140"/>
       <el-table-column label="颜色" prop="item.material.color" width="80"/>
       <el-table-column label="规格" prop="item.material.specification" width="100"/>
-      <el-table-column label="用料部位" width="80">
+      <el-table-column label="用途" width="80">
         <template #default="{row}">
-          {{ row.item.productionMaterialRequest?.bulkMaterial?.part || '-' }}
+          {{ row.item.vasBomItem?.purpose || row.item.bulkMaterial?.purpose || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="大货订单" width="100">
@@ -33,36 +33,42 @@
       <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70"/>
       <el-table-column label="采购需求量" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="工厂已收量" prop="item.productionMaterialRequest.receivedQty" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="本次发料量" width="100" align="right">
+      <el-table-column label="本次发料量" width="100" align="right" class-name="editable-column">
         <template #default="{row}">
-          <template v-if="row.isEditing && canEdit">
-            <el-input v-model.number="row.item.dispatchQty" type="number" :precision="2" size="small" @change="markChanged(row)"/>
-          </template>
-          <template v-else>
-            {{ utils.formatter.number(row.item.dispatchQty ?? 0, {digits: 2}) }}
-          </template>
+          <div class="bg-sky-50 h-full flex items-center justify-end">
+            <template v-if="row.isEditing && canEdit">
+              <el-input v-model.number="row.item.dispatchQty" type="number" :precision="2" size="small" @change="markChanged(row)"/>
+            </template>
+            <template v-else>
+              {{ utils.formatter.number(row.item.dispatchQty ?? 0, {digits: 2}) }}
+            </template>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="本次入库量" width="100" align="right">
+      <el-table-column label="本次入库量" width="100" align="right" class-name="editable-column">
         <template #default="{row}">
-          <template v-if="row.isEditing && canEdit">
-            <el-input v-model.number="row.item.receiveQty" type="number" :precision="2" size="small" @change="markChanged(row)"/>
-          </template>
-          <template v-else>
-            {{ utils.formatter.number(row.item.receiveQty ?? 0, {digits: 2}) }}
-          </template>
+          <div class="bg-sky-50 h-full flex items-center justify-end">
+            <template v-if="row.isEditing && canEdit">
+              <el-input v-model.number="row.item.receiveQty" type="number" :precision="2" size="small" @change="markChanged(row)"/>
+            </template>
+            <template v-else>
+              {{ utils.formatter.number(row.item.receiveQty ?? 0, {digits: 2}) }}
+            </template>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="结算数量" prop="item.settledQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="结算单价" prop="item.settledUnitPrice" width="90" align="right" :formatter="appGridFormatter.money(currency, 2)"/>
-      <el-table-column label="结算金额" prop="item.settledAmount" width="100" align="right" :formatter="appGridFormatter.money(currency, 2)"/>
+      <el-table-column :label="settlementLabel('结算数量')" prop="item.settledQty" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column :label="settlementLabel('结算单价')" prop="item.settledUnitPrice" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)"/>
+      <el-table-column :label="settlementLabel('结算金额')" prop="item.settledAmount" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)"/>
       <el-table-column label="出运状态" width="70" align="center" :formatter="appGridFormatter.yesOrNo('已出运','未出运')"/>
-      <el-table-column label="备注" min-width="150">
+      <el-table-column label="备注" min-width="150" class-name="editable-column">
         <template #default="{row}">
-          <template v-if="row.isEditing && canEdit">
-            <el-input v-model="row.item.remark" maxlength="500" placeholder="备注" @change="markChanged(row)"/>
-          </template>
-          <template v-else>{{ row.item.remark || '' }}</template>
+          <div class="bg-sky-50 h-full flex items-center">
+            <template v-if="row.isEditing && canEdit">
+              <el-input v-model="row.item.remark" maxlength="500" placeholder="备注" @change="markChanged(row)"/>
+            </template>
+            <template v-else>{{ row.item.remark || '' }}</template>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="120" fixed="right" align="center">
@@ -103,6 +109,10 @@ const loading = useLoading();
 const canEdit = computed(() => props.receipt?.id && MaterialPurchaseReceiptService.canEdit(props.receipt));
 
 const currency = computed(() => props.receipt?.contract?.currency || 'CNY');
+
+const settlementLabel = (baseLabel: string) => {
+  return props.receipt?.isSettled ? `（实际）${baseLabel}` : `（预计）${baseLabel}`;
+};
 
 const {
   markChanged,
@@ -169,3 +179,9 @@ const handleDeleteItem = async (item: MaterialPurchaseReceiptItemDto) => {
   }
 };
 </script>
+
+<style scoped>
+.editable-column {
+  background-color: #f0f9ff;
+}
+</style>

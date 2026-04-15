@@ -44,6 +44,12 @@ public class ProductionMaterialRequestDto {
     @Schema(description = "大货物料清单")
     private BulkBomVo bulkBom;
 
+    @Schema(description = "VAS清单")
+    private VasBomVo vasBom;
+
+    @Schema(description = "VAS物料行")
+    private VasBomItemVo vasBomItem;
+
     @Schema(description = "客户")
     private CustomerVo customer;
 

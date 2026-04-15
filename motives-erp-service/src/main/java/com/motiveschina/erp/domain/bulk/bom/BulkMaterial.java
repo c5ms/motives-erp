@@ -55,10 +55,10 @@ public class BulkMaterial extends AbstractDomainRoot {
     private BulkBom bom;
 
     /**
-     * 部位
+     * 用途
      */
-    @Column(name = "part")
-    private String part;
+    @Column(name = "purpose")
+    private String purpose;
 
     /**
      * 备注

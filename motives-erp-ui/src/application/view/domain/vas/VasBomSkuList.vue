@@ -1,20 +1,19 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
-import {Check, Close, Refresh} from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type {VasBomDto} from "@/application/model/dto/VasBomDto";
-import type {VasBomSkuDto} from "@/application/model/dto/VasBomSkuDto";
-import type {VasBomItemDto} from "@/application/model/dto/VasBomItemDto";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import type {VasBomItemStatus} from "@/application/model/dto/VasBomSkuDto";
-import vasBomApi from "@/application/api/vasBomApi";
-import Notifier from "@/framework/util/Notifier";
-import {useLoading} from "@/framework/util/UseLoading";
-import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
-import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary";
-import BizDictionary from "@/application/dictionary/BizDictionary";
+import { computed, ref, watch } from 'vue';
+import { Check, Close, Refresh } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import type { VasBomDto } from '@/application/model/dto/VasBomDto';
+import type { VasBomItemStatus, VasBomSkuDto } from '@/application/model/dto/VasBomSkuDto';
+import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import vasBomApi from '@/application/api/vasBomApi';
+import Notifier from '@/framework/util/Notifier';
+import { useLoading } from '@/framework/util/UseLoading';
+import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
+import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
 import AppTag from '@/framework/component/AppTag.vue';
 
 const props = defineProps<{ vasBom: VasBomDto }>();
@@ -25,41 +24,41 @@ const skus = ref<VasBomSkuDto[]>([]);
 const showMaterialSelect = ref(false);
 const currentSku = ref<VasBomSkuDto | null>(null);
 const editingItemId = ref<number | null>(null);
-const editingData = ref<{ materialId?: number; usageName: string; quantity: number; remark: string }>({
-  usageName: '',
+const editingData = ref<{ materialId?: number; purpose: string; quantity: number; remark: string }>({
+  purpose: '',
   quantity: 1,
   remark: ''
 });
 
 const syncItemsToSkus = (vasBom: VasBomDto) => {
-  if (!vasBom.items) return
-  
-  const itemsBySkuCode: Record<string, VasBomItemDto[]> = {}
+  if (!vasBom.items) return;
+
+  const itemsBySkuCode: Record<string, VasBomItemDto[]> = {};
   for (const item of vasBom.items) {
     if (item.skuCode) {
-      if (!itemsBySkuCode[item.skuCode]) itemsBySkuCode[item.skuCode] = []
-      itemsBySkuCode[item.skuCode].push(item)
+      if (!itemsBySkuCode[item.skuCode]) itemsBySkuCode[item.skuCode] = [];
+      itemsBySkuCode[item.skuCode].push(item);
     }
   }
-  
+
   for (const sku of skus.value) {
-    const items = itemsBySkuCode[sku.code!]
+    const items = itemsBySkuCode[sku.code!];
     if (items) {
       sku.configuredMaterials = items.map(item => ({
         vasBomItemId: item.id,
         materialId: item.materialId,
         material: item.material as MaterialDto,
         status: item.status,
-        usageName: item.usageName,
+        purpose: item.purpose,
         quantity: item.quantity,
         isPurchased: item.isPurchased,
         remark: item.remark
-      }))
+      }));
     } else {
-      sku.configuredMaterials = []
+      sku.configuredMaterials = [];
     }
   }
-}
+};
 
 interface TreeNode {
   id: string;
@@ -72,7 +71,7 @@ interface TreeNode {
   isSku: boolean;
   material?: MaterialDto;
   status?: VasBomItemStatus;
-  usageName?: string;
+  purpose?: string;
   quantity?: number;
   remark?: string;
   isPurchased?: boolean;
@@ -97,13 +96,13 @@ const canDelete = (status?: VasBomItemStatus, isPurchased?: boolean) => {
 };
 
 const formatNumber = (num: number | undefined) => {
-  if (num === undefined || num === null) return ''
-  return num.toLocaleString('zh-CN')
+  if (num === undefined || num === null) return '';
+  return num.toLocaleString('zh-CN');
 };
 
 const getRowClassName = ({ row }: { row: TreeNode }) => {
-  if (row.isSku) return 'sku-row bg-sky-50'
-  return ''
+  if (row.isSku) return 'sku-row bg-sky-50';
+  return '';
 };
 
 const treeData = computed<TreeNode[]>(() => {
@@ -124,7 +123,7 @@ const treeData = computed<TreeNode[]>(() => {
         id: `item-${m.vasBomItemId}`,
         material: m.material,
         status: m.status,
-        usageName: m.usageName,
+        purpose: m.purpose,
         quantity: m.quantity,
         remark: m.remark,
         isPurchased: m.isPurchased,
@@ -132,7 +131,7 @@ const treeData = computed<TreeNode[]>(() => {
         isSku: false,
         isEditing: editingItemId.value === m.vasBomItemId
       }));
-      return {...skuNode, children: materialNodes};
+      return { ...skuNode, children: materialNodes };
     }
 
     return skuNode;
@@ -151,7 +150,7 @@ const loadSkus = async () => {
 const handleAddMaterial = (sku: VasBomSkuDto) => {
   currentSku.value = sku;
   editingItemId.value = null;
-  editingData.value = {usageName: '', quantity: 1, remark: ''};
+  editingData.value = { purpose: '', quantity: sku.totalQuantity || 1, remark: '' };
   showMaterialSelect.value = true;
 };
 
@@ -162,8 +161,8 @@ const handleMaterialSelected = async (material: MaterialDto) => {
       vasBomId: props.vasBom.id!,
       skuCode: currentSku.value!.code!,
       materialId: material.id!,
-      usageName: editingData.value.usageName,
-      quantity: editingData.value.quantity,
+      purpose: editingData.value.purpose,
+      quantity: editingData.value.quantity
     });
     Notifier.messageSuccess('已添加');
     showMaterialSelect.value = false;
@@ -178,7 +177,7 @@ const handleStartEdit = (node: TreeNode) => {
   editingItemId.value = node.vasBomItemId!;
   editingData.value = {
     materialId: node.material?.id,
-    usageName: node.usageName || '',
+    purpose: node.purpose || '',
     quantity: node.quantity || 0,
     remark: node.remark || ''
   };
@@ -194,7 +193,7 @@ const handleSaveEdit = async (node: TreeNode) => {
     const updated = await vasBomApi.updateItem({
       id: node.vasBomItemId!,
       materialId: editingData.value.materialId,
-      usageName: editingData.value.usageName,
+      purpose: editingData.value.purpose,
       quantity: editingData.value.quantity,
       remark: editingData.value.remark
     });
@@ -259,52 +258,50 @@ const handleClearSku = async (sku: VasBomSkuDto) => {
   }
 };
 
-watch(() => props.vasBom.version, loadSkus, {immediate: true});
+watch(() => props.vasBom.version, loadSkus, { immediate: true });
 </script>
 
 <template>
-  <app-panel title="SKU物料配置">
+  <app-panel title="物料配置">
     <template #buttons>
       <el-button :icon="Refresh" :loading="loading.isLoading" size="small" @click="loadSkus">刷新</el-button>
     </template>
 
-    <el-table
-      v-loading="loading.isLoading"
-      :data="treeData"
-      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-      row-key="id"
-      :row-class-name="getRowClassName"
-      border
-      default-expand-all
-      empty-text="请先添加订单并配置SKU维度"
-    >
+    <el-table v-loading="loading.isLoading"
+              :data="treeData"
+              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+              row-key="id"
+              :row-class-name="getRowClassName"
+              border
+              default-expand-all
+              empty-text="请先添加订单并配置SKU维度">
       <el-table-column label="SKU编码">
         <template #default="{row}">
           <span v-if="row.isSku" class="font-semibold">{{ row.code }}</span>
         </template>
       </el-table-column>
 
-<!--      <el-table-column label="成衣颜色" width="80">
-        <template #default="{row}">
-          <span v-if="row.isSku">{{ row.garmentColor }}</span>
-        </template>
-      </el-table-column>
+      <!--      <el-table-column label="成衣颜色" width="80">
+              <template #default="{row}">
+                <span v-if="row.isSku">{{ row.garmentColor }}</span>
+              </template>
+            </el-table-column>
 
-      <el-table-column label="成衣尺码" width="80">
-        <template #default="{row}">
-          <span v-if="row.isSku">{{ row.garmentSize }}</span>
-        </template>
-      </el-table-column>-->
+            <el-table-column label="成衣尺码" width="80">
+              <template #default="{row}">
+                <span v-if="row.isSku">{{ row.garmentSize }}</span>
+              </template>
+            </el-table-column>-->
 
       <el-table-column label="用途" width="100">
         <template #default="{row}">
           <rich-cell-editor
             v-if="!row.isSku && row.isEditing"
-            v-model="editingData.usageName"
+            v-model="editingData.purpose"
             :is-editing="true"
             type="text"
           />
-          <span v-else-if="!row.isSku" class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.usageName }}</span>
+          <span v-else-if="!row.isSku" class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.purpose }}</span>
         </template>
       </el-table-column>
 
@@ -353,7 +350,6 @@ watch(() => props.vasBom.version, loadSkus, {immediate: true});
       </el-table-column>
 
 
-
       <el-table-column align="right" label="数量" width="100">
         <template #default="{row}">
           <span v-if="row.isSku" class="text-blue-600 font-semibold">{{ formatNumber(row.totalQuantity) }}</span>
@@ -370,7 +366,7 @@ watch(() => props.vasBom.version, loadSkus, {immediate: true});
 
       <el-table-column label="确认状态" width="80">
         <template #default="{row}">
-          <app-dict-render v-if="!row.isSku" :dictionary="SysDictionary.VasBomItemStatus" :value="row.status"/>
+          <app-dict-render v-if="!row.isSku" :dictionary="SysDictionary.VasBomItemStatus" :value="row.status" />
         </template>
       </el-table-column>
 
@@ -405,10 +401,16 @@ watch(() => props.vasBom.version, loadSkus, {immediate: true});
           <template v-else-if="row.isEditing">
             <el-button-group size="small">
               <el-button type="primary" @click="handleSaveEdit(row)">
-                <el-icon><Check /></el-icon>保存
+                <el-icon>
+                  <Check />
+                </el-icon>
+                保存
               </el-button>
               <el-button @click="handleCancelEdit">
-                <el-icon><Close /></el-icon>取消
+                <el-icon>
+                  <Close />
+                </el-icon>
+                取消
               </el-button>
             </el-button-group>
           </template>

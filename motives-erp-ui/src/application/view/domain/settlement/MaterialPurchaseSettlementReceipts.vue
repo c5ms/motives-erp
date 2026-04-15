@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, watch, withDefaults } from "vue";
+import { ref, toRefs, watch } from "vue";
 import { Delete, Plus, Refresh, Tickets } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";

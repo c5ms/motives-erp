@@ -46,6 +46,10 @@ public interface MaterialPurchaseReceiptItemRepository extends DomainRepository<
     List<MaterialPurchaseReceiptItem> findByProductionScheduleId(Long productionScheduleId);
     List<MaterialPurchaseReceiptItem> findByProductionMaterialRequestId(Long productionMaterialRequestId);
 
+    List<MaterialPurchaseReceiptItem> findByVasBom_Id(Long vasBomId);
+    List<MaterialPurchaseReceiptItem> findByBulkBom_Id(Long bulkBomId);
+    List<MaterialPurchaseReceiptItem> findByBulkMaterial_Id(Long bulkMaterialId);
+
     @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialPurchaseReceiptItem i WHERE i.productionMaterialRequest.id = :requestId")
     boolean existsByProductionMaterialRequestId(@Param("requestId") Long requestId);
 }

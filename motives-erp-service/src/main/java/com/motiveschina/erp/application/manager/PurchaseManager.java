@@ -14,9 +14,11 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEnt
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -130,17 +132,30 @@ public class PurchaseManager {
      * 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
      * 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
      */
+    /**
+     * 判断采购是否完成
+     * <p>
+     * 只有合同生效的采购计划才计入完成数量
+     * </p>
+     */
     private boolean isPurchaseCompleted(MaterialRequest request) {
         var demandQty = request.getQuantity().getDemandQty();
-        var purchaseQty = request.getQuantity().getPurchaseQty();
         var transferQty = request.getQuantity().getTransferQty();
 
         if (demandQty == null || !NumberUtil.isGreater(demandQty, BigDecimal.ZERO)) {
             return false;
         }
 
+        // 只计算合同生效的采购计划数量
+        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        var effectivePurchaseQty = allPurchaseSchedules.stream()
+            .filter(p -> p.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE)
+            .map(MaterialPurchaseSchedule::getEffectiveQty)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         var totalQty = NumberUtil.add(
-            purchaseQty != null ? purchaseQty : BigDecimal.ZERO,
+            effectivePurchaseQty,
             transferQty != null ? transferQty : BigDecimal.ZERO
         );
 
@@ -149,13 +164,34 @@ public class PurchaseManager {
 
     /**
      * 删除合同及其关联关系
-     * 1. 清理采购计划的合同关联
-     * 2. 删除合同
+     * 1. 获取受影响的采购计划和物料需求（清理前）
+     * 2. 清理采购计划的合同关联
+     * 3. 同步物料需求状态（回退采购完成状态）
+     * 4. 删除合同
      */
     public void deleteContract(MaterialPurchaseContract contract) {
         var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+
+        var affectedRequests = purchaseSchedules.stream()
+            .map(MaterialPurchaseSchedule::getRequest)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+
         purchaseSchedules.forEach(MaterialPurchaseSchedule::clearContract);
         materialPurchaseScheduleRepository.saveAll(purchaseSchedules);
+
+        for (MaterialRequest request : affectedRequests) {
+            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+            request.updateQuantity(allPurchaseSchedules);
+            materialRequestRepository.save(request);
+
+            if (isPurchaseCompleted(request)) {
+                completePurchase(request);
+            } else {
+                pendingPurchase(request);
+            }
+        }
 
         materialPurchaseContractRepository.delete(contract);
     }
@@ -187,11 +223,14 @@ public class PurchaseManager {
 
     /**
      * 从合同中移除采购计划，重算合同明细
-     * 1. 清理计划的合同关联
-     * 2. 重新绑定剩余计划
-     * 3. 更新合同明细
+     * 1. 获取受影响的物料需求（移除前）
+     * 2. 清理计划的合同关联
+     * 3. 重新绑定剩余计划
+     * 4. 同步物料需求状态
      */
     public void removeScheduleFromContract(MaterialPurchaseContract contract, MaterialPurchaseSchedule purchaseSchedule) {
+        var affectedRequest = purchaseSchedule.getRequest();
+
         var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
 
         for (var schedule : allSchedules) {
@@ -208,6 +247,18 @@ public class PurchaseManager {
         contract.bindSchedules(remainingSchedules);
         materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
         materialPurchaseContractRepository.saveAndFlush(contract);
+
+        if (affectedRequest != null) {
+            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(affectedRequest.getId());
+            affectedRequest.updateQuantity(allPurchaseSchedules);
+            materialRequestRepository.save(affectedRequest);
+
+            if (isPurchaseCompleted(affectedRequest)) {
+                completePurchase(affectedRequest);
+            } else {
+                pendingPurchase(affectedRequest);
+            }
+        }
 
         generateContractFileIfPossible(contract);
     }
@@ -256,6 +307,7 @@ public class PurchaseManager {
      * 1. 删除采购计划
      * 2. 更新物料需求数量
      * 3. 清理无效的物料需求
+     * 4. 同步采购完成状态
      */
     public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
@@ -273,8 +325,15 @@ public class PurchaseManager {
                     materialRequestRepository.save(request);
                 } else {
                     materialRequestRepository.delete(request);
+                    return;
                 }
             }
+        }
+
+        if (isPurchaseCompleted(request)) {
+            completePurchase(request);
+        } else {
+            pendingPurchase(request);
         }
     }
 
@@ -302,7 +361,7 @@ public class PurchaseManager {
         if (request.getBulkBom() != null) {
             refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
-        if (request.isVasScenario()) {
+        if (request.getVasBom() != null) {
             refreshVasBomPurchaseProgress(request);
         }
     }
@@ -330,7 +389,7 @@ public class PurchaseManager {
         if (request.getBulkBom() != null) {
             refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
-        if (request.isVasScenario()) {
+        if (request.getCategory() == MaterialRequestCategory.VAS) {
             refreshVasBomPurchaseProgress(request);
         }
     }

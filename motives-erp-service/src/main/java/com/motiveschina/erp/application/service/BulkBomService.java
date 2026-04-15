@@ -3,10 +3,12 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkBomConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
+import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
 import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.ProductionManager;
@@ -19,6 +21,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -50,6 +53,7 @@ public class BulkBomService {
     private final SysFileRepository sysFileRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
 
     private final ProductionManager productionManager;
@@ -58,6 +62,7 @@ public class BulkBomService {
     private final BulkBomConverter bulkBomConverter;
     private final BulkOrderConverter bulkOrderConverter;
     private final MaterialRequestConverter materialRequestConverter;
+    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBomDto save(BulkBomDto dto) {
@@ -198,6 +203,14 @@ public class BulkBomService {
         return materialRequestRepository.findByBulkBom_Id(planId)
             .stream()
             .map(materialRequestConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionMaterialRequestDto> listProductionMaterialRequest(Long planId) {
+        return productionMaterialRequestRepository.findByBulkBom_Id(planId)
+            .stream()
+            .map(productionMaterialRequestConverter::toDto)
             .toList();
     }
 

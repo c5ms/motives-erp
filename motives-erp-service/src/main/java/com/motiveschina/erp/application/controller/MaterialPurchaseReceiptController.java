@@ -63,22 +63,6 @@ public class MaterialPurchaseReceiptController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "查询可做收料单的合同条目")
-    @GetMapping("materialPurchaseReceipt.listAvailableContractEntries")
-    public List<MaterialPurchaseContractEntryDto> listAvailableContractEntries(@Parameter(description = "收料单 ID") @RequestParam Long receiptId) {
-        return materialPurchaseReceiptService.listAvailableContractEntries(receiptId);
-    }
-
-    @Operation(summary = "添加收料记录")
-    @PostMapping("materialPurchaseReceipt.addItem")
-    public MaterialPurchaseReceiptDto addItem(
-        @Parameter(description = "收料单ID") @RequestParam Long receiptId,
-        @Parameter(description = "合同条目ID") @RequestParam Long contractEntryId,
-        @Parameter(description = "产线物料需求ID") @RequestParam Long productionMaterialRequestId,
-        @Parameter(description = "发料数量") @RequestParam(required = false) BigDecimal dispatchQty) {
-        return materialPurchaseReceiptService.addItem(receiptId, contractEntryId, productionMaterialRequestId, dispatchQty);
-    }
-
     @Operation(summary = "添加备料物料收料记录")
     @PostMapping("materialPurchaseReceipt.addItemForPrepareMaterial")
     public MaterialPurchaseReceiptDto addItemForPrepareMaterial(

@@ -24,5 +24,6 @@ export interface MaterialRequestDto {
   bulkOrder?: Partial<BulkOrderDto>;
   isCompleted?: boolean;
   isCustomerSpecified?: boolean;
+  category?: string;
   items?: Array<MaterialRequestItemDto>;
 }

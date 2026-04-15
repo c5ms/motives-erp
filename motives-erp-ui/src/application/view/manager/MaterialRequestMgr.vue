@@ -76,8 +76,8 @@
                   <span class="text-black">{{ row.bulkMaterial?.isCustomerSpecified ? '是' : '否' }}</span>
                 </div>
                 <div class="text-xs">
-                  <span class="text-gray-400">部位：</span>
-                  <span class="text-black">{{ row.bulkMaterial?.part || '-' }}</span>
+                  <span class="text-gray-400">用途：</span>
+                  <span class="text-black">{{ row.bulkMaterial?.purpose || '-' }}</span>
                 </div>
               </div>
             </div>
