@@ -1,62 +1,67 @@
 <template>
-  <el-dialog v-model="visible" title="选择产线需求" width="950px" :close-on-click-modal="false" @close="handleClose">
-    <div class="mb-3 flex items-center gap-4">
-      <span class="text-gray-600">预计收料:</span>
-      <el-input v-model.number="totalDispatchQty" type="number" :precision="2" size="small" style="width: 120px" placeholder="可选"/>
-      <el-button size="small" type="primary" @click="handleAutoAllocate">自动分配</el-button>
-      <el-button size="small" @click="handleClearDispatch">清空</el-button>
+  <el-dialog v-model="visible" title="选择产线需求" width="850px" :close-on-click-modal="false" @close="handleClose">
+    <div v-if="entry" class="mb-3 p-3 bg-blue-50 rounded border border-blue-200">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-blue-600 font-semibold">📦 当前采购条目</span>
+      </div>
+      <div class="flex items-center gap-4 text-sm flex-wrap">
+        <span>供应商品号: <b>{{ entry.material?.supplierArticle || '-' }}</b></span>
+        <span>客户品号: <b>{{ entry.material?.customerArticle || '-' }}</b></span>
+        <span>品名: <b>{{ entry.material?.invoiceName || '-' }}</b></span>
+      </div>
+      <div class="flex items-center gap-4 text-sm mt-2">
+        <span>合同数量: <b class="text-blue-700">{{ fmtNum(entry.purchaseQty ?? 0) }}</b></span>
+        <span>已收数量: <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b></span>
+        <span>待收数量: <b class="text-orange-600">{{ fmtNum((entry.purchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b></span>
+      </div>
     </div>
 
-    <div v-if="showAllocationCompare" class="mb-3 p-3 bg-gray-50 rounded border">
-      <div class="flex items-center gap-3 text-sm mb-2">
-        <span class="font-semibold">📊 分配预览</span>
-      </div>
-      <div class="flex items-center gap-3 text-sm flex-wrap">
-        <span>预计收料: <b>{{ fmtNum(totalDispatchQty || 0) }}</b></span>
-        <span>|</span>
+    <div class="mb-3 p-3 bg-gray-50 rounded border">
+      <div class="flex items-center gap-2 text-sm flex-wrap">
+        <span class="text-gray-600">预计收料:</span>
+        <el-input v-model.number="totalDispatchQty" type="number" :precision="2" size="small" style="width: 100px" placeholder="可选"/>
+        <el-button size="small" type="primary" @click="handleAutoAllocate">自动分配</el-button>
+        <el-button size="small" @click="handleClearDispatch">清空</el-button>
+        <span class="mx-2 text-gray-300">|</span>
         <span>待发合计: <b>{{ fmtNum(totalPendingQty) }}</b></span>
-        <span>|</span>
-        <span>可分配: <b class="text-green-600">{{ fmtNum(canAllocateQty) }}</b></span>
+        <span>已分配: <b>{{ fmtNum(totalAllocatedQty) }}</b></span>
+        <span v-if="summary.normal > 0" class="text-green-600">满足: <b>{{ fmtNum(summary.normal) }}</b></span>
+        <span v-if="summary.over > 0" class="text-red-600 font-semibold">⚠ 超发: <b>{{ fmtNum(summary.over) }}</b></span>
+        <span v-if="summary.shortage > 0" class="text-orange-600">剩余待发: <b>{{ fmtNum(summary.shortage) }}</b></span>
       </div>
       <el-alert v-if="allocationPreview" :type="allocationPreview.type" :closable="false" class="mt-2" show-icon>
         {{ allocationPreview.message }}
       </el-alert>
     </div>
 
-    <div class="mb-2 p-2 bg-gray-50 rounded">
-      <div class="flex items-center gap-3 text-sm">
-        <span class="font-semibold">📊 分配汇总</span>
-      </div>
-      <div class="flex items-center gap-3 text-sm mt-1 flex-wrap">
-        <span>已分配: <b>{{ fmtNum(totalAllocatedQty) }}</b></span>
-        <span>|</span>
-        <span>正常分配: <b class="text-green-600">{{ fmtNum(summary.normal) }}</b></span>
-        <span v-if="summary.over > 0">|</span>
-        <span v-if="summary.over > 0" class="text-red-600">超发: <b>{{ fmtNum(summary.over) }}</b></span>
-        <span v-if="summary.shortage > 0">|</span>
-        <span v-if="summary.shortage > 0" class="text-orange-600">缺料: <b>{{ fmtNum(summary.shortage) }}</b></span>
-      </div>
-    </div>
-
     <el-table :data="requestGrid.rows" row-key="id" border show-overflow-tooltip @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50"/>
-      <el-table-column label="工厂" prop="factory.shortName" width="80"/>
-      <el-table-column label="大货订单" prop="bulkOrder.no" width="120"/>
-      <el-table-column label="客户PO" prop="bulkOrder.po" width="120"/>
-      <el-table-column label="款式" prop="style.styleNo" width="100"/>
-      <el-table-column label="待发" width="80" align="right">
+      <el-table-column label="工厂" prop="factory.shortName" width="70"/>
+      <el-table-column label="大货订单" prop="bulkOrder.no" width="110"/>
+      <el-table-column label="客户PO" prop="bulkOrder.po" width="100"/>
+      <el-table-column label="款式" prop="style.styleNo" width="90"/>
+      <el-table-column label="需求对比" width="120" align="right">
         <template #default="{row}">
-          <span :class="{'text-orange-600': getRequestPendingQty(row) > 0, 'text-green-600': getRequestPendingQty(row) === 0}">
-            {{ fmtNum(getRequestPendingQty(row)) }}
-          </span>
+          <div class="leading-tight">
+            <span>采购 <b>{{ fmtNum(row.purchaseDemandQty ?? 0) }}</b></span>
+            <span class="text-gray-400 text-xs block">
+              生产 {{ fmtNum(row.productionDemandQty ?? 0) }} <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
+            </span>
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="本次发料" width="110" align="right">
+      <el-table-column label="进度" width="100" align="right">
+        <template #default="{row}">
+          <span class="text-gray-500">已{{ fmtNum(row.receivedQty ?? 0) }}</span>
+          <span :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'"> 待{{ fmtNum(getRequestPendingQty(row)) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="本次发料" width="100" align="right">
         <template #default="{row}">
           <el-input v-model.number="row.dispatchQty" type="number" :precision="2" size="small" placeholder="数量"/>
         </template>
       </el-table-column>
-      <el-table-column label="分配结果" width="120" align="center">
+      <el-table-column label="状态" width="80" align="center">
         <template #default="{row}">
           <span :class="getAllocationResult(row).class">{{ getAllocationResult(row).text }}</span>
         </template>
@@ -111,6 +116,26 @@ const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
   return demand - received;
 };
 
+const getDemandDiff = (row: ProductionMaterialRequestDto) => {
+  const purchase = row.purchaseDemandQty ?? 0;
+  const production = row.productionDemandQty ?? 0;
+  return purchase - production;
+};
+
+const getDemandDiffText = (row: ProductionMaterialRequestDto) => {
+  const diff = getDemandDiff(row);
+  if (diff === 0) return '';
+  const arrow = diff > 0 ? '↑' : '↓';
+  return `(${diff > 0 ? '+' : ''}${diff}${arrow})`;
+};
+
+const getDemandDiffClass = (row: ProductionMaterialRequestDto) => {
+  const diff = getDemandDiff(row);
+  if (diff > 0) return 'text-red-500';
+  if (diff < 0) return 'text-orange-500';
+  return '';
+};
+
 const totalPendingQty = computed(() => 
   requestGrid.rows.reduce((sum, r) => sum + getRequestPendingQty(r), 0)
 );
@@ -119,18 +144,8 @@ const totalAllocatedQty = computed(() =>
   requestGrid.rows.reduce((sum, r) => sum + (r.dispatchQty || 0), 0)
 );
 
-const showAllocationCompare = computed(() => {
-  return totalDispatchQty.value !== undefined && totalDispatchQty.value !== null;
-});
-
-const canAllocateQty = computed(() => {
-  const total = totalDispatchQty.value || 0;
-  const pending = totalPendingQty.value;
-  return Math.min(total, pending);
-});
-
 const allocationPreview = computed(() => {
-  if (!showAllocationCompare.value) return null;
+  if (totalDispatchQty.value === undefined || totalDispatchQty.value === null) return null;
   
   const total = totalDispatchQty.value || 0;
   const pending = totalPendingQty.value;
@@ -142,9 +157,10 @@ const allocationPreview = computed(() => {
       message: `预计收料 ${fmtNum(total)} 可全部分配，还有 ${fmtNum(pending - total)} 待发未分配`
     };
   } else {
+    const remaining = total - pending;
     return {
-      type: 'warning',
-      message: `预计收料超过待发合计 ${fmtNum(total - pending)}，分配时部分产线将超发`
+      type: 'success',
+      message: `预计收料可满足全部产线需求，剩余 ${fmtNum(remaining)} 可额外分配`
     };
   }
 });
