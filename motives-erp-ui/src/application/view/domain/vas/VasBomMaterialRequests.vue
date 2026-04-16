@@ -50,7 +50,7 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="80"/>
       <el-table-column v-slot="{row}" align="center" label="采购完成" width="100">
-        <app-tag v-if="row.isCompleted" type="success">已采购</app-tag>
+        <app-tag v-if="row.isPurchased" type="success">已采购</app-tag>
         <app-tag v-else type="info">未采购</app-tag>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">

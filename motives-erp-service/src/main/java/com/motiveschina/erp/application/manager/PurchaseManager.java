@@ -350,7 +350,7 @@ public class PurchaseManager {
         materialRequestRepository.save(request);
 
         if (request.getBulkMaterial() != null) {
-            var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsCompleted(
+            var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsPurchased(
                 request.getBulkMaterial().getId(), false);
             if (!hasUnCompleted) {
                 var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
@@ -402,7 +402,7 @@ public class PurchaseManager {
     private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
         List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
         long demandCount = requests.size();
-        long completedCount = requests.stream().filter(MaterialRequest::getIsCompleted).count();
+        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
         bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
         bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
         bulkBomRepository.save(bulkBom);

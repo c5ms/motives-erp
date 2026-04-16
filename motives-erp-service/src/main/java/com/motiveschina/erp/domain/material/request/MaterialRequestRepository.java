@@ -49,7 +49,7 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
     })
     List<MaterialRequest> findByBulkBom_Id(@Param("bulkBomId") Long bulkBomId);
 
-    boolean existsByBulkMaterial_IdAndIsCompleted(Long bulkMaterialId, boolean isCompleted);
+    boolean existsByBulkMaterial_IdAndIsPurchased(Long bulkMaterialId, boolean isPurchased);
 
     @NotNull
     @EntityGraph(attributePaths = {

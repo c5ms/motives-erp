@@ -29,7 +29,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="ShoppingCart"/>
-          <span>采购计划</span>
+          <span>大货物料采购需求</span>
         </div>
       </template>
 
@@ -86,8 +86,8 @@
             <div class=" rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
-                  <app-tag v-if="row.isCompleted" type="success">已采购</app-tag>
-                  <app-tag v-if="!row.isCompleted" type="primary">待采购</app-tag>
+                  <app-tag v-if="row.isPurchased" type="success">已采购</app-tag>
+                  <app-tag v-if="!row.isPurchased" type="primary">待采购</app-tag>
                 </div>
                 <div class="grow">
                   <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" percentage-mode warning-if-overflow/>

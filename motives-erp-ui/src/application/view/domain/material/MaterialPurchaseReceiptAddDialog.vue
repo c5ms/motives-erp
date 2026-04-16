@@ -45,7 +45,7 @@
           <div class="leading-tight">
             <span>采购 <b>{{ fmtNum(row.purchaseDemandQty ?? 0) }}</b></span>
             <span class="text-gray-400 text-xs block">
-              生产 {{ fmtNum(row.productionDemandQty ?? 0) }} <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
+              生产 {{ fmtNum(getDisplayProductionQty(row)) }} <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
             </span>
           </div>
         </template>
@@ -110,19 +110,50 @@ const totalDispatchQty = ref<number>();
 
 const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
 
+const isBulkBomRequest = (row: ProductionMaterialRequestDto) => {
+  return row.bulkBom != null;
+};
+
+const isVasBomRequest = (row: ProductionMaterialRequestDto) => {
+  return row.vasBom != null || row.vasBomItem != null;
+};
+
 const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
+  if (isBulkBomRequest(row)) {
+    const demand = row.purchaseDemandQty ?? 0;
+    const received = row.receivedQty ?? 0;
+    return demand - received;
+  }
+  if (isVasBomRequest(row)) {
+    const demand = row.productionDemandQty ?? 0;
+    const received = row.receivedQty ?? 0;
+    return demand - received;
+  }
   const demand = row.purchaseDemandQty ?? 0;
   const received = row.receivedQty ?? 0;
   return demand - received;
 };
 
+const getDisplayProductionQty = (row: ProductionMaterialRequestDto) => {
+  if (isBulkBomRequest(row)) {
+    return row.purchaseDemandQty ?? 0;
+  }
+  return row.productionDemandQty ?? 0;
+};
+
 const getDemandDiff = (row: ProductionMaterialRequestDto) => {
+  if (isBulkBomRequest(row)) {
+    return 0;
+  }
   const purchase = row.purchaseDemandQty ?? 0;
   const production = row.productionDemandQty ?? 0;
   return purchase - production;
 };
 
 const getDemandDiffText = (row: ProductionMaterialRequestDto) => {
+  if (isBulkBomRequest(row)) {
+    return '';
+  }
   const diff = getDemandDiff(row);
   if (diff === 0) return '';
   const arrow = diff > 0 ? '↑' : '↓';
@@ -130,6 +161,9 @@ const getDemandDiffText = (row: ProductionMaterialRequestDto) => {
 };
 
 const getDemandDiffClass = (row: ProductionMaterialRequestDto) => {
+  if (isBulkBomRequest(row)) {
+    return '';
+  }
   const diff = getDemandDiff(row);
   if (diff > 0) return 'text-red-500';
   if (diff < 0) return 'text-orange-500';

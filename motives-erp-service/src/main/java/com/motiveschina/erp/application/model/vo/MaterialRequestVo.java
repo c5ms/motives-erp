@@ -68,7 +68,7 @@ public class MaterialRequestVo {
     private MaterialRequestStatus status;
 
     @Schema(description = "是否采购完成")
-    private Boolean isCompleted;
+    private Boolean isPurchased;
 
     @Schema(description = "是否客户指定")
     private Boolean isCustomerSpecified;

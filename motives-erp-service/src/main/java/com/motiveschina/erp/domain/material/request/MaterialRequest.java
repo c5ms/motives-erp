@@ -77,8 +77,8 @@ public class MaterialRequest extends AbstractDomainRoot {
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
-    @Column(name = "is_completed", columnDefinition = "boolean default false")
-    private Boolean isCompleted = false;
+    @Column(name = "is_purchased", columnDefinition = "boolean default false")
+    private Boolean isPurchased = false;
 
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
@@ -92,11 +92,11 @@ public class MaterialRequest extends AbstractDomainRoot {
     }
 
     public void completePurchase() {
-        this.isCompleted = true;
+        this.isPurchased = true;
     }
 
     public void pendingPurchase() {
-        this.isCompleted = false;
+        this.isPurchased = false;
     }
 
     public boolean isEffective() {

@@ -48,7 +48,7 @@ public class MaterialRequestService {
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.material).get("code"), "%" + query.getMaterialName() + "%"))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getBulkMaterialId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.bulkMaterial).get("id"), query.getBulkMaterialId()))
-            .and(Objects.nonNull(query.getPurchaseCompleted()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCompleted), query.getPurchaseCompleted()))
+            .and(Objects.nonNull(query.getPurchaseCompleted()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isPurchased), query.getPurchaseCompleted()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.bulkOrder).get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))

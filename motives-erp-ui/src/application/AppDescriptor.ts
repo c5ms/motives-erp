@@ -159,7 +159,7 @@ export default createApplication({
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
-        {label: "物料测试申请", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
+        {label: "物料测试", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
       ]
     },
     {

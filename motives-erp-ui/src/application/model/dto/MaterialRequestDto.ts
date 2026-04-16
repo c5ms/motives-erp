@@ -22,7 +22,7 @@ export interface MaterialRequestDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   bulkOrder?: Partial<BulkOrderDto>;
-  isCompleted?: boolean;
+  isPurchased?: boolean;
   isCustomerSpecified?: boolean;
   category?: string;
   items?: Array<MaterialRequestItemDto>;

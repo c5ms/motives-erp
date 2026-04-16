@@ -6,7 +6,7 @@
       <div class="bg-white rounded border border-gray-200 p-3 space-y-1 bg-linear-to-br from-blue-50 to-indigo-50">
         <div class="flex items-center justify-between mb-2">
           <div class="flex items-center space-x-2 w-16">
-            <app-tag v-if="request.isCompleted" type="success">已采购</app-tag>
+            <app-tag v-if="request.isPurchased" type="success">已采购</app-tag>
             <app-tag v-else type="primary">待采购</app-tag>
           </div>
 

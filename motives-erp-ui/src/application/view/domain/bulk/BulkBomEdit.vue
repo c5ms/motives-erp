@@ -161,8 +161,8 @@
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="80"/>
           <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="80"/>
           <el-table-column v-slot="{row}" align="center" label="采购完成" width="80">
-            <app-tag v-if="row.isCompleted" type="success" size="small">已完成</app-tag>
-            <app-tag v-else type="info" size="small">未完成</app-tag>
+            <app-tag v-if="row.isPurchased" type="success" size="small">已采购</app-tag>
+            <app-tag v-else type="info" size="small">待采购</app-tag>
           </el-table-column>
         </el-table>
       </app-panel>
