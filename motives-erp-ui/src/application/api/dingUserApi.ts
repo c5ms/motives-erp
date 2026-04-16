@@ -21,6 +21,10 @@ export default {
     return client.post(`user.saveUserRoles?dingUserId=${dingUserId}`, roleIds);
   },
 
+  saveUserPurchaseRoles(dingUserId: number, purchaseRoleIds: number[]) {
+    return client.post(`user.saveUserPurchaseRoles?dingUserId=${dingUserId}`, purchaseRoleIds);
+  },
+
   syncByUserId(userId: string) {
     return client.get<DingUserDto>('user.syncByUserId', { userId });
   },

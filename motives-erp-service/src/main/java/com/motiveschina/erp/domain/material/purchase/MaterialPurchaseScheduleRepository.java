@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -29,4 +28,6 @@ public interface MaterialPurchaseScheduleRepository extends DomainRepository<Mat
     void deleteByPurchaseOrder_Id(Long purchaseOrderId);
 
     List<MaterialPurchaseSchedule> findByContractEntryId(Long contractEntryId);
+
+    List<MaterialPurchaseSchedule> findByBulkMaterial_IdIn(List<Long> bulkMaterialIds);
 }

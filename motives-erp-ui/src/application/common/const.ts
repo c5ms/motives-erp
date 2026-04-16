@@ -28,6 +28,8 @@ export const SystemPages = {
   // 系统管理
   system_dept_mgr: 'system.dept.manager',
   system_role_mgr: 'system.role.manager',
+  system_purchase_role_mgr: 'system.purchase.role.manager',
+  system_purchase_role_auth_mgr: 'system.purchase.role.auth.manager',
   system_file_mgr: 'system.file.manager',
 
   // 审批管理

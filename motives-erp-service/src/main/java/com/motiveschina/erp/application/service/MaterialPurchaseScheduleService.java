@@ -29,6 +29,7 @@ import java.util.Optional;
 public class MaterialPurchaseScheduleService {
 
     private final PurchaseManager purchaseManager;
+    private final PurchaseRolePermissionService purchaseRolePermissionService;
 
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
@@ -49,6 +50,18 @@ public class MaterialPurchaseScheduleService {
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
+            .and(Objects.nonNull(query.getPurchaseRoleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id"), query.getPurchaseRoleId()))
+            .and(query.getPurchaseRoleIds() != null && !query.getPurchaseRoleIds().isEmpty(), (root, q, b) -> root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(query.getPurchaseRoleIds()))
+            .and(purchaseRolePermissionService.shouldFilterByPurchaseRole(), (root, q, b) -> {
+                var userPurchaseRoleIds = purchaseRolePermissionService.getCurrentUserPurchaseRoleIds();
+                if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
+                    return b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole));
+                }
+                return b.or(
+                    b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole)),
+                    root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(userPurchaseRoleIds)
+                );
+            })
             .getSpec();
         var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
         return page.map(materialPurchaseScheduleConverter::toDto);
@@ -72,6 +85,9 @@ public class MaterialPurchaseScheduleService {
         purchaseSchedule.setPurpose(MaterialPurchasePurpose.BULK);
         purchaseSchedule.setStyle(request.getStyle());
         purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
+        if (request.getBulkMaterial() != null) {
+            purchaseSchedule.setPurchaseRole(request.getBulkMaterial().getPurchaseRole());
+        }
         purchaseSchedule.tidy();
         purchaseSchedule.setMaterial(material);
         purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());

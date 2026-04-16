@@ -366,6 +366,9 @@ public class DeliveryRequestService {
             shipment.setIncoterms(contractIncoterms);
             shipment.setMaterial(item.getMaterial());
             shipment.setSupplier(item.getSupplier());
+            shipment.setBulkOrderId(item.getBulkOrder() != null ? item.getBulkOrder().getId() : null);
+            shipment.setCustomer(item.getCustomer());
+            shipment.setStyle(item.getStyle());
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
             shipment.setShipQuantity(item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO);
             shipment.tidy();

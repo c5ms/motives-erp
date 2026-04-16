@@ -1,11 +1,13 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkMaterialConverter;
-import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
+import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseRoleRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -26,6 +28,7 @@ public class BulkMaterialService {
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseRoleRepository purchaseRoleRepository;
 
     private final MaterialCalculator materialCalculator;
     private final BulkMaterialConverter bulkMaterialConverter;
@@ -76,6 +79,13 @@ public class BulkMaterialService {
                     bulkMaterial.setMaterial(null);
                 }
 
+                if (dto.getPurchaseRoleId() != null) {
+                    var purchaseRole = purchaseRoleRepository.require(dto.getPurchaseRoleId());
+                    bulkMaterial.setPurchaseRole(purchaseRole);
+                } else {
+                    bulkMaterial.setPurchaseRole(null);
+                }
+
                 if (!bulkMaterial.isSkuBased()) {
                     bulkMaterial.getSkuConfigs().clear();
                 } else {
@@ -99,6 +109,18 @@ public class BulkMaterialService {
             .toList();
 
         bulkMaterialRepository.saveAll(materials);
+
+        var materialIds = materials.stream().map(BulkMaterial::getId).toList();
+        var allSchedules = materialPurchaseScheduleRepository.findByBulkMaterial_IdIn(materialIds);
+        if (!allSchedules.isEmpty()) {
+            var materialPurchaseRoleMap = materials.stream()
+                .collect(Collectors.toMap(BulkMaterial::getId, BulkMaterial::getPurchaseRole));
+            for (MaterialPurchaseSchedule schedule : allSchedules) {
+                schedule.setPurchaseRole(materialPurchaseRoleMap.get(schedule.getBulkMaterial().getId()));
+            }
+            materialPurchaseScheduleRepository.saveAll(allSchedules);
+        }
+
         bulkBomGroupRepository.save(group);
         if (bom != null) {
             bom.markMrpDirty();

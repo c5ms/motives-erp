@@ -15,5 +15,9 @@ public interface BulkMaterialRepository extends DomainRepository<BulkMaterial, L
     @Query("select m from BulkMaterial m where m.bom.id = ?1 and m.status = 'CONFIRMED'")
     List<BulkMaterial> findByBomIdAndConfirmed(Long bomId);
 
+    long countByPurchaseRoleId(Long purchaseRoleId);
+
+    List<BulkMaterial> findByPurchaseRoleId(Long purchaseRoleId);
+
 }
 

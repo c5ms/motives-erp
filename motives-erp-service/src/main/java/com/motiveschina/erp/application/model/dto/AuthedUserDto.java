@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.model.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Schema(description = "认证用户信息")
 public class AuthedUserDto {
@@ -27,5 +29,11 @@ public class AuthedUserDto {
 
     @Schema(description = "手机号")
     private String mobile;
+
+    @Schema(description = "采购角色ID列表")
+    private List<Long> purchaseRoleIds;
+
+    @Schema(description = "采购角色列表")
+    private List<PurchaseRoleDto> purchaseRoles;
 
 }

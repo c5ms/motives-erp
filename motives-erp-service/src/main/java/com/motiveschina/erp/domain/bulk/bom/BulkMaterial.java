@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.sys.user.PurchaseRole;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -134,6 +135,13 @@ public class BulkMaterial extends AbstractDomainRoot {
      */
     @Column(name = "is_customer_specified")
     private boolean isCustomerSpecified = false;
+
+    /**
+     * 采购角色
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "purchase_role_id")
+    private PurchaseRole purchaseRole;
 
     public Optional<Long> getMaterialBySku(String skuCode) {
         if (!this.isSkuBased) {

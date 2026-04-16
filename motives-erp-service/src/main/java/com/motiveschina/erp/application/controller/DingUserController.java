@@ -52,6 +52,12 @@ public class DingUserController {
         dingUserService.saveUserRoles(dingUserId, roleIds);
     }
 
+    @Operation(summary = "保存用户采购角色")
+    @PostMapping("user.saveUserPurchaseRoles")
+    public void saveUserPurchaseRoles(@RequestParam Long dingUserId, @RequestBody List<Long> purchaseRoleIds) {
+        dingUserService.saveUserPurchaseRoles(dingUserId, purchaseRoleIds);
+    }
+
     @Operation(summary = "分页查询用户")
     @GetMapping("user.query")
     public PageResult<DingUserDto> query(@ParameterObject DingUserQuery query,

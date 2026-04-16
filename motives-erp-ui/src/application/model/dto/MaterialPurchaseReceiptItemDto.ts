@@ -1,4 +1,5 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
@@ -53,4 +54,5 @@ export interface MaterialPurchaseReceiptItemDto {
   distributions?: Array<MaterialPurchaseReceiptDistributionDto>;
   batchDate?: string;
   isShipped?: boolean;
+  company?: Partial<CompanyDto>;
 }

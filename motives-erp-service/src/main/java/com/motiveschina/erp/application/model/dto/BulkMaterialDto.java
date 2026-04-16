@@ -75,5 +75,11 @@ public class BulkMaterialDto {
 
     @Schema(description = "BOM ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bomId;
+
+    @Schema(description = "采购角色ID")
+    private Long purchaseRoleId;
+
+    @Schema(description = "采购角色信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseRoleDto purchaseRole;
 }
 

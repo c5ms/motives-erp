@@ -7,6 +7,8 @@ import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Schema(description = "采购合同查询条件")
 public class MaterialPurchaseContractQuery {
@@ -40,5 +42,6 @@ public class MaterialPurchaseContractQuery {
 
     @Schema(description = "是否已有收料单")
     private Boolean hasReceipt;
+
 }
 

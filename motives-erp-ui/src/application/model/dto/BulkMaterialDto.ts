@@ -1,5 +1,6 @@
 import type { BulkMaterialSkuConfigDto } from '@/application/model/dto/BulkMaterialSkuConfigDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { PurchaseRoleDto } from '@/application/model/dto/PurchaseRoleDto.ts';
 
 export interface BulkMaterialDto {
   id?: number;
@@ -22,4 +23,6 @@ export interface BulkMaterialDto {
   customerMaterialCode?: string;
   isCustomerSpecified?: boolean;
   bomId?: number;
+  purchaseRoleId?: number;
+  purchaseRole?: Partial<PurchaseRoleDto>;
 }

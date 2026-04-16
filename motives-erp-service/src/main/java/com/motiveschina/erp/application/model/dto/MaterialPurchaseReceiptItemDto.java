@@ -129,4 +129,7 @@ public class MaterialPurchaseReceiptItemDto {
 
     @Schema(description = "附加费用总额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalFeeAmount;
+
+    @Schema(description = "往来账户（公司抬头）", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo company;
 }

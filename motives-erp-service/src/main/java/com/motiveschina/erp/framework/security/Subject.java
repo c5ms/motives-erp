@@ -27,7 +27,8 @@ public class Subject implements Serializable {
         ANONYMOUS_SUBJECT_NICK_NAME,
         "",
         null,
-        ANONYMOUS_AUTHORITIES
+        ANONYMOUS_AUTHORITIES,
+        true
     );
 
     /**
@@ -60,6 +61,11 @@ public class Subject implements Serializable {
      */
     private LocalDateTime createAt = LocalDateTime.now();
 
+    /**
+     * 是否匿名用户
+     */
+    private boolean anonymous = false;
+
 
     public Subject() {
     }
@@ -70,10 +76,21 @@ public class Subject implements Serializable {
         this.avatar = avatar;
         this.principal = principal;
         this.permissions = permissions;
+        this.anonymous = ANONYMOUS_SUBJECT_NICK_NAME.equals(nick);
     }
 
-    public boolean isAnonymous() {
-        return ANONYMOUS_SUBJECT_NICK_NAME.equals(nick);
+    public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> permissions, boolean anonymous) {
+        this.userId = userId;
+        this.nick = nick;
+        this.avatar = avatar;
+        this.principal = principal;
+        this.permissions = permissions;
+        this.anonymous = anonymous;
+    }
+
+    public void setNick(String nick) {
+        this.nick = nick;
+        this.anonymous = ANONYMOUS_SUBJECT_NICK_NAME.equals(nick);
     }
 
     public void grant(String authority) {

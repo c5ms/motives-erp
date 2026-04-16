@@ -46,6 +46,13 @@ public class MaterialPurchaseShipmentConverter {
         dto.setIncoterms(shipment.getIncoterms());
         dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
         dto.setItemNo(shipment.getItemNo());
+        
+        if (shipment.getCustomer() != null) {
+            dto.setCustomer(modelMapper.map(shipment.getCustomer(), CustomerVo.class));
+        }
+        if (shipment.getStyle() != null) {
+            dto.setStyle(modelMapper.map(shipment.getStyle(), StyleVo.class));
+        }
 
         return dto;
     }

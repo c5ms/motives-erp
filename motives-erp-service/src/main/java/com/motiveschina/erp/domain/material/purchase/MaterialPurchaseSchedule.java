@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.domain.sys.user.PurchaseRole;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -124,6 +125,11 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     // 是否已出运完成
     @Column(name = "is_shipped", columnDefinition = "boolean default false")
     private Boolean isShipped = false;
+
+    // 采购角色（冗余字段，用于查询）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "purchase_role_id")
+    private PurchaseRole purchaseRole;
 
     // 根据采购申请创建采购项
 

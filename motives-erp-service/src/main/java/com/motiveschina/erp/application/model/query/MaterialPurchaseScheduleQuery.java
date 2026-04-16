@@ -4,6 +4,8 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleSta
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Schema(description = "物料采购计划查询条件")
 public class MaterialPurchaseScheduleQuery {
@@ -22,4 +24,10 @@ public class MaterialPurchaseScheduleQuery {
 
     @Schema(description = "款式ID")
     private Long styleId;
+
+    @Schema(description = "采购角色ID")
+    private Long purchaseRoleId;
+
+    @Schema(description = "采购角色ID列表")
+    private List<Long> purchaseRoleIds;
 }

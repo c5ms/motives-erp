@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.model.query;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Schema(description = "物料需求查询条件")
 public class MaterialRequestQuery {
@@ -30,4 +32,7 @@ public class MaterialRequestQuery {
 
     @Schema(description = "供应商ID")
     private Long supplierId;
+
+    @Schema(description = "采购角色ID列表")
+    private List<Long> purchaseRoleIds;
 }

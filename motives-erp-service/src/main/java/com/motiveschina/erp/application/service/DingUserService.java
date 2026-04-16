@@ -16,9 +16,14 @@ import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRole;
+import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRole;
 import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseRole;
+import com.motiveschina.erp.domain.sys.user.PurchaseRoleRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseRoleStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
@@ -49,6 +54,8 @@ public class DingUserService {
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final DingUserRoleRepository dingUserRoleRepository;
+    private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
+    private final PurchaseRoleRepository purchaseRoleRepository;
     private final DingUserConvertor dingUserConvertor;
 
     @Transactional(rollbackFor = Exception.class)
@@ -193,6 +200,24 @@ public class DingUserService {
             ur.setDingUserId(dingUserId);
             ur.setRoleId(roleId);
             dingUserRoleRepository.save(ur);
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void saveUserPurchaseRoles(Long dingUserId, List<Long> purchaseRoleIds) {
+        dingUserRepository.require(dingUserId);
+        dingUserPurchaseRoleRepository.deleteByDingUserId(dingUserId);
+        if (purchaseRoleIds != null && !purchaseRoleIds.isEmpty()) {
+            for (Long purchaseRoleId : purchaseRoleIds) {
+                PurchaseRole purchaseRole = purchaseRoleRepository.require(purchaseRoleId);
+                if (purchaseRole.getStatus() != PurchaseRoleStatus.ENABLED) {
+                    throw new IllegalArgumentException("采购角色 [" + purchaseRole.getName() + "] 未启用，无法分配");
+                }
+                DingUserPurchaseRole userPurchaseRole = new DingUserPurchaseRole();
+                userPurchaseRole.setDingUserId(dingUserId);
+                userPurchaseRole.setPurchaseRoleId(purchaseRoleId);
+                dingUserPurchaseRoleRepository.save(userPurchaseRole);
+            }
         }
     }
 

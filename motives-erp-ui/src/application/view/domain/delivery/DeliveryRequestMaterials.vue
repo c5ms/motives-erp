@@ -113,7 +113,7 @@
           <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
         </el-table-column>
         <el-table-column label="往来账户" width="140" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.contractEntry?.contract?.company?.name ?? '-' }}</template>
+          <template #default="{ row }">{{ row.company?.name ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="供应商" min-width="120" show-overflow-tooltip>
           <template #default="{ row }">{{ row.supplier?.shortName ?? row.supplier?.name ?? '-' }}</template>

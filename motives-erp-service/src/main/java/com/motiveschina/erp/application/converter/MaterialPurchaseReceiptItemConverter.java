@@ -54,6 +54,12 @@ public class MaterialPurchaseReceiptItemConverter {
             dto.setBulkOrderId(item.getBulkOrder().getId());
             dto.setBulkOrder(BeanUtil.copyProperties(item.getBulkOrder(), BulkOrderVo.class));
         }
+        if (item.getContractEntry() != null && item.getContractEntry().getContract() != null) {
+            var contract = item.getContractEntry().getContract();
+            if (contract.getCompany() != null) {
+                dto.setCompany(BeanUtil.copyProperties(contract.getCompany(), CompanyVo.class));
+            }
+        }
         
         dto.setFees(Collections.emptyList());
         

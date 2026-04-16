@@ -94,4 +94,10 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
 
+    @Schema(description = "采购角色ID")
+    private Long purchaseRoleId;
+
+    @Schema(description = "采购角色信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseRoleDto purchaseRole;
+
 }

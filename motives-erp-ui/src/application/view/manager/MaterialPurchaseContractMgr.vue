@@ -172,13 +172,15 @@
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
+import {useTemplateRef, onMounted, ref, watch} from "vue";
 import type {FormInstance} from "element-plus";
 import {Check, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
+import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
 import type {MaterialPurchaseContractDto} from '@/application/model/dto/MaterialPurchaseContractDto.ts';
 import type {MaterialPurchaseContractQuery} from '@/application/model/query/MaterialPurchaseContractQuery.ts';
+import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -212,6 +214,10 @@ const contractGridParams = useDataGridParams<MaterialPurchaseContractQuery>({})
 const contractCreator = useDataEditor<MaterialPurchaseContractDto>();
 const contractCreateForm = useTemplateRef<FormInstance>('ContractCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
+
+onMounted(() => {
+  queryContract()
+})
 
 const queryContract = async (reset: boolean = false) => {
   try {

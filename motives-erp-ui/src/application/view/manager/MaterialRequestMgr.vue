@@ -24,6 +24,11 @@
             <el-option label="否" :value="false"/>
           </el-select>
         </app-grid-param>
+        <app-grid-param label="采购角色">
+          <el-select v-model="materialPlanGridParams.query.purchaseRoleIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
+            <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id"/>
+          </el-select>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -135,8 +140,10 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
+import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
 import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import type {MaterialRequestQuery} from "@/application/model/query/MaterialRequestQuery"
+import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -153,13 +160,25 @@ import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialRequestSchedules from "@/application/view/domain/material/MaterialRequestSchedules.vue";
-import {ref} from "vue";
+import {onMounted, ref, watch} from "vue";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
 
+const auth = useAuthentication();
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
 const requestScheduler = useDataEditor<MaterialRequestDto>();
+const purchaseRoles = ref<PurchaseRoleDto[]>([]);
+
+const loadPurchaseRoles = async () => {
+  const result = await purchaseRoleApi.list();
+  purchaseRoles.value = result;
+};
+
+onMounted(() => {
+  loadPurchaseRoles()
+})
 
 const queryMaterialPlan = async (reset: boolean = false) => {
   try {
@@ -172,15 +191,26 @@ const queryMaterialPlan = async (reset: boolean = false) => {
   }
 };
 
+const isFirstLoad = ref(true)
+
+watch(() => auth.user, (user) => {
+  if (user?.purchaseRoleIds && user.purchaseRoleIds.length > 0 && !auth.isAnonymous && !auth.subject.permissions?.includes('ROLE_admin')) {
+    if (!materialPlanGridParams.query.purchaseRoleIds || materialPlanGridParams.query.purchaseRoleIds.length === 0) {
+      materialPlanGridParams.query.purchaseRoleIds = user.purchaseRoleIds
+    }
+  }
+  if (isFirstLoad.value) {
+    isFirstLoad.value = false
+    queryMaterialPlan()
+  }
+}, { immediate: true })
+
 const handleOpenScheduler = (row: MaterialRequestDto) => {
   requestScheduler.edit(row)
 };
 
 const handleSchedulerClose = () => {
-  // 先关闭弹窗，再异步清理 data，避免关闭过程 slot 变空导致 vnode 异常
   requestScheduler.isVisible = false;
   setTimeout(() => requestScheduler.close(), 0);
 };
-
-queryMaterialPlan();
 </script>
