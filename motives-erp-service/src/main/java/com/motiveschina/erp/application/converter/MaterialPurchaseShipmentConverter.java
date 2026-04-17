@@ -29,7 +29,13 @@ public class MaterialPurchaseShipmentConverter {
             .orElse(null);
         var dto = modelMapper.map(shipment, MaterialPurchaseShipmentDto.class)
             .setReceiptItemId(receiptItem != null ? receiptItem.getId() : null)
-            .setReceiptItem(Optional.ofNullable(receiptItem).map(d -> modelMapper.map(d, MaterialPurchaseReceiptItemVo.class)).orElse(null))
+            .setReceiptItem(Optional.ofNullable(receiptItem).map(d -> {
+                var vo = modelMapper.map(d, MaterialPurchaseReceiptItemVo.class);
+                if (d.getReceipt() != null && d.getReceipt().getNo() != null) {
+                    vo.setReceiptNo(d.getReceipt().getNo().toString());
+                }
+                return vo;
+            }).orElse(null))
             .setContractId(contract != null ? contract.getId() : null)
             .setContract(Optional.ofNullable(contract).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(shipment.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));

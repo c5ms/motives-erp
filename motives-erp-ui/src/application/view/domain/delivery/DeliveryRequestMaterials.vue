@@ -12,6 +12,9 @@
       <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>
     </template>
     <el-table :data="materialsList" border empty-text="暂无采购物料出运" row-key="id" show-overflow-tooltip>
+      <el-table-column label="收料单号" width="120">
+        <template #default="{ row }">{{ row.receiptItem?.receiptNo ?? '-' }}</template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
       <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
       <el-table-column label="往来账户" prop="company.name" width="140" show-overflow-tooltip/>
@@ -109,6 +112,9 @@
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableReceiptItems">刷新</el-button>
       <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialPurchaseReceiptItemDto[]) => selectedReceiptItems = rows">
         <el-table-column align="center" type="selection" width="55"/>
+        <el-table-column label="收料单号" width="120">
+          <template #default="{ row }">{{ row.receiptNo ?? '-' }}</template>
+        </el-table-column>
         <el-table-column label="物料" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
         </el-table-column>

@@ -15,6 +15,9 @@ public class MaterialPurchaseReceiptItemVo {
     @Schema(description = "收料单ID")
     private Long receiptId;
 
+    @Schema(description = "收料单编号")
+    private String receiptNo;
+
     @Schema(description = "合同条目ID")
     private Long contractEntryId;
 
