@@ -15,6 +15,8 @@ export interface MaterialLedgerDto {
   customerId?: number
   styleId?: number
   bulkOrderId?: number
+  buyerId?: number
+  isOverseas?: boolean
   material?: Partial<MaterialDto>
   supplier?: Partial<SupplierDto>
   factory?: Partial<FactoryDto>
@@ -29,6 +31,7 @@ export interface MaterialLedgerDto {
   productionSchedule?: { id?: number; no?: string }
   bulkOrder?: { id?: number; orderNo?: string; styleNo?: string }
   contract?: { id?: number; no?: string }
+  buyer?: { id?: number; name?: string; shortName?: string }
   businessDate?: string
   settledUnitPrice?: number
   invoiceUnitPrice?: number

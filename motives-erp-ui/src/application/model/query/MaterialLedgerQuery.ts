@@ -4,4 +4,6 @@ export interface MaterialLedgerQuery {
   supplierId?: number
   customerId?: number
   factoryId?: number
+  buyerId?: number
+  isOverseas?: boolean
 }
