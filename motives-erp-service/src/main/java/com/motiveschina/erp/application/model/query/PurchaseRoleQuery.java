@@ -6,9 +6,6 @@ import lombok.Data;
 @Data
 @Schema(description = "采购角色查询条件")
 public class PurchaseRoleQuery {
-    @Schema(description = "角色编码")
-    private String code;
-
     @Schema(description = "角色名称模糊")
     private String name;
 }

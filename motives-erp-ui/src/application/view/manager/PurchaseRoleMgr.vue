@@ -2,11 +2,6 @@
   <app-page>
     <app-grid-view :grid="purchaseRoleGrid" pagination query-form-label-width="5em" show-query-form use-auto-height @query="queryPurchaseRole">
       <template #form>
-        <app-grid-param label="角色编码">
-          <el-input v-model="purchaseRoleGridParams.query.code" clearable placeholder="精确匹配">
-            <template #prepend>等于</template>
-          </el-input>
-        </app-grid-param>
         <app-grid-param label="角色名称">
           <el-input v-model="purchaseRoleGridParams.query.name" clearable placeholder="包含">
             <template #prepend>包含</template>
@@ -26,7 +21,6 @@
       <template #data>
         <el-table :data="purchaseRoleGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="right" width="70"/>
-          <el-table-column label="角色编码" prop="code" width="120"/>
           <el-table-column label="角色名称" prop="name" width="150" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="描述" prop="description" min-width="200"/>
           <el-table-column label="状态" prop="status" width="80" align="center">
@@ -62,9 +56,6 @@
         <template #default>
           <div class="p-4 space-y-4">
             <el-form ref="purchaseRoleFormRef" :model="purchaseRoleEditor.data" label-width="6em" @submit.prevent>
-              <el-form-item label="角色编码" prop="code" :rules="[{ required: true, message: '角色编码必填' }]">
-                <el-input v-model.trim="purchaseRoleEditor.data.code" clearable maxlength="50" placeholder="角色编码（唯一标识）"/>
-              </el-form-item>
               <el-form-item label="角色名称" prop="name" :rules="[{ required: true, message: '角色名称必填' }]">
                 <el-input v-model.trim="purchaseRoleEditor.data.name" clearable maxlength="100" placeholder="角色显示名称"/>
               </el-form-item>
@@ -158,7 +149,7 @@ const queryPurchaseRole = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  purchaseRoleEditor.edit({code: "", name: "", description: "", status: "DRAFT"});
+  purchaseRoleEditor.edit({name: "", description: "", status: "DRAFT"});
 };
 
 const handleEdit = async (row: PurchaseRoleDto) => {

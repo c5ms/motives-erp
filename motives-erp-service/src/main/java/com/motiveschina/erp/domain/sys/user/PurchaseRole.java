@@ -13,9 +13,6 @@ import lombok.experimental.FieldNameConstants;
 @FieldNameConstants
 public class PurchaseRole extends AbstractDomainRoot {
 
-    @Column(name = "code", unique = true, length = 50, nullable = false)
-    private String code;
-
     @Column(name = "name", length = 100, nullable = false)
     private String name;
 

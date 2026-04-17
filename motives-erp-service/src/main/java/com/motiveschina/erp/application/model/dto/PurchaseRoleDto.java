@@ -8,9 +8,6 @@ import lombok.Data;
 public class PurchaseRoleDto {
     private Long id;
 
-    @Schema(description = "角色编码")
-    private String code;
-
     @Schema(description = "角色名称")
     private String name;
 

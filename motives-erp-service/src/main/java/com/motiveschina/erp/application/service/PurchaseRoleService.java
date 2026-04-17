@@ -38,8 +38,6 @@ public class PurchaseRoleService {
         var entity = Optional.ofNullable(dto.getId())
             .map(purchaseRoleRepository::require)
             .orElseGet(PurchaseRole::new);
-        AssertionUtils.must(purchaseRoleRepository.findByIdIsNotAndCode(dto.getId(), dto.getCode()).isEmpty(), "角色编码已存在");
-        entity.setCode(dto.getCode());
         entity.setName(dto.getName());
         entity.setDescription(dto.getDescription());
         if (entity.getStatus() == null) {
@@ -115,7 +113,6 @@ public class PurchaseRoleService {
     @Transactional(readOnly = true)
     public Page<PurchaseRoleDto> query(PurchaseRoleQuery query, Pageable pageable) {
         var spec = Specifications.query(PurchaseRole.class)
-            .and(StringUtils.isNotBlank(query.getCode()), (root, q, b) -> b.equal(root.get(PurchaseRole.Fields.code), query.getCode()))
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(PurchaseRole.Fields.name), "%" + query.getName() + "%"))
             .getSpec();
         return purchaseRoleRepository.findAll(spec, pageable).map(purchaseRoleConverter::toDto);

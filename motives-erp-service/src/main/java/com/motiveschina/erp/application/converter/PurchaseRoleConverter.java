@@ -21,7 +21,6 @@ public class PurchaseRoleConverter {
         if (dto == null) return null;
         var entity = new PurchaseRole();
         entity.setId(dto.getId());
-        entity.setCode(dto.getCode());
         entity.setName(dto.getName());
         entity.setDescription(dto.getDescription());
         return entity;
