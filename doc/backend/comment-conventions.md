@@ -12,187 +12,7 @@
 | **注释时机** | 只注释复杂业务逻辑、非直观代码、公开API、业务规则 |
 | **避免冗余** | 不翻译代码、不注释显而易见的逻辑 |
 
----
-
-## 一、类级别注释
-
-### 1.1 基本原则
-
-类注释应简洁明了，只描述业务定位和核心职责范围，不需要具体的功能细节。
-
-### 1.2 基本结构
-
-```java
-/**
- * [业务名称]管理器
- * 职责：[一句话描述核心职责范围]
- */
-```
-
-> 完整示例见第七节。
-
----
-
-## 二、方法级别注释
-
-### 2.1 公开方法注释
-
-```java
-/**
- * [方法业务名称]
- * <p>
- * 场景：[什么情况下调用此方法]
- * <br>
- * 流程：[关键步骤，用 → 连接]
- * </p>
- */
-public void syncMaterialImportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-```
-
-> 完整示例见第七节。
-
-### 2.2 私有方法注释
-
-```java
-/**
- * [方法目的]
- * <p>
- * 规则：[关键业务规则]
- * </p>
- */
-private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
-    // ...
-}
-```
-
-> 完整示例见第七节。
-
----
-
-## 三、代码块注释
-
-### 3.1 步骤标注
-
-在多步骤的方法中，标注关键步骤：
-
-```java
-public void recalculateTotalAmount(PaymentRequest paymentRequest) {
-    if (paymentRequest.isAdvancePayment()) {
-        return;
-    }
-
-    BigDecimal gross = BigDecimal.ZERO;
-
-    // 1. 采购结算单金额合计
-    gross = gross.add(materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-        .stream()
-        .map(MaterialPurchaseSettlement::getTotalAmount)
-        .filter(Objects::nonNull)
-        .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-    // 2. 加工结算单金额合计
-    gross = gross.add(productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-        .stream()
-        .map(ProductionSettlement::getTotalAmount)
-        .filter(Objects::nonNull)
-        .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-    // 3. 物流部门费用合计
-    // ...
-
-    // 4. 船务结算单金额合计
-    // ...
-
-    // 5. 计算预付款抵扣（仅采购/加工）
-    BigDecimal offsetSum = calculateAdvanceOffset(paymentRequest);
-
-    // 6. 计算净金额：结算合计 − 预付抵扣
-    BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-    if (net.compareTo(BigDecimal.ZERO) < 0) {
-        throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
-    }
-    paymentRequest.setTotalAmount(net);
-}
-```
-
-### 3.2 业务规则说明
-
-在关键业务逻辑处，用行内注释说明规则：
-
-```java
-// expConsumeQty 历史上允许出现负数（用于对账回退/补录），保持原逻辑不做 clamp
-BigDecimal updatedConsume = adjust(dec0(img.getExpConsumeQty()), consumeQty, rollback, false);
-```
-
-```java
-// 规则：过滤钉钉API返回的字符串"null"（非Java null）
-if (formValue != null && !"null".equals(formValue.getValue())) {
-    // ...
-}
-```
-
-```java
-// 规则：开票金额 ≈ 结算金额（误差≤0.01） → FULL
-if (Math.abs(invoicedAmount.subtract(settledAmount).doubleValue()) <= 0.01) {
-    return MaterialPurchaseReceiptInvoiceStatus.FULL;
-}
-```
-
----
-
-## 四、分隔符使用
-
-### 4.1 方法分组
-
-使用分隔符对方法进行逻辑分组：
-
-```java
-// ==================== 公开方法（对外接口） ====================
-
-public void syncMaterialImportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-
-public void syncBulkExportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-
-// ==================== 私有方法（内部实现） ====================
-
-private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
-    // ...
-}
-```
-
-### 4.2 业务场景分组
-
-```java
-// ==================== 排产申请 ====================
-
-public void createScheduleForOrder(BulkOrder order) {
-    // ...
-}
-
-// ==================== 生产报告 ====================
-
-public void submitProductionReport(ProductionReport report) {
-    // ...
-}
-
-// ==================== 发货状态 ====================
-
-public void syncDeliveryStatus(DeliveryBooking booking) {
-    // ...
-}
-```
-
----
-
-## 五、注释原则
-
-### 5.1 写什么
+### 写什么
 
 | 类型 | 写什么 | 示例 |
 |------|--------|------|
@@ -202,7 +22,7 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 | 触发场景 | 调用链路 | "发票匹配生效 → syncInvoiceSurplus → InvoiceMatchRequestService" |
 | 业务概念 | 领域知识 | "台账 = 收料明细的结算记录" |
 
-### 5.2 不写什么
+### 不写什么
 
 | 类型 | 不写什么 | 反例 | 正确做法 |
 |------|----------|------|----------|
@@ -211,7 +31,7 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 | 技术细节 | 实现细节 | "// 使用Stream API进行过滤" | 只在必要时说明技术选择原因 |
 | TODO | 未完成的工作 | "// TODO: 优化性能" | 使用 TODO 注解或 Issue 跟踪 |
 
-### 5.3 注释时机
+### 注释时机
 
 | 场景 | 是否需要注释 | 原因 |
 |------|--------------|------|
@@ -225,9 +45,7 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 
 ---
 
-## 六、注释检查清单
-
-按以下清单检查注释质量：
+## 检查清单
 
 - [ ] 类注释是否包含职责描述？
 - [ ] 公开方法是否说明业务场景和流程？
@@ -240,9 +58,9 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 
 ---
 
-## 七、完整示例
+## 完整示例
 
-### 7.1 Manager 类示例
+### Manager 类示例
 
 ```java
 /**
@@ -313,7 +131,7 @@ public class PaymentManager {
 }
 ```
 
-### 7.2 Service 类示例
+### Service 类示例
 
 ```java
 /**
