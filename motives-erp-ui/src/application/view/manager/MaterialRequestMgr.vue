@@ -24,7 +24,7 @@
             <el-option label="否" :value="false"/>
           </el-select>
         </app-grid-param>
-        <app-grid-param label="采购角色">
+        <app-grid-param label="采购组">
           <el-select v-model="materialPlanGridParams.query.purchaseRoleIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
             <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id"/>
           </el-select>

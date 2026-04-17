@@ -146,7 +146,7 @@
                        show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="采购角色" width="150" align="center">
+      <el-table-column v-slot="{row}" label="采购组" width="150" align="center">
         <el-select v-if="row.isEditing" v-model="row.item.purchaseRoleId" class="w-full" clearable placeholder="请选择" @change="markChanged(row)">
           <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id!"/>
         </el-select>
@@ -226,7 +226,7 @@ const loadPurchaseRoles = async () => {
   try {
     purchaseRoles.value = await purchaseRoleApi.list()
   } catch (e) {
-    console.error('加载采购角色列表失败', e)
+    console.error('加载采购组列表失败', e)
   }
 }
 

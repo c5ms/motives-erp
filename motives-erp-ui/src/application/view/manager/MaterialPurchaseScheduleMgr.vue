@@ -15,7 +15,7 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseScheduleStatus" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="采购角色">
+        <app-grid-param label="采购组">
           <el-select v-model="scheduleGridParams.query.purchaseRoleIds" multiple clearable placeholder="全部">
             <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id!"/>
           </el-select>
@@ -60,7 +60,7 @@
           <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
           <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
           <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
-          <el-table-column label="采购角色" prop="purchaseRole.name" width="100" align="center"/>
+          <el-table-column label="采购组" prop="purchaseRole.name" width="100" align="center"/>
           <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
@@ -139,7 +139,7 @@ const loadPurchaseRoles = async () => {
   try {
     purchaseRoles.value = await purchaseRoleApi.list()
   } catch (e) {
-    console.error('加载采购角色列表失败', e)
+    console.error('加载采购组列表失败', e)
   }
 }
 

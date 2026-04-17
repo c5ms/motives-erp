@@ -43,7 +43,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="purchaseRoleEditor" height="400px" title="采购角色" width="600px">
+    <app-editor-window :editor="purchaseRoleEditor" height="400px" title="采购组" width="600px">
       <app-editor-view :editor="purchaseRoleEditor" show-logs @save="savePurchaseRole">
         <template #buttons>
           <el-button-group>
@@ -68,17 +68,17 @@
       </app-editor-view>
     </app-editor-window>
 
-    <el-dialog v-model="replacementDialogVisible" title="选择替代采购角色" width="500px">
+    <el-dialog v-model="replacementDialogVisible" title="选择替代采购组" width="500px">
       <div class="space-y-4">
         <div class="text-orange-600">
-          该采购角色已分配给 {{ materialCount }} 个物料，禁用前需要选择一个替代采购角色来接管这些物料。
+          该采购组已分配给 {{ materialCount }} 个物料，禁用前需要选择一个替代采购组来接管这些物料。
         </div>
         <div v-if="availableReplacementRoles.length === 0" class="text-red-600">
-          没有可用的替代采购角色。请先启用其他采购角色，或将物料分配给其他角色后再禁用此角色。
+          没有可用的替代采购组。请先启用其他采购组，或将物料分配给其他角色后再禁用此角色。
         </div>
         <el-form v-else label-width="100px">
-          <el-form-item label="替代采购角色" required>
-            <el-select v-model="replacementRoleId" class="w-full" placeholder="请选择替代采购角色">
+          <el-form-item label="替代采购组" required>
+            <el-select v-model="replacementRoleId" class="w-full" placeholder="请选择替代采购组">
               <el-option v-for="role in availableReplacementRoles" :key="role.id" :label="role.name" :value="role.id!"/>
             </el-select>
           </el-form-item>
@@ -133,7 +133,7 @@ const loadAllPurchaseRoles = async () => {
   try {
     allPurchaseRoles.value = await purchaseRoleApi.list();
   } catch (e) {
-    console.error('加载采购角色列表失败', e);
+    console.error('加载采购组列表失败', e);
   }
 };
 
@@ -156,7 +156,7 @@ const handleEdit = async (row: PurchaseRoleDto) => {
   try {
     const detail = await purchaseRoleApi.getById(row.id!);
     if (!detail) {
-      purchaseRoleEditor.addError(new Error("采购角色不存在"));
+      purchaseRoleEditor.addError(new Error("采购组不存在"));
       return;
     }
     purchaseRoleEditor.edit(detail);
@@ -182,7 +182,7 @@ const savePurchaseRole = async () => {
 
 const handleEnable = async (row: PurchaseRoleDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定要启用该采购角色吗？");
+  await Notifier.messageConfirm("确定要启用该采购组吗？");
   try {
     purchaseRoleEditor.startWriting();
     const resp = await purchaseRoleApi.enable(row.id);
@@ -213,7 +213,7 @@ const handleDisable = async (row: PurchaseRoleDto) => {
     console.error('查询物料数量失败', e);
   }
   
-  await Notifier.messageConfirm("确定要禁用该采购角色吗？");
+  await Notifier.messageConfirm("确定要禁用该采购组吗？");
   try {
     purchaseRoleEditor.startWriting();
     const resp = await purchaseRoleApi.disable(row.id);
@@ -247,12 +247,12 @@ const confirmDisableWithReplacement = async () => {
 };
 
 const deletePurchaseRole = async (row: PurchaseRoleDto) => {
-  await Notifier.messageConfirm("确定要删除该采购角色吗？");
+  await Notifier.messageConfirm("确定要删除该采购组吗？");
   try {
     purchaseRoleEditor.startWriting();
     await purchaseRoleApi.delete(row.id!);
     await queryPurchaseRole();
-    purchaseRoleEditor.addWarning("采购角色已删除");
+    purchaseRoleEditor.addWarning("采购组已删除");
     purchaseRoleEditor.close();
   } catch (e) {
     purchaseRoleEditor.addError(e as Error);

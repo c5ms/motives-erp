@@ -90,8 +90,8 @@ export default createApplication({
       children: [
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
         {label: "角色管理", name: SystemPages.system_role_mgr, path: "/RoleMgr", component: RoleMgr},
-        {label: "采购角色", name: SystemPages.system_purchase_role_mgr, path: "/PurchaseRoleMgr", component: PurchaseRoleMgr},
-        {label: "采购角色授权", name: SystemPages.system_purchase_role_auth_mgr, path: "/PurchaseRoleAuthMgr", component: PurchaseRoleAuthMgr},
+        {label: "采购组", name: SystemPages.system_purchase_role_mgr, path: "/PurchaseRoleMgr", component: PurchaseRoleMgr},
+        {label: "采购组授权", name: SystemPages.system_purchase_role_auth_mgr, path: "/PurchaseRoleAuthMgr", component: PurchaseRoleAuthMgr},
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
