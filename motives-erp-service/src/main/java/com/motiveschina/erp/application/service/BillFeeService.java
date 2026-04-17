@@ -40,6 +40,7 @@ public class BillFeeService {
             .and(query.getSupplierId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.supplier).get("id"), query.getSupplierId()))
             .and(query.getUserId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.userId), query.getUserId()))
             .and(query.getDeptId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.deptId), query.getDeptId()))
+            .and(query.getBulkOrderId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.bulkOrderId), query.getBulkOrderId()))
             .getSpec();
         return billFeeRepository.findAll(spec, pageable).map(converter::toDto);
     }

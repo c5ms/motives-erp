@@ -18,12 +18,4 @@ public class RoleConverter {
         return dto;
     }
 
-    public Role toEntity(RoleDto dto) {
-        if (dto == null) return null;
-        var entity = new Role();
-        entity.setId(dto.getId());
-        entity.setName(dto.getName());
-        entity.setPermissions(dto.getPermissions() == null ? new ArrayList<>() : new ArrayList<>(dto.getPermissions()));
-        return entity;
-    }
 }

@@ -194,6 +194,8 @@ public class ProductionContractService {
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
         AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
         for (ProductionSchedule schedule : schedules) {
+            AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE,
+                "只有生效状态的排产可以签合同。请先提交排产");
             AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), contract.getProductionFactory().getId()), "加工厂不一致，无法加入合同");
             AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
             productionManager.bindScheduleToContract(schedule, contract, contract.getPaymentCurrency());

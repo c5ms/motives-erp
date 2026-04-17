@@ -8,6 +8,7 @@ export interface BillFeeQuery {
   supplierId?: number;
   userId?: number;
   deptId?: number;
+  bulkOrderId?: number;
 }
 
 const billFeeApi = {

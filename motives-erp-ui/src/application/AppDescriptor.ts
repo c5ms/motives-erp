@@ -62,12 +62,11 @@ import ProcurementOverview from "@/application/view/analysis/ProcurementOverview
 import ProductionOverview from "@/application/view/analysis/ProductionOverview.vue";
 import ShipmentOverview from "@/application/view/analysis/ShipmentOverview.vue";
 import CostOverview from "@/application/view/analysis/CostOverview.vue";
-import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCenter.vue";
+
 import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
 import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
 import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMgr.vue";
-import FrontendModelGenerateMgr from "@/application/view/manager/FrontendModelGenerateMgr.vue";
 import InvoiceMgr from "@/application/view/manager/InvoiceMgr.vue";
 import InvoiceMatchRequestMgr from "@/application/view/manager/InvoiceMatchRequestMgr.vue";
 import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue";
@@ -103,7 +102,6 @@ export default createApplication({
         {label: "汇率管理", name: SystemPages.exchange_rate_mgr, path: "/ExchangeRateMgr", component: ExchangeRateMgr, icon: markRaw(Coin)},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
-        {label: "运维开发", name: "frontend_model_generate_mgr", path: "/FrontendModelGenerateMgr", component: FrontendModelGenerateMgr},
       ]
     },
     {
@@ -234,10 +232,9 @@ export default createApplication({
         {label: "经营分析", name: SystemPages.business_analysis, path: "/BusinessAnalysis", component: Analysis},
         {label: "在手跟单一览", name: SystemPages.order_tracking_overview, path: "/OrderTrackingOverview", component: OrderTrackingOverview},
         {label: "在手采购一览", name: SystemPages.procurement_overview, path: "/ProcurementOverview", component: ProcurementOverview},
-        {label: "在手生产一览", name: SystemPages.production_overview, path: "/ProductionOverview", component: ProductionOverview},
+        {label: "生产一览", name: SystemPages.production_overview, path: "/ProductionOverview", component: ProductionOverview},
         {label: "在手出运一览", name: SystemPages.shipment_overview, path: "/ShipmentOverview", component: ShipmentOverview},
         {label: "费用情况一览", name: SystemPages.cost_overview, path: "/CostOverview", component: CostOverview},
-        {label: "物料档案查询", name: SystemPages.material_search_center, path: "/MaterialSearchCenter", component: MaterialSearchCenter},
       ]
     },
 

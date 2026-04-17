@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -23,6 +24,10 @@ import com.motiveschina.erp.domain.production.schedule.ProductionScheduleReposit
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
+import com.motiveschina.erp.application.model.command.SplitScheduleCommand;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +54,7 @@ public class ProductionManager {
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final FactoryRepository factoryRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final MaterialCalculator materialCalculator;
 
@@ -74,6 +80,64 @@ public class ProductionManager {
 
         order.setProductionStatus(CompleteStatus.PENDING);
         bulkOrderRepository.save(order);
+    }
+
+    /**
+     * 创建空白排产（拆分快捷入口）
+     * 
+     * 业务规则：
+     * 1. 仅 DRAFT 状态允许拆分（防止绕过调厂审批）
+     * 2. 创建空白排产，继承订单信息，状态为 DRAFT
+     * 3. 所有数量设为 0，工厂/交期/单价为空
+     * 4. 用户后续通过"编辑"按钮填写排产信息
+     * 
+     * 注意：此方法创建独立排产，不扣减原排产数量
+     */
+    public ProductionSchedule createEmptySchedule(Long scheduleId) {
+
+        var originalSchedule = productionScheduleRepository.require(scheduleId);
+        
+        AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
+            "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
+        
+        var bulkOrder = originalSchedule.getBulkOrder();
+
+        var newSchedule = ProductionSchedule.create(bulkOrder);
+
+        for (var item : newSchedule.getItems()) {
+            item.setScheduleQty(0);
+        }
+
+        newSchedule.tidy();
+        productionScheduleRepository.save(newSchedule);
+
+        return newSchedule;
+    }
+
+    /**
+     * 提交排产
+     * 
+     * 业务规则：
+     * 1. 只有 DRAFT 状态可以提交
+     * 2. 必填字段校验：工厂、交期、单价、数量 > 0
+     * 3. 状态变更：DRAFT → EFFECTIVE
+     * 
+     * 提交后排产生效，禁止拆分（必须走调厂流程）
+     */
+    public void submitSchedule(Long scheduleId) {
+        var schedule = productionScheduleRepository.require(scheduleId);
+        
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT,
+            "只有草稿状态的排产可以提交");
+        AssertionUtils.must(schedule.getFactory() != null, "请先设置排产工厂");
+        AssertionUtils.must(schedule.getDeliveryDate() != null, "请先设置工厂交期");
+        AssertionUtils.must(schedule.getUnitPrice() != null, "请先设置加工单价");
+        AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, 
+            "请先设置排产数量");
+        
+        schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
     }
 
     // ==================== 生产报告 ====================
@@ -144,13 +208,41 @@ public class ProductionManager {
         if (bulkShipmentRepository.existsByProductionScheduleIdAndStatus(
             schedule.getId(), BulkShipmentStatus.EFFECTIVE)) {
             schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
-
-            var bulkOrder = schedule.getBulkOrder();
-            bulkOrder.setStatus(BulkOrderStatus.DELIVERED);
-            bulkOrderRepository.save(bulkOrder);
         }
 
         productionScheduleRepository.save(schedule);
+
+        syncOrderDeliveryStatus(schedule.getBulkOrder());
+    }
+
+    /**
+     * 同步订单发货状态
+     * 根据所有排产的发货状态计算订单的发货进度
+     */
+    public void syncOrderDeliveryStatus(BulkOrder order) {
+        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+
+        if (allSchedules.isEmpty()) {
+            order.setDeliveryStatus(CompleteStatus.PENDING);
+            bulkOrderRepository.save(order);
+            return;
+        }
+
+        boolean allCompleted = allSchedules.stream()
+            .allMatch(s -> s.getDeliveryStatus() == CompleteStatus.COMPLETED);
+
+        boolean anyOngoing = allSchedules.stream()
+            .anyMatch(s -> s.getDeliveryStatus() == CompleteStatus.ONGOING);
+
+        if (allCompleted) {
+            order.setDeliveryStatus(CompleteStatus.COMPLETED);
+        } else if (anyOngoing) {
+            order.setDeliveryStatus(CompleteStatus.ONGOING);
+        } else {
+            order.setDeliveryStatus(CompleteStatus.PENDING);
+        }
+
+        bulkOrderRepository.save(order);
     }
 
     // ==================== 合同文件 ====================
@@ -236,9 +328,11 @@ public class ProductionManager {
 
     /**
      * 撤销调厂，恢复原排产状态
+     * 
+     * 业务规则：
      * 1. 验证新排产无生产数据和合同关联
      * 2. 删除新排产
-     * 3. 恢复原排产状态
+     * 3. 恢复原排产状态为 EFFECTIVE（根据合同状态可能变为 CONTRACTED）
      */
     public void revokeScheduleTransfer(ProductionSchedule fromSchedule, ProductionSchedule toSchedule) {
         AssertionUtils.must(productionReportRepository.findByScheduleId(toSchedule.getId()).isEmpty(),
@@ -248,7 +342,7 @@ public class ProductionManager {
 
         productionScheduleRepository.delete(toSchedule);
 
-        fromSchedule.setStatus(ProductionScheduleStatus.CONTRACT_EFFECTIVE);
+        fromSchedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
         fromSchedule.tidy();
         productionScheduleRepository.save(fromSchedule);
     }

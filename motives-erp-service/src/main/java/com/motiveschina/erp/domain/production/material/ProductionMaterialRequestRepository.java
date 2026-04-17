@@ -48,4 +48,13 @@ public interface ProductionMaterialRequestRepository extends DomainRepository<Pr
 
     List<ProductionMaterialRequest> findByBulkBom_Id(Long bulkBomId);
 
+    @Query("SELECT r FROM ProductionMaterialRequest r " +
+           "WHERE r.material.id = :materialId " +
+           "AND r.schedule.bulkOrder.id IN :bulkOrderIds " +
+           "AND (r.isReady IS NULL OR r.isReady = false) " +
+           "ORDER BY r.id ASC")
+    List<ProductionMaterialRequest> findByMaterialIdAndBulkOrderIds(
+        @Param("materialId") Long materialId,
+        @Param("bulkOrderIds") List<Long> bulkOrderIds);
+
 }

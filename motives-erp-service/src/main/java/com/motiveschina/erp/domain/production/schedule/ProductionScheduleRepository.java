@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
@@ -19,8 +20,12 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
 
     List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
 
+    Optional<ProductionSchedule> findByBulkOrderIdAndFactoryId(Long bulkOrderId, Long factoryId);
+
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
 
     @Query("SELECT COUNT(s) FROM ProductionSchedule s WHERE s.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
+
+    long countByBulkOrderId(Long bulkOrderId);
 }

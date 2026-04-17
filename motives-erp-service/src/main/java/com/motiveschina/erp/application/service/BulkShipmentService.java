@@ -159,7 +159,7 @@ public class BulkShipmentService {
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listAvailableSchedules() {
-        var schedules = productionScheduleRepository.findByStatus(ProductionScheduleStatus.CONTRACT_EFFECTIVE);
+        var schedules = productionScheduleRepository.findByStatus(ProductionScheduleStatus.CONTRACTED);
         return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
     }
 

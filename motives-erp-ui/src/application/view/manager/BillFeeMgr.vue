@@ -6,6 +6,12 @@
         <app-grid-param label="单据编号">
           <el-input v-model="params.query.no" clearable placeholder="请输入单据编号" />
         </app-grid-param>
+        <app-grid-param label="费用类型">
+          <app-dict-select v-model="params.query.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="全部" class="w-full" />
+        </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BillFeeStatus" clearable placeholder="全部" class="w-full" />
+        </app-grid-param>
         <app-grid-param label="付款方">
           <company-select v-model="params.query.companyId" clearable placeholder="全部" />
         </app-grid-param>
@@ -79,61 +85,27 @@
             width="120"
             :formatter="appGridFormatter.dict(BizDictionary.FeeType)"
           />
-          <el-table-column
-            label="币种"
-            prop="currency"
-            width="80"
-            align="center"
-            :formatter="appGridFormatter.dict(BizDictionary.Currency)"
-          />
-          <el-table-column label="金额" prop="amount" width="120" align="right" v-slot="{ row }">
-            <span>
+          <el-table-column label="金额" prop="amount" width="130" align="right" v-slot="{ row }">
+            <span class="font-medium">
               {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.default_currency }) }}
             </span>
           </el-table-column>
-          <el-table-column
-            label="付款方类型"
-            prop="payerType"
-            width="120"
-            align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.BillFeePayerType)"
-          />
+          <el-table-column label="付款方" prop="companyName" min-width="140" />
+          <el-table-column label="收款方" prop="supplierName" min-width="140" />
           <el-table-column label="大货订单" prop="bulkOrderNo" min-width="140">
             <template #default="{ row }">
               <bulk-order-link v-if="row.bulkOrderNo" :no="row.bulkOrderNo" />
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="bulkOrderCustomerName" min-width="140">
+          <el-table-column label="客户" prop="bulkOrderCustomerName" min-width="120">
             <template #default="{ row }">
               <span>{{ row.bulkOrderCustomerName || "-" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="付款方" prop="companyName" min-width="140" />
-          <el-table-column
-            label="收款方类型"
-            prop="payeeType"
-            width="120"
-            align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.BillFeePayeeType)"
-          />
-          <el-table-column label="收款方" prop="supplierName" min-width="140" />
-          <el-table-column label="业务人员" prop="userName" width="120" />
-          <el-table-column label="业务部门" prop="deptName" width="140" />
-
-          <el-table-column
-            label="创建时间"
-            prop="createAt"
-            width="160"
-            :formatter="appGridFormatter.date(SystemConsts.format_datetime)"
-          />
-          <el-table-column
-            label="更新时间"
-            prop="updateAt"
-            width="160"
-            :formatter="appGridFormatter.date(SystemConsts.format_datetime)"
-          />
-          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="200">
+          <el-table-column label="业务人员" prop="userName" width="100" />
+          <el-table-column label="备注" prop="remark" min-width="160" show-overflow-tooltip />
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="140">
             <el-button-group>
               <el-button :icon="CopyDocument" @click="handleCopy(row)" />
               <el-button
@@ -156,17 +128,15 @@
     <!-- 编辑弹窗 -->
     <app-editor-window :editor="editor" height="85%" title="费用登记" width="1400px">
       <app-editor-view :editor="editor">
-        <BillFeeEdit :editor="editor" @save="handleSave" />
+        <BillFeeEdit :editor="editor" @save="handleSave" @submitted="handleSubmitted" />
       </app-editor-view>
     </app-editor-window>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, useTemplateRef } from "vue";
-import { get } from "@vueuse/core";
-import type { FormInstance } from "element-plus";
-import { Check, CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
+import { onMounted, ref } from "vue";
+import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
@@ -185,21 +155,19 @@ import Notifier from "@/framework/util/Notifier.ts";
 import { SystemConsts } from "@/application/common/const.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import billFeeApi from "@/application/api/billFeeApi.ts";
+import billFeeApi, { type BillFeeQuery } from "@/application/api/billFeeApi.ts";
 import BillFeeService from "@/application/service/BillFeeService.ts";
-import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
-import type { BillFeeQuery } from "@/application/api/billFeeApi.ts";
 import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
 import BillFeeEdit from "@/application/view/domain/financial/BillFeeEdit.vue";
 import utils from "@/framework/util/Utils.ts";
-import XEUtils from "xe-utils/ctor";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
+import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
+import XEUtils from "xe-utils/ctor";
 
-const formRef = useTemplateRef<FormInstance>("formRef");
-const editor = useDataEditor<BillFeeDto>();
 const grid = useDataGrid<BillFeeDto>();
 const params = useDataGridParams<BillFeeQuery>({});
+const editor = useDataEditor<BillFeeDto>();
 const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
 
@@ -227,6 +195,9 @@ const query = async (reset = false) => {
 const handleCreate = () => {
   editor.edit({
     status: BillFeeStatus.DRAFT.name,
+    payerType: "SELF_COMPANY",
+    payeeType: "SUPPLIER",
+    currency: SystemConsts.default_currency,
   } as BillFeeDto);
 };
 
@@ -258,17 +229,20 @@ const handleCopy = (row: BillFeeDto) => {
 };
 
 const handleSave = async () => {
-  await get(formRef)?.validate();
   try {
     editor.startWriting();
     const saved = await billFeeApi.save(editor.data as BillFeeDto);
     editor.merge(saved);
     editor.addSuccess("费用登记已保存");
-    editor.close();
     await query();
   } finally {
     editor.finishWriting();
   }
+};
+
+const handleSubmitted = async () => {
+  editor.close();
+  await query();
 };
 
 const handleDelete = async (row: BillFeeDto) => {

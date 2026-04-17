@@ -21,5 +21,8 @@ public class BillFeeQuery {
 
     @Schema(description = "部门ID")
     private Long deptId;
+
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 }
 

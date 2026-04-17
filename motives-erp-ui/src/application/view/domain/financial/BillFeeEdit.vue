@@ -1,191 +1,98 @@
 <template>
-  <div class="flex h-full items-stretch justify-items-stretch gap-1 px-2 py-2 overflow-auto">
-    <!-- 左侧：费用登记表单 -->
-    <div class="flex-4 space-y-2 pr-1 overflow-auto">
-      <el-form
-        ref="formRef"
-        :model="editor.data"
-        label-width="8em"
-        @submit.prevent
-        class="grid grid-cols-2 gap-x-4 gap-y-2 pr-8"
-      >
-      <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
-        <el-date-picker
-          v-model="editor.data.billDate"
-          :format="SystemConsts.format_date"
-          :value-format="SystemConsts.format_date"
-          type="date"
-          clearable
-          placeholder="选择日期"
-          class="w-full"
-        />
-      </el-form-item>
-      <el-form-item label="费用类型" prop="feeType" :rules="[{ required: true, message: '费用类型必填' }]">
-        <app-dict-select
-          v-model="editor.data.feeType"
-          :dictionary="BizDictionary.FeeType"
-          clearable
-          placeholder="请选择费用类型"
-          class="w-full"
-        />
-      </el-form-item>
-      <el-form-item
-        label="金额"
-        prop="amount"
-        :rules="[
-          { required: true, message: '金额必填' }
-        ]"
-      >
-        <el-input v-model.number="editor.data.amount" type="number" clearable placeholder="请输入金额" />
-      </el-form-item>
-      <el-form-item label="币种" prop="currency" :rules="[{ required: true, message: '币种必选' }]">
-        <app-dict-select
-          v-model="editor.data.currency"
-          :dictionary="BizDictionary.Currency"
-          clearable
-          placeholder="请选择币种"
-          class="w-full"
-        />
-      </el-form-item>
-      <el-form-item label="大货订单" prop="bulkOrderId">
-        <bulk-order-select v-model="editor.data.bulkOrderId" @select="() => void loadOtherFees()"/>
-      </el-form-item>
-      <el-form-item label="业务人员" prop="userId" :rules="[{ required: true, message: '业务人员必选' }]">
-        <el-select
-          v-model="editor.data.userId"
-          filterable
-          clearable
-          placeholder="请选择业务人员"
-          class="w-full"
-          :loading="userLoading"
-          @focus="loadUsers"
-        >
-          <el-option
-            v-for="user in userOptions"
-            :key="user.id"
-            :label="user.name"
-            :value="user.id"
-          >
-            <div class="flex items-center justify-between">
-              <span>{{ user.name }}</span>
-              <span v-if="user.departmentName" class="text-xs text-gray-400 ml-2">{{ user.departmentName }}</span>
-            </div>
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="付款方类型" prop="payerType" :rules="[{ required: true, message: '付款方类型必选' }]">
-        <el-select v-model="editor.data.payerType" clearable placeholder="请选择付款方类型" class="w-full">
-          <el-option label="本公司" value="SELF_COMPANY" />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        label="付款方"
-        prop="companyId"
-        required
-        :rules="[{ required: true, message: '付款方必选' }]"
-      >
-        <company-select v-model="editor.data.companyId" />
-      </el-form-item>
-      <el-form-item label="收款方类型" prop="payeeType" :rules="[{ required: true, message: '收款方类型必选' }]">
-        <el-select v-model="editor.data.payeeType" clearable placeholder="请选择收款方类型" class="w-full">
-          <el-option label="供应商" value="SUPPLIER" />
-        </el-select>
-      </el-form-item>
-
-      <el-form-item
-        label="收款方"
-        prop="supplierId"
-        required
-        :rules="[{ required: true, message: '收款方必选' }]"
-      >
-        <supplier-select-v2 v-model="editor.data.supplierId" />
-      </el-form-item>
-        <el-form-item class="col-span-2" label="备注" prop="remark">
-          <el-input
-            v-model.trim="editor.data.remark"
-            :rows="3"
-            clearable
-            maxlength="500"
-            type="textarea"
-            placeholder="请输入备注"
-          />
-        </el-form-item>
-      </el-form>
-      <div class="mt-4 text-center pb-2">
-        <el-button :icon="Check" :loading="editor.isWriting" type="primary" @click="onSave">
-          保存
-        </el-button>
+  <div class="flex h-full items-stretch gap-2 px-2 py-2 overflow-auto">
+    <div class="flex-1 min-w-0 space-y-2 overflow-auto">
+      <app-panel :icon="EditPen" title="费用登记信息">
+        <el-form ref="formRef" :model="editor.data" label-width="8em" @submit.prevent class="grid grid-cols-2 gap-x-4 gap-y-2">
+          <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
+            <el-date-picker v-model="editor.data.billDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" type="date" clearable placeholder="选择日期" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="费用类型" prop="feeType" :rules="[{ required: true, message: '费用类型必填' }]">
+            <app-dict-select v-model="editor.data.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="请选择费用类型" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="金额" prop="amount" :rules="[{ required: true, message: '金额必填' }]">
+            <el-input v-model.number="editor.data.amount" type="number" clearable placeholder="请输入金额" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="币种" prop="currency" :rules="[{ required: true, message: '币种必选' }]">
+            <app-dict-select v-model="editor.data.currency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="大货订单" prop="bulkOrderId">
+            <bulk-order-select v-model="editor.data.bulkOrderId" clearable placeholder="可选，关联大货订单" class="w-full" @select="handleBulkOrderSelect" @clear="handleBulkOrderClear"/>
+          </el-form-item>
+          <el-form-item label="付款方" prop="companyId" :rules="[{ required: true, message: '付款方必选' }]">
+            <company-select v-model="editor.data.companyId" clearable placeholder="请选择付款方" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="收款方" prop="supplierId" :rules="[{ required: true, message: '收款方必选' }]">
+            <supplier-select-v2 v-model="editor.data.supplierId" clearable placeholder="请选择收款方" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="业务人员" prop="userId" :rules="[{ required: true, message: '业务人员必选' }]">
+            <el-select v-model="editor.data.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
+              <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id">
+                <div class="flex items-center justify-between">
+                  <span>{{ user.name }}</span>
+                  <span v-if="user.departmentName" class="text-xs text-gray-400 ml-2">{{ user.departmentName }}</span>
+                </div>
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item class="col-span-2" label="备注" prop="remark">
+            <el-input v-model.trim="editor.data.remark" :rows="3" clearable maxlength="500" type="textarea" placeholder="请输入备注"/>
+          </el-form-item>
+        </el-form>
+      </app-panel>
+      <div class="text-center pb-2">
+        <el-button v-if="!editor.data?.id" :icon="Check" :loading="editor.isWriting" type="primary" @click="onSave">保存</el-button>
+        <el-button v-if="canSubmit" :icon="CircleCheck" :loading="submitting" type="success" @click="onSubmit">提交</el-button>
+        <el-button v-if="editor.data?.id" @click="onClose">关闭</el-button>
       </div>
     </div>
 
-    <!-- 右侧：关联采购其他费用，固定在可视区域 -->
-    <div class="flex-3 sticky top-0 min-w-0 min-w-120">
-      <app-panel :icon="Tickets" title="大货订单已登记费用统计">
-        <div v-if="!editor.data.bulkOrderId" class="text-sm text-gray-400 py-4 text-center">
-          暂无费用
+    <div class="flex-1 min-w-0 sticky top-0">
+      <div v-if="!editor.data.bulkOrderId" class="h-full flex items-center justify-center bg-gray-50 rounded-lg">
+        <div class="text-center py-12">
+          <el-icon :size="64" class="text-gray-300"><Tickets /></el-icon>
+          <p class="mt-4 text-gray-400 text-sm">请先选择大货订单</p>
+          <p class="text-gray-300 text-xs mt-1">选择后将显示订单信息及已登记费用</p>
         </div>
-        <div v-else class="relative inline-block">
-          <el-table
-            :data="otherFees"
-            :loading="otherFeeLoading"
-            :summary-method="otherFeeSummaryMethod"
-            height="520"
-            border
-            empty-text="暂无相关其他费用"
-            header-align="center"
-            show-summary
-          >
-            <el-table-column
-              label="合同号"
-              prop="purchaseContractNo"
-              width="160"
-              header-align="center"
-              show-overflow-tooltip
-            />
-            <el-table-column
-              label="币种"
-              prop="currency"
-              width="90"
-              align="center"
-              header-align="center"
-              :formatter="appGridFormatter.dict(BizDictionary.Currency)"
-            />
-            <el-table-column
-              label="费用类型"
-              prop="feeType"
-              width="160"
-              header-align="center"
-              :formatter="appGridFormatter.dict(BizDictionary.FeeType)"
-            />
-            <el-table-column
-              label="金额"
-              prop="amount"
-              width="140"
-              align="right"
-              header-align="center"
-            >
-              <template #default="{ row }">
-                <span>{{ formatOtherFeeMoney(row.amount, row.currency) }}</span>
-              </template>
+      </div>
+      <div v-else class="space-y-2 h-full overflow-auto">
+        <app-panel :icon="Tickets" title="订单信息">
+          <div v-if="bulkOrderLoading" class="py-4 text-center text-gray-400">
+            <el-icon class="is-loading"><Loading /></el-icon>
+            <span class="ml-2">加载中...</span>
+          </div>
+          <div v-else-if="bulkOrder" class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <div><span class="text-gray-500">订单号：</span><b class="text-gray-700">{{ bulkOrder.no || '-' }}</b></div>
+            <div><span class="text-gray-500">客户：</span><b class="text-gray-700">{{ bulkOrder.customer?.shortName || '-' }}</b></div>
+            <div><span class="text-gray-500">款式：</span><b class="text-gray-700">{{ bulkOrder.style?.styleNo || '-' }}</b></div>
+            <div><span class="text-gray-500">PO：</span><b class="text-gray-700">{{ bulkOrder.po || '-' }}</b></div>
+            <div><span class="text-gray-500">工厂：</span><b class="text-gray-700">{{ bulkOrder.takingFactory?.shortName || '-' }}</b></div>
+            <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ formatStatus(bulkOrder.status) }}</b></div>
+            <div><span class="text-gray-500">交期：</span><b class="text-gray-700">{{ bulkOrder.deliveryDate || '-' }}</b></div>
+            <div><span class="text-gray-500">下单数量：</span><b class="text-gray-700">{{ bulkOrder.totalOrderQuantity || 0 }}</b></div>
+          </div>
+          <div v-else class="py-4 text-center text-gray-400">订单信息加载失败</div>
+        </app-panel>
+
+        <app-panel :icon="Wallet" title="已登记费用">
+          <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
+            <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+            <el-table-column label="金额" prop="amount" width="120" align="right">
+              <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
             </el-table-column>
-            <el-table-column
-              label="备注"
-              prop="remark"
-              min-width="200"
-              header-align="center"
-              show-overflow-tooltip
-            />
+            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BillFeeStatus)"/>
+            <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
           </el-table>
-        </div>
-      </app-panel>
+          <div v-if="existingFees.length === 0 && !existingFeeLoading" class="py-4 text-center text-gray-400 text-sm">暂无已登记费用</div>
+        </app-panel>
+      </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { Check, Tickets } from "@element-plus/icons-vue";
+import { CircleCheck, Check, EditPen, Loading, Tickets, Wallet } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { get } from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -193,28 +100,33 @@ import BulkOrderSelect from "@/application/view/support/select/BulkOrderSelect.v
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
 import { SystemConsts } from "@/application/common/const.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
+import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
+import billFeeApi from "@/application/api/billFeeApi.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import utils from "@/framework/util/Utils.ts";
+import Notifier from "@/framework/util/Notifier.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
 import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import utils from "@/framework/util/Utils.ts";
-const props = defineProps<{
-  editor: UseDataEditor<BillFeeDto>;
-}>();
+import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto.ts";
 
-const emits = defineEmits<{
-  (e: "save"): void;
-}>();
+const props = defineProps<{ editor: UseDataEditor<BillFeeDto> }>();
+const emits = defineEmits<{ (e: "save"): void; (e: "submitted"): void }>();
 
 const formRef = ref<FormInstance>();
 const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
-/** 保留表格结构；采购计划层级附加费用已移除，合同附加费用请在采购合同「附加费用」维护 */
-const otherFees = ref<Array<Record<string, unknown>>>([]);
-const otherFeeLoading = ref(false);
-const lastLoadedBulkOrderId = ref<number | null>(null);
+const bulkOrder = ref<BulkOrderDto | null>(null);
+const bulkOrderLoading = ref(false);
+const existingFees = ref<BillFeeDto[]>([]);
+const existingFeeLoading = ref(false);
+const submitting = ref(false);
+
+const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === BillFeeStatus.DRAFT.name);
 
 const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
@@ -226,44 +138,70 @@ const loadUsers = async () => {
   }
 };
 
+const loadBulkOrder = async (bulkOrderId: number) => {
+  if (bulkOrderLoading.value) return;
+  try {
+    bulkOrderLoading.value = true;
+    bulkOrder.value = await bulkOrderApi.getById(bulkOrderId);
+  } catch {
+    bulkOrder.value = null;
+  } finally {
+    bulkOrderLoading.value = false;
+  }
+};
+
+const loadExistingFees = async (bulkOrderId: number) => {
+  if (existingFeeLoading.value) return;
+  try {
+    existingFeeLoading.value = true;
+    const result = await billFeeApi.query({ bulkOrderId }, { page: 0, size: 100 });
+    existingFees.value = result?.items ?? [];
+  } catch {
+    existingFees.value = [];
+  } finally {
+    existingFeeLoading.value = false;
+  }
+};
+
+const handleBulkOrderSelect = () => {
+  const bulkOrderId = props.editor.data?.bulkOrderId;
+  if (bulkOrderId) {
+    loadBulkOrder(bulkOrderId);
+    loadExistingFees(bulkOrderId);
+  }
+};
+
+const handleBulkOrderClear = () => {
+  bulkOrder.value = null;
+  existingFees.value = [];
+};
+
 const onSave = async () => {
   await get(formRef)?.validate();
   emits("save");
 };
 
-const editor = props.editor;
-
-const formatOtherFeeMoney = (amount?: number | null, currency?: string | null) => {
-  const ccy = currency || editor.data?.currency || "CNY";
-  return utils.formatter.money(amount || 0, { currency: ccy });
-};
-
-const loadOtherFees = async () => {
-  const bulkOrderId = editor.data?.bulkOrderId;
-  if (!bulkOrderId) {
-    otherFees.value = [];
-    lastLoadedBulkOrderId.value = null;
-    return;
-  }
-  if (lastLoadedBulkOrderId.value === bulkOrderId || otherFeeLoading.value) {
-    return;
-  }
+const onSubmit = async () => {
+  await Notifier.messageConfirm("确定提交该费用登记？");
   try {
-    otherFeeLoading.value = true;
-    lastLoadedBulkOrderId.value = bulkOrderId;
-    otherFees.value = [];
+    submitting.value = true;
+    await billFeeApi.submit(props.editor.data!.id!);
+    Notifier.messageSuccess("费用登记已提交");
+    emits("submitted");
   } finally {
-    otherFeeLoading.value = false;
+    submitting.value = false;
   }
 };
 
-const otherFeeSummaryMethod = ({
-  columns,
-  data,
-}: {
-  columns: any[];
-  data: Array<Record<string, unknown>>;
-}) => {
+const onClose = () => {
+  props.editor.close();
+};
+
+const formatMoney = (amount?: number, currency?: string) => utils.formatter.money(amount ?? 0, { currency: currency || SystemConsts.default_currency });
+
+const formatStatus = (status?: string) => SysDictionary.BulkOrderStatus.findLabel(status) || '-';
+
+const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: BillFeeDto[] }) => {
   const sums: (string | number)[] = [];
   columns.forEach((column, index) => {
     if (index === 0) {
@@ -271,11 +209,8 @@ const otherFeeSummaryMethod = ({
       return;
     }
     if (column.property === "amount") {
-      const total = data.reduce((sum, row) => {
-        const val = Number(row.amount || 0);
-        return sum + (Number.isNaN(val) ? 0 : val);
-      }, 0);
-      sums[index] = formatOtherFeeMoney(total);
+      const total = data.reduce((sum, row) => sum + (row.amount || 0), 0);
+      sums[index] = formatMoney(total, props.editor.data?.currency);
     } else {
       sums[index] = "";
     }
@@ -284,16 +219,23 @@ const otherFeeSummaryMethod = ({
 };
 
 onMounted(() => {
-  // 编辑已有记录时，预加载业务人员列表，保证能正常回显名称
-  void loadUsers();
-  void loadOtherFees();
+  loadUsers();
+  if (props.editor.data?.bulkOrderId) {
+    loadBulkOrder(props.editor.data.bulkOrderId);
+    loadExistingFees(props.editor.data.bulkOrderId);
+  }
 });
 
 watch(
-  () => editor.data?.bulkOrderId,
-  () => {
-    void loadOtherFees();
+  () => props.editor.data?.bulkOrderId,
+  (newId) => {
+    if (newId) {
+      loadBulkOrder(newId);
+      loadExistingFees(newId);
+    } else {
+      bulkOrder.value = null;
+      existingFees.value = [];
+    }
   }
 );
 </script>
-

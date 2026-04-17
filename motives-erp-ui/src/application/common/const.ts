@@ -135,7 +135,6 @@ export const SystemPages = {
   production_overview: 'production.overview',
   shipment_overview: 'shipment.overview',
   cost_overview: 'cost.overview',
-  material_search_center: 'material.search.center',
   business_report: 'business.report',
 
   // 单据审批

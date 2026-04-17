@@ -64,5 +64,21 @@ export interface BulkOrderDto {
   budgetStatus?: string;
   scheduleStatus?: string;
   productionStatus?: string;
+  deliveryStatus?: string;
   productionScheduleId?: number;
+  scheduleSummary?: BulkOrderScheduleSummary;
+}
+
+export interface BulkOrderScheduleSummary {
+  totalScheduleQty?: number;
+  totalProducedQty?: number;
+  totalDeliveredQty?: number;
+  factories?: FactorySummary[];
+}
+
+export interface FactorySummary {
+  factoryId?: number;
+  factoryName?: string;
+  scheduleQty?: number;
+  status?: string;
 }

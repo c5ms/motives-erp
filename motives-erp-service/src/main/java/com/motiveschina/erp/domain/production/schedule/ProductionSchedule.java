@@ -153,10 +153,17 @@ public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
      * 排产状态
+     * 
+     * 状态流转规则：
+     * - DRAFT → EFFECTIVE：用户提交排产（submitSchedule）
+     * - EFFECTIVE → CONTRACTED：合同生效后（在 tidy 中自动变更）
+     * - CONTRACTED → EFFECTIVE：合同取消/失效后（在 tidy 中自动回退）
+     * - * → TRANSFERRED：调厂审批通过后（transferSchedule）
+     * - TRANSFERRED → EFFECTIVE：撤销调厂后（revokeScheduleTransfer）
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private ProductionScheduleStatus status = ProductionScheduleStatus.PENDING;
+    private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
     /**
      * 核料状态
@@ -251,28 +258,20 @@ public class ProductionSchedule extends AbstractDomainRoot {
         }
 
         if (this.status != ProductionScheduleStatus.TRANSFERRED) {
-
-            if (this.factory == null) {
-                this.status = ProductionScheduleStatus.PENDING;
+            if (this.status == ProductionScheduleStatus.EFFECTIVE 
+                && this.contract != null 
+                && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+                this.status = ProductionScheduleStatus.CONTRACTED;
+                var taxRate = this.getContract().getTaxRate();
+                var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+                this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+            } else if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+                var taxRate = this.getContract().getTaxRate();
+                var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+                this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+            } else {
                 this.contractAmount = ContractAmount.empty();
-                return;
             }
-
-            if (this.contract == null) {
-                this.status = ProductionScheduleStatus.CONTRACT_PENDING;
-                this.contractAmount = ContractAmount.empty();
-                return;
-            }
-
-            var taxRate = this.getContract().getTaxRate();
-            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-            this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-
-            this.status = switch (this.contract.getStatus()) {
-                case DRAFT, REVOKED -> ProductionScheduleStatus.CONTRACT_DRAFT;
-                case EFFECTIVE -> ProductionScheduleStatus.CONTRACT_EFFECTIVE;
-            };
-
         }
     }
 

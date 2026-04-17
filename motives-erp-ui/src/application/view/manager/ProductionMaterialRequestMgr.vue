@@ -48,15 +48,11 @@
           <el-table-column label="年份" prop="style.styleYear"  min-width="60"/>
           <el-table-column label="加工厂" prop="factory.shortName"  min-width="80"/>
           <el-table-column label="交期" prop="schedule.deliveryDate"  min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
-          <el-table-column label="物料清单" min-width="120">
-            <template #default="{row}">
+          <el-table-column label="物料清单" min-width="120" v-slot="{row}">
               {{ row.vasBom?.no || row.bulkBom?.no || '-' }}
-            </template>
           </el-table-column>
-          <el-table-column label="用途" min-width="80">
-            <template #default="{row}">
+          <el-table-column label="用途" min-width="80" v-slot="{row}">
               {{ row.vasBomItem?.purpose || row.bulkMaterial?.purpose || '-' }}
-            </template>
           </el-table-column>
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="140"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle"  min-width="120"/>
@@ -70,14 +66,12 @@
           <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" align="right"  min-width="80" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="生产需求" prop="productionDemandQty" align="right"  min-width="90" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="已收数量" prop="receivedQty" align="right"  min-width="90" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="欠料数量" align="right"  min-width="90" v-slot="{row}">
-            <span v-if="getShortage(row) > 0" class="text-red-500 font-semibold">{{ formatShortage(row) }}</span>
+          <el-table-column label="料差数量" align="right"  min-width="90" v-slot="{row}">
+            <span v-if="getMaterialDiff(row) > 0" class="text-green-500 font-semibold">+{{ formatMaterialDiff(row) }}</span>
+            <span v-else-if="getMaterialDiff(row) < 0" class="text-red-500 font-semibold">-{{ formatMaterialDiff(row) }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="齐料状态" align="center" min-width="80" fixed="right" v-slot="{row}">
-            <app-tag v-if="row.isReady" type="success">已齐料</app-tag>
-            <app-tag v-else type="warning">未齐料</app-tag>
-          </el-table-column>
+          <el-table-column label="齐料状态" prop="isReady" align="center" min-width="80" fixed="right" :formatter="appGridFormatter.yesOrNo('已齐料', '未齐料')"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -96,7 +90,6 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
@@ -120,15 +113,15 @@ const query = async (reset: boolean = false) => {
   }
 };
 
-const getShortage = (row: ProductionMaterialRequestDto): number => {
+const getMaterialDiff = (row: ProductionMaterialRequestDto): number => {
   const demand = row.productionDemandQty ?? 0;
   const received = row.receivedQty ?? 0;
-  return Math.max(0, demand - received);
+  return received - demand;
 };
 
-const formatShortage = (row: ProductionMaterialRequestDto): string => {
-  const shortage = getShortage(row);
-  return shortage > 0 ? utils.formatter.number(shortage, {digits: 2}) : '-';
+const formatMaterialDiff = (row: ProductionMaterialRequestDto): string => {
+  const diff = getMaterialDiff(row);
+  return utils.formatter.number(Math.abs(diff), {digits: 2});
 };
 
 onMounted(query);
