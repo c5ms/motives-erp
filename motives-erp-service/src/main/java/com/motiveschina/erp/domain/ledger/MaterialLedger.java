@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -79,6 +80,22 @@ public class MaterialLedger extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
+
+    @Column(name = "delivery_booking_id")
+    private Long deliveryBookingId;
+
+    @Column(name = "delivery_request_id")
+    private Long deliveryRequestId;
+
+    @Column(name = "material_shipment_id")
+    private Long materialShipmentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id")
+    private Company buyer;
+
+    @Column(name = "is_overseas")
+    private Boolean isOverseas;
 
     @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledUnitPrice;
@@ -184,5 +201,15 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.outAmount = totalOutAmount;
         this.balanceQty = NumberUtil.sub(totalInQty, totalOutQty);
         this.balanceAmount = NumberUtil.sub(totalInAmount, totalOutAmount);
+    }
+
+    public void ledgerExport(MaterialLedgerBizType bizType, BigDecimal qty,
+            BigDecimal amount, LocalDate businessDate, Long deliveryBookingId, Long deliveryRequestId, Long materialShipmentId) {
+        var tx = MaterialLedgerTransaction.in(bizType, qty, amount, businessDate);
+        tx.setDeliveryBookingId(deliveryBookingId);
+        tx.setDeliveryRequestId(deliveryRequestId);
+        tx.setMaterialShipmentId(materialShipmentId);
+        this.addTransaction(tx);
+        this.recalculateBalance();
     }
 }

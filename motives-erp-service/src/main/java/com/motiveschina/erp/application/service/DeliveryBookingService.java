@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
+import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.service.support.*;
@@ -69,6 +70,7 @@ public class DeliveryBookingService {
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final DeliveryBookingFileRepository deliveryBookingFileRepository;
+    private final LedgerManager ledgerManager;
     private final ProductionManager productionManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryBookingFileConverter deliveryBookingFileConverter;
@@ -174,13 +176,24 @@ public class DeliveryBookingService {
         }
 
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
-        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
+        deliveryBookingRepository.save(booking);
+
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
+            ledgerManager.createLedgersForExport(booking);
+        }
+
+        return deliveryBookingConverter.toDto(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto revoke(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
+
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
+            ledgerManager.deleteLedgersForExport(booking);
+        }
+
         booking.setStatus(DeliveryBookingStatus.DRAFT);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }

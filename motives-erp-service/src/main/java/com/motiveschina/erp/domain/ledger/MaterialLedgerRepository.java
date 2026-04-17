@@ -15,6 +15,8 @@ public interface MaterialLedgerRepository extends DomainRepository<MaterialLedge
 
     Optional<MaterialLedger> findByReceiptItemId(Long receiptItemId);
 
+    List<MaterialLedger> findByDeliveryBookingId(Long deliveryBookingId);
+
     List<MaterialLedger> findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
         Long productionScheduleId, Long materialId, BigDecimal balanceQty);
 

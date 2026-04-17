@@ -57,6 +57,11 @@ public class MaterialLedgerConverter {
         dto.setContract(Optional.ofNullable(entity.getContract())
             .map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class))
             .orElse(null));
+        dto.setBuyerId(Optional.ofNullable(entity.getBuyer()).map(DomainRoot::getId).orElse(null));
+        dto.setBuyer(Optional.ofNullable(entity.getBuyer())
+            .map(b -> BeanUtil.copyProperties(b, CompanyVo.class))
+            .orElse(null));
+        dto.setIsOverseas(entity.getIsOverseas());
 
         dto.setBusinessDate(entity.getTransactions().stream()
             .filter(tx -> tx.getDirection() == MaterialLedgerDirection.IN)

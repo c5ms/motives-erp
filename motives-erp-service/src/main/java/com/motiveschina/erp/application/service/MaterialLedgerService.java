@@ -37,6 +37,10 @@ public class MaterialLedgerService {
                 (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getFactoryId()),
                 (root, q, b) -> b.equal(root.get("factory").get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getBuyerId()),
+                (root, q, b) -> b.equal(root.get("buyer").get("id"), query.getBuyerId()))
+            .and(Objects.nonNull(query.getIsOverseas()),
+                (root, q, b) -> b.equal(root.get("isOverseas"), query.getIsOverseas()))
             .getSpec();
 
         return ledgerRepository.findAll(spec, pageable).map(converter::toQueryResult);

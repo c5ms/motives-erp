@@ -18,6 +18,15 @@
         <app-grid-param label="工厂">
           <factory-select-v2 v-model="ledgerGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="公司主体">
+          <company-select-v2 v-model="ledgerGridParams.query.buyerId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="是否国外">
+          <el-select v-model="ledgerGridParams.query.isOverseas" clearable placeholder="全部">
+            <el-option :value="true" label="是"/>
+            <el-option :value="false" label="否"/>
+          </el-select>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -41,6 +50,13 @@
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
+          <el-table-column label="公司主体" prop="buyer.name" width="120"/>
+          <el-table-column label="是否国外" prop="isOverseas" width="80" align="center">
+            <template #default="{row}">
+              <el-tag v-if="row.isOverseas" type="success" size="small">是</el-tag>
+              <el-tag v-else type="info" size="small">否</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="供应商品号" prop="material.code" width="150"/>
           <el-table-column label="开票品名" prop="material.invoiceName" width="200"/>
           <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right"
@@ -115,6 +131,7 @@ import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue'
 import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue'
+import CompanySelectV2 from '@/application/view/support/select/CompanySelect.vue'
 import MaterialLedgerDetail from '@/application/view/domain/ledger/MaterialLedgerDetail.vue'
 import utils from '@/framework/util/Utils.ts'
 import SysDictionary from '@/application/dictionary/SysDictionary.ts'

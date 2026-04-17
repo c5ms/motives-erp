@@ -21,4 +21,10 @@ public class MaterialLedgerQuery {
 
     @Schema(description = "工厂ID")
     private Long factoryId;
+
+    @Schema(description = "买方公司ID")
+    private Long buyerId;
+
+    @Schema(description = "是否国外公司")
+    private Boolean isOverseas;
 }

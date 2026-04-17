@@ -21,6 +21,7 @@ public class CompanyVo {
     private String bankAddress;
     private String swiftCode;
     private String bankAccount;
+    private Boolean isOverseas;
     private CompanyStatus status;
 }
 

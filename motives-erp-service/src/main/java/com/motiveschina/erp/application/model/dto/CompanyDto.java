@@ -80,6 +80,9 @@ public class CompanyDto {
     @Schema(description = "是否默认")
     private Boolean isDefault;
 
+    @Schema(description = "是否国外公司")
+    private Boolean isOverseas;
+
     @Schema(description = "状态")
     private CompanyStatus status;
 }

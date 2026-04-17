@@ -28,6 +28,9 @@ public class MaterialLedgerDto {
     private Long styleId;
     private Long bulkOrderId;
 
+    private Long buyerId;
+    private Boolean isOverseas;
+
     private MaterialVo material;
     private SupplierVo supplier;
     private FactoryVo factory;
@@ -36,6 +39,7 @@ public class MaterialLedgerDto {
     private ProductionScheduleVo productionSchedule;
     private BulkOrderVo bulkOrder;
     private MaterialPurchaseContractVo contract;
+    private CompanyVo buyer;
 
     private LocalDate businessDate;
 
