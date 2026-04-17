@@ -8,25 +8,16 @@ import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
+import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
-import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.domain.sys.user.DingDept;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRole;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRole;
-import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.PurchaseRole;
-import com.motiveschina.erp.domain.sys.user.PurchaseRoleRepository;
-import com.motiveschina.erp.domain.sys.user.PurchaseRoleStatus;
+import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -45,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -207,18 +199,27 @@ public class DingUserService {
     public void saveUserPurchaseRoles(Long dingUserId, List<Long> purchaseRoleIds) {
         dingUserRepository.require(dingUserId);
         dingUserPurchaseRoleRepository.deleteByDingUserId(dingUserId);
-        if (purchaseRoleIds != null && !purchaseRoleIds.isEmpty()) {
-            for (Long purchaseRoleId : purchaseRoleIds) {
-                PurchaseRole purchaseRole = purchaseRoleRepository.require(purchaseRoleId);
-                if (purchaseRole.getStatus() != PurchaseRoleStatus.ENABLED) {
-                    throw new IllegalArgumentException("采购角色 [" + purchaseRole.getName() + "] 未启用，无法分配");
-                }
-                DingUserPurchaseRole userPurchaseRole = new DingUserPurchaseRole();
-                userPurchaseRole.setDingUserId(dingUserId);
-                userPurchaseRole.setPurchaseRoleId(purchaseRoleId);
-                dingUserPurchaseRoleRepository.save(userPurchaseRole);
-            }
+        if (CollectionUtils.isEmpty(purchaseRoleIds)) {
+            return;
         }
+        var purchaseRoles = purchaseRoleRepository.findAllById(purchaseRoleIds);
+
+        var disabledRoles = purchaseRoles.stream()
+                .filter(role -> role.getStatus() != PurchaseRoleStatus.ENABLED)
+                .toList();
+        AssertionUtils.must(disabledRoles.isEmpty(),
+                "采购角色 [" + disabledRoles.stream()
+                        .map(PurchaseRole::getName)
+                        .collect(Collectors.joining(",")) + "] 未启用，无法分配");
+        var userPurchaseRoles = purchaseRoles.stream()
+                .map(purchaseRole -> {
+                    DingUserPurchaseRole userPurchaseRole = new DingUserPurchaseRole();
+                    userPurchaseRole.setDingUserId(dingUserId);
+                    userPurchaseRole.setPurchaseRoleId(purchaseRole.getId());
+                    return userPurchaseRole;
+                })
+                .collect(Collectors.toList());
+        dingUserPurchaseRoleRepository.saveAll(userPurchaseRoles);
     }
 
     private DingUser syncUser(DingUserImportDto rc) {

@@ -395,9 +395,10 @@ public class DeliveryBookingService {
     @Transactional(readOnly = true)
     public List<DeliveryRequestDto> listAvailableDeliveryRequests(Long bookingId) {
         var booking = deliveryBookingRepository.findById(bookingId).orElse(null);
-        if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null) return List.of();
+        if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null || booking.getTradeMode() == null) return List.of();
         var goodType = booking.getGoodType();
-        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.PENDING), goodType);
+        var tradeMode = booking.getTradeMode();
+        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.PENDING), goodType, tradeMode);
         return requests.stream().map(r -> {
                 var dto = deliveryRequestConverter.toDto(r);
                 fillSellerForRequestDto(r, dto);
