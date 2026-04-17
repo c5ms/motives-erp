@@ -10,12 +10,14 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
+import com.motiveschina.erp.domain.bulk.vas.VasBomSku;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
@@ -143,60 +145,132 @@ public class MaterialCalculator {
     /**
      * 计算VAS物料需求
      * <p>
-     * 按物料合并，相同物料的VasBomItem合并到同一个MaterialRequest
+     * 流程：清理旧数据 → 清理已解绑订单 → 清理无效订单 → 计算有效订单
      * </p>
      */
     public PurchaseDemandResult calculatePurchaseDemand(VasBom vasBom) {
-        var existingRequests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
-        var existingMap = existingRequests.stream()
-            .collect(Collectors.toMap(r -> r.getMaterial().getId(), r -> r));
+        var orders = bulkOrderRepository.findByVasBomId(vasBom.getId());
+        if (orders.isEmpty()) {
+            var existingRequests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+            for (var existing : existingRequests) {
+                removePurchaseRequest(existing);
+            }
+            return PurchaseDemandResult.empty();
+        }
 
-        var itemGroups = vasBom.getItems().stream()
-            .filter(VasBomItem::isConfirmed)
-            .collect(Collectors.groupingBy(item -> item.getMaterial().getId()));
+        // 1. 清理旧的没有 bulkOrder 的记录（按物料维度创建的旧数据，一次性处理）
+        var existingRequests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+        for (var existing : existingRequests) {
+            if (existing.getBulkOrder() == null) {
+                removePurchaseRequest(existing);
+            }
+        }
+
+        // 2. 清理已解绑订单的需求
+        removeOrphanVasPurchaseDemand(vasBom, orders);
+
+        // 3. 清理无效订单的需求
+        orders.stream()
+            .filter(o -> !o.isEffective())
+            .forEach(this::removePurchaseDemand);
+
+        // 4. 计算有效订单的需求
+        var effectiveOrders = orders.stream()
+            .filter(BulkOrder::isEffective)
+            .toList();
+
+        if (effectiveOrders.isEmpty()) {
+            return PurchaseDemandResult.empty();
+        }
+
+        existingRequests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+        var existingMap = existingRequests.stream()
+            .collect(Collectors.toMap(
+                r -> r.getBulkOrder().getId() + ":" + r.getMaterial().getId(),
+                r -> r
+            ));
 
         var savedRequests = new ArrayList<MaterialRequest>();
-        var processedMaterialIds = new HashSet<Long>();
+        var processedKeys = new HashSet<String>();
 
-        for (var entry : itemGroups.entrySet()) {
-            var materialId = entry.getKey();
-            var vasBomItems = entry.getValue();
-            processedMaterialIds.add(materialId);
-
-            var requestItems = vasBomItems.stream()
-                .map(vasBomItem -> {
-                    var item = MaterialRequestItem.create(vasBomItem.getMaterial(), vasBomItem.getQuantity());
-                    item.setVasBomItem(vasBomItem);
-                    return item;
-                })
+        for (var order : effectiveOrders) {
+            var confirmedItems = vasBom.getItems().stream()
+                .filter(VasBomItem::isConfirmed)
                 .toList();
 
-            var existing = existingMap.get(materialId);
-            if (existing != null) {
-                existing.setItems(requestItems);
-                savedRequests.add(materialRequestRepository.save(existing));
-            } else {
-                var material = requestItems.get(0).getMaterial();
-                var request = new MaterialRequest();
-                request.setVasBom(vasBom);
-                request.setMaterial(material);
-                request.setSupplier(material.getSupplier());
-                request.setCustomer(vasBom.getCustomer());
-                request.setStyle(vasBom.getStyle());
-                request.setItems(requestItems);
-                savedRequests.add(materialRequestRepository.save(request));
+            var itemGroups = confirmedItems.stream()
+                .collect(Collectors.groupingBy(item -> item.getMaterial().getId()));
+
+            for (var entry : itemGroups.entrySet()) {
+                var materialId = entry.getKey();
+                var vasBomItems = entry.getValue();
+                var key = order.getId() + ":" + materialId;
+                processedKeys.add(key);
+
+                var requestItems = vasBomItems.stream()
+                    .map(vasBomItem -> {
+                        var skuQty = calculateOrderSkuQuantity(order, vasBom, vasBomItem.getSkuCode());
+                        var item = MaterialRequestItem.create(vasBomItem.getMaterial(), skuQty);
+                        item.setVasBomItem(vasBomItem);
+                        return item;
+                    })
+                    .filter(MaterialRequestItem::isActive)
+                    .toList();
+
+                if (requestItems.isEmpty()) {
+                    continue;
+                }
+
+                var existing = existingMap.get(key);
+                if (existing != null) {
+                    existing.setItems(requestItems);
+                    savedRequests.add(materialRequestRepository.save(existing));
+                } else {
+                    var material = requestItems.get(0).getMaterial();
+                    var request = new MaterialRequest();
+                    request.setVasBom(vasBom);
+                    request.setBulkOrder(order);
+                    request.setMaterial(material);
+                    request.setSupplier(material.getSupplier());
+                    request.setCustomer(vasBom.getCustomer());
+                    request.setStyle(order.getStyle());
+                    request.setCategory(MaterialRequestCategory.VAS);
+                    request.setItems(requestItems);
+                    savedRequests.add(materialRequestRepository.save(request));
+                }
+
+                for (var vasBomItem : vasBomItems) {
+                    var skuQty = calculateOrderSkuQuantity(order, vasBom, vasBomItem.getSkuCode());
+                    vasBomItem.setQuantity(skuQty);
+                    vasBomItemRepository.save(vasBomItem);
+                }
             }
         }
 
         var removedCount = 0;
-        for (var existing : existingRequests) {
-            if (!processedMaterialIds.contains(existing.getMaterial().getId())) {
-                removePurchaseRequest(existing);
+        for (var entry : existingMap.entrySet()) {
+            if (!processedKeys.contains(entry.getKey())) {
+                removePurchaseRequest(entry.getValue());
                 removedCount++;
             }
         }
 
         return new PurchaseDemandResult(savedRequests, removedCount);
+    }
+
+    /**
+     * 计算SKU在指定订单下的数量
+     */
+    private BigDecimal calculateOrderSkuQuantity(BulkOrder order, VasBom vasBom, String skuCode) {
+        var sku = findSkuByCode(vasBom, skuCode);
+        if (sku == null || sku.getBulkOrderItemIds() == null || sku.getBulkOrderItemIds().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        return order.getItems().stream()
+            .filter(item -> sku.getBulkOrderItemIds().contains(item.getId()))
+            .map(item -> BigDecimal.valueOf(item.getTotalQuantity() != null ? item.getTotalQuantity() : 0))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /**
@@ -384,6 +458,17 @@ public class MaterialCalculator {
         }
     }
 
+    public record VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
+        public VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
+            this.materialRequests = materialRequests != null ? materialRequests : List.of();
+            this.productionMaterialRequests = productionMaterialRequests != null ? productionMaterialRequests : List.of();
+        }
+
+        public static VasDemandResult empty() {
+            return new VasDemandResult(List.of(), List.of());
+        }
+    }
+
     // ==================== 私有方法（内部实现） ====================
 
     /**
@@ -432,6 +517,7 @@ public class MaterialCalculator {
                 request.setStyle(order.getStyle());
                 request.setCustomer(order.getCustomer());
                 request.setBulkMaterial(bulkMaterial);
+                request.setCategory(MaterialRequestCategory.BULK);
                 request.setItems(items);
                 savedRequests.add(materialRequestRepository.save(request));
             }
@@ -583,6 +669,28 @@ public class MaterialCalculator {
     }
 
     /**
+     * 清理VAS已解绑订单的需求
+     */
+    private void removeOrphanVasPurchaseDemand(VasBom vasBom, List<BulkOrder> boundOrders) {
+        var boundOrderIds = boundOrders.stream()
+            .map(BulkOrder::getId)
+            .collect(Collectors.toSet());
+
+        var requests = materialRequestRepository.findByVasBom_Id(vasBom.getId());
+        var orphanOrderIds = requests.stream()
+            .map(r -> r.getBulkOrder() != null ? r.getBulkOrder().getId() : null)
+            .filter(Objects::nonNull)
+            .filter(id -> !boundOrderIds.contains(id))
+            .distinct()
+            .toList();
+
+        for (var orderId : orphanOrderIds) {
+            var order = bulkOrderRepository.require(orderId);
+            removePurchaseDemand(order);
+        }
+    }
+
+    /**
      * 创建采购需求明细
      */
     private Optional<MaterialRequestItem> createPurchaseRequestItem(BulkMaterial bulkMaterial, BulkOrderItem orderItem) {
@@ -689,5 +797,183 @@ public class MaterialCalculator {
         } else {
             materialRequestRepository.delete(request);
         }
+    }
+
+    // ==================== VAS 物料需求计算 ====================
+
+    /**
+     * 计算 VAS 物料需求（采购 + 生产）
+     * <p>
+     * VAS 特点：单耗固定为1，SKU数量 = 物料需求数量
+     * </p>
+     *
+     * @param vasBom VAS 清单
+     * @return 计算结果
+     */
+    public VasDemandResult calculateVasDemand(VasBom vasBom) {
+        var purchaseResult = calculatePurchaseDemand(vasBom);
+        var productionResult = calculateVasProductionDemand(vasBom);
+        return new VasDemandResult(purchaseResult.savedRequests(), productionResult.savedRequests());
+    }
+
+    /**
+     * 计算 VAS 生产需求（工厂维度）
+     * <p>
+     * 按排产计划分别创建 ProductionMaterialRequest：
+     * - 只处理已排产的订单（factory != null）
+     * - 同 SKU 多工厂 → 多个 ProductionMaterialRequest
+     * - 未排产订单 → 跳过
+     * </p>
+     */
+    private ProductionDemandResult calculateVasProductionDemand(VasBom vasBom) {
+        var orders = bulkOrderRepository.findByVasBomId(vasBom.getId());
+        if (orders.isEmpty()) {
+            return ProductionDemandResult.empty();
+        }
+
+        var existingRequests = productionMaterialRequestRepository.findByVasBom_Id(vasBom.getId());
+        var existingMap = existingRequests.stream()
+            .collect(Collectors.toMap(
+                r -> buildVasProductionKey(r),
+                r -> r
+            ));
+
+        var savedRequests = new ArrayList<ProductionMaterialRequest>();
+        var processedKeys = new HashSet<String>();
+
+        for (var vasBomItem : vasBom.getItems().stream().filter(VasBomItem::isConfirmed).toList()) {
+            var sku = findSkuByCode(vasBom, vasBomItem.getSkuCode());
+            if (sku == null || sku.getBulkOrderItemIds() == null || sku.getBulkOrderItemIds().isEmpty()) {
+                continue;
+            }
+
+            for (var order : orders) {
+                var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+                for (var schedule : schedules) {
+                    if (schedule.getFactory() == null) {
+                        continue;
+                    }
+
+                    var scheduleQty = calculateScheduleSkuQuantity(schedule, sku.getBulkOrderItemIds());
+                    if (scheduleQty <= 0) {
+                        continue;
+                    }
+
+                    var key = buildVasProductionKey(vasBomItem, schedule);
+                    processedKeys.add(key);
+
+                    var existing = existingMap.get(key);
+                    if (existing != null) {
+                        existing.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
+                        existing.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
+                        savedRequests.add(productionMaterialRequestRepository.save(existing));
+                    } else {
+                        var request = new ProductionMaterialRequest();
+                        request.setVasBom(vasBom);
+                        request.setVasBomItem(vasBomItem);
+                        request.setFactory(schedule.getFactory());
+                        request.setSchedule(schedule);
+                        request.setBulkOrder(order);
+                        request.setMaterial(vasBomItem.getMaterial());
+                        request.setSupplier(vasBomItem.getMaterial().getSupplier());
+                        request.setCustomer(vasBom.getCustomer());
+                        request.setStyle(vasBom.getStyle());
+                        request.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
+                        request.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
+                        savedRequests.add(productionMaterialRequestRepository.save(request));
+                    }
+                }
+            }
+        }
+
+        var clearedCount = 0;
+        var removedCount = 0;
+        for (var entry : existingMap.entrySet()) {
+            if (!processedKeys.contains(entry.getKey())) {
+                var request = entry.getValue();
+                var hasReceiptItem = receiptItemRepository.existsByProductionMaterialRequestId(request.getId());
+
+                if (hasReceiptItem) {
+                    request.clear();
+                    productionMaterialRequestRepository.save(request);
+                    clearedCount++;
+                } else {
+                    productionMaterialRequestRepository.delete(request);
+                    removedCount++;
+                }
+            }
+        }
+
+        return new ProductionDemandResult(savedRequests, clearedCount, removedCount);
+    }
+
+    /**
+     * 计算 SKU 数量（订单维度）
+     * <p>
+     * 遍历 VasBomSku.bulkOrderItemIds，累加 BulkOrderItem.totalQuantity
+     * </p>
+     */
+    private BigDecimal calculateSkuQuantity(VasBom vasBom, String skuCode) {
+        var sku = findSkuByCode(vasBom, skuCode);
+        if (sku == null || sku.getBulkOrderItemIds() == null || sku.getBulkOrderItemIds().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        var orders = bulkOrderRepository.findByVasBomId(vasBom.getId());
+        var totalQty = 0;
+
+        for (var order : orders) {
+            for (var orderItem : order.getItems()) {
+                if (sku.getBulkOrderItemIds().contains(orderItem.getId())) {
+                    totalQty += orderItem.getTotalQuantity() != null ? orderItem.getTotalQuantity() : 0;
+                }
+            }
+        }
+
+        return BigDecimal.valueOf(totalQty);
+    }
+
+    /**
+     * 计算 SKU 在排产计划中的数量
+     */
+    private int calculateScheduleSkuQuantity(ProductionSchedule schedule, List<Long> bulkOrderItemIds) {
+        if (schedule.getItems() == null || schedule.getItems().isEmpty()) {
+            return 0;
+        }
+
+        return schedule.getItems().stream()
+            .filter(item -> item.getBulkOrderItem() != null && bulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
+            .mapToInt(item -> item.getScheduleQty() != null ? item.getScheduleQty() : 0)
+            .sum();
+    }
+
+    /**
+     * 查找 SKU
+     */
+    private VasBomSku findSkuByCode(VasBom vasBom, String skuCode) {
+        if (vasBom.getSkus() == null || skuCode == null) {
+            return null;
+        }
+        return vasBom.getSkus().stream()
+            .filter(s -> skuCode.equals(s.getCode()))
+            .findFirst()
+            .orElse(null);
+    }
+
+    /**
+     * 构建 VAS 生产需求唯一键
+     */
+    private String buildVasProductionKey(ProductionMaterialRequest request) {
+        var vasBomItem = request.getVasBomItem();
+        var factory = request.getFactory();
+        var schedule = request.getSchedule();
+        return (vasBomItem != null ? vasBomItem.getId() : "null") + ":" + (factory != null ? factory.getId() : "null") + ":" + (schedule != null ? schedule.getId() : "null");
+    }
+
+    /**
+     * 构建 VAS 生产需求唯一键
+     */
+    private String buildVasProductionKey(VasBomItem vasBomItem, ProductionSchedule schedule) {
+        return vasBomItem.getId() + ":" + schedule.getFactory().getId() + ":" + schedule.getId();
     }
 }

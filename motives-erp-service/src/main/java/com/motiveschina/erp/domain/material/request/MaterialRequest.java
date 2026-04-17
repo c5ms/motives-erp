@@ -70,11 +70,15 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialRequestStatus status = MaterialRequestStatus.EFFECTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", length = 20)
+    private MaterialRequestCategory category = MaterialRequestCategory.BULK;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
-    @Column(name = "is_completed", columnDefinition = "boolean default false")
-    private Boolean isCompleted = false;
+    @Column(name = "is_purchased", columnDefinition = "boolean default false")
+    private Boolean isPurchased = false;
 
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
@@ -88,11 +92,11 @@ public class MaterialRequest extends AbstractDomainRoot {
     }
 
     public void completePurchase() {
-        this.isCompleted = true;
+        this.isPurchased = true;
     }
 
     public void pendingPurchase() {
-        this.isCompleted = false;
+        this.isPurchased = false;
     }
 
     public boolean isEffective() {
@@ -105,10 +109,6 @@ public class MaterialRequest extends AbstractDomainRoot {
 
     public boolean hasPurchaseAny() {
         return this.quantity.hasPurchaseAny();
-    }
-
-    public boolean isVasScenario() {
-        return vasBom != null;
     }
 
     public void clear() {

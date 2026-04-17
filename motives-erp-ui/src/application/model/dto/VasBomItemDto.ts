@@ -10,7 +10,7 @@ export interface VasBomItemDto {
   materialId?: number;
   material?: Partial<MaterialDto>;
   status?: VasBomItemStatus;
-  usageName?: string;
+  purpose?: string;
   quantity?: number;
   isPurchased?: boolean;
   remark?: string;

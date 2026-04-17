@@ -88,6 +88,7 @@ import MaterialTestCategory from "@/application/model/enums/MaterialTestCategory
 import MaterialTestNature from "@/application/model/enums/MaterialTestNature.ts";
 import FeeBearer from "@/application/model/enums/FeeBearer.ts";
 import MaterialTestRequestStatus from "@/application/model/enums/MaterialTestRequestStatus.ts";
+import MaterialRequestCategory from "@/application/model/enums/MaterialRequestCategory.ts";
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -179,4 +180,5 @@ export default {
   MaterialTestNature: Dictionary.fromObject(MaterialTestNature),
   FeeBearer: Dictionary.fromObject(FeeBearer),
   MaterialTestRequestStatus: Dictionary.fromObject(MaterialTestRequestStatus),
+  MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
 };

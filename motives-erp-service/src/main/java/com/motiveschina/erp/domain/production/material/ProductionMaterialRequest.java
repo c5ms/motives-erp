@@ -4,6 +4,8 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
+import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransaction;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
@@ -57,6 +59,14 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_id")
+    private VasBom vasBom;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vas_bom_item_id")
+    private VasBomItem vasBomItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")

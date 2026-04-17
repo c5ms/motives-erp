@@ -64,11 +64,11 @@ public class BulkShipmentCostConverter {
         dto.setMaterialCost(entity.getMaterialCost());
         dto.setProcessingCost(entity.getProcessingCost());
         dto.setShippingCost(entity.getShippingCost());
-        dto.setCommissionCost(entity.getCommissionCost());
+        dto.setCommissionCost1(entity.getCommissionCost1());
+        dto.setCommissionCost2(entity.getCommissionCost2());
         dto.setTotalCost(entity.getTotalCost());
 
         dto.setMaterialCostUsd(entity.getMaterialCostUsd());
-        dto.setProcessingCostUsd(entity.getProcessingCostUsd());
         dto.setCoreCostUsd(entity.getCoreCostUsd());
         dto.setTotalCostUsd(entity.getTotalCostUsd());
 
@@ -108,15 +108,15 @@ public class BulkShipmentCostConverter {
 
     private List<BulkShipmentDto> buildShipmentItems(List<BulkMaterialCost> materialCosts, List<BulkShipmentCostDetail> shippingCostDetails) {
         Map<Long, List<BulkMaterialCost>> groupedByShipment = materialCosts.stream()
-            .filter(mc -> mc.getBulkShipment() != null)
-            .collect(Collectors.groupingBy(mc -> mc.getBulkShipment().getId()));
+            .filter(mc -> mc.getBulkShipmentId() != null)
+            .collect(Collectors.groupingBy(mc -> mc.getBulkShipmentId()));
 
         Map<Long, BigDecimal> shippingCostUsdByShipment = new HashMap<>();
         if (shippingCostDetails != null) {
             shippingCostDetails.stream()
-                .filter(d -> d.getBulkShipment() != null && d.getShippingCostUsd() != null)
+                .filter(d -> d.getBulkShipmentId() != null && d.getShippingCostUsd() != null)
                 .forEach(d -> {
-                    Long shipmentId = d.getBulkShipment().getId();
+                    Long shipmentId = d.getBulkShipmentId();
                     shippingCostUsdByShipment.merge(shipmentId, d.getShippingCostUsd(), BigDecimal::add);
                 });
         }
@@ -185,7 +185,7 @@ public class BulkShipmentCostConverter {
         if (entity == null) return null;
 
         var dto = BeanUtil.copyProperties(entity, BulkShipmentCostDetailDto.class);
-        dto.setBulkShipmentId(Optional.ofNullable(entity.getBulkShipment()).map(DomainRoot::getId).orElse(null));
+        dto.setBulkShipmentId(entity.getBulkShipmentId());
         dto.setBulkOrderNo(Optional.ofNullable(entity.getBulkShipment())
             .map(s -> s.getBulkOrder())
             .map(o -> o.getNo())

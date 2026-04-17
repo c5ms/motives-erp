@@ -32,8 +32,8 @@ public class VasBomItem extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private VasBomItemStatus status = VasBomItemStatus.DRAFT;
 
-    @Column(name = "usage_name", length = 100)
-    private String usageName;
+    @Column(name = "purpose", length = 100)
+    private String purpose;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;

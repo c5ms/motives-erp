@@ -64,8 +64,26 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "美元面料成本")
     private BigDecimal fabricCostUsd;
 
+    @Schema(description = "面料含税原币")
+    private BigDecimal fabricCostOriginal;
+
+    @Schema(description = "面料不含税原币")
+    private BigDecimal fabricCostOriginalWithoutTax;
+
+    @Schema(description = "面料币种")
+    private String fabricCostCurrency;
+
     @Schema(description = "美元辅料成本")
     private BigDecimal accessoryCostUsd;
+
+    @Schema(description = "辅料含税原币")
+    private BigDecimal accessoryCostOriginal;
+
+    @Schema(description = "辅料不含税原币")
+    private BigDecimal accessoryCostOriginalWithoutTax;
+
+    @Schema(description = "辅料币种")
+    private String accessoryCostCurrency;
 
     @Schema(description = "面料成本RMB")
     private BigDecimal fabricCostRmb;
@@ -73,17 +91,32 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "辅料成本RMB")
     private BigDecimal accessoryCostRmb;
 
+    @Schema(description = "加工费RMB")
+    private BigDecimal processingCostRmb;
+
     @Schema(description = "加工费USD")
     private BigDecimal processingCostUsd;
 
-    @Schema(description = "加工费RMB")
-    private BigDecimal processingCostRmb;
+    @Schema(description = "加工含税原币")
+    private BigDecimal processingCostOriginal;
+
+    @Schema(description = "加工不含税原币")
+    private BigDecimal processingCostOriginalWithoutTax;
+
+    @Schema(description = "加工币种")
+    private String processingCostCurrency;
 
     @Schema(description = "含税加工费RMB")
     private BigDecimal processingCostWithTaxRmb;
 
     @Schema(description = "美金成本合计")
     private BigDecimal totalUsdCost;
+
+    @Schema(description = "佣金成本1分摊（美元）")
+    private BigDecimal commissionCost1Usd;
+
+    @Schema(description = "佣金成本2分摊（美元）")
+    private BigDecimal commissionCost2Usd;
 
     @Schema(description = "人民币成本合计")
     private BigDecimal totalRmbCost;
@@ -114,6 +147,9 @@ public class BulkShipmentCostSummaryItemDto {
 
     @Schema(description = "其他费用USD")
     private BigDecimal otherCostUsd;
+
+    @Schema(description = "面辅料出口运费分摊USD")
+    private BigDecimal fabricAccessoryExportFreightUsd;
 
     @Schema(description = "收汇合计USD")
     private BigDecimal foreignExchangeAmountUsd;

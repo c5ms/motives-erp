@@ -258,7 +258,6 @@ public class ProductionSettlementService {
         for (var shipment : shipments) {
             shipment.revokeSettlement();
             shipment.setProcessingCost(BigDecimal.ZERO);
-            shipment.setProcessingCostUsd(BigDecimal.ZERO);
             shipment.calculateTotalCostUsd();
             shipmentRepository.save(shipment);
         }

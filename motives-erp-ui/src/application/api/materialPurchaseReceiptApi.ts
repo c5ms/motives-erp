@@ -27,22 +27,6 @@ const materialPurchaseReceiptApi = {
     return client.post(`materialPurchaseReceipt.delete?id=${id}`)
   },
 
-  listAvailableContractEntries(receiptId: number) {
-    return client.get<MaterialPurchaseContractEntryDto[]>(`materialPurchaseReceipt.listAvailableContractEntries?receiptId=${receiptId}`)
-  },
-
-  addItem(receiptId: number, contractEntryId: number, productionMaterialRequestId: number, dispatchQty?: number) {
-    const params = new URLSearchParams({
-      receiptId: String(receiptId),
-      contractEntryId: String(contractEntryId),
-      productionMaterialRequestId: String(productionMaterialRequestId)
-    });
-    if (dispatchQty !== undefined) {
-      params.append('dispatchQty', String(dispatchQty));
-    }
-    return client.post<MaterialPurchaseReceiptDto>(`materialPurchaseReceipt.addItem?${params.toString()}`)
-  },
-
   addItemForPrepareMaterial(receiptId: number, contractEntryId: number, factoryId: number, receiveQty: number) {
     const params = new URLSearchParams({
       receiptId: String(receiptId),

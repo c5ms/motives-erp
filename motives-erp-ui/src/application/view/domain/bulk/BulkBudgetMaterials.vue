@@ -29,8 +29,8 @@
           <el-button :disabled="isAnyEditing && !row.isEditing" size="small" type="danger" @click="handleDeleteItem(row)">删除</el-button>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="部位" width="100">
-        <rich-cell-editor v-model="row.item.part"
+      <el-table-column v-slot="{row}" label="用途" width="100">
+        <rich-cell-editor v-model="row.item.purpose"
                           :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
                           @change="markChanged(row)"/>
       </el-table-column>

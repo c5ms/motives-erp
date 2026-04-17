@@ -32,4 +32,7 @@ public class BulkShipmentCostSummaryDto {
 
     @Schema(description = "出货单明细列表")
     private List<BulkShipmentCostSummaryItemDto> items;
+
+    @Schema(description = "所有公司列表（用于动态生成报表列头）")
+    private List<String> companyNames;
 }

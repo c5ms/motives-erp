@@ -1,4 +1,4 @@
-# [模块名称] 设计方案
+# [设计对象名称] 设计方案
 
 ---
 
@@ -24,26 +24,18 @@
 
 > **使用 Given-When-Then 表达重要用例，覆盖设计目标范围，可不考虑边缘用例**
 
-### 用例：[用例名称]
-
-**Given**：[前置条件，如状态、数据存在等]
-**When**：[触发操作]
-**Then**：
-- [业务结果1，如状态变更、数据更新等]
-- [业务结果2]
+| 用例名称 | Given（前置条件） | When（触发操作） | Then（业务结果） |
+|----------|------------------|------------------|------------------|
+| [用例名称] | [前置条件，如状态、数据存在等] | [触发操作] | [业务结果，如状态变更、数据更新等] |
 
 ---
 
 > **格式示例**：
 
-### 用例：采购安排开始收料
-
-**Given**：采购安排处于「合同生效」状态
-**When**：首次录入收料数量
-**Then**：
-- 采购安排状态变更为「部分收料」
-- 累计收料数量 = 首次收料数量
-- 创建收料单并关联采购安排
+| 用例名称 | Given（前置条件） | When（触发操作） | Then（业务结果） |
+|----------|------------------|------------------|------------------|
+| 采购安排开始收料 | 采购安排处于「合同生效」状态 | 首次录入收料数量 | 状态变更为「部分收料」；累计收料数量更新；创建收料单并关联 |
+| 采购安排完成收料 | 采购安排处于「部分收料」状态 | 累计收料数量 = 采购数量 | 状态变更为「收料完成」 |
 
 ---
 
@@ -96,9 +88,15 @@ graph LR
 
 ### 3.3 接口设计
 
-| API 端点 | 方法 | 作用 |
-|----------|------|------|
-| /api/[路径] | POST/GET/PUT/DELETE | [接口作用] |
+> 路由格式查阅项目现有 Controller 确认（如 dot notation: `resourceName.action`）
+
+| 操作 | 接口命名 | 作用 |
+|------|----------|------|
+| 保存 | [资源名].save | 创建/更新实体 |
+| 查询 | [资源名].query | 查询列表 |
+| 详情 | [资源名].getById | 获取单条详情 |
+| 删除 | [资源名].delete | 删除实体 |
+| 提交 | [资源名].submit | 状态流转（生效） |
 
 ---
 
@@ -138,7 +136,7 @@ graph LR
 - [ ] 1.3 新增 ReceiptNoteRepository.java —— Repository，参考 AGENTS.md 查询规范
 - [ ] 1.4 新增 ReceiptNoteService.java —— Service（含 save、query、complete 方法），参考 doc/backend/service.md
 - [ ] 1.5 新增 ReceiptNoteConverter.java —— Converter，参考 doc/backend/converter.md
-- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（/api/receipt-notes），参考 doc/backend/controller.md
+- [ ] 1.6 新增 ReceiptNoteController.java —— Controller（receiptNote.save/query/getById/delete），参考 doc/backend/controller.md
 
 ### 前端任务
 

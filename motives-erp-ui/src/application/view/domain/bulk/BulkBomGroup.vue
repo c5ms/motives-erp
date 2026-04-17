@@ -75,9 +75,9 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="部位" width="200">
+      <el-table-column v-slot="{row}" fixed="left" label="用途" width="200">
         <div class="rich-cell-box h-22">
-          <rich-cell-editor v-model="row.item.part" :is-editing="row.isEditing" type="textarea" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.purpose" :is-editing="row.isEditing" type="textarea" @change="markChanged(row)"/>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="描述" width="200">

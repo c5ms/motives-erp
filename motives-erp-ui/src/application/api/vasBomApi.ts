@@ -2,6 +2,7 @@ import client from "@/framework/util/apiClient.ts";
 import type { VasBomDto } from "@/application/model/dto/VasBomDto"
 import type { VasBomQuery } from "@/application/model/query/VasBomQuery"
 import type { MaterialRequestDto } from "@/application/model/dto/MaterialRequestDto"
+import type { ProductionMaterialRequestDto } from "@/application/model/dto/ProductionMaterialRequestDto"
 import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
 import type { VasBomSkuDto } from "@/application/model/dto/VasBomSkuDto";
 import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
@@ -10,7 +11,7 @@ export interface VasBomAddItemRequest {
   vasBomId: number;
   skuCode: string;
   materialId: number;
-  usageName?: string;
+  purpose?: string;
   quantity: number;
   remark?: string;
 }
@@ -18,7 +19,7 @@ export interface VasBomAddItemRequest {
 export interface VasBomUpdateItemRequest {
   id: number;
   materialId?: number;
-  usageName?: string;
+  purpose?: string;
   quantity: number;
   remark?: string;
 }
@@ -26,6 +27,7 @@ export interface VasBomUpdateItemRequest {
 export interface MaterialCalculateResult {
   vasBom: VasBomDto;
   materialRequests: MaterialRequestDto[];
+  productionMaterialRequests?: ProductionMaterialRequestDto[];
 }
 
 const vasBomApi = {
@@ -103,6 +105,10 @@ const vasBomApi = {
 
   listBoundOrders(vasBomId: number) {
     return client.get<BulkOrderDto[]>(`vasBom.listBoundOrders?vasBomId=${vasBomId}`)
+  },
+
+  listProductionMaterialRequests(vasBomId: number) {
+    return client.get<ProductionMaterialRequestDto[]>(`vasBom.listProductionMaterialRequests?vasBomId=${vasBomId}`)
   }
 };
 

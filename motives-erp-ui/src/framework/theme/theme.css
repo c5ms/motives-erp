@@ -45,7 +45,7 @@ html {
 }
 
 .rich-cell-box {
-  @apply border rounded border-gray-200 p-1 bg-gray-50 min-h-17 ;
+  @apply border rounded border-gray-200 p-1 bg-gray-50 min-h-12 ;
 }
 
 .el-input-group__prepend, .el-input-group__append {

@@ -15,9 +15,6 @@ public class ProductionMaterialRequestVo {
     @Schema(description = "排产ID")
     private Long scheduleId;
 
-    @Schema(description = "排产信息")
-    private ProductionScheduleVo schedule;
-
     @Schema(description = "工厂ID")
     private Long factoryId;
 

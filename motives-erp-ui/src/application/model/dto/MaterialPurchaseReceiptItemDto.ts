@@ -1,3 +1,5 @@
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
+import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
@@ -8,6 +10,8 @@ import type { ProductionMaterialRequestDto } from '@/application/model/dto/Produ
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
+import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto.ts';
 
 export interface MaterialPurchaseReceiptItemDto {
   id?: number;
@@ -34,6 +38,14 @@ export interface MaterialPurchaseReceiptItemDto {
   style?: Partial<StyleDto>;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;
+  vasBomId?: number;
+  vasBom?: Partial<VasBomDto>;
+  vasBomItemId?: number;
+  vasBomItem?: Partial<VasBomItemDto>;
+  bulkBomId?: number;
+  bulkBom?: Partial<BulkBomDto>;
+  bulkMaterialId?: number;
+  bulkMaterial?: Partial<BulkMaterialDto>;
   expectedQty?: number;
   receiveQty?: number;
   dispatchQty?: number;

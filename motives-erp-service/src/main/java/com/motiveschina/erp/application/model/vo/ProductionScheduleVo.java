@@ -22,9 +22,6 @@ public class ProductionScheduleVo {
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
 
-    @Schema(description = "大货订单")
-    private BulkOrderVo bulkOrder;
-
     @Schema(description = "工厂ID")
     private Long factoryId;
 

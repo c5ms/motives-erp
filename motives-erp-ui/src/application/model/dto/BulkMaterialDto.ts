@@ -8,7 +8,7 @@ export interface BulkMaterialDto {
   createAt?: string;
   updateAt?: string;
   category?: string;
-  part?: string;
+  purpose?: string;
   materialId?: number;
   material?: Partial<MaterialDto>;
   acquireType?: string;

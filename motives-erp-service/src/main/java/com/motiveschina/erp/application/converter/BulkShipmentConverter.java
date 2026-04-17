@@ -99,9 +99,13 @@ public class BulkShipmentConverter {
 
         dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setProcessingCost(shipment.getProcessingCost());
-        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
         dto.setShippingCost(shipment.getShippingCost());
+        dto.setShippingCostUsd(shipment.getShippingCostUsd());
         dto.setTotalCostUsd(shipment.getTotalCostUsd());
+        dto.setFobAmountUsd(shipment.getFobAmountUsd());
+        dto.setCustomsUnitPrice(shipment.getCustomsUnitPrice());
+        dto.setCustomsTaxRate(shipment.getCustomsTaxRate());
+        dto.setCustomsTaxAmountUsd(shipment.getCustomsTaxAmountUsd());
         dto.setCurrency(shipment.getCurrency());
 
         return dto;

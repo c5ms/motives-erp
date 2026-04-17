@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.BulkShipmentCostSummaryConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
@@ -12,6 +13,10 @@ import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummary;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryItem;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost.CostType;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -22,6 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,6 +39,7 @@ public class BulkShipmentCostSummaryService {
     private final BulkShipmentCostSummaryRepository summaryRepository;
     private final BulkShipmentCostRepository costRepository;
     private final BulkShipmentCostSummaryConverter converter;
+    private final CompanyRepository companyRepository;
 
     @Transactional(readOnly = true)
     public Optional<BulkShipmentCostSummaryDto> getSummary(Long costId) {
@@ -40,7 +48,7 @@ public class BulkShipmentCostSummaryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<BulkShipmentCostSummaryItemDto> query(BulkShipmentCostSummaryQuery query, Pageable pageable) {
+    public BulkShipmentCostSummaryQueryResultDto query(BulkShipmentCostSummaryQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkShipmentCost.class)
             .and(query.getCustomerId() != null,
                 (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
@@ -58,8 +66,12 @@ public class BulkShipmentCostSummaryService {
             .map(BulkShipmentCost::getId)
             .toList();
 
+        var result = new BulkShipmentCostSummaryQueryResultDto();
+
         if (costIds.isEmpty()) {
-            return new PageImpl<>(java.util.List.of(), pageable, costPage.getTotalElements());
+            result.setPage(new PageImpl<>(java.util.List.of(), pageable, costPage.getTotalElements()));
+            result.setCompanyNames(getAllCompanyNames());
+            return result;
         }
 
         var summaries = summaryRepository.findAllById(
@@ -91,7 +103,15 @@ public class BulkShipmentCostSummaryService {
                 .toList();
         }
 
-        return new PageImpl<>(allItems, pageable, costPage.getTotalElements());
+        result.setPage(new PageImpl<>(allItems, pageable, costPage.getTotalElements()));
+        result.setCompanyNames(getAllCompanyNames());
+        return result;
+    }
+
+    private List<String> getAllCompanyNames() {
+        return companyRepository.findAll().stream()
+            .map(c -> c.getShortName() != null ? c.getShortName() : c.getName())
+            .toList();
     }
 
     private BulkShipmentCostSummaryItemDto toItemDto(BulkShipmentCostSummaryItem item, BulkShipmentCost cost) {
@@ -108,33 +128,23 @@ public class BulkShipmentCostSummaryService {
             dto.setStyleId(cost.getStyle() != null ? cost.getStyle().getId() : null);
             dto.setStyleNo(cost.getStyle() != null ? cost.getStyle().getStyleNo() : null);
 
-            var totalShipQty = cost.getTotalShipQuantity() != null && cost.getTotalShipQuantity() > 0
-                ? cost.getTotalShipQuantity() : 1;
-            var taxPerItem = cost.getTaxCostUsd() != null
-                ? cost.getTaxCostUsd().divide(BigDecimal.valueOf(totalShipQty), 2, BigDecimal.ROUND_HALF_UP)
-                : BigDecimal.ZERO;
-            var otherPerItem = cost.getOtherCost() != null
-                ? cost.getOtherCost().divide(BigDecimal.valueOf(totalShipQty), 2, BigDecimal.ROUND_HALF_UP)
-                : BigDecimal.ZERO;
-            var forexPerItem = cost.getForeignExchangeAmount() != null
-                ? cost.getForeignExchangeAmount().divide(BigDecimal.valueOf(totalShipQty), 2, BigDecimal.ROUND_HALF_UP)
-                : BigDecimal.ZERO;
+            var shipment = item.getShipment();
+            var taxCostUsd = shipment != null && shipment.getCustomsTaxAmountUsd() != null
+                ? shipment.getCustomsTaxAmountUsd() : BigDecimal.ZERO;
+            var otherCostUsd = shipment != null && shipment.getAllocatedOtherCostUsd() != null
+                ? shipment.getAllocatedOtherCostUsd() : BigDecimal.ZERO;
+            var forexUsd = shipment != null && shipment.getTotalAmount() != null
+                ? shipment.getTotalAmount() : BigDecimal.ZERO;
 
-            dto.setTaxCostUsd(taxPerItem);
-            dto.setOtherCostUsd(otherPerItem);
-            dto.setForeignExchangeAmountUsd(forexPerItem);
+            dto.setTaxCostUsd(taxCostUsd);
+            dto.setOtherCostUsd(otherCostUsd);
+            dto.setForeignExchangeAmountUsd(forexUsd);
+            dto.setCommissionCost1Usd(item.getCommissionCost1Usd());
+            dto.setCommissionCost2Usd(item.getCommissionCost2Usd());
 
-            var itemTotalCost = item.getTotalUsdCost() != null ? item.getTotalUsdCost() : BigDecimal.ZERO;
-            dto.setProfitUsd(forexPerItem.subtract(itemTotalCost).subtract(taxPerItem).subtract(otherPerItem));
-
-            if (forexPerItem.compareTo(BigDecimal.ZERO) > 0) {
-                dto.setProfitRate(dto.getProfitUsd()
-                    .divide(forexPerItem, 4, BigDecimal.ROUND_HALF_UP)
-                    .multiply(BigDecimal.valueOf(100))
-                    .setScale(2, BigDecimal.ROUND_HALF_UP));
-            } else {
-                dto.setProfitRate(BigDecimal.ZERO);
-            }
+            var fabricAccessoryFreightUsd = shipment != null && shipment.getAllocatedFabricAccessoryExportFreightUsd() != null
+                ? shipment.getAllocatedFabricAccessoryExportFreightUsd() : BigDecimal.ZERO;
+            dto.setFabricAccessoryExportFreightUsd(fabricAccessoryFreightUsd);
         }
 
         dto.setShipmentId(item.getShipment() != null ? item.getShipment().getId() : null);
@@ -144,11 +154,20 @@ public class BulkShipmentCostSummaryService {
         dto.setShipQuantity(item.getShipQuantity());
         dto.setExchangeRate(item.getExchangeRate());
         dto.setFabricCostUsd(item.getFabricCostUsd());
+        dto.setFabricCostOriginal(item.getFabricCostOriginal());
+        dto.setFabricCostOriginalWithoutTax(item.getFabricCostOriginalWithoutTax());
+        dto.setFabricCostCurrency(item.getFabricCostCurrency());
         dto.setAccessoryCostUsd(item.getAccessoryCostUsd());
+        dto.setAccessoryCostOriginal(item.getAccessoryCostOriginal());
+        dto.setAccessoryCostOriginalWithoutTax(item.getAccessoryCostOriginalWithoutTax());
+        dto.setAccessoryCostCurrency(item.getAccessoryCostCurrency());
         dto.setFabricCostRmb(item.getFabricCostRmb());
         dto.setAccessoryCostRmb(item.getAccessoryCostRmb());
-        dto.setProcessingCostUsd(item.getProcessingCostUsd());
         dto.setProcessingCostRmb(item.getProcessingCostRmb());
+        dto.setProcessingCostUsd(item.getProcessingCostUsd());
+        dto.setProcessingCostOriginal(item.getProcessingCostOriginal());
+        dto.setProcessingCostOriginalWithoutTax(item.getProcessingCostOriginalWithoutTax());
+        dto.setProcessingCostCurrency(item.getProcessingCostCurrency());
         dto.setProcessingCostWithTaxRmb(item.getProcessingCostWithTaxRmb());
         dto.setTotalUsdCost(item.getTotalUsdCost());
         dto.setTotalRmbCost(item.getTotalRmbCost());
@@ -193,7 +212,6 @@ public class BulkShipmentCostSummaryService {
             BigDecimal destPortFeeRmb = BigDecimal.ZERO;
             BigDecimal destPortFeeUsd = BigDecimal.ZERO;
 
-
             for (var detail : shipmentDetails) {
                 String cate = detail.getFeeTypeCate();
                 boolean isRmb = SystemConstants.isRmbCurrency(detail.getCurrency());
@@ -219,6 +237,43 @@ public class BulkShipmentCostSummaryService {
             dto.setOriginPortFeeUsd(originPortFeeUsd);
             dto.setDestPortFeeRmb(destPortFeeRmb);
             dto.setDestPortFeeUsd(destPortFeeUsd);
+
+            var exchangeRate = item.getExchangeRate() != null && item.getExchangeRate().compareTo(BigDecimal.ZERO) > 0
+                ? item.getExchangeRate() : BigDecimal.ONE;
+
+            var companyCostsTotal = item.getCompanyCosts().stream()
+                .filter(c -> c.getCostType() != CostType.SHIPPING)
+                .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            var commissionCost1 = dto.getCommissionCost1Usd() != null ? dto.getCommissionCost1Usd() : BigDecimal.ZERO;
+            var commissionCost2 = dto.getCommissionCost2Usd() != null ? dto.getCommissionCost2Usd() : BigDecimal.ZERO;
+
+            var originPortFeeRmbUsd = originPortFeeRmb.divide(exchangeRate, 2, RoundingMode.HALF_UP);
+            var domesticFreightRmbUsd = domesticFreightRmb.divide(exchangeRate, 2, RoundingMode.HALF_UP);
+
+            var forexUsd = dto.getForeignExchangeAmountUsd() != null ? dto.getForeignExchangeAmountUsd() : BigDecimal.ZERO;
+            var totalCost = companyCostsTotal
+                .add(commissionCost1)
+                .add(commissionCost2)
+                .add(dto.getTaxCostUsd() != null ? dto.getTaxCostUsd() : BigDecimal.ZERO)
+                .add(foreignFreightUsd)
+                .add(originPortFeeUsd)
+                .add(destPortFeeUsd)
+                .add(dto.getOtherCostUsd() != null ? dto.getOtherCostUsd() : BigDecimal.ZERO)
+                .add(originPortFeeRmbUsd)
+                .add(domesticFreightRmbUsd);
+
+            dto.setProfitUsd(forexUsd.subtract(totalCost));
+
+            if (forexUsd.compareTo(BigDecimal.ZERO) > 0) {
+                dto.setProfitRate(dto.getProfitUsd()
+                    .divide(forexUsd, 4, RoundingMode.HALF_UP)
+                    .multiply(BigDecimal.valueOf(100))
+                    .setScale(2, RoundingMode.HALF_UP));
+            } else {
+                dto.setProfitRate(BigDecimal.ZERO);
+            }
         }
 
         dto.setCompanyCosts(item.getCompanyCosts().stream()

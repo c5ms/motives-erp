@@ -53,7 +53,7 @@ public class BulkMaterialService {
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
 
-                bulkMaterial.setPart(dto.getPart());
+                bulkMaterial.setPurpose(dto.getPurpose());
                 bulkMaterial.setSortNum(sortNum.intValue());
                 bulkMaterial.setAcquireType(dto.getAcquireType());
                 bulkMaterial.setRemark(dto.getRemark());

@@ -148,7 +148,7 @@ graph TB
 | **MaterialSampleOrder** | 物料域 | 管理物料的打样流程 | 草稿 → 待处理 → 进行中 → 已完成 |
 | **MaterialRegisterOrder** | 物料域 | 登记新物料的基本信息 | 草稿 → 已生效 |
 | **MaterialTestRequest** | 物料域 | 申请物料的检测 | 草稿 → 已生效 → 进行中 → 已完成 → 已撤销 |
-| **MaterialPurchaseOrder** | 物料域 | 汇总采购需求生成采购订单 | 草稿 → 已生效 |
+| **MaterialPurchaseOrder** | 物料域 | 备料采购单，用于提前采购物料储备（客户未下订单时） | 草稿 → 已生效 |
 | **MaterialPurchaseSchedule** | 物料域 | 管理具体的采购计划 | 待签合同 → 合同草稿 → 合同生效 |
 | **MaterialPurchaseContract** | 物料域 | 管理与供应商的采购合同执行 | 草稿 → 审批中 → 已生效 → 已撤销 |
 | **MaterialPurchaseReceipt** | 物料域 | 记录物料收货入库 | 草稿 → 已生效 → 已取消 |

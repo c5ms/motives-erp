@@ -59,10 +59,13 @@ public class MaterialRequestDto {
     private MaterialPurchaseOrderVo purchaseOrder;
 
     @Schema(description = "是否采购完成")
-    private Boolean isCompleted;
+    private Boolean isPurchased;
 
     @Schema(description = "是否客户指定")
     private Boolean isCustomerSpecified;
+
+    @Schema(description = "物料需求分类")
+    private String category;
 
     @Valid
     @Schema(description = "需求明细")

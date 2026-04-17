@@ -8,4 +8,5 @@ export interface MaterialRequestQuery {
   styleId?: number;
   supplierId?: number;
   purchaseRoleIds?: number[];
+  category?: string;
 }

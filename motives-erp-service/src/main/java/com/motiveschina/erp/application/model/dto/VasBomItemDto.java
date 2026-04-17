@@ -32,8 +32,8 @@ public class VasBomItemDto {
     @Schema(description = "状态")
     private VasBomItemStatus status;
 
-    @Schema(description = "用料名称")
-    private String usageName;
+    @Schema(description = "用途")
+    private String purpose;
 
     @Schema(description = "数量")
     private BigDecimal quantity;

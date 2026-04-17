@@ -236,9 +236,49 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
 
+    // 运输成本（美元）
+    @Column(name = "shipping_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingCostUsd = BigDecimal.ZERO;
+
     // 总成本（美元）
     @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalCostUsd = BigDecimal.ZERO;
+
+    // 佣金成本1分摊（美元）
+    @Column(name = "commission_cost1_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost1Usd = BigDecimal.ZERO;
+
+    // 佣金成本2分摊（美元）
+    @Column(name = "commission_cost2_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost2Usd = BigDecimal.ZERO;
+
+    // 税金分摊（美元）
+    @Column(name = "allocated_tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedTaxCostUsd = BigDecimal.ZERO;
+
+    // 其他杂费分摊（美元）
+    @Column(name = "allocated_other_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedOtherCostUsd = BigDecimal.ZERO;
+
+    // FOB金额（美元）= 物料成本(USD) + 加工成本(USD) + 出运成本中的人民币费用(÷汇率)
+    @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fobAmountUsd = BigDecimal.ZERO;
+
+    // 清关单价（美元）= FOB金额 ÷ 出货数量
+    @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsUnitPrice = BigDecimal.ZERO;
+
+    // 报关税率（%）= 用户输入
+    @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsTaxRate = BigDecimal.ZERO;
+
+    // 报关税金（美元）= 清关单价 × 报关税率 × 出货数量
+    @Column(name = "customs_tax_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsTaxAmountUsd = BigDecimal.ZERO;
+
+    // 面辅料出口运费分摊（美元）
+    @Column(name = "allocated_fabric_accessory_export_freight_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFabricAccessoryExportFreightUsd = BigDecimal.ZERO;
 
     // ====== 加工费结算 ======
 
@@ -352,8 +392,11 @@ public class BulkShipment extends AbstractDomainRoot {
     public void calculateTotalCostUsd() {
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,
-            this.processingCostUsd,
-            this.shippingCost
+            this.shippingCostUsd,
+            this.commissionCost1Usd,
+            this.commissionCost2Usd,
+            this.allocatedTaxCostUsd,
+            this.allocatedOtherCostUsd
         );
     }
 

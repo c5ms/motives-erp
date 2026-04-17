@@ -54,15 +54,31 @@ public class MaterialPurchaseReceiptItemConverter {
             dto.setBulkOrderId(item.getBulkOrder().getId());
             dto.setBulkOrder(BeanUtil.copyProperties(item.getBulkOrder(), BulkOrderVo.class));
         }
+        if (item.getVasBom() != null) {
+            dto.setVasBomId(item.getVasBom().getId());
+            dto.setVasBom(BeanUtil.copyProperties(item.getVasBom(), VasBomVo.class));
+        }
+        if (item.getVasBomItem() != null) {
+            dto.setVasBomItemId(item.getVasBomItem().getId());
+            dto.setVasBomItem(BeanUtil.copyProperties(item.getVasBomItem(), VasBomItemVo.class));
+        }
+        if (item.getBulkBom() != null) {
+            dto.setBulkBomId(item.getBulkBom().getId());
+            dto.setBulkBom(BeanUtil.copyProperties(item.getBulkBom(), BulkBomVo.class));
+        }
+        if (item.getBulkMaterial() != null) {
+            dto.setBulkMaterialId(item.getBulkMaterial().getId());
+            dto.setBulkMaterial(BeanUtil.copyProperties(item.getBulkMaterial(), BulkMaterialVo.class));
+        }
         if (item.getContractEntry() != null && item.getContractEntry().getContract() != null) {
             var contract = item.getContractEntry().getContract();
             if (contract.getCompany() != null) {
                 dto.setCompany(BeanUtil.copyProperties(contract.getCompany(), CompanyVo.class));
             }
         }
-        
+
         dto.setFees(Collections.emptyList());
-        
+
         return dto;
     }
 }

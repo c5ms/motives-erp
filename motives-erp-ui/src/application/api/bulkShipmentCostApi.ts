@@ -4,6 +4,7 @@ import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShip
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto.ts'
 import type { BulkShipmentCostSummaryDto } from '@/application/model/dto/BulkShipmentCostSummaryDto.ts'
 import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto.ts'
+import type { BulkShipmentCostSummaryQueryResultDto } from '@/application/model/dto/BulkShipmentCostSummaryQueryResultDto.ts'
 import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery.ts'
 import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipmentCostQuery.ts'
 import type { BulkShipmentCostSaveCommand } from '@/application/model/command/BulkShipmentCostSaveCommand.ts'
@@ -68,6 +69,10 @@ const bulkShipmentCostApi = {
     return client.post<BulkShipmentCostDto>(`bulkShipmentCost.updateExchangeRates?costId=${costId}`, rates)
   },
 
+  updateCustomsTaxRates(costId: number, commands: { shipmentId: number; customsTaxRate: number }[]) {
+    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.updateCustomsTaxRates?costId=${costId}`, commands)
+  },
+
   delete(id: number) {
     return client.delete<void>('bulkShipmentCost.delete', { id })
   },
@@ -77,7 +82,7 @@ const bulkShipmentCostApi = {
   },
 
   querySummary(params: BulkShipmentCostSummaryQuery, page: PageQuery) {
-    return client.get<PageResult<BulkShipmentCostSummaryItemDto>>('bulkShipmentCostSummary.query', { ...params, ...page })
+    return client.get<BulkShipmentCostSummaryQueryResultDto>('bulkShipmentCostSummary.query', { ...params, ...page })
   },
 }
 

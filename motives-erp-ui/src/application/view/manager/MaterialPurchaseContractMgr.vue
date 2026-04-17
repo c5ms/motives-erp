@@ -45,74 +45,78 @@
       </template>
 
       <template #data>
-        <div class="grid grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-1 p-1">
-          <app-panel v-for="contract in contractGrid.rows" :key="contract.id" interactive @click="() => handleOpenContract(contract)">
-            <template #title>{{ contract.no }}</template>
-            <template #buttons>
-              <el-button :disabled="!contract.$action?.review" :icon="Check" circle type="warning" @click.stop="() => handleReviewContract(contract)"/>
-              <el-button :icon="CopyDocument" circle type="primary" @click.stop="handleCopyContract(contract)"/>
-              <el-button :disabled="!contract.$action?.delete" :icon="Delete" circle type="danger" @click.stop="() => handleDeleteContract(contract)"/>
+        <el-table :data="contractGrid.rows" border show-overflow-tooltip>
+          <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)"/>
+          <el-table-column label="往来账户" width="120">
+            <template #default="{row}">
+              {{ row.company?.shortName || '-' }}
             </template>
-            <div class="space-y-1 text-xs">
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">供应商：</span>
-                <span class="font-medium text-gray-800 truncate">{{ contract.supplier?.shortName || contract.supplier?.name || '-' }}</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">客户：</span>
-                <span class="font-medium text-gray-800 truncate">{{ contract.customer?.shortName || contract.customer?.name || '-' }}</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">物料大类：</span>
-                <span>{{ SysDictionary.MaterialCategory.findLabel(contract.materialCategory!) }}</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">客户指定：</span>
-                <span>{{ contract.isCustomerSpecified ? '客户指定' : '自主采购' }}</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">采购原因：</span>
-                <span>{{ SysDictionary.MaterialPurchasePurpose.findLabel(contract.purpose!) }}</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <span class="text-gray-500 w-18 shrink-0">往来账户：</span>
-                <span class="font-medium text-gray-800 truncate">{{ contract.company?.name || '-' }}</span>
-              </div>
-            </div>
-            <template #footer>
-              <div class="space-y-1">
-                <div class="flex items-center gap-1 mb-1">
-                  <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contract.status"/>
-                  <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contract.settlementStatus"/>
-                  <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"/>
-                  <app-dict-render :dictionary="SysDictionary.MaterialPurchasePurpose" :value="contract.purpose"/>
-                  <app-tag v-if="contract.isCustomerSpecified">客户指定</app-tag>
-                  <app-tag v-if="!contract.isCustomerSpecified">自主采购</app-tag>
-                  <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"/>
+          </el-table-column>
+          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="物料大类" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.materialCategory" text/>
+            </template>
+          </el-table-column>
+          <el-table-column label="客户指定" width="80" align="center">
+            <template #default="{row}">
+              <app-tag v-if="row.isCustomerSpecified" type="warning" text>客户指定</app-tag>
+              <app-tag v-else type="success"  text>自主采购</app-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="采购原因" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.MaterialPurchasePurpose" :value="row.purpose" text/>
+            </template>
+          </el-table-column>
+          <el-table-column label="金额信息" width="250" align="right">
+            <template #default="{row}">
+              <div class="leading-tight">
+                <div class="flex justify-end items-center gap-1">
+                  <span class="text-orange-600 font-bold">
+                    {{ utils.formatter.money(row.totalAmountWithTax, {currency: row.currency}) || '-' }}
+                  </span>
+                  <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" text/>
                 </div>
-                <div class="bg-linear-to-r from-blue-50 to-indigo-50 rounded p-1.5 mb-1 border border-gray-100">
-                  <div class="flex justify-between items-center mb-0.5">
-                    <span class="text-xs text-gray-600">含税总金额</span>
-                    <span class="text-sm font-bold text-orange-600">{{ contract.totalAmountWithTax != null ? utils.formatter.money(contract.totalAmountWithTax, {currency: contract.currency}) : '-' }}</span>
-                  </div>
-                  <div class="flex justify-between items-center text-xs text-gray-500">
-                    <span>不含税：{{ contract.totalAmount != null ? utils.formatter.money(contract.totalAmount, {currency: contract.currency}) : '-' }}</span>
-                    <span>税额：{{ contract.taxAmount != null ? utils.formatter.money(contract.taxAmount, {currency: contract.currency}) : '-' }}</span>
-                  </div>
-                </div>
-                <div class="flex justify-between items-center text-xs text-gray-500">
-                  <div class="flex items-center gap-2">
-                    <span>付款方式：<app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="contract.paymentMethod" plain/></span>
-                  </div>
-                  <span>创建于 {{ contract.createAt ? utils.formatter.date(contract.createAt, SystemConsts.format_date) : '' }}</span>
+                <div class="flex justify-end items-center gap-2 text-xs text-gray-500 mt-0.5">
+                  <span>不含税: {{ utils.formatter.money(row.totalAmount, {currency: row.currency}) || '-' }}</span>
+                  <span>税额: {{ utils.formatter.money(row.taxAmount, {currency: row.currency}) || '-' }}</span>
                 </div>
               </div>
             </template>
-          </app-panel>
-        </div>
-        <div v-if="contractGrid.rows.length === 0" class="text-center py-12 text-gray-400">
-          <el-empty description="暂无采购合同数据"/>
-        </div>
+          </el-table-column>
+          <el-table-column label="合同状态" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="row.status"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="结算状态" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="row.settlementStatus"/>
+            </template>
+          </el-table-column>
+          <el-table-column label="付款方式" width="80" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="row.paymentMethod" text/>
+            </template>
+          </el-table-column>
+          <el-table-column label="签订日期" prop="signingDate" width="100"/>
+          <el-table-column label="创建时间" width="100">
+            <template #default="{row}">
+              {{ row.createAt ? utils.formatter.date(row.createAt, 'YYYY-MM-DD') : '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="120" fixed="right" align="center">
+            <template #default="{row}">
+              <el-button-group size="small">
+                <el-button :disabled="!row.$action?.review" :icon="Check" type="warning" @click="handleReviewContract(row)"/>
+                <el-button :icon="CopyDocument" type="primary" @click="handleCopyContract(row)"/>
+                <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
+              </el-button-group>
+            </template>
+          </el-table-column>
+        </el-table>
       </template>
     </app-grid-view>
   </app-page>
@@ -195,19 +199,19 @@ import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import {get} from "@vueuse/core";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
+import {SystemConsts} from "@/application/common/const.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import type {SupplierDto} from "@/application/model/dto/SupplierDto"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppTag from "@/framework/component/AppTag.vue";
+import {get} from "@vueuse/core";
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();
 const contractGridParams = useDataGridParams<MaterialPurchaseContractQuery>({})

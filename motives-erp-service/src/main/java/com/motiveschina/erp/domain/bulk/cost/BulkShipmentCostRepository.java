@@ -11,6 +11,8 @@ public interface BulkShipmentCostRepository extends DomainRepository<BulkShipmen
     @org.springframework.data.jpa.repository.Query("""
         SELECT DISTINCT c FROM BulkShipmentCost c
         LEFT JOIN FETCH c.materialCosts mc
+        LEFT JOIN FETCH mc.company
+        LEFT JOIN FETCH mc.supplier
         LEFT JOIN FETCH mc.bulkShipment bs
         LEFT JOIN FETCH bs.settlementCompany
         LEFT JOIN FETCH bs.paymentFactory
@@ -25,4 +27,21 @@ public interface BulkShipmentCostRepository extends DomainRepository<BulkShipmen
         WHERE c.id = :id
         """)
     Optional<BulkShipmentCost> findByIdWithDetails(Long id);
+
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT DISTINCT c FROM BulkShipmentCost c
+        LEFT JOIN FETCH c.materialCosts mc
+        LEFT JOIN FETCH mc.company
+        LEFT JOIN FETCH mc.supplier
+        LEFT JOIN FETCH mc.bulkShipment bs
+        LEFT JOIN FETCH bs.settlementCompany
+        LEFT JOIN FETCH bs.paymentFactory
+        LEFT JOIN FETCH bs.customer
+        LEFT JOIN FETCH bs.style
+        LEFT JOIN FETCH bs.productionSchedule ps
+        LEFT JOIN FETCH ps.factory
+        LEFT JOIN FETCH ps.bulkOrder bo
+        WHERE c.id = :id
+        """)
+    Optional<BulkShipmentCost> findByIdForSummary(Long id);
 }

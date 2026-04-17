@@ -40,15 +40,18 @@ public class BulkShipmentCostDto {
 
     private BigDecimal shippingCost;
 
-    private BigDecimal commissionCost;
+    private BigDecimal commissionCost1;
+
+    private BigDecimal commissionCost2;
 
     private BigDecimal totalCost;
 
     private BigDecimal materialCostUsd;
 
-    private BigDecimal taxCostUsd;
-
+    @Schema(description = "加工成本（美元）汇总")
     private BigDecimal processingCostUsd;
+
+    private BigDecimal taxCostUsd;
 
     private BigDecimal totalCostUsd;
 
@@ -60,6 +63,9 @@ public class BulkShipmentCostDto {
 
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
+
+    @Schema(description = "面辅料出口运费(USD)，用户填写，分摊到出货单")
+    private BigDecimal fabricAccessoryExportFreightUsd;
 
     @Schema(description = "收汇金额（美元）")
     private BigDecimal foreignExchangeAmount;

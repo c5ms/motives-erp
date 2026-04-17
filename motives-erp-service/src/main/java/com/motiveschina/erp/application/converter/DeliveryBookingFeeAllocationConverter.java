@@ -19,9 +19,9 @@ public class DeliveryBookingFeeAllocationConverter {
 
         var dto = new DeliveryBookingFeeAllocationDto();
         dto.setId(entity.getId());
-        dto.setDeliveryBookingId(Optional.ofNullable(entity.getDeliveryBooking()).map(DomainRoot::getId).orElse(null));
-        dto.setDeliveryBookingFeeId(Optional.ofNullable(entity.getDeliveryBookingFee()).map(DomainRoot::getId).orElse(null));
-        dto.setBulkShipmentId(Optional.ofNullable(entity.getBulkShipment()).map(DomainRoot::getId).orElse(null));
+        dto.setDeliveryBookingId(entity.getDeliveryBookingId());
+        dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
+        dto.setBulkShipmentId(entity.getBulkShipmentId());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmount(entity.getAllocatedAmount());
 

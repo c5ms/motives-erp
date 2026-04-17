@@ -19,8 +19,11 @@ public class BulkShipmentCostSaveCommand {
     @Schema(description = "出运成本")
     private BigDecimal shippingCost;
 
-    @Schema(description = "佣金成本")
-    private BigDecimal commissionCost;
+    @Schema(description = "佣金成本1")
+    private BigDecimal commissionCost1;
+
+    @Schema(description = "佣金成本2")
+    private BigDecimal commissionCost2;
 
     @Schema(description = "税金成本（美元）")
     private BigDecimal taxCostUsd;
@@ -30,4 +33,7 @@ public class BulkShipmentCostSaveCommand {
 
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
+
+    @Schema(description = "面辅料出口运费(USD)")
+    private BigDecimal fabricAccessoryExportFreightUsd;
 }

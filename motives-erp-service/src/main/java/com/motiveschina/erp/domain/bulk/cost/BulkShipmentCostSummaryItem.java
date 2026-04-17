@@ -47,8 +47,26 @@ public class BulkShipmentCostSummaryItem extends AbstractDomainRoot {
     @Column(name = "fabric_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fabricCostUsd = BigDecimal.ZERO;
 
+    @Column(name = "fabric_cost_original", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fabricCostOriginal = BigDecimal.ZERO;
+
+    @Column(name = "fabric_cost_original_without_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fabricCostOriginalWithoutTax = BigDecimal.ZERO;
+
+    @Column(name = "fabric_cost_currency", length = 10)
+    private String fabricCostCurrency;
+
     @Column(name = "accessory_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal accessoryCostUsd = BigDecimal.ZERO;
+
+    @Column(name = "accessory_cost_original", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal accessoryCostOriginal = BigDecimal.ZERO;
+
+    @Column(name = "accessory_cost_original_without_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal accessoryCostOriginalWithoutTax = BigDecimal.ZERO;
+
+    @Column(name = "accessory_cost_currency", length = 10)
+    private String accessoryCostCurrency;
 
     @Column(name = "fabric_cost_rmb", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fabricCostRmb = BigDecimal.ZERO;
@@ -56,17 +74,32 @@ public class BulkShipmentCostSummaryItem extends AbstractDomainRoot {
     @Column(name = "accessory_cost_rmb", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal accessoryCostRmb = BigDecimal.ZERO;
 
+    @Column(name = "processing_cost_rmb", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostRmb = BigDecimal.ZERO;
+
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
 
-    @Column(name = "processing_cost_rmb", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal processingCostRmb = BigDecimal.ZERO;
+    @Column(name = "processing_cost_original", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostOriginal = BigDecimal.ZERO;
+
+    @Column(name = "processing_cost_original_without_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostOriginalWithoutTax = BigDecimal.ZERO;
+
+    @Column(name = "processing_cost_currency", length = 10)
+    private String processingCostCurrency;
 
     @Column(name = "processing_cost_with_tax_rmb", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostWithTaxRmb = BigDecimal.ZERO;
 
     @Column(name = "total_usd_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalUsdCost = BigDecimal.ZERO;
+
+    @Column(name = "commission_cost1_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost1Usd = BigDecimal.ZERO;
+
+    @Column(name = "commission_cost2_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost2Usd = BigDecimal.ZERO;
 
     @Column(name = "total_rmb_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalRmbCost = BigDecimal.ZERO;
@@ -88,14 +121,13 @@ public class BulkShipmentCostSummaryItem extends AbstractDomainRoot {
     public void calculateTotals() {
         this.totalUsdCost = NumberUtil.add(
             this.fabricCostUsd,
-            this.accessoryCostUsd,
-            this.processingCostUsd
+            this.accessoryCostUsd
         );
 
         this.totalRmbCost = NumberUtil.add(
-            this.fabricCostRmb,
-            this.accessoryCostRmb,
-            this.processingCostRmb
+            this.fabricCostOriginalWithoutTax,
+            this.accessoryCostOriginalWithoutTax,
+            this.processingCostOriginalWithoutTax
         );
     }
 

@@ -11,6 +11,8 @@ export interface BulkShipmentCostDetailDto {
   feeType?: string
   feeTypeCate?: string
   forwarderName?: string
+  payerId?: number
+  payerName?: string
   currency: string
   shippingCostOriginal: number
   rate: number

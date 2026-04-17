@@ -44,4 +44,8 @@ public interface ProductionMaterialRequestRepository extends DomainRepository<Pr
         @Param("bulkOrderId") Long bulkOrderId,
         @Param("factoryId") Long factoryId);
 
+    List<ProductionMaterialRequest> findByVasBom_Id(Long vasBomId);
+
+    List<ProductionMaterialRequest> findByBulkBom_Id(Long bulkBomId);
+
 }
