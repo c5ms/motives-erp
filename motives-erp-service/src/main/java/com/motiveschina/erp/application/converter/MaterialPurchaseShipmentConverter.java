@@ -2,8 +2,10 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -22,8 +24,8 @@ public class MaterialPurchaseShipmentConverter {
         var receiptItem = shipment.getReceiptItem();
         var contract = Optional.ofNullable(shipment.getContract())
             .or(() -> Optional.ofNullable(receiptItem)
-                .map(i -> i.getContractEntry())
-                .map(e -> e.getContract()))
+                .map(MaterialPurchaseReceiptItem::getContractEntry)
+                .map(MaterialPurchaseContractEntry::getContract))
             .orElse(null);
         var dto = modelMapper.map(shipment, MaterialPurchaseShipmentDto.class)
             .setReceiptItemId(receiptItem != null ? receiptItem.getId() : null)
@@ -46,7 +48,7 @@ public class MaterialPurchaseShipmentConverter {
         dto.setIncoterms(shipment.getIncoterms());
         dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
         dto.setItemNo(shipment.getItemNo());
-        
+
         if (shipment.getCustomer() != null) {
             dto.setCustomer(modelMapper.map(shipment.getCustomer(), CustomerVo.class));
         }
