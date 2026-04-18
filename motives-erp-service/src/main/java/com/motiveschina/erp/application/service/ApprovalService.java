@@ -13,7 +13,7 @@ import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.sys.user.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;

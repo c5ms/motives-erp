@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,6 @@ import java.util.Set;
 public class DefaultCurrentUser implements CurrentUser {
 
     private final DingUser dingUser;
-    private final Set<String> purchaseResponsible = new HashSet<>();
     private final Set<Long> purchaseRoleIds = new HashSet<>();
     private final boolean isAdmin;
     private final boolean isAnonymous;
@@ -31,8 +30,8 @@ public class DefaultCurrentUser implements CurrentUser {
     }
 
     @Override
-    public boolean isAllowPurchase(String type) {
-        return purchaseResponsible.contains(type);
+    public Set<Long> getPurchaseRoleIds() {
+        return purchaseRoleIds;
     }
 
     @Override
@@ -40,8 +39,29 @@ public class DefaultCurrentUser implements CurrentUser {
         return !isAdmin && !isAnonymous;
     }
 
-    void allowPurchase(String identity) {
-        purchaseResponsible.add(identity);
+    @Override
+    public String getUserId() {
+        return dingUser.getUserId();
+    }
+
+    @Override
+    public String getName() {
+        return dingUser.getName();
+    }
+
+    @Override
+    public boolean isAnonymous() {
+        return this.isAnonymous;
+    }
+
+    @Override
+    public boolean isAdmin() {
+        return this.isAdmin;
+    }
+
+    @Override
+    public DingUser getDingUser() {
+        return this.dingUser;
     }
 
     void addPurchaseRoleId(Long roleId) {

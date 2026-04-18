@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.infra;
 
 import com.motiveschina.erp.domain.sys.user.*;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -67,8 +69,6 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
                 currentUser.addPurchaseRoleId(upr.getPurchaseRoleId());
             }
         }
-        
-        currentUser.allowPurchase("type_test_1");
         return currentUser;
     }
 }
