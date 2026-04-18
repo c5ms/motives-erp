@@ -54,7 +54,6 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseFeeConverter materialPurchaseFeeConverter;
     private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
     private final ReviewManager reviewManager;
-    private final PurchaseRolePermissionService purchaseRolePermissionService;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -135,8 +134,9 @@ public class MaterialPurchaseContractService {
         var filteredSchedules = materialPurchaseScheduleRepository.findBySupplierIdAndContractIsNull(contract.getSupplier().getId());
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
         
-        if (purchaseRolePermissionService.shouldFilterByPurchaseRole()) {
-            var userPurchaseRoleIds = purchaseRolePermissionService.getCurrentUserPurchaseRoleIds();
+        var currentUser = ServiceUtils.getCurrentUser();
+        if (currentUser.shouldFilterByPurchaseRole()) {
+            var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
             if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
                 matchedSchedules = matchedSchedules.filter(s -> s.getPurchaseRole() == null);
             } else {

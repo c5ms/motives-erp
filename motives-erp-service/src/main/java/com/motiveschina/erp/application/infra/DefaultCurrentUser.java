@@ -16,6 +16,9 @@ public class DefaultCurrentUser implements CurrentUser {
 
     private final DingUser dingUser;
     private final Set<String> purchaseResponsible = new HashSet<>();
+    private final Set<Long> purchaseRoleIds = new HashSet<>();
+    private final boolean isAdmin;
+    private final boolean isAnonymous;
 
     @Override
     public long getId() {
@@ -32,8 +35,16 @@ public class DefaultCurrentUser implements CurrentUser {
         return purchaseResponsible.contains(type);
     }
 
+    @Override
+    public boolean shouldFilterByPurchaseRole() {
+        return !isAdmin && !isAnonymous;
+    }
+
     void allowPurchase(String identity) {
         purchaseResponsible.add(identity);
     }
 
+    void addPurchaseRoleId(Long roleId) {
+        purchaseRoleIds.add(roleId);
+    }
 }

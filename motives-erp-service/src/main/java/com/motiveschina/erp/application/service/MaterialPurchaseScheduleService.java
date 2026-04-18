@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
 import com.motiveschina.erp.application.manager.PurchaseManager;
@@ -29,7 +30,6 @@ import java.util.Optional;
 public class MaterialPurchaseScheduleService {
 
     private final PurchaseManager purchaseManager;
-    private final PurchaseRolePermissionService purchaseRolePermissionService;
 
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
@@ -38,6 +38,9 @@ public class MaterialPurchaseScheduleService {
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseScheduleDto> query(MaterialPurchaseScheduleQuery query, Pageable pageable) {
+        var currentUser = ServiceUtils.getCurrentUser();
+        var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
+        
         var spec = Specifications.query(MaterialPurchaseSchedule.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
@@ -52,8 +55,7 @@ public class MaterialPurchaseScheduleService {
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getPurchaseRoleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id"), query.getPurchaseRoleId()))
             .and(query.getPurchaseRoleIds() != null && !query.getPurchaseRoleIds().isEmpty(), (root, q, b) -> root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(query.getPurchaseRoleIds()))
-            .and(purchaseRolePermissionService.shouldFilterByPurchaseRole(), (root, q, b) -> {
-                var userPurchaseRoleIds = purchaseRolePermissionService.getCurrentUserPurchaseRoleIds();
+            .and(currentUser.shouldFilterByPurchaseRole(), (root, q, b) -> {
                 if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
                     return b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole));
                 }

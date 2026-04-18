@@ -2,9 +2,11 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.application.model.dto.PurchaseRoleDto;
 import com.motiveschina.erp.domain.sys.user.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -18,7 +20,7 @@ public class DingUserConvertor {
     private final DingUserRoleRepository dingUserRoleRepository;
     private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
     private final PurchaseRoleRepository purchaseRoleRepository;
-    private final PurchaseRoleConverter purchaseRoleConverter;
+    private final ModelMapper modelMapper;
 
     public Optional<DingUserDto> toDto(String userid) {
         if (StringUtils.isBlank(userid)) return Optional.empty();
@@ -61,7 +63,7 @@ public class DingUserConvertor {
         var purchaseRoles = purchaseRoleIds.stream()
             .map(purchaseRoleRepository::findById)
             .filter(Optional::isPresent)
-            .map(opt -> purchaseRoleConverter.toDto(opt.get()))
+            .map(opt -> modelMapper.map(opt.get(), PurchaseRoleDto.class))
             .toList();
 
         return new AuthedUserDto()

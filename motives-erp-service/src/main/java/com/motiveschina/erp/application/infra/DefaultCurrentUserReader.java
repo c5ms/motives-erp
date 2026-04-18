@@ -1,9 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.CurrentUser;
-import com.motiveschina.erp.domain.sys.user.CurrentUserReader;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +19,7 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
 
     private final HttpServletRequest request;
     private final DingUserRepository dingUserRepository;
+    private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
 
     public static DingUser system() {
         DingUser system = new DingUser();
@@ -50,15 +48,26 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
     }
 
     private @NonNull DefaultCurrentUser doGetCurrentUserInternally() {
-        if (SecurityUtils.isAnonymous()) {
+        boolean isAdmin = SecurityUtils.isAdmin();
+        boolean isAnonymous = SecurityUtils.isAnonymous();
+
+        if (isAnonymous) {
             var systemU = system();
-            return new DefaultCurrentUser(systemU);
+            return new DefaultCurrentUser(systemU, isAdmin, isAnonymous);
         }
 
         var userId = SecurityUtils.getCurrentSubject().getUserId();
         var user = dingUserRepository.require(userId);
 
-        var currentUser = new DefaultCurrentUser(user);
+        var currentUser = new DefaultCurrentUser(user, isAdmin, isAnonymous);
+        
+        if (!isAdmin && !isAnonymous) {
+            var userPurchaseRoles = dingUserPurchaseRoleRepository.findByDingUserId(user.getId());
+            for (DingUserPurchaseRole upr : userPurchaseRoles) {
+                currentUser.addPurchaseRoleId(upr.getPurchaseRoleId());
+            }
+        }
+        
         currentUser.allowPurchase("type_test_1");
         return currentUser;
     }

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.PurchaseRoleConverter;
 import com.motiveschina.erp.application.model.dto.PurchaseRoleDto;
 import com.motiveschina.erp.application.model.query.PurchaseRoleQuery;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
@@ -15,6 +14,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,7 +31,7 @@ public class PurchaseRoleService {
     private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final PurchaseRoleConverter purchaseRoleConverter;
+    private final ModelMapper modelMapper;
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseRoleDto save(PurchaseRoleDto dto) {
@@ -43,7 +43,7 @@ public class PurchaseRoleService {
         if (entity.getStatus() == null) {
             entity.setStatus(PurchaseRoleStatus.DRAFT);
         }
-        return purchaseRoleConverter.toDto(purchaseRoleRepository.save(entity));
+        return modelMapper.map(purchaseRoleRepository.save(entity), PurchaseRoleDto.class);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -51,7 +51,7 @@ public class PurchaseRoleService {
         var entity = purchaseRoleRepository.require(id);
         entity.enable();
         purchaseRoleRepository.save(entity);
-        return purchaseRoleConverter.toDto(entity);
+        return modelMapper.map(entity, PurchaseRoleDto.class);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -62,7 +62,7 @@ public class PurchaseRoleService {
         var entity = purchaseRoleRepository.require(id);
         entity.disable();
         purchaseRoleRepository.save(entity);
-        return purchaseRoleConverter.toDto(entity);
+        return modelMapper.map(entity, PurchaseRoleDto.class);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -84,7 +84,7 @@ public class PurchaseRoleService {
         
         entity.disable();
         purchaseRoleRepository.save(entity);
-        return purchaseRoleConverter.toDto(entity);
+        return modelMapper.map(entity, PurchaseRoleDto.class);
     }
 
     public long countMaterialsByPurchaseRoleId(Long purchaseRoleId) {
@@ -99,14 +99,14 @@ public class PurchaseRoleService {
     }
 
     public Optional<PurchaseRoleDto> getById(Long id) {
-        return purchaseRoleRepository.findById(id).map(purchaseRoleConverter::toDto);
+        return purchaseRoleRepository.findById(id).map(e -> modelMapper.map(e, PurchaseRoleDto.class));
     }
 
     @Transactional(readOnly = true)
     public List<PurchaseRoleDto> list() {
         return purchaseRoleRepository.findAll().stream()
             .filter(role -> role.getStatus() == PurchaseRoleStatus.ENABLED)
-            .map(purchaseRoleConverter::toDto)
+            .map(e -> modelMapper.map(e, PurchaseRoleDto.class))
             .toList();
     }
 
@@ -115,6 +115,6 @@ public class PurchaseRoleService {
         var spec = Specifications.query(PurchaseRole.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(PurchaseRole.Fields.name), "%" + query.getName() + "%"))
             .getSpec();
-        return purchaseRoleRepository.findAll(spec, pageable).map(purchaseRoleConverter::toDto);
+        return purchaseRoleRepository.findAll(spec, pageable).map(e -> modelMapper.map(e, PurchaseRoleDto.class));
     }
 }
