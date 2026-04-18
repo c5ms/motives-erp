@@ -18,15 +18,23 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 
+/**
+ * 其他费用单据
+ * 
+ * 用于登记主线业务以外的各类费用，如杂项费用、额外支出等。
+ * 支持多种收款方类型：供应商、加工厂、客户、货代、第三方公司。
+ * 
+ * 状态流转：DRAFT（草稿）→ SUBMITTED（已提交）
+ */
 @Entity
 @Table(name = "bill_fee")
 @Getter
 @Setter
 @FieldNameConstants
-public class BillFee extends AbstractDomainRoot {
+public class OtherFeeBill extends AbstractDomainRoot {
 
     /**
-     * 单据编号
+     * 单据编号（系统自动生成）
      */
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -82,15 +90,15 @@ public class BillFee extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "payer_type", length = 32)
-    private BillFeePayerType payerType;
+    private OtherFeeBillPayerType payerType;
 
 
     /**
-     * 公司抬头
+     * 付款方公司
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_id")
-    private Company company;
+    @JoinColumn(name = "payer_company_id")
+    private Company payerCompany;
 
 
     /**
@@ -132,8 +140,8 @@ public class BillFee extends AbstractDomainRoot {
      * 第三方公司
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "third_company_id")
-    private ThirdCompany thirdCompany;
+    @JoinColumn(name = "third_party_company_id")
+    private ThirdCompany thirdPartyCompany;
 
 
     /**
@@ -147,6 +155,6 @@ public class BillFee extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private BillFeeStatus status = BillFeeStatus.DRAFT;
+    private OtherFeeBillStatus status = OtherFeeBillStatus.DRAFT;
 
 }

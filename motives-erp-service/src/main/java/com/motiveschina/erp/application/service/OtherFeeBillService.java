@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.BillFeeConverter;
-import com.motiveschina.erp.application.model.dto.BillFeeDto;
-import com.motiveschina.erp.application.model.query.BillFeeQuery;
+import com.motiveschina.erp.application.converter.OtherFeeBillConverter;
+import com.motiveschina.erp.application.model.dto.OtherFeeBillDto;
+import com.motiveschina.erp.application.model.query.OtherFeeBillQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -27,45 +27,55 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.Optional;
 
+/**
+ * 其他费用单据业务服务
+ * 
+ * 提供其他费用单据的 CRUD、提交等业务操作。
+ * 
+ * 业务规则：
+ * - 金额必须大于 0
+ * - 草稿状态可修改、删除，已提交状态不可修改、删除
+ * - 收款方类型决定收款方字段（SUPPLIER→供应商, FACTORY→加工厂等）
+ */
 @Service
 @RequiredArgsConstructor
-public class BillFeeService {
+public class OtherFeeBillService {
 
-    private final BillFeeRepository billFeeRepository;
+    private final OtherFeeBillRepository billFeeRepository;
     private final CompanyRepository companyRepository;
     private final SupplierRepository supplierRepository;
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
     private final ForwarderRepository forwarderRepository;
-    private final ThirdCompanyRepository thirdCompanyRepository;
+    private final ThirdCompanyRepository thirdPartyCompanyRepository;
     private final DingUserRepository dingUserRepository;
-    private final BillFeeConverter converter;
+    private final OtherFeeBillConverter converter;
 
     @Transactional(readOnly = true)
-    public Page<BillFeeDto> query(BillFeeQuery query, Pageable pageable) {
-        var spec = Specifications.query(BillFee.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(BillFee.Fields.no).as(String.class), "%" + query.getNo() + "%"))
-            .and(query.getCompanyId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.company).get("id"), query.getCompanyId()))
-            .and(query.getSupplierId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.supplier).get("id"), query.getSupplierId()))
-            .and(query.getUserId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.userId), query.getUserId()))
-            .and(query.getDeptId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.deptId), query.getDeptId()))
-            .and(query.getBulkOrderId() != null, (root, q, b) -> b.equal(root.get(BillFee.Fields.bulkOrderId), query.getBulkOrderId()))
+    public Page<OtherFeeBillDto> query(OtherFeeBillQuery query, Pageable pageable) {
+        var spec = Specifications.query(OtherFeeBill.class)
+            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(OtherFeeBill.Fields.no).as(String.class), "%" + query.getNo() + "%"))
+            .and(query.getPayerCompanyId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.payerCompany).get("id"), query.getPayerCompanyId()))
+            .and(query.getSupplierId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.supplier).get("id"), query.getSupplierId()))
+            .and(query.getUserId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.userId), query.getUserId()))
+            .and(query.getDeptId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.deptId), query.getDeptId()))
+            .and(query.getBulkOrderId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.bulkOrderId), query.getBulkOrderId()))
             .getSpec();
         return billFeeRepository.findAll(spec, pageable).map(converter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Optional<BillFeeDto> getById(Long id) {
+    public Optional<OtherFeeBillDto> getById(Long id) {
         return billFeeRepository.findById(id).map(converter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BillFeeDto save(BillFeeDto dto) {
+    public OtherFeeBillDto save(OtherFeeBillDto dto) {
         var entity = Optional.ofNullable(dto.getId())
             .map(billFeeRepository::require)
-            .orElseGet(BillFee::new);
+            .orElseGet(OtherFeeBill::new);
 
-        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == BillFeeStatus.DRAFT, "已提交不允许修改");
+        AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == OtherFeeBillStatus.DRAFT, "已提交不允许修改");
 
         entity.setBillDate(dto.getBillDate());
         AssertionUtils.must(dto.getAmount() != null && dto.getAmount().compareTo(BigDecimal.ZERO) > 0, "金额必须大于0");
@@ -83,15 +93,15 @@ public class BillFeeService {
         } else {
             entity.setDeptId(null);
         }
-        entity.setPayerType(BillFeePayerType.SELF_COMPANY);
+        entity.setPayerType(OtherFeeBillPayerType.SELF_COMPANY);
         entity.setPayeeType(dto.getPayeeType());
-        entity.setCompany(Optional.ofNullable(dto.getCompanyId()).map(companyRepository::require).orElse(null));
+        entity.setPayerCompany(Optional.ofNullable(dto.getPayerCompanyId()).map(companyRepository::require).orElse(null));
         
         entity.setSupplier(null);
         entity.setFactory(null);
         entity.setCustomer(null);
         entity.setForwarder(null);
-        entity.setThirdCompany(null);
+        entity.setThirdPartyCompany(null);
         
         if (dto.getPayeeType() != null) {
             switch (dto.getPayeeType()) {
@@ -99,12 +109,12 @@ public class BillFeeService {
                 case FACTORY -> entity.setFactory(Optional.ofNullable(dto.getFactoryId()).map(factoryRepository::require).orElse(null));
                 case CUSTOMER -> entity.setCustomer(Optional.ofNullable(dto.getCustomerId()).map(customerRepository::require).orElse(null));
                 case FORWARDER -> entity.setForwarder(Optional.ofNullable(dto.getForwarderId()).map(forwarderRepository::require).orElse(null));
-                case THIRD_COMPANY -> entity.setThirdCompany(Optional.ofNullable(dto.getThirdCompanyId()).map(thirdCompanyRepository::require).orElse(null));
+                case THIRD_COMPANY -> entity.setThirdPartyCompany(Optional.ofNullable(dto.getThirdPartyCompanyId()).map(thirdPartyCompanyRepository::require).orElse(null));
             }
         }
         if (entity.isNew()) {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BILL_FEE_ORDER));
-            entity.setStatus(BillFeeStatus.DRAFT);
+            entity.setStatus(OtherFeeBillStatus.DRAFT);
         }
         billFeeRepository.save(entity);
         return converter.toDto(entity);
@@ -113,15 +123,15 @@ public class BillFeeService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var entity = billFeeRepository.require(id);
-        AssertionUtils.must(entity.getStatus() == BillFeeStatus.DRAFT, "已提交不允许删除");
+        AssertionUtils.must(entity.getStatus() == OtherFeeBillStatus.DRAFT, "已提交不允许删除");
         billFeeRepository.delete(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BillFeeDto submit(Long id) {
+    public OtherFeeBillDto submit(Long id) {
         var entity = billFeeRepository.require(id);
-        AssertionUtils.must(entity.getStatus() == BillFeeStatus.DRAFT, "只有草稿可提交");
-        entity.setStatus(BillFeeStatus.SUBMITTED);
+        AssertionUtils.must(entity.getStatus() == OtherFeeBillStatus.DRAFT, "只有草稿可提交");
+        entity.setStatus(OtherFeeBillStatus.SUBMITTED);
         billFeeRepository.save(entity);
         return converter.toDto(entity);
     }

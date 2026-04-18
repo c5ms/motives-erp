@@ -5,13 +5,13 @@ import lombok.Data;
 
 @Data
 @Schema(description = "费用登记查询条件")
-public class BillFeeQuery {
+public class OtherFeeBillQuery {
 
     @Schema(description = "单据编号")
     private String no;
 
     @Schema(description = "付款方公司ID")
-    private Long companyId;
+    private Long payerCompanyId;
 
     @Schema(description = "收款方供应商ID")
     private Long supplierId;
@@ -26,7 +26,7 @@ public class BillFeeQuery {
     private Long forwarderId;
 
     @Schema(description = "收款方第三方公司ID")
-    private Long thirdCompanyId;
+    private Long thirdPartyCompanyId;
 
     @Schema(description = "业务人员ID")
     private Long userId;

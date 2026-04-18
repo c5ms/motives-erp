@@ -70,9 +70,9 @@ import LogisticsBillRequestItemStatus from "@/application/model/enums/LogisticsB
 import LogisticsBillPaymentStatus from "@/application/model/enums/LogisticsBillPaymentStatus.ts";
 import ProductionTransferMode from "@/application/model/enums/ProductionTransferMode.ts";
 import ProductionTransferStatus from "@/application/model/enums/ProductionTransferStatus.ts";
-import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
+import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
 import InvoiceStatus from "@/application/model/enums/InvoiceStatus.ts";
-import BillFeePayerType from "@/application/model/enums/BillFeePayerType.ts";
+import OtherFeeBillPayerType from "@/application/model/enums/OtherFeeBillPayerType.ts";
 import InvoiceMatchRequestStatus from "@/application/model/enums/InvoiceMatchRequestStatus.ts";
 import MaterialPurchaseSettlementStatus from "@/application/model/enums/MaterialPurchaseSettlementStatus.ts";
 import MaterialPurchaseReceiptInvoiceStatus from "@/application/model/enums/MaterialPurchaseReceiptInvoiceStatus.ts";
@@ -159,9 +159,9 @@ export default {
   LogisticsBillRequestStatus: Dictionary.fromObject(LogisticsBillRequestStatus),
   LogisticsBillRequestItemStatus: Dictionary.fromObject(LogisticsBillRequestItemStatus),
   LogisticsBillPaymentStatus: Dictionary.fromObject(LogisticsBillPaymentStatus),
-  BillFeeStatus: Dictionary.fromObject(BillFeeStatus),
+  OtherFeeBillStatus: Dictionary.fromObject(OtherFeeBillStatus),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
-  BillFeePayerType: Dictionary.fromObject(BillFeePayerType),
+  OtherFeeBillPayerType: Dictionary.fromObject(OtherFeeBillPayerType),
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),

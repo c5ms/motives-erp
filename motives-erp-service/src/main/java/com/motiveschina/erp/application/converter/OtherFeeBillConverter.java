@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.BillFeeDto;
-import com.motiveschina.erp.domain.financial.BillFee;
+import com.motiveschina.erp.application.model.dto.OtherFeeBillDto;
+import com.motiveschina.erp.domain.financial.OtherFeeBill;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -11,19 +11,25 @@ import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+/**
+ * 其他费用单据 DTO 转换器
+ * 
+ * 将 OtherFeeBill 实体转换为 OtherFeeBillDto，
+ * 包含关联实体（付款方公司、收款方、业务人员等）的信息填充。
+ */
 @Component
 @RequiredArgsConstructor
-public class BillFeeConverter {
+public class OtherFeeBillConverter {
 
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
 
-    public BillFeeDto toDto(BillFee entity) {
+    public OtherFeeBillDto toDto(OtherFeeBill entity) {
         if (entity == null) {
             return null;
         }
-        var dto = new BillFeeDto();
+        var dto = new OtherFeeBillDto();
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
@@ -52,10 +58,10 @@ public class BillFeeConverter {
             }
         }
 
-        Company company = entity.getCompany();
-        if (company != null) {
-            dto.setCompanyId(company.getId());
-            dto.setCompanyName(company.getName());
+        Company payerCompany = entity.getPayerCompany();
+        if (payerCompany != null) {
+            dto.setPayerCompanyId(payerCompany.getId());
+            dto.setPayerCompanyName(payerCompany.getName());
         }
 
         Supplier supplier = entity.getSupplier();
@@ -79,9 +85,9 @@ public class BillFeeConverter {
             dto.setForwarderName(entity.getForwarder().getShortName() != null ? entity.getForwarder().getShortName() : entity.getForwarder().getName());
         }
 
-        if (entity.getThirdCompany() != null) {
-            dto.setThirdCompanyId(entity.getThirdCompany().getId());
-            dto.setThirdCompanyName(entity.getThirdCompany().getShortName() != null ? entity.getThirdCompany().getShortName() : entity.getThirdCompany().getName());
+        if (entity.getThirdPartyCompany() != null) {
+            dto.setThirdPartyCompanyId(entity.getThirdPartyCompany().getId());
+            dto.setThirdPartyCompanyName(entity.getThirdPartyCompany().getShortName() != null ? entity.getThirdPartyCompany().getShortName() : entity.getThirdPartyCompany().getName());
         }
 
         if (entity.getUserId() != null) {

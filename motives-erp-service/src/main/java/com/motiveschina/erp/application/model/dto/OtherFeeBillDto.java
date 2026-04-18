@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.BillFeePayerType;
-import com.motiveschina.erp.domain.financial.BillFeeStatus;
+import com.motiveschina.erp.domain.financial.OtherFeeBillPayerType;
+import com.motiveschina.erp.domain.financial.OtherFeeBillStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "费用登记单")
-public class BillFeeDto {
+public class OtherFeeBillDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -60,13 +60,13 @@ public class BillFeeDto {
     private Long deptId;
 
     @Schema(description = "付款方类型", accessMode = Schema.AccessMode.READ_ONLY)
-    private BillFeePayerType payerType;
+    private OtherFeeBillPayerType payerType;
 
     @Schema(description = "公司抬头ID")
-    private Long companyId;
+    private Long payerCompanyId;
 
     @Schema(description = "公司抬头名称", accessMode = Schema.AccessMode.READ_ONLY)
-    private String companyName;
+    private String payerCompanyName;
 
     @Schema(description = "收款方类型")
     private PayeeType payeeType;
@@ -96,16 +96,16 @@ public class BillFeeDto {
     private String forwarderName;
 
     @Schema(description = "第三方公司ID")
-    private Long thirdCompanyId;
+    private Long thirdPartyCompanyId;
 
     @Schema(description = "第三方公司名称", accessMode = Schema.AccessMode.READ_ONLY)
-    private String thirdCompanyName;
+    private String thirdPartyCompanyName;
 
     @Schema(description = "备注")
     private String remark;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BillFeeStatus status;
+    private OtherFeeBillStatus status;
 
     @Schema(description = "业务人员名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String userName;

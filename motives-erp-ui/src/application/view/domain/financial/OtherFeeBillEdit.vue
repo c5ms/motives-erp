@@ -19,7 +19,7 @@
             <bulk-order-select v-model="editor.data.bulkOrderId" clearable placeholder="可选，关联大货订单" class="w-full" @select="handleBulkOrderSelect" @clear="handleBulkOrderClear"/>
           </el-form-item>
           <el-form-item label="付款方" prop="companyId" :rules="[{ required: true, message: '付款方必选' }]">
-            <company-select v-model="editor.data.companyId" clearable placeholder="请选择付款方" class="w-full"/>
+            <company-select v-model="editor.data.payerCompanyId" clearable placeholder="请选择付款方" class="w-full"/>
           </el-form-item>
           <el-form-item label="收款方类型" prop="payeeType" :rules="[{ required: true, message: '收款方类型必选' }]">
             <app-dict-select v-model="editor.data.payeeType" :dictionary="SysDictionary.PayeeType" clearable placeholder="请选择收款方类型" class="w-full" @change="handlePayeeTypeChange"/>
@@ -29,7 +29,7 @@
             <factory-select-v2 v-if="editor.data.payeeType === 'FACTORY'" v-model="editor.data.factoryId" clearable placeholder="请选择加工厂" class="w-full"/>
             <customer-select-v2 v-if="editor.data.payeeType === 'CUSTOMER'" v-model="editor.data.customerId" clearable placeholder="请选择客户" class="w-full"/>
             <forwarder-select-v2 v-if="editor.data.payeeType === 'FORWARDER'" v-model="editor.data.forwarderId" clearable placeholder="请选择货代" class="w-full"/>
-            <third-company-select v-if="editor.data.payeeType === 'THIRD_COMPANY'" v-model="editor.data.thirdCompanyId" clearable placeholder="请选择第三方公司" class="w-full"/>
+            <third-company-select v-if="editor.data.payeeType === 'THIRD_COMPANY'" v-model="editor.data.thirdPartyCompanyId" clearable placeholder="请选择第三方公司" class="w-full"/>
           </el-form-item>
           <el-form-item label="业务人员" prop="userId" :rules="[{ required: true, message: '业务人员必选' }]">
             <el-select v-model="editor.data.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
@@ -87,7 +87,7 @@
               <el-table-column label="金额" prop="amount" width="120" align="right">
                 <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
               </el-table-column>
-              <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BillFeeStatus)"/>
+              <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeBillStatus)"/>
               <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
             </el-table>
           </template>
@@ -114,7 +114,7 @@ import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelect
 import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
+import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
 import { SystemConsts } from "@/application/common/const.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
@@ -124,10 +124,10 @@ import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
-import type { BillFeeDto } from "@/application/model/dto/BillFeeDto.ts";
+import type { OtherFeeBillDto } from "@/application/model/dto/OtherFeeBillDto.ts";
 import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto.ts";
 
-const props = defineProps<{ editor: UseDataEditor<BillFeeDto> }>();
+const props = defineProps<{ editor: UseDataEditor<OtherFeeBillDto> }>();
 const emits = defineEmits<{ (e: "save"): void; (e: "submitted"): void }>();
 
 const formRef = ref<FormInstance>();
@@ -135,11 +135,11 @@ const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
 const bulkOrder = ref<BulkOrderDto | null>(null);
 const bulkOrderLoading = ref(false);
-const existingFees = ref<BillFeeDto[]>([]);
+const existingFees = ref<OtherFeeBillDto[]>([]);
 const existingFeeLoading = ref(false);
 const submitting = ref(false);
 
-const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === BillFeeStatus.DRAFT.name);
+const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === OtherFeeBillStatus.DRAFT.name);
 
 const payeeProp = computed(() => {
   const payeeType = props.editor.data?.payeeType;
@@ -156,7 +156,7 @@ const handlePayeeTypeChange = () => {
   props.editor.data.factoryId = undefined;
   props.editor.data.customerId = undefined;
   props.editor.data.forwarderId = undefined;
-  props.editor.data.thirdCompanyId = undefined;
+  props.editor.data.thirdPartyCompanyId = undefined;
 };
 
 const loadUsers = async () => {
@@ -232,7 +232,7 @@ const formatMoney = (amount?: number, currency?: string) => utils.formatter.mone
 
 const formatStatus = (status?: string) => SysDictionary.BulkOrderStatus.findLabel(status) || '-';
 
-const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: BillFeeDto[] }) => {
+const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: OtherFeeBillDto[] }) => {
   const sums: (string | number)[] = [];
   columns.forEach((column, index) => {
     if (index === 0) {

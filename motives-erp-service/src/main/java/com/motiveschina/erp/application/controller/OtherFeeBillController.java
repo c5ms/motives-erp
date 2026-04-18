@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.BillFeeDto;
-import com.motiveschina.erp.application.model.query.BillFeeQuery;
-import com.motiveschina.erp.application.service.BillFeeService;
+import com.motiveschina.erp.application.model.dto.OtherFeeBillDto;
+import com.motiveschina.erp.application.model.query.OtherFeeBillQuery;
+import com.motiveschina.erp.application.service.OtherFeeBillService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,13 +20,13 @@ import java.util.Optional;
 @RestController
 @Tag(name = "费用登记", description = "费用登记管理接口")
 @RequiredArgsConstructor
-public class BillFeeController {
+public class OtherFeeBillController {
 
-    private final BillFeeService billFeeService;
+    private final OtherFeeBillService billFeeService;
 
     @Operation(summary = "保存费用登记单")
     @PostMapping("billFee.save")
-    public BillFeeDto save(@Validated @RequestBody BillFeeDto dto) {
+    public OtherFeeBillDto save(@Validated @RequestBody OtherFeeBillDto dto) {
         return billFeeService.save(dto);
     }
 
@@ -38,19 +38,19 @@ public class BillFeeController {
 
     @Operation(summary = "提交费用登记单")
     @PostMapping("billFee.submit")
-    public BillFeeDto submit(@Parameter(description = "ID") @RequestParam("id") Long id) {
+    public OtherFeeBillDto submit(@Parameter(description = "ID") @RequestParam("id") Long id) {
         return billFeeService.submit(id);
     }
 
     @Operation(summary = "根据ID获取费用登记单")
     @GetMapping("billFee.getById")
-    public Optional<BillFeeDto> getById(@Parameter(description = "ID") @RequestParam("id") Long id) {
+    public Optional<OtherFeeBillDto> getById(@Parameter(description = "ID") @RequestParam("id") Long id) {
         return billFeeService.getById(id);
     }
 
     @Operation(summary = "分页查询费用登记单")
     @GetMapping("billFee.query")
-    public PageResult<BillFeeDto> query(@ParameterObject BillFeeQuery query,
+    public PageResult<OtherFeeBillDto> query(@ParameterObject OtherFeeBillQuery query,
                                         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
         var page = billFeeService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());

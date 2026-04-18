@@ -1,4 +1,4 @@
-export interface BillFeeDto {
+export interface OtherFeeBillDto {
   id?: number;
   version?: number;
   createAt?: string;
@@ -14,8 +14,8 @@ export interface BillFeeDto {
   userId?: number;
   deptId?: number;
   payerType?: string;
-  companyId?: number;
-  companyName?: string;
+  payerCompanyId?: number;
+  payerCompanyName?: string;
   payeeType?: string;
   supplierId?: number;
   supplierName?: string;
@@ -25,8 +25,8 @@ export interface BillFeeDto {
   customerName?: string;
   forwarderId?: number;
   forwarderName?: string;
-  thirdCompanyId?: number;
-  thirdCompanyName?: string;
+  thirdPartyCompanyId?: number;
+  thirdPartyCompanyName?: string;
   remark?: string;
   status?: string;
   userName?: string;
