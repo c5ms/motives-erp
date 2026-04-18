@@ -4,6 +4,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -19,7 +20,7 @@ class ModelArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("..application.model.vo..")
             .because("VO 不能嵌套 VO，会导致序列化复杂度和循环依赖问题；嵌套数据应使用 DTO 或扁平化设计");
 
-//    @ArchTest
+    @ArchTest
     static final ArchRule converter_should_not_return_domain_entity =
         noMethods().that().areDeclaredInClassesThat().resideInAPackage("..application.converter..")
             .should().haveRawReturnType( Predicates.assignableTo(AbstractDomainRoot.class))
