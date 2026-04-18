@@ -86,14 +86,6 @@ public class OtherFeeBill extends AbstractDomainRoot {
     private Long deptId;
 
     /**
-     * 付款方类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "payer_type", length = 32)
-    private OtherFeeBillPayerType payerType;
-
-
-    /**
      * 付款方公司
      */
     @ManyToOne(fetch = FetchType.LAZY)

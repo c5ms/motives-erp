@@ -42,7 +42,6 @@ public class OtherFeeBillConverter {
         dto.setBulkOrderId(entity.getBulkOrderId());
         dto.setUserId(entity.getUserId());
         dto.setDeptId(entity.getDeptId());
-        dto.setPayerType(entity.getPayerType());
         dto.setPayeeType(entity.getPayeeType());
         dto.setRemark(entity.getRemark());
         dto.setStatus(entity.getStatus());

@@ -11,7 +11,7 @@ export interface OtherFeeBillQuery {
   bulkOrderId?: number;
 }
 
-const billFeeApi = {
+const otherFeeBillApi = {
   query(params: OtherFeeBillQuery, page: PageQuery) {
     return client.get<PageResult<OtherFeeBillDto>>("billFee.query", { ...params, ...page });
   },
@@ -33,5 +33,5 @@ const billFeeApi = {
   },
 };
 
-export default billFeeApi;
+export default otherFeeBillApi;
 

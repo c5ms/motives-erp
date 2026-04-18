@@ -195,7 +195,6 @@ const query = async (reset = false) => {
 const handleCreate = () => {
   editor.edit({
     status: OtherFeeBillStatus.DRAFT.name,
-    payerType: "SELF_COMPANY",
     payeeType: "SUPPLIER",
     currency: SystemConsts.default_currency,
   } as OtherFeeBillDto);

@@ -118,7 +118,7 @@ import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts"
 import { SystemConsts } from "@/application/common/const.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import billFeeApi from "@/application/api/billFeeApi.ts";
+import otherFeeBillApi from "@/application/api/otherFeeBillApi.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -185,7 +185,7 @@ const loadExistingFees = async (bulkOrderId: number) => {
   if (existingFeeLoading.value) return;
   try {
     existingFeeLoading.value = true;
-    const result = await billFeeApi.query({ bulkOrderId }, { page: 0, size: 100 });
+    const result = await otherFeeBillApi.query({ bulkOrderId }, { page: 0, size: 100 });
     existingFees.value = result?.items ?? [];
   } catch {
     existingFees.value = [];
@@ -216,7 +216,7 @@ const onSubmit = async () => {
   await Notifier.messageConfirm("确定提交该费用登记？");
   try {
     submitting.value = true;
-    await billFeeApi.submit(props.editor.data!.id!);
+    await otherFeeBillApi.submit(props.editor.data!.id!);
     Notifier.messageSuccess("费用登记已提交");
     emits("submitted");
   } finally {

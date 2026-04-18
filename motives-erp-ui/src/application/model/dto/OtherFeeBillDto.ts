@@ -13,7 +13,6 @@ export interface OtherFeeBillDto {
   bulkOrderCustomerName?: string;
   userId?: number;
   deptId?: number;
-  payerType?: string;
   payerCompanyId?: number;
   payerCompanyName?: string;
   payeeType?: string;

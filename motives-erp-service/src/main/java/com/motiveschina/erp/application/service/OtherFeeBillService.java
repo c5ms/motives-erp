@@ -41,7 +41,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class OtherFeeBillService {
 
-    private final OtherFeeBillRepository billFeeRepository;
+    private final OtherFeeBillRepository otherFeeBillRepository;
     private final CompanyRepository companyRepository;
     private final SupplierRepository supplierRepository;
     private final FactoryRepository factoryRepository;
@@ -61,18 +61,18 @@ public class OtherFeeBillService {
             .and(query.getDeptId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.deptId), query.getDeptId()))
             .and(query.getBulkOrderId() != null, (root, q, b) -> b.equal(root.get(OtherFeeBill.Fields.bulkOrderId), query.getBulkOrderId()))
             .getSpec();
-        return billFeeRepository.findAll(spec, pageable).map(converter::toDto);
+        return otherFeeBillRepository.findAll(spec, pageable).map(converter::toDto);
     }
 
     @Transactional(readOnly = true)
     public Optional<OtherFeeBillDto> getById(Long id) {
-        return billFeeRepository.findById(id).map(converter::toDto);
+        return otherFeeBillRepository.findById(id).map(converter::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public OtherFeeBillDto save(OtherFeeBillDto dto) {
         var entity = Optional.ofNullable(dto.getId())
-            .map(billFeeRepository::require)
+            .map(otherFeeBillRepository::require)
             .orElseGet(OtherFeeBill::new);
 
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == OtherFeeBillStatus.DRAFT, "已提交不允许修改");
@@ -93,7 +93,6 @@ public class OtherFeeBillService {
         } else {
             entity.setDeptId(null);
         }
-        entity.setPayerType(OtherFeeBillPayerType.SELF_COMPANY);
         entity.setPayeeType(dto.getPayeeType());
         entity.setPayerCompany(Optional.ofNullable(dto.getPayerCompanyId()).map(companyRepository::require).orElse(null));
         
@@ -116,23 +115,23 @@ public class OtherFeeBillService {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BILL_FEE_ORDER));
             entity.setStatus(OtherFeeBillStatus.DRAFT);
         }
-        billFeeRepository.save(entity);
+        otherFeeBillRepository.save(entity);
         return converter.toDto(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        var entity = billFeeRepository.require(id);
+        var entity = otherFeeBillRepository.require(id);
         AssertionUtils.must(entity.getStatus() == OtherFeeBillStatus.DRAFT, "已提交不允许删除");
-        billFeeRepository.delete(entity);
+        otherFeeBillRepository.delete(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public OtherFeeBillDto submit(Long id) {
-        var entity = billFeeRepository.require(id);
+        var entity = otherFeeBillRepository.require(id);
         AssertionUtils.must(entity.getStatus() == OtherFeeBillStatus.DRAFT, "只有草稿可提交");
         entity.setStatus(OtherFeeBillStatus.SUBMITTED);
-        billFeeRepository.save(entity);
+        otherFeeBillRepository.save(entity);
         return converter.toDto(entity);
     }
 }

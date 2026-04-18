@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.OtherFeeBillPayerType;
 import com.motiveschina.erp.domain.financial.OtherFeeBillStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -58,9 +57,6 @@ public class OtherFeeBillDto {
 
     @Schema(description = "用户部门", accessMode = Schema.AccessMode.READ_ONLY)
     private Long deptId;
-
-    @Schema(description = "付款方类型", accessMode = Schema.AccessMode.READ_ONLY)
-    private OtherFeeBillPayerType payerType;
 
     @Schema(description = "公司抬头ID")
     private Long payerCompanyId;
