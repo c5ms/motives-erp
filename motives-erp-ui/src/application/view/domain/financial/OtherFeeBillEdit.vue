@@ -3,11 +3,11 @@
     <div class="flex-1 min-w-0 space-y-2 overflow-auto">
       <app-panel :icon="EditPen" title="费用登记信息">
         <el-form ref="formRef" :model="editor.data" label-width="8em" @submit.prevent class="grid grid-cols-2 gap-x-4 gap-y-2">
-          <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
-            <el-date-picker v-model="editor.data.billDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" type="date" clearable placeholder="选择日期" class="w-full"/>
-          </el-form-item>
           <el-form-item label="费用类型" prop="feeType" :rules="[{ required: true, message: '费用类型必填' }]">
             <app-dict-select v-model="editor.data.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="请选择费用类型" class="w-full"/>
+          </el-form-item>
+          <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
+            <el-date-picker v-model="editor.data.billDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" type="date" clearable placeholder="选择日期" class="w-full"/>
           </el-form-item>
           <el-form-item label="金额" prop="amount" :rules="[{ required: true, message: '金额必填' }]">
             <el-input v-model.number="editor.data.amount" type="number" clearable placeholder="请输入金额" class="w-full"/>
@@ -25,11 +25,11 @@
             <app-dict-select v-model="editor.data.payeeType" :dictionary="SysDictionary.PayeeType" clearable placeholder="请选择收款方类型" class="w-full" @change="handlePayeeTypeChange"/>
           </el-form-item>
           <el-form-item label="收款方" :prop="payeeProp" :rules="[{ required: true, message: '收款方必选' }]">
-            <supplier-select-v2 v-if="editor.data.payeeType === 'SUPPLIER'" v-model="editor.data.supplierId" clearable placeholder="请选择供应商" class="w-full"/>
-            <factory-select-v2 v-if="editor.data.payeeType === 'FACTORY'" v-model="editor.data.factoryId" clearable placeholder="请选择加工厂" class="w-full"/>
-            <customer-select-v2 v-if="editor.data.payeeType === 'CUSTOMER'" v-model="editor.data.customerId" clearable placeholder="请选择客户" class="w-full"/>
-            <forwarder-select-v2 v-if="editor.data.payeeType === 'FORWARDER'" v-model="editor.data.forwarderId" clearable placeholder="请选择货代" class="w-full"/>
-            <third-company-select v-if="editor.data.payeeType === 'THIRD_COMPANY'" v-model="editor.data.thirdPartyCompanyId" clearable placeholder="请选择第三方公司" class="w-full"/>
+            <supplier-select-v2 v-if="editor.data.payeeType === PayeeType.SUPPLIER.name" v-model="editor.data.supplierId" clearable placeholder="请选择供应商" class="w-full"/>
+            <factory-select-v2 v-if="editor.data.payeeType === PayeeType.FACTORY.name" v-model="editor.data.factoryId" clearable placeholder="请选择加工厂" class="w-full"/>
+            <customer-select-v2 v-if="editor.data.payeeType === PayeeType.CUSTOMER.name" v-model="editor.data.customerId" clearable placeholder="请选择客户" class="w-full"/>
+            <forwarder-select-v2 v-if="editor.data.payeeType === PayeeType.FORWARDER.name" v-model="editor.data.forwarderId" clearable placeholder="请选择货代" class="w-full"/>
+            <third-company-select v-if="editor.data.payeeType === PayeeType.THIRD_COMPANY.name" v-model="editor.data.thirdPartyCompanyId" clearable placeholder="请选择第三方公司" class="w-full"/>
           </el-form-item>
           <el-form-item label="业务人员" prop="userId" :rules="[{ required: true, message: '业务人员必选' }]">
             <el-select v-model="editor.data.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
@@ -53,47 +53,49 @@
       </div>
     </div>
 
-    <div class="flex-1 min-w-0 sticky top-0">
-      <div v-if="!editor.data.bulkOrderId" class="h-full flex items-center justify-center bg-gray-50 rounded-lg">
-        <div class="text-center py-12">
-          <el-icon :size="64" class="text-gray-300"><Tickets /></el-icon>
-          <p class="mt-4 text-gray-400 text-sm">请先选择大货订单</p>
-          <p class="text-gray-300 text-xs mt-1">选择后将显示订单信息及已登记费用</p>
+    <div class="flex-1 min-w-0 sticky top-0 space-y-2 h-full overflow-auto">
+      <app-panel :icon="Wallet" title="费用摘要">
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <div><span class="text-gray-500">当前金额：</span><b class="text-gray-700">{{ formatMoney(editor.data?.amount, editor.data?.currency) }}</b></div>
+          <div><span class="text-gray-500">费用类型：</span><b class="text-gray-700">{{ editor.data?.feeType ? BizDictionary.FeeType.findLabel(editor.data.feeType) : '-' }}</b></div>
+          <div><span class="text-gray-500">付款方：</span><b class="text-gray-700">{{ editor.data?.payerCompanyName || '-' }}</b></div>
+          <div><span class="text-gray-500">收款方：</span><b class="text-gray-700">{{ getPayeeName(editor.data) || '-' }}</b></div>
+          <div><span class="text-gray-500">业务人员：</span><b class="text-gray-700">{{ editor.data?.userName || '-' }}</b></div>
+          <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ editor.data?.status ? SysDictionary.OtherFeeBillStatus.findLabel(editor.data.status) : '-' }}</b></div>
         </div>
-      </div>
-      <div v-else class="space-y-2 h-full overflow-auto">
-        <app-panel :icon="Tickets" title="订单信息">
-          <div v-if="bulkOrderLoading" class="py-4 text-center text-gray-400">
-            <el-icon class="is-loading"><Loading /></el-icon>
-            <span class="ml-2">加载中...</span>
-          </div>
-          <div v-else-if="bulkOrder" class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <div><span class="text-gray-500">订单号：</span><b class="text-gray-700">{{ bulkOrder.no || '-' }}</b></div>
-            <div><span class="text-gray-500">客户：</span><b class="text-gray-700">{{ bulkOrder.customer?.shortName || '-' }}</b></div>
-            <div><span class="text-gray-500">款式：</span><b class="text-gray-700">{{ bulkOrder.style?.styleNo || '-' }}</b></div>
-            <div><span class="text-gray-500">PO：</span><b class="text-gray-700">{{ bulkOrder.po || '-' }}</b></div>
-            <div><span class="text-gray-500">工厂：</span><b class="text-gray-700">{{ bulkOrder.takingFactory?.shortName || '-' }}</b></div>
-            <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ formatStatus(bulkOrder.status) }}</b></div>
-            <div><span class="text-gray-500">交期：</span><b class="text-gray-700">{{ bulkOrder.deliveryDate || '-' }}</b></div>
-            <div><span class="text-gray-500">下单数量：</span><b class="text-gray-700">{{ bulkOrder.totalOrderQuantity || 0 }}</b></div>
-          </div>
-          <div v-else class="py-4 text-center text-gray-400">订单信息加载失败</div>
-        </app-panel>
+      </app-panel>
 
-        <app-panel :icon="Wallet" title="已登记费用">
-          <template v-if="existingFees.length > 0 || existingFeeLoading">
-            <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
-              <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
-              <el-table-column label="金额" prop="amount" width="120" align="right">
-                <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
-              </el-table-column>
-              <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeBillStatus)"/>
-              <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
-            </el-table>
-          </template>
-          <el-empty v-else description="暂无已登记费用" :image-size="80"/>
-        </app-panel>
-      </div>
+      <app-panel v-if="editor.data?.bulkOrderId" :icon="Tickets" title="订单信息">
+        <div v-if="bulkOrderLoading" class="py-4 text-center text-gray-400">
+          <el-icon class="is-loading"><Loading /></el-icon>
+          <span class="ml-2">加载中...</span>
+        </div>
+        <div v-else-if="bulkOrder" class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <div><span class="text-gray-500">订单号：</span><b class="text-gray-700">{{ bulkOrder.no || '-' }}</b></div>
+          <div><span class="text-gray-500">客户：</span><b class="text-gray-700">{{ bulkOrder.customer?.shortName || '-' }}</b></div>
+          <div><span class="text-gray-500">款式：</span><b class="text-gray-700">{{ bulkOrder.style?.styleNo || '-' }}</b></div>
+          <div><span class="text-gray-500">PO：</span><b class="text-gray-700">{{ bulkOrder.po || '-' }}</b></div>
+          <div><span class="text-gray-500">工厂：</span><b class="text-gray-700">{{ bulkOrder.takingFactory?.shortName || '-' }}</b></div>
+          <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ formatStatus(bulkOrder.status) }}</b></div>
+          <div><span class="text-gray-500">交期：</span><b class="text-gray-700">{{ bulkOrder.deliveryDate || '-' }}</b></div>
+          <div><span class="text-gray-500">下单数量：</span><b class="text-gray-700">{{ bulkOrder.totalOrderQuantity || 0 }}</b></div>
+        </div>
+        <div v-else class="py-4 text-center text-gray-400">订单信息加载失败</div>
+      </app-panel>
+
+      <app-panel v-if="editor.data?.bulkOrderId" :icon="Wallet" title="已登记费用">
+        <template v-if="existingFees.length > 0 || existingFeeLoading">
+          <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
+            <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+            <el-table-column label="金额" prop="amount" width="120" align="right">
+              <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
+            </el-table-column>
+            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeBillStatus)"/>
+            <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
+          </el-table>
+        </template>
+        <el-empty v-else description="暂无已登记费用" :image-size="80"/>
+      </app-panel>
     </div>
   </div>
 </template>
@@ -115,6 +117,7 @@ import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySe
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
+import PayeeType from "@/application/model/enums/PayeeType.ts";
 import { SystemConsts } from "@/application/common/const.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
@@ -143,13 +146,24 @@ const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.sta
 
 const payeeProp = computed(() => {
   const payeeType = props.editor.data?.payeeType;
-  if (payeeType === 'SUPPLIER') return 'supplierId';
-  if (payeeType === 'FACTORY') return 'factoryId';
-  if (payeeType === 'CUSTOMER') return 'customerId';
-  if (payeeType === 'FORWARDER') return 'forwarderId';
-  if (payeeType === 'THIRD_COMPANY') return 'thirdCompanyId';
+  if (payeeType === PayeeType.SUPPLIER.name) return 'supplierId';
+  if (payeeType === PayeeType.FACTORY.name) return 'factoryId';
+  if (payeeType === PayeeType.CUSTOMER.name) return 'customerId';
+  if (payeeType === PayeeType.FORWARDER.name) return 'forwarderId';
+  if (payeeType === PayeeType.THIRD_COMPANY.name) return 'thirdPartyCompanyId';
   return 'payeeId';
 });
+
+const getPayeeName = (data?: OtherFeeBillDto | null): string | undefined => {
+  if (!data) return undefined;
+  const payeeType = data.payeeType;
+  if (payeeType === PayeeType.SUPPLIER.name) return data.supplierName;
+  if (payeeType === PayeeType.FACTORY.name) return data.factoryName;
+  if (payeeType === PayeeType.CUSTOMER.name) return data.customerName;
+  if (payeeType === PayeeType.FORWARDER.name) return data.forwarderName;
+  if (payeeType === PayeeType.THIRD_COMPANY.name) return data.thirdPartyCompanyName;
+  return undefined;
+};
 
 const handlePayeeTypeChange = () => {
   props.editor.data.supplierId = undefined;

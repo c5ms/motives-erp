@@ -4,8 +4,15 @@ import type { OtherFeeBillDto } from "@/application/model/dto/OtherFeeBillDto.ts
 
 export interface OtherFeeBillQuery {
   no?: string;
+  feeType?: string;
+  status?: string;
+  payeeType?: string;
   payerCompanyId?: number;
   supplierId?: number;
+  factoryId?: number;
+  customerId?: number;
+  forwarderId?: number;
+  thirdPartyCompanyId?: number;
   userId?: number;
   deptId?: number;
   bulkOrderId?: number;

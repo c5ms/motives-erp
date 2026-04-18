@@ -23,6 +23,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * 物料需求（采购维度）
+ * <p>
+ * 业务定位：订单层面的物料需求汇总，用于采购计划和调拨计划的生成依据。
+ * 由备料计算自动生成，非人工申请。
+ * </p>
+ */
 @Entity
 @Table(name = "material_request")
 @Getter

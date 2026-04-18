@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.financial.OtherFeeBillStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -9,6 +11,15 @@ public class OtherFeeBillQuery {
 
     @Schema(description = "单据编号")
     private String no;
+
+    @Schema(description = "费用类型")
+    private String feeType;
+
+    @Schema(description = "状态")
+    private OtherFeeBillStatus status;
+
+    @Schema(description = "收款方类型")
+    private PayeeType payeeType;
 
     @Schema(description = "付款方公司ID")
     private Long payerCompanyId;

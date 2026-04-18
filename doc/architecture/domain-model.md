@@ -143,7 +143,7 @@ graph TB
 | **BulkMaterial** | 订单域 | 管理订单的具体物料需求 | 草稿 → 已确认 → 已取消 |
 | **VasBom** | 订单域 | 管理订单的增值服务项目 | 草稿 → 已生效 |
 | **BulkShipmentCost** | 订单域 | 计算出货的物料成本 | 草稿 → 已生效 → 已取消 |
-| **MaterialRequest** | 物料域 | 计算并跟踪物料的采购需求 | 有效 → 已完成 |
+| **MaterialRequest** | 订单域 | 订单层面的物料需求汇总（采购+调拨），由备料计算自动生成 | 有效 → 已完成 |
 | **MaterialDevOrder** | 物料域 | 管理新物料的开发流程 | 草稿 → 待处理 → 进行中 → 已完成 |
 | **MaterialSampleOrder** | 物料域 | 管理物料的打样流程 | 草稿 → 待处理 → 进行中 → 已完成 |
 | **MaterialRegisterOrder** | 物料域 | 登记新物料的基本信息 | 草稿 → 已生效 |
@@ -156,12 +156,12 @@ graph TB
 | **Stock** | 库存域 | 管理物料的库存数量和价值 | 正常 → 出清 |
 | **StockTransferOrder** | 库存域 | 管理工厂间的物料调拨执行 | 草稿 → 已生效 → 已撤销 |
 | **StockCollateOrder** | 库存域 | 管理库存盘点 | 草稿 → 进行中 → 复核 → 已完成 |
-| **MaterialLedger** | 物料域 | 记录物料的收发存和成本 | 有效 → 已出库 |
+| **MaterialLedger** | 财务域 | 记录物料的收发存和成本 | 有效 → 已出库 |
 | **ProductionSchedule** | 生产域 | 管理订单的生产排期和进度 | 待排产 → 合同草稿 → 合同生效 → 已调厂 |
 | **ProductionContract** | 生产域 | 管理与工厂的加工合同 | 草稿 → 已生效 → 已撤销 |
 | **ProductionTransfer** | 生产域 | 管理生产调厂申请 | 草稿 → 已生效 → 已撤销 |
 | **ProductionReport** | 生产域 | 记录生产进度和包装数量 | - |
-| **ProductionMaterialRequest** | 生产域 | 管理生产领料申请 | - |
+| **ProductionMaterialRequest** | 生产域 | 排产层面的物料需求汇总（发料+核料），由排产确认自动生成 | - |
 | **ProductionMaterialReturn** | 生产域 | 核算生产完成后的物料消耗 | 待处理 → 已完成 → 已取消 |
 | **BulkShipment** | 交付域 | 管理订单的出货执行 | 草稿 → 已生效 |
 | **DeliveryRequest** | 交付域 | 申请物流订舱 | 草稿 → 待受理 → 受理中 → 已订舱 → 已齐货 → 已出运 → 已送达 |
@@ -444,6 +444,7 @@ flowchart TB
 | 订单金额 | 成衣单价 × 订单总数量 |
 | 物料采购需求 | 订单数量 × 采购单耗 |
 | 物料生产需求 | 排产数量 × 生产单耗 |
+| 采购分发需求 | 排产数量 × 采购单耗（产线发料依据） |
 | 物料消耗 | 出货数量 × 生产单耗 |
 | 合同金额 | 各明细（数量 × 单价）之和 |
 | 含税金额 | 不含税金额 ×（1 + 税率） |
@@ -493,7 +494,7 @@ flowchart TB
 | 大货物料 | BulkMaterial | 订单的具体物料需求 |
 | 增值服务清单 | VasBom | 订单的增值服务项目 |
 | 出货成本 | BulkShipmentCost | 出货的物料成本 |
-| 物料需求 | MaterialRequest | 物料的采购需求 |
+| 物料需求 | MaterialRequest | 订单层面的物料需求（采购+调拨） |
 | 物料开发单 | MaterialDevOrder | 新物料开发流程 |
 | 物料打样单 | MaterialSampleOrder | 物料打样流程 |
 | 物料登记单 | MaterialRegisterOrder | 物料信息登记 |
@@ -511,7 +512,7 @@ flowchart TB
 | 加工合同 | ProductionContract | 与工厂的加工合同 |
 | 调厂申请 | ProductionTransfer | 生产调厂申请 |
 | 生产报告 | ProductionReport | 生产进度报告 |
-| 生产领料 | ProductionMaterialRequest | 生产物料领用申请 |
+| 生产物料需求 | ProductionMaterialRequest | 排产层面的物料需求（发料+核料） |
 | 核料单 | ProductionMaterialReturn | 生产完成后的物料核算 |
 | 出货单 | BulkShipment | 订单的出货执行 |
 | 订舱申请 | DeliveryRequest | 物流订舱申请 |

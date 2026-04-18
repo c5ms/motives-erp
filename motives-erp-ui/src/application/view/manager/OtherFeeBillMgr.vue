@@ -15,8 +15,16 @@
         <app-grid-param label="付款方">
           <company-select v-model="params.query.payerCompanyId" clearable placeholder="全部" />
         </app-grid-param>
+        <app-grid-param label="收款方类型">
+          <app-dict-select v-model="params.query.payeeType" :dictionary="SysDictionary.PayeeType" clearable placeholder="全部" class="w-full" />
+        </app-grid-param>
         <app-grid-param label="收款方">
-          <supplier-select-v2 v-model="params.query.supplierId" clearable placeholder="全部" />
+          <supplier-select-v2 v-if="params.query.payeeType === PayeeType.SUPPLIER.name" v-model="params.query.supplierId" clearable placeholder="全部" />
+          <factory-select-v2 v-if="params.query.payeeType === PayeeType.FACTORY.name" v-model="params.query.factoryId" clearable placeholder="全部" />
+          <customer-select-v2 v-if="params.query.payeeType === PayeeType.CUSTOMER.name" v-model="params.query.customerId" clearable placeholder="全部" />
+          <forwarder-select-v2 v-if="params.query.payeeType === PayeeType.FORWARDER.name" v-model="params.query.forwarderId" clearable placeholder="全部" />
+          <third-company-select v-if="params.query.payeeType === PayeeType.THIRD_COMPANY.name" v-model="params.query.thirdPartyCompanyId" clearable placeholder="全部" />
+          <el-input v-if="!params.query.payeeType" disabled placeholder="请先选择收款方类型" />
         </app-grid-param>
         <app-grid-param label="业务人员">
           <el-select
@@ -90,8 +98,17 @@
               {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.default_currency }) }}
             </span>
           </el-table-column>
-          <el-table-column label="付款方" prop="companyName" min-width="140" />
-          <el-table-column label="收款方" prop="supplierName" min-width="140" />
+          <el-table-column label="付款方" prop="payerCompanyName" min-width="140" />
+          <el-table-column label="收款方" min-width="160">
+            <template #default="{ row }">
+              <div class="flex items-center gap-1">
+                <el-tag v-if="row.payeeType" size="small" :type="getPayeeTagType(row.payeeType)">
+                  {{ SysDictionary.PayeeType.findLabel(row.payeeType) }}
+                </el-tag>
+                <span>{{ getPayeeName(row) || "-" }}</span>
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column label="大货订单" prop="bulkOrderNo" min-width="140">
             <template #default="{ row }">
               <bulk-order-link v-if="row.bulkOrderNo" :no="row.bulkOrderNo" />
@@ -146,6 +163,10 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
+import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
 import DeptSelect from "@/application/view/support/select/DeptSelect.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -158,6 +179,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import otherFeeBillApi, { type OtherFeeBillQuery } from "@/application/api/otherFeeBillApi.ts";
 import OtherFeeBillService from "@/application/service/OtherFeeBillService.ts";
 import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
+import PayeeType from "@/application/model/enums/PayeeType.ts";
 import OtherFeeBillEdit from "@/application/view/domain/financial/OtherFeeBillEdit.vue";
 import utils from "@/framework/util/Utils.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
@@ -170,6 +192,25 @@ const params = useDataGridParams<OtherFeeBillQuery>({});
 const editor = useDataEditor<OtherFeeBillDto>();
 const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
+
+const getPayeeName = (row: OtherFeeBillDto): string | undefined => {
+  const payeeType = row.payeeType;
+  if (payeeType === PayeeType.SUPPLIER.name) return row.supplierName;
+  if (payeeType === PayeeType.FACTORY.name) return row.factoryName;
+  if (payeeType === PayeeType.CUSTOMER.name) return row.customerName;
+  if (payeeType === PayeeType.FORWARDER.name) return row.forwarderName;
+  if (payeeType === PayeeType.THIRD_COMPANY.name) return row.thirdPartyCompanyName;
+  return undefined;
+};
+
+const getPayeeTagType = (payeeType: string): string => {
+  if (payeeType === PayeeType.SUPPLIER.name) return "primary";
+  if (payeeType === PayeeType.FACTORY.name) return "success";
+  if (payeeType === PayeeType.CUSTOMER.name) return "warning";
+  if (payeeType === PayeeType.FORWARDER.name) return "info";
+  if (payeeType === PayeeType.THIRD_COMPANY.name) return "";
+  return "";
+};
 
 const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
@@ -195,7 +236,7 @@ const query = async (reset = false) => {
 const handleCreate = () => {
   editor.edit({
     status: OtherFeeBillStatus.DRAFT.name,
-    payeeType: "SUPPLIER",
+    payeeType: PayeeType.SUPPLIER.name,
     currency: SystemConsts.default_currency,
   } as OtherFeeBillDto);
 };
@@ -273,4 +314,3 @@ const handleSubmit = async (row: OtherFeeBillDto) => {
 
 onMounted(query);
 </script>
-
