@@ -15,9 +15,11 @@ import java.util.Set;
 public class DefaultCurrentUser implements CurrentUser {
 
     private final DingUser dingUser;
-    private final Set<Long> purchaseRoleIds = new HashSet<>();
     private final boolean isAdmin;
     private final boolean isAnonymous;
+
+    private final Set<Long> purchaseRoleIds = new HashSet<>();
+    
 
     @Override
     public long getId() {
@@ -32,11 +34,6 @@ public class DefaultCurrentUser implements CurrentUser {
     @Override
     public Set<Long> getPurchaseRoleIds() {
         return purchaseRoleIds;
-    }
-
-    @Override
-    public boolean shouldFilterByPurchaseRole() {
-        return !isAdmin && !isAnonymous;
     }
 
     @Override

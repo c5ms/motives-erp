@@ -41,8 +41,6 @@ public interface CurrentUser {
 
     Set<Long> getPurchaseRoleIds();
 
-    boolean shouldFilterByPurchaseRole();
-
     /**
      * 获取关联的钉钉用户实体
      * 用于需要完整用户信息的场景

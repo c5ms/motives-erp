@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
+import com.motiveschina.erp.application.common.AppProperties;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
@@ -22,6 +23,7 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
     private final HttpServletRequest request;
     private final DingUserRepository dingUserRepository;
     private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
+    private final AppProperties appProperties;
 
     public static DingUser system() {
         DingUser system = new DingUser();
@@ -50,19 +52,20 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
     }
 
     private @NonNull DefaultCurrentUser doGetCurrentUserInternally() {
-        boolean isAdmin = SecurityUtils.isAdmin();
         boolean isAnonymous = SecurityUtils.isAnonymous();
 
         if (isAnonymous) {
             var systemU = system();
-            return new DefaultCurrentUser(systemU, isAdmin, isAnonymous);
+            return new DefaultCurrentUser(systemU, false, isAnonymous);
         }
 
         var userId = SecurityUtils.getCurrentSubject().getUserId();
         var user = dingUserRepository.require(userId);
 
+        boolean isAdmin = SecurityUtils.isAdmin() || appProperties.getAdmin().containsUserId(user.getUserId());
+
         var currentUser = new DefaultCurrentUser(user, isAdmin, isAnonymous);
-        
+
         if (!isAdmin && !isAnonymous) {
             var userPurchaseRoles = dingUserPurchaseRoleRepository.findByDingUserId(user.getId());
             for (DingUserPurchaseRole upr : userPurchaseRoles) {

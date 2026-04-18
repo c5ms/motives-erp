@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeCon
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
@@ -135,7 +136,7 @@ public class MaterialPurchaseContractService {
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
         
         var currentUser = ServiceUtils.getCurrentUser();
-        if (currentUser.shouldFilterByPurchaseRole()) {
+        if (UserPermissionChecker.shouldFilterByPurchaseRole(currentUser)) {
             var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
             if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
                 matchedSchedules = matchedSchedules.filter(s -> s.getPurchaseRole() == null);

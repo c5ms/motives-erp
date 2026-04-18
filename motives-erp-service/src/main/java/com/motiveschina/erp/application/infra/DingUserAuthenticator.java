@@ -38,6 +38,7 @@ public class DingUserAuthenticator implements Authenticator {
             .flatMap(ur -> roleRepository.findById(ur.getRoleId()).stream())
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
             .collect(Collectors.toCollection(HashSet::new));
+
         return new Subject(user.getId(), user.getName(), user.getAvatar(), principal, authorities);
     }
 

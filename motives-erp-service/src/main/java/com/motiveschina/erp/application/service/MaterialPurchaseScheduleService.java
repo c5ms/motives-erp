@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseScheduleQuery;
 import com.motiveschina.erp.application.manager.PurchaseManager;
@@ -55,7 +56,7 @@ public class MaterialPurchaseScheduleService {
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getPurchaseRoleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id"), query.getPurchaseRoleId()))
             .and(query.getPurchaseRoleIds() != null && !query.getPurchaseRoleIds().isEmpty(), (root, q, b) -> root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(query.getPurchaseRoleIds()))
-            .and(currentUser.shouldFilterByPurchaseRole(), (root, q, b) -> {
+            .and(UserPermissionChecker.shouldFilterByPurchaseRole(currentUser), (root, q, b) -> {
                 if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
                     return b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole));
                 }
