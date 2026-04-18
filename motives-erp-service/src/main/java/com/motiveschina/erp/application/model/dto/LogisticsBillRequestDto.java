@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestFeeType;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestPayeeType;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -43,7 +43,7 @@ public class LogisticsBillRequestDto {
     private ForwarderDto forwarderVo;
 
     @Schema(description = "收款方类型")
-    private LogisticsBillRequestPayeeType payeeType;
+    private PayeeType payeeType;
 
     @Schema(description = "是否垫付")
     private Boolean advancePayment;

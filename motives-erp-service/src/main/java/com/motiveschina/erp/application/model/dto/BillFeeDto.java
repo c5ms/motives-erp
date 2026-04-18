@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.BillFeePayeeType;
 import com.motiveschina.erp.domain.financial.BillFeePayerType;
 import com.motiveschina.erp.domain.financial.BillFeeStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -68,14 +68,38 @@ public class BillFeeDto {
     @Schema(description = "公司抬头名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String companyName;
 
-    @Schema(description = "收款方类型", accessMode = Schema.AccessMode.READ_ONLY)
-    private BillFeePayeeType payeeType;
+    @Schema(description = "收款方类型")
+    private PayeeType payeeType;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
 
     @Schema(description = "供应商名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String supplierName;
+
+    @Schema(description = "加工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "加工厂名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String factoryName;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String customerName;
+
+    @Schema(description = "货代ID")
+    private Long forwarderId;
+
+    @Schema(description = "货代名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String forwarderName;
+
+    @Schema(description = "第三方公司ID")
+    private Long thirdCompanyId;
+
+    @Schema(description = "第三方公司名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String thirdCompanyName;
 
     @Schema(description = "备注")
     private String remark;

@@ -16,6 +16,18 @@ public class BillFeeQuery {
     @Schema(description = "收款方供应商ID")
     private Long supplierId;
 
+    @Schema(description = "收款方加工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "收款方客户ID")
+    private Long customerId;
+
+    @Schema(description = "收款方货代ID")
+    private Long forwarderId;
+
+    @Schema(description = "收款方第三方公司ID")
+    private Long thirdCompanyId;
+
     @Schema(description = "业务人员ID")
     private Long userId;
 

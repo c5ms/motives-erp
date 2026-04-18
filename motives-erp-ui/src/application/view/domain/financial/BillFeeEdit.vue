@@ -21,8 +21,15 @@
           <el-form-item label="付款方" prop="companyId" :rules="[{ required: true, message: '付款方必选' }]">
             <company-select v-model="editor.data.companyId" clearable placeholder="请选择付款方" class="w-full"/>
           </el-form-item>
-          <el-form-item label="收款方" prop="supplierId" :rules="[{ required: true, message: '收款方必选' }]">
-            <supplier-select-v2 v-model="editor.data.supplierId" clearable placeholder="请选择收款方" class="w-full"/>
+          <el-form-item label="收款方类型" prop="payeeType" :rules="[{ required: true, message: '收款方类型必选' }]">
+            <app-dict-select v-model="editor.data.payeeType" :dictionary="SysDictionary.PayeeType" clearable placeholder="请选择收款方类型" class="w-full" @change="handlePayeeTypeChange"/>
+          </el-form-item>
+          <el-form-item label="收款方" :prop="payeeProp" :rules="[{ required: true, message: '收款方必选' }]">
+            <supplier-select-v2 v-if="editor.data.payeeType === 'SUPPLIER'" v-model="editor.data.supplierId" clearable placeholder="请选择供应商" class="w-full"/>
+            <factory-select-v2 v-if="editor.data.payeeType === 'FACTORY'" v-model="editor.data.factoryId" clearable placeholder="请选择加工厂" class="w-full"/>
+            <customer-select-v2 v-if="editor.data.payeeType === 'CUSTOMER'" v-model="editor.data.customerId" clearable placeholder="请选择客户" class="w-full"/>
+            <forwarder-select-v2 v-if="editor.data.payeeType === 'FORWARDER'" v-model="editor.data.forwarderId" clearable placeholder="请选择货代" class="w-full"/>
+            <third-company-select v-if="editor.data.payeeType === 'THIRD_COMPANY'" v-model="editor.data.thirdCompanyId" clearable placeholder="请选择第三方公司" class="w-full"/>
           </el-form-item>
           <el-form-item label="业务人员" prop="userId" :rules="[{ required: true, message: '业务人员必选' }]">
             <el-select v-model="editor.data.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
@@ -74,15 +81,17 @@
         </app-panel>
 
         <app-panel :icon="Wallet" title="已登记费用">
-          <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
-            <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
-            <el-table-column label="金额" prop="amount" width="120" align="right">
-              <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
-            </el-table-column>
-            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BillFeeStatus)"/>
-            <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
-          </el-table>
-          <div v-if="existingFees.length === 0 && !existingFeeLoading" class="py-4 text-center text-gray-400 text-sm">暂无已登记费用</div>
+          <template v-if="existingFees.length > 0 || existingFeeLoading">
+            <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
+              <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+              <el-table-column label="金额" prop="amount" width="120" align="right">
+                <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
+              </el-table-column>
+              <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BillFeeStatus)"/>
+              <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
+            </el-table>
+          </template>
+          <el-empty v-else description="暂无已登记费用" :image-size="80"/>
         </app-panel>
       </div>
     </div>
@@ -99,6 +108,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import BulkOrderSelect from "@/application/view/support/select/BulkOrderSelect.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
+import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
@@ -127,6 +140,24 @@ const existingFeeLoading = ref(false);
 const submitting = ref(false);
 
 const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === BillFeeStatus.DRAFT.name);
+
+const payeeProp = computed(() => {
+  const payeeType = props.editor.data?.payeeType;
+  if (payeeType === 'SUPPLIER') return 'supplierId';
+  if (payeeType === 'FACTORY') return 'factoryId';
+  if (payeeType === 'CUSTOMER') return 'customerId';
+  if (payeeType === 'FORWARDER') return 'forwarderId';
+  if (payeeType === 'THIRD_COMPANY') return 'thirdCompanyId';
+  return 'payeeId';
+});
+
+const handlePayeeTypeChange = () => {
+  props.editor.data.supplierId = undefined;
+  props.editor.data.factoryId = undefined;
+  props.editor.data.customerId = undefined;
+  props.editor.data.forwarderId = undefined;
+  props.editor.data.thirdCompanyId = undefined;
+};
 
 const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;

@@ -1,10 +1,15 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -93,8 +98,7 @@ public class BillFee extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "payee_type", length = 32)
-    private BillFeePayeeType payeeType;
-
+    private PayeeType payeeType;
 
     /**
      * 供应商
@@ -102,6 +106,34 @@ public class BillFee extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
+
+    /**
+     * 加工厂
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
+
+    /**
+     * 客户
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    /**
+     * 货代
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forwarder_id")
+    private Forwarder forwarder;
+
+    /**
+     * 第三方公司
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "third_company_id")
+    private ThirdCompany thirdCompany;
 
 
     /**

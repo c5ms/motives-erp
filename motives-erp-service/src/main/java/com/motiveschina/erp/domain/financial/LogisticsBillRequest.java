@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.financial;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -56,7 +57,7 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "payee_type", length = 32)
-    private LogisticsBillRequestPayeeType payeeType;
+    private PayeeType payeeType;
 
     @Column(name = "remark", length = 500)
     private String remark;

@@ -19,6 +19,14 @@ export interface BillFeeDto {
   payeeType?: string;
   supplierId?: number;
   supplierName?: string;
+  factoryId?: number;
+  factoryName?: string;
+  customerId?: number;
+  customerName?: string;
+  forwarderId?: number;
+  forwarderName?: string;
+  thirdCompanyId?: number;
+  thirdCompanyName?: string;
   remark?: string;
   status?: string;
   userName?: string;

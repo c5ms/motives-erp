@@ -64,7 +64,7 @@ import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/enums/SampleUsagePurpose.ts";
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import LogisticsBillRequestFeeType from "@/application/model/enums/LogisticsBillRequestFeeType.ts";
-import LogisticsBillRequestPayeeType from "@/application/model/enums/LogisticsBillRequestPayeeType.ts";
+import PayeeType from "@/application/model/enums/PayeeType.ts";
 import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
 import LogisticsBillRequestItemStatus from "@/application/model/enums/LogisticsBillRequestItemStatus.ts";
 import LogisticsBillPaymentStatus from "@/application/model/enums/LogisticsBillPaymentStatus.ts";
@@ -73,7 +73,6 @@ import ProductionTransferStatus from "@/application/model/enums/ProductionTransf
 import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
 import InvoiceStatus from "@/application/model/enums/InvoiceStatus.ts";
 import BillFeePayerType from "@/application/model/enums/BillFeePayerType.ts";
-import BillFeePayeeType from "@/application/model/enums/BillFeePayeeType.ts";
 import InvoiceMatchRequestStatus from "@/application/model/enums/InvoiceMatchRequestStatus.ts";
 import MaterialPurchaseSettlementStatus from "@/application/model/enums/MaterialPurchaseSettlementStatus.ts";
 import MaterialPurchaseReceiptInvoiceStatus from "@/application/model/enums/MaterialPurchaseReceiptInvoiceStatus.ts";
@@ -156,14 +155,13 @@ export default {
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
   LogisticsBillRequestFeeType: Dictionary.fromObject(LogisticsBillRequestFeeType),
-  LogisticsBillRequestPayeeType: Dictionary.fromObject(LogisticsBillRequestPayeeType),
+  PayeeType: Dictionary.fromObject(PayeeType),
   LogisticsBillRequestStatus: Dictionary.fromObject(LogisticsBillRequestStatus),
   LogisticsBillRequestItemStatus: Dictionary.fromObject(LogisticsBillRequestItemStatus),
   LogisticsBillPaymentStatus: Dictionary.fromObject(LogisticsBillPaymentStatus),
   BillFeeStatus: Dictionary.fromObject(BillFeeStatus),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
   BillFeePayerType: Dictionary.fromObject(BillFeePayerType),
-  BillFeePayeeType: Dictionary.fromObject(BillFeePayeeType),
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),

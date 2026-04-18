@@ -6,8 +6,13 @@ import com.motiveschina.erp.application.model.query.BillFeeQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -29,6 +34,10 @@ public class BillFeeService {
     private final BillFeeRepository billFeeRepository;
     private final CompanyRepository companyRepository;
     private final SupplierRepository supplierRepository;
+    private final FactoryRepository factoryRepository;
+    private final CustomerRepository customerRepository;
+    private final ForwarderRepository forwarderRepository;
+    private final ThirdCompanyRepository thirdCompanyRepository;
     private final DingUserRepository dingUserRepository;
     private final BillFeeConverter converter;
 
@@ -75,9 +84,24 @@ public class BillFeeService {
             entity.setDeptId(null);
         }
         entity.setPayerType(BillFeePayerType.SELF_COMPANY);
-        entity.setPayeeType(BillFeePayeeType.SUPPLIER);
+        entity.setPayeeType(dto.getPayeeType());
         entity.setCompany(Optional.ofNullable(dto.getCompanyId()).map(companyRepository::require).orElse(null));
-        entity.setSupplier(Optional.ofNullable(dto.getSupplierId()).map(supplierRepository::require).orElse(null));
+        
+        entity.setSupplier(null);
+        entity.setFactory(null);
+        entity.setCustomer(null);
+        entity.setForwarder(null);
+        entity.setThirdCompany(null);
+        
+        if (dto.getPayeeType() != null) {
+            switch (dto.getPayeeType()) {
+                case SUPPLIER -> entity.setSupplier(Optional.ofNullable(dto.getSupplierId()).map(supplierRepository::require).orElse(null));
+                case FACTORY -> entity.setFactory(Optional.ofNullable(dto.getFactoryId()).map(factoryRepository::require).orElse(null));
+                case CUSTOMER -> entity.setCustomer(Optional.ofNullable(dto.getCustomerId()).map(customerRepository::require).orElse(null));
+                case FORWARDER -> entity.setForwarder(Optional.ofNullable(dto.getForwarderId()).map(forwarderRepository::require).orElse(null));
+                case THIRD_COMPANY -> entity.setThirdCompany(Optional.ofNullable(dto.getThirdCompanyId()).map(thirdCompanyRepository::require).orElse(null));
+            }
+        }
         if (entity.isNew()) {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BILL_FEE_ORDER));
             entity.setStatus(BillFeeStatus.DRAFT);

@@ -64,6 +64,26 @@ public class BillFeeConverter {
             dto.setSupplierName(supplier.getShortName() != null ? supplier.getShortName() : supplier.getName());
         }
 
+        if (entity.getFactory() != null) {
+            dto.setFactoryId(entity.getFactory().getId());
+            dto.setFactoryName(entity.getFactory().getShortName() != null ? entity.getFactory().getShortName() : entity.getFactory().getName());
+        }
+
+        if (entity.getCustomer() != null) {
+            dto.setCustomerId(entity.getCustomer().getId());
+            dto.setCustomerName(entity.getCustomer().getShortName() != null ? entity.getCustomer().getShortName() : entity.getCustomer().getName());
+        }
+
+        if (entity.getForwarder() != null) {
+            dto.setForwarderId(entity.getForwarder().getId());
+            dto.setForwarderName(entity.getForwarder().getShortName() != null ? entity.getForwarder().getShortName() : entity.getForwarder().getName());
+        }
+
+        if (entity.getThirdCompany() != null) {
+            dto.setThirdCompanyId(entity.getThirdCompany().getId());
+            dto.setThirdCompanyName(entity.getThirdCompany().getShortName() != null ? entity.getThirdCompany().getShortName() : entity.getThirdCompany().getName());
+        }
+
         if (entity.getUserId() != null) {
             dingUserRepository.findById(entity.getUserId())
                 .ifPresent(user -> dto.setUserName(user.getName()));

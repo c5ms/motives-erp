@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestFeeType;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestPayeeType;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -20,7 +20,7 @@ public class LogisticsBillRequestQuery {
     private LogisticsBillRequestFeeType feeType;
 
     @Schema(description = "收款方类型")
-    private LogisticsBillRequestPayeeType payeeType;
+    private PayeeType payeeType;
 
     @Schema(description = "是否垫付")
     private Boolean advancePayment;
