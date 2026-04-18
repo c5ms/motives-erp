@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
@@ -331,7 +332,7 @@ public class MaterialPurchaseSettlementService {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var fee = feeConverter.toEntity(feeDto);
+        var fee = BeanUtil.copyProperties(feeDto, com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFee.class);
         settlement.addSettlementFee(fee);
 
         var receipts = receiptRepository.findBySettlementId(id);
@@ -395,7 +396,7 @@ public class MaterialPurchaseSettlementService {
 
         BigDecimal totalFeeAmount = BigDecimal.ZERO;
         for (var dto : feeDtos) {
-            var fee = feeConverter.toEntity(dto);
+            var fee = BeanUtil.copyProperties(dto, com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFee.class);
             fee.setId(null);
             fee.setVersion(null);
             fee.setItem(item);

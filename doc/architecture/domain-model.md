@@ -530,6 +530,47 @@ flowchart TB
 
 ---
 
-**文档版本**：v6.0  
+## 七、不变性约束汇总
+
+> 本章节汇总核心业务规则和不变性约束，补充代码中无法直接表达的业务语义。
+
+### 8.1 订单域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| B001 | BulkOrder | 草稿状态可编辑明细 | update | BulkOrderManager.java |
+| B002 | BulkOrder | 生效后不可修改订单明细 | update | BulkOrderManager.java |
+| B003 | BulkOrder | 撤销前必须先撤销排产 | revoke | BulkOrderManager.java |
+| B004 | BulkOrder | 最后走货标记后自动完成订单 | ship | BulkShipmentManager.java |
+
+### 8.2 物料域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| M001 | MaterialRequest | 需求量为0时自动无效化 | tidy | MaterialRequest.java:131 |
+| M002 | MaterialPurchaseContract | 合同金额=明细数量×单价之和 | tidy | MaterialPurchaseContract.java |
+| M003 | MaterialPurchaseContract | 合同生效后不可撤销明细 | revoke | MaterialPurchaseContractManager.java |
+
+### 8.3 生产域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| P001 | ProductionSchedule | 草稿状态可拆分排产 | split | ProductionScheduleManager.java |
+| P002 | ProductionSchedule | 生效后禁止拆分 | split | ProductionScheduleManager.java |
+| P003 | ProductionSchedule | 已签合同后禁止取消 | cancel | ProductionScheduleManager.java |
+
+### 8.4 结算域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| S001 | MaterialPurchaseSettlement | 结算提交时创建物料台账 | submit | LedgerManager.java:28 |
+| S002 | MaterialPurchaseSettlement | 台账有出库记录时不可撤销结算 | revoke | LedgerManager.java |
+| S003 | ProductionSettlement | 结算金额=明细数量×单价之和 | tidy | ProductionSettlement.java |
+
+---
+
+**文档版本**：v7.0  
+**基准代码版本**：`adc859566`  
 **文档定位**：领域模型与核心业务规则（稳定层）  
-**维护原则**：业务规则变更需同步更新本文档
+**维护原则**：业务规则变更需同步更新本文档  
+**更新时间**：2026-04-18

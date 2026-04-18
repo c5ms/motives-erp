@@ -18,9 +18,4 @@ public class MaterialPurchaseContractFeeConverter {
         }
         return dto;
     }
-
-    public MaterialPurchaseContractFee toEntity(MaterialPurchaseContractFeeDto dto) {
-        if (dto == null) return null;
-        return BeanUtil.copyProperties(dto, MaterialPurchaseContractFee.class);
-    }
 }

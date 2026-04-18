@@ -24,9 +24,4 @@ public class ProductionSettlementFeeConverter {
         }
         return dto;
     }
-
-    public ProductionSettlementFee toEntity(ProductionSettlementFeeDto dto) {
-        if (dto == null) return null;
-        return BeanUtil.copyProperties(dto, ProductionSettlementFee.class);
-    }
 }

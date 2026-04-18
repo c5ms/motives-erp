@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
@@ -176,7 +177,7 @@ public class ProductionSettlementService {
 
         BigDecimal totalFeeAmount = BigDecimal.ZERO;
         for (var dto : feeDtos) {
-            var fee = feeConverter.toEntity(dto);
+            var fee = BeanUtil.copyProperties(dto, com.motiveschina.erp.domain.settlement.ProductionSettlementFee.class);
             fee.setSettlement(settlement);
             fee.setShipment(shipment);
             settlement.addSettlementFee(fee);

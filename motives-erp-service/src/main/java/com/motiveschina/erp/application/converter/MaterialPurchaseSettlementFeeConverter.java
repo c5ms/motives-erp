@@ -24,9 +24,4 @@ public class MaterialPurchaseSettlementFeeConverter {
         }
         return dto;
     }
-
-    public MaterialPurchaseSettlementFee toEntity(MaterialPurchaseSettlementFeeDto dto) {
-        if (dto == null) return null;
-        return BeanUtil.copyProperties(dto, MaterialPurchaseSettlementFee.class);
-    }
 }

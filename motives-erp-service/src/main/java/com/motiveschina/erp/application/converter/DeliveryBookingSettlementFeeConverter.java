@@ -32,11 +32,4 @@ public class DeliveryBookingSettlementFeeConverter {
 
         return dto;
     }
-
-    public DeliveryBookingSettlementFee toEntity(DeliveryBookingSettlementFeeDto dto) {
-        if (dto == null) return null;
-        return BeanUtil.copyProperties(dto, DeliveryBookingSettlementFee.class,
-            DeliveryBookingSettlementFee.Fields.settlement,
-            DeliveryBookingSettlementFee.Fields.deliveryBookingFee);
-    }
 }
