@@ -534,7 +534,7 @@ flowchart TB
 
 > 本章节汇总核心业务规则和不变性约束，补充代码中无法直接表达的业务语义。
 
-### 8.1 订单域约束
+### 7.1 订单域约束
 
 | 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
 |--------|--------|----------|----------|----------|
@@ -543,7 +543,7 @@ flowchart TB
 | B003 | BulkOrder | 撤销前必须先撤销排产 | revoke | BulkOrderManager.java |
 | B004 | BulkOrder | 最后走货标记后自动完成订单 | ship | BulkShipmentManager.java |
 
-### 8.2 物料域约束
+### 7.2 物料域约束
 
 | 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
 |--------|--------|----------|----------|----------|
@@ -551,7 +551,7 @@ flowchart TB
 | M002 | MaterialPurchaseContract | 合同金额=明细数量×单价之和 | tidy | MaterialPurchaseContract.java |
 | M003 | MaterialPurchaseContract | 合同生效后不可撤销明细 | revoke | MaterialPurchaseContractManager.java |
 
-### 8.3 生产域约束
+### 7.3 生产域约束
 
 | 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
 |--------|--------|----------|----------|----------|
@@ -559,7 +559,7 @@ flowchart TB
 | P002 | ProductionSchedule | 生效后禁止拆分 | split | ProductionScheduleManager.java |
 | P003 | ProductionSchedule | 已签合同后禁止取消 | cancel | ProductionScheduleManager.java |
 
-### 8.4 结算域约束
+### 7.4 结算域约束
 
 | 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
 |--------|--------|----------|----------|----------|
