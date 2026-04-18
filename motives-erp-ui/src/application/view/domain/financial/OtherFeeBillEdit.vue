@@ -18,7 +18,7 @@
           <el-form-item label="大货订单" prop="bulkOrderId">
             <bulk-order-select v-model="editor.data.bulkOrderId" clearable placeholder="可选，关联大货订单" class="w-full" @select="handleBulkOrderSelect" @clear="handleBulkOrderClear"/>
           </el-form-item>
-          <el-form-item label="付款方" prop="companyId" :rules="[{ required: true, message: '付款方必选' }]">
+          <el-form-item label="付款方" prop="payerCompanyId" :rules="[{ required: true, message: '付款方必选' }]">
             <company-select v-model="editor.data.payerCompanyId" clearable placeholder="请选择付款方" class="w-full"/>
           </el-form-item>
           <el-form-item label="收款方类型" prop="payeeType" :rules="[{ required: true, message: '收款方类型必选' }]">
