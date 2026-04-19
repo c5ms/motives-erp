@@ -3,7 +3,7 @@ package com.motiveschina.erp.framework.log;
 import cn.hutool.core.net.NetUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.framework.security.SecurityUtils;
+import com.motiveschina.erp.framework.security.SubjectReader;
 import com.motiveschina.erp.framework.security.Subject;
 import io.micrometer.tracing.Tracer;
 import jakarta.annotation.Nonnull;
@@ -66,7 +66,7 @@ public class RequestLogFilter extends OncePerRequestFilter {
                 requestLog.setDuration(Duration.between(requestLog.getRequestTime(), requestLog.getResponseTime()).toMillis());
                 requestLog.getResponse().setStatus(response.getStatus());
 
-                Subject subject = SecurityUtils.getCurrentSubject();
+                Subject subject = SubjectReader.current();
                 requestLog.setUserId(subject.getUserId());
 
                 var se = (Throwable) request.getAttribute(DispatcherServlet.EXCEPTION_ATTRIBUTE);
@@ -104,7 +104,7 @@ public class RequestLogFilter extends OncePerRequestFilter {
         requestLog.getRequest().setUpload(Strings.CS.contains(request.getContentType(), MediaType.MULTIPART_FORM_DATA_VALUE));
 
         // 用户
-        Subject subject = SecurityUtils.getCurrentSubject();
+        Subject subject = SubjectReader.current();
         requestLog.setUserId(subject.getUserId());
 
         // 追踪 + 身份

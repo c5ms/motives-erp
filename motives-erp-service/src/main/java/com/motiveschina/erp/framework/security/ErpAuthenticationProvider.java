@@ -13,7 +13,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MotivesAuthenticationProvider implements AuthenticationProvider {
+public class ErpAuthenticationProvider implements AuthenticationProvider {
 
     private final List<Authenticator> authenticators;
 
@@ -30,14 +30,14 @@ public class MotivesAuthenticationProvider implements AuthenticationProvider {
         var credential = principalAuthenticationToken.getCredentials();
 
         var subject = authenticators.stream()
-            .filter(authenticator -> authenticator.support(principal))
+            .filter(authenticator -> authenticator.supports(principal))
             .findFirst()
             .map(authenticator -> authenticator.authenticate(principal))
             .orElseThrow(() -> new AccessDeniedException("认证失败,不支持的用户类型"));
 
         log.info("用户认证完成:{}", subject);
 
-        return new MotivesAuthentication(principal, credential, subject);
+        return new ErpAuthentication(principal, credential, subject);
     }
 
 

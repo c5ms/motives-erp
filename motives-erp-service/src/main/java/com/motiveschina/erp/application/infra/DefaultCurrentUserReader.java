@@ -1,10 +1,14 @@
 package com.motiveschina.erp.application.infra;
 
 import com.motiveschina.erp.application.common.AppProperties;
-import com.motiveschina.erp.domain.sys.user.*;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRole;
+import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
-import com.motiveschina.erp.framework.security.SecurityUtils;
+import com.motiveschina.erp.framework.security.Subject;
+import com.motiveschina.erp.framework.security.SubjectReader;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +23,8 @@ import org.springframework.stereotype.Component;
 public class DefaultCurrentUserReader implements CurrentUserReader {
 
     public static final String REQUEST_ATTR_CURRENT_USER = "currentUser";
+
+    private static final String ROLE_ADMIN = "ROLE_admin";
 
     private final HttpServletRequest request;
     private final DingUserRepository dingUserRepository;
@@ -52,17 +58,19 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
     }
 
     private @NonNull DefaultCurrentUser doGetCurrentUserInternally() {
-        boolean isAnonymous = SecurityUtils.isAnonymous();
+        Subject subject = SubjectReader.current();
+        boolean isAnonymous = subject.isAnonymous();
 
         if (isAnonymous) {
             var systemU = system();
             return new DefaultCurrentUser(systemU, false, isAnonymous);
         }
 
-        var userId = SecurityUtils.getCurrentSubject().getUserId();
+        var userId = subject.getUserId();
         var user = dingUserRepository.require(userId);
 
-        boolean isAdmin = SecurityUtils.isAdmin() || appProperties.getAdmin().containsUserId(user.getUserId());
+        boolean isAdmin = subject.getPermissions().contains(ROLE_ADMIN)
+                          || appProperties.getAdmin().containsUserId(user.getUserId());
 
         var currentUser = new DefaultCurrentUser(user, isAdmin, isAnonymous);
 

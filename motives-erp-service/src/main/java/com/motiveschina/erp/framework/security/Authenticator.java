@@ -13,7 +13,7 @@ public interface Authenticator {
      * @param principal 要判断的主体
      * @return true 表示支持此主体对象
      */
-    boolean support(Principal principal);
+    boolean supports(Principal principal);
 
     /**
      * 认证主体对象

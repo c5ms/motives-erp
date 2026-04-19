@@ -38,5 +38,4 @@ export interface Subject {
   nickName: string;
   permissions: any[];
   anonymous: boolean;
-  createAt: string;
 }

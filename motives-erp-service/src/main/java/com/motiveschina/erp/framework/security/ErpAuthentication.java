@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 @Getter
 @Setter
-public class MotivesAuthentication extends AbstractAuthenticationToken {
+public class ErpAuthentication extends AbstractAuthenticationToken {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -18,7 +18,7 @@ public class MotivesAuthentication extends AbstractAuthenticationToken {
     private Subject subject;
     private Principal principal;
 
-    public MotivesAuthentication(Principal principal, String credential, Subject subject) {
+    public ErpAuthentication(Principal principal, String credential, Subject subject) {
         super(subject.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
         this.subject = subject;
         this.credential = credential;

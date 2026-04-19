@@ -7,22 +7,36 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * 一个访问主体
+ * 认证主体标识
+ * 
+ * 表示认证来源（从哪里认证的），包含类型和唯一标识符：
+ * - type: 认证类型（DING_USER、FACTORY_USER、JWT_TOKEN）
+ * - name: 唯一标识符（钉钉用户ID、工厂账号ID、JWT token值）
+ * 
+ * 与 Subject 的关系：
+ * - Principal 是 Subject 的组成部分
+ * - Principal 表示"认证来源"
+ * - Subject 表示"认证结果"（认证后是谁、有什么权限）
+ * 
+ * 示例：
+ * Principal("DING_USER", "user001") → 钉钉用户 user001 认证来源
+ * Subject(userId=123, nick="张三", permissions=[...]) → 认证后的完整信息
  */
 @Data
-public class Principal implements Serializable, Identifiable {
+public class Principal implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主体名 通常是账号，ID，等唯一标识
-     */
-    String name;
-    /**
-     * 主体类型，比如系统用户，CAS单点登录用户。或者谋其他系统用户，微信用户，某授权外部应用...
+     * 认证类型
      */
     String type;
+
+    /**
+     * 唯一标识符（如钉钉用户ID）
+     */
+    String name;
 
     public Principal() {
     }
@@ -37,7 +51,7 @@ public class Principal implements Serializable, Identifiable {
     /**
      * 使用标识创建主体
      *
-     * @param identify 标识
+     * @param identify 标识（格式：type#identifier）
      */
     public Principal(String identify) {
         Objects.requireNonNull(identify, "identify must be not null");
@@ -54,11 +68,10 @@ public class Principal implements Serializable, Identifiable {
     }
 
     /**
-     * 换取体的标识
+     * 获取主体标识
      *
-     * @return 主体标识
+     * @return 主体标识（格式：type#identifier）
      */
-    @Override
     public String identity() {
         if (this.type.equals("unknown")) {
             return this.name;

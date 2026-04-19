@@ -1,16 +1,31 @@
 package com.motiveschina.erp.framework.security;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * 当前系统访问授权概要
+ * 当前安全上下文
+ * 
+ * 认证后的用户身份与权限信息，包含：
+ * - 身份标识：principal（认证来源）、userId
+ * - 用户信息：nick（显示名称）、avatar
+ * - 权限信息：permissions（功能权限列表）
+ * - 匿名标识：anonymous
+ * 
+ * 与 Principal 的关系：
+ * - Principal 是 Subject 的组成部分
+ * - Principal 表示"认证来源"（从哪里认证的）
+ * - Subject 表示"认证结果"（认证后是谁、有什么权限）
+ * 
+ * 示例：
+ * Principal(type="DING_USER", identifier="user001") → 钉钉用户 user001
+ * Subject(userId=123, nick="张三", permissions=["ROLE_admin"])
  */
 @Data
 public class Subject implements Serializable {
@@ -32,7 +47,7 @@ public class Subject implements Serializable {
     );
 
     /**
-     * 用户主体身份
+     * 认证主体标识（认证来源）
      */
     private Principal principal;
 
@@ -42,24 +57,20 @@ public class Subject implements Serializable {
     private Long userId;
 
     /**
-     * 授权名称，通常是可以给用户看的名称，比如昵称
+     * 用户显示名称
      */
+    @JsonProperty("nickName")
     private String nick;
 
     /**
-     * 头像
+     * 用户头像
      */
     private String avatar;
 
     /**
-     * 可用权限,构造后不要写入任何数据
+     * 功能权限列表
      */
     private Set<String> permissions;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createAt = LocalDateTime.now();
 
     /**
      * 是否匿名用户

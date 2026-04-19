@@ -18,7 +18,6 @@ import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -47,7 +46,7 @@ public class ApprovalService {
     @Transactional(readOnly = true)
     public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
-        if (!SecurityUtils.isAnonymous()) {
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
             DingUser dingUser = dingUserRepository.require(currentUser.getId());
             DingApprovalTabType tabType = query.getTabType();

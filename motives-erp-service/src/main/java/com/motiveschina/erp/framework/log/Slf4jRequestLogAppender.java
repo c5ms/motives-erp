@@ -1,6 +1,6 @@
 package com.motiveschina.erp.framework.log;
 
-import com.motiveschina.erp.framework.security.SecurityUtils;
+import com.motiveschina.erp.framework.security.SubjectReader;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import net.logstash.logback.marker.LogstashMarker;
@@ -24,7 +24,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
         if (StringUtils.isBlank(requestLog.getOperation())) {
             return;
         }
-        var subject = SecurityUtils.getCurrentSubject();
+        var subject = SubjectReader.current();
         requestLog.setUserId(subject.getUserId());
         var exception = RequestLogContext.getCurrentError();
         var marker = new LogstashMarker("requestLog") {
