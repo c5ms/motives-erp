@@ -7,8 +7,8 @@ import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
-import com.motiveschina.erp.framework.security.Subject;
-import com.motiveschina.erp.framework.security.SubjectReader;
+import com.motiveschina.erp.framework.security.UserDetails;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,18 +58,18 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
     }
 
     private @NonNull DefaultCurrentUser doGetCurrentUserInternally() {
-        Subject subject = SubjectReader.current();
-        boolean isAnonymous = subject.isAnonymous();
+        UserDetails userDetails = UserDetailsReader.current();
+        boolean isAnonymous = userDetails.isAnonymous();
 
         if (isAnonymous) {
             var systemU = system();
             return new DefaultCurrentUser(systemU, false, isAnonymous);
         }
 
-        var userId = subject.getUserId();
+        var userId = userDetails.getUserId();
         var user = dingUserRepository.require(userId);
 
-        boolean isAdmin = subject.getPermissions().contains(ROLE_ADMIN)
+        boolean isAdmin = userDetails.getPermissions().contains(ROLE_ADMIN)
                           || appProperties.getAdmin().containsUserId(user.getUserId());
 
         var currentUser = new DefaultCurrentUser(user, isAdmin, isAnonymous);

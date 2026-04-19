@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.framework.security.Subject;
+import com.motiveschina.erp.framework.security.UserDetails;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -10,6 +10,6 @@ public class AuthenticationDto {
     @Schema(description = "用户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private AuthedUserDto user;
 
-    @Schema(description = "主体信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private Subject subject;
+    @Schema(description = "用户详情", accessMode = Schema.AccessMode.READ_ONLY)
+    private UserDetails userDetails;
 }

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.framework.log;
 
-import com.motiveschina.erp.framework.security.SubjectReader;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import net.logstash.logback.marker.LogstashMarker;
@@ -24,8 +24,8 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
         if (StringUtils.isBlank(requestLog.getOperation())) {
             return;
         }
-        var subject = SubjectReader.current();
-        requestLog.setUserId(subject.getUserId());
+        var userDetails = UserDetailsReader.current();
+        requestLog.setUserId(userDetails.getUserId());
         var exception = RequestLogContext.getCurrentError();
         var marker = new LogstashMarker("requestLog") {
             @Override
@@ -36,7 +36,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                 generator.writeStringProperty("operate", requestLog.getOperation());
                 generator.writeStringProperty("client_ip", requestLog.getClientIp());
                 generator.writeNumberProperty("user_id", requestLog.getUserId());
-                generator.writePOJOProperty("principal", subject.getPrincipal());
+                generator.writePOJOProperty("identification", userDetails.getIdentification());
             }
 
         };
@@ -54,7 +54,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                 if (exception.isPresent()) {
                     logger.error(marker, "response http status [{}] when [{}] executed [{}] occur exception, cost {} ms",
                         status.value(),
-                        subject.getNick(),
+                        userDetails.getNick(),
                         requestLog.getOperation(),
                         requestLog.getDuration(),
                         exception.get());
@@ -68,7 +68,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                 if (exception.isPresent()) {
                     logger.warn(marker, "response http status [{}] when [{}] executed [{}] fail, cost [{}] ms, because of : {}",
                         status.value()
-                        , subject.getNick()
+                        , userDetails.getNick()
                         , requestLog.getOperation()
                         , requestLog.getDuration()
                         , ExceptionUtils.getRootCauseMessage(exception.get())
@@ -78,7 +78,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                 }
                 logger.warn(marker, "response http status [{}] when [{}] executed [{}] fail with no reason, cost {} ms",
                     status.value(),
-                    subject.getNick(),
+                    userDetails.getNick(),
                     requestLog.getOperation(),
                     requestLog.getDuration()
                 );
@@ -89,7 +89,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
         if (logger.isInfoEnabled()) {
             logger.info(marker, "response http status [{}] when [{}] executed [{}] successful, cost {} ms",
                 status.value(),
-                subject.getNick(),
+                userDetails.getNick(),
                 requestLog.getOperation(),
                 requestLog.getDuration());
         }

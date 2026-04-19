@@ -32,10 +32,16 @@ export class Permission {
 }
 
 
-export interface Subject {
-  principal: null;
+export interface UserDetails {
+  identification?: Identification;
   userId: string;
   nickName: string;
-  permissions: any[];
+  avatar?: string;
+  permissions: string[];
   anonymous: boolean;
+}
+
+export interface Identification {
+  type: string;
+  identifier: string;
 }

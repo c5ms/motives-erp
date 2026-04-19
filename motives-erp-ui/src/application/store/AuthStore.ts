@@ -70,7 +70,7 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading()
       await authApi.logout();
-      this.subject = anonymous;
+      this.userDetails = anonymous;
       this.user = undefined;
     } finally {
       this.finishLoading()

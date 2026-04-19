@@ -15,8 +15,8 @@ import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.Principal;
-import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
+import com.motiveschina.erp.framework.security.Identification;
+import com.motiveschina.erp.framework.security.IdentificationToken;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -59,8 +59,8 @@ public class DingUserService {
         var dingUser = syncUser(getUserResponse);
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
         dingUserRepository.save(dingUser);
-        var principal = new Principal(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
-        var authenticationToken = new PrincipalAuthenticationToken(principal, authCode);
+        var identification = new Identification(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
+        var authenticationToken = new IdentificationToken(identification, authCode);
         return authenticationProvider.authenticate(authenticationToken);
     }
 

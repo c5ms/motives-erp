@@ -3,8 +3,8 @@ package com.motiveschina.erp.framework.log;
 import cn.hutool.core.net.NetUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.framework.security.SubjectReader;
-import com.motiveschina.erp.framework.security.Subject;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
+import com.motiveschina.erp.framework.security.UserDetails;
 import io.micrometer.tracing.Tracer;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
@@ -66,8 +66,8 @@ public class RequestLogFilter extends OncePerRequestFilter {
                 requestLog.setDuration(Duration.between(requestLog.getRequestTime(), requestLog.getResponseTime()).toMillis());
                 requestLog.getResponse().setStatus(response.getStatus());
 
-                Subject subject = SubjectReader.current();
-                requestLog.setUserId(subject.getUserId());
+                UserDetails userDetails = UserDetailsReader.current();
+                requestLog.setUserId(userDetails.getUserId());
 
                 var se = (Throwable) request.getAttribute(DispatcherServlet.EXCEPTION_ATTRIBUTE);
                 if (null != se) {
@@ -104,24 +104,23 @@ public class RequestLogFilter extends OncePerRequestFilter {
         requestLog.getRequest().setUpload(Strings.CS.contains(request.getContentType(), MediaType.MULTIPART_FORM_DATA_VALUE));
 
         // 用户
-        Subject subject = SubjectReader.current();
-        requestLog.setUserId(subject.getUserId());
+        UserDetails userDetails = UserDetailsReader.current();
+        requestLog.setUserId(userDetails.getUserId());
 
-        // 追踪 + 身份
         tracer.map(Tracer::currentSpan).ifPresent(span -> {
             requestLog.setTraceId(span.context().traceId());
 
             var spanName = request.getMethod() + " " + request.getServletPath();
             span.name(spanName);
 
-            Optional.ofNullable(subject.getPrincipal()).ifPresentOrElse(principal -> {
-                span.tag(TRACE_TAG_PRINCIPAL, principal.getName());
-                span.tag(TRACE_TAG_PRINCIPAL_TYPE, principal.getType());
+            Optional.ofNullable(userDetails.getIdentification()).ifPresentOrElse(identification -> {
+                span.tag(TRACE_TAG_PRINCIPAL, identification.getName());
+                span.tag(TRACE_TAG_PRINCIPAL_TYPE, identification.getType());
             }, () -> {
                 span.tag(TRACE_TAG_PRINCIPAL, "");
                 span.tag(TRACE_TAG_PRINCIPAL_TYPE, "");
             });
-            log.trace("追踪用户身份[{}]：{},traceId:{}", spanName, subject.getNick(), span.context().traceId());
+            log.trace("追踪用户身份[{}]：{},traceId:{}", spanName, userDetails.getNick(), span.context().traceId());
         });
 
         return requestLog;

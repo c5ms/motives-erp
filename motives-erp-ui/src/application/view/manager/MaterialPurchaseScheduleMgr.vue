@@ -161,7 +161,7 @@ const querySchedule = async (reset: boolean = false) => {
 const isFirstLoad = ref(true)
 
 watch(() => auth.user, (user) => {
-  if (user?.purchaseRoleIds && user.purchaseRoleIds.length > 0 && !auth.isAnonymous && !auth.subject.permissions?.includes('ROLE_admin')) {
+  if (user?.purchaseRoleIds && user.purchaseRoleIds.length > 0 && !auth.isAnonymous && !auth.userDetails.permissions?.includes('ROLE_admin')) {
     if (!scheduleGridParams.query.purchaseRoleIds || scheduleGridParams.query.purchaseRoleIds.length === 0) {
       scheduleGridParams.query.purchaseRoleIds = user.purchaseRoleIds
     }

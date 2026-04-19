@@ -10,46 +10,42 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 当前安全上下文
+ * 用户详情
  * 
  * 认证后的用户身份与权限信息，包含：
- * - 身份标识：principal（认证来源）、userId
+ * - 身份标识：identification（认证来源）、userId
  * - 用户信息：nick（显示名称）、avatar
  * - 权限信息：permissions（功能权限列表）
  * - 匿名标识：anonymous
  * 
- * 与 Principal 的关系：
- * - Principal 是 Subject 的组成部分
- * - Principal 表示"认证来源"（从哪里认证的）
- * - Subject 表示"认证结果"（认证后是谁、有什么权限）
- * 
- * 示例：
- * Principal(type="DING_USER", identifier="user001") → 钉钉用户 user001
- * Subject(userId=123, nick="张三", permissions=["ROLE_admin"])
+ * 与 Identification 的关系：
+ * - Identification 是 UserDetails 的组成部分
+ * - Identification 表示"认证来源"（从哪里认证的）
+ * - UserDetails 表示"认证结果"（认证后是谁、有什么权限）
  */
 @Data
-public class Subject implements Serializable {
+public class UserDetails implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final String ROLE_PREFIX = "ROLE_";
 
-    private static final String ANONYMOUS_SUBJECT_NICK_NAME = "anonymous";
-    private static final Long ANONYMOUS_SUBJECT_USER_ID = -1L;
-    private static final Set<String> ANONYMOUS_AUTHORITIES = new HashSet<>(List.of(ROLE_PREFIX + "anonymous"));
+    private static final String ANONYMOUS_NICK = "anonymous";
+    private static final Long ANONYMOUS_USER_ID = -1L;
+    private static final Set<String> ANONYMOUS_PERMISSIONS = new HashSet<>(List.of(ROLE_PREFIX + "anonymous"));
 
-    public static final Subject ANONYMOUS_INSTANCE = new Subject(
-        ANONYMOUS_SUBJECT_USER_ID,
-        ANONYMOUS_SUBJECT_NICK_NAME,
+    public static final UserDetails ANONYMOUS_USER = new UserDetails(
+        ANONYMOUS_USER_ID,
+        ANONYMOUS_NICK,
         "",
         null,
-        ANONYMOUS_AUTHORITIES,
+        ANONYMOUS_PERMISSIONS,
         true
     );
 
     /**
-     * 认证主体标识（认证来源）
+     * 身份标识（认证来源）
      */
-    private Principal principal;
+    private Identification identification;
 
     /**
      * 系统用户 ID
@@ -78,30 +74,30 @@ public class Subject implements Serializable {
     private boolean anonymous = false;
 
 
-    public Subject() {
+    public UserDetails() {
     }
 
-    public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> permissions) {
+    public UserDetails(Long userId, String nick, String avatar, Identification identification, Set<String> permissions) {
         this.userId = userId;
         this.nick = nick;
         this.avatar = avatar;
-        this.principal = principal;
+        this.identification = identification;
         this.permissions = permissions;
-        this.anonymous = ANONYMOUS_SUBJECT_NICK_NAME.equals(nick);
+        this.anonymous = ANONYMOUS_NICK.equals(nick);
     }
 
-    public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> permissions, boolean anonymous) {
+    public UserDetails(Long userId, String nick, String avatar, Identification identification, Set<String> permissions, boolean anonymous) {
         this.userId = userId;
         this.nick = nick;
         this.avatar = avatar;
-        this.principal = principal;
+        this.identification = identification;
         this.permissions = permissions;
         this.anonymous = anonymous;
     }
 
     public void setNick(String nick) {
         this.nick = nick;
-        this.anonymous = ANONYMOUS_SUBJECT_NICK_NAME.equals(nick);
+        this.anonymous = ANONYMOUS_NICK.equals(nick);
     }
 
     public void grant(String authority) {

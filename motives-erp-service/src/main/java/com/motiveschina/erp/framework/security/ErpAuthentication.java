@@ -8,6 +8,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import java.io.Serial;
 import java.util.stream.Collectors;
 
+/**
+ * ERP 认证对象（已认证）
+ * 
+ * 实现 Spring Security Authentication，存储认证后的用户信息。
+ */
 @Getter
 @Setter
 public class ErpAuthentication extends AbstractAuthenticationToken {
@@ -15,34 +20,34 @@ public class ErpAuthentication extends AbstractAuthenticationToken {
     private static final long serialVersionUID = 1L;
 
     private String credential;
-    private Subject subject;
-    private Principal principal;
+    private UserDetails userDetails;
+    private Identification identification;
 
-    public ErpAuthentication(Principal principal, String credential, Subject subject) {
-        super(subject.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
-        this.subject = subject;
+    public ErpAuthentication(Identification identification, UserDetails userDetails, String credential) {
+        super(userDetails.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
+        this.identification = identification;
+        this.userDetails = userDetails;
         this.credential = credential;
-        this.principal = principal;
     }
 
     @Override
-    public Principal getPrincipal() {
-        return principal;
+    public Object getPrincipal() {
+        return userDetails;
     }
 
     @Override
     public boolean isAuthenticated() {
-        return !subject.isAnonymous();
+        return !userDetails.isAnonymous();
     }
 
     @Override
-    public String getCredentials() {
+    public Object getCredentials() {
         return credential;
     }
 
     @Override
-    public Subject getDetails() {
-        return subject;
+    public Object getDetails() {
+        return identification;
     }
 
 }

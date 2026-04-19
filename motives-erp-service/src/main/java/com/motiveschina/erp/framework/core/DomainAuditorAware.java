@@ -1,6 +1,6 @@
 package com.motiveschina.erp.framework.core;
 
-import com.motiveschina.erp.framework.security.SubjectReader;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
 import jakarta.annotation.Nonnull;
 import lombok.NonNull;
 import org.springframework.data.auditing.DateTimeProvider;
@@ -15,7 +15,7 @@ public class DomainAuditorAware implements AuditorAware<Long>, DateTimeProvider 
     @Override
     @NonNull
     public Optional<Long> getCurrentAuditor() {
-        return Optional.of(SubjectReader.current().getUserId());
+        return Optional.of(UserDetailsReader.current().getUserId());
     }
 
     @Override

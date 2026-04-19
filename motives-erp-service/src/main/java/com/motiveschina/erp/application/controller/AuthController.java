@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.security.AuthenticationService;
-import com.motiveschina.erp.framework.security.SubjectReader;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -58,10 +58,10 @@ public class AuthController {
     @Operation(summary = "获取当前用户")
     @GetMapping("auth.current")
     public AuthenticationDto current() {
-        var subject = SubjectReader.current();
-        var userDto = dingUserService.findById(subject.getUserId()).orElse(null);
+        var userDetails = UserDetailsReader.current();
+        var userDto = dingUserService.findById(userDetails.getUserId()).orElse(null);
         return new AuthenticationDto()
-            .setSubject(subject)
+            .setUserDetails(userDetails)
             .setUser(userDto);
     }
 
