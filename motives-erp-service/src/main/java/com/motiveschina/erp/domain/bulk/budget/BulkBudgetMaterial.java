@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
@@ -128,7 +128,7 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
         // 换算汇率后结果
         // 如果采购币种是美元，则不需要转换，直接使用原值
         // 如果采购币种不是美元（如人民币），则需要根据汇率转换
-        if (SystemConstants.CURRENCY_USD.equalsIgnoreCase(purchaseCurrency)) {
+        if (Currency.USD.equalsIgnoreCase(purchaseCurrency)) {
             setUsdAmountExcludingTax(getAmountExcludingTax());
             setUsdAmountIncludingTax(getAmountIncludingTax());
         } else {

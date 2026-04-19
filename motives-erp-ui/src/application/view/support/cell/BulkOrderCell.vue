@@ -39,7 +39,7 @@
 <script lang="ts" setup>
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import utils from '@/framework/util/Utils.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 import AppTag from '@/framework/component/AppTag.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';

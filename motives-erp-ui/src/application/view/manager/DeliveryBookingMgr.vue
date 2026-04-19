@@ -103,7 +103,7 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import DeliveryBookingEdit from "@/application/view/domain/delivery/DeliveryBookingEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";

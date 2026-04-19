@@ -56,7 +56,7 @@ import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialP
 import type {MaterialPurchaseReceiptQuery} from "@/application/model/query/MaterialPurchaseReceiptQuery";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 const emits = defineEmits<{
   change: [receipt: MaterialPurchaseReceiptDto | null]

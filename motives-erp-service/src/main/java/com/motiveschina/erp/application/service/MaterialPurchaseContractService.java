@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
@@ -173,7 +173,7 @@ public class MaterialPurchaseContractService {
         contract.setLightSource(dto.getLightSource());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
-        if (contract.getCurrency().equals(SystemConstants.CURRENCY_CNY)) {
+        if (contract.getCurrency().equals(Currency.CNY)) {
             contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
         }
 

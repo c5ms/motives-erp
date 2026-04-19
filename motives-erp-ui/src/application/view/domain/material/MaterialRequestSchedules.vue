@@ -134,7 +134,8 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {useRouter} from "vue-router";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
-import { SystemConsts, SystemPages } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
+import { SystemPages } from "@/application/common/SystemPages";
 
 const props = defineProps<{
   request: MaterialRequestDto;

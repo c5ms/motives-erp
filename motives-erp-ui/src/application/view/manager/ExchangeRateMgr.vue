@@ -75,7 +75,7 @@ import exchangeRateApi from '@/application/api/exchangeRateApi.ts'
 import type { MonthlyExchangeRateSummaryDto } from '@/application/model/dto/MonthlyExchangeRateSummaryDto'
 import type { ExchangeRateMonthSummaryQuery } from '@/application/api/exchangeRateApi'
 import Notifier from '@/framework/util/Notifier.ts'
-import { SystemConsts } from '@/application/common/const.ts'
+import { SystemConsts } from '@/application/common/SystemConsts'
 
 interface RateRow {
   currency: string

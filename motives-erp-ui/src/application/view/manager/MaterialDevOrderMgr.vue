@@ -99,7 +99,7 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
 import type {MaterialDevOrderQuery} from "@/application/model/query/MaterialDevOrderQuery"
 import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";

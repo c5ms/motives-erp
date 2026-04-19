@@ -94,7 +94,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkTechnicEdit from "@/application/view/domain/bulk/BulkTechnicEdit.vue";
 import {get} from "@vueuse/core";
 import BulkTechnicStatus from "@/application/model/enums/BulkTechnicStatus.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";

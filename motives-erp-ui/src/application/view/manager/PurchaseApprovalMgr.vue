@@ -228,7 +228,7 @@ import type {DingApprovalExecuteCommand} from "@/application/model/command/DingA
 import type {DingApprovalForwardCommand} from "@/application/model/command/DingApprovalForwardCommand"
 import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
 import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";

@@ -6,7 +6,7 @@
 
 <script lang="ts" setup>
 import { useRouter } from "vue-router";
-import { SystemPages } from "@/application/common/const";
+import { SystemPages } from "@/application/common/SystemPages";
 
 const props = defineProps<{
   settlementId?: number | null;

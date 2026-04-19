@@ -6,7 +6,7 @@ export interface AuthedUserDto {
   departmentName?: string;
   email?: string;
   mobile?: string;
-  purchasePositions: number[];
+  purchasePositionIds: number[];
   permissions: string[];
   anonymous: boolean;
 }

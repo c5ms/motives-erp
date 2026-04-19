@@ -132,7 +132,7 @@ import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemConsts } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";

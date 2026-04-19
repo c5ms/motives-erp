@@ -47,7 +47,7 @@ public class AuthConverter {
             .setMobile(user.getMobile())
             .setDepartmentName(dept.map(DingDept::getName).orElse(null))
             .setDepartmentId(dept.map(DingDept::getDeptId).orElse(null))
-            .setPurchasePositions(purchasePositions);
+            .setPurchasePositionIds(purchasePositions);
     }
 
     /**

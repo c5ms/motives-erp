@@ -7,7 +7,7 @@ import {Permission} from "@/framework/util/Security.ts";
 const anonymousUser: AuthedUserDto = {
   id: -1,
   nick: '匿名用户',
-  purchasePositions: [],
+  purchasePositionIds: [],
   permissions: ['ROLE_anonymous'],
   anonymous: true,
 }

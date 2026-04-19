@@ -243,7 +243,7 @@ import type {DeliveryBookingFeeAllocationDto} from "@/application/api/deliveryBo
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import notifier from "@/framework/util/Notifier.ts";
 import AppTag from "@/framework/component/AppTag.vue";

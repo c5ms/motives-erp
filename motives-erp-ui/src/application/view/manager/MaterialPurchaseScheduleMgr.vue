@@ -114,7 +114,8 @@ import MaterialScheduler from "@/application/view/domain/material/MaterialSchedu
 import MaterialPurchaseScheduleService from "@/application/service/MaterialPurchaseScheduleService.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {useRouter} from "vue-router";
-import { SystemConsts, SystemPages } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
+import { SystemPages } from "@/application/common/SystemPages";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
@@ -161,9 +162,9 @@ const querySchedule = async (reset: boolean = false) => {
 const isFirstLoad = ref(true)
 
 watch(() => auth.user, (user) => {
-  if (user?.purchasePositions && user.purchasePositions.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
+  if (user?.purchasePositionIds && user.purchasePositionIds.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
     if (!scheduleGridParams.query.purchasePositionIds || scheduleGridParams.query.purchasePositionIds.length === 0) {
-      scheduleGridParams.query.purchasePositionIds = user.purchasePositions
+      scheduleGridParams.query.purchasePositionIds = user.purchasePositionIds
     }
   }
   if (isFirstLoad.value) {

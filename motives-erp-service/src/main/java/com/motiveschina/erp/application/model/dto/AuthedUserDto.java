@@ -35,7 +35,7 @@ public class AuthedUserDto {
     private String mobile;
 
     @Schema(description = "采购岗位ID列表")
-    private List<Long> purchasePositions;
+    private List<Long> purchasePositionIds;
 
     @Schema(description = "功能权限列表")
     private Set<String> permissions;

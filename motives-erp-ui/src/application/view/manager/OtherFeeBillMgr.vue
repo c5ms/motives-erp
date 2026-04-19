@@ -95,16 +95,16 @@
           />
           <el-table-column label="金额" prop="amount" width="130" align="right" v-slot="{ row }">
             <span class="font-medium">
-              {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.default_currency }) }}
+              {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.currency_usd }) }}
             </span>
           </el-table-column>
           <el-table-column label="付款方" prop="payerCompanyName" min-width="140" />
           <el-table-column label="收款方" min-width="160">
             <template #default="{ row }">
               <div class="flex items-center gap-1">
-                <el-tag v-if="row.payeeType" size="small" :type="getPayeeTagType(row.payeeType)">
+                <app-tag v-if="row.payeeType" size="small" text>
                   {{ SysDictionary.PayeeType.findLabel(row.payeeType) }}
-                </el-tag>
+                </app-tag>
                 <span>{{ getPayeeName(row) || "-" }}</span>
               </div>
             </template>
@@ -155,6 +155,7 @@
 import { onMounted, ref } from "vue";
 import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
@@ -173,7 +174,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import otherFeeBillApi, { type OtherFeeBillQuery } from "@/application/api/otherFeeBillApi.ts";
@@ -203,15 +204,6 @@ const getPayeeName = (row: OtherFeeBillDto): string | undefined => {
   return undefined;
 };
 
-const getPayeeTagType = (payeeType: string): string => {
-  if (payeeType === PayeeType.SUPPLIER.name) return "primary";
-  if (payeeType === PayeeType.FACTORY.name) return "success";
-  if (payeeType === PayeeType.CUSTOMER.name) return "warning";
-  if (payeeType === PayeeType.FORWARDER.name) return "info";
-  if (payeeType === PayeeType.THIRD_COMPANY.name) return "";
-  return "";
-};
-
 const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
   try {
@@ -237,7 +229,7 @@ const handleCreate = () => {
   editor.edit({
     status: OtherFeeBillStatus.DRAFT.name,
     payeeType: PayeeType.SUPPLIER.name,
-    currency: SystemConsts.default_currency,
+    currency: SystemConsts.currency_usd,
   } as OtherFeeBillDto);
 };
 

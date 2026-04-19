@@ -13,9 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,8 +21,16 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 系统文件管理Controller。
+ * 
+ * 提供接口：
+ * - 前端文件上传：upload
+ * - 运维管理：query、delete、getById
+ * - 文件下载/预览：download、preview
+ */
 @RestController
-@Tag(name = "系统文件管理", description = "系统文件的管理接口")
+@Tag(name = "系统文件管理", description = "前端文件上传接口、运维文件管理接口")
 @RequiredArgsConstructor
 public class SysFileController {
 
@@ -32,9 +38,9 @@ public class SysFileController {
 
     @Operation(summary = "上传文件")
     @PostMapping("sysFile.upload")
-    public SysFileDto upload(@Parameter(description = "目录") @RequestParam String directory,
-                             @Parameter(description = "名称") @RequestParam(required = false) String name,
-                             @Parameter(description = "文件") @RequestParam("file") MultipartFile file) throws IOException {
+    public SysFileDto upload(@Parameter(description = "业务分类") @RequestParam String category,
+                              @Parameter(description = "名称") @RequestParam(required = false) String name,
+                              @Parameter(description = "文件") @RequestParam("file") MultipartFile file) throws IOException {
         String originalName = file.getOriginalFilename();
         if (originalName == null) {
             originalName = "unknown";
@@ -42,7 +48,7 @@ public class SysFileController {
         if (name == null) {
             name = originalName;
         }
-        return sysFileService.createFile(directory, name, originalName, file.getInputStream());
+        return sysFileService.upload(category, name, originalName, file.getInputStream());
     }
 
     @Operation(summary = "根据ID获取")
@@ -75,20 +81,20 @@ public class SysFileController {
     @Operation(summary = "分页查询")
     @GetMapping("sysFile.query")
     public PageResult<SysFileDto> query(@ParameterObject SysFileQuery query,
-                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = sysFileService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "删除")
     @PostMapping("sysFile.delete")
-    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) throws IOException {
         sysFileService.delete(id);
     }
 
     @Operation(summary = "批量删除")
     @PostMapping("sysFile.deleteByIds")
-    public void deleteByIds(@RequestBody List<Long> fileIds) {
+    public void deleteByIds(@RequestBody List<Long> fileIds) throws IOException {
         sysFileService.delete(fileIds);
     }
 
@@ -97,4 +103,5 @@ public class SysFileController {
     public List<SysFileDto> listByIds(@RequestBody List<Long> ids) {
         return sysFileService.listByIds(ids);
     }
+
 }

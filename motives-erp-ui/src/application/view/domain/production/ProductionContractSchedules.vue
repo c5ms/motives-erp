@@ -141,7 +141,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import {get} from "@vueuse/core";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";

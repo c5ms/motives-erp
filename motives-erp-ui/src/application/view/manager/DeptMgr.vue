@@ -174,7 +174,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto";
 import type {DingUserQuery} from "@/application/model/query/DingUserQuery";

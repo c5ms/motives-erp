@@ -14,7 +14,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import PurchaseContractLink from "@/application/view/support/link/MaterialPurchaseContractLink.vue";
 import {Edit} from "@element-plus/icons-vue";
 import {useRouter} from "vue-router";
-import {SystemPages} from "@/application/common/const.ts";
+import {SystemPages} from "@/application/common/SystemPages";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 
 const router = useRouter();

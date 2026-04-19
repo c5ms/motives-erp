@@ -9,8 +9,7 @@ public class DomainConstants {
     public static final int DECIMAL_PRECISION = 18;
     // 金额小数位
     public static final int DECIMAL_SCALE = 8;
-    // 默认税率（中国增值税）
-    public static final java.math.BigDecimal DEFAULT_TAX_RATE = java.math.BigDecimal.valueOf(0.13);
+
     // 开票单价小数位（中国增值税发票要求）
     public static final int INVOICE_UNIT_PRICE_SCALE = 13;
 

@@ -201,7 +201,7 @@ import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import {SystemConsts} from "@/application/common/const.ts";
+import {SystemConsts} from "@/application/common/SystemConsts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import utils from "@/framework/util/Utils.ts";

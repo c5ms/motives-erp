@@ -79,7 +79,7 @@ import type {RoleQuery} from "@/application/model/query/RoleQuery.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 import RolePermissionSelector from "@/application/view/domain/user/RolePermissionSelector.vue";
-import permissions from "@/application/common/permissions.ts";
+import permissions from "@/application/common/Permissions";
 
 const roleFormRef = useTemplateRef<FormInstance>("roleFormRef");
 const roleEditor = useDataEditor<RoleDto>();

@@ -171,7 +171,7 @@ import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import {get} from "@vueuse/core";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
@@ -216,7 +216,7 @@ const handleCreateContract = async () => {
 
 onQuickAction<any>(SystemConsts.quick_action_create_production_contract, (data) => {
     contractCreator.edit({
-      paymentCurrency: data?.currency ?? SystemConsts.default_currency,
+      paymentCurrency: data?.currency ?? SystemConsts.currency_usd,
       productionFactoryId: data?.factoryId,
       paymentFactoryId: data?.factoryId,
       customerId: data?.customerId,

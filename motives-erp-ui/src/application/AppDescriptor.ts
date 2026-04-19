@@ -2,7 +2,7 @@ import {markRaw} from "vue";
 import {CollectionTag, Coin, CreditCard, DataLine, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools} from "@element-plus/icons-vue";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import {createApplication} from "@/framework/util/Application.ts";
-import {SystemPages} from "@/application/common/const.ts";
+import {SystemPages} from "@/application/common/SystemPages";
 import CompanyMgr from "@/application/view/manager/CompanyMgr.vue";
 import SupplierMgr from "@/application/view/manager/SupplierMgr.vue";
 import CustomerMgr from "@/application/view/manager/CustomerMgr.vue";
@@ -75,7 +75,6 @@ import BulkShipmentCostSummaryMgr from "@/application/view/manager/BulkShipmentC
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import DeclarationElementMgr from "@/application/view/manager/DeclarationElementMgr.vue";
-import MaterialTestRequestMgr from "@/application/view/manager/MaterialTestRequestMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -161,7 +160,6 @@ export default createApplication({
         {label: "采购跟踪", name: SystemPages.material_purchase_schedule_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
-        {label: "物料测试", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
       ]
     },
     {

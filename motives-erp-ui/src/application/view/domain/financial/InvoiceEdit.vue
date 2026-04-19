@@ -191,7 +191,7 @@
 import { computed } from "vue";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import InvoiceService from "@/application/service/InvoiceService.ts";

@@ -78,7 +78,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleProductionScheduleEdit from "@/application/view/domain/develop/SampleProductionScheduleEdit.vue";

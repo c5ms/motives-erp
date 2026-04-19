@@ -118,7 +118,7 @@ import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
 import PayeeType from "@/application/model/enums/PayeeType.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
 import otherFeeBillApi from "@/application/api/otherFeeBillApi.ts";
@@ -242,7 +242,7 @@ const onClose = () => {
   props.editor.close();
 };
 
-const formatMoney = (amount?: number, currency?: string) => utils.formatter.money(amount ?? 0, { currency: currency || SystemConsts.default_currency });
+const formatMoney = (amount?: number, currency?: string) => utils.formatter.money(amount ?? 0, { currency: currency || SystemConsts.currency_usd });
 
 const formatStatus = (status?: string) => SysDictionary.BulkOrderStatus.findLabel(status) || '-';
 

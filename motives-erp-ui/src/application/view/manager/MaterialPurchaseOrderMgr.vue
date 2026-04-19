@@ -114,7 +114,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import CommentLink from "@/application/view/support/link/CommentLink.vue";
-import { SystemConsts } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus";
 
 const {id, backToList, openById} = useOpenById();

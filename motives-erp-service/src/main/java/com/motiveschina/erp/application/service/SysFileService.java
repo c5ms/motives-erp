@@ -2,15 +2,15 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
+import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.SysFileConverter;
+import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
-import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.file.FileStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -19,54 +19,65 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.io.*;
 import java.util.*;
 
+/**
+ * 系统文件服务（Service层）。
+ *
+ * 职责：前端文件上传服务，包含业务校验；运维文件查询管理。
+ *
+ * 特点：
+ * - 仅用于前端上传接口，不参与业务文件生成
+ * - 包含校验逻辑：文件大小限制、扩展名白名单、文件名安全检查
+ * - 调用FileManager.store进行存储
+ * - 运维管理：查询、删除文件
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysFileService {
-    private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
-    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-        "jpg", "jpeg", "png", "gif", "bmp", "webp",
-        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-        "txt", "csv", "zip", "rar", "7z",
-        "mp4", "avi", "mov", "wmv", "sql"
-    );
-    private final SysFileRepository sysFileRepository;
-    private final FileStore fileStore;
+
     private final FileManager fileManager;
+    private final SysFileRepository sysFileRepository;
     private final SysFileConverter sysFileConverter;
 
+    /**
+     * 上传文件（前端专用）。
+     *
+     * 校验规则：
+     * - 文件大小不超过100MB
+     * - 扩展名在白名单内
+     * - 文件名不含非法字符（"..", "/", "\\"）
+     * - 文件名长度不超过500字符
+     *
+     * @param category      业务分类
+     * @param name          文件名（如为空则使用originalName）
+     * @param originalName  原始文件名
+     * @param inputStream   文件流
+     * @return 文件DTO
+     */
     @Transactional(rollbackFor = Exception.class)
-    public SysFileDto createFile(String directory,
-                                 String name,
-                                 String originalName,
-                                 InputStream inputStream) throws IOException {
-        if (StringUtils.isBlank(directory)) {
-            directory = "/";
-        }
+    public SysFileDto upload(String category,
+                              String name,
+                              String originalName,
+                              InputStream inputStream) throws IOException {
         if (StringUtils.isBlank(name)) {
-            throw BusinessException.of("文件名不能为空");
+            name = originalName;
         }
         validateFileName(name);
+        validateFileExtension(name);
+
         long fileSize = inputStream.available();
-        if (fileSize > MAX_FILE_SIZE) {
-            throw BusinessException.of("文件大小不能超过 " + (MAX_FILE_SIZE / 1024 / 1024) + "MB");
+        if (fileSize > SystemConstants.FILE_MAX_SIZE) {
+            throw BusinessException.of("文件大小不能超过 " + (SystemConstants.FILE_MAX_SIZE / 1024 / 1024) + "MB");
         }
-        String extension = FileUtil.extName(name);
-        if (StringUtils.isNotBlank(extension) && !ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {
-            throw BusinessException.of("不支持的文件类型: " + extension);
-        }
+
         var tmp = FileUtil.createTempFile();
         try {
             FileUtil.writeFromStream(inputStream, tmp);
-            var sysFile = fileManager.createFile(directory, originalName, tmp);
+            var sysFile = fileManager.store(category, originalName, tmp);
             sysFile.setName(name);
-            sysFile.setOriginalName(originalName);
             sysFileRepository.save(sysFile);
             return sysFileConverter.toDto(sysFile);
         } finally {
@@ -83,34 +94,31 @@ public class SysFileService {
         }
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void delete(SysFile file) {
-        try {
-            try {
-                fileStore.remove(Paths.get(file.getStorePath()));
-            } finally {
-                sysFileRepository.delete(file);
-            }
-        } catch (IOException e) {
-            throw BusinessException.of("文件删除失败，可能是因为文件存储的问题", e.getMessage());
+    private void validateFileExtension(String fileName) {
+        String extension = FileUtil.extName(fileName);
+        if (StringUtils.isNotBlank(extension) && !SystemConstants.FILE_ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {
+            throw BusinessException.of("不支持的文件类型: " + extension);
         }
     }
 
+    /**
+     * 删除文件（运维专用）。
+     */
     @Transactional(rollbackFor = Exception.class)
-    public void delete(Long id) {
-        var file = sysFileRepository.require(id);
-        delete(file);
+    public void delete(Long id) throws IOException {
+        SysFile file = sysFileRepository.require(id);
+        fileManager.remove(file);
     }
 
+    /**
+     * 批量删除文件（运维专用）。
+     *
+     * 注意：文件删除失败会抛出异常，触发事务回滚，确保数据一致性。
+     */
     @Transactional(rollbackFor = Exception.class)
-    public void delete(List<Long> fileIds) {
+    public void delete(List<Long> fileIds) throws IOException {
         for (SysFile sysFile : sysFileRepository.findAllById(fileIds)) {
-            try {
-                fileStore.remove(Path.of(sysFile.getStorePath()));
-            } catch (IOException e) {
-                log.error("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
-            }
-            sysFileRepository.delete(sysFile);
+            fileManager.remove(sysFile);
         }
     }
 
@@ -118,31 +126,33 @@ public class SysFileService {
     public SysFile getById(Long id) {
         return sysFileRepository.require(id);
     }
+
     @Transactional(readOnly = true)
     public Optional<SysFileDto> getDtoById(Long id) {
         return sysFileRepository.findById(id).map(sysFileConverter::toDto);
     }
+
     @Transactional(readOnly = true)
     public InputStream inputStream(SysFile sysFile) throws IOException {
-        return fileManager.inputStream(sysFile);
+        return fileManager.load(sysFile);
     }
+
     @Transactional(readOnly = true)
     public String getContentAsString(SysFile sysFile) throws IOException {
-        try (var inputStream = fileManager.inputStream(sysFile)) {
+        try (var inputStream = fileManager.load(sysFile)) {
             return IoUtil.readUtf8(inputStream);
         }
     }
 
     @Transactional(readOnly = true)
     public Page<SysFileDto> query(SysFileQuery query, Pageable pageable) {
-        var spec=Specifications.query(SysFile.class)
-            .and(StringUtils.isNotBlank(query.getDirectory()), (root, q, b) -> b.equal(root.get(SysFile.Fields.directory), query.getDirectory()))
+        var spec = Specifications.query(SysFile.class)
+            .and(StringUtils.isNotBlank(query.getCategory()), (root, q, b) -> b.equal(root.get(SysFile.Fields.category), query.getCategory()))
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get(SysFile.Fields.name), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getExtension()), (root, q, b) -> b.equal(root.get(SysFile.Fields.extension), query.getExtension()))
             .getSpec();
-        return sysFileRepository.findAll(spec,pageable).map(sysFileConverter::toDto);
+        return sysFileRepository.findAll(spec, pageable).map(sysFileConverter::toDto);
     }
-
 
     @Transactional(readOnly = true)
     public List<SysFileDto> listByIds(List<Long> ids) {
@@ -153,4 +163,5 @@ public class SysFileService {
             .map(sysFileConverter::toDto)
             .toList();
     }
+
 }

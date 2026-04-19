@@ -157,7 +157,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";

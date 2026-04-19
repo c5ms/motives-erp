@@ -108,7 +108,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
 import AppTag from '@/framework/component/AppTag.vue';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 

@@ -187,7 +187,7 @@ import factoryApi from '@/application/api/factoryApi.ts';
 import sysFileApi from '@/application/api/sysFileApi.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();

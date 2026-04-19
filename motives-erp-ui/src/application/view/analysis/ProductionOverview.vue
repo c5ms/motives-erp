@@ -197,7 +197,7 @@ import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 
 interface StyleWithOrders extends StyleDto {
   _orders?: BulkOrderDto[];

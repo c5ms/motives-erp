@@ -74,7 +74,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import {useOpenById} from '@/framework/util/useOpenById.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

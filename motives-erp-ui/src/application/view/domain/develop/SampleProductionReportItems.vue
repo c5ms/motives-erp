@@ -45,7 +45,7 @@ import XEUtils from "xe-utils/ctor";
 import SampleProductionScheduleService from "@/application/service/SampleProductionScheduleService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 

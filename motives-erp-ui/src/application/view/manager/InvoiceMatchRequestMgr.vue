@@ -132,7 +132,7 @@ import invoiceMatchRequestApi from "@/application/api/invoiceMatchRequestApi.ts"
 import type { InvoiceMatchRequestDto } from "@/application/model/dto/InvoiceMatchRequestDto.ts";
 import type { InvoiceMatchRequestQuery } from "@/application/api/invoiceMatchRequestApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import InvoiceMatchRequestEdit from "@/application/view/domain/financial/InvoiceMatchRequestEdit.vue";

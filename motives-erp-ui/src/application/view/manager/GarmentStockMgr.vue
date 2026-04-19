@@ -124,7 +124,7 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StockDetail from "@/application/view/domain/stock/StockDetail.vue";
 

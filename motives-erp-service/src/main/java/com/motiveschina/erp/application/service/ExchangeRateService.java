@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
@@ -56,7 +57,7 @@ public class ExchangeRateService {
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = SystemConstants.CURRENCY_USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             AssertionUtils.must(
                 rate != null && rate.compareTo(BigDecimal.ZERO) > 0,
                 "请填写币种 " + code + " 的汇率"
@@ -70,7 +71,7 @@ public class ExchangeRateService {
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = SystemConstants.CURRENCY_USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             MonthlyExchangeRate row = byCurrency.get(code);
             if (row == null) {
                 row = new MonthlyExchangeRate();

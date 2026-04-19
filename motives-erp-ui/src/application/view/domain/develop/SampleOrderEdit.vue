@@ -74,7 +74,7 @@ import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleOrderService from "@/application/service/SampleOrderService.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import type {FormInstance} from "element-plus";

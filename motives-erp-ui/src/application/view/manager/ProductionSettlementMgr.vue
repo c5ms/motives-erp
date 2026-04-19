@@ -99,7 +99,7 @@ import useDataEditor from "@/framework/util/useDataEditor";
 import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
-import { SystemConsts } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import productionSettlementApi from "@/application/api/productionSettlementApi";
 import productionContractApi from "@/application/api/productionContractApi";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";

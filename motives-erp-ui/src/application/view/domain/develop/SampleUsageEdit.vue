@@ -70,7 +70,7 @@ import sampleUsageApi from "@/application/api/sampleUsageApi.ts";
 import type {SampleUsageDto} from "@/application/model/dto/SampleUsageDto"
 import SampleUsageService from "@/application/service/SampleUsageService.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import {get} from "@vueuse/core";
 import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";

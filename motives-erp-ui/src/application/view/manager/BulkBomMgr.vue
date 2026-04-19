@@ -117,7 +117,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import AppPageV2 from "@/framework/layout/AppPage.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 
 const planGrid = useDataGrid<BulkBomDto>();

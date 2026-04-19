@@ -1,27 +1,3 @@
-export const SystemConsts = {
-  // 格式化
-  format_date: 'YYYY-MM-DD',
-  format_datetime: 'YYYY-MM-DD HH:mm:ss',
-  
-  // 币种常量
-  currency_usd: 'USD',
-
-  // 发票相关
-  invoice_cny_currency: 'CNY',
-  invoice_cny_digits: 2,
-  invoice_cny_money: { currency: 'CNY', digits: 2 },
-
-  // 默认币种
-  default_currency: 'USD',
-  default_budget_currency: 'USD',
-
-  // 快捷链接
-  quick_action_create_purchase_contract: 'quick-action-create-purchase-contract',
-  quick_action_create_production_contract: 'quick-action-create-production-contract',
-  quick_action_create_bulk_bom: 'quick-action-create-bulk-bom',
-  quick_action_create_bulk_budget: 'quick-action-create-bulk-budget',
-  quick_action_create_vas_bom: 'quick-action-create-vas-bom',
-}
 
 export const SystemPages = {
   dept_mgr: 'base.dept',
@@ -65,7 +41,6 @@ export const SystemPages = {
   material_purchase_schedule_mgr: 'purchase.schedule',
   purchase_contract_mgr: 'purchase.contract',
   material_receipt_mgr: 'purchase.receipt',
-  material_test_request_mgr: 'purchase.test-request',
   delivery_request_mgr: 'shipping.request',
   delivery_booking_mgr: 'shipping.booking',
   declaration_element_mgr: 'shipping.declaration-element',
