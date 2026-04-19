@@ -5,7 +5,7 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
-import com.motiveschina.erp.domain.sys.user.PurchaseRole;
+import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -20,6 +20,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 大货物料实体。
+ * 定义大货生产所需的物料清单项，包括物料、用量、采购进展等信息。
+ */
 @Entity
 @Table(name = "bulk_bom_material")
 @Getter
@@ -137,11 +141,11 @@ public class BulkMaterial extends AbstractDomainRoot {
     private boolean isCustomerSpecified = false;
 
     /**
-     * 采购角色
+     * 采购岗位，用于数据权限过滤
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_role_id")
-    private PurchaseRole purchaseRole;
+    @JoinColumn(name = "position_id")
+    private PurchasePosition purchasePosition;
 
     public Optional<Long> getMaterialBySku(String skuCode) {
         if (!this.isSkuBased) {
@@ -155,7 +159,6 @@ public class BulkMaterial extends AbstractDomainRoot {
             .findFirst()
             .map(BulkMaterialSkuConfig::getMaterialId);
     }
-
 
     public void confirm() {
         AssertionUtils.must(this.hasConsumption(), "物料用量未配置，不可确认");
@@ -204,5 +207,4 @@ public class BulkMaterial extends AbstractDomainRoot {
             }
         }
     }
-
 }

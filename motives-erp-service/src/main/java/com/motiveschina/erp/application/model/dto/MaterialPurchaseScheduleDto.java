@@ -9,6 +9,9 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 
+/**
+ * 物料采购进度 DTO。
+ */
 @Data
 @Schema(description = "物料采购计划")
 public class MaterialPurchaseScheduleDto {
@@ -94,10 +97,9 @@ public class MaterialPurchaseScheduleDto {
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
 
-    @Schema(description = "采购角色ID")
-    private Long purchaseRoleId;
+    @Schema(description = "采购岗位ID")
+    private Long purchasePositionId;
 
-    @Schema(description = "采购角色信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private PurchaseRoleDto purchaseRole;
-
+    @Schema(description = "采购岗位信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchasePositionDto purchasePosition;
 }

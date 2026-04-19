@@ -136,13 +136,13 @@ public class MaterialPurchaseContractService {
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
 
         var currentUser = ServiceUtils.getCurrentUser();
-        if (UserPermissionChecker.shouldFilterByPurchaseRole(currentUser)) {
-            var userPurchaseRoleIds = currentUser.getPurchaseRoles();
-            if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
-                matchedSchedules = matchedSchedules.filter(s -> s.getPurchaseRole() == null);
+        if (UserPermissionChecker.shouldFilterByPurchasePosition(currentUser)) {
+            var userPositionIds = currentUser.getPurchasePositions();
+            if (userPositionIds == null || userPositionIds.isEmpty()) {
+                matchedSchedules = matchedSchedules.filter(s -> s.getPurchasePosition() == null);
             } else {
                 matchedSchedules = matchedSchedules.filter(s ->
-                    s.getPurchaseRole() == null || userPurchaseRoleIds.contains(s.getPurchaseRole().getId())
+                    s.getPurchasePosition() == null || userPositionIds.contains(s.getPurchasePosition().getId())
                 );
             }
         }

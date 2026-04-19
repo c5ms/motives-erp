@@ -8,5 +8,7 @@ import lombok.Data;
 public class DingUserQuery {
     private Long deptId;
     private String name;
+    private String jobNumber;
     private Boolean active;
+    private Long positionId;
 }

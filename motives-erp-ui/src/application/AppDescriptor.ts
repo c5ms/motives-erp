@@ -35,7 +35,7 @@ import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vu
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
-import PurchaseRoleMgr from "@/application/view/manager/PurchaseRoleMgr.vue";
+import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
 import PurchaseRoleAuthMgr from "@/application/view/manager/PurchaseRoleAuthMgr.vue";
 import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
 import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
@@ -87,21 +87,21 @@ export default createApplication({
       label: "基础",
       icon: markRaw(Setting),
       children: [
-        {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
-        {label: "角色管理", name: SystemPages.system_role_mgr, path: "/RoleMgr", component: RoleMgr},
-        {label: "采购组", name: SystemPages.system_purchase_role_mgr, path: "/PurchaseRoleMgr", component: PurchaseRoleMgr},
-        {label: "采购组授权", name: SystemPages.system_purchase_role_auth_mgr, path: "/PurchaseRoleAuthMgr", component: PurchaseRoleAuthMgr},
+        {label: "组织架构", name: SystemPages.dept_mgr, path: "/DeptMgr", component: DeptMgr},
+        {label: "角色", name: SystemPages.role_mgr, path: "/RoleMgr", component: RoleMgr},
+        {label: "采购岗位", name: SystemPages.purchase_position_mgr, path: "/PurchasePositionMgr", component: PurchasePositionMgr},
+        {label: "采购岗位授权", name: SystemPages.purchase_position_auth_mgr, path: "/PurchaseRoleAuthMgr", component: PurchaseRoleAuthMgr},
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
         {label: "货代公司", name: SystemPages.forwarder_mgr, path: "/ForwarderMgr", component: ForwarderMgr},
-        {label: "仓库管理", name: SystemPages.warehouse_mgr, path: "/WarehouseMgr", component: WarehouseMgr},
-        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
+        {label: "仓库", name: SystemPages.warehouse_mgr, path: "/WarehouseMgr", component: WarehouseMgr},
+        {label: "三方公司", name: SystemPages.third_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_mgr, path: "/CompanyMgr", component: CompanyMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
-        {label: "汇率管理", name: SystemPages.exchange_rate_mgr, path: "/ExchangeRateMgr", component: ExchangeRateMgr, icon: markRaw(Coin)},
+        {label: "汇率", name: SystemPages.exchange_rate_mgr, path: "/ExchangeRateMgr", component: ExchangeRateMgr, icon: markRaw(Coin)},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
-        {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
+        {label: "系统文件", name: SystemPages.file_mgr, path: "/SysFileMgr", component: SysFileMgr},
       ]
     },
     {
@@ -134,7 +134,7 @@ export default createApplication({
         {label: "大货报价", name: SystemPages.bulk_quotation_mgr, path: "/BulkQuotationMgr", component: BulkQuotationMgr},
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
-        {label: "大货用料", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
+        {label: "大货用料", name: SystemPages.bulk_bom_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         {label: "随单物料", name: SystemPages.vas_bom_mgr, path: "/VasBomMgr", component: VasBomMgr},
         // {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "出货管理", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
@@ -157,8 +157,8 @@ export default createApplication({
       icon: markRaw(ShoppingCart),
       children: [
         {label: "备料采购", name: SystemPages.material_purchase_order_mgr, path: "/MaterialPurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "大货采购", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
-        {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
+        {label: "大货采购", name: SystemPages.material_request_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
+        {label: "采购跟踪", name: SystemPages.material_purchase_schedule_mgr, path: "/MaterialPurchaseScheduleMgr", component: MaterialPurchaseScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购收料", name: SystemPages.material_receipt_mgr, path: "/MaterialPurchaseReceiptMgr", component: MaterialPurchaseReceiptMgr},
         {label: "物料测试", name: SystemPages.material_test_request_mgr, path: "/MaterialTestRequestMgr", component: MaterialTestRequestMgr},
@@ -181,8 +181,8 @@ export default createApplication({
       icon: markRaw(House),
       children: [
         {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
-        {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentStock", component: GarmentStockMgr},
-        {label: "样衣库存", name: SystemPages.sample_garment_inventory_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
+        {label: "成衣库存", name: SystemPages.garment_stock_mgr, path: "/GarmentStock", component: GarmentStockMgr},
+        {label: "样衣库存", name: SystemPages.sample_garment_stock_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},
@@ -202,7 +202,7 @@ export default createApplication({
         {label: "费用登记", name: SystemPages.other_fee_bill_mgr, path: "/OtherFeeBillMgr", component: OtherFeeBillMgr},
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
-        {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
+        {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
         {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", isDeveloping: true},
         {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", isDeveloping: true},
       ]
@@ -216,7 +216,6 @@ export default createApplication({
         {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", isDeveloping: true},
       ]
     },
-
     {
       label: "审批",
       icon: markRaw(Stamp),
@@ -224,7 +223,6 @@ export default createApplication({
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
       ]
     },
-
     {
       label: "实验功能",
       icon: markRaw(CollectionTag),
@@ -237,7 +235,5 @@ export default createApplication({
         {label: "费用情况一览", name: SystemPages.cost_overview, path: "/CostOverview", component: CostOverview},
       ]
     },
-
-
   ]
 })

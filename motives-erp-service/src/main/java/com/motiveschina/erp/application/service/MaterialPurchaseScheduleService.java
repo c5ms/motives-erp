@@ -40,7 +40,7 @@ public class MaterialPurchaseScheduleService {
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseScheduleDto> query(MaterialPurchaseScheduleQuery query, Pageable pageable) {
         var currentUser = ServiceUtils.getCurrentUser();
-        var userPurchaseRoleIds = currentUser.getPurchaseRoles();
+        var userPositionIds = currentUser.getPurchasePositions();
 
         var spec = Specifications.query(MaterialPurchaseSchedule.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), query.getSupplierId()))
@@ -54,15 +54,15 @@ public class MaterialPurchaseScheduleService {
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
-            .and(Objects.nonNull(query.getPurchaseRoleId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id"), query.getPurchaseRoleId()))
-            .and(query.getPurchaseRoleIds() != null && !query.getPurchaseRoleIds().isEmpty(), (root, q, b) -> root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(query.getPurchaseRoleIds()))
-            .and(UserPermissionChecker.shouldFilterByPurchaseRole(currentUser), (root, q, b) -> {
-                if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
-                    return b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole));
+            .and(Objects.nonNull(query.getPositionId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.purchasePosition).get("id"), query.getPositionId()))
+            .and(query.getPositionIds() != null && !query.getPositionIds().isEmpty(), (root, q, b) -> root.get(MaterialPurchaseSchedule.Fields.purchasePosition).get("id").in(query.getPositionIds()))
+            .and(UserPermissionChecker.shouldFilterByPurchasePosition(currentUser), (root, q, b) -> {
+                if (userPositionIds == null || userPositionIds.isEmpty()) {
+                    return b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchasePosition));
                 }
                 return b.or(
-                    b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchaseRole)),
-                    root.get(MaterialPurchaseSchedule.Fields.purchaseRole).get("id").in(userPurchaseRoleIds)
+                    b.isNull(root.get(MaterialPurchaseSchedule.Fields.purchasePosition)),
+                    root.get(MaterialPurchaseSchedule.Fields.purchasePosition).get("id").in(userPositionIds)
                 );
             })
             .getSpec();
@@ -89,7 +89,7 @@ public class MaterialPurchaseScheduleService {
         purchaseSchedule.setStyle(request.getStyle());
         purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
         if (request.getBulkMaterial() != null) {
-            purchaseSchedule.setPurchaseRole(request.getBulkMaterial().getPurchaseRole());
+            purchaseSchedule.setPurchasePosition(request.getBulkMaterial().getPurchasePosition());
         }
         purchaseSchedule.tidy();
         purchaseSchedule.setMaterial(material);

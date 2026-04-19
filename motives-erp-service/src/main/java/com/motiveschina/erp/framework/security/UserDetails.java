@@ -10,12 +10,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 用户详情
+ * 用户详情。
  *
  * 认证后的用户身份与权限信息，包含：
  * - 身份标识：identification（认证来源）、userId
  * - 用户信息：nick（显示名称）、avatar
  * - 权限信息：permissions（功能权限列表）
+ * - 采购岗位：purchasePositionIds（采购岗位ID列表）
  * - 匿名标识：anonymous
  *
  * 与 Identification 的关系：
@@ -32,6 +33,7 @@ public class UserDetails implements Serializable {
     private static final String ANONYMOUS_NICK = "anonymous";
     private static final Long ANONYMOUS_USER_ID = -1L;
     private static final Set<String> ANONYMOUS_PERMISSIONS = new HashSet<>(List.of(ROLE_PREFIX + "anonymous"));
+    private static final Set<Long> ANONYMOUS_POSITIONS = new HashSet<>();
 
     public static final String ROLE_ADMIN = ROLE_PREFIX+"admin";
     public static final UserDetails ANONYMOUS_USER = new UserDetails(
@@ -40,6 +42,7 @@ public class UserDetails implements Serializable {
         "",
         null,
         ANONYMOUS_PERMISSIONS,
+        ANONYMOUS_POSITIONS,
         true
     );
 
@@ -67,7 +70,12 @@ public class UserDetails implements Serializable {
     /**
      * 功能权限列表
      */
-    private Set<String> permissions;
+    private Set<String> permissions = new HashSet<>();
+
+    /**
+     * 采购岗位ID列表
+     */
+    private Set<Long> purchasePositionIds = new HashSet<>();
 
     /**
      * 是否匿名用户
@@ -77,24 +85,27 @@ public class UserDetails implements Serializable {
     public UserDetails() {
     }
 
-    public UserDetails(Long userId, String nick, String avatar, Identification identification, Set<String> permissions) {
+    /**
+     * 创建用户详情（使用默认值初始化集合字段）
+     */
+    public UserDetails(Long userId, String nick, String avatar, Identification identification, 
+                       Set<String> permissions, Set<Long> purchasePositionIds, boolean anonymous) {
         this.userId = userId;
         this.nick = nick;
         this.avatar = avatar;
         this.identification = identification;
-        this.permissions = permissions;
-        this.anonymous = ANONYMOUS_NICK.equals(nick);
-    }
-
-    public UserDetails(Long userId, String nick, String avatar, Identification identification, Set<String> permissions, boolean anonymous) {
-        this.userId = userId;
-        this.nick = nick;
-        this.avatar = avatar;
-        this.identification = identification;
-        this.permissions = permissions;
+        this.permissions = permissions != null ? permissions : new HashSet<>();
+        this.purchasePositionIds = purchasePositionIds != null ? purchasePositionIds : new HashSet<>();
         this.anonymous = anonymous;
     }
 
+    /**
+     * 创建用户详情（不包含采购岗位，使用默认空集合）
+     */
+    public UserDetails(Long userId, String nick, String avatar, Identification identification, 
+                       Set<String> permissions, boolean anonymous) {
+        this(userId, nick, avatar, identification, permissions, new HashSet<>(), anonymous);
+    }
 
     public boolean isAdmin() {
         return permissions.contains(ROLE_ADMIN);

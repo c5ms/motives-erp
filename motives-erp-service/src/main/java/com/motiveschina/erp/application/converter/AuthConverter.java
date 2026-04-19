@@ -1,19 +1,18 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
-import com.motiveschina.erp.domain.sys.user.DingDept;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRole;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingDept;
+import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.security.UserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 认证用户转换器
- * 
+ * 认证用户转换器。
  * 负责将用户数据转换为 AuthedUserDto：
  * - DingUser → AuthedUserDto（基础信息转换）
  * - UserDetails → AuthedUserDto（包含权限信息）
@@ -23,14 +22,11 @@ import org.springframework.stereotype.Component;
 public class AuthConverter {
 
     private final DingDeptRepository dingDeptRepository;
-    private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
+    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final DingUserRepository dingUserRepository;
 
     /**
      * DingUser 实体转 AuthedUserDto
-     * 
-     * @param user 钉钉用户实体
-     * @return 认证用户 DTO
      */
     public AuthedUserDto toAuthedUserDto(DingUser user) {
         if (user == null) {
@@ -38,9 +34,9 @@ public class AuthConverter {
         }
 
         var dept = dingDeptRepository.findByDeptId(user.getDeptId());
-        var purchaseRoles = dingUserPurchaseRoleRepository.findByDingUserId(user.getId())
+        var purchasePositions = userPurchaseResponsibilityRepository.findByUserId(user.getId())
             .stream()
-            .map(DingUserPurchaseRole::getPurchaseRoleId)
+            .map(UserPurchaseResponsibility::getPositionId)
             .toList();
 
         return new AuthedUserDto()
@@ -51,14 +47,11 @@ public class AuthConverter {
             .setMobile(user.getMobile())
             .setDepartmentName(dept.map(DingDept::getName).orElse(null))
             .setDepartmentId(dept.map(DingDept::getDeptId).orElse(null))
-            .setPurchaseRoles(purchaseRoles);
+            .setPurchasePositions(purchasePositions);
     }
 
     /**
      * UserDetails 转 AuthedUserDto
-     * 
-     * @param userDetails 用户详情（来自 framework 层认证结果）
-     * @return 认证用户 DTO（包含权限信息）
      */
     public AuthedUserDto toAuthedUserDto(UserDetails userDetails) {
         if (userDetails.isAnonymous()) {
@@ -75,5 +68,4 @@ public class AuthConverter {
         dto.setAnonymous(false);
         return dto;
     }
-
 }

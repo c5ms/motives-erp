@@ -48,7 +48,7 @@ export class Application {
     }
     for (let menu of this._menus) {
       menu.children?.forEach(child => {
-        child.isForbidden = child.permission ? permissions?.indexOf(child.permission.code) < 0 : false
+        child.isForbidden = child.permission ? permissions.indexOf(child.permission.code) < 0 : false
       })
     }
   }
@@ -79,8 +79,6 @@ export class Application {
         component: this.notFoundPage
       }
     ]
-
-    // 从菜单生成路由
 
     const router = createRouter({
       history: createWebHashHistory(),

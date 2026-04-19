@@ -33,8 +33,8 @@ public class MaterialRequestQuery {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "采购角色ID列表")
-    private List<Long> purchaseRoleIds;
+    @Schema(description = "采购岗位ID列表")
+    private List<Long> positionIds;
 
     @Schema(description = "物料需求分类")
     private String category;

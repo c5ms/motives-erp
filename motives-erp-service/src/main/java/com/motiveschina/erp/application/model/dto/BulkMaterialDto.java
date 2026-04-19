@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 大货物料 DTO。
+ */
 @Data
 @Schema(description = "大货物料清单物料")
 public class BulkMaterialDto {
@@ -76,10 +79,9 @@ public class BulkMaterialDto {
     @Schema(description = "BOM ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bomId;
 
-    @Schema(description = "采购角色ID")
-    private Long purchaseRoleId;
+    @Schema(description = "采购岗位ID")
+    private Long purchasePositionId;
 
-    @Schema(description = "采购角色信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private PurchaseRoleDto purchaseRole;
+    @Schema(description = "采购岗位信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchasePositionDto purchasePosition;
 }
-

@@ -1,22 +1,21 @@
 export const SystemConsts = {
-  // 格式
+  // 格式化
   format_date: 'YYYY-MM-DD',
   format_datetime: 'YYYY-MM-DD HH:mm:ss',
-
-  // 货币
+  
+  // 币种常量
   currency_usd: 'USD',
-  currency_cny: 'CNY',
 
-  // 发票
+  // 发票相关
   invoice_cny_currency: 'CNY',
   invoice_cny_digits: 2,
   invoice_cny_money: { currency: 'CNY', digits: 2 },
 
-  // 默认值
+  // 默认币种
   default_currency: 'USD',
   default_budget_currency: 'USD',
 
-  // 快捷操作
+  // 快捷链接
   quick_action_create_purchase_contract: 'quick-action-create-purchase-contract',
   quick_action_create_production_contract: 'quick-action-create-production-contract',
   quick_action_create_bulk_bom: 'quick-action-create-bulk-bom',
@@ -25,118 +24,80 @@ export const SystemConsts = {
 }
 
 export const SystemPages = {
-  // 系统管理
-  system_dept_mgr: 'system.dept.manager',
-  system_role_mgr: 'system.role.manager',
-  system_purchase_role_mgr: 'system.purchase.role.manager',
-  system_purchase_role_auth_mgr: 'system.purchase.role.auth.manager',
-  system_file_mgr: 'system.file.manager',
-
-  // 审批管理
-  approval_task_mgr: 'approval.task.manager',
-  approval_flow_mgr: 'approval.flow.manager',
-
-  // 基础维护
-  customer_mgr: 'customer.manager',
-  supplier_mgr: 'supplier.manager',
-  factory_mgr: 'factory.manager',
-  forwarder_mgr: 'forwarder.manager',
-  warehouse_mgr: 'warehouse.manager',
-  third_party_company_mgr: 'third.party.company.manager',
-  company_mgr: 'company.manager',
-  material_mgr: 'material.manager',
-  material_type_mgr: 'material.type.manager',
-  material_sample_order_mgr: 'material.develop.order.manager',
-  material_dev_order_mgr: 'material.dev.order.manager',
-  material_register_order_mgr: 'material.register.order.manager',
-  clause_mgr: 'clause.manager',
-  exchange_rate_mgr: 'exchange.rate.manager',
-  biz_dict_mgr: 'biz.dict.manager',
-  style_mgr: 'style.manager',
-
-  // 订单管理
-  bulk_quotation_mgr: 'bulk.bulk-quotation.manager',
-  bulk_order_mgr: 'bulk.order.manager',
-  bulk_plan_mgr: 'bulk.plan.manager',
-  vas_bom_mgr: 'vas.bom.manager',
-  bulk_budget_mgr: 'bulk.budget.mgr',
-  bulk_technic_mgr: 'bulk.technic.manager',
-  bulk_shipment_mgr: 'bulk.shipment.manager',
-  sample_order_mgr: 'develop.order.manager',
-  sample_usage_mgr: 'develop.usage.manager',
-  sample_receipt_mgr: 'develop.receipt.manager',
-  sample_schedule_mgr: 'develop.schedule.manager',
-  sample_production_schedule_mgr: 'develop.production.schedule.manager',
-
-  // 生产管理
-  production_schedule_mgr: 'production.schedule.manager',
+  dept_mgr: 'base.dept',
+  role_mgr: 'base.role',
+  purchase_position_mgr: 'base.purchase-position',
+  purchase_position_auth_mgr: 'base.purchase-position-auth',
+  file_mgr: 'base.file',
+  customer_mgr: 'base.customer',
+  supplier_mgr: 'base.supplier',
+  factory_mgr: 'base.factory',
+  forwarder_mgr: 'base.forwarder',
+  warehouse_mgr: 'base.warehouse',
+  third_company_mgr: 'base.third-company',
+  company_mgr: 'base.company',
+  clause_mgr: 'base.clause',
+  exchange_rate_mgr: 'base.exchange-rate',
+  biz_dict_mgr: 'base.biz-dict',
+  style_mgr: 'base.style',
+  material_type_mgr: 'material.type',
+  material_mgr: 'material',
+  material_register_order_mgr: 'material.register-order',
+  material_sample_order_mgr: 'material.sample-order',
+  material_dev_order_mgr: 'material.dev-order',
+  sample_order_mgr: 'develop.sample-order',
+  sample_schedule_mgr: 'develop.sample-schedule',
+  sample_usage_mgr: 'develop.sample-usage',
+  bulk_quotation_mgr: 'bulk.quotation',
+  bulk_order_mgr: 'bulk.order',
+  bulk_budget_mgr: 'bulk.budget',
+  bulk_bom_mgr: 'bulk.bom',
+  vas_bom_mgr: 'bulk.vas-bom',
+  bulk_shipment_mgr: 'bulk.shipment',
+  production_schedule_mgr: 'production.schedule',
+  production_material_request_mgr: 'production.material-request',
   production_report: 'production.report',
-  production_contract_mgr: 'production.contract.manager',
-  production_material_return_mgr: 'production.material.return.manager',
-  production_transfer_mgr: 'production.transfer.manager',
-  production_material_request_mgr: 'production.material.request.manager',
-
-  // 采购管理
-  material_purchase_order_mgr: 'material.purchase.order.manager',
-  material_plan_mgr: 'material.plan.manager',
-  material_purchase_mgr: 'material.purchase.manager',
-  material_transfer_mgr: 'material.transfer.manager',
-  purchase_contract_mgr: 'purchase.contract.manager',
-  material_receipt_mgr: 'material.receipt.manager',
-  material_test_request_mgr: 'material.test.request.manager',
-
-  // 物流管理
-  delivery_booking_mgr: 'delivery.booking.manager',
-  delivery_request_mgr: 'delivery.request.manager',
-  delivery_plan_mgr: 'delivery.plan.manager',
-
-  // 关务
-  sas_npts_eml_mgr: 'sas.npts.eml.manager',
-  sas_invt_head_mgr: 'sas.invt.head.manager',
-  declaration_element_mgr: 'declaration.element.manager',
-
-  // 库存
-  material_stock_mgr: 'material.stock.manager',
-  garment_inventory_mgr: 'garment.inventory',
-  sample_garment_inventory_mgr: 'sample.garment.inventory',
-  material_inbound: 'material.inbound',
-  material_outbound: 'material.outbound',
-  garment_inbound: 'garment.inbound',
-  garment_outbound: 'garment.outbound',
-  surplus_recovery: 'surplus.recovery',
-  surplus_offset: 'surplus.offset',
-  stock_transfer_order_mgr: 'stock.transfer.order.manager',
-  stock_collate_order_mgr: 'stock.collate.order.manager',
-  warehouse_sorting: 'warehouse.sorting',
-
-  // 财务管理
-  purchase_settlement_mgr: 'purchase.settlement.manager',
-  material_purchase_settlement_mgr: 'material.purchase.settlement.manager',
-  material_ledger_mgr: 'material.ledger.manager',
-  bulk_shipment_cost_mgr: 'bulk.shipment.cost.manager',
-  bulk_shipment_cost_summary_mgr: 'bulk.shipment.cost.summary.manager',
-  production_settlement_mgr: 'production.settlement.mgr',
-  delivery_booking_settlement_mgr: 'delivery.booking.settlement.manager',
-  payment_production_mgr: 'payment.production.manager',
-  payment_delivery_mgr: 'payment.delivery.manager',
-  bill_fee_mgr: 'bill.fee.manager',
-  invoice_match_request_mgr: 'invoice.match.request.manager',
-  invoice_mgr: 'invoice.manager',
-  payment_application_mgr: 'payment.application.manager',
-  payment_execution_mgr: 'payment.execution.manager',
-  financial_settlement_mgr: 'financial.settlement.manager',
-  logistics_bill_request_mgr: 'logistics.bill.request.manager',
-
-  // 经营分析
-  shipping_insurance_mgr: 'shipping.insurance.manager',
-  business_analysis: 'business.analysis.query',
-  order_tracking_overview: 'order.tracking.overview',
-  procurement_overview: 'procurement.overview',
-  production_overview: 'production.overview',
-  shipment_overview: 'shipment.overview',
-  cost_overview: 'cost.overview',
+  production_contract_mgr: 'production.contract',
+  production_material_return_mgr: 'production.material-return',
+  production_transfer_mgr: 'production.transfer',
+  material_purchase_order_mgr: 'purchase.sample-order',
+  material_request_mgr: 'purchase.request',
+  material_purchase_schedule_mgr: 'purchase.schedule',
+  purchase_contract_mgr: 'purchase.contract',
+  material_receipt_mgr: 'purchase.receipt',
+  material_test_request_mgr: 'purchase.test-request',
+  delivery_request_mgr: 'shipping.request',
+  delivery_booking_mgr: 'shipping.booking',
+  declaration_element_mgr: 'shipping.declaration-element',
+  delivery_plan_mgr: 'shipping.plan',
+  sas_npts_eml_mgr: 'shipping.sas-npts-eml',
+  sas_invt_head_mgr: 'shipping.sas-invt-head',
+  material_stock_mgr: 'stock.material',
+  garment_stock_mgr: 'stock.garment',
+  sample_garment_stock_mgr: 'stock.sample-garment',
+  material_transfer_mgr: 'stock.transfer-tracking',
+  stock_transfer_order_mgr: 'stock.transfer-order',
+  stock_collate_order_mgr: 'stock.collate-order',
+  material_purchase_settlement_mgr: 'finance.purchase-settlement',
+  production_settlement_mgr: 'finance.production-settlement',
+  delivery_booking_settlement_mgr: 'finance.shipping-settlement',
+  material_ledger_mgr: 'finance.ledger',
+  bulk_shipment_cost_mgr: 'finance.shipment-cost',
+  bulk_shipment_cost_summary_mgr: 'finance.shipment-cost-summary',
+  logistics_bill_request_mgr: 'finance.logistics-bill',
+  other_fee_bill_mgr: 'finance.other-fee-bill',
+  invoice_mgr: 'finance.invoice',
+  invoice_match_request_mgr: 'finance.invoice-match',
+  payment_request_mgr: 'finance.payment-request',
+  payment_execution_mgr: 'finance.payment-execution',
+  financial_settlement_mgr: 'finance.settlement',
+  shipping_insurance_mgr: 'business.insurance',
   business_report: 'business.report',
-
-  // 单据审批
-  purchase_approval_mgr: 'purchase.approval.manager',
+  purchase_approval_mgr: 'approval.purchase',
+  business_analysis: 'analysis.business',
+  order_tracking_overview: 'analysis.order-tracking',
+  procurement_overview: 'analysis.procurement',
+  production_overview: 'analysis.production',
+  shipment_overview: 'analysis.shipment',
+  cost_overview: 'analysis.cost',
 }

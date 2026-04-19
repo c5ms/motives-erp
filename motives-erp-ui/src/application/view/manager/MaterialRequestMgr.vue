@@ -25,8 +25,8 @@
           </el-select>
         </app-grid-param>
         <app-grid-param label="采购组">
-          <el-select v-model="materialPlanGridParams.query.purchaseRoleIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
-            <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id"/>
+          <el-select v-model="materialPlanGridParams.query.purchasePositionIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
+            <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id"/>
           </el-select>
         </app-grid-param>
       </template>
@@ -140,10 +140,10 @@ import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
-import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
+import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
 import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto"
 import type {MaterialRequestQuery} from "@/application/model/query/MaterialRequestQuery"
-import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto"
+import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto"
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -169,11 +169,11 @@ const auth = useAuthentication();
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
 const requestScheduler = useDataEditor<MaterialRequestDto>();
-const purchaseRoles = ref<PurchaseRoleDto[]>([]);
+const purchasePositions = ref<PurchasePositionDto[]>([]);
 
 const loadPurchaseRoles = async () => {
-  const result = await purchaseRoleApi.list();
-  purchaseRoles.value = result;
+  const result = await purchasePositionApi.list();
+  purchasePositions.value = result;
 };
 
 onMounted(() => {
@@ -194,9 +194,9 @@ const queryMaterialPlan = async (reset: boolean = false) => {
 const isFirstLoad = ref(true)
 
 watch(() => auth.user, (user) => {
-  if (user?.purchaseRoles && user.purchaseRoles.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
-    if (!materialPlanGridParams.query.purchaseRoleIds || materialPlanGridParams.query.purchaseRoleIds.length === 0) {
-      materialPlanGridParams.query.purchaseRoleIds = user.purchaseRoles
+  if (user?.purchasePositions && user.purchasePositions.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
+    if (!materialPlanGridParams.query.purchasePositionIds || materialPlanGridParams.query.purchasePositionIds.length === 0) {
+      materialPlanGridParams.query.purchasePositionIds = user.purchasePositions
     }
   }
   if (isFirstLoad.value) {

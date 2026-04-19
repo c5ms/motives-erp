@@ -1,4 +1,4 @@
-export interface PurchaseRoleDto {
+export interface PurchasePositionDto {
   id?: number;
   name?: string;
   description?: string;

@@ -4,7 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 

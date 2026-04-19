@@ -12,9 +12,9 @@
             <template #prepend>等于</template>
           </el-input>
         </app-grid-param>
-        <app-grid-param label="采购组">
-          <el-select v-model="userGridQuery.query.purchaseRoleId" clearable placeholder="请选择" style="width: 100%">
-            <el-option v-for="r in purchaseRoleList" :key="r.id" :label="r.name" :value="r.id"/>
+        <app-grid-param label="采购岗位">
+          <el-select v-model="userGridQuery.query.positionId" clearable placeholder="请选择" style="width: 100%">
+            <el-option v-for="r in purchasePositionList" :key="r.id" :label="r.name" :value="r.id"/>
           </el-select>
         </app-grid-param>
       </template>
@@ -33,12 +33,12 @@
           <el-table-column label="手机" prop="mobile" width="130"/>
           <el-table-column label="部门" prop="departmentName" width="160"/>
           <el-table-column label="职位" prop="position" width="140"/>
-          <el-table-column label="采购组" min-width="200">
+          <el-table-column label="采购岗位" min-width="200">
             <template #default="{ row }">
-              <template v-if="row.purchaseRoleIds?.length">
-                <el-tag v-for="id in row.purchaseRoleIds" :key="id" class="mr-1" size="small" :type="isPurchaseRoleEnabled(id) ? '' : 'info'">
-                  {{ getPurchaseRoleName(id) }}
-                  <span v-if="!isPurchaseRoleEnabled(id)" class="ml-1 text-xs">(禁用)</span>
+              <template v-if="row.purchasePositionIds?.length">
+                <el-tag v-for="id in row.purchasePositionIds" :key="id" class="mr-1" size="small" :type="isPurchasePositionEnabled(id) ? '' : 'info'">
+                  {{ getPurchasePositionName(id) }}
+                  <span v-if="!isPurchasePositionEnabled(id)" class="ml-1 text-xs">(禁用)</span>
                 </el-tag>
               </template>
               <span v-else class="text-gray-400">未分配</span>
@@ -59,10 +59,10 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="userEditor" height="400px" title="采购组授权" width="600px">
-      <app-editor-view :editor="userEditor" show-logs @save="saveUserPurchaseRoles">
+    <app-editor-window :editor="userEditor" height="400px" title="采购岗位授权" width="600px">
+      <app-editor-view :editor="userEditor" show-logs @save="saveUserPurchasePositions">
         <template #buttons>
-          <el-button :icon="Check" :loading="userEditor.isLoading" type="primary" @click="saveUserPurchaseRoles">保存</el-button>
+          <el-button :icon="Check" :loading="userEditor.isLoading" type="primary" @click="saveUserPurchasePositions">保存</el-button>
         </template>
         <template #default>
           <div class="p-4 space-y-4">
@@ -82,9 +82,9 @@
             </el-descriptions>
 
             <el-form label-width="6em">
-              <el-form-item label="采购组">
-                <el-checkbox-group v-model="userEditor.data.purchaseRoleIds">
-                  <el-checkbox v-for="r in enabledPurchaseRoleList" :key="r.id" :label="r.id" class="role-checkbox-item">
+              <el-form-item label="采购岗位">
+                <el-checkbox-group v-model="userEditor.data.purchasePositionIds">
+                  <el-checkbox v-for="r in enabledPurchasePositionList" :key="r.id" :label="r.id" class="position-checkbox-item">
                     {{ r.name }}
                   </el-checkbox>
                 </el-checkbox-group>
@@ -112,26 +112,26 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto";
 import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
-import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto";
+import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto";
 import dingUserApi from "@/application/api/dingUserApi.ts";
-import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
+import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 
 const userGrid = useDataGrid<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({});
 const userEditor = useDataEditor<DingUserDto>();
-const purchaseRoleList = ref<PurchaseRoleDto[]>([]);
+const purchasePositionList = ref<PurchasePositionDto[]>([]);
 
-const enabledPurchaseRoleList = computed(() => {
-  return purchaseRoleList.value.filter(r => r.status === 'ENABLED');
+const enabledPurchasePositionList = computed(() => {
+  return purchasePositionList.value.filter(r => r.status === 'ENABLED');
 });
 
-const getPurchaseRoleName = (id: number) => {
-  return purchaseRoleList.value.find(r => r.id === id)?.name ?? String(id);
+const getPurchasePositionName = (id: number) => {
+  return purchasePositionList.value.find(r => r.id === id)?.name ?? String(id);
 };
 
-const isPurchaseRoleEnabled = (id: number) => {
-  return purchaseRoleList.value.find(r => r.id === id)?.status === 'ENABLED';
+const isPurchasePositionEnabled = (id: number) => {
+  return purchasePositionList.value.find(r => r.id === id)?.status === 'ENABLED';
 };
 
 const queryUser = async (reset = false) => {
@@ -153,22 +153,22 @@ const handleEdit = async (user: DingUserDto) => {
       userEditor.close();
       return;
     }
-    userEditor.edit({...detail, purchaseRoleIds: detail.purchaseRoleIds ?? []});
+    userEditor.edit({...detail, purchasePositionIds: detail.purchasePositionIds ?? []});
   } catch (e) {
     userEditor.addError(e as Error);
     userEditor.close();
   }
 };
 
-const saveUserPurchaseRoles = async () => {
+const saveUserPurchasePositions = async () => {
   const data = userEditor.data;
   if (data.id == null) return;
   try {
     userEditor.startWriting();
-    await dingUserApi.saveUserPurchaseRoles(data.id, data.purchaseRoleIds ?? []);
-    Notifier.messageSuccess("采购组已保存");
+    await dingUserApi.saveUserPurchasePositions(data.id, data.purchasePositionIds ?? []);
+    Notifier.messageSuccess("采购岗位已保存");
     const detail = await dingUserApi.getById(data.id);
-    userEditor.merge({...detail, purchaseRoleIds: detail.purchaseRoleIds ?? []});
+    userEditor.merge({...detail, purchasePositionIds: detail.purchasePositionIds ?? []});
     await queryUser();
   } catch (e) {
     userEditor.addError(e as Error);
@@ -178,13 +178,13 @@ const saveUserPurchaseRoles = async () => {
 };
 
 onMounted(async () => {
-  purchaseRoleList.value = (await purchaseRoleApi.list()) ?? [];
+  purchasePositionList.value = (await purchasePositionApi.list()) ?? [];
   await queryUser();
 });
 </script>
 
 <style scoped>
-.role-checkbox-item {
+.position-checkbox-item {
   margin-right: 16px;
   margin-bottom: 8px;
 }

@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
-import com.motiveschina.erp.domain.sys.user.PurchaseRole;
+import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,6 +21,10 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/**
+ * 物料采购进度实体。
+ * 记录物料采购的进度信息，包括采购数量、合同关联、出运状态等。
+ */
 @Entity
 @Table(name = "material_purchase_schedule")
 @Getter
@@ -28,12 +32,10 @@ import java.math.RoundingMode;
 @FieldNameConstants
 public class MaterialPurchaseSchedule extends AbstractDomainRoot {
 
-    // 物料需求
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "request_id")
     private MaterialRequest request;
 
-    // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -42,32 +44,26 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "style_id")
     private Style style;
 
-    // 物料供方
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    // 关联大货订单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 关联大货物料
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_material_id")
     private BulkMaterial bulkMaterial;
 
-    // 关联采购单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_order_id")
     private MaterialPurchaseOrder purchaseOrder;
 
-    // 用途 大货采购/客户备料/自主备料/物料销售
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
     private MaterialPurchasePurpose purpose;
 
-    // 采购物料
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
@@ -75,75 +71,60 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
-    // 采购数量
     @Column(name = "purchase_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseQuantity = BigDecimal.ZERO;
 
-    // 有效数量 物料转换率 x 采购数量
     @Column(name = "effective_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal effectiveQty = BigDecimal.ZERO;
 
-    // 关联采购合同
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
 
-    // 关联合同条目
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_entry_id")
     private MaterialPurchaseContractEntry contractEntry;
 
-    // 采购项状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private MaterialPurchaseScheduleStatus status = MaterialPurchaseScheduleStatus.CONTRACT_PENDING;
 
-    // 采购币种
     @Column(name = "currency", length = 10)
     private String currency;
 
-    // 采购单价
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice = BigDecimal.ZERO;
 
-    // 采购金额 = 单价 x 数量
     @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
-    // 合同总金额 含税总额/不含税总额/税额
     @Embedded
     private ContractAmount contractAmount = ContractAmount.empty();
 
-    // 备注
     @Column(name = "remark", length = 500)
     private String remark;
 
-    // 已出运数量（根据物料出运单汇总）
     @Column(name = "shipped_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippedQty = BigDecimal.ZERO;
 
-    // 是否已出运完成
     @Column(name = "is_shipped", columnDefinition = "boolean default false")
     private Boolean isShipped = false;
 
-    // 采购角色（冗余字段，用于查询）
+    /**
+     * 采购岗位（冗余字段，用于查询）
+     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_role_id")
-    private PurchaseRole purchaseRole;
+    @JoinColumn(name = "position_id")
+    private PurchasePosition purchasePosition;
 
-    // 根据采购申请创建采购项
-
-    // 取消合同关联
     public void clearContract() {
         this.contract = null;
         this.contractEntry = null;
     }
 
-    // 整理数据：计算有效数量、采购金额、合同金额等
     @PrePersist
     @PreUpdate
     public void tidy() {
-
         if (this.material != null) {
             this.supplier = material.getSupplier();
             this.isCustomerSpecified = this.request != null ? this.request.getIsCustomerSpecified() : material.getIsCustomerSpecified();
@@ -169,6 +150,5 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
             this.setContractAmount(contractAmount);
             this.setStatus(scheduleStatus);
         }
-
     }
 }

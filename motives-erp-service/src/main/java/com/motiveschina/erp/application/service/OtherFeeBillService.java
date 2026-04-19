@@ -13,8 +13,8 @@ import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -28,14 +28,8 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 /**
- * 其他费用单据业务服务
- * 
+ * 其他费用单据业务服务。
  * 提供其他费用单据的 CRUD、提交等业务操作。
- * 
- * 业务规则：
- * - 金额必须大于 0
- * - 草稿状态可修改、删除，已提交状态不可修改、删除
- * - 收款方类型决定收款方字段（SUPPLIER→供应商, FACTORY→加工厂等）
  */
 @Service
 @RequiredArgsConstructor
@@ -93,7 +87,6 @@ public class OtherFeeBillService {
         entity.setFeeType(dto.getFeeType());
         entity.setUserId(dto.getUserId());
 
-        // 根据用户ID反查部门ID
         if (dto.getUserId() != null) {
             DingUser dingUser = dingUserRepository.require(dto.getUserId());
             entity.setDeptId(dingUser.getDeptId());
@@ -142,4 +135,3 @@ public class OtherFeeBillService {
         return converter.toDto(entity);
     }
 }
-

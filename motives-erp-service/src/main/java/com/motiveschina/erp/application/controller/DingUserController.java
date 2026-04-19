@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportResult;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
@@ -25,7 +24,10 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 
-
+/**
+ * 用户控制器。
+ * 提供用户查询、同步、授权等操作 API。
+ */
 @Slf4j
 @RestController
 @Tag(name = "用户", description = "用户管理接口")
@@ -46,16 +48,16 @@ public class DingUserController {
         return dingUserService.getById(id);
     }
 
-    @Operation(summary = "保存用户角色")
+    @Operation(summary = "保存用户功能角色")
     @PostMapping("user.saveUserRoles")
-    public void saveUserRoles(@RequestParam Long dingUserId, @RequestBody List<Long> roleIds) {
-        dingUserService.saveUserRoles(dingUserId, roleIds);
+    public void saveUserRoles(@RequestParam Long userId, @RequestBody List<Long> roleIds) {
+        dingUserService.saveUserRoles(userId, roleIds);
     }
 
-    @Operation(summary = "保存用户采购角色")
-    @PostMapping("user.saveUserPurchaseRoles")
-    public void saveUserPurchaseRoles(@RequestParam Long dingUserId, @RequestBody List<Long> purchaseRoleIds) {
-        dingUserService.saveUserPurchaseRoles(dingUserId, purchaseRoleIds);
+    @Operation(summary = "保存用户采购职责")
+    @PostMapping("user.saveUserPurchasePositions")
+    public void saveUserPurchasePositions(@RequestParam Long userId, @RequestBody List<Long> positionIds) {
+        dingUserService.saveUserPurchasePositions(userId, positionIds);
     }
 
     @Operation(summary = "分页查询用户")
@@ -105,5 +107,4 @@ public class DingUserController {
             return new DingUserImportResult(false, "导入失败: " + e.getMessage(), 0, 0);
         }
     }
-
 }

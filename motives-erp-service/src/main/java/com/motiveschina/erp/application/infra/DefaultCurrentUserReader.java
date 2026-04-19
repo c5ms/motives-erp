@@ -1,9 +1,7 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRole;
-import com.motiveschina.erp.domain.sys.user.DingUserPurchaseRoleRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
 import com.motiveschina.erp.framework.security.UserDetailsReader;
@@ -14,6 +12,15 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+/**
+ * 当前用户读取器实现。
+ * 从请求上下文中获取当前登录用户信息，包括用户基本信息、权限、采购岗位等。
+ * 
+ * 岗位数据来源：
+ * - 管理员：DingUserAuthProvider 在认证时预加载所有岗位
+ * - 非管理员：DingUserAuthProvider 在认证时从 UserPurchaseResponsibility 加载
+ * - 本类直接从 UserDetails 获取已预加载的岗位，不再查询数据库
+ */
 @Slf4j
 @Component
 @Scope("request")
@@ -24,8 +31,10 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
 
     private final HttpServletRequest request;
     private final DingUserRepository dingUserRepository;
-    private final DingUserPurchaseRoleRepository dingUserPurchaseRoleRepository;
 
+    /**
+     * 创建系统默认用户实例（用于匿名用户）
+     */
     public static DingUser system() {
         DingUser system = new DingUser();
         system.setActive(true);
@@ -66,17 +75,13 @@ public class DefaultCurrentUserReader implements CurrentUserReader {
 
         var currentUser = new DefaultCurrentUser(user, userDetails.isAdmin(), false);
 
-        if (!currentUser.isAdmin()) {
-            var userPurchaseRoles = dingUserPurchaseRoleRepository.findByDingUserId(user.getId());
-            for (DingUserPurchaseRole upr : userPurchaseRoles) {
-                currentUser.addPurchaseRole(upr.getPurchaseRoleId());
-            }
+        for (Long positionId : userDetails.getPurchasePositionIds() != null ? userDetails.getPurchasePositionIds() : java.util.Set.<Long>of()) {
+            currentUser.addPurchasePosition(positionId);
         }
 
-        for (String permission : userDetails.getPermissions()) {
+        for (String permission : userDetails.getPermissions() != null ? userDetails.getPermissions() : java.util.Set.<String>of()) {
             currentUser.addPermission(permission);
         }
-
 
         return currentUser;
     }

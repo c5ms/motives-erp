@@ -6,7 +6,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class UserPermissionChecker {
 
-    public static boolean shouldFilterByPurchaseRole(CurrentUser user) {
+    public static boolean shouldFilterByPurchasePosition(CurrentUser user) {
         return !user.isAdmin() && !user.isAnonymous();
     }
 

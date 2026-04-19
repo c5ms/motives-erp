@@ -1,13 +1,17 @@
 package com.motiveschina.erp.application.infra;
 
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import lombok.Getter;
 import lombok.With;
 
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * 当前用户上下文默认实现。
+ * 存储当前登录用户的基本信息、权限列表、采购岗位列表等。
+ */
 @With
 @Getter
 public class DefaultCurrentUser implements CurrentUser {
@@ -16,7 +20,7 @@ public class DefaultCurrentUser implements CurrentUser {
     private final boolean isAdmin;
     private final boolean isAnonymous;
 
-    private final Set<Long> purchaseRoles = new HashSet<>();
+    private final Set<Long> purchasePositions = new HashSet<>();
     private final Set<String> permissions = new HashSet<>();
 
     public DefaultCurrentUser(DingUser dingUser, boolean isAdmin, boolean isAnonymous) {
@@ -60,8 +64,8 @@ public class DefaultCurrentUser implements CurrentUser {
         return this.dingUser;
     }
 
-    void addPurchaseRole(Long role) {
-        purchaseRoles.add(role);
+    void addPurchasePosition(Long positionId) {
+        purchasePositions.add(positionId);
     }
 
     void addPermission(String permission) {

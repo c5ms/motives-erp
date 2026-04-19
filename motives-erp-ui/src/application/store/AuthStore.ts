@@ -7,7 +7,7 @@ import {Permission} from "@/framework/util/Security.ts";
 const anonymousUser: AuthedUserDto = {
   id: -1,
   nick: '匿名用户',
-  purchaseRoles: [],
+  purchasePositions: [],
   permissions: ['ROLE_anonymous'],
   anonymous: true,
 }
@@ -76,5 +76,5 @@ export class AuthStore extends AbstractStore {
 let authentication = reactive(new AuthStore()) as AuthStore
 
 export function useAuthentication() {
-  return authentication
+  return authentication;
 }

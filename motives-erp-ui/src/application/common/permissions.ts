@@ -4,10 +4,10 @@ import {Permission} from "@/framework/util/Security.ts";
 export default {
   bulkOrderCreate: Permission.of("大货订单", "bulkOrder.create", "创建"),
   bulkOrderEdit: Permission.of("大货订单", "bulkOrder.edit", "编辑"),
-  bulkOrderDelete: Permission.of("大货订单", "bulkOrder.edit", "删除"),
+  bulkOrderDelete: Permission.of("大货订单", "bulkOrder.delete", "删除"),
   bulkOrderQuery: Permission.of("大货订单", "bulkOrder.query", "查询"),
   bulkOrderSubmit: Permission.of("大货订单", "bulkOrder.submit", "提交"),
   bulkShipmentCreate: Permission.of("出货单", "bulkShipment.create", "创建"),
   bulkShipmentEdit: Permission.of("出货单", "bulkShipment.edit", "编辑"),
-  bulkShipmentDelete: Permission.of("出货单", "bulkShipment.edit", "删除"),
+  bulkShipmentDelete: Permission.of("出货单", "bulkShipment.ship", "删除"),
 };

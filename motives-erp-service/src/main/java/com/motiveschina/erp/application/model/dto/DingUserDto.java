@@ -8,8 +8,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 用户 DTO。
+ */
 @Data
-@Schema(description = "部门")
+@Schema(description = "用户")
 public class DingUserDto implements Serializable {
 
     private long id;
@@ -35,9 +38,10 @@ public class DingUserDto implements Serializable {
     private String alias;
     private Boolean active;
     private LocalDateTime lastLoginTime;
-    @Schema(description = "授权角色 id 列表")
+
+    @Schema(description = "授权角色 ID 列表")
     private List<Long> roleIds;
 
-    @Schema(description = "采购角色 id 列表")
-    private List<Long> purchaseRoleIds;
+    @Schema(description = "采购岗位 ID 列表")
+    private List<Long> purchasePositionIds;
 }

@@ -6,6 +6,9 @@ import lombok.Data;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 认证用户信息 DTO。
+ */
 @Data
 @Schema(description = "认证用户信息")
 public class AuthedUserDto {
@@ -31,13 +34,12 @@ public class AuthedUserDto {
     @Schema(description = "手机号")
     private String mobile;
 
-    @Schema(description = "采购角色ID列表")
-    private List<Long> purchaseRoles;
+    @Schema(description = "采购岗位ID列表")
+    private List<Long> purchasePositions;
 
     @Schema(description = "功能权限列表")
     private Set<String> permissions;
 
     @Schema(description = "是否匿名用户")
     private boolean anonymous;
-
 }

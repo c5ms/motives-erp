@@ -7,7 +7,8 @@ import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.user.PurchaseRoleRepository;
+import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
+import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -19,6 +20,10 @@ import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
+/**
+ * 大货物料服务。
+ * 提供物料保存、删除、确认、取消等操作。
+ */
 @Service
 @RequiredArgsConstructor
 public class BulkMaterialService {
@@ -28,7 +33,7 @@ public class BulkMaterialService {
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final PurchaseRoleRepository purchaseRoleRepository;
+    private final PurchasePositionRepository purchasePositionRepository;
 
     private final MaterialCalculator materialCalculator;
     private final BulkMaterialConverter bulkMaterialConverter;
@@ -79,11 +84,11 @@ public class BulkMaterialService {
                     bulkMaterial.setMaterial(null);
                 }
 
-                if (dto.getPurchaseRoleId() != null) {
-                    var purchaseRole = purchaseRoleRepository.require(dto.getPurchaseRoleId());
-                    bulkMaterial.setPurchaseRole(purchaseRole);
+                if (dto.getPurchasePositionId() != null) {
+                    var purchasePosition = purchasePositionRepository.require(dto.getPurchasePositionId());
+                    bulkMaterial.setPurchasePosition(purchasePosition);
                 } else {
-                    bulkMaterial.setPurchaseRole(null);
+                    bulkMaterial.setPurchasePosition(null);
                 }
 
                 if (!bulkMaterial.isSkuBased()) {
@@ -113,10 +118,10 @@ public class BulkMaterialService {
         var materialIds = materials.stream().map(BulkMaterial::getId).toList();
         var allSchedules = materialPurchaseScheduleRepository.findByBulkMaterial_IdIn(materialIds);
         if (!allSchedules.isEmpty()) {
-            var materialPurchaseRoleMap = materials.stream()
-                .collect(Collectors.toMap(BulkMaterial::getId, BulkMaterial::getPurchaseRole));
+            var materialPurchasePositionMap = materials.stream()
+                .collect(Collectors.toMap(BulkMaterial::getId, BulkMaterial::getPurchasePosition));
             for (MaterialPurchaseSchedule schedule : allSchedules) {
-                schedule.setPurchaseRole(materialPurchaseRoleMap.get(schedule.getBulkMaterial().getId()));
+                schedule.setPurchasePosition(materialPurchasePositionMap.get(schedule.getBulkMaterial().getId()));
             }
             materialPurchaseScheduleRepository.saveAll(allSchedules);
         }
@@ -144,7 +149,6 @@ public class BulkMaterialService {
                 bulkBomRepository.save(bom);
             }
         }
-
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -174,5 +178,4 @@ public class BulkMaterialService {
         }
         return bulkMaterialConverter.toDto(material);
     }
-
 }

@@ -25,9 +25,9 @@ public class MaterialPurchaseScheduleQuery {
     @Schema(description = "款式ID")
     private Long styleId;
 
-    @Schema(description = "采购角色ID")
-    private Long purchaseRoleId;
+    @Schema(description = "采购岗位ID")
+    private Long positionId;
 
-    @Schema(description = "采购角色ID列表")
-    private List<Long> purchaseRoleIds;
+    @Schema(description = "采购岗位ID列表")
+    private List<Long> positionIds;
 }

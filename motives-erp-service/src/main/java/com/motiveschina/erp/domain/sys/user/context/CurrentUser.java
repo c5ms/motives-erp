@@ -1,11 +1,11 @@
 package com.motiveschina.erp.domain.sys.user.context;
 
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import java.util.Set;
 
 /**
- * 当前登录用户的身份与权限上下文
- * 统一接口，包含用户基本信息、角色状态、采购权限等
+ * 当前登录用户的身份与权限上下文。
+ * 统一接口，包含用户基本信息、角色状态、采购岗位等。
  */
 public interface CurrentUser {
 
@@ -40,9 +40,9 @@ public interface CurrentUser {
     boolean isAdmin();
 
     /**
-     * 获取采购权限角色ID
+     * 获取采购岗位ID列表
      */
-    Set<Long> getPurchaseRoles();
+    Set<Long> getPurchasePositions();
 
     /**
      * 获取权限列表

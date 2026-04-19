@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseScheduleDto;
-import com.motiveschina.erp.application.model.dto.PurchaseRoleDto;
+import com.motiveschina.erp.application.model.dto.PurchasePositionDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
@@ -49,9 +49,9 @@ public class MaterialPurchaseScheduleConverter {
             .setStyleId(purchaseSchedule.getStyle() != null ? purchaseSchedule.getStyle().getId() : null)
             .setStyle(Optional.ofNullable(purchaseSchedule.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setContract(contractVo)
-            .setPurchaseRoleId(purchaseSchedule.getPurchaseRole() != null ? purchaseSchedule.getPurchaseRole().getId() : null)
-            .setPurchaseRole(Optional.ofNullable(purchaseSchedule.getPurchaseRole())
-                .map(r -> modelMapper.map(r, PurchaseRoleDto.class))
+            .setPurchasePositionId(purchaseSchedule.getPurchasePosition() != null ? purchaseSchedule.getPurchasePosition().getId() : null)
+            .setPurchasePosition(Optional.ofNullable(purchaseSchedule.getPurchasePosition())
+                .map(r -> modelMapper.map(r, PurchasePositionDto.class))
                 .orElse(null));
     }
 
