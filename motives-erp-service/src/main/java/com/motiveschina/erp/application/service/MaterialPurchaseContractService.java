@@ -206,9 +206,7 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto review(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         reviewManager.startReview(contract);
-        //        purchaseManager.submitContract(contract);
 
-        contract.setStatus(MaterialPurchaseContractStatus.REVIEW);
         materialPurchaseContractRepository.save(contract);
 
         return materialPurchaseContractConverter.toDto(contract);

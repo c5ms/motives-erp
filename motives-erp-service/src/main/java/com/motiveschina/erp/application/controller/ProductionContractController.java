@@ -69,7 +69,7 @@ public class ProductionContractController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "提交")
+    @Operation(summary = "提交审批")
     @PostMapping("productionContract.submit")
     public ProductionContractDto submit(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
         return productionContractService.submit(id);

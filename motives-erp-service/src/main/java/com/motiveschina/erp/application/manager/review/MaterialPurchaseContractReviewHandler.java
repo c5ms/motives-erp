@@ -71,6 +71,9 @@ public class MaterialPurchaseContractReviewHandler implements ReviewHandler<Mate
         String processInstanceId = dingClient.startProcessInstance(processCode, dingUser.getUserId(), dingUser.getDeptId(), formValues);
         approval.setProcessInstanceId(processInstanceId);
 
+        contract.setStatus(MaterialPurchaseContractStatus.REVIEW);
+        materialPurchaseContractRepository.save(contract);
+
         return approval;
     }
 
@@ -98,6 +101,18 @@ public class MaterialPurchaseContractReviewHandler implements ReviewHandler<Mate
         }
 
         materialPurchaseContractRepository.save(contract);
+    }
+
+    @Override
+    public void revokeReview(MaterialPurchaseContract contract, DingApproval approval) {
+        if (contract.getStatus() == MaterialPurchaseContractStatus.REVIEW) {
+            contract.refuse();
+            materialPurchaseContractRepository.save(contract);
+        } else if (contract.getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
+            purchaseManager.revokeContract(contract);
+        } else {
+            throw BusinessException.of("只有审批中或已生效的合同可撤销");
+        }
     }
 
     private List<FormComponentValueVo> buildFormValues(MaterialPurchaseContract contract) {

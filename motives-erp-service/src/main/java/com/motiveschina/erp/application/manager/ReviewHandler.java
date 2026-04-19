@@ -52,4 +52,18 @@ public interface ReviewHandler<T extends AbstractDomainRoot> {
      * @param approval 审批实例（包含审批状态、结果、业务ID）
      */
     void handleResult(DingApproval approval);
+
+    /**
+     * 撤回审批
+     * <p>
+     * 职责：处理撤回后的业务状态变更
+     * 实现要求：
+     * - 判断实体状态是否允许撤回
+     * - 执行业务状态流转
+     * - 持久化实体
+     *
+     * @param domain   业务对象
+     * @param approval 审批实例
+     */
+    void revokeReview(T domain, DingApproval approval);
 }

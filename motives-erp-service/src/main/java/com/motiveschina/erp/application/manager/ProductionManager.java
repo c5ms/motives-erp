@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
+import com.motiveschina.erp.application.manager.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
@@ -14,12 +15,7 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.application.manager.contract.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
+import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.shared.model.CompleteStatus;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -31,6 +27,9 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
+
+import static com.motiveschina.erp.domain.production.schedule.ProductionContractStatus.EFFECTIVE;
+import static com.motiveschina.erp.domain.production.schedule.ProductionContractStatus.REVOKED;
 
 /**
  * 生产业务协调器 职责：封装排产生命周期、合同关联、核料流程的核心业务逻辑
@@ -48,12 +47,17 @@ public class ProductionManager {
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
     private final ProductionContractGenerator productionContractGenerator;
+    private final ProductionContractRepository productionContractRepository;
     private final MaterialCalculator materialCalculator;
 
     // ==================== 排产申请 ====================
 
     /**
-     * 为生效订单创建排产记录 1. 检查订单是否生效 2. 检查是否已存在排产 3. 创建排产并初始化明细 4. 更新订单生产状态为待排产
+     * 为生效订单创建排产记录
+     * 1. 检查订单是否生效
+     * 2. 检查是否已存在排产
+     * 3. 创建排产并初始化明细
+     * 4. 更新订单生产状态为待排产
      */
     public void createScheduleForOrder(BulkOrder order) {
         if (!order.isEffective()) {
@@ -72,10 +76,14 @@ public class ProductionManager {
 
     /**
      * 创建空白排产（拆分快捷入口）
-     * 
-     * 业务规则： 1. 仅 DRAFT 状态允许拆分（防止绕过调厂审批） 2. 创建空白排产，继承订单信息，状态为 DRAFT 3. 所有数量设为
-     * 0，工厂/交期/单价为空 4. 用户后续通过"编辑"按钮填写排产信息
-     * 
+     * <p>
+     * 业务规则：
+     * 1. 仅 DRAFT 状态允许拆分（防止绕过调厂审批）
+     * 2. 创建空白排产，继承订单信息，状态为 DRAFT
+     * 3. 所有数量设为
+     * 0，工厂/交期/单价为空
+     * 4. 用户后续通过"编辑"按钮填写排产信息
+     * <p>
      * 注意：此方法创建独立排产，不扣减原排产数量
      */
     public ProductionSchedule createEmptySchedule(Long scheduleId) {
@@ -83,7 +91,7 @@ public class ProductionManager {
         var originalSchedule = productionScheduleRepository.require(scheduleId);
 
         AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
-                "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
+            "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
 
         var bulkOrder = originalSchedule.getBulkOrder();
 
@@ -101,9 +109,12 @@ public class ProductionManager {
 
     /**
      * 提交排产
-     * 
-     * 业务规则： 1. 只有 DRAFT 状态可以提交 2. 必填字段校验：工厂、交期、单价、数量 > 0 3. 状态变更：DRAFT → EFFECTIVE
-     * 
+     * <p>
+     * 业务规则：
+     * 1. 只有 DRAFT 状态可以提交
+     * 2. 必填字段校验：工厂、交期、单价、数量 > 0
+     * 3. 状态变更：DRAFT → EFFECTIVE
+     * <p>
      * 提交后排产生效，禁止拆分（必须走调厂流程）
      */
     public void submitSchedule(Long scheduleId) {
@@ -123,7 +134,9 @@ public class ProductionManager {
     // ==================== 生产报告 ====================
 
     /**
-     * 提交生产报告，联动更新排产生产数量 1. 保存生产报告 2. 重算排产的已生产数量
+     * 提交生产报告，联动更新排产生产数量
+     * 1. 保存生产报告
+     * 2. 重算排产的已生产数量
      */
     public void submitProductionReport(ProductionReport report) {
         productionReportRepository.save(report);
@@ -135,7 +148,9 @@ public class ProductionManager {
     }
 
     /**
-     * 删除生产报告，联动回退排产生产数量 1. 删除生产报告 2. 重算排产的已生产数量
+     * 删除生产报告，联动回退排产生产数量
+     * 1. 删除生产报告
+     * 2. 重算排产的已生产数量
      */
     public void deleteProductionReport(ProductionReport report) {
         productionReportRepository.delete(report);
@@ -149,7 +164,10 @@ public class ProductionManager {
     // ==================== 发货状态 ====================
 
     /**
-     * 同步发货状态，根据发货记录更新排产交付状态 1. 查询发货记录关联的排产 2. 重算每个排产的已交付数量 3. 更新排产交付状态和订单状态
+     * 同步发货状态，根据发货记录更新排产交付状态
+     * 1. 查询发货记录关联的排产
+     * 2. 重算每个排产的已交付数量
+     * 3. 更新排产交付状态和订单状态
      */
     public void syncDeliveryStatus(DeliveryBooking booking) {
         for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
@@ -164,7 +182,7 @@ public class ProductionManager {
 
     public void recalculateDeliveredQuantity(ProductionSchedule schedule) {
         var shipments = bulkShipmentRepository.findByProductionScheduleIdAndStatus(schedule.getId(),
-                BulkShipmentStatus.EFFECTIVE);
+            BulkShipmentStatus.EFFECTIVE);
 
         for (var scheduleItem : schedule.getItems()) {
             scheduleItem.updateDeliveredQuantity(shipments);
@@ -179,7 +197,7 @@ public class ProductionManager {
         }
 
         if (bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(),
-                BulkShipmentStatus.EFFECTIVE)) {
+            BulkShipmentStatus.EFFECTIVE)) {
             schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
         }
 
@@ -218,7 +236,9 @@ public class ProductionManager {
     // ==================== 合同文件 ====================
 
     /**
-     * 生成加工合同文件（如果合同条款已设置） 1. 检查合同条款是否存在 2. 生成合同 PDF 文件
+     * 生成加工合同文件（如果合同条款已设置）
+     * 1. 检查合同条款是否存在
+     * 2. 生成合同 PDF 文件
      */
     public void generateContractFileIfPossible(ProductionContract contract) {
         if (contract == null) {
@@ -241,19 +261,22 @@ public class ProductionManager {
     // ==================== 物料收货 ====================
 
     /**
-     * 同步物料需求收到数量（收货确认/取消后刷新） 1. 查询关联的物料需求 2. 汇总有效收货数量 3. 更新物料需求收到数量
+     * 同步物料需求收到数量（收货确认/取消后刷新）
+     * 1. 查询关联的物料需求
+     * 2. 汇总有效收货数量
+     * 3. 更新物料需求收到数量
      */
     public void syncMaterialRequestReceivedQty(MaterialPurchaseReceipt receipt) {
         if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
             return;
         }
         var requests = receipt.getItems().stream().map(MaterialPurchaseReceiptItem::getProductionMaterialRequest)
-                .filter(request -> request != null && request.getId() != null).distinct().toList();
+            .filter(request -> request != null && request.getId() != null).distinct().toList();
         for (var request : requests) {
             var receivedQty = receiptItemRepository.findByProductionMaterialRequestId(request.getId()).stream()
-                    .filter(item -> item.getReceipt().getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE)
-                    .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .filter(item -> item.getReceipt().getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE)
+                .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
             request.setReceivedQty(receivedQty);
             productionMaterialRequestRepository.save(request);
         }
@@ -262,12 +285,14 @@ public class ProductionManager {
     // ==================== 调厂管理 ====================
 
     /**
-     * 排产调厂，将原排产转移至新工厂 1. 验证无生产记录和发货记录 2. 原排产状态变为已调厂 3. 创建新排产（继承订单信息，设置新工厂/交期/单价）
+     * 排产调厂，将原排产转移至新工厂
+     * 1. 验证无生产记录和发货记录
+     * 2. 原排产状态变为已调厂
+     * 3. 创建新排产（继承订单信息，设置新工厂/交期/单价）
      */
     public ProductionSchedule transferSchedule(ProductionTransfer transfer, ProductionSchedule fromSchedule) {
         AssertionUtils.must(!productionReportRepository.existsByScheduleId(fromSchedule.getId()), "已有生产记录，不可全部调厂");
-        AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId()),
-                "已有走货计划，请先取消后调厂");
+        AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId()), "已有走货计划，请先取消后调厂");
 
         fromSchedule.setStatus(ProductionScheduleStatus.TRANSFERRED);
         fromSchedule.tidy();
@@ -286,13 +311,16 @@ public class ProductionManager {
 
     /**
      * 撤销调厂，恢复原排产状态
-     * 
-     * 业务规则： 1. 验证新排产无生产数据和合同关联 2. 删除新排产 3. 恢复原排产状态为 EFFECTIVE（根据合同状态可能变为
+     * <p>
+     * 业务规则：
+     * 1. 验证新排产无生产数据和合同关联
+     * 2. 删除新排产
+     * 3. 恢复原排产状态为 EFFECTIVE（根据合同状态可能变为
      * CONTRACTED）
      */
     public void revokeScheduleTransfer(ProductionSchedule fromSchedule, ProductionSchedule toSchedule) {
         AssertionUtils.must(productionReportRepository.findByScheduleId(toSchedule.getId()).isEmpty(),
-                "新排产已有生产数据，不可撤销");
+            "新排产已有生产数据，不可撤销");
         AssertionUtils.must(toSchedule.getContract() == null, "新排产已关联合同，不可撤销");
 
         productionScheduleRepository.delete(toSchedule);
@@ -302,10 +330,48 @@ public class ProductionManager {
         productionScheduleRepository.save(fromSchedule);
     }
 
-    // ==================== 合同-排产关联 ====================
+// ==================== 合同-排产关联 ====================
 
     /**
-     * 排产绑定加工合同 1. 设置合同和币种 2. 重算排产数量和金额
+     * 加工合同生效（审批通过后）
+     * 职责：状态流转 + 保存 + 业务生效
+     * 规则：仅审批中可生效
+     */
+    public void effectiveContract(ProductionContract contract) {
+        contract.setStatus(EFFECTIVE);
+        productionContractRepository.save(contract);
+        generateContractFileIfPossible(contract);
+        adjustContractForSchedules(contract);
+    }
+
+    /**
+     * 加工合同撤销（生效后）
+     * 职责：状态流转 + 保存 + 同步排产
+     * 规则：仅已生效可撤销
+     */
+    public void revokeContract(ProductionContract contract) {
+        contract.setStatus(REVOKED);
+        productionContractRepository.save(contract);
+        adjustContractForSchedules(contract);
+    }
+
+    /**
+     * 同步合同排产数据
+     * 职责：更新排产关联 + 重算合同金额
+     */
+    public void adjustContractForSchedules(ProductionContract contract) {
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        for (var schedule : schedules) {
+            schedule.setContract(contract);
+            schedule.tidy();
+            productionScheduleRepository.save(schedule);
+        }
+        contract.tidy(schedules);
+    }
+
+    /**
+     * 排产绑定加工合同
+     * 职责：设置合同和币种 + 重算排产数量和金额
      */
     public void bindScheduleToContract(ProductionSchedule schedule, ProductionContract contract, String currency) {
         schedule.setCurrency(currency);
@@ -315,7 +381,9 @@ public class ProductionManager {
     }
 
     /**
-     * 排产解除加工合同 1. 清空合同关联 2. 重算排产数量和金额
+     * 排产解除加工合同
+     * 1. 清空合同关联
+     * 2. 重算排产数量和金额
      */
     public void unbindScheduleFromContract(ProductionSchedule schedule) {
         schedule.clearContract();
@@ -324,7 +392,9 @@ public class ProductionManager {
     }
 
     /**
-     * 批量解除排产合同关联 1. 清空所有排产的合同关联 2. 重算排产数量和金额
+     * 批量解除排产合同关联
+     * 1. 清空所有排产的合同关联
+     * 2. 重算排产数量和金额
      */
     public void clearSchedulesFromContract(List<ProductionSchedule> schedules) {
         for (var schedule : schedules) {
@@ -337,7 +407,10 @@ public class ProductionManager {
     // ==================== 核料流程 ====================
 
     /**
-     * 发起核料流程，计算理论消耗和余料 1. 验证排产核料状态为待核料 2. 查询物料需求并计算理论消耗/余料 3. 更新排产核料状态为核料中
+     * 发起核料流程，计算理论消耗和余料
+     * 1. 验证排产核料状态为待核料
+     * 2. 查询物料需求并计算理论消耗/余料
+     * 3. 更新排产核料状态为核料中
      */
     public void startMaterialReturn(ProductionSchedule schedule, ProductionMaterialReturn returnDoc) {
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已核料，不可再次发起");
@@ -383,7 +456,9 @@ public class ProductionManager {
     }
 
     /**
-     * 取消核料，清空物料需求核料数据并恢复状态 1. 清空物料需求的核料关联和数据 2. 恢复排产核料状态为待核料
+     * 取消核料，清空物料需求核料数据并恢复状态
+     * 1. 清空物料需求的核料关联和数据
+     * 2. 恢复排产核料状态为待核料
      */
     public void cancelMaterialReturn(ProductionMaterialReturn returnDoc) {
         var requests = productionMaterialRequestRepository.findByReturnId(returnDoc.getId());

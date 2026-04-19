@@ -130,16 +130,37 @@ public enum XxxStatus implements DomainEnum {
 
 #### 3.3 状态流转图
 
-```mermaid
-stateDiagram-v2
-    [*] --> DRAFT: 创建单据
-    DRAFT --> DRAFT: 保存
-    DRAFT --> REVIEW: 提交审批
-    DRAFT --> [*]: 删除
-    REVIEW --> EFFECTIVE: 审批通过
-    REVIEW --> REFUSE: 审批驳回/撤回
-    REFUSE --> REVIEW: 重新提交
-    EFFECTIVE --> [*]: 终态
+```
+                    ┌─────────────────────────────────────────┐
+                    │                                         │
+                    ▼                                         │
+              ┌─────────┐      保存       ┌─────────┐         │
+              │  DRAFT  │ ───────────────▶│  DRAFT  │         │
+              │ (草稿)  │◀───────────────│ (草稿)  │         │
+              └────┬────┘                 └─────────┘         │
+                   │                                           │
+                   │ 提交审批                                  │ 删除
+                   ▼                                           │
+              ┌─────────┐                                     │
+              │ REVIEW  │                                     │
+              │(审批中) │                                     │
+              └────┬────┘                                     │
+                   │                                           │
+         ┌─────────┼─────────┐                               │
+         │                   │                               │
+         │ 审批通过          │ 审批驳回/撤回                  │
+         ▼                   ▼                               │
+    ┌───────────┐       ┌─────────┐                          │
+    │ EFFECTIVE │       │ REFUSE  │                          │
+    │ (已生效)  │       │(已驳回) │                          │
+    └───────────┘       └────┬────┘                          │
+                              │                               │
+                              │ 重新提交                      │
+                              ▼                               │
+                         ┌─────────┐                          │
+                         │ REVIEW  │──────────────────────────┘
+                         │(审批中) │
+                         └─────────┘
 ```
 
 #### 3.4 实体状态方法（参考现有案例）
@@ -192,32 +213,64 @@ public void refuse() {
 
 #### 4.1 核心架构图
 
-```mermaid
-flowchart TD
-    subgraph Application["应用层"]
-        Service["XxxService"]
-        Controller["XxxController"]
-        ReviewHandler["XxxReviewHandler"]
-        DingClient["DingClient"]
-    end
-    
-    subgraph Domain["领域层"]
-        BusinessEntity["业务实体<br/>（含status字段）"]
-        DingApproval["DingApproval<br/>（审批实例）"]
-        DingApprovalBasicInfo["DingApprovalBasicInfo"]
-    end
-    
-    subgraph DingTalk["钉钉平台"]
-        DingProcess["钉钉审批流程"]
-    end
-    
-    Service -->|"submit()"| ReviewHandler
-    ReviewHandler -->|"startReview()"| DingClient
-    DingClient -->|"startProcessInstance()"| DingProcess
-    
-    DingProcess -->|"回调"| DingClient
-    DingClient -->|"handleResult()"| ReviewHandler
-    ReviewHandler -->|"更新状态"| BusinessEntity
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              应用层 (Application)                            │
+│  ┌──────────────┐   ┌───────────────────┐   ┌────────────────────────────┐ │
+│  │ XxxService   │   │ XxxController     │   │ XxxReviewHandler           │ │
+│  │              │   │                   │   │                            │ │
+│  │ submit()     │   │ REST API 入口     │   │ supports(domain)           │ │
+│  │ revoke()     │   │                   │   │ supports(approval)         │ │
+│  └──────┬───────┘   └───────────────────┘   │ startReview()              │ │
+│         │                                   │ handleResult()             │ │
+│         │                                   └─────────────┬──────────────┘ │
+│         │                                                 │                │
+│         ▼                                                 │                │
+│  ┌──────────────────┐                                    │                │
+│  │ DingClient       │◀───────────────────────────────────┘                │
+│  │                  │                                                     │
+│  │ startProcess     │                                                     │
+│  │ Instance()       │                                                     │
+│  └────────┬─────────┘                                                     │
+└───────────┼─────────────────────────────────────────────────────────────────┘
+            │
+            │ startProcessInstance()
+            ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              钉钉平台 (DingTalk)                             │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                      钉钉审批流程                                      │  │
+│  │                                                                      │  │
+│  │   发起审批 ──▶ 审批人1 ──▶ 审批人2 ──▶ ... ──▶ 审批结果               │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+            │
+            │ 回调通知
+            ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              领域层 (Domain)                                 │
+│  ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐ │
+│  │ 业务实体            │   │ DingApproval       │   │ DingApproval       │ │
+│  │ (含status字段)      │   │ (审批实例)          │   │ BasicInfo           │ │
+│  │                    │   │                    │   │                    │ │
+│  │ review()           │   │ processInstanceId  │   │ name               │ │
+│  │ effective()        │   │ status             │   │ no                 │ │
+│  │ refuse()           │   │ result             │   │                    │ │
+│  └────────────────────┘   └────────────────────┘   └────────────────────┘ │
+│           ▲                        │                        ▲             │
+│           │                        │                        │             │
+│           └────────────────────────┴────────────────────────┘             │
+│                        审批关联关系                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+调用链路：
+  Service.submit() ──▶ ReviewHandler.startReview() ──▶ DingClient.startProcessInstance()
+                                                                        │
+                                                                        ▼
+                                                                   钉钉审批流程
+                                                                        │
+                                                                        ▼
+  BusinessEntity.effective() ◀── ReviewHandler.handleResult() ◀── DingClient.handleResult()
 ```
 
 #### 4.2 接口清单
@@ -265,47 +318,93 @@ flowchart TD
 
 #### 5.1 完整业务流程图
 
-```mermaid
-flowchart TD
-    A[用户创建单据] --> B[填写表单数据]
-    B --> C{操作选择}
-    C -->|保存| D[保存为草稿 DRAFT]
-    C -->|提交| E[提交审批 REVIEW]
-    D --> C
-    E --> F[钉钉审批流程]
-    F --> G{审批结果}
-    G -->|通过| H[审批通过 EFFECTIVE]
-    G -->|驳回| I[审批驳回 REFUSE]
-    G -->|撤回| J[已撤回 REFUSE]
-    I --> K[修改后重新提交]
-    J --> K
-    K --> E
-    H --> L[业务生效]
+```
+                              ┌───────────────────┐
+                              │   用户创建单据     │
+                              └─────────┬─────────┘
+                                        │
+                                        ▼
+                              ┌───────────────────┐
+                              │   填写表单数据     │
+                              └─────────┬─────────┘
+                                        │
+                                        ▼
+                              ┌───────────────────┐
+                              │    操作选择        │
+                              └─────────┬─────────┘
+                                        │
+                    ┌───────────────────┼───────────────────┐
+                    │                                       │
+                    │ 保存                                  │ 提交
+                    ▼                                       ▼
+          ┌─────────────────┐                     ┌─────────────────┐
+          │ 保存为草稿       │                     │   提交审批       │
+          │    DRAFT        │                     │    REVIEW       │
+          └────────┬────────┘                     └────────┬────────┘
+                   │                                       │
+                   │                                       ▼
+                   │                             ┌─────────────────┐
+                   │                             │  钉钉审批流程    │
+                   │                             └────────┬────────┘
+                   │                                      │
+                   │                       ┌──────────────┼──────────────┐
+                   │                       │              │              │
+                   │                       │ 通过         │ 驳回         │ 撤回
+                   │                       ▼              ▼              ▼
+                   │             ┌───────────────┐ ┌───────────┐ ┌───────────┐
+                   │             │  审批通过      │ │ 审批驳回   │ │  已撤回   │
+                   │             │  EFFECTIVE    │ │  REFUSE   │ │  REFUSE   │
+                   │             └───────┬───────┘ └─────┬─────┘ └─────┬─────┘
+                   │                     │               │             │
+                   │                     │               └──────┬──────┘
+                   │                     │                      │
+                   │                     │               修改后重新提交
+                   │                     │                      │
+                   │                     │                      ▼
+                   │                     │             ┌─────────────────┐
+                   │                     │             │   提交审批       │
+                   │                     │             │    REVIEW       │
+                   │                     │             └─────────────────┘
+                   │                     │
+                   ▼                     ▼
+          ┌─────────────────┐   ┌─────────────────┐
+          │  返回编辑        │   │   业务生效       │
+          └─────────────────┘   └─────────────────┘
 ```
 
 #### 5.2 数据关系图
 
-```mermaid
-erDiagram
-    Xxx {
-        Long id PK
-        String status
-        OrderNo no
-        LocalDate createAt
-    }
-    DingApproval {
-        Long id PK
-        String processInstanceId
-        String status
-        String result
-    }
-    DingApprovalBasicInfo {
-        Long id
-        OrderNo no
-        String name
-    }
-    Xxx ||--o{ DingApproval : "审批关联"
-    DingApproval ||--|| DingApprovalBasicInfo : "包含"
+```
+┌─────────────────────────────────┐         ┌─────────────────────────────────┐
+│              Xxx                 │         │         DingApproval            │
+│         (业务实体)                │         │         (审批实例)               │
+├─────────────────────────────────┤         ├─────────────────────────────────┤
+│ id: Long (PK)                    │         │ id: Long (PK)                    │
+│ status: String                   │◀────────│ processInstanceId: String       │
+│ no: OrderNo                      │  1..*   │ status: String                   │
+│ createAt: LocalDate              │         │ result: String                   │
+│                                  │         │                                  │
+│ review()                         │         │                                  │
+│ effective()                      │         │                                  │
+│ refuse()                         │         │                                  │
+└─────────────────────────────────┘         └───────────────┬─────────────────┘
+                                                            │
+                                                            │ 1
+                                                            │
+                                                            ▼
+                                            ┌─────────────────────────────────┐
+                                            │    DingApprovalBasicInfo        │
+                                            │        (审批基础信息)            │
+                                            ├─────────────────────────────────┤
+                                            │ id: Long                         │
+                                            │ no: OrderNo                      │
+                                            │ name: String                     │
+                                            │                                  │
+                                            └─────────────────────────────────┘
+
+关系说明：
+  Xxx 1 ──* DingApproval     一个业务实体可关联多个审批实例
+  DingApproval * ──1 DingApprovalBasicInfo    多个审批实例共享一个基础信息
 ```
 
 #### 5.3 业务用例摘要
