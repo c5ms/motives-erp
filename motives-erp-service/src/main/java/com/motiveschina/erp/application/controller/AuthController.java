@@ -2,7 +2,8 @@ package com.motiveschina.erp.application.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.aliyun.tea.TeaException;
-import com.motiveschina.erp.application.model.dto.AuthenticationDto;
+import com.motiveschina.erp.application.converter.AuthConverter;
+import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
 import com.motiveschina.erp.application.service.DingUserService;
@@ -26,6 +27,7 @@ public class AuthController {
     private final DingClient dingClient;
     private final DingUserService dingUserService;
     private final AuthenticationService authenticationService;
+    private final AuthConverter authConverter;
 
     @GetMapping("auth.getDingLoginSetting")
     public DIngLoginSettingDto getDingLoginSetting(@RequestParam("redirect") String redirect) {
@@ -57,12 +59,9 @@ public class AuthController {
 
     @Operation(summary = "获取当前用户")
     @GetMapping("auth.current")
-    public AuthenticationDto current() {
+    public AuthedUserDto current() {
         var userDetails = UserDetailsReader.current();
-        var userDto = dingUserService.findById(userDetails.getUserId()).orElse(null);
-        return new AuthenticationDto()
-            .setUserDetails(userDetails)
-            .setUser(userDto);
+        return authConverter.toAuthedUserDto(userDetails);
     }
 
 }

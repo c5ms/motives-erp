@@ -194,9 +194,9 @@ const queryMaterialPlan = async (reset: boolean = false) => {
 const isFirstLoad = ref(true)
 
 watch(() => auth.user, (user) => {
-  if (user?.purchaseRoleIds && user.purchaseRoleIds.length > 0 && !auth.isAnonymous && !auth.userDetails.permissions?.includes('ROLE_admin')) {
+  if (user?.purchaseRoles && user.purchaseRoles.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
     if (!materialPlanGridParams.query.purchaseRoleIds || materialPlanGridParams.query.purchaseRoleIds.length === 0) {
-      materialPlanGridParams.query.purchaseRoleIds = user.purchaseRoleIds
+      materialPlanGridParams.query.purchaseRoleIds = user.purchaseRoles
     }
   }
   if (isFirstLoad.value) {

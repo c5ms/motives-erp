@@ -9,7 +9,6 @@ import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
@@ -172,10 +171,6 @@ public class DingUserService {
             .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
             .getSpec();
         return dingUserRepository.findAll(spec).stream().map(dingUserConvertor::toDto).toList();
-    }
-
-    public Optional<AuthedUserDto> findById(Long userId) {
-        return dingUserRepository.findById(userId).map(dingUserConvertor::toAuthedUserDto);
     }
 
     @Transactional(readOnly = true)

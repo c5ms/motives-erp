@@ -1,7 +1,7 @@
 import client from "@/framework/util/apiClient.ts";
 import type {LoginResult} from "@/application/model/dto/LoginResult.ts";
 import type {DIngLoginSettingDto} from "@/application/model/dto/DIngLoginSettingDto.ts";
-import type { AuthenticationDto } from "@/application/model/dto/AuthenticationDto"
+import type { AuthedUserDto } from "@/application/model/dto/AuthedUserDto.ts"
 
 export default {
   loginByDingDing(authCode: string) {
@@ -18,6 +18,6 @@ export default {
   },
 
   current() {
-    return client.get<AuthenticationDto>('auth.current')
+    return client.get<AuthedUserDto>('auth.current')
   },
 }

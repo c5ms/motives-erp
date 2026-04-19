@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Schema(description = "认证用户信息")
@@ -11,6 +12,9 @@ public class AuthedUserDto {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "姓名")
+    private String nick;
 
     @Schema(description = "用户头像")
     private String avatar;
@@ -21,9 +25,6 @@ public class AuthedUserDto {
     @Schema(description = "部门名称")
     private String departmentName;
 
-    @Schema(description = "姓名")
-    private String nick;
-
     @Schema(description = "邮箱")
     private String email;
 
@@ -31,9 +32,12 @@ public class AuthedUserDto {
     private String mobile;
 
     @Schema(description = "采购角色ID列表")
-    private List<Long> purchaseRoleIds;
+    private List<Long> purchaseRoles;
 
-    @Schema(description = "采购角色列表")
-    private List<PurchaseRoleDto> purchaseRoles;
+    @Schema(description = "功能权限列表")
+    private Set<String> permissions;
+
+    @Schema(description = "是否匿名用户")
+    private boolean anonymous;
 
 }

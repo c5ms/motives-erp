@@ -117,7 +117,7 @@ const initialize = async () => {
     await auth.load()
 
     // 检查菜单权限
-    application.checkPermission(auth.userDetails.permissions)
+    application.checkPermission(auth.user.permissions)
   } catch (e) {
     state.err = e
   } finally {

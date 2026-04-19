@@ -30,18 +30,3 @@ export class Permission {
     return this._label;
   }
 }
-
-
-export interface UserDetails {
-  identification?: Identification;
-  userId: string;
-  nickName: string;
-  avatar?: string;
-  permissions: string[];
-  anonymous: boolean;
-}
-
-export interface Identification {
-  type: string;
-  identifier: string;
-}

@@ -2,23 +2,21 @@ import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
 import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
-import {Permission, type Subject} from "@/framework/util/Security.ts";
+import {Permission} from "@/framework/util/Security.ts";
 
-const anonymous: Subject = {
-  principal: null,
-  userId: '',
-  nickName: '匿名用户',
-  permissions: [],
+const anonymousUser: AuthedUserDto = {
+  id: -1,
+  nick: '匿名用户',
+  purchaseRoles: [],
+  permissions: ['ROLE_anonymous'],
   anonymous: true,
-  createAt: '',
 }
 
 export class AuthStore extends AbstractStore {
-  public subject: Subject = anonymous;
-  public user?: AuthedUserDto;
+  public user: AuthedUserDto = anonymousUser;
 
   public hasPermission(permission: Permission) {
-    return this.subject.permissions?.includes(permission.code);
+    return this.user.permissions.includes(permission.code);
   }
 
   public hasNoPermission(permission: Permission) {
@@ -26,32 +24,29 @@ export class AuthStore extends AbstractStore {
   }
 
   get displayName() {
-    return this.user?.nick;
+    return this.user.nick;
   }
 
   get displayAvatar() {
-    return this.user?.avatar;
+    return this.user.avatar;
   }
 
-
   get displayDeptName() {
-    return this.user?.departmentName || '未知部门';
+    return this.user.departmentName || '未知部门';
   }
 
   get userId(): number | null {
-    return this.user?.id!;
+    return this.user.id;
   }
 
   get isAnonymous() {
-    return this.userDetails.anonymous;
+    return this.user.anonymous;
   }
 
   async load() {
     try {
       this.startLoading()
-      const auth = await authApi.current();
-      this.subject = auth.subject!;
-      this.user = auth.user;
+      this.user = await authApi.current();
     } finally {
       this.finishLoading()
     }
@@ -70,8 +65,7 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading()
       await authApi.logout();
-      this.userDetails = anonymous;
-      this.user = undefined;
+      this.user = anonymousUser;
     } finally {
       this.finishLoading()
     }

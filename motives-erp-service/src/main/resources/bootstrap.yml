@@ -58,7 +58,8 @@ motives:
 
 app:
     admin:
-        user-ids: []
+        user-ids:
+            - 17448773609797742
 
 jdbc:
     datasource-proxy:
