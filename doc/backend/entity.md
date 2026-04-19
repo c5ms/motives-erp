@@ -110,6 +110,9 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 ### 完整示例
 
 ```java
+/**
+ * 汇总子明细数量，同步关联合同状态
+ */
 @PrePersist
 @PreUpdate
 public void tidy() {
@@ -143,21 +146,27 @@ public void tidy() {
 ### 完整示例
 
 ```java
+/**
+ * 生产排程
+ * 定位：领域层核心实体
+ */
 @Entity
 public class ProductionSchedule extends AbstractDomainRoot {
 
+    // 上游实体 创建时传入
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
+    // 从bulkOrder继承 用来限定范围
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
-    private Customer customer;  // 从上游带出
+    private Customer customer;
 
     public static ProductionSchedule create(BulkOrder bulkOrder) {
         var schedule = new ProductionSchedule();
         schedule.setBulkOrder(bulkOrder);
-        schedule.setCustomer(bulkOrder.getCustomer());  // 从上游带出
+        schedule.setCustomer(bulkOrder.getCustomer());
         return schedule;
     }
 }

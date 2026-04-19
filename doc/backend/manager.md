@@ -111,27 +111,37 @@ for (var entry : entries) {
 ## 状态同步示例
 
 ```java
+/**
+ * 合同生效后同步关联数据（排程、物料需求）
+ */
 public void submitContract(MaterialPurchaseContract contract) {
+    // 步骤1：更新合同状态
     contract.submit();
     materialPurchaseContractRepository.save(contract);
     
-    syncContractSchedules(contract);  // 同步关联数据
+    // 步骤2：同步关联数据
+    syncContractSchedules(contract);
 }
 
+/**
+ * 重算排程数量，更新物料需求采购状态
+ */
 private void syncContractSchedules(MaterialPurchaseContract contract) {
+    // 步骤1：查询关联排程
     var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
     
+    // 步骤2：逐个更新排程和物料需求
     for (MaterialPurchaseSchedule schedule : purchaseSchedules) {
         var request = schedule.getRequest();
         var allSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
-        request.updateQuantity(allSchedules);  // 重算需求数量
+        request.updateQuantity(allSchedules);
         materialRequestRepository.save(request);
         
         schedule.tidy();
         materialPurchaseScheduleRepository.save(schedule);
     }
     
-    // 更新物料需求采购状态
+    // 步骤3：更新物料需求采购状态
     for (MaterialRequest request : affectedRequests) {
         if (isPurchaseCompleted(request)) {
             completePurchase(request);
@@ -147,22 +157,29 @@ private void syncContractSchedules(MaterialPurchaseContract contract) {
 ## 批量操作示例
 
 ```java
+/**
+ * 批量绑定排程到合同，生成合同明细
+ */
 public void bindSchedulesToContract(MaterialPurchaseContract contract, List<Long> newScheduleIds) {
+    // 步骤1：筛选匹配的排程
     var newSchedules = materialPurchaseScheduleRepository.findAllById(newScheduleIds)
         .stream()
         .filter(contract::isMatch)
         .toList();
     
+    // 步骤2：合并已有排程
     var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
     allSchedules.addAll(newSchedules);
     
-    contract.bindSchedules(allSchedules);  // 生成合同明细
+    // 步骤3：生成合同明细
+    contract.bindSchedules(allSchedules);
     
-    // 批量保存
+    // 步骤4：批量保存
     materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
     materialPurchaseContractRepository.save(contract);
     materialPurchaseScheduleRepository.saveAll(allSchedules);
     
+    // 步骤5：生成文件
     generateContractFileIfPossible(contract);
 }
 ```

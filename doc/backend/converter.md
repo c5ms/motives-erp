@@ -27,18 +27,29 @@
 | 列表需要按钮才挂 `$action` | 减少计算 |
 
 ```java
-public MaterialPurchaseContractDto toQueryResult(MaterialPurchaseContract contract) {
-    if (contract == null) return null;
+/**
+ * 采购合同转换器
+ * 定位：数据转换层
+ */
+@Component
+@RequiredArgsConstructor
+public class MaterialPurchaseContractConverter {
 
-    var dto = new MaterialPurchaseContractDto();
-    BeanUtil.copyProperties(contract, dto, MaterialPurchaseContract.Fields.entries);
+    private final ActionManager actionManager;
 
-    dto.setSupplierId(Optional.ofNullable(contract.getSupplier())
-        .map(DomainRoot::getId)
-        .orElse(null));
+    public MaterialPurchaseContractDto toQueryResult(MaterialPurchaseContract contract) {
+        if (contract == null) return null;
 
-    dto.setAction(actionManager.getPermission(contract, MaterialPurchaseContractAction.class));
-    return dto;
+        var dto = new MaterialPurchaseContractDto();
+        BeanUtil.copyProperties(contract, dto, MaterialPurchaseContract.Fields.entries);
+
+        dto.setSupplierId(Optional.ofNullable(contract.getSupplier())
+            .map(DomainRoot::getId)
+            .orElse(null));
+
+        dto.setAction(actionManager.getPermission(contract, MaterialPurchaseContractAction.class));
+        return dto;
+    }
 }
 ```
 
