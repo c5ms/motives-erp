@@ -1,19 +1,24 @@
 package com.motiveschina.erp.application.infra;
 
+import cn.hutool.core.util.ClassUtil;
 import com.motiveschina.erp.application.common.AppProperties;
+import com.motiveschina.erp.application.common.Permissions;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
 import com.motiveschina.erp.domain.sys.user.RoleRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.security.*;
+import com.motiveschina.erp.framework.security.ErpAuthentication;
+import com.motiveschina.erp.framework.security.Identification;
+import com.motiveschina.erp.framework.security.IdentificationToken;
+import com.motiveschina.erp.framework.security.UserDetails;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
+import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
@@ -21,7 +26,7 @@ import static com.motiveschina.erp.framework.security.UserDetails.ROLE_ADMIN;
 
 /**
  * 钉钉用户认证提供者
- *
+ * <p>
  * 实现 Spring Security AuthenticationProvider，负责钉钉用户认证。
  */
 @Slf4j
@@ -53,7 +58,7 @@ public class DingUserAuthProvider implements AuthenticationProvider {
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
             .collect(Collectors.toCollection(HashSet::new));
 
-        if (appProperties.getAdmin().containsUserId(user.getUserId())) {
+        if (appProperties.getAdmin().containsUserId(user.getUserId()) || appProperties.getAdmin().containsUserId("any")) {
             permissions.add(ROLE_ADMIN);
             log.info("Admin role granted to user: {}", user.getUserId());
         }
