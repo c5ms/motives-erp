@@ -212,10 +212,14 @@ public class MaterialPurchaseContractService {
         return materialPurchaseContractConverter.toDto(contract);
     }
 
+    /**
+     * 撤销/撤回
+     * 职责：委托给审批管理器处理
+     */
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContractDto revoke(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
-        purchaseManager.revokeContract(contract);
+        reviewManager.revokeReview(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 

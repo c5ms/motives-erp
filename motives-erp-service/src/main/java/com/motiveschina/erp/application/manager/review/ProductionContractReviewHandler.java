@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager.review;
 
+import cn.hutool.core.util.StrUtil;
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest.FormComponentValueVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
@@ -15,12 +16,14 @@ import com.motiveschina.erp.domain.production.schedule.ProductionContractReposit
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.RoundingMode;
@@ -56,7 +59,7 @@ public class ProductionContractReviewHandler
 
     @Override
     public boolean supports(DingApproval approval) {
-        return BUSINESS_TYPE.equals(approval.getBasicInfo().getName());
+       return StrUtil.equals(approval.getBasicInfo().getNo().getType(), DomainConstants.BIZ_PRODUCTION_CONTRACT);
     }
 
     @Override
