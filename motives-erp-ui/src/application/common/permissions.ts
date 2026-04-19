@@ -2,8 +2,6 @@ import {Permission} from "@/framework/util/Security.ts";
 
 /** 应用内功能权限枚举（与后端 Permission 一致） */
 export default {
-  ADMIN: Permission.of("系统", "ADMIN", "超级管理"),
-
   bulkOrderCreate: Permission.of("大货订单", "bulkOrder.create", "创建"),
   bulkOrderEdit: Permission.of("大货订单", "bulkOrder.edit", "编辑"),
   bulkOrderDelete: Permission.of("大货订单", "bulkOrder.edit", "删除"),

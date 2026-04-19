@@ -51,19 +51,19 @@ public class DingUserAuthProvider implements AuthenticationProvider {
         String credential = (String) token.getCredentials();
 
         var dingUserId = identification.getIdentifier();
-        var user = dingUserRepository.findByUserId(dingUserId).orElseThrow(() -> BusinessException.of("用户不存在"));
+        var dingUser = dingUserRepository.findByUserId(dingUserId).orElseThrow(() -> BusinessException.of("用户不存在"));
 
-        var permissions = dingUserRoleRepository.findByDingUserId(user.getId()).stream()
+        var permissions = dingUserRoleRepository.findByDingUserId(dingUser.getId()).stream()
             .flatMap(ur -> roleRepository.findById(ur.getRoleId()).stream())
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
             .collect(Collectors.toCollection(HashSet::new));
 
-        if (appProperties.getAdmin().containsUserId(user.getUserId()) || appProperties.getAdmin().containsUserId("any")) {
+        if (appProperties.getAdmin().containsUserId(dingUser.getUserId()) || appProperties.getAdmin().containsUserId("any")) {
             permissions.add(ROLE_ADMIN);
-            log.info("Admin role granted to user: {}", user.getUserId());
+            log.info("Admin role granted to user: {}", dingUser.getUserId());
         }
 
-        var userDetails = new UserDetails(user.getId(), user.getName(), user.getAvatar(), identification, permissions);
+        var userDetails = new UserDetails(dingUser.getId(), dingUser.getName(), dingUser.getAvatar(), identification, permissions);
 
         return new ErpAuthentication(identification, userDetails, credential);
     }
