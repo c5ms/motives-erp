@@ -208,7 +208,7 @@ private CustomerStatus status = CustomerStatus.DRAFT;
 - 是否有业务规则/非直观逻辑/调用链路？有则写，无则不写
 
 **方法体**：
-- 超过5行是否有步骤标注？
+- 有多个逻辑步骤是否有步骤标注？
 
 **字段注释**：
 - 是否有来源说明？
