@@ -47,7 +47,7 @@ public class ErpAuthentication extends AbstractAuthenticationToken {
 
     @Override
     public Object getDetails() {
-        return identification;
+        return userDetails;
     }
 
 }

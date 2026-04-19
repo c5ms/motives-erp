@@ -11,13 +11,13 @@ import java.util.Set;
 
 /**
  * 用户详情
- * 
+ *
  * 认证后的用户身份与权限信息，包含：
  * - 身份标识：identification（认证来源）、userId
  * - 用户信息：nick（显示名称）、avatar
  * - 权限信息：permissions（功能权限列表）
  * - 匿名标识：anonymous
- * 
+ *
  * 与 Identification 的关系：
  * - Identification 是 UserDetails 的组成部分
  * - Identification 表示"认证来源"（从哪里认证的）
@@ -33,6 +33,7 @@ public class UserDetails implements Serializable {
     private static final Long ANONYMOUS_USER_ID = -1L;
     private static final Set<String> ANONYMOUS_PERMISSIONS = new HashSet<>(List.of(ROLE_PREFIX + "anonymous"));
 
+    public static final String ROLE_ADMIN = ROLE_PREFIX+"admin";
     public static final UserDetails ANONYMOUS_USER = new UserDetails(
         ANONYMOUS_USER_ID,
         ANONYMOUS_NICK,
@@ -71,8 +72,7 @@ public class UserDetails implements Serializable {
     /**
      * 是否匿名用户
      */
-    private boolean anonymous = false;
-
+    private boolean anonymous;
 
     public UserDetails() {
     }
@@ -95,13 +95,8 @@ public class UserDetails implements Serializable {
         this.anonymous = anonymous;
     }
 
-    public void setNick(String nick) {
-        this.nick = nick;
-        this.anonymous = ANONYMOUS_NICK.equals(nick);
-    }
 
-    public void grant(String authority) {
-        permissions.add(authority);
+    public boolean isAdmin() {
+        return permissions.contains(ROLE_ADMIN);
     }
-
 }

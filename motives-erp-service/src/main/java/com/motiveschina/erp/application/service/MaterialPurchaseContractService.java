@@ -134,19 +134,19 @@ public class MaterialPurchaseContractService {
         var contract = materialPurchaseContractRepository.require(contractId);
         var filteredSchedules = materialPurchaseScheduleRepository.findBySupplierIdAndContractIsNull(contract.getSupplier().getId());
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
-        
+
         var currentUser = ServiceUtils.getCurrentUser();
         if (UserPermissionChecker.shouldFilterByPurchaseRole(currentUser)) {
-            var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
+            var userPurchaseRoleIds = currentUser.getPurchaseRoles();
             if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
                 matchedSchedules = matchedSchedules.filter(s -> s.getPurchaseRole() == null);
             } else {
-                matchedSchedules = matchedSchedules.filter(s -> 
+                matchedSchedules = matchedSchedules.filter(s ->
                     s.getPurchaseRole() == null || userPurchaseRoleIds.contains(s.getPurchaseRole().getId())
                 );
             }
         }
-        
+
         return matchedSchedules.map(materialPurchaseScheduleConverter::toDto).toList();
     }
 

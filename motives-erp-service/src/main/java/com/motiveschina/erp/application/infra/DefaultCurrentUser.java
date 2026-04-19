@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.infra;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.With;
 
 import java.util.HashSet;
@@ -11,15 +10,20 @@ import java.util.Set;
 
 @With
 @Getter
-@RequiredArgsConstructor
 public class DefaultCurrentUser implements CurrentUser {
 
     private final DingUser dingUser;
     private final boolean isAdmin;
     private final boolean isAnonymous;
 
-    private final Set<Long> purchaseRoleIds = new HashSet<>();
-    
+    private final Set<Long> purchaseRoles = new HashSet<>();
+    private final Set<String> permissions = new HashSet<>();
+
+    public DefaultCurrentUser(DingUser dingUser, boolean isAdmin, boolean isAnonymous) {
+        this.dingUser = dingUser;
+        this.isAdmin = isAdmin;
+        this.isAnonymous = isAnonymous;
+    }
 
     @Override
     public long getId() {
@@ -29,11 +33,6 @@ public class DefaultCurrentUser implements CurrentUser {
     @Override
     public long getDeptId() {
         return dingUser.getDeptId();
-    }
-
-    @Override
-    public Set<Long> getPurchaseRoleIds() {
-        return purchaseRoleIds;
     }
 
     @Override
@@ -61,7 +60,11 @@ public class DefaultCurrentUser implements CurrentUser {
         return this.dingUser;
     }
 
-    void addPurchaseRoleId(Long roleId) {
-        purchaseRoleIds.add(roleId);
+    void addPurchaseRole(Long role) {
+        purchaseRoles.add(role);
+    }
+
+    void addPermission(String permission) {
+        permissions.add(permission);
     }
 }

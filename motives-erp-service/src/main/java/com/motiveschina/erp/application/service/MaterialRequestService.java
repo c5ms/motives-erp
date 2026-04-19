@@ -45,7 +45,7 @@ public class MaterialRequestService {
             : MaterialRequestCategory.BULK;
 
         var currentUser = ServiceUtils.getCurrentUser();
-        var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
+        var purchaseRoles = currentUser.getPurchaseRoles();
 
         var spec = Specifications.query(MaterialRequest.class)
             .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.category), category))
@@ -59,12 +59,12 @@ public class MaterialRequestService {
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .and(query.getPurchaseRoleIds() != null && !query.getPurchaseRoleIds().isEmpty(), (root, q, b) -> root.get(MaterialRequest.Fields.bulkMaterial).get("purchaseRole").get("id").in(query.getPurchaseRoleIds()))
             .and(UserPermissionChecker.shouldFilterByPurchaseRole(currentUser), (root, q, b) -> {
-                if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
+                if (purchaseRoles == null || purchaseRoles.isEmpty()) {
                     return b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchaseRole"));
                 }
                 return b.or(
                     b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchaseRole")),
-                    root.get(MaterialRequest.Fields.bulkMaterial).get("purchaseRole").get("id").in(userPurchaseRoleIds)
+                    root.get(MaterialRequest.Fields.bulkMaterial).get("purchaseRole").get("id").in(purchaseRoles)
                 );
             })
             .getSpec();

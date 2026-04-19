@@ -39,7 +39,15 @@ public interface CurrentUser {
      */
     boolean isAdmin();
 
-    Set<Long> getPurchaseRoleIds();
+    /**
+     * 获取采购权限角色ID
+     */
+    Set<Long> getPurchaseRoles();
+
+    /**
+     * 获取权限列表
+     */
+    Set<String> getPermissions();
 
     /**
      * 获取关联的钉钉用户实体

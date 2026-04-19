@@ -43,7 +43,7 @@ export class AuthStore extends AbstractStore {
   }
 
   get isAnonymous() {
-    return this.subject.anonymous;
+    return this.userDetails.anonymous;
   }
 
   async load() {

@@ -40,8 +40,8 @@ public class MaterialPurchaseScheduleService {
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseScheduleDto> query(MaterialPurchaseScheduleQuery query, Pageable pageable) {
         var currentUser = ServiceUtils.getCurrentUser();
-        var userPurchaseRoleIds = currentUser.getPurchaseRoleIds();
-        
+        var userPurchaseRoleIds = currentUser.getPurchaseRoles();
+
         var spec = Specifications.query(MaterialPurchaseSchedule.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.supplier).get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(MaterialPurchaseSchedule.Fields.bulkOrder).get("id"), query.getBulkOrderId()))

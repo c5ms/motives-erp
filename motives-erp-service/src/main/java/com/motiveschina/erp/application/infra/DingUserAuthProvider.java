@@ -17,17 +17,17 @@ import org.springframework.stereotype.Component;
 import java.util.HashSet;
 import java.util.stream.Collectors;
 
+import static com.motiveschina.erp.framework.security.UserDetails.ROLE_ADMIN;
+
 /**
  * 钉钉用户认证提供者
- * 
+ *
  * 实现 Spring Security AuthenticationProvider，负责钉钉用户认证。
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class DingUserAuthProvider implements AuthenticationProvider {
-
-    private static final String ROLE_ADMIN = "ROLE_admin";
 
     private final DingUserRepository dingUserRepository;
     private final DingUserRoleRepository dingUserRoleRepository;
