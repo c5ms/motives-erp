@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.OtherFeeBillStatus;
+import com.motiveschina.erp.domain.financial.OtherFeeStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "费用登记单")
-public class OtherFeeBillDto {
+public class OtherFeeDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -101,7 +101,7 @@ public class OtherFeeBillDto {
     private String remark;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private OtherFeeBillStatus status;
+    private OtherFeeStatus status;
 
     @Schema(description = "业务人员名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String userName;

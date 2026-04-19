@@ -61,7 +61,7 @@
           <div><span class="text-gray-500">付款方：</span><b class="text-gray-700">{{ editor.data?.payerCompanyName || '-' }}</b></div>
           <div><span class="text-gray-500">收款方：</span><b class="text-gray-700">{{ getPayeeName(editor.data) || '-' }}</b></div>
           <div><span class="text-gray-500">业务人员：</span><b class="text-gray-700">{{ editor.data?.userName || '-' }}</b></div>
-          <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ editor.data?.status ? SysDictionary.OtherFeeBillStatus.findLabel(editor.data.status) : '-' }}</b></div>
+          <div><span class="text-gray-500">状态：</span><b class="text-gray-700">{{ editor.data?.status ? SysDictionary.OtherFeeStatus.findLabel(editor.data.status) : '-' }}</b></div>
         </div>
       </app-panel>
 
@@ -90,7 +90,7 @@
             <el-table-column label="金额" prop="amount" width="120" align="right">
               <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
             </el-table-column>
-            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeBillStatus)"/>
+            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeStatus)"/>
             <el-table-column label="备注" prop="remark" min-width="140" show-overflow-tooltip/>
           </el-table>
         </template>
@@ -116,21 +116,21 @@ import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelect
 import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
+import OtherFeeStatus from "@/application/model/enums/OtherFeeStatus.ts";
 import PayeeType from "@/application/model/enums/PayeeType.ts";
 import { SystemConsts } from "@/application/common/SystemConsts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import otherFeeBillApi from "@/application/api/otherFeeBillApi.ts";
+import otherFeeApi from "@/application/api/otherFeeApi.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
 import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
-import type { OtherFeeBillDto } from "@/application/model/dto/OtherFeeBillDto.ts";
+import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
 import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto.ts";
 
-const props = defineProps<{ editor: UseDataEditor<OtherFeeBillDto> }>();
+const props = defineProps<{ editor: UseDataEditor<OtherFeeDto> }>();
 const emits = defineEmits<{ (e: "save"): void; (e: "submitted"): void }>();
 
 const formRef = ref<FormInstance>();
@@ -138,11 +138,11 @@ const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
 const bulkOrder = ref<BulkOrderDto | null>(null);
 const bulkOrderLoading = ref(false);
-const existingFees = ref<OtherFeeBillDto[]>([]);
+const existingFees = ref<OtherFeeDto[]>([]);
 const existingFeeLoading = ref(false);
 const submitting = ref(false);
 
-const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === OtherFeeBillStatus.DRAFT.name);
+const canSubmit = computed(() => props.editor.data?.id && props.editor.data?.status === OtherFeeStatus.DRAFT.name);
 
 const payeeProp = computed(() => {
   const payeeType = props.editor.data?.payeeType;
@@ -154,7 +154,7 @@ const payeeProp = computed(() => {
   return 'payeeId';
 });
 
-const getPayeeName = (data?: OtherFeeBillDto | null): string | undefined => {
+const getPayeeName = (data?: OtherFeeDto | null): string | undefined => {
   if (!data) return undefined;
   const payeeType = data.payeeType;
   if (payeeType === PayeeType.SUPPLIER.name) return data.supplierName;
@@ -199,7 +199,7 @@ const loadExistingFees = async (bulkOrderId: number) => {
   if (existingFeeLoading.value) return;
   try {
     existingFeeLoading.value = true;
-    const result = await otherFeeBillApi.query({ bulkOrderId }, { page: 0, size: 100 });
+    const result = await otherFeeApi.query({ bulkOrderId }, { page: 0, size: 100 });
     existingFees.value = result?.items ?? [];
   } catch {
     existingFees.value = [];
@@ -230,7 +230,7 @@ const onSubmit = async () => {
   await Notifier.messageConfirm("确定提交该费用登记？");
   try {
     submitting.value = true;
-    await otherFeeBillApi.submit(props.editor.data!.id!);
+    await otherFeeApi.submit(props.editor.data!.id!);
     Notifier.messageSuccess("费用登记已提交");
     emits("submitted");
   } finally {
@@ -246,7 +246,7 @@ const formatMoney = (amount?: number, currency?: string) => utils.formatter.mone
 
 const formatStatus = (status?: string) => SysDictionary.BulkOrderStatus.findLabel(status) || '-';
 
-const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: OtherFeeBillDto[] }) => {
+const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: OtherFeeDto[] }) => {
   const sums: (string | number)[] = [];
   columns.forEach((column, index) => {
     if (index === 0) {

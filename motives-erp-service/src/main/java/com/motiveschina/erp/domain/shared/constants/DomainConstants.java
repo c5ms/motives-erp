@@ -68,7 +68,7 @@ public class DomainConstants {
     // 共享账单
     public static final String BIZ_LOGISTICS_BILL_ORDER = "LBO";
     // 共享账单
-    public static final String BIZ_BILL_FEE_ORDER = "BFO";
+    public static final String BIZ_OTHER_FEE_ORDER = "OFO";
     // 发票匹配登记
     public static final String BIZ_INVOICE_MATCH_REQUEST = "FPM";
     // 调厂申请

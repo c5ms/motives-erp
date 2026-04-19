@@ -43,7 +43,7 @@ import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStock
 import MaterialPurchaseOrderMgr from "@/application/view/manager/MaterialPurchaseOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
-import OtherFeeBillMgr from "@/application/view/manager/OtherFeeBillMgr.vue";
+import OtherFeeMgr from "@/application/view/manager/OtherFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
@@ -197,7 +197,7 @@ export default createApplication({
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
         {label: "成本统计报表", name: SystemPages.bulk_shipment_cost_summary_mgr, path: "/BulkShipmentCostSummaryMgr", component: BulkShipmentCostSummaryMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
-        {label: "费用登记", name: SystemPages.other_fee_bill_mgr, path: "/OtherFeeBillMgr", component: OtherFeeBillMgr},
+        {label: "费用登记", name: SystemPages.other_fee_mgr, path: "/OtherFeeMgr", component: OtherFeeMgr},
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
         {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},

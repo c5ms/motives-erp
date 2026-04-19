@@ -1,6 +1,8 @@
 # Controller 设计
 
 > **应用场景**：提供 REST API、处理 HTTP 请求
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 

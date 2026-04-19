@@ -12,7 +12,9 @@
 | **注释时机** | 只注释复杂业务逻辑、非直观代码、公开API、业务规则 |
 | **避免冗余** | 不翻译代码、不注释显而易见的逻辑 |
 
-### 写什么
+---
+
+## 写什么
 
 | 类型 | 写什么 | 示例 |
 |------|--------|------|
@@ -22,7 +24,9 @@
 | 触发场景 | 调用链路 | "发票匹配生效 → syncInvoiceSurplus → InvoiceMatchRequestService" |
 | 业务概念 | 领域知识 | "台账 = 收料明细的结算记录" |
 
-### 不写什么
+---
+
+## 不写什么
 
 | 类型 | 不写什么 | 反例 | 正确做法 |
 |------|----------|------|----------|
@@ -31,7 +35,9 @@
 | 技术细节 | 实现细节 | "// 使用Stream API进行过滤" | 只在必要时说明技术选择原因 |
 | TODO | 未完成的工作 | "// TODO: 优化性能" | 使用 TODO 注解或 Issue 跟踪 |
 
-### 注释时机
+---
+
+## 注释时机
 
 | 场景 | 是否需要注释 | 原因 |
 |------|--------------|------|
@@ -45,12 +51,29 @@
 
 ---
 
+## 输出要求
+
+注释内容必须精简，无冗余表述。
+
+---
+
+## 分层规则
+
+| 层级 | 规则 |
+|------|------|
+| 类 | 定位 + 职责，Javadoc `/** */` 格式 |
+| 方法 | 公开：职责 + 规则；私有：仅职责 |
+| 方法体 | 步骤标注，格式：`// 步骤N：XXX` |
+| 字段 | 上方单行注释，`// ` 后直接内容，描述来源/意图/规则 |
+
+---
+
 ## 检查清单
 
-- [ ] 类注释是否包含职责描述？
-- [ ] 公开方法是否说明业务场景和流程？
-- [ ] 私有方法是否说明目的和规则？
-- [ ] 复杂逻辑是否有步骤标注？
+- [ ] 类注释是否包含定位和职责？
+- [ ] 方法是否包含职责和规则？
+- [ ] 方法体是否有步骤标注？
+- [ ] 字段是否有单行注释（来源/意图/规则）？
 - [ ] 关键业务规则是否有说明？
 - [ ] 是否删除了代码翻译类注释？
 - [ ] 是否删除了显而易见的注释？
@@ -58,117 +81,77 @@
 
 ---
 
-## 完整示例
+## 示例
 
-### Manager 类示例
+### 类
 
 ```java
 /**
  * 付款管理器
+ * 定位：跨模块协调层
  * 职责：付款金额计算、付款结算确认
  */
-@Component
-@RequiredArgsConstructor
-public class PaymentManager {
 
-    private final MaterialSettlementRepository materialSettlementRepository;
-    private final ProductionSettlementRepository productionSettlementRepository;
-
-    // ==================== 公开方法（对外接口） ====================
-
-    /**
-     * 重算付款总金额
-     * <p>
-     * 场景：结算单关联/取消关联、预付款抵扣/取消抵扣
-     * <br>
-     * 流程：计算结算单合计 → 计算预付款抵扣 → 计算净金额
-     * </p>
-     */
-    public void recalculateTotalAmount(PaymentRequest paymentRequest) {
-        if (paymentRequest.isAdvancePayment()) {
-            return;
-        }
-
-        BigDecimal gross = BigDecimal.ZERO;
-
-        // 1. 采购结算单金额合计
-        gross = gross.add(materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-            .stream()
-            .map(MaterialPurchaseSettlement::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-        // 2. 加工结算单金额合计
-        gross = gross.add(productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-            .stream()
-            .map(ProductionSettlement::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-        // 3. 计算预付款抵扣（仅采购/加工）
-        BigDecimal offsetSum = calculateAdvanceOffset(paymentRequest);
-
-        // 4. 计算净金额：结算合计 − 预付抵扣
-        BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        if (net.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
-        }
-        paymentRequest.setTotalAmount(net);
-    }
-
-    // ==================== 私有方法（内部实现） ====================
-
-    /**
-     * 计算预付款抵扣合计
-     * <p>
-     * 规则：仅采购/加工结算单参与抵扣
-     * </p>
-     */
-    private BigDecimal calculateAdvanceOffset(PaymentRequest paymentRequest) {
-        // 实现略
-        return BigDecimal.ZERO;
-    }
-}
+/**
+ * 客户实体
+ * 定位：领域层核心实体
+ * 职责：客户信息存储、状态管理
+ */
 ```
 
-### Service 类示例
+### 方法
 
 ```java
 /**
- * 付款申请服务
- * 职责：付款申请的CRUD、状态流转、权限校验
+ * 提交付款申请
+ * 职责：状态流转、权限校验
+ * 规则：仅草稿可提交
  */
-@Service
-@RequiredArgsConstructor
-public class PaymentRequestService {
 
-    private final PaymentRequestRepository repository;
-    private final PaymentRequestConverter converter;
-    private final PaymentManager paymentManager;
+/**
+ * 重算付款总金额
+ * 职责：计算结算单合计、预付款抵扣
+ * 规则：预付款不参与、净金额不能为负
+ */
+```
 
-    /**
-     * 提交付款申请
-     * <p>
-     * 场景：用户点击"提交"按钮
-     * <br>
-     * 流程：权限校验 → 状态校验 → 更新状态 → 触发审批流程
-     * </p>
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public PaymentRequestDto submit(Long id) {
-        var entity = repository.require(id);
-        
-        // 权限校验
-        var permission = actionManager.getPermission(entity, PaymentRequestAction.class);
-        permission.getSubmit().mustAllow();
-        
-        // 状态校验
-        AssertionUtils.must(entity.getStatus() == PaymentRequestStatus.DRAFT, "只有草稿状态可以提交");
-        
-        // 更新状态
-        entity.setStatus(PaymentRequestStatus.SUBMITTED);
-        
-        return converter.toDto(repository.save(entity));
-    }
-}
+### 方法体
+
+```java
+// 步骤1：权限校验
+// 步骤2：状态校验
+// 步骤3：更新状态
+// 步骤4：触发审批
+
+// 步骤1：查询采购结算单
+// 步骤2：查询加工结算单
+// 步骤3：计算预付款抵扣
+// 步骤4：计算净金额
+```
+
+### 字段
+
+```java
+// 用户输入 查询条件
+@Column(name = "code", length = 64, unique = true)
+private String code;
+
+// 用户输入 必填
+@Column(name = "name", length = 200, nullable = false)
+private String name;
+
+// 上游实体 创建时传入
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "bulk_order_id")
+private BulkOrder bulkOrder;
+
+// 从bulkOrder继承 用来限定范围
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "customer_id")
+private Customer customer;
+
+// 状态机控制 只能通过方法修改
+@Enumerated(EnumType.STRING)
+@Column(name = "status", length = 32, nullable = false)
+private CustomerStatus status = CustomerStatus.DRAFT;
 ```

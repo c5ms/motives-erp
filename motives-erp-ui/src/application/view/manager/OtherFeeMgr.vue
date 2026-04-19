@@ -10,7 +10,7 @@
           <app-dict-select v-model="params.query.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="全部" class="w-full" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.OtherFeeBillStatus" clearable placeholder="全部" class="w-full" />
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.OtherFeeStatus" clearable placeholder="全部" class="w-full" />
         </app-grid-param>
         <app-grid-param label="付款方">
           <company-select v-model="params.query.payerCompanyId" clearable placeholder="全部" />
@@ -79,7 +79,7 @@
             prop="status"
             width="90"
             align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.OtherFeeBillStatus)"
+            :formatter="appGridFormatter.dict(SysDictionary.OtherFeeStatus)"
           />
           <el-table-column
             label="单据日期"
@@ -126,12 +126,12 @@
             <el-button-group>
               <el-button :icon="CopyDocument" @click="handleCopy(row)" />
               <el-button
-                :disabled="!OtherFeeBillService.canSubmit(row)"
+                :disabled="!OtherFeeService.canSubmit(row)"
                 :icon="CircleCheck"
                 @click="handleSubmit(row)"
               />
               <el-button
-                :disabled="!OtherFeeBillService.canDelete(row)"
+                :disabled="!OtherFeeService.canDelete(row)"
                 :icon="Delete"
                 type="danger"
                 @click="handleDelete(row)"
@@ -145,7 +145,7 @@
     <!-- 编辑弹窗 -->
     <app-editor-window :editor="editor" height="85%" title="费用登记" width="1400px">
       <app-editor-view :editor="editor">
-        <OtherFeeBillEdit :editor="editor" @save="handleSave" @submitted="handleSubmitted" />
+        <OtherFeeEdit :editor="editor" @save="handleSave" @submitted="handleSubmitted" />
       </app-editor-view>
     </app-editor-window>
   </app-page>
@@ -177,24 +177,24 @@ import Notifier from "@/framework/util/Notifier.ts";
 import { SystemConsts } from "@/application/common/SystemConsts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import otherFeeBillApi, { type OtherFeeBillQuery } from "@/application/api/otherFeeBillApi.ts";
-import OtherFeeBillService from "@/application/service/OtherFeeBillService.ts";
-import OtherFeeBillStatus from "@/application/model/enums/OtherFeeBillStatus.ts";
+import otherFeeApi, { type OtherFeeQuery } from "@/application/api/otherFeeApi.ts";
+import OtherFeeService from "@/application/service/OtherFeeService.ts";
+import OtherFeeStatus from "@/application/model/enums/OtherFeeStatus.ts";
 import PayeeType from "@/application/model/enums/PayeeType.ts";
-import OtherFeeBillEdit from "@/application/view/domain/financial/OtherFeeBillEdit.vue";
+import OtherFeeEdit from "@/application/view/domain/financial/OtherFeeEdit.vue";
 import utils from "@/framework/util/Utils.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
-import type { OtherFeeBillDto } from "@/application/model/dto/OtherFeeBillDto.ts";
+import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
 import XEUtils from "xe-utils/ctor";
 
-const grid = useDataGrid<OtherFeeBillDto>();
-const params = useDataGridParams<OtherFeeBillQuery>({});
-const editor = useDataEditor<OtherFeeBillDto>();
+const grid = useDataGrid<OtherFeeDto>();
+const params = useDataGridParams<OtherFeeQuery>({});
+const editor = useDataEditor<OtherFeeDto>();
 const userOptions = ref<DingUserDto[]>([]);
 const userLoading = ref(false);
 
-const getPayeeName = (row: OtherFeeBillDto): string | undefined => {
+const getPayeeName = (row: OtherFeeDto): string | undefined => {
   const payeeType = row.payeeType;
   if (payeeType === PayeeType.SUPPLIER.name) return row.supplierName;
   if (payeeType === PayeeType.FACTORY.name) return row.factoryName;
@@ -218,7 +218,7 @@ const query = async (reset = false) => {
   try {
     reset && params.reset();
     grid.startLoading();
-    const result = await otherFeeBillApi.query(params.query, grid.pagination);
+    const result = await otherFeeApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
@@ -227,17 +227,17 @@ const query = async (reset = false) => {
 
 const handleCreate = () => {
   editor.edit({
-    status: OtherFeeBillStatus.DRAFT.name,
+    status: OtherFeeStatus.DRAFT.name,
     payeeType: PayeeType.SUPPLIER.name,
     currency: SystemConsts.currency_usd,
-  } as OtherFeeBillDto);
+  } as OtherFeeDto);
 };
 
-const handleEdit = async (row: OtherFeeBillDto) => {
+const handleEdit = async (row: OtherFeeDto) => {
   if (!row?.id) return;
   editor.open();
   try {
-    const detail = await otherFeeBillApi.getById(row.id);
+    const detail = await otherFeeApi.getById(row.id);
     editor.edit(detail);
   } catch (e) {
     editor.addError(e as Error);
@@ -245,15 +245,15 @@ const handleEdit = async (row: OtherFeeBillDto) => {
   }
 };
 
-const handleCopy = (row: OtherFeeBillDto) => {
+const handleCopy = (row: OtherFeeDto) => {
   try {
-    const copy = XEUtils.clone(row, true) as OtherFeeBillDto;
+    const copy = XEUtils.clone(row, true) as OtherFeeDto;
     delete copy.id;
     delete copy.version;
     copy.no = undefined;
     copy.createAt = undefined;
     copy.updateAt = undefined;
-    copy.status = OtherFeeBillStatus.DRAFT.name;
+    copy.status = OtherFeeStatus.DRAFT.name;
     editor.edit(copy);
   } catch (e) {
     editor.addError(e as Error);
@@ -263,7 +263,7 @@ const handleCopy = (row: OtherFeeBillDto) => {
 const handleSave = async () => {
   try {
     editor.startWriting();
-    const saved = await otherFeeBillApi.save(editor.data as OtherFeeBillDto);
+    const saved = await otherFeeApi.save(editor.data as OtherFeeDto);
     editor.merge(saved);
     editor.addSuccess("费用登记已保存");
     await query();
@@ -277,12 +277,12 @@ const handleSubmitted = async () => {
   await query();
 };
 
-const handleDelete = async (row: OtherFeeBillDto) => {
+const handleDelete = async (row: OtherFeeDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定删除该费用登记？");
   try {
     editor.startWriting();
-    await otherFeeBillApi.delete(row.id);
+    await otherFeeApi.delete(row.id);
     editor.addWarning("费用登记已删除");
     await query();
   } finally {
@@ -290,12 +290,12 @@ const handleDelete = async (row: OtherFeeBillDto) => {
   }
 };
 
-const handleSubmit = async (row: OtherFeeBillDto) => {
+const handleSubmit = async (row: OtherFeeDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定提交该费用登记？");
   try {
     editor.startWriting();
-    const res = await otherFeeBillApi.submit(row.id);
+    const res = await otherFeeApi.submit(row.id);
     editor.merge(res);
     editor.addSuccess("费用登记已提交");
     await query();

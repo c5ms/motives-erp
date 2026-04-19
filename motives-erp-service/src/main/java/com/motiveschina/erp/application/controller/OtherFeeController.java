@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.OtherFeeBillDto;
-import com.motiveschina.erp.application.model.query.OtherFeeBillQuery;
-import com.motiveschina.erp.application.service.OtherFeeBillService;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
+import com.motiveschina.erp.application.model.query.OtherFeeQuery;
+import com.motiveschina.erp.application.service.OtherFeeService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,39 +25,39 @@ import java.util.Optional;
 @RestController
 @Tag(name = "费用登记", description = "费用登记管理接口")
 @RequiredArgsConstructor
-public class OtherFeeBillController {
+public class OtherFeeController {
 
-    private final OtherFeeBillService otherFeeBillService;
+    private final OtherFeeService otherFeeService;
 
     @Operation(summary = "保存费用登记单")
-    @PostMapping("billFee.save")
-    public OtherFeeBillDto save(@Validated @RequestBody OtherFeeBillDto dto) {
-        return otherFeeBillService.save(dto);
+    @PostMapping("otherFee.save")
+    public OtherFeeDto save(@Validated @RequestBody OtherFeeDto dto) {
+        return otherFeeService.save(dto);
     }
 
     @Operation(summary = "删除费用登记单")
     @PostMapping("billFee.delete")
     public void delete(@Parameter(description = "ID") @RequestParam("id") Long id) {
-        otherFeeBillService.delete(id);
+        otherFeeService.delete(id);
     }
 
     @Operation(summary = "提交费用登记单")
     @PostMapping("billFee.submit")
-    public OtherFeeBillDto submit(@Parameter(description = "ID") @RequestParam("id") Long id) {
-        return otherFeeBillService.submit(id);
+    public OtherFeeDto submit(@Parameter(description = "ID") @RequestParam("id") Long id) {
+        return otherFeeService.submit(id);
     }
 
     @Operation(summary = "根据ID获取费用登记单")
     @GetMapping("billFee.getById")
-    public Optional<OtherFeeBillDto> getById(@Parameter(description = "ID") @RequestParam("id") Long id) {
-        return otherFeeBillService.getById(id);
+    public Optional<OtherFeeDto> getById(@Parameter(description = "ID") @RequestParam("id") Long id) {
+        return otherFeeService.getById(id);
     }
 
     @Operation(summary = "分页查询费用登记单")
-    @GetMapping("billFee.query")
-    public PageResult<OtherFeeBillDto> query(@ParameterObject OtherFeeBillQuery query,
+    @GetMapping("otherFee.query")
+    public PageResult<OtherFeeDto> query(@ParameterObject OtherFeeQuery query,
                                         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
-        var page = otherFeeBillService.query(query, pageable);
+        var page = otherFeeService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 }

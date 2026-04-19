@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.OtherFeeBillDto;
-import com.motiveschina.erp.domain.financial.OtherFeeBill;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
+import com.motiveschina.erp.domain.financial.OtherFee;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -14,22 +14,22 @@ import org.springframework.stereotype.Component;
 /**
  * 其他费用单据 DTO 转换器
  * 
- * 将 OtherFeeBill 实体转换为 OtherFeeBillDto，
+ * 将 OtherFee 实体转换为 OtherFeeDto，
  * 包含关联实体（付款方公司、收款方、业务人员等）的信息填充。
  */
 @Component
 @RequiredArgsConstructor
-public class OtherFeeBillConverter {
+public class OtherFeeConverter {
 
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
 
-    public OtherFeeBillDto toDto(OtherFeeBill entity) {
+    public OtherFeeDto toDto(OtherFee entity) {
         if (entity == null) {
             return null;
         }
-        var dto = new OtherFeeBillDto();
+        var dto = new OtherFeeDto();
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());

@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.financial.OtherFeeBillStatus;
+import com.motiveschina.erp.domain.financial.OtherFeeStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
 @Schema(description = "费用登记查询条件")
-public class OtherFeeBillQuery {
+public class OtherFeeQuery {
 
     @Schema(description = "单据编号")
     private String no;
@@ -16,7 +16,7 @@ public class OtherFeeBillQuery {
     private String feeType;
 
     @Schema(description = "状态")
-    private OtherFeeBillStatus status;
+    private OtherFeeStatus status;
 
     @Schema(description = "收款方类型")
     private PayeeType payeeType;

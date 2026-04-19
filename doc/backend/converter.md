@@ -1,6 +1,8 @@
 # Converter 设计
 
 > **应用场景**：实现实体↔DTO 转换、挂 $action 权限、补平外键字段
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 

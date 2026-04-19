@@ -1,6 +1,8 @@
 # Manager 设计
 
 > **应用场景**：封装跨模块协调逻辑
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 

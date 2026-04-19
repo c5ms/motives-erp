@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
  * 其他费用单据数据访问接口
  */
 @Repository
-public interface OtherFeeBillRepository extends DomainRepository<OtherFeeBill, Long> {
+public interface OtherFeeRepository extends DomainRepository<OtherFee, Long> {
 }
 

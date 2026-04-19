@@ -1,4 +1,4 @@
-export interface OtherFeeBillDto {
+export interface OtherFeeDto {
   id?: number;
   version?: number;
   createAt?: string;
