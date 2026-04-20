@@ -1,11 +1,11 @@
 import type { StyleVo } from '@/application/model/vo/StyleVo'
 import type { MaterialVo } from '@/application/model/vo/MaterialVo'
-import type { DeclarationElementType } from '@/application/model/enums/DeclarationElementType'
+import DeclarationElementType from '@/application/model/enums/DeclarationElementType'
 
 export interface DeclarationElementDto {
   id?: number
   version?: number
-  type?: DeclarationElementType
+  type?: string
   styleId?: number
   style?: StyleVo
   materialId?: number

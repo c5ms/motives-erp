@@ -172,7 +172,7 @@ async function handleSave() {
 }
 
 async function handleSubmit() {
-  if (!props.id || !canSubmit) return;
+  if (!props.id || !canSubmit.value) return;
   await notifier.messageConfirm("确认提交该调厂申请？提交后需填写完整目标信息方可提交。");
   try {
     isSubmitting.value = true;
@@ -185,7 +185,7 @@ async function handleSubmit() {
 }
 
 async function handleRevoke() {
-  if (!props.id || !canRevoke) return;
+  if (!props.id || !canRevoke.value) return;
   await notifier.messageConfirm("确认撤销该调厂申请？");
   try {
     isRevoking.value = true;
@@ -198,7 +198,7 @@ async function handleRevoke() {
 }
 
 async function handleDelete() {
-  if (!props.id || !canDelete) return;
+  if (!props.id || !canDelete.value) return;
   await notifier.messageConfirm("确认删除该调厂申请吗？");
   try {
     isDeleting.value = true;

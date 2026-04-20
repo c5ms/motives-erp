@@ -3,7 +3,8 @@ import type { DeliveryBookingSettlementDto } from "@/application/model/dto/Deliv
 import type { DeliveryBookingSettlementQuery } from "@/application/model/query/DeliveryBookingSettlementQuery";
 import type { DeliveryBookingSettlementFeeDto } from "@/application/model/dto/DeliveryBookingSettlementFeeDto";
 import type { PageQuery, PageResult } from "@/framework/util/Query";
-import type { DeliveryBookingFee } from "@/application/model/dto/DeliveryBookingFeeDto";
+import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 
 const deliveryBookingSettlementApi = {
   query(params: DeliveryBookingSettlementQuery, page: PageQuery) {
@@ -35,7 +36,7 @@ const deliveryBookingSettlementApi = {
   },
 
   availableFees(settlementId: number) {
-    return client.get<DeliveryBookingFee[]>('deliveryBookingSettlement.availableFees', { settlementId })
+    return client.get<DeliveryBookingFeeDto[]>('deliveryBookingSettlement.availableFees', { settlementId })
   },
 
   addFees(settlementId: number, feeIds: number[]) {
@@ -52,6 +53,10 @@ const deliveryBookingSettlementApi = {
 
   addCustomFee(settlementId: number, command: { feeType: string; expectedAmount?: number; actualAmount?: number; remark?: string }) {
     return client.post<DeliveryBookingSettlementDto>(`deliveryBookingSettlement.addCustomFee?settlementId=${settlementId}`, command)
+  },
+
+  shipments(settlementId: number) {
+    return client.get<BulkShipmentDto[]>(`deliveryBookingSettlement.shipments?settlementId=${settlementId}`)
   }
 };
 

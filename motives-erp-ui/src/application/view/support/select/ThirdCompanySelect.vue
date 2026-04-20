@@ -99,7 +99,7 @@ const select = (item: ThirdCompanyDto | null) => {
   }
   modelValue.value = item.id
   selected.value = item
-  display.value = item.shortName || item.name
+  display.value = item.shortName || item.name || ''
   emits('select', item)
 }
 

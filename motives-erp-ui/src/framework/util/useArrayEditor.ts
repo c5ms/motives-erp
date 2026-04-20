@@ -48,7 +48,7 @@ interface useArrayEditorReturn<T> {
 
 export function useArrayEditor<T>(items: MaybeRef<T[]>) {
   let originalItems = [] as T[];
-  let editableItems = reactive([]) as EditableItem<T>[]
+  const editableItems = reactive([]) as EditableItem<T>[]
 
   const markChanged = (item: MaybeRef<EditableItem<T>>) => {
     item = toValue(item)

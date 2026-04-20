@@ -73,7 +73,7 @@ export class AuthStore extends AbstractStore {
 
 }
 
-let authentication = reactive(new AuthStore()) as AuthStore
+const authentication = reactive(new AuthStore()) as AuthStore
 
 export function useAuthentication() {
   return authentication;

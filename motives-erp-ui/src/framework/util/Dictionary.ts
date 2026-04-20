@@ -41,7 +41,7 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromObject(obj: Object | null | undefined): Dictionary {
+  public static fromObject(obj: object | null | undefined): Dictionary {
     const entries: DictionaryEntry[] = []
     if (obj == null) {
       return new Dictionary(entries)
@@ -63,7 +63,7 @@ export class Dictionary {
   constructor(entries: DictionaryEntry[]) {
     this._store = new Map<string, DictionaryEntry>();
     this._entries = entries;
-    for (let entry of entries) {
+    for (const entry of entries) {
       this._store.set(entry.code, entry)
     }
   }

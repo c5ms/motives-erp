@@ -300,8 +300,8 @@ const handleSaveItems = async () => {
   if (!props.contractId) return
   const payload = items.value.filter(row => row.id != null).map(row => ({
     id: row.id,
-    scheduleQty: row.scheduleQty != null && row.scheduleQty !== '' ? Number(row.scheduleQty) : null,
-    unitPrice: row.unitPrice != null && row.unitPrice !== '' ? Number(row.unitPrice) : null,
+    scheduleQty: row.scheduleQty != null  ? Number(row.scheduleQty) : null,
+    unitPrice: row.unitPrice != null  ? Number(row.unitPrice) : null,
     currency: row.currency || null,
     deliveryDate: row.deliveryDate || null
   }))

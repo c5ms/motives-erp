@@ -9,11 +9,11 @@ class BizDictionaryLoader {
     // 后台所有业务字典
     const remoteDictionaries = await bizDictApi.listAll()
     const defines = new Map<string, Dictionary>();
-    for (let [_, value] of Object.entries(BizDictionary)) {
+    for (const [_, value] of Object.entries(BizDictionary)) {
       defines.set(value.schema?.code!, value)
     }
 
-    for (let remoteDictionary of remoteDictionaries) {
+    for (const remoteDictionary of remoteDictionaries) {
       if (remoteDictionary.status !== BizDictStatus.ENABLED.name) {
         continue;
       }

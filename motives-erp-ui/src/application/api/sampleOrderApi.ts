@@ -3,7 +3,8 @@ import type { SampleOrderDto } from "@/application/model/dto/SampleOrderDto"
 import type { SampleOrderDeliveryDto } from "@/application/model/dto/SampleOrderDeliveryDto"
 import type { SampleOrderReceiptDto } from "@/application/model/dto/SampleOrderReceiptDto"
 import type { SampleOrderQuery } from "@/application/model/query/SampleOrderQuery"
-import type {SampleOrderChargeDto, SampleOrderItemDto} from "@/application/model/dto/SampleOrderDto.ts";
+import type {SampleOrderChargeDto} from "@/application/model/dto/SampleOrderChargeDto.ts";
+import type {SampleOrderItemDto} from "@/application/model/dto/SampleOrderItemDto.ts";
 import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
 
 const sampleOrderApi = {

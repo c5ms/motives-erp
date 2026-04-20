@@ -32,7 +32,7 @@ import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 const props = withDefaults(
   defineProps<{
-    modelValue: String | Array<String> | null | undefined,
+    modelValue: string | Array<string> | null | undefined,
     multiple?: boolean,
     showDetail?: boolean,
     dictionary: Dictionary,

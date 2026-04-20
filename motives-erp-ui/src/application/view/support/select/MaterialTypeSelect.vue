@@ -6,6 +6,10 @@ import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import XEUtils from "xe-utils/ctor";
 import type {MaterialTypeDto} from "@/application/model/dto/MaterialTypeDto";
 
+interface MaterialTypeTreeNode extends MaterialTypeDto {
+  children?: MaterialTypeTreeNode[];
+}
+
 const props = withDefaults(
   defineProps<{
     modelValue?: string | null;
@@ -26,7 +30,7 @@ const emit = defineEmits<{
 
 const materialTypeCascaderOptions = ref<any[]>([]);
 
-const ensureCode = (nodes: MaterialTypeDto[]): void => {
+const ensureCode = (nodes: MaterialTypeTreeNode[]): void => {
   nodes.forEach((n) => {
     if (n.code == null && n.id != null) n.code = String(n.id);
     if (n.children?.length) ensureCode(n.children);

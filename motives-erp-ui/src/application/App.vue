@@ -16,7 +16,7 @@
 
   <div class="flex flex-col h-full w-full  cursor-default" v-if="visibles.main">
     <el-config-provider :locale="zhCn" :size="size">
-      <app-layout :menus="application.menus as Array<Menu>" :subject="auth.subject">
+      <app-layout :menus="application.menus as Array<Menu>">
         <template #menuHeader>
           <div class="flex items-center space-x-4">
             <div class="app-logo">

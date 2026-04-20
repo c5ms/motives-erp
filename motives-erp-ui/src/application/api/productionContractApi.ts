@@ -58,10 +58,10 @@ const productionContractApi = {
     return client.post<ProductionContractDto>(`productionContract.regenerateContract?contractId=${contractId}`)
   },
 
-  updateItems(contractId: number, items: ProductionScheduleDto[]) {
+  updateItems(contractId: number, items: { id?: number; scheduleQty?: number | null; unitPrice?: number | null; currency?: string | null; deliveryDate?: string | null }[]) {
     return client.post<ProductionContractDto>(`productionContract.updateItems?contractId=${contractId}`, items.map(item => ({
       id: item.id,
-      quantity: item.quantity,
+      scheduleQty: item.scheduleQty,
       unitPrice: item.unitPrice,
       currency: item.currency,
       deliveryDate: item.deliveryDate

@@ -12,7 +12,7 @@ import {Dictionary, type DictionaryEntry, type DictionaryType} from "@/framework
 import AppTag from "@/framework/component/AppTag.vue";
 
 const props = withDefaults(defineProps<{
-  dictionary?: Dictionary | Array<DictionaryEntry> | Object | null,
+  dictionary?: Dictionary | Array<DictionaryEntry> | object | null,
   value?: string | null | undefined,
   showValue?: boolean,
   plain?: boolean,

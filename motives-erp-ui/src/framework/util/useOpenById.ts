@@ -9,7 +9,7 @@ export function useOpenById(option: UseRouteIdOption = {}) {
   const id = useRouteQuery<number | undefined>('id', undefined, {mode: 'push', transform: (value) => parseInt(value + "")})
 
   const openById = (aId: number | string | undefined) => {
-    if (!!aId) {
+    if (aId) {
       id.value = parseInt(aId! + "")
     } else {
       id.value = undefined

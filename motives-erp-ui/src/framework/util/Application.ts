@@ -46,7 +46,7 @@ export class Application {
     if (permissions.includes('any')) {
       return true
     }
-    for (let menu of this._menus) {
+    for (const menu of this._menus) {
       menu.children?.forEach(child => {
         child.isForbidden = child.permission ? permissions.indexOf(child.permission.code) < 0 : false
       })
@@ -117,7 +117,7 @@ export class Application {
       }
     }
 
-    for (let group of menus) {
+    for (const group of menus) {
       if (group.children) {
         group.children.forEach(child => processMenu(group, child))
       }

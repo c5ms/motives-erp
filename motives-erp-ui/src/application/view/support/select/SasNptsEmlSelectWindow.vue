@@ -31,8 +31,8 @@
             <el-table-column label="手册编号" prop="emlNo" width="150" :formatter="appGridFormatter.link(handleSelectEml)"/>
             <el-table-column label="手册类型" prop="emlType" width="100"/>
             <el-table-column label="经营单位" prop="bizopEtpsNm" min-width="200" show-overflow-tooltip/>
-            <el-table-column label="申报日期" prop="dclTime" width="110" :formatter="appGridFormatter.date()"/>
-            <el-table-column label="有效期" prop="validDate" width="110" :formatter="appGridFormatter.date()"/>
+            <el-table-column label="申报日期" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+            <el-table-column label="有效期" prop="validDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
             <el-table-column label="主管海关" prop="masterCus" width="100"/>
             <el-table-column label="监管方式" prop="supvMode" width="100"/>
             <el-table-column label="进出口岸" prop="impexpPort" width="120"/>
@@ -56,6 +56,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import sasNptsEmlApi from "@/application/api/sasNptsEmlApi.ts";
 import type {SasNptsEmlHeadDto} from "@/application/model/dto/SasNptsEmlHeadDto";
 import type {SasNptsEmlQuery} from "@/application/model/query/SasNptsEmlQuery";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 const emits = defineEmits<{
   change: [eml: SasNptsEmlHeadDto | null]
