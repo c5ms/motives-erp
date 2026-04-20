@@ -48,6 +48,8 @@
 | ❌ 加 `@Transactional` | 事务由 Service 控制 |
 | ❌ 接收 DTO 作为参数 | 使用领域对象 |
 | ❌ 返回 DTO | 返回领域对象或 void |
+| ✅ 同步更新多维度 | 更新汇总数据时，先更新明细维度，再汇总 |
+| ✅ 聚合方向一致 | 细粒度 → 粗粒度，避免反向计算 |
 | ✅ 方法命名表达业务动作 | `createScheduleForOrder` 而非 `request` |
 | ✅ 业务规则判断放 Manager | 参数格式校验放 Service |
 

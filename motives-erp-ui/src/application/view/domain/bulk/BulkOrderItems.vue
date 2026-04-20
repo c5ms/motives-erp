@@ -23,6 +23,12 @@
         <span v-else>-</span>
       </el-table-column>
       <el-table-column align="right" label="总数量" prop="item.totalQuantity" width="80"/>
+      <el-table-column align="center" label="排产" width="80" v-slot="{row}">
+        <span :class="getSkuProgressClass(row.item)">{{ row.item.scheduledQty ?? 0 }}/{{ row.item.totalQuantity ?? 0 }}</span>
+      </el-table-column>
+      <el-table-column align="center" label="偏差" width="80" v-slot="{row}">
+        <span :class="getSkuVarianceClass(row.item)">{{ getSkuVariance(row.item) }}</span>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率 (%)" prop="item.additionalRate" width="90"/>
       <el-table-column v-slot="{row}" align="center" label="样品" width="80">
         <rich-cell-checkbox v-model="row.item.isSample" :is-editing="row.isEditing && bulkOrder.$action?.edit" @change="() => onIsSampleChange(row)"/>
@@ -224,4 +230,31 @@ const handleCartesianConfirm = (sizes: string[]) => {
   })
   Notifier.messageSuccess(`已添加${sizes.length}个订单明细项`)
 }
+
+const getSkuProgressClass = (item: BulkOrderItemDto): string => {
+  const scheduled = item.scheduledQty ?? 0;
+  const ordered = item.totalQuantity ?? 0;
+  if (ordered === 0) return '';
+  const rate = scheduled / ordered;
+  if (rate >= 1) return 'text-green-600 font-bold';
+  if (rate >= 0.5) return 'text-yellow-600 font-bold';
+  return 'text-red-600 font-bold';
+};
+
+const getSkuVariance = (item: BulkOrderItemDto): string => {
+  const scheduled = item.scheduledQty ?? 0;
+  const ordered = item.totalQuantity ?? 0;
+  const diff = scheduled - ordered;
+  if (diff === 0) return '';
+  return diff > 0 ? `+${diff}` : `${diff}`;
+};
+
+const getSkuVarianceClass = (item: BulkOrderItemDto): string => {
+  const scheduled = item.scheduledQty ?? 0;
+  const ordered = item.totalQuantity ?? 0;
+  const diff = scheduled - ordered;
+  if (diff === 0) return 'text-gray-400';
+  if (diff > 0) return 'text-red-500 font-bold';
+  return 'text-yellow-600 font-bold';
+};
 </script>

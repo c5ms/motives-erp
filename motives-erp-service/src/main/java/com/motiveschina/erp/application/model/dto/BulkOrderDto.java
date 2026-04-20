@@ -201,6 +201,12 @@ public class BulkOrderDto {
     @Schema(description = "发货完成状态")
     private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
 
+    @Schema(description = "已排产数量")
+    private Integer scheduledQty = 0;
+
+    @Schema(description = "未排产数量")
+    private Integer unscheduledQty = 0;
+
     @Schema(description = "排产 ID")
     private Long productionScheduleId;
 
@@ -238,6 +244,14 @@ public class BulkOrderDto {
 
         @Schema(description = "总数量")
         private Integer totalQuantity;
+
+
+        @Schema(description = "已排产数量")
+        private Integer scheduledQty = 0;
+
+
+        @Schema(description = "未排产数量")
+        private Integer unscheduledQty = 0;
 
 
         @Schema(description = "备注")

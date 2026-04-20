@@ -65,6 +65,8 @@ export interface BulkOrderDto {
   scheduleStatus?: string;
   productionStatus?: string;
   deliveryStatus?: string;
+  scheduledQty?: number;
+  unscheduledQty?: number;
   productionScheduleId?: number;
   scheduleSummary?: BulkOrderScheduleSummary;
 }

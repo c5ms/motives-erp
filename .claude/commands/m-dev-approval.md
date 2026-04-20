@@ -130,37 +130,16 @@ public enum XxxStatus implements DomainEnum {
 
 #### 3.3 状态流转图
 
-```
-                    ┌─────────────────────────────────────────┐
-                    │                                         │
-                    ▼                                         │
-              ┌─────────┐      保存       ┌─────────┐         │
-              │  DRAFT  │ ───────────────▶│  DRAFT  │         │
-              │ (草稿)  │◀───────────────│ (草稿)  │         │
-              └────┬────┘                 └─────────┘         │
-                   │                                           │
-                   │ 提交审批                                  │ 删除
-                   ▼                                           │
-              ┌─────────┐                                     │
-              │ REVIEW  │                                     │
-              │(审批中) │                                     │
-              └────┬────┘                                     │
-                   │                                           │
-         ┌─────────┼─────────┐                               │
-         │                   │                               │
-         │ 审批通过          │ 审批驳回/撤回                  │
-         ▼                   ▼                               │
-    ┌───────────┐       ┌─────────┐                          │
-    │ EFFECTIVE │       │ REFUSE  │                          │
-    │ (已生效)  │       │(已驳回) │                          │
-    └───────────┘       └────┬────┘                          │
-                              │                               │
-                              │ 重新提交                      │
-                              ▼                               │
-                         ┌─────────┐                          │
-                         │ REVIEW  │──────────────────────────┘
-                         │(审批中) │
-                         └─────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: 创建单据
+    DRAFT --> DRAFT: 保存
+    DRAFT --> REVIEW: 提交审批
+    DRAFT --> [*]: 删除
+    REVIEW --> EFFECTIVE: 审批通过
+    REVIEW --> REFUSE: 审批驳回/撤回
+    REFUSE --> REVIEW: 重新提交
+    EFFECTIVE --> [*]: 终态
 ```
 
 #### 3.4 实体状态方法（参考现有案例）
@@ -213,91 +192,35 @@ public void refuse() {
 
 #### 4.1 核心架构图
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              应用层 (Application)                            │
-│  ┌──────────────┐   ┌───────────────────┐   ┌────────────────────────────┐ │
-│  │ XxxService   │   │ XxxController     │   │ XxxReviewHandler           │ │
-│  │              │   │                   │   │                            │ │
-│  │ review()     │   │ REST API 入口     │   │ supports(domain)           │ │
-│  │ revoke()     │   │                   │   │ supports(approval)         │ │
-│  └──────┬───────┘   └───────────────────┘   │ startReview()              │ │
-│         │                                   │ handleResult()             │ │
-│         │                                   │ revokeReview()  ← 新增      │ │
-│         │                                   └─────────────┬──────────────┘ │
-│         │                                                 │                │
-│         ▼                                                 │                │
-│  ┌──────────────────┐                                    │                │
-│  │ ReviewManager    │◀───────────────────────────────────┘                │
-│  │                  │                                                     │
-│  │ startReview()    │                                                     │
-│  │ revokeReview()   │← 新增                                                │
-│  │ refreshReview()  │                                                     │
-│  └────────┬─────────┘                                                     │
-└───────────┼─────────────────────────────────────────────────────────────────┘
-            │
-            │ startProcessInstance() / revokeProcessInstance()
-            ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              钉钉平台 (DingTalk)                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                      钉钉审批流程                                      │  │
-│  │                                                                      │  │
-│  │   发起审批 ──▶ 审批人1 ──▶ 审批人2 ──▶ ... ──▶ 审批结果               │  │
-│  └──────────────────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────────────┘
-            │
-            │ 回调通知
-            ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              领域层 (Domain)                                 │
-│  ┌────────────────────┐   ┌────────────────────┐   ┌────────────────────┐ │
-│  │ 业务实体            │   │ DingApproval       │   │ DingApproval       │ │
-│  │ (含status字段)      │   │ (审批实例)          │   │ BasicInfo           │ │
-│  │                    │   │                    │   │                    │ │
-│  │ review()           │   │ processInstanceId  │   │ name               │ │
-│  │ effective()        │   │ status             │   │ no                 │ │
-│  │ refuse()           │   │ result             │   │                    │ │
-│  │ revoke()           │   │                    │   │                    │ │
-│  └────────────────────┘   └────────────────────┘   └────────────────────┘ │
-│           ▲                        │                        ▲             │
-│           │                        │                        │             │
-│           └────────────────────────┴────────────────────────┘             │
-│                        审批关联关系                                          │
-└─────────────────────────────────────────────────────────────────────────────┘
-
-调用链路：
-  
-  【发起审批】
-  Service.review() ──▶ ReviewManager.startReview() ──▶ Handler.startReview() ──▶ DingClient.startProcessInstance()
-                                                                                                    │
-                                                                                                    ▼
-                                                                                               钉钉审批流程
-                                                                                                    │
-                                                                                                    ▼
-  【审批通过回调】
-  BusinessEntity.effective() ◀── XxxManager.effectiveContract() ◀── Handler.handleResult() ◀── ReviewManager.refreshReview()
-  
-  【撤回/撤销】
-  Service.revoke() ──▶ ReviewManager.revokeReview() ──▶ Handler.revokeReview() ──▶ if(REVIEW) entity.refuse()
-                                                          └─────────────────────────└─▶ if(EFFECTIVE) XxxManager.revokeContract()
+```mermaid
+flowchart TD
+    subgraph Application["应用层"]
+        Service["XxxService"]
+        Controller["XxxController"]
+        ReviewHandler["XxxReviewHandler"]
+        DingClient["DingClient"]
+    end
+    
+    subgraph Domain["领域层"]
+        BusinessEntity["业务实体<br/>（含status字段）"]
+        DingApproval["DingApproval<br/>（审批实例）"]
+        DingApprovalBasicInfo["DingApprovalBasicInfo"]
+    end
+    
+    subgraph DingTalk["钉钉平台"]
+        DingProcess["钉钉审批流程"]
+    end
+    
+    Service -->|"submit()"| ReviewHandler
+    ReviewHandler -->|"startReview()"| DingClient
+    DingClient -->|"startProcessInstance()"| DingProcess
+    
+    DingProcess -->|"回调"| DingClient
+    DingClient -->|"handleResult()"| ReviewHandler
+    ReviewHandler -->|"更新状态"| BusinessEntity
 ```
 
-#### 4.2 架构规则（必读）
-
-| 层级 | 职责 | 可调用 | 禁止调用 |
-|------|------|--------|---------|
-| **Service** | 委托、事务控制 | Repository、Manager、ReviewManager | DingClient、DingApprovalRepository |
-| **ReviewManager** | 统一调度审批操作 | DingClient、DingApprovalRepository、Handler | Service、Manager |
-| **ReviewHandler** | 状态判断 + 业务分发 | Manager、Repository | DingClient |
-| **Manager** | 业务逻辑核心 | Repository、Domain | Service、Handler |
-
-**核心原则**：
-1. 所有审批操作必须通过 ReviewManager
-2. Handler 负责 状态判断，Service 只负责委托
-3. Manager 负责 业务处理（effectiveContract、revokeContract）
-
-#### 4.3 接口清单
+#### 4.2 接口清单
 
 | 接口类型 | 接口命名 | 路由 | 作用 | 参考文档 |
 |---------|---------|------|------|---------|
@@ -308,94 +231,31 @@ public void refuse() {
 | 提交 | xxx.submit | POST | 提交审批 | controller.md |
 | 撤回 | xxx.revoke | POST | 撤回审批 | controller.md |
 
-#### 4.3 ReviewHandler 实现要点（三个核心方法）
+#### 4.3 ReviewHandler 实现要点（参考现有案例）
 
-| 方法 | 职责 | 触发场景 | 实现要点 |
+| 组件 | 职责 | 关键方法 | 参考案例 |
 |------|------|---------|---------|
-| `supports(domain)` | 判断能否发起审批 | Service.review() | `return domain instanceof Xxx;` |
-| `supports(approval)` | 判断能否处理回调 | 钉钉回调 | `return BUSINESS_TYPE.equals(approval.getBasicInfo().getName());` |
-| `startReview()` | 发起审批 | Service.review() | 构建 FormValues + 调用 DingClient |
-| `handleResult()` | 处理审批回调 | 钉钉回调 | 调用 Manager.effectiveContract() |
-| `revokeReview()` | 撤回审批 | Service.revoke() | **状态判断** + REVIEW→refuse / EFFECTIVE→Manager.revokeContract |
+| `supports(domain)` | 判断能否发起审批 | `return domain instanceof Xxx;` | MaterialPurchaseContractReviewHandler |
+| `supports(approval)` | 判断能否处理回调 | `return BUSINESS_TYPE.equals(approval.getBasicInfo().getName());` | 同上 |
+| `startReview()` | 发起审批 | 构建 FormValues + 调用 DingClient | 同上 |
+| `handleResult()` | 处理回调 | 加载业务实体 + 状态流转 | 同上 |
 
-**revokeReview 方法示例**（状态判断在 Handler 中）：
-
-```java
-@Override
-public void revokeReview(Xxx entity, DingApproval approval) {
-    if (entity.getStatus() == XxxStatus.REVIEW) {
-        entity.refuse();
-        repository.save(entity);
-    } else if (entity.getStatus() == XxxStatus.EFFECTIVE) {
-        xxxManager.revokeContract(entity);
-    } else {
-        throw BusinessException.of("只有审批中或已生效可撤销");
-    }
-}
-```
-
-#### 4.4 Manager 业务方法（新增）
-
-| 方法 | 职责 | 触发场景 |
-|------|------|---------|
-| `effectiveContract()` | 审批通过生效 | Handler.handleResult() |
-| `revokeContract()` | 撤销合同 | Handler.revokeReview() |
-
-**Manager 方法示例**：
-
-```java
-public void effectiveContract(Xxx entity) {
-    entity.effective();
-    repository.save(entity);
-    // 业务生效操作
-    generateContractFile(entity);
-    syncRelatedData(entity);
-}
-
-public void revokeContract(Xxx entity) {
-    entity.revoke();
-    repository.save(entity);
-    // 业务回退操作
-    syncRelatedData(entity);
-}
-```
-
-#### 4.5 Service 方法（只负责委托）
-
-**重要**：Service 不做状态判断，只负责委托
-
-```java
-public XxxDto review(Long id) {
-    var entity = repository.require(id);
-    reviewManager.startReview(entity);  // ✓ 委托给 ReviewManager
-    repository.save(entity);
-    return converter.toDto(entity);
-}
-
-public XxxDto revoke(Long id) {
-    var entity = repository.require(id);
-    reviewManager.revokeReview(entity);  // ✓ 委托给 ReviewManager
-    return converter.toDto(entity);
-}
-```
-
-#### 4.6 代码结构要素清单
+#### 4.4 代码结构要素清单
 
 | 层级 | 文件 | 操作类型 | 说明 | 参考文档 |
 |------|------|---------|------|---------|
-| Domain | Xxx.java | 新增/修改 | 主实体定义（状态方法：review/effective/refuse/revoke） | entity.md |
-| Domain | XxxStatus.java | 新增/修改 | 状态枚举：DRAFT/REVIEW/EFFECTIVE/REFUSE/REVOKED | entity.md |
+| Domain | Xxx.java | 新增/修改 | 主实体定义（状态方法） | entity.md |
+| Domain | XxxStatus.java | 新增/修改 | 状态枚举：DRAFT/REVIEW/REFUSE/EFFECTIVE | entity.md |
 | Domain | XxxEntry.java | 新增（如有明细） | 明细实体 | entity.md |
 | Application | XxxDto.java | 新增/修改 | DTO | model.md |
 | Application | XxxQuery.java | 新增/修改 | 查询对象 | model.md |
 | Application | XxxAction.java | 新增 | Action 权限 | model.md |
-| Application | XxxActionChecker.java | 新增 | 权限检查（按状态判断） | model.md |
-| Application | XxxService.java | 新增/修改 | Service（review、revoke 方法，只委托） | service.md |
-| Application | XxxController.java | 新增/修改 | Controller（xxx.review/revoke） | controller.md |
+| Application | XxxService.java | 新增/修改 | Service（含 submit、revoke 方法） | service.md |
+| Application | XxxController.java | 新增/修改 | Controller（xxx.submit/revoke） | controller.md |
 | Application | XxxConverter.java | 新增/修改 | 转换器 | converter.md |
 | Application | XxxRepository.java | 新增/修改 | Repository | query.md |
-| Application | XxxManager.java | 新增/修改 | Manager（effectiveContract、revokeContract 方法） | service.md |
-| Application | XxxReviewHandler.java | 新增 | 审批处理器（startReview + handleResult + revokeReview） | approval-flow.md |
+| Application | XxxReviewHandler.java | 新增 | 审批处理器 | approval-flow.md |
+| Application | XxxActionChecker.java | 新增 | 权限检查（按状态判断） | approval-flow.md |
 
 **等待用户确认后进入步骤5。**
 
@@ -405,93 +265,47 @@ public XxxDto revoke(Long id) {
 
 #### 5.1 完整业务流程图
 
-```
-                              ┌───────────────────┐
-                              │   用户创建单据     │
-                              └─────────┬─────────┘
-                                        │
-                                        ▼
-                              ┌───────────────────┐
-                              │   填写表单数据     │
-                              └─────────┬─────────┘
-                                        │
-                                        ▼
-                              ┌───────────────────┐
-                              │    操作选择        │
-                              └─────────┬─────────┘
-                                        │
-                    ┌───────────────────┼───────────────────┐
-                    │                                       │
-                    │ 保存                                  │ 提交
-                    ▼                                       ▼
-          ┌─────────────────┐                     ┌─────────────────┐
-          │ 保存为草稿       │                     │   提交审批       │
-          │    DRAFT        │                     │    REVIEW       │
-          └────────┬────────┘                     └────────┬────────┘
-                   │                                       │
-                   │                                       ▼
-                   │                             ┌─────────────────┐
-                   │                             │  钉钉审批流程    │
-                   │                             └────────┬────────┘
-                   │                                      │
-                   │                       ┌──────────────┼──────────────┐
-                   │                       │              │              │
-                   │                       │ 通过         │ 驳回         │ 撤回
-                   │                       ▼              ▼              ▼
-                   │             ┌───────────────┐ ┌───────────┐ ┌───────────┐
-                   │             │  审批通过      │ │ 审批驳回   │ │  已撤回   │
-                   │             │  EFFECTIVE    │ │  REFUSE   │ │  REFUSE   │
-                   │             └───────┬───────┘ └─────┬─────┘ └─────┬─────┘
-                   │                     │               │             │
-                   │                     │               └──────┬──────┘
-                   │                     │                      │
-                   │                     │               修改后重新提交
-                   │                     │                      │
-                   │                     │                      ▼
-                   │                     │             ┌─────────────────┐
-                   │                     │             │   提交审批       │
-                   │                     │             │    REVIEW       │
-                   │                     │             └─────────────────┘
-                   │                     │
-                   ▼                     ▼
-          ┌─────────────────┐   ┌─────────────────┐
-          │  返回编辑        │   │   业务生效       │
-          └─────────────────┘   └─────────────────┘
+```mermaid
+flowchart TD
+    A[用户创建单据] --> B[填写表单数据]
+    B --> C{操作选择}
+    C -->|保存| D[保存为草稿 DRAFT]
+    C -->|提交| E[提交审批 REVIEW]
+    D --> C
+    E --> F[钉钉审批流程]
+    F --> G{审批结果}
+    G -->|通过| H[审批通过 EFFECTIVE]
+    G -->|驳回| I[审批驳回 REFUSE]
+    G -->|撤回| J[已撤回 REFUSE]
+    I --> K[修改后重新提交]
+    J --> K
+    K --> E
+    H --> L[业务生效]
 ```
 
 #### 5.2 数据关系图
 
-```
-┌─────────────────────────────────┐         ┌─────────────────────────────────┐
-│              Xxx                 │         │         DingApproval            │
-│         (业务实体)                │         │         (审批实例)               │
-├─────────────────────────────────┤         ├─────────────────────────────────┤
-│ id: Long (PK)                    │         │ id: Long (PK)                    │
-│ status: String                   │◀────────│ processInstanceId: String       │
-│ no: OrderNo                      │  1..*   │ status: String                   │
-│ createAt: LocalDate              │         │ result: String                   │
-│                                  │         │                                  │
-│ review()                         │         │                                  │
-│ effective()                      │         │                                  │
-│ refuse()                         │         │                                  │
-└─────────────────────────────────┘         └───────────────┬─────────────────┘
-                                                            │
-                                                            │ 1
-                                                            │
-                                                            ▼
-                                            ┌─────────────────────────────────┐
-                                            │    DingApprovalBasicInfo        │
-                                            │        (审批基础信息)            │
-                                            ├─────────────────────────────────┤
-                                            │ id: Long                         │
-                                            │ no: OrderNo                      │
-                                            │ name: String                     │
-                                            │                                  │
-                                            └─────────────────────────────────┘
-
-关系说明：
-  Xxx 1 ──* DingApproval     一个业务实体可关联多个审批实例
-  DingApproval * ──1 DingApprovalBasicInfo    多个审批实例共享一个基础信息
+```mermaid
+erDiagram
+    Xxx {
+        Long id PK
+        String status
+        OrderNo no
+        LocalDate createAt
+    }
+    DingApproval {
+        Long id PK
+        String processInstanceId
+        String status
+        String result
+    }
+    DingApprovalBasicInfo {
+        Long id
+        OrderNo no
+        String name
+    }
+    Xxx ||--o{ DingApproval : "审批关联"
+    DingApproval ||--|| DingApprovalBasicInfo : "包含"
 ```
 
 #### 5.3 业务用例摘要
@@ -510,15 +324,13 @@ public XxxDto revoke(Long id) {
 **后端任务**：
 
 ```
-- [ ] 1.1 新增/修改 XxxStatus.java（domain）—— 状态枚举：DRAFT/REVIEW/EFFECTIVE/REFUSE/REVOKED
-- [ ] 1.2 新增/修改 Xxx.java（domain）—— 实体状态方法：review/effective/refuse/revoke
+- [ ] 1.1 新增/修改 XxxStatus.java（domain）—— 状态枚举：DRAFT/REVIEW/REFUSE/EFFECTIVE
+- [ ] 1.2 新增/修改 Xxx.java（domain）—— 实体状态方法：review/effective/refuse
 - [ ] 1.3 新增/修改 XxxRepository.java —— Repository，参考 query.md
-- [ ] 1.4 新增/修改 XxxManager.java —— Manager（effectiveContract、revokeContract 方法）
-- [ ] 1.5 新增/修改 XxxService.java —— Service（review、revoke 方法，只委托）
-- [ ] 1.6 新增 XxxReviewHandler.java —— 审批处理器（startReview + handleResult + revokeReview）
-- [ ] 1.7 新增 XxxAction.java + XxxActionChecker.java —— 权限控制
-- [ ] 1.8 新增/修改 XxxController.java —— Controller（xxx.review/revoke）
-- [ ] 1.9 配置钉钉模板代码 —— DingProperties
+- [ ] 1.4 新增/修改 XxxService.java —— Service（含 submit、revoke 方法），参考 service.md
+- [ ] 1.5 新增 XxxReviewHandler.java —— 审批处理器，参考 approval-flow.md
+- [ ] 1.6 新增 XxxAction.java + XxxActionChecker.java —— 权限控制，参考 approval-flow.md
+- [ ] 1.7 新增/修改 XxxController.java —— Controller（xxx.submit/revoke），参考 controller.md
 ```
 
 **前端任务**：
@@ -585,44 +397,8 @@ public XxxDto revoke(Long id) {
 - **主动提问**：对信息有疑问、缺失或存在歧义时，必须主动提问
 - **禁止脑补**：缺乏上下文支撑时必须停止并索要文档，禁止自行猜测
 - **基于标准文档**：所有设计必须引用现有标准文档，不得脱离标准创造新架构
-- **参考现有案例**：优先参考现有代码案例（MaterialPurchaseContractReviewHandler），而非文档示例
+- **参考现有案例**：优先参考 MaterialPurchaseContract、ProductionContract
 - **状态流转为核心思路**：需根据业务确认，不是固定规则
-
----
-
-## 经验教训（必读）
-
-### 常见错误与正确做法
-
-| # | 错误做法 | 正确做法 | 根本原因 |
-|---|---------|---------|---------|
-| 1 | Service 直接调用 DingClient | Service 调用 ReviewManager | 绕过架构一致性 |
-| 2 | 状态判断在 Service 中 | 状态判断在 Handler.revokeReview() 中 | 逻辑分散 |
-| 3 | Handler 只调用 entity.effective() | Handler 调用 Manager.effectiveContract() | 缺少业务生效操作 |
-| 4 | Manager 访问 Service | Manager 不访问 Service | 架构测试失败（循环依赖） |
-| 5 | 缺失 revokeReview 方法 | Handler 实现三个方法 | 撤回流程未统一 |
-| 6 | 参考文档示例 | 优先参考现有代码案例 | 文档可能过时或错误 |
-| 7 | revokeApproval + revoke 两个接口 | 合并成一个 revoke 接口 | 接口冗余 |
-| 8 | Service 注入 DingApprovalRepository | Service 只注入 ReviewManager | 依赖过多 |
-
-### 开发要点
-
-1. **优先参考现有代码案例**
-   - `MaterialPurchaseContractReviewHandler.java`
-   - `ProductionContractReviewHandler.java`
-
-2. **Handler 三个方法必须实现**
-   - `startReview()` - 发起审批
-   - `handleResult()` - 处理回调
-   - `revokeReview()` - 撤回审批（状态判断）
-
-3. **Service 只负责委托**
-   - Service 不注入 DingClient、DingApprovalRepository
-   - Service 只注入 ReviewManager
-
-4. **编译后运行测试**
-   - `./mvnw test` 会检查架构规则
-   - Manager 访问 Service 会导致测试失败
 
 ---
 

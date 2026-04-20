@@ -1,6 +1,6 @@
 ---
 name: motives-reflect
-description: 反思之前犯的错误，总结经验教训。
+description: 反思错误并改进系统。触发：用户要求反思或手动调用 /reflect。
 ---
 
 # 反思技能

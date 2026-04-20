@@ -177,6 +177,14 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "delivery_status", length = 20)
     private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
 
+    // 已排产数量（排除已调厂状态）
+    @Column(name = "scheduled_qty")
+    private Integer scheduledQty = 0;
+
+    // 未排产数量
+    @Column(name = "unscheduled_qty")
+    private Integer unscheduledQty = 0;
+
     // 备注
     @Column(name = "remark", length = 500)
     private String remark;
@@ -225,6 +233,16 @@ public class BulkOrder extends AbstractDomainRoot {
 
     public boolean isDelivered() {
         return this.status == BulkOrderStatus.DELIVERED;
+    }
+
+    /**
+     * 汇总所有 SKU 的已排产数量
+     */
+    public void updateScheduleProgress() {
+        this.scheduledQty = this.items.stream()
+            .mapToInt(item -> item.getScheduledQty() != null ? item.getScheduledQty() : 0)
+            .sum();
+        this.unscheduledQty = this.totalOrderQuantity - this.scheduledQty;
     }
 
 }

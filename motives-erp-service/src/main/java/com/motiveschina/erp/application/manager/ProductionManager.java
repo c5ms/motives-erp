@@ -53,6 +53,27 @@ public class ProductionManager {
     // ==================== 排产申请 ====================
 
     /**
+     * 同步订单排产进度（先计算 SKU 维度，再汇总订单维度）
+     */
+    public void syncOrderScheduleProgress(BulkOrder order) {
+        var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        
+        // 1. 先计算 SKU 维度排产进度
+        var allScheduleItems = schedules.stream()
+            .filter(s -> s.getStatus() != ProductionScheduleStatus.TRANSFERRED)
+            .flatMap(s -> s.getItems().stream())
+            .toList();
+        for (var orderItem : order.getItems()) {
+            orderItem.updateScheduleProgress(allScheduleItems);
+        }
+        
+        // 2. 再汇总订单维度排产进度
+        order.updateScheduleProgress();
+        
+        bulkOrderRepository.save(order);
+    }
+
+    /**
      * 为生效订单创建排产记录
      * 1. 检查订单是否生效
      * 2. 检查是否已存在排产
@@ -129,6 +150,8 @@ public class ProductionManager {
         schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
+
+        syncOrderScheduleProgress(schedule.getBulkOrder());
     }
 
     // ==================== 生产报告 ====================
@@ -306,6 +329,8 @@ public class ProductionManager {
         newSchedule.setEmlHead(transfer.getEmlHead());
         productionScheduleRepository.save(newSchedule);
 
+        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
+
         return newSchedule;
     }
 
@@ -328,6 +353,8 @@ public class ProductionManager {
         fromSchedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
         fromSchedule.tidy();
         productionScheduleRepository.save(fromSchedule);
+
+        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
     }
 
 // ==================== 合同-排产关联 ====================

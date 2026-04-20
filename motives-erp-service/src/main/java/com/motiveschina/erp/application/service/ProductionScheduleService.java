@@ -133,6 +133,7 @@ public class ProductionScheduleService {
         if (bulkOrder != null) {
             bulkOrder.setProductionStatus(CompleteStatus.COMPLETED);
             bulkOrderRepository.save(bulkOrder);
+            productionManager.syncOrderScheduleProgress(bulkOrder);
         }
 
         return productionScheduleConverter.toDto(schedule);
