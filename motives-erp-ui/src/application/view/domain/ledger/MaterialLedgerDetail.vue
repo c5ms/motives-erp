@@ -15,7 +15,7 @@
           <el-descriptions-item label="款式名称">{{ detail.data.style?.styleName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="季节">{{ detail.data.style?.styleSeason || '-' }}</el-descriptions-item>
           <el-descriptions-item label="年份">{{ detail.data.style?.styleYear || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="供应商品号">{{ detail.data.material?.code || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="供应商品号">{{ detail.data.material?.supplierArticle || '-' }}</el-descriptions-item>
           <el-descriptions-item label="开票品名">{{ detail.data.material?.invoiceName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="采购单位">{{ getUnitLabel(detail.data.material?.purchaseUnit) || '-' }}</el-descriptions-item>
           <el-descriptions-item label="结算单价">{{ formatMoney(detail.data.settledUnitPrice) }}</el-descriptions-item>
