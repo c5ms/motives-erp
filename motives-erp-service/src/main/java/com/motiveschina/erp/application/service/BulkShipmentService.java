@@ -123,6 +123,7 @@ public class BulkShipmentService {
         shipment.setCartonQuantity(dto.getCartonQuantity());
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
+        shipment.setShippingUnitPrice(dto.getShippingUnitPrice());
 
         boolean wasFinal = BooleanUtil.isTrue(dto.getIsFinal());
         shipment.setIsFinal(wasFinal);

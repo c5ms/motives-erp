@@ -10,6 +10,12 @@
       <el-table-column v-slot="{ row }" align="center" label="操作" width="60">
         <app-array-editor-state :item="row"/>
       </el-table-column>
+      <el-table-column label="往来账户 *" min-width="140" align="center">
+        <template #default="{ row }">
+          <company-select v-if="row.isEditing && canEdit" v-model="row.item.companyId" placeholder="请选择往来账户" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.companyVo?.shortName ?? row.item.companyVo?.name ?? '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="货代公司" min-width="140" align="center">
         <template #default="{ row }">
           <forwarder-select-v2 v-if="row.isEditing && canEdit" v-model="row.item.forwarderId" clearable placeholder="请选择货代" @change="markChanged(row)"/>
@@ -28,7 +34,7 @@
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </template>
       </el-table-column>
-      <el-table-column align="right" label="预计金额" min-width="120">
+      <el-table-column align="right" label="预计金额 *" min-width="120">
         <template #default="{ row }">
           <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
           <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, {currency: row.item.currency}) : '-' }}</span>
@@ -71,12 +77,13 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
+import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 
 const props = defineProps<{
   booking: DeliveryBookingDto | null;
 }>();
 
-const emits = defineEmits<{ (e: "fees-changed"): void }>();
+const emits = defineEmits<{ (e: "fees-changed", updated?: DeliveryBookingDto): void }>();
 
 const loading = useLoading();
 const allocating = ref(false);
@@ -114,6 +121,7 @@ async function cancelEdit() {
 
 function handleAdd() {
   addItem({
+    companyId: undefined,
     forwarderId: undefined,
     feeType: undefined,
     currency: undefined,
@@ -134,7 +142,15 @@ function getRowClass({row}: { row: EditableItem<DeliveryBookingFeeDto> }) {
 
 async function saveAll() {
   if (!props.booking?.id) return;
-  const payload = editableItems.filter((e) => !e.isDeleted).map((e) => e.item);
+  
+  const validItems = editableItems.filter((e) => !e.isDeleted);
+  const invalidRows = validItems.filter((e) => !e.item.companyId || !e.item.expectedAmount || e.item.expectedAmount <= 0);
+  if (invalidRows.length > 0) {
+    Notifier.messageError("往来账户和预计费用为必填项，预计费用必须大于0");
+    return;
+  }
+  
+  const payload = validItems.map((e) => e.item);
   try {
     loading.startLoading();
     await deliveryBookingApi.updateFees(props.booking.id, payload);
@@ -153,9 +169,9 @@ async function handleAllocate() {
   await Notifier.messageConfirm("确定要计算费用分摊吗？这将根据分摊方式重新计算各出货单的运输成本。");
   try {
     allocating.value = true;
-    await deliveryBookingApi.allocateShippingCost(props.booking.id);
+    const updated = await deliveryBookingApi.allocateShippingCost(props.booking.id);
     Notifier.messageSuccess("费用分摊计算完成");
-    emits("fees-changed");
+    emits("fees-changed", updated);
   } catch (e) {
     Notifier.messageError((e as Error)?.message ?? "计算失败");
   } finally {

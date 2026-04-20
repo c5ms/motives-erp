@@ -44,6 +44,12 @@ public class BulkShipmentCostDto {
 
     private BigDecimal commissionCost2;
 
+    @Schema(description = "佣金比例1（百分比，如5表示5%）")
+    private BigDecimal commissionRate1;
+
+    @Schema(description = "佣金比例2（百分比，如5表示5%）")
+    private BigDecimal commissionRate2;
+
     private BigDecimal totalCost;
 
     private BigDecimal materialCostUsd;
@@ -64,8 +70,8 @@ public class BulkShipmentCostDto {
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
 
-    @Schema(description = "面辅料出口运费(USD)，用户填写，分摊到出货单")
-    private BigDecimal fabricAccessoryExportFreightUsd;
+    @Schema(description = "物料出口费用(USD)，自动汇总，分摊到出货单")
+    private BigDecimal materialExportCostUsd;
 
     @Schema(description = "收汇金额（美元）")
     private BigDecimal foreignExchangeAmount;

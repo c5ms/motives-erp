@@ -56,6 +56,8 @@ export interface BulkShipmentDto {
   cartonQuantity?: number;
   /** 订单单价（来自大货订单） */
   unitPrice?: number;
+  /** 出运单价 */
+  shippingUnitPrice?: number;
   /** 总价（订单单价×走货数量） */
   totalAmount?: number;
   packing?: string;
@@ -104,8 +106,8 @@ export interface BulkShipmentDto {
   customsTaxRate?: number;
   /** 报关税金(USD) = 清关单价 × 税率 × 数量 */
   customsTaxAmountUsd?: number;
-  /** 面辅料出口运费分摊(USD) */
-  allocatedFabricAccessoryExportFreightUsd?: number;
+  /** 物料出口费用分摊(USD) */
+  allocatedMaterialExportCostUsd?: number;
   currency?: string;
   /** 是否已完成加工费结算 */
   isSettled?: boolean;

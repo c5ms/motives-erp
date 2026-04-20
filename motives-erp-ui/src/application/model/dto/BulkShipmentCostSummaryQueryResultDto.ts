@@ -11,4 +11,11 @@ export interface SpringPage<T> {
 export interface BulkShipmentCostSummaryQueryResultDto {
   page?: SpringPage<BulkShipmentCostSummaryItemDto>
   companyNames?: string[]
+  totalShipQuantity?: number
+  totalMaterialCostUsd?: number
+  totalProcessingCostUsd?: number
+  totalShippingCostUsd?: number
+  totalCostUsd?: number
+  totalForeignExchange?: number
+  totalProfit?: number
 }

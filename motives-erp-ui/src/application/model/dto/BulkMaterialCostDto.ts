@@ -9,6 +9,7 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts'
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts'
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts'
 import type { ProductionScheduleVo } from '@/application/model/dto/ProductionScheduleVo.ts'
+import type { BulkMaterialCostFreightDto } from '@/application/model/dto/BulkMaterialCostFreightDto.ts'
 
 export interface BulkMaterialCostDto {
   id?: number
@@ -50,4 +51,6 @@ export interface BulkMaterialCostDto {
   style?: Partial<StyleDto>
   orderId?: number
   order?: Partial<BulkOrderDto>
+  freightCosts?: BulkMaterialCostFreightDto[]
+  totalFreightCostUsd?: number
 }

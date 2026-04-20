@@ -10,17 +10,29 @@ import java.util.List;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@Schema(description = "出货单成本明细统计")
+@Schema(description = "走货成本统计明细项")
 public class BulkShipmentCostSummaryItemDto {
 
-    @Schema(description = "ID")
+    @Schema(description = "出货单ID")
     private Long id;
+
+    @Schema(description = "成本单ID")
+    private Long shipmentCostId;
 
     @Schema(description = "成本单ID")
     private Long costId;
 
-    @Schema(description = "成本单编号")
+    @Schema(description = "成本单号")
     private String costNo;
+
+    @Schema(description = "成本单创建人ID")
+    private Long costCreateBy;
+
+    @Schema(description = "成本单创建人姓名")
+    private String costCreateByName;
+
+    @Schema(description = "成本单创建人部门")
+    private String costCreateByDeptName;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -28,7 +40,7 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "客户简称")
     private String customerShortName;
 
-    @Schema(description = "款号ID")
+    @Schema(description = "款式ID")
     private Long styleId;
 
     @Schema(description = "款号")
@@ -37,129 +49,63 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "出货单ID")
     private Long shipmentId;
 
-    @Schema(description = "出口发票号")
+    @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "订单PO号")
+    @Schema(description = "订单PO")
     private String orderPo;
 
-    @Schema(description = "船期")
+    @Schema(description = "走货日期")
     private LocalDate shipDate;
 
-    @Schema(description = "海关手册号")
+    @Schema(description = "加贸手册号")
     private String emlHead;
 
-    @Schema(description = "加工厂")
+    @Schema(description = "工厂名称")
     private String factoryName;
 
-    @Schema(description = "数量")
+    @Schema(description = "走货数量")
     private Integer shipQuantity;
 
-    @Schema(description = "汇率")
-    private BigDecimal exchangeRate;
+    @Schema(description = "往来账户名称")
+    private String settlementCompanyName;
 
-    @Schema(description = "往来账户")
-    private String companyName;
+    @Schema(description = "$物料成本")
+    private BigDecimal materialCostUsd;
 
-    @Schema(description = "美元面料成本")
-    private BigDecimal fabricCostUsd;
-
-    @Schema(description = "面料含税原币")
-    private BigDecimal fabricCostOriginal;
-
-    @Schema(description = "面料不含税原币")
-    private BigDecimal fabricCostOriginalWithoutTax;
-
-    @Schema(description = "面料币种")
-    private String fabricCostCurrency;
-
-    @Schema(description = "美元辅料成本")
-    private BigDecimal accessoryCostUsd;
-
-    @Schema(description = "辅料含税原币")
-    private BigDecimal accessoryCostOriginal;
-
-    @Schema(description = "辅料不含税原币")
-    private BigDecimal accessoryCostOriginalWithoutTax;
-
-    @Schema(description = "辅料币种")
-    private String accessoryCostCurrency;
-
-    @Schema(description = "面料成本RMB")
-    private BigDecimal fabricCostRmb;
-
-    @Schema(description = "辅料成本RMB")
-    private BigDecimal accessoryCostRmb;
-
-    @Schema(description = "加工费RMB")
-    private BigDecimal processingCostRmb;
-
-    @Schema(description = "加工费USD")
+    @Schema(description = "$加工费")
     private BigDecimal processingCostUsd;
 
-    @Schema(description = "加工含税原币")
-    private BigDecimal processingCostOriginal;
-
-    @Schema(description = "加工不含税原币")
-    private BigDecimal processingCostOriginalWithoutTax;
-
-    @Schema(description = "加工币种")
-    private String processingCostCurrency;
-
-    @Schema(description = "含税加工费RMB")
-    private BigDecimal processingCostWithTaxRmb;
-
-    @Schema(description = "美金成本合计")
-    private BigDecimal totalUsdCost;
-
-    @Schema(description = "佣金成本1分摊（美元）")
-    private BigDecimal commissionCost1Usd;
-
-    @Schema(description = "佣金成本2分摊（美元）")
-    private BigDecimal commissionCost2Usd;
-
-    @Schema(description = "人民币成本合计")
-    private BigDecimal totalRmbCost;
-
-    @Schema(description = "CIF海运费USD")
+    @Schema(description = "$运输成本")
     private BigDecimal shippingCostUsd;
 
-    @Schema(description = "国内运费RMB")
-    private BigDecimal domesticFreightRmb;
+    @Schema(description = "$总成本")
+    private BigDecimal totalCostUsd;
 
-    @Schema(description = "国外运费USD")
-    private BigDecimal foreignFreightUsd;
+    @Schema(description = "$佣金成本1")
+    private BigDecimal commissionCost1Usd;
 
-    @Schema(description = "始发港杂费RMB")
-    private BigDecimal originPortFeeRmb;
+    @Schema(description = "$佣金成本2")
+    private BigDecimal commissionCost2Usd;
 
-    @Schema(description = "始发港杂费USD")
-    private BigDecimal originPortFeeUsd;
-
-    @Schema(description = "目的港杂费RMB")
-    private BigDecimal destPortFeeRmb;
-
-    @Schema(description = "目的港杂费USD")
-    private BigDecimal destPortFeeUsd;
-
-    @Schema(description = "税金USD")
+    @Schema(description = "$税金分摊")
     private BigDecimal taxCostUsd;
 
-    @Schema(description = "其他费用USD")
+    @Schema(description = "$其他杂费分摊")
     private BigDecimal otherCostUsd;
 
-    @Schema(description = "面辅料出口运费分摊USD")
-    private BigDecimal fabricAccessoryExportFreightUsd;
+    @Schema(description = "$物料出口费用分摊")
+    private BigDecimal materialExportCostUsd;
 
-    @Schema(description = "收汇合计USD")
+    @Schema(description = "$收汇金额")
     private BigDecimal foreignExchangeAmountUsd;
 
-    @Schema(description = "利润USD")
+    @Schema(description = "$利润")
     private BigDecimal profitUsd;
 
-    @Schema(description = "利润率")
+    @Schema(description = "利润率%")
     private BigDecimal profitRate;
 
-    @Schema(description = "付款主体成本明细")
-    private List<BulkShipmentCostSummaryCompanyCostDto> companyCosts;
+    @Schema(description = "各主体费用明细")
+    private List<BulkShipmentCompanyCostDto> companyCosts;
 }

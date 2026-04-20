@@ -70,10 +70,10 @@
         <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
       </app-panel>
       <app-panel title="出运明细">
-        <delivery-booking-shipments :booking="detail.data"/>
+        <delivery-booking-shipments ref="shipmentsRef" :booking="detail.data"/>
       </app-panel>
       <app-panel title="费用预计">
-        <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail"/>
+        <delivery-booking-fees :booking="detail.data" @fees-changed="handleFeesChanged"/>
       </app-panel>
       <delivery-booking-documents :booking-id="detail.data?.id"/>
       <app-panel title="跟踪信息">
@@ -112,16 +112,26 @@ const emits = defineEmits<{ (e: "deleted"): void }>();
 
 const detail = useDataDetail<DeliveryBookingDto>();
 const bookingForm = useTemplateRef<FormInstance>("bookingForm");
+const shipmentsRef = useTemplateRef<InstanceType<typeof DeliveryBookingShipments>>("shipmentsRef");
 const formDisabled = computed(() => !detail.isEditing);
 
 const loadDetail = async () => {
-  detail.startLoading();
-  try {
-    const data = await deliveryBookingApi.getById(props.id);
-    detail.load(data);
-  } finally {
-    detail.finishLoading();
-  }
+    detail.startLoading();
+    try {
+        const data = await deliveryBookingApi.getById(props.id);
+        detail.load(data);
+    } finally {
+        detail.finishLoading();
+    }
+};
+
+const handleFeesChanged = async (updated?: DeliveryBookingDto) => {
+    if (updated) {
+        detail.merge(updated);
+    } else {
+        await loadDetail();
+    }
+    shipmentsRef.value?.loadShipments();
 };
 
 const handleCancelEdit = () => {
