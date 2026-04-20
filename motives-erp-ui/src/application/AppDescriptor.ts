@@ -30,7 +30,7 @@ import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMa
 import ProductionTransferMgr from "@/application/view/manager/ProductionTransferMgr.vue";
 import ProductionMaterialRequestMgr from "@/application/view/manager/ProductionMaterialRequestMgr.vue";
 import MaterialPurchaseScheduleMgr from "@/application/view/manager/MaterialPurchaseScheduleMgr.vue";
-import MaterialTransferMgr from "@/application/view/manager/MaterialTransferMgr.vue";
+import MaterialTransferScheduleMgr from "@/application/view/manager/MaterialTransferScheduleMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
@@ -181,7 +181,7 @@ export default createApplication({
         {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_stock_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_stock_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
-        {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
+        {label: "调拨跟踪", name: SystemPages.material_transfer_schedule_mgr, path: "/MaterialTransferScheduleMgr", component: MaterialTransferScheduleMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},
       ]

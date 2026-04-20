@@ -88,7 +88,13 @@
           <el-table-column label="规格" prop="material.specification" width="120"/>
           <el-table-column label="成分" prop="material.composition" width="120"/>
           <el-table-column label="采购数量" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="结算数量" prop="settledQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算数量" width="100" align="right">
+            <template #default="{row}">
+              <span :class="getSettledQtyDiffClass(row)">
+                {{ utils.formatter.number(row.settledQty ?? 0, {digits: 2}) }}
+              </span>
+            </template>
+          </el-table-column>
           <el-table-column label="收料情况" width="350" fixed="right">
             <template #default="{row}">
               <div class="flex items-center gap-2">
@@ -209,6 +215,14 @@ const toNum = (v: unknown): number => {
   if (v == null || v === '') return 0;
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
+};
+
+const getSettledQtyDiffClass = (row: MaterialPurchaseContractEntryDto) => {
+  const settledQty = row.settledQty ?? 0;
+  const purchaseQty = row.purchaseQty ?? 0;
+  if (settledQty < purchaseQty) return 'text-red-600 font-semibold';
+  if (settledQty > purchaseQty) return 'text-green-600 font-semibold';
+  return '';
 };
 
 const load = async () => {

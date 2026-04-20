@@ -8,8 +8,8 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "物料调拨")
-public class MaterialTransferDto {
+@Schema(description = "物料调拨计划")
+public class MaterialTransferScheduleDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -79,6 +79,9 @@ public class MaterialTransferDto {
 
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiveFactory;
+
+    @Schema(description = "调拨单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private StockTransferOrderVo stockTransferOrder;
 
     @Schema(description = "币种")
     private String currency;

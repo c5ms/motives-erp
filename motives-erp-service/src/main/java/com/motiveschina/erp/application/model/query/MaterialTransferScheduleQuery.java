@@ -1,13 +1,14 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDate;
 
 @Data
-@Schema(description = "物料调拨查询条件")
-public class MaterialTransferQuery {
+@Schema(description = "物料调拨计划查询条件")
+public class MaterialTransferScheduleQuery {
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -32,5 +33,8 @@ public class MaterialTransferQuery {
 
     @Schema(description = "调入位置工厂ID")
     private Long targetFactoryId;
+
+    @Schema(description = "调拨状态")
+    private MaterialTransferScheduleStatus transferStatus;
 }
 

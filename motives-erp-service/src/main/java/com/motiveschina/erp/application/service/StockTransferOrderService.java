@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.MaterialTransferConverter;
+import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.converter.StockTransferOrderConverter;
-import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -35,7 +35,7 @@ public class StockTransferOrderService {
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final FactoryRepository factoryRepository;
     private final StockTransferOrderConverter stockTransferOrderConverter;
-    private final MaterialTransferConverter materialTransferConverter;
+    private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
     private final StockManager stockManager;
 
     @Transactional(readOnly = true)
@@ -78,19 +78,19 @@ public class StockTransferOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialTransferDto> listSchedules(Long orderId) {
+    public List<MaterialTransferScheduleDto> listSchedules(Long orderId) {
         var order = stockTransferOrderRepository.require(orderId);
         var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId());
-        return schedules.stream().map(materialTransferConverter::toDto).toList();
+        return schedules.stream().map(materialTransferScheduleConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialTransferDto> queryAvailableSchedules(Long orderId) {
+    public List<MaterialTransferScheduleDto> queryAvailableSchedules(Long orderId) {
         var order = stockTransferOrderRepository.require(orderId);
         AssertionUtils.must(order.getOriginalFactory() != null && order.getReceiveFactory() != null, "请先设置调拨单的调出工厂和调入工厂");
         var schedules = materialTransferScheduleRepository.findByStockTransferOrderIsNullAndOriginalFactory_IdAndReceiveFactory_Id(
             order.getOriginalFactory().getId(), order.getReceiveFactory().getId());
-        return schedules.stream().map(materialTransferConverter::toDto).toList();
+        return schedules.stream().map(materialTransferScheduleConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)

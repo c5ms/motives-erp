@@ -1,12 +1,12 @@
 import client from '@/framework/util/apiClient.ts';
 import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
 import type { StockTransferOrderQuery } from '@/application/model/query/StockTransferOrderQuery.ts';
-import type { MaterialTransferDto } from '@/application/model/dto/MaterialTransferDto.ts';
+import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockTransferOrderApi = {
   query(params: StockTransferOrderQuery, page: PageQuery) {
-    return client.get<PageResult<StockTransferOrderDto>>('stockTransferOrder.query', { ...params, ...page });
+    return client.get<PageResult<StockTransferOrderDto>>('stockTransferOrder.query', {...params, ...page});
   },
 
   getById(id: number) {
@@ -22,11 +22,11 @@ const stockTransferOrderApi = {
   },
 
   listSchedules(orderId: number) {
-    return client.get<MaterialTransferDto[]>(`stockTransferOrder.listSchedules?orderId=${orderId}`);
+    return client.get<MaterialTransferScheduleDto[]>(`stockTransferOrder.listSchedules?orderId=${orderId}`);
   },
 
   queryAvailableSchedules(orderId: number) {
-    return client.get<MaterialTransferDto[]>(`stockTransferOrder.queryAvailableSchedules?orderId=${orderId}`);
+    return client.get<MaterialTransferScheduleDto[]>(`stockTransferOrder.queryAvailableSchedules?orderId=${orderId}`);
   },
 
   addItemsFromSchedules(orderId: number, scheduleIds: number[]) {

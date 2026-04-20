@@ -5,29 +5,23 @@
     </template>
     <el-table :data="items" border empty-text="暂无调拨明细" row-key="id" show-overflow-tooltip>
       <el-table-column label="ID" prop="id" align="center" width="70"/>
-      <el-table-column label="调出" min-width="120">
-        <template #default="{ row }">
-          <factory-cell v-if="row.originalFactory" :factory="row.originalFactory"/>
-          <span v-else class="text-gray-400">-</span>
-        </template>
+      <el-table-column label="状态" prop="transferStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialTransferScheduleStatus)"/>
+      <el-table-column label="客户" prop="customer.shortName" min-width="100"/>
+      <el-table-column label="大货订单" min-width="140" v-slot="{row}">
+        <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column label="调入" min-width="120">
-        <template #default="{ row }">
-          <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-          <span v-else class="text-gray-400">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="物料" min-width="260">
-        <template #default="{ row }">
-          <material-cell v-if="row.material" :columns="2" :material="row.material" show-main/>
-        </template>
-      </el-table-column>
-      <el-table-column label="调拨数量" width="140" align="right">
-        <template #default="{ row }">
-          {{ utils.formatter.number(row.transferQty, { digits: 2 }) ?? '-' }}
-          {{ row.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
-        </template>
-      </el-table-column>
+      <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
+      <el-table-column label="开票品名" prop="material.invoiceName" min-width="150"/>
+      <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+      <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+      <el-table-column label="规格" prop="material.specification" width="100"/>
+      <el-table-column label="颜色" prop="material.color" width="80"/>
+      <el-table-column label="成分" prop="material.composition" min-width="100"/>
+      <el-table-column label="调出工厂" prop="originalFactory.shortName" width="120"/>
+      <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="120"/>
+      <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="单价" prop="unitPrice" width="80" align="right"/>
+      <el-table-column label="备注" prop="remark" min-width="120"/>
       <el-table-column v-if="canRemove()" align="center" fixed="right" label="操作" width="90">
         <template #default="{ row }">
           <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
@@ -35,7 +29,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showSelector" :close-on-click-modal="false" title="选择可调拨计划" width="90%">
+    <el-dialog v-model="showSelector" :close-on-click-modal="false" title="选择可调拨计划" width="1400px" align-center>
       <div class="mb-2">
         <el-button :icon="Refresh" :loading="availableGrid.isLoading" type="primary" @click="loadAvailable">刷新</el-button>
       </div>
@@ -45,34 +39,29 @@
         empty-text="暂无可添加的调拨计划（未关联调拨单的、带 stockId 的计划）"
         highlight-current-row
         row-key="id"
-        max-height="400"
-        @selection-change="(selection: MaterialTransferDto[]) => availableGrid.select(selection)"
+        height="400"
+        show-overflow-tooltip
+        @selection-change="(selection: MaterialTransferScheduleDto[]) => availableGrid.select(selection)"
       >
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="ID" prop="id" width="70" align="center"/>
-        <el-table-column label="调出工厂" min-width="120">
-          <template #default="{ row }">
-            <factory-cell v-if="row.originalFactory" :factory="row.originalFactory"/>
-            <span v-else>-</span>
-          </template>
+        <el-table-column label="状态" prop="transferStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialTransferScheduleStatus)"/>
+        <el-table-column label="客户" prop="customer.shortName" min-width="100"/>
+        <el-table-column label="大货订单" min-width="140" v-slot="{row}">
+          <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
-        <el-table-column label="调入工厂" min-width="120">
-          <template #default="{ row }">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="物料" min-width="220">
-          <template #default="{ row }">
-            <material-cell v-if="row.material" :columns="1" :material="row.material" show-main/>
-          </template>
-        </el-table-column>
-        <el-table-column label="调拨数量" width="100" align="right">
-          <template #default="{ row }">
-            {{ utils.formatter.number(row.transferQty, { digits: 2 }) }}
-            {{ row.material?.purchaseUnit ? BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
-          </template>
-        </el-table-column>
+        <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
+        <el-table-column label="开票品名" prop="material.invoiceName" min-width="150"/>
+        <el-table-column label="供应商品号" prop="material.supplierArticle" width="120"/>
+        <el-table-column label="客户品号" prop="material.customerArticle" width="120"/>
+        <el-table-column label="规格" prop="material.specification" width="100"/>
+        <el-table-column label="颜色" prop="material.color" width="80"/>
+        <el-table-column label="成分" prop="material.composition" min-width="100"/>
+        <el-table-column label="调出工厂" prop="originalFactory.shortName" width="120"/>
+        <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="120"/>
+        <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+        <el-table-column label="单价" prop="unitPrice" width="80" align="right"/>
+        <el-table-column label="备注" prop="remark" min-width="120"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -91,15 +80,14 @@
 import { ref, watch } from 'vue';
 import { Delete, List, Plus, Refresh } from '@element-plus/icons-vue';
 import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
-import type { MaterialTransferDto } from '@/application/model/dto/MaterialTransferDto.ts';
+import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
-import utils from '@/framework/util/Utils.ts';
-import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 
 const props = defineProps<{
   orderId: number;
@@ -113,9 +101,9 @@ const canAdd = () => props.orderStatus === DRAFT && !!props.orderId;
 const canRemove = () => props.orderStatus === DRAFT && !!props.orderId;
 
 const loading = useLoading();
-const items = ref<MaterialTransferDto[]>([]);
+const items = ref<MaterialTransferScheduleDto[]>([]);
 const showSelector = ref(false);
-const availableGrid = useDataGrid<MaterialTransferDto>();
+const availableGrid = useDataGrid<MaterialTransferScheduleDto>();
 
 const loadItems = async () => {
   if (!props.orderId) {
@@ -161,7 +149,7 @@ const handleConfirmSelect = async () => {
   }
 };
 
-const handleRemove = async (row: MaterialTransferDto) => {
+const handleRemove = async (row: MaterialTransferScheduleDto) => {
   if (!row.id || !canRemove()) return;
   await Notifier.messageConfirm('确认从本单移除该调拨计划？');
   try {

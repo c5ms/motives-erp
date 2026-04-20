@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import { useTemplateRef } from "vue";
+import {onMounted, useTemplateRef} from "vue";
 import type { FormInstance, FormRules } from "element-plus";
 import { Check, CircleCheck, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -102,12 +102,24 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import StockTransferOrderEdit from "@/application/view/domain/stock/StockTransferOrderEdit.vue";
 import StockTransferOrderService from "@/application/service/StockTransferOrderService.ts";
+import {getQuickAction, clearQuickAction} from "@/framework/util/QuickActions.ts";
 
 const orderGrid = useDataGrid<StockTransferOrderDto>();
 const orderGridParams = useDataGridParams<StockTransferOrderQuery>({});
 const orderCreator = useDataEditor<StockTransferOrderDto>();
 const orderCreateForm = useTemplateRef<FormInstance>("OrderCreateForm");
 const { id, backToList, openById, onBackToList } = useOpenById();
+
+onMounted(() => {
+  const quickAction = getQuickAction(SystemConsts.quick_action_create_transfer_order);
+  if (quickAction) {
+    orderCreator.edit({
+      originalFactoryId: quickAction.originalFactoryId,
+      receiveFactoryId: quickAction.receiveFactoryId,
+    });
+    clearQuickAction(SystemConsts.quick_action_create_transfer_order);
+  }
+});
 
 const orderCreateRules: FormRules = {
   originalFactoryId: [{ required: true, message: "请选择调出工厂", trigger: "change" }],

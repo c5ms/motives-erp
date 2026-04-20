@@ -50,7 +50,7 @@ export const SystemPages = {
   material_stock_mgr: 'stock.material',
   garment_stock_mgr: 'stock.garment',
   sample_garment_stock_mgr: 'stock.sample-garment',
-  material_transfer_mgr: 'stock.transfer-tracking',
+  material_transfer_schedule_mgr: 'stock.transfer-schedule',
   stock_transfer_order_mgr: 'stock.transfer-order',
   stock_collate_order_mgr: 'stock.collate-order',
   material_purchase_settlement_mgr: 'finance.purchase-settlement',

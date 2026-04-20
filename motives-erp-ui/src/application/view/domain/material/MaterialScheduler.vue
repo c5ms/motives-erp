@@ -298,12 +298,12 @@
 import { Check, Close, Delete } from '@element-plus/icons-vue';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto';
-import type { MaterialTransferDto } from '@/application/model/dto/MaterialTransferDto';
+import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
 import type { StockDto } from '@/application/model/dto/StockDto.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
 import materialRequestApi from '@/application/api/materialRequestApi.ts';
-import materialTransferApi from '@/application/api/materialTransferApi.ts';
+import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
 import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
@@ -341,17 +341,17 @@ const emits = defineEmits<{
 
 const bulkOrderDetail = ref<Partial<BulkOrderDto>>();
 const schedules = ref<MaterialPurchaseScheduleDto[]>([]);
-const transfers = ref<MaterialTransferDto[]>([]);
+const transfers = ref<MaterialTransferScheduleDto[]>([]);
 const receivableFactories = ref<FactoryDto[]>([]);
 const isPurchaseLoading = ref(false);
 const isTransferLoading = ref(false);
 
 const purchaseEditor = useDataEditor<MaterialPurchaseScheduleDto>();
-const transferEditor = useDataEditor<MaterialTransferDto>();
+const transferEditor = useDataEditor<MaterialTransferScheduleDto>();
 const selectedStock = ref<StockDto | null>(null);
 
 
-const getReceivedQtyInTransferUnit = (row: MaterialTransferDto) => {
+const getReceivedQtyInTransferUnit = (row: MaterialTransferScheduleDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }
@@ -413,7 +413,7 @@ const handleEditPurchase = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
   purchaseEditor.edit(purchaseSchedule);
 };
 
-const handleEditTransfer = (transfer: MaterialTransferDto) => {
+const handleEditTransfer = (transfer: MaterialTransferScheduleDto) => {
   transferEditor.edit(transfer);
   selectedStock.value = transfer.stockId ? { id: transfer.stockId, material: transfer.material, availableQty: undefined, unitPrice: transfer.unitPrice } as StockDto : null;
 };
@@ -467,7 +467,7 @@ const handleSaveTransfer = async () => {
 
   try {
     transferEditor.startWriting();
-    const transferDto: MaterialTransferDto = {
+    const transferDto: MaterialTransferScheduleDto = {
       id: transferEditor.data.id,
       requestId: props.request.id,
       materialId: selectedStock.value?.material?.id || undefined,
@@ -489,7 +489,7 @@ const handleSaveTransfer = async () => {
   }
 };
 
-const handleDeleteTransfer = async (transfer: MaterialTransferDto) => {
+const handleDeleteTransfer = async (transfer: MaterialTransferScheduleDto) => {
   if (!transfer?.id) {
     Notifier.messageWarning('请先选择要删除的调拨计划');
     return;
@@ -497,7 +497,7 @@ const handleDeleteTransfer = async (transfer: MaterialTransferDto) => {
   try {
     await Notifier.messageConfirm('确认删除该调拨计划吗？');
     isTransferLoading.value = true;
-    await materialTransferApi.deleteTransfer(transfer.id);
+    await materialTransferScheduleApi.deleteSchedule(transfer.id);
     Notifier.messageSuccess('删除成功');
     transferEditor.edit({});
     await queryTransfers();

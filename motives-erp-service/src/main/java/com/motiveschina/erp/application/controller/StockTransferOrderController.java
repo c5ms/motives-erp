@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
 import com.motiveschina.erp.application.service.StockTransferOrderService;
@@ -54,13 +54,13 @@ public class StockTransferOrderController {
 
     @Operation(summary = "查询调拨单已绑定的物料调拨计划")
     @GetMapping("stockTransferOrder.listSchedules")
-    public List<MaterialTransferDto> listSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
+    public List<MaterialTransferScheduleDto> listSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
         return stockTransferOrderService.listSchedules(orderId);
     }
 
     @Operation(summary = "查询可加入调拨单的物料调拨计划")
     @GetMapping("stockTransferOrder.queryAvailableSchedules")
-    public List<MaterialTransferDto> queryAvailableSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
+    public List<MaterialTransferScheduleDto> queryAvailableSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
         return stockTransferOrderService.queryAvailableSchedules(orderId);
     }
 

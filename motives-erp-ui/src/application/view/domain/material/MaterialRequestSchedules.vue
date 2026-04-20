@@ -128,8 +128,8 @@ import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseContractCell from "@/application/view/support/cell/MaterialPurchaseContractCell.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
-import materialTransferApi from "@/application/api/materialTransferApi.ts";
-import type {MaterialTransferDto} from "@/application/model/dto/MaterialTransferDto"
+import materialTransferScheduleApi from "@/application/api/materialTransferScheduleApi.ts";
+import type {MaterialTransferScheduleDto} from "@/application/model/dto/MaterialTransferScheduleDto"
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {useRouter} from "vue-router";
@@ -149,7 +149,7 @@ const router = useRouter();
 
 const schedules = ref<MaterialPurchaseScheduleDto[]>([]);
 const isLoading = ref(false);
-const transfers = ref<MaterialTransferDto[]>([]);
+const transfers = ref<MaterialTransferScheduleDto[]>([]);
 const isTransferLoading = ref(false);
 const panelLoading = computed(() => isLoading.value || isTransferLoading.value);
 
@@ -157,7 +157,7 @@ const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
 };
 
-const getTransferReceivedInPurchaseUnit = (row: MaterialTransferDto) => {
+const getTransferReceivedInPurchaseUnit = (row: MaterialTransferScheduleDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }
@@ -180,7 +180,7 @@ const queryTransfers = async () => {
   }
   try {
     isTransferLoading.value = true;
-    transfers.value = await materialTransferApi.listByPlanId(props.request.id);
+    transfers.value = await materialTransferScheduleApi.listByPlanId(props.request.id);
   } finally {
     isTransferLoading.value = false;
   }

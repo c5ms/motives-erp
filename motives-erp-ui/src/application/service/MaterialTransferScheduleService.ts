@@ -1,11 +1,10 @@
-import type { MaterialTransferDto } from "@/application/model/dto/MaterialTransferDto";
+import type { MaterialTransferScheduleDto } from "@/application/model/dto/MaterialTransferScheduleDto";
 import { isExisting } from "@/framework/util/Checks.ts";
 
-function canDelete(transfer: MaterialTransferDto) {
+function canDelete(transfer: MaterialTransferScheduleDto) {
   if (!isExisting(transfer.id)) {
     return false;
   }
-  // 已收料的调拨计划不能删除
   if (transfer.transferStatus === "ORDER_EFFECTIVE") {
     return false;
   }

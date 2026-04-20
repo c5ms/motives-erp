@@ -2,6 +2,7 @@
   <app-panel :icon="Document" title="收料批次">
     <template #buttons>
       <el-button-group>
+        <el-button v-if="isAnyEditing && canEdit" :icon="MagicStick" type="warning" @click="fillReceiveQty">一键入库</el-button>
         <el-button v-if="isAnyEditing" :disabled="!canEdit" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSaveItems">保存</el-button>
         <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" @click="handleCancelEdit">取消</el-button>
         <el-button v-if="!isAnyEditing && canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
@@ -52,7 +53,9 @@
               <el-input v-model.number="row.item.receiveQty" type="number" :precision="2" size="small" @change="markChanged(row)"/>
             </template>
             <template v-else>
-              {{ utils.formatter.number(row.item.receiveQty ?? 0, {digits: 2}) }}
+              <span :class="getReceiveQtyDiffClass(row)">
+                {{ utils.formatter.number(row.item.receiveQty ?? 0, {digits: 2}) }}
+              </span>
             </template>
           </div>
         </template>
@@ -82,7 +85,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import {Back, Check, Delete, Document, Edit} from "@element-plus/icons-vue";
+import {Back, Check, Delete, Document, Edit, MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
 import type {MaterialPurchaseReceiptItemDto} from "@/application/model/dto/MaterialPurchaseReceiptItemDto";
@@ -177,6 +180,24 @@ const handleDeleteItem = async (item: MaterialPurchaseReceiptItemDto) => {
   } finally {
     loading.finishLoading();
   }
+};
+
+const fillReceiveQty = () => {
+  editableItems.forEach(row => {
+    if (!row.isDeleted && row.isEditing) {
+      row.item.receiveQty = row.item.dispatchQty ?? 0;
+      markChanged(row);
+    }
+  });
+  Notifier.messageSuccess('已填充入库数量');
+};
+
+const getReceiveQtyDiffClass = (row: EditableItem<MaterialPurchaseReceiptItemDto>) => {
+  const receiveQty = row.item.receiveQty ?? 0;
+  const dispatchQty = row.item.dispatchQty ?? 0;
+  if (receiveQty < dispatchQty) return 'text-red-600 font-semibold';
+  if (receiveQty > dispatchQty) return 'text-green-600 font-semibold';
+  return '';
 };
 </script>
 

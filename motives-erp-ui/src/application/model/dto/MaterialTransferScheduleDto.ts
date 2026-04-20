@@ -5,7 +5,7 @@ import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
-export interface MaterialTransferDto {
+export interface MaterialTransferScheduleDto {
   id?: number;
   requestId?: number;
   materialId?: number;
@@ -18,17 +18,20 @@ export interface MaterialTransferDto {
   bulkOrder?: Partial<BulkOrderDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
-  /** 库存 v2 ID，调拨来源库存 */
   stockId?: number | null;
   transferQty?: number;
   effectiveQty?: number;
   receivedQty?: number;
-  /** 调拨状态：ORDER_PENDING / ORDER_DRAFT / ORDER_EFFECTIVE */
   transferStatus?: string;
   originalFactoryId?: number;
   originalFactory?: Partial<FactoryDto>;
   receiveFactoryId?: number;
   receiveFactory?: Partial<FactoryDto>;
+  stockTransferOrder?: {
+    id: number;
+    no?: string;
+    status?: string;
+  };
   currency?: string;
   unitPrice?: number;
   remark?: string;
