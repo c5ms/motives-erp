@@ -39,6 +39,7 @@ export interface BulkShipmentCostDto {
   profit?: number
   profitRate?: number
   totalShipQuantity?: number
+  unitCostUsd?: number
   status?: string
   shipments?: Partial<BulkShipmentDto>[]
   shippingCostDetails?: BulkShipmentCostDetailDto[]

@@ -35,7 +35,7 @@ import {Back, Check, CopyDocument, Delete, Edit, Plus} from "@element-plus/icons
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
 import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
-import type {SampleOrderChargeDto} from "@/application/model/dto/SampleOrderDto.ts";
+import type {SampleOrderChargeDto} from "@/application/model/dto/SampleOrderChargeDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";

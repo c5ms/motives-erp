@@ -42,7 +42,7 @@ const search = async (query: string) => {
   try {
     loading.value = true
     const result = await bulkShipmentApi.query({ invoiceNo: query }, { page: 0, size: 20 })
-    options.value = result.content ?? []
+    options.value = result.items ?? []
   } finally {
     loading.value = false
   }
@@ -52,7 +52,7 @@ const load = async () => {
   try {
     loading.value = true
     const result = await bulkShipmentApi.query({}, { page: 0, size: 20 })
-    options.value = result.content ?? []
+    options.value = result.items ?? []
   } finally {
     loading.value = false
   }

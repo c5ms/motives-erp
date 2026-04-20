@@ -109,7 +109,7 @@ import {computed, ref, watch} from 'vue'
 import {Check, Close, Delete, Document, Download, List, Loading, Plus, Upload, View} from "@element-plus/icons-vue";
 import Utils from '@/framework/util/Utils.ts'
 import sysFileApi from '@/application/api/sysFileApi.ts'
-import type SysFileDto from '@/application/model/dto/SysFileDto.ts'
+import type {SysFileDto} from '@/application/model/dto/SysFileDto.ts'
 import Notifier from '@/framework/util/Notifier.ts'
 import AppPanel from "@/framework/component/AppPanel.vue";
 

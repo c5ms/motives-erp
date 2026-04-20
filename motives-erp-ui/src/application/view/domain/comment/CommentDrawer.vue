@@ -116,7 +116,7 @@
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import commentApi from "@/application/api/commentApi.ts";
-import type CommentDto from "@/application/model/dto/CommentDto.ts";
+import type {CommentDto} from "@/application/model/dto/CommentDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import { SystemConsts } from "@/application/common/SystemConsts";

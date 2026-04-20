@@ -22,6 +22,7 @@ export interface InvoiceDto {
   items?: InvoiceItemDto[];
 
   totalAmount?: number;
+  matchedAmount?: number;
   surplusAmount?: number;
   usageDetails?: InvoiceReceiptUsageDetailDto[];
   remarks?: string;

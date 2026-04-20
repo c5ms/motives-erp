@@ -1,10 +1,7 @@
 import type { MaterialPurchaseReceiptVo } from "./MaterialPurchaseReceiptVo";
-import type { MaterialPurchaseContractVo } from "./MaterialPurchaseContractVo";
-import type { SupplierVo } from "./SupplierVo";
 import type { MaterialPurchaseReceiptItemDto } from "./MaterialPurchaseReceiptItemDto";
 import type { MaterialPurchaseContractFeeDto } from "./MaterialPurchaseContractFeeDto";
 import type { MaterialPurchaseSettlementFeeDto } from "./MaterialPurchaseSettlementFeeDto";
-import type { OrderNo } from "../common/OrderNo";
 
 export interface SettlementReceiptGroupDto {
   receipt: MaterialPurchaseReceiptVo;
@@ -17,13 +14,13 @@ export interface MaterialPurchaseSettlementDto {
   version: number;
   createAt: string;
   updateAt: string;
-  no: OrderNo;
+  no: string;
   receipts: MaterialPurchaseReceiptVo[];
   receiptGroups: SettlementReceiptGroupDto[];
   supplierId: number;
-  supplier: SupplierVo;
+  supplier: any;
   contractId: number;
-  contract: MaterialPurchaseContractVo;
+  contract: any;
   status: string;
   totalSettledAmount: number;
   totalContractFeeAmount: number;

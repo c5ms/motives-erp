@@ -1,26 +1,26 @@
-import type { materialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
+import type { MaterialPurchaseOrderDto } from "@/application/model/dto/MaterialPurchaseOrderDto"
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
-function canEdit(order: materialPurchaseOrderDto) {
+function canEdit(order: MaterialPurchaseOrderDto) {
   return isStatusEqual(order?.status, MaterialPurchaseOrderStatus.DRAFT);
 }
 
-function canDelete(order: materialPurchaseOrderDto) {
+function canDelete(order: MaterialPurchaseOrderDto) {
   return allTrue([
     isExisting(order?.id),
     isStatusEqual(order?.status, MaterialPurchaseOrderStatus.DRAFT)
   ]);
 }
 
-function canSubmit(order: materialPurchaseOrderDto) {
+function canSubmit(order: MaterialPurchaseOrderDto) {
   return allTrue([
     isExisting(order?.id),
     isStatusEqual(order?.status, MaterialPurchaseOrderStatus.DRAFT)
   ]);
 }
 
-function canRevoke(order: materialPurchaseOrderDto) {
+function canRevoke(order: MaterialPurchaseOrderDto) {
   return allTrue([
     isExisting(order?.id),
     isStatusEqual(order?.status, MaterialPurchaseOrderStatus.EFFECTIVE)

@@ -6,7 +6,7 @@ import ProductionScheduleStatus from "@/application/model/enums/ProductionSchedu
 function canEdit(schedule: ProductionScheduleDto) {
   return allTrue([
     isExisting(schedule?.id),
-    isStatusEqual(schedule?.status, ProductionScheduleStatus.PENDING),
+    isStatusEqual(schedule?.status, ProductionScheduleStatus.DRAFT),
     isStatusEqual(schedule?.stockStatus, CompleteStatus.PENDING)
   ]);
 }
@@ -14,7 +14,7 @@ function canEdit(schedule: ProductionScheduleDto) {
 function canDelete(schedule: ProductionScheduleDto) {
   return allTrue([
     isExisting(schedule?.id),
-    isStatusEqual(schedule?.status, ProductionScheduleStatus.PENDING),
+    isStatusEqual(schedule?.status, ProductionScheduleStatus.DRAFT),
     isStatusEqual(schedule?.stockStatus, CompleteStatus.PENDING)
   ]);
 }

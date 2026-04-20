@@ -22,11 +22,11 @@ function canStart(row: MaterialSampleOrderDto) {
 }
 
 function canComplete(row: MaterialSampleOrderDto) {
-  return allTrue([isExisting(row?.id), isStatusEqual(row?.status, MaterialSampleOrderStatus.DEVELOPING)]);
+  return allTrue([isExisting(row?.id), isStatusEqual(row?.status, MaterialSampleOrderStatus.ONGOING)]);
 }
 
 function canHandle(row: MaterialSampleOrderDto) {
-  return isStatusEqual(row?.status, MaterialSampleOrderStatus.DEVELOPING);
+  return isStatusEqual(row?.status, MaterialSampleOrderStatus.ONGOING);
 }
 
 export default {

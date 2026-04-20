@@ -111,7 +111,7 @@ import {Back, Check, CopyDocument, Delete, Edit, Plus, Tickets} from "@element-p
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"
-import type {MaterialDevOrderItemDto} from "@/application/model/dto/MaterialDevOrderItemDto"
+import type {MaterialDevRequirementDto} from "@/application/model/dto/MaterialDevRequirementDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -155,20 +155,20 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange,
-} = useArrayEditor<MaterialDevOrderItemDto>(itemList);
+} = useArrayEditor<MaterialDevRequirementDto>(itemList);
 
-function computedDemandQty(item: MaterialDevOrderItemDto): number | undefined {
+function computedDemandQty(item: MaterialDevRequirementDto): number | undefined {
   const u = item.unitConsumption;
   const q = item.sampleQty;
   if (u != null && q != null) return Number(u) * Number(q);
   return item.demandQty;
 }
 
-const onItemChanged = (row: EditableItem<MaterialDevOrderItemDto>) => {
+const onItemChanged = (row: EditableItem<MaterialDevRequirementDto>) => {
   markChanged(row);
 };
 
-const onSupplierSelect = (row: EditableItem<MaterialDevOrderItemDto>, supplier: SupplierDto | null) => {
+const onSupplierSelect = (row: EditableItem<MaterialDevRequirementDto>, supplier: SupplierDto | null) => {
   if (supplier) {
     row.item.supplier = {id: supplier.id, shortName: supplier.shortName, name: supplier.name};
   } else {
@@ -210,23 +210,23 @@ const saveAll = async () => {
 };
 
 const addNew = () => {
-  addItem({} as MaterialDevOrderItemDto);
+  addItem({} as MaterialDevRequirementDto);
 };
 
-const copyOne = (row: EditableItem<MaterialDevOrderItemDto>) => {
+const copyOne = (row: EditableItem<MaterialDevRequirementDto>) => {
   const idx = editableItems.indexOf(row);
-  const cloned = XEUtils.clone(row.item, true) as MaterialDevOrderItemDto;
+  const cloned = XEUtils.clone(row.item, true) as MaterialDevRequirementDto;
   delete cloned.id;
   insertItem(idx + 1, cloned);
 };
 
-const handleRowDblClick = (row: EditableItem<MaterialDevOrderItemDto>) => {
+const handleRowDblClick = (row: EditableItem<MaterialDevRequirementDto>) => {
   if (MaterialDevOrderService.canHandle(props.order) || MaterialDevOrderService.canEdit(props.order) && !row.isEditing) {
     startEdit(row);
   }
 };
 
-const getRowClass = ({row}: { row: EditableItem<MaterialDevOrderItemDto> }) => {
+const getRowClass = ({row}: { row: EditableItem<MaterialDevRequirementDto> }) => {
   return row.isDeleted ? "text-gray-300 line-through" : "";
 };
 </script>

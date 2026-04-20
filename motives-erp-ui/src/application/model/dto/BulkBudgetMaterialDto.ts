@@ -20,6 +20,7 @@ export interface BulkBudgetMaterialDto {
   useUnit?: string;
   conversionRate?: number;
   purchasePrice?: number;
+  unitPrice?: number;
   purchaseCurrency?: string;
   amountExcludingTax?: number;
   amountIncludingTax?: number;

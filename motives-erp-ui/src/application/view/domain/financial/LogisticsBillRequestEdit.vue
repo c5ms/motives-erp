@@ -53,14 +53,14 @@
               <app-dict-select
                 v-if="detail.isEditing"
                 v-model="detail.data.payeeType"
-                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
+                :dictionary="SysDictionary.PayeeType"
                 clearable
                 placeholder="请选择收款方类型"
                 class="w-full"
               />
               <app-dict-render
                 v-else
-                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
+                :dictionary="SysDictionary.PayeeType"
                 :value="detail.data.payeeType"
               />
             </el-form-item>

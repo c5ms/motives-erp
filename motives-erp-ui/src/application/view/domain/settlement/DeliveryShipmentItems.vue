@@ -112,12 +112,12 @@ import {Tickets} from "@element-plus/icons-vue";
 import {computed, ref, toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
-import type {DeliverySettlementDto} from "@/application/model/dto/DeliverySettlementDto";
+import type {DeliveryBookingSettlementDto} from "@/application/model/dto/DeliveryBookingSettlementDto";
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto";
-import deliverySettlementApi from "@/application/api/deliverySettlementApi.ts";
+import deliveryBookingSettlementApi from "@/application/api/deliveryBookingSettlementApi.ts";
 
 const props = defineProps<{
-  settlement: DeliverySettlementDto;
+  settlement: DeliveryBookingSettlementDto;
 }>();
 
 const {settlement} = toRefs(props);
@@ -136,7 +136,7 @@ const loadItems = async () => {
     shipments.value = [];
     return;
   }
-  shipments.value = await deliverySettlementApi.shipments(settlement.value.id);
+  shipments.value = await deliveryBookingSettlementApi.shipments(settlement.value.id);
 };
 
 defineExpose({

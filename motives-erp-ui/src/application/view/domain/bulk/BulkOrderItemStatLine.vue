@@ -13,7 +13,7 @@
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 
-import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderDto.ts";
+import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
 
 const props = defineProps<{
   items?: Array<BulkOrderItemDto>;

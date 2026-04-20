@@ -5,4 +5,5 @@ export interface BulkShipmentCostSaveCommand {
   taxCostUsd?: number
   customsDeclarationDate?: string
   otherCost?: number
+  fabricAccessoryExportFreightUsd?: number
 }

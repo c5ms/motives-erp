@@ -20,7 +20,7 @@
         <app-grid-param label="收款方类型">
           <app-dict-select
             v-model="gridParams.query.payeeType"
-            :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
+            :dictionary="SysDictionary.PayeeType"
             clearable
             placeholder="全部"
           />
@@ -85,7 +85,7 @@
             prop="payeeType"
             width="120"
             align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.LogisticsBillRequestPayeeType)"
+            :formatter="appGridFormatter.dict(SysDictionary.PayeeType)"
           />
           <el-table-column
             label="收款方"
@@ -162,7 +162,7 @@
             <el-form-item label="收款方类型" prop="payeeType" :rules="[{required: true, message: '收款方类型必选'}]">
               <app-dict-select
                 v-model="editor.data.payeeType"
-                :dictionary="SysDictionary.LogisticsBillRequestPayeeType"
+                :dictionary="SysDictionary.PayeeType"
                 clearable
                 placeholder="请选择收款方类型"
                 class="w-full"

@@ -82,6 +82,9 @@ import PaymentRequestStatus from "@/application/model/enums/PaymentRequestStatus
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
 import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
 import MaterialRequestCategory from "@/application/model/enums/MaterialRequestCategory.ts";
+import SasInvtHeadListType from "@/application/model/enums/SasInvtHeadListType.ts";
+import SasNptsEmlHeadStatus from "@/application/model/enums/SasNptsEmlHeadStatus.ts";
+import SasInvtHeadImpexpType from "@/application/model/enums/SasInvtHeadImpexpType.ts";
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -167,4 +170,7 @@ export default {
   DeliveryBookingSettlementStatus: Dictionary.fromObject(DeliveryBookingSettlementStatus),
   DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
+  SasInvtHeadListType: Dictionary.fromObject(SasInvtHeadListType),
+  SasNptsEmlHeadStatus: Dictionary.fromObject(SasNptsEmlHeadStatus),
+  SasInvtHeadImpexpType: Dictionary.fromObject(SasInvtHeadImpexpType),
 };

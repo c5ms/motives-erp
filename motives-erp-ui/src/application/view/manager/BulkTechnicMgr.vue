@@ -137,7 +137,6 @@ const deleteBulkTechnic = async (bulkTechnic: BulkTechnicDto) => {
 const handleCreateBulkTechnic = () => {
   bulkTechnicCreator.edit({
     status: BulkTechnicStatus.DRAFT.name,
-    attachments: []
   });
 };
 
