@@ -138,12 +138,36 @@
       </el-table-column>
     </el-table>
 
-    <el-table v-else :data="materialShipments" border empty-text="暂无物料出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
+    <el-table v-else :data="materialShipmentWithCosts" border empty-text="暂无物料出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
+      <el-table-column type="expand">
+        <template #default="{row}">
+          <div class="p-4 bg-gray-50">
+            <div class="mb-2 text-sm text-gray-500">费用项分摊明细</div>
+            <el-table :data="row.allocations" border size="small">
+              <el-table-column label="费用类型" width="120">
+                <template #default="{row}">
+                  <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="货代" width="120" prop="forwarderName"/>
+              <el-table-column label="币种" width="80" align="center">
+                <template #default="{row}">
+                  <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency"/>
+                </template>
+              </el-table-column>
+              <el-table-column label="分摊金额" width="120" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.allocatedAmount, {currency: row.currency, digits: 2}) }}</template>
+              </el-table-column>
+            </el-table>
+            <div v-if="row.allocations?.length === 0" class="text-center py-4 text-gray-400">暂无费用分摊明细</div>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="项号" width="100">
         <template #default="{ row }">
           <template v-if="isEditingItemNo">
             <el-input-number
-              v-model="row.itemNo"
+              v-model="row.shipment.itemNo"
               :controls="false"
               :min="0"
               class="w-full"
@@ -151,39 +175,39 @@
             />
           </template>
           <template v-else>
-            <span>{{ row.itemNo ?? '-' }}</span>
+            <span>{{ row.shipment.itemNo ?? '-' }}</span>
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="shipment.contract.no" min-width="110"/>
       <el-table-column label="物料名称" min-width="120">
-        <template #default="{ row }">{{ row.material?.invoiceName ?? row.material?.code ?? '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.material?.invoiceName ?? row.shipment.material?.code ?? '-' }}</template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商品号" prop="material.supplierArticle" width="110"/>
-      <el-table-column :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" label="采购单位" prop="material.purchaseUnit" width="85"/>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商" prop="supplier.shortName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商品号" prop="shipment.material.supplierArticle" width="110"/>
+      <el-table-column :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" label="采购单位" prop="shipment.material.purchaseUnit" width="85"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="供应商" prop="shipment.supplier.shortName" width="100"/>
       <el-table-column align="center" label="供应商自报关" width="110">
         <template #default="{ row }">
-          <app-tag v-if="row.supplierCustoms" size="small" type="success">是</app-tag>
+          <app-tag v-if="row.shipment.supplierCustoms" size="small" type="success">是</app-tag>
           <app-tag v-else size="small" type="info">否</app-tag>
         </template>
       </el-table-column>
       <el-table-column label="大货订单" width="100">
-        <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="客户" width="100">
-        <template #default="{ row }">{{ row.customer?.shortName ?? row.customer?.name ?? '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.customer?.shortName ?? row.shipment.customer?.name ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="款式" width="100">
-        <template #default="{ row }">{{ row.style?.styleNo ?? row.style?.styleName ?? '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.style?.styleNo ?? row.shipment.style?.styleName ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="加贸手册号" width="160">
         <template #default="{ row }">
           <template v-if="isEditingItemNo">
-            <sas-npts-eml-selector v-model="row.emlHeadId" clearable placeholder="请选择加贸手册"/>
+            <sas-npts-eml-selector v-model="row.shipment.emlHeadId" clearable placeholder="请选择加贸手册"/>
           </template>
           <template v-else>
-            <span>{{ row.emlHead?.emlNo ?? '-' }}</span>
+            <span>{{ row.shipment.emlHead?.emlNo ?? '-' }}</span>
           </template>
         </template>
       </el-table-column>
@@ -191,7 +215,7 @@
         <template #default="{ row }">
           <template v-if="isEditingItemNo">
             <el-input-number
-              v-model="row.emlItemNo"
+              v-model="row.shipment.emlItemNo"
               :controls="false"
               :min="0"
               class="w-full"
@@ -199,33 +223,33 @@
             />
           </template>
           <template v-else>
-            <span>{{ row.emlItemNo ?? '-' }}</span>
+            <span>{{ row.shipment.emlItemNo ?? '-' }}</span>
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="送仓编号" prop="warehouseNo" width="120"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="送仓编号" prop="shipment.warehouseNo" width="120"/>
       <el-table-column label="分票标注" width="140">
         <template #default="{ row }">
           <template v-if="isEditingItemNo">
             <el-input
-              v-model.trim="row.splitLabel"
+              v-model.trim="row.shipment.splitLabel"
               size="small"
               clearable
               placeholder="请输入分票标注"
             />
           </template>
           <template v-else>
-            <span>{{ row.splitLabel ?? '-' }}</span>
+            <span>{{ row.shipment.splitLabel ?? '-' }}</span>
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="收料数量" prop="receiptItem.receiveQty" width="95"/>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="海关编码" prop="hsCode" width="110"/>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="出运数量" prop="shipQuantity" width="95"/>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="收料数量" prop="shipment.receiptItem.receiveQty" width="95"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="海关编码" prop="shipment.hsCode" width="110"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="出运数量" prop="shipment.shipQuantity" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="shipment.totalGrossWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="shipment.totalNetWeight" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="shipment.totalVolume" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="shipment.totalAmount" width="95"/>
     </el-table>
   </app-panel>
 </template>
@@ -258,6 +282,7 @@ const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
 const shipments = ref<BulkShipmentDto[]>([]);
 const materialShipments = ref<MaterialPurchaseShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
+const materialFeeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
 
 interface ShipmentWithCosts {
   id: number;
@@ -265,9 +290,26 @@ interface ShipmentWithCosts {
   allocations: DeliveryBookingFeeAllocationDto[];
 }
 
+interface MaterialShipmentWithCosts {
+  id: number;
+  shipment: MaterialPurchaseShipmentDto;
+  allocations: DeliveryBookingFeeAllocationDto[];
+}
+
 const shipmentWithCosts = computed<ShipmentWithCosts[]>(() => {
   return shipments.value.map(s => {
     const allocations = feeAllocations.value[s.id!] ?? [];
+    return {
+      id: s.id!,
+      shipment: s,
+      allocations
+    };
+  });
+});
+
+const materialShipmentWithCosts = computed<MaterialShipmentWithCosts[]>(() => {
+  return materialShipments.value.map(s => {
+    const allocations = materialFeeAllocations.value[s.id!] ?? [];
     return {
       id: s.id!,
       shipment: s,
@@ -284,6 +326,11 @@ const loadShipments = async () => {
   if (!props.booking?.id) return;
   if (isMaterial.value) {
     materialShipments.value = await deliveryBookingApi.listMaterialShipments(props.booking.id);
+    try {
+      materialFeeAllocations.value = await deliveryBookingApi.listMaterialShipmentFeeAllocationsByBooking(props.booking.id);
+    } catch {
+      materialFeeAllocations.value = {};
+    }
   } else {
     shipments.value = await deliveryBookingApi.listBulkShipments(props.booking.id);
     try {
@@ -297,12 +344,12 @@ const loadShipments = async () => {
 const handleStartEditItemNo = () => {
   const map: Record<number, { headId: number | null; emlItemNo: number | null; splitLabel: string | null; lineItemNo: number | null }> = {};
   if (isMaterial.value) {
-    for (const r of materialShipments.value) {
-      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, emlItemNo: r.emlItemNo ?? null, splitLabel: r.splitLabel ?? null, lineItemNo: r.itemNo ?? null };
+    for (const r of materialShipmentWithCosts.value) {
+      if (r.id != null) map[r.id] = { headId: r.shipment.emlHeadId ?? null, emlItemNo: r.shipment.emlItemNo ?? null, splitLabel: r.shipment.splitLabel ?? null, lineItemNo: r.shipment.itemNo ?? null };
     }
   } else {
-    for (const r of shipments.value) {
-      if (r.id != null) map[r.id] = { headId: r.emlHeadId ?? null, emlItemNo: r.emlItemNo ?? null, splitLabel: null, lineItemNo: r.itemNo ?? null };
+    for (const r of shipmentWithCosts.value) {
+      if (r.id != null) map[r.id] = { headId: r.shipment.emlHeadId ?? null, emlItemNo: r.shipment.emlItemNo ?? null, splitLabel: null, lineItemNo: r.shipment.itemNo ?? null };
     }
   }
   originalItemMap.value = map;
@@ -322,13 +369,13 @@ const handleSaveItemNo = async () => {
     const updates: Array<Promise<any>> = [];
 
     if (isMaterial.value) {
-      for (const row of materialShipments.value) {
+      for (const row of materialShipmentWithCosts.value) {
         if (row.id == null) continue;
         const original = originalItemMap.value[row.id] ?? { headId: null, emlItemNo: null, splitLabel: null, lineItemNo: null };
-        const nextHead = row.emlHeadId ?? null;
-        const nextEmlItem = row.emlItemNo ?? null;
-        const nextSplit = row.splitLabel?.trim() ?? null;
-        const nextLineItem = row.itemNo ?? null;
+        const nextHead = row.shipment.emlHeadId ?? null;
+        const nextEmlItem = row.shipment.emlItemNo ?? null;
+        const nextSplit = row.shipment.splitLabel?.trim() ?? null;
+        const nextLineItem = row.shipment.itemNo ?? null;
         if (original.headId === nextHead && original.emlItemNo === nextEmlItem && (original.splitLabel ?? '') === (nextSplit ?? '') && original.lineItemNo === nextLineItem) continue;
         updates.push(deliveryBookingApi.updateMaterialShipmentEmlItemNo(row.id, nextHead ?? undefined, nextEmlItem ?? undefined, nextSplit ?? undefined, nextLineItem ?? undefined));
       }
@@ -362,7 +409,7 @@ const handleSaveItemNo = async () => {
   }
 };
 
-watch(() => props.booking?.version, () => {
+watch(() => [props.booking?.id, props.booking?.version], () => {
   loadShipments();
 }, {immediate: true});
 
@@ -370,4 +417,6 @@ watch(isMaterial, () => {
   isEditingItemNo.value = false;
   originalItemMap.value = {};
 });
+
+defineExpose({ loadShipments });
 </script>

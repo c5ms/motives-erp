@@ -58,6 +58,7 @@ export interface DeliveryBookingFeeAllocationDto {
   deliveryBookingFeeId?: number;
   feeType?: string;
   bulkShipmentId?: number;
+  materialPurchaseShipmentId?: number;
   invoiceNo?: string;
   currency?: string;
   allocatedAmount?: number;
@@ -194,7 +195,7 @@ const deliveryBookingApi = {
   },
 
   allocateShippingCost(bookingId: number) {
-    return client.post(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
+    return client.post<DeliveryBookingDto>(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
   },
 
   listFeeAllocations(bookingId: number) {
@@ -207,6 +208,14 @@ const deliveryBookingApi = {
 
   listShipmentFeeAllocationsByBooking(bookingId: number) {
     return client.get<Record<number, DeliveryBookingFeeAllocationDto[]>>(`deliveryBooking.listShipmentFeeAllocationsByBooking?bookingId=${bookingId}`);
+  },
+
+  listMaterialShipmentFeeAllocations(materialShipmentId: number) {
+    return client.get<DeliveryBookingFeeAllocationDto[]>(`deliveryBooking.listMaterialShipmentFeeAllocations?materialShipmentId=${materialShipmentId}`);
+  },
+
+  listMaterialShipmentFeeAllocationsByBooking(bookingId: number) {
+    return client.get<Record<number, DeliveryBookingFeeAllocationDto[]>>(`deliveryBooking.listMaterialShipmentFeeAllocationsByBooking?bookingId=${bookingId}`);
   },
 };
 

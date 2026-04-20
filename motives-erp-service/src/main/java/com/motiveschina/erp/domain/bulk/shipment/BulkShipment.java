@@ -268,6 +268,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice = BigDecimal.ZERO;
 
+    // 出运单价
+    @Column(name = "shipping_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingUnitPrice;
+
     // 报关税率（%）= 用户输入
     @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxRate = BigDecimal.ZERO;
@@ -276,9 +280,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "customs_tax_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxAmountUsd = BigDecimal.ZERO;
 
-    // 面辅料出口运费分摊（美元）
-    @Column(name = "allocated_fabric_accessory_export_freight_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedFabricAccessoryExportFreightUsd = BigDecimal.ZERO;
+    // 物料出口费用分摊（美元）
+    @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedMaterialExportCostUsd = BigDecimal.ZERO;
 
     // ====== 加工费结算 ======
 
@@ -335,6 +339,7 @@ public class BulkShipment extends AbstractDomainRoot {
         AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
         AssertionUtils.must(this.transportType != null, "运输类型不能为空");
         AssertionUtils.must(StringUtils.isNotBlank(this.incoterms), "价格条款不能为空");
+        AssertionUtils.must(this.shippingUnitPrice != null, "出运单价不能为空");
         this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
@@ -362,9 +367,9 @@ public class BulkShipment extends AbstractDomainRoot {
         }
         if (bulkOrder != null) {
             this.currency = bulkOrder.getCurrency();
-            if (bulkOrder.getUnitPrice() != null && shipQuantity != null && shipQuantity > 0) {
-                totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(shipQuantity));
-            }
+        }
+        if (shippingUnitPrice != null && shipQuantity != null && shipQuantity > 0) {
+            totalAmount = shippingUnitPrice.multiply(BigDecimal.valueOf(shipQuantity));
         }
     }
 

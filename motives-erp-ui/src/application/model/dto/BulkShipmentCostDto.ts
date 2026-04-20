@@ -21,6 +21,10 @@ export interface BulkShipmentCostDto {
   shippingCost?: number
   commissionCost1?: number
   commissionCost2?: number
+  /** 佣金比例1（百分比，如5表示5%） */
+  commissionRate1?: number
+  /** 佣金比例2（百分比，如5表示5%） */
+  commissionRate2?: number
   totalCost?: number
   materialCostUsd?: number
   /** 加工成本（美元）汇总 */
@@ -33,8 +37,8 @@ export interface BulkShipmentCostDto {
   quotedGp?: number
   budgetGp?: number
   otherCost?: number
-  /** 面辅料出口运费(USD)，用户填写，分摊到出货单 */
-  fabricAccessoryExportFreightUsd?: number
+  /** 物料出口费用(USD)，自动汇总，分摊到出货单 */
+  materialExportCostUsd?: number
   foreignExchangeAmount?: number
   profit?: number
   profitRate?: number

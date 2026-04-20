@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 public class BulkShipmentCostConverter {
 
     private final ActionManager actionManager;
+    private final BulkMaterialCostFreightConverter bulkMaterialCostFreightConverter;
 
     public BulkShipmentCostDto toDto(BulkShipmentCost entity) {
         if (entity == null) return null;
@@ -178,6 +179,15 @@ public class BulkShipmentCostConverter {
             dto.setOrderId(entity.getBulkOrder().getId());
             dto.setOrder(BeanUtil.copyProperties(entity.getBulkOrder(), BulkOrderVo.class));
         }
+
+        // 出运费用分摊明细
+        if (entity.getFreightCosts() != null && !entity.getFreightCosts().isEmpty()) {
+            dto.setFreightCosts(entity.getFreightCosts().stream()
+                .map(bulkMaterialCostFreightConverter::toDto)
+                .toList());
+        }
+        dto.setTotalFreightCostUsd(entity.getTotalFreightCostUsd());
+
         return dto;
     }
 

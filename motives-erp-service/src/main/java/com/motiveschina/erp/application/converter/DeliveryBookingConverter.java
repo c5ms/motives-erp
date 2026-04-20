@@ -46,6 +46,10 @@ public class DeliveryBookingConverter {
             dto.setForwarderId(fee.getForwarder().getId());
             dto.setForwarderVo(modelMapper.map(fee.getForwarder(), ForwarderVo.class));
         }
+        if (fee.getCompany() != null) {
+            dto.setCompanyId(fee.getCompany().getId());
+            dto.setCompanyVo(modelMapper.map(fee.getCompany(), CompanyVo.class));
+        }
         return dto;
     }
 

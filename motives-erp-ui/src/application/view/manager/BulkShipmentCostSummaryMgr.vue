@@ -33,18 +33,14 @@
 
       <template #data>
         <div class="mb-4 p-4 bg-gray-50 rounded">
-          <div class="grid grid-cols-7 gap-4 text-center">
+          <div class="grid grid-cols-6 gap-4 text-center">
             <div>
               <div class="text-gray-500 text-sm">总数量</div>
               <div class="text-xl font-bold text-gray-800">{{ utils.formatter.number(totalShipQuantity, {digits: 0}) }}</div>
             </div>
             <div>
-              <div class="text-gray-500 text-sm">$面料成本</div>
-              <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalFabricCostUsd, {currency: 'USD'}) }}</div>
-            </div>
-            <div>
-              <div class="text-gray-500 text-sm">$辅料成本</div>
-              <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalAccessoryCostUsd, {currency: 'USD'}) }}</div>
+              <div class="text-gray-500 text-sm">$物料成本</div>
+              <div class="text-xl font-bold text-gray-800">{{ utils.formatter.money(totalMaterialCostUsd, {currency: 'USD'}) }}</div>
             </div>
             <div>
               <div class="text-gray-500 text-sm">$加工费</div>
@@ -68,8 +64,10 @@
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="基础资料" align="center">
             <el-table-column label="" align="center" header-cell-class-name="empty-header">
-              <el-table-column label="成本单编号" prop="costNo" width="120" fixed="left"/>
-              <el-table-column label="走货往来账户" prop="companyName" width="100"/>
+              <el-table-column label="部门" prop="costCreateByDeptName" width="100" fixed="left"/>
+              <el-table-column label="成本单编号" prop="costNo" width="120"/>
+              <el-table-column label="创建人" prop="costCreateByName" width="80"/>
+              <el-table-column label="走货往来账户" prop="settlementCompanyName" width="100"/>
               <el-table-column label="客户" prop="customerShortName" width="100"/>
               <el-table-column label="出口发票号" prop="invoiceNo" width="140"/>
               <el-table-column label="款号" prop="styleNo" width="100"/>
@@ -78,38 +76,12 @@
               <el-table-column label="海关手册号" prop="emlHead" width="120"/>
               <el-table-column label="加工厂" prop="factoryName" width="100"/>
               <el-table-column label="数量" prop="shipQuantity" width="80" align="right" :formatter="appGridFormatter.number(0)"/>
-              <el-table-column label="汇率" prop="exchangeRate" width="80" align="center" :formatter="appGridFormatter.number(4)"/>
             </el-table-column>
           </el-table-column>
 
-          <el-table-column label="国内走货成本(不含税)" align="center">
-            <el-table-column label="" align="center" header-cell-class-name="empty-header">
-              <el-table-column label="$面料" prop="fabricCostUsd" width="100" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.fabricCostUsd, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$辅料" prop="accessoryCostUsd" width="100" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.accessoryCostUsd, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="¥面料" prop="fabricCostOriginalWithoutTax" width="100" align="right" :formatter="appGridFormatter.money()"/>
-              <el-table-column label="¥辅料" prop="accessoryCostOriginalWithoutTax" width="100" align="right" :formatter="appGridFormatter.money()"/>
-              <el-table-column label="¥加工费" prop="processingCostOriginalWithoutTax" width="100" align="right" :formatter="appGridFormatter.money()"/>
-              <el-table-column label="¥含税加工费" prop="processingCostWithTaxRmb" width="110" align="right" :formatter="appGridFormatter.money()"/>
-              <el-table-column label="$美金成本合计" prop="totalUsdCost" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.totalUsdCost, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="¥人民币成本合计" prop="totalRmbCost" width="120" align="right" :formatter="appGridFormatter.money()"/>
-              <el-table-column label="¥始发港杂费" prop="originPortFeeRmb" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.originPortFeeRmb ?? 0) }}</template>
-              </el-table-column>
-              <el-table-column label="¥国内运费" prop="domesticFreightRmb" width="100" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.domesticFreightRmb ?? 0) }}</template>
-              </el-table-column>
-            </el-table-column>
-          </el-table-column>
-
-          <el-table-column label="美元蒙迪夫成本计算(不含税)" align="center">
+          <el-table-column label="成本明细(美元)" align="center">
             <el-table-column v-for="company in companyNames" :key="company" :label="company" align="center">
-              <el-table-column label="$面料" width="90" align="right">
+              <el-table-column label="$物料" width="90" align="right">
                 <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company, 'FABRIC')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
               </el-table-column>
               <el-table-column label="$辅料" width="90" align="right">
@@ -119,35 +91,36 @@
                 <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company, 'PROCESSING')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
               </el-table-column>
             </el-table-column>
-            <el-table-column label="" align="center" header-cell-class-name="empty-header">
-            <el-table-column label="$佣金成本1" prop="commissionCost1Usd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.commissionCost1Usd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="$佣金成本2" prop="commissionCost2Usd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.commissionCost2Usd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="$税金" prop="taxCostUsd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.taxCostUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="$国外运费" prop="foreignFreightUsd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.foreignFreightUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="$面辅料出口运费" prop="fabricAccessoryExportFreightUsd" width="110" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.fabricAccessoryExportFreightUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="$始发港杂费" prop="originPortFeeUsd" width="110" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.originPortFeeUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-              <el-table-column label="$目的港杂费" prop="destPortFeeUsd" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.destPortFeeUsd ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-            <el-table-column label="$其他费用" prop="otherCostUsd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.otherCostUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
           </el-table-column>
+
+          <el-table-column label="汇总" align="center">
             <el-table-column label="" align="center" header-cell-class-name="empty-header">
-              <el-table-column label="$成本合计" prop="totalUsdCost" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(row.totalUsdCost, {currency: 'USD'}) }}</template>
+              <el-table-column label="$物料成本" prop="materialCostUsd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.materialCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$加工费" prop="processingCostUsd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.processingCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$运输成本" prop="shippingCostUsd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$佣金成本1" prop="commissionCost1Usd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.commissionCost1Usd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$佣金成本2" prop="commissionCost2Usd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.commissionCost2Usd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$税金" prop="taxCostUsd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.taxCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$物料出口费用" prop="materialExportCostUsd" width="110" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.materialExportCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$其他费用" prop="otherCostUsd" width="100" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.otherCostUsd ?? 0, {currency: 'USD'}) }}</template>
+              </el-table-column>
+              <el-table-column label="$成本合计" prop="totalCostUsd" width="110" align="right">
+                <template #default="{row}">{{ utils.formatter.money(row.totalCostUsd, {currency: 'USD'}) }}</template>
               </el-table-column>
               <el-table-column label="$收汇合计" prop="foreignExchangeAmountUsd" width="110" align="right">
                 <template #default="{row}">{{ utils.formatter.money(row.foreignExchangeAmountUsd, {currency: 'USD'}) }}</template>
@@ -191,6 +164,15 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
 const grid = useDataGrid<BulkShipmentCostSummaryItemDto>()
 const params = useDataGridParams<BulkShipmentCostSummaryQuery>({})
 const companyNames = ref<string[]>([])
+const summaryData = ref({
+  totalShipQuantity: 0,
+  totalMaterialCostUsd: 0,
+  totalProcessingCostUsd: 0,
+  totalShippingCostUsd: 0,
+  totalCostUsd: 0,
+  totalForeignExchange: 0,
+  totalProfit: 0,
+})
 
 const getCompanyCost = (row: BulkShipmentCostSummaryItemDto, companyName: string, costType: string) => {
   return row.companyCosts?.find(c => c.companyName === companyName && c.costType === costType)
@@ -205,6 +187,15 @@ const query = async (reset = false) => {
     grid.queryResult.items = page?.content ?? []
     grid.queryResult.total = page?.totalElements ?? 0
     companyNames.value = result.companyNames ?? []
+    summaryData.value = {
+      totalShipQuantity: result.totalShipQuantity ?? 0,
+      totalMaterialCostUsd: result.totalMaterialCostUsd ?? 0,
+      totalProcessingCostUsd: result.totalProcessingCostUsd ?? 0,
+      totalShippingCostUsd: result.totalShippingCostUsd ?? 0,
+      totalCostUsd: result.totalCostUsd ?? 0,
+      totalForeignExchange: result.totalForeignExchange ?? 0,
+      totalProfit: result.totalProfit ?? 0,
+    }
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询失败')
   } finally {
@@ -212,33 +203,13 @@ const query = async (reset = false) => {
   }
 }
 
-const totalShipQuantity = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.shipQuantity ?? 0), 0)
-})
-
-const totalFabricCostUsd = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.fabricCostUsd ?? 0), 0)
-})
-
-const totalAccessoryCostUsd = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.accessoryCostUsd ?? 0), 0)
-})
-
-const totalProcessingCostUsd = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.processingCostUsd ?? 0), 0)
-})
-
-const totalCostUsd = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.totalUsdCost ?? 0), 0)
-})
-
-const totalForeignExchange = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.foreignExchangeAmountUsd ?? 0), 0)
-})
-
-const totalProfit = computed(() => {
-  return grid.rows.reduce((sum, row) => sum + (row.profitUsd ?? 0), 0)
-})
+const totalShipQuantity = computed(() => summaryData.value.totalShipQuantity)
+const totalMaterialCostUsd = computed(() => summaryData.value.totalMaterialCostUsd)
+const totalProcessingCostUsd = computed(() => summaryData.value.totalProcessingCostUsd)
+const totalShippingCostUsd = computed(() => summaryData.value.totalShippingCostUsd)
+const totalCostUsd = computed(() => summaryData.value.totalCostUsd)
+const totalForeignExchange = computed(() => summaryData.value.totalForeignExchange)
+const totalProfit = computed(() => summaryData.value.totalProfit)
 
 onMounted(query)
 </script>

@@ -19,14 +19,11 @@ public class BulkShipmentCostSaveCommand {
     @Schema(description = "出运成本")
     private BigDecimal shippingCost;
 
-    @Schema(description = "佣金成本1")
-    private BigDecimal commissionCost1;
+    @Schema(description = "佣金比例1（百分比，如5表示5%）")
+    private BigDecimal commissionRate1;
 
-    @Schema(description = "佣金成本2")
-    private BigDecimal commissionCost2;
-
-    @Schema(description = "税金成本（美元）")
-    private BigDecimal taxCostUsd;
+    @Schema(description = "佣金比例2（百分比，如5表示5%）")
+    private BigDecimal commissionRate2;
 
     @Schema(description = "出口报关日期")
     private LocalDate customsDeclarationDate;
@@ -34,6 +31,6 @@ public class BulkShipmentCostSaveCommand {
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
 
-    @Schema(description = "面辅料出口运费(USD)")
-    private BigDecimal fabricAccessoryExportFreightUsd;
+    @Schema(description = "物料出口费用(USD)")
+    private BigDecimal materialExportCostUsd;
 }

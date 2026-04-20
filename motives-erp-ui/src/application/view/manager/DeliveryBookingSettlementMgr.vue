@@ -44,6 +44,15 @@
               {{ row.deliveryBooking?.no ?? '' }}
             </template>
           </el-table-column>
+          <el-table-column label="货物类型" align="center" width="80">
+            <template #default="{ row }">
+              <app-tag v-if="row.deliveryBooking?.goodType"
+                       :type="SysDictionary.DeliveryType.findEntry(row.deliveryBooking.goodType)?.type"
+                       size="small">
+                {{ SysDictionary.DeliveryType.findLabel(row.deliveryBooking.goodType) }}
+              </app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
           <el-table-column label="备注" min-width="140" prop="remark"/>

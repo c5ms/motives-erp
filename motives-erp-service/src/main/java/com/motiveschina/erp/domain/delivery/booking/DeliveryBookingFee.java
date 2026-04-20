@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.delivery.booking;
 
 import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -26,6 +27,13 @@ public class DeliveryBookingFee extends AbstractDomainRoot {
     @ManyToOne
     @JoinColumn(name = "forwarder_id")
     private Forwarder forwarder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
+    @Column(name = "company_id", insertable = false, updatable = false)
+    private Long companyId;
 
     @Column(name = "fee_type")
     private String feeType;

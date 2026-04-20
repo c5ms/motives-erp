@@ -26,6 +26,8 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Table(name = "bulk_material_cost")
 @Entity
@@ -169,6 +171,28 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     // 总成本额（美元）= 总成本额 × 汇率（如果原币非美元）
     @Column(name = "consume_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmountUsd = BigDecimal.ZERO;
+
+    /**
+     * 出运费用分摊明细集合
+     * <p>
+     * 物料出运产生的船务费用（海运费、报关费、港杂费等）分摊到本物料成本明细
+     * </p>
+     */
+    @OneToMany(mappedBy = "materialCost", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkMaterialCostFreight> freightCosts = new ArrayList<>();
+
+    /**
+     * 计算出运费用汇总（美元）
+     */
+    public BigDecimal getTotalFreightCostUsd() {
+        if (freightCosts == null || freightCosts.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return freightCosts.stream()
+            .map(BulkMaterialCostFreight::getAllocatedAmountUsd)
+            .filter(amount -> amount != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
     public void calculateAmount() {
         this.consumeAmount = NumberUtil.mul(this.ledgerQty, this.invoiceUnitPrice);

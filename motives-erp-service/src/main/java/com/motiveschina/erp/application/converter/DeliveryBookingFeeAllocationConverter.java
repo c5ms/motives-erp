@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeAllocationDt
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocation;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,7 @@ public class DeliveryBookingFeeAllocationConverter {
         dto.setDeliveryBookingId(entity.getDeliveryBookingId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setBulkShipmentId(entity.getBulkShipmentId());
+        dto.setMaterialPurchaseShipmentId(entity.getMaterialPurchaseShipmentId());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmount(entity.getAllocatedAmount());
 
@@ -38,6 +40,13 @@ public class DeliveryBookingFeeAllocationConverter {
         BulkShipment shipment = entity.getBulkShipment();
         if (shipment != null) {
             dto.setInvoiceNo(shipment.getInvoiceNo());
+        }
+
+        MaterialPurchaseShipment materialShipment = entity.getMaterialPurchaseShipment();
+        if (materialShipment != null) {
+            if (materialShipment.getContract() != null && materialShipment.getContract().getNo() != null) {
+                dto.setInvoiceNo(materialShipment.getContract().getNo().toString());
+            }
         }
 
         return dto;

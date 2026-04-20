@@ -366,6 +366,9 @@ public class DeliveryBookingService {
                 fee = new DeliveryBookingFee();
                 fee.setDeliveryBooking(booking);
             }
+            AssertionUtils.must(dto.getCompanyId() != null, "往来账户必填");
+            AssertionUtils.must(dto.getExpectedAmount() != null && dto.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0, "预计费用必填且必须大于0");
+            fee.setCompany(companyRepository.require(dto.getCompanyId()));
             fee.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
             fee.setFeeType(dto.getFeeType());
             fee.setCurrency(dto.getCurrency());
@@ -1976,13 +1979,24 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void allocateShippingCost(Long bookingId) {
+    public DeliveryBookingDto allocateShippingCost(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可执行费用分摊");
 
         feeAllocationRepository.deleteByDeliveryBookingId(bookingId);
 
-        var shipments = bulkShipmentRepository.findByDeliveryBookingId(bookingId);
+        if (booking.getGoodType() == DeliveryGoodType.BULK) {
+            allocateForBulkShipments(booking);
+        } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            allocateForMaterialShipments(booking);
+        }
+
+        booking = deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(booking);
+    }
+
+    private void allocateForBulkShipments(DeliveryBooking booking) {
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
         if (shipments.isEmpty()) return;
 
         var fees = booking.getFees();
@@ -2024,6 +2038,53 @@ public class DeliveryBookingService {
         }
     }
 
+    private void allocateForMaterialShipments(DeliveryBooking booking) {
+        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(booking.getId())
+            .stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+        if (requestIds.isEmpty()) return;
+
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        if (shipments.isEmpty()) return;
+
+        var fees = booking.getFees();
+        if (fees == null || fees.isEmpty()) return;
+
+        var method = booking.getFeeAllocationMethod();
+        var weights = shipments.stream()
+            .map(s -> getMaterialAllocationWeight(s, method))
+            .toList();
+
+        BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
+
+        for (var fee : fees) {
+            if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
+
+            BigDecimal allocated = BigDecimal.ZERO;
+            for (int i = 0; i < shipments.size(); i++) {
+                var shipment = shipments.get(i);
+                var weight = weights.get(i);
+
+                BigDecimal share;
+                if (i == shipments.size() - 1) {
+                    share = fee.getExpectedAmount().subtract(allocated).setScale(2, RoundingMode.HALF_UP);
+                } else {
+                    share = fee.getExpectedAmount().multiply(weight)
+                        .divide(totalWeight, 2, RoundingMode.HALF_UP);
+                    allocated = allocated.add(share);
+                }
+
+                var allocation = new DeliveryBookingFeeAllocation();
+                allocation.setDeliveryBooking(booking);
+                allocation.setDeliveryBookingFee(fee);
+                allocation.setMaterialPurchaseShipment(shipment);
+                allocation.setCurrency(fee.getCurrency());
+                allocation.setAllocatedAmount(share);
+                feeAllocationRepository.save(allocation);
+            }
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<DeliveryBookingFeeAllocationDto> listFeeAllocations(Long bookingId) {
         return feeAllocationRepository.findByDeliveryBookingId(bookingId)
@@ -2035,6 +2096,14 @@ public class DeliveryBookingService {
     @Transactional(readOnly = true)
     public List<DeliveryBookingFeeAllocationDto> listShipmentFeeAllocations(Long shipmentId) {
         return feeAllocationRepository.findByBulkShipmentId(shipmentId)
+            .stream()
+            .map(feeAllocationConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeliveryBookingFeeAllocationDto> listMaterialShipmentFeeAllocations(Long materialShipmentId) {
+        return feeAllocationRepository.findByMaterialPurchaseShipmentId(materialShipmentId)
             .stream()
             .map(feeAllocationConverter::toDto)
             .toList();
@@ -2053,10 +2122,43 @@ public class DeliveryBookingService {
             .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getBulkShipmentId));
     }
 
+    @Transactional(readOnly = true)
+    public Map<Long, List<DeliveryBookingFeeAllocationDto>> listMaterialShipmentFeeAllocationsByBooking(Long bookingId) {
+        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(bookingId)
+            .stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+        if (requestIds.isEmpty()) return Map.of();
+
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        if (shipments.isEmpty()) return Map.of();
+
+        var shipmentIds = shipments.stream().map(AbstractDomainRoot::getId).toList();
+        var allocations = feeAllocationRepository.findByMaterialPurchaseShipmentIdIn(shipmentIds);
+
+        return allocations.stream()
+            .map(feeAllocationConverter::toDto)
+            .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getMaterialPurchaseShipmentId));
+    }
+
     private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMethod method) {
         return switch (method) {
             case QUANTITY -> shipment.getShipQuantity() != null
                 ? BigDecimal.valueOf(shipment.getShipQuantity()) : BigDecimal.ZERO;
+            case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
+                ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
+            case NET_WEIGHT -> shipment.getTotalNetWeight() != null
+                ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
+            case VOLUME -> shipment.getTotalVolume() != null
+                ? shipment.getTotalVolume() : BigDecimal.ZERO;
+            case VALUE -> shipment.getTotalAmount() != null
+                ? shipment.getTotalAmount() : BigDecimal.ZERO;
+            default -> BigDecimal.ZERO;
+        };
+    }
+
+    private BigDecimal getMaterialAllocationWeight(MaterialPurchaseShipment shipment, FeeAllocationMethod method) {
+        return switch (method) {
+            case QUANTITY -> shipment.getShipQuantity() != null
+                ? shipment.getShipQuantity() : BigDecimal.ZERO;
             case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
                 ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
             case NET_WEIGHT -> shipment.getTotalNetWeight() != null

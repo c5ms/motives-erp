@@ -70,4 +70,17 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     @Query("SELECT s FROM BulkShipment s LEFT JOIN FETCH s.items WHERE s.productionSchedule.id = :scheduleId AND s.status = :status")
     List<BulkShipment> findByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
+
+    @Query("SELECT s FROM BulkShipment s " +
+           "LEFT JOIN FETCH s.shipmentCost " +
+           "LEFT JOIN FETCH s.customer " +
+           "LEFT JOIN FETCH s.style " +
+           "LEFT JOIN FETCH s.settlementCompany " +
+           "LEFT JOIN FETCH s.productionSchedule ps " +
+           "LEFT JOIN FETCH ps.bulkOrder " +
+           "LEFT JOIN FETCH ps.contract c " +
+           "LEFT JOIN FETCH c.productionFactory " +
+           "LEFT JOIN FETCH s.emlHead " +
+           "WHERE s.id IN :ids")
+    List<BulkShipment> findByIdsWithDetails(@Param("ids") List<Long> ids);
 }

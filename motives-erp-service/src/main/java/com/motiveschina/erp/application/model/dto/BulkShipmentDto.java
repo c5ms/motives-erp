@@ -223,14 +223,17 @@ public class BulkShipmentDto {
     @Schema(description = "清关单价(USD) = FOB金额 ÷ 出货数量")
     private BigDecimal customsUnitPrice;
 
+    @Schema(description = "出运单价")
+    private BigDecimal shippingUnitPrice;
+
     @Schema(description = "报关税率(%)，用户输入")
     private BigDecimal customsTaxRate;
 
     @Schema(description = "报关税金(USD) = 清关单价 × 税率 × 数量")
     private BigDecimal customsTaxAmountUsd;
 
-    @Schema(description = "面辅料出口运费分摊(USD)")
-    private BigDecimal allocatedFabricAccessoryExportFreightUsd;
+    @Schema(description = "物料出口费用分摊(USD)")
+    private BigDecimal allocatedMaterialExportCostUsd;
 
     @Schema(description = "货币")
     private String currency;

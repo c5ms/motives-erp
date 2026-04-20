@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.sys.company.Company;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -11,16 +11,16 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 
-@Table(name = "bulk_shipment_cost_summary_company_cost")
+@Table(name = "bulk_shipment_company_cost")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class BulkShipmentCostSummaryCompanyCost extends AbstractDomainRoot {
+public class BulkShipmentCompanyCost extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "summary_item_id")
-    private BulkShipmentCostSummaryItem summaryItem;
+    @JoinColumn(name = "shipment_id")
+    private BulkShipment shipment;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
