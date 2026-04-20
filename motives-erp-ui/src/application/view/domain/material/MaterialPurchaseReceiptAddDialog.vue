@@ -12,7 +12,7 @@
       <div class="flex items-center gap-4 text-sm mt-2">
         <span>合同数量: <b class="text-blue-700">{{ fmtNum(entry.purchaseQty ?? 0) }}</b></span>
         <span>已收数量: <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b></span>
-        <span>待收数量: <b class="text-orange-600">{{ fmtNum((entry.purchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b></span>
+        <span>待收数量: <b class="text-orange-600">{{ fmtNum((entry.effectivePurchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b></span>
       </div>
     </div>
 

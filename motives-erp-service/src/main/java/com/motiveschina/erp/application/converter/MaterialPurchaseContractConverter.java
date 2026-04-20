@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Component
@@ -65,6 +66,14 @@ public class MaterialPurchaseContractConverter {
         dto.setTotalAmountWithTax(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTotalAmountWithTax).orElse(null));
         dto.setTotalAmount(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTotalAmount).orElse(null));
         dto.setTaxAmount(Optional.ofNullable(entry.getContractAmount()).map(ContractAmount::getTaxAmount).orElse(null));
+
+        var conversionRate = entry.getMaterial() != null && entry.getMaterial().getConversionRate() != null
+            ? entry.getMaterial().getConversionRate()
+            : BigDecimal.ONE;
+        dto.setEffectivePurchaseQty(entry.getPurchaseQty() != null
+            ? entry.getPurchaseQty().multiply(conversionRate)
+            : BigDecimal.ZERO);
+
         return dto;
     }
 

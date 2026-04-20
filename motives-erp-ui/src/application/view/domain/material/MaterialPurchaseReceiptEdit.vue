@@ -94,7 +94,7 @@
               <div class="flex items-center gap-2">
                 <app-tag v-if="row.isCompleted" type="success" size="small">已完结</app-tag>
                 <app-tag v-else type="warning" size="small">进行中</app-tag>
-                <progress-line class="flex-1" :total="toNum(row.purchaseQty)" :value="toNum(row.settledQty)" warning-if-overflow/>
+                <progress-line class="flex-1" :total="toNum(row.effectivePurchaseQty)" :value="toNum(row.settledQty)" warning-if-overflow/>
                 <el-button-group size="small">
                   <el-button :disabled="row.isCompleted || !canEdit" :icon="Plus" type="primary" @click="handleOpenAddDialog(row)">收料</el-button>
                   <el-button v-if="row.isCompleted" :disabled="!canEdit" :icon="Close" @click="handleMarkEntryCompleted(row, false)">继续</el-button>

@@ -15,6 +15,7 @@ export interface MaterialPurchaseContractEntryDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   purchaseQty?: number;
+  effectivePurchaseQty?: number;
   settledQty?: number;
   contractUnitPrice?: number;
   purchaseAmount?: number;
