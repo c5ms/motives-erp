@@ -79,6 +79,15 @@
       <el-form-item label="手册编号">
         <sas-npts-eml-selector v-model="formData.emlHeadId" placeholder="请选择手册编号"/>
       </el-form-item>
+      <el-form-item label="班组人数">
+        <el-input v-model.number="formData.teamSize" :min="0" placeholder="请输入" type="number"/>
+      </el-form-item>
+      <el-form-item label="班组产量">
+        <el-input v-model.number="formData.teamOutput" :min="0" placeholder="请输入" type="number"/>
+      </el-form-item>
+      <el-form-item label="人均产量">
+        <el-input v-model.number="formData.perCapitaOutput" :min="0" placeholder="请输入" type="number"/>
+      </el-form-item>
       <el-form-item label="预估金额">
         <el-tag type="warning" disable-transitions size="large" class="w-full text-center py-2">
           {{ calculatedAmount }}
@@ -88,13 +97,14 @@
     <div class="flex justify-end space-x-2">
       <el-button :icon="RefreshLeft" :loading="isWriting" type="warning" @click="emit('cancel')">取消排产</el-button>
       <el-button :icon="Check" :loading="isWriting" type="primary" @click="handleSave">确认排产</el-button>
+      <el-button v-if="canSubmit" :icon="Promotion" :loading="isSubmitting" type="success" @click="handleSubmit">提交</el-button>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
-import { Check, Loading, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, Loading, Promotion, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import Notifier from '@/framework/util/Notifier.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
@@ -119,6 +129,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   saved: [];
   cancel: [];
+  submitted: [];
 }>();
 
 interface ScheduleItemRow {
@@ -136,6 +147,7 @@ const editor = useDataEditor<ProductionScheduleDto>();
 const formRef = ref<FormInstance>();
 const formData = computed(() => editor.data);
 const isWriting = computed(() => editor.isWriting);
+const isSubmitting = ref(false);
 const itemRows = ref<ScheduleItemRow[]>([]);
 const bulkOrder = ref<Partial<BulkOrderDto> | null>(null);
 
@@ -155,6 +167,8 @@ const calculatedAmount = computed(() => {
   const amount = Number(formData.value.unitPrice) * totalScheduleQty.value;
   return utils.formatter.money(amount, { currency: formData.value.currency || 'CNY', digits: 2 });
 });
+
+const canSubmit = computed(() => formData.value?.$action?.submit === true);
 
 function handleFactorySelect(factory: { settlementCurrency?: string }) {
   if (factory?.settlementCurrency && editor.data) {
@@ -226,6 +240,8 @@ async function handleSave() {
       ...editor.data,
       items: items.length > 0 ? items : undefined,
     });
+    const fullSchedule = await productionScheduleApi.getById(props.schedule.id);
+    editor.edit(fullSchedule);
     Notifier.messageSuccess('排产已确认');
     emit('saved');
   } catch (e: unknown) {
@@ -233,6 +249,19 @@ async function handleSave() {
     Notifier.messageError((e as Error)?.message ?? '确认排产失败');
   } finally {
     editor.finishWriting();
+  }
+}
+
+async function handleSubmit() {
+  if (!props.schedule?.id) return;
+  try {
+    await Notifier.messageConfirm('确认提交排产？提交后禁止拆分，如需更换工厂请使用调厂功能。');
+    isSubmitting.value = true;
+    await productionScheduleApi.submit(props.schedule.id);
+    Notifier.messageSuccess('排产已提交');
+    emit('submitted');
+  } finally {
+    isSubmitting.value = false;
   }
 }
 </script>

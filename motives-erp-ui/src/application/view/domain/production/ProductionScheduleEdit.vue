@@ -53,6 +53,9 @@
               <el-descriptions-item label="加工费合计">
                 {{ scheduleDetail.data?.productionAmount && scheduleDetail.data?.currency ? utils.formatter.money(scheduleDetail.data.productionAmount, {currency: scheduleDetail.data.currency}) : '-' }}
               </el-descriptions-item>
+              <el-descriptions-item label="班组人数">{{ scheduleDetail.data?.teamSize || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="班组产量">{{ scheduleDetail.data?.teamOutput || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="人均产量">{{ scheduleDetail.data?.perCapitaOutput || '-' }}</el-descriptions-item>
               <el-descriptions-item label="手册编号">
                 <span v-if="scheduleDetail.data?.emlHead?.emlNo" class="font-medium">{{ scheduleDetail.data.emlHead.emlNo }}</span>
                 <span v-else class="text-gray-400">未选择</span>
@@ -70,17 +73,21 @@
             <div>
               <div class="text-sm text-gray-500 mb-1">排产件数明细</div>
               <el-table :data="scheduleDetail.data?.items || []" border size="small" max-height="200">
-                <el-table-column label="颜色" prop="color" width="120">
-                  <template #default="{row}">
-                    <span class="text-blue-600">{{ row.color || '-' }}</span>
-                  </template>
+                <el-table-column label="ID" prop="id" width="70" align="right"/>
+                <el-table-column label="颜色" prop="color" width="100">
+                  <template #default="{row}">{{ row.color || '-' }}</template>
                 </el-table-column>
-                <el-table-column label="尺码" prop="size" width="100">
-                  <template #default="{row}">
-                    <span class="text-green-600">{{ row.size || '-' }}</span>
-                  </template>
+                <el-table-column label="尺码" prop="size" width="80">
+                  <template #default="{row}">{{ row.size || '-' }}</template>
                 </el-table-column>
+                <el-table-column label="订单数量" prop="orderQuantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
                 <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.number()"/>
+                <el-table-column label="已交货" prop="deliveredQty" width="100" align="right" :formatter="appGridFormatter.number()"/>
+                <el-table-column label="出运情况" min-width="120">
+                  <template #default="{row}">
+                    <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0"/>
+                  </template>
+                </el-table-column>
               </el-table>
             </div>
           </div>

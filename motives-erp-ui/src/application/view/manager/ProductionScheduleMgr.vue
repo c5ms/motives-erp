@@ -116,10 +116,9 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" width="200">
-            <div class="grid grid-cols-3">
-              <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>编辑</el-button>
-              <el-button :disabled="!row.$action?.submit" :icon="Check" type="primary" @click="handleSubmit(row)" link>提交</el-button>
+          <el-table-column label="操作" v-slot="{row}" width="120">
+            <div class="grid grid-cols-2">
+              <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
               <el-button :disabled="!row.$action?.split" :icon="CopyDocument" type="primary" @click="handleSplit(row)" link>拆分</el-button>
               <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDelete(row)" link>删除</el-button>
               <el-button :icon="List" type="primary" @click="handleTrack(row)" link>报工</el-button>
@@ -130,14 +129,14 @@
     </app-grid-view>
   </app-page>
   <el-drawer v-model="scheduleDialogVisible" title="排产安排" append-to-body size="700px" @close="handleScheduleClose">
-    <production-scheduler v-if="scheduleDialogVisible && currentSchedule" :schedule="currentSchedule" @cancel="handleCancelSchedule" @saved="handleScheduleSaved" />
+    <production-scheduler v-if="scheduleDialogVisible && currentSchedule" :schedule="currentSchedule" @cancel="handleCancelSchedule" @saved="handleScheduleSaved" @submitted="handleScheduleSaved" />
   </el-drawer>
   <production-schedule-edit v-if="scheduleEditId" :id="scheduleEditId" @deleted="backToScheduleList" @changed="querySchedules()" />
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, Check, CopyDocument, Cpu, Delete, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, CopyDocument, Cpu, Delete, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -224,25 +223,6 @@ const handleCancelSchedule = async () => {
     await querySchedules();
     scheduleDialogVisible.value = false;
     currentSchedule.value = null;
-  }  finally {
-    scheduleGrid.finishLoading();
-  }
-};
-
-
-/**
- * 提交排产
- * 将排产状态从 DRAFT 变为 EFFECTIVE
- * 提交后禁止拆分（必须走调厂流程）
- */
-const handleSubmit = async (row: ProductionScheduleDto) => {
-  if (!row.id) return;
-  try {
-    await Notifier.messageConfirm('确认提交排产？提交后禁止拆分，如需更换工厂请使用调厂功能。');
-    scheduleGrid.startLoading();
-    await productionScheduleApi.submit(row.id);
-    Notifier.messageSuccess('排产已提交');
-    await querySchedules();
   }  finally {
     scheduleGrid.finishLoading();
   }

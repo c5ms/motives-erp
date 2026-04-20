@@ -118,4 +118,13 @@ public class ProductionScheduleDto {
 
     @Schema(description = "加贸手册信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SasNptsEmlHeadVo emlHead;
+
+    @Schema(description = "班组人数")
+    private Integer teamSize;
+
+    @Schema(description = "班组产量")
+    private Integer teamOutput;
+
+    @Schema(description = "人均产量")
+    private Integer perCapitaOutput;
 }
