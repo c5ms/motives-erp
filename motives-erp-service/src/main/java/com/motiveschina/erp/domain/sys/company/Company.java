@@ -84,7 +84,7 @@ public class Company extends AbstractDomainRoot {
      * 用于物料台账筛选：当出运订舱的买方为国外公司时，记录物料出口出运台账
      * </p>
      */
-    @Column(name = "is_overseas")
+    @Column(name = "is_overseas", columnDefinition = "boolean default false")
     private Boolean isOverseas = false;
 
     @Enumerated(EnumType.STRING)
