@@ -156,6 +156,12 @@ public class MaterialLedger extends AbstractDomainRoot {
             ? item.getReceipt().getContract().getCurrency() 
             : null;
         this.contract = item.getReceipt() != null ? item.getReceipt().getContract() : null;
+
+        var contract = this.contract;
+        if (contract != null && contract.getCompany() != null) {
+            this.buyer = contract.getCompany();
+            this.isOverseas = Boolean.FALSE;
+        }
     }
 
     public void addTransaction(MaterialLedgerTransaction tx) {

@@ -57,7 +57,7 @@
               <el-tag v-else type="info" size="small">否</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="供应商品号" prop="material.code" width="150"/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" width="150"/>
           <el-table-column label="开票品名" prop="material.invoiceName" width="200"/>
           <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right"
             :formatter="appGridFormatter.moneyFromRow((row: MaterialLedgerDto) => row.currency, 2)"/>
