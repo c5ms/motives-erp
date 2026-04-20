@@ -15,7 +15,7 @@
 
 <script lang="ts" setup>
 import {computed, watch} from "vue";
-import permissions from "@/application/common/permissions.ts";
+import permissions from "@/application/common/Permissions";
 import type {Permission} from "@/framework/util/Security.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 

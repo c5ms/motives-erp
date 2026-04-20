@@ -128,7 +128,7 @@ import declarationElementApi from '@/application/api/declarationElementApi'
 import type { DeclarationElementDto } from '@/application/model/dto/DeclarationElementDto'
 import StyleSelect from '@/application/view/support/select/StyleSelectV2.vue'
 import MaterialSelect from '@/application/view/support/select/MaterialSelectV2.vue'
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 
 const formRef = useTemplateRef<FormInstance>('formRef')

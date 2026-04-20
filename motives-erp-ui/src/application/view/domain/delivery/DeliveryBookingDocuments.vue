@@ -54,7 +54,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import type { DeliveryBookingFileDto } from "@/application/api/deliveryBookingApi";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingDeclarationElementsDialog from "@/application/view/domain/delivery/DeliveryBookingDeclarationElementsDialog.vue";

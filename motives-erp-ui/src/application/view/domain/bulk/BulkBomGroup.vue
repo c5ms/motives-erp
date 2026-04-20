@@ -147,8 +147,8 @@
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="采购组" width="150" align="center">
-        <el-select v-if="row.isEditing" v-model="row.item.purchaseRoleId" class="w-full" clearable placeholder="请选择" @change="markChanged(row)">
-          <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id!"/>
+        <el-select v-if="row.isEditing" v-model="row.item.purchasePositionId" class="w-full" clearable placeholder="请选择" @change="markChanged(row)">
+          <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id!"/>
         </el-select>
         <span v-else>{{ row.item.purchaseRole?.name || '-' }}</span>
       </el-table-column>
@@ -207,8 +207,8 @@ import BulkPlanService from "@/application/service/BulkBomService.ts";
 import bulkBomApi from "@/application/api/bulkBomApi.ts";
 import type {BulkBomSkuDto} from "@/application/model/dto/BulkBomSkuDto"
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
-import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto.ts";
+import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
+import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto.ts";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
 import {onMounted, ref} from "vue";
 
@@ -220,11 +220,11 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved', 'deleted', 'created'])
 const auth = useAuthentication()
-const purchaseRoles = ref<PurchaseRoleDto[]>([])
+const purchasePositions = ref<PurchasePositionDto[]>([])
 
 const loadPurchaseRoles = async () => {
   try {
-    purchaseRoles.value = await purchaseRoleApi.list()
+    purchasePositions.value = await purchasePositionApi.list()
   } catch (e) {
     console.error('加载采购组列表失败', e)
   }

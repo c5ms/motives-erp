@@ -30,13 +30,3 @@ export class Permission {
     return this._label;
   }
 }
-
-
-export interface Subject {
-  principal: null;
-  userId: string;
-  nickName: string;
-  permissions: any[];
-  anonymous: boolean;
-  createAt: string;
-}

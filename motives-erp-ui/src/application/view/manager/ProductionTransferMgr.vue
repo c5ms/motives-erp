@@ -99,7 +99,7 @@ import type { ProductionTransferDto } from "@/application/model/dto/ProductionTr
 import type { ProductionTransferQuery } from "@/application/model/query/ProductionTransferQuery";
 import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/utils.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import ProductionScheduleSelect from "@/application/view/support/select/ProductionScheduleSelect.vue";

@@ -88,7 +88,7 @@ import { Search } from "@element-plus/icons-vue";
 import type { ElTable } from "element-plus";
 import invoiceApi from "@/application/api/invoiceApi.ts";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 

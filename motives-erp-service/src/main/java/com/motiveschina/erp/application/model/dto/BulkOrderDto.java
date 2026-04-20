@@ -198,8 +198,14 @@ public class BulkOrderDto {
     @Schema(description = "生产完成状态")
     private CompleteStatus productionStatus = CompleteStatus.PENDING;
 
+    @Schema(description = "发货完成状态")
+    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
+
     @Schema(description = "排产 ID")
     private Long productionScheduleId;
+
+    @Schema(description = "排产汇总")
+    private BulkOrderScheduleSummaryVo scheduleSummary;
 
     @Data
     @Schema(description = "大货订单明细")

@@ -56,7 +56,8 @@ public class MaterialPurchaseReceiptConverter {
 
     private MaterialPurchaseReceiptItemDto toItemDto(MaterialPurchaseReceiptItem item) {
         if (item == null) return null;
-        var dto = BeanUtil.copyProperties(item, MaterialPurchaseReceiptItemDto.class);
+        var dto = BeanUtil.copyProperties(item, MaterialPurchaseReceiptItemDto.class,
+            MaterialPurchaseReceiptItem.Fields.settlement);
         if (item.getContractEntry() != null) {
             dto.setContractEntryId(item.getContractEntry().getId());
         }

@@ -102,7 +102,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const orderGrid = useDataGrid<StockCollateOrderDto>();

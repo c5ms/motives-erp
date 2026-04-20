@@ -81,7 +81,7 @@ import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {VasBomDto} from "@/application/model/dto/VasBomDto"
 import vasBomApi from "@/application/api/vasBomApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import Utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

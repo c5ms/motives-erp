@@ -71,7 +71,7 @@ import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts"
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue"
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue"
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue"
-import { SystemConsts } from "@/application/common/const.ts"
+import { SystemConsts } from "@/application/common/SystemConsts"
 
 const emits = defineEmits<{ change: [item: BulkShipmentDto | null] }>()
 const visible = defineModel<boolean>({ required: true })

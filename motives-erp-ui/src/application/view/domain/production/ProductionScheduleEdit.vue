@@ -301,7 +301,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";

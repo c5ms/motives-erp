@@ -11,188 +11,11 @@
 | **注释目的** | 解释"为什么"而非"做什么" |
 | **注释时机** | 只注释复杂业务逻辑、非直观代码、公开API、业务规则 |
 | **避免冗余** | 不翻译代码、不注释显而易见的逻辑 |
+| **内容优先** | 有价值就写，没价值不写，不硬套格式 |
 
 ---
 
-## 一、类级别注释
-
-### 1.1 基本原则
-
-类注释应简洁明了，只描述业务定位和核心职责范围，不需要具体的功能细节。
-
-### 1.2 基本结构
-
-```java
-/**
- * [业务名称]管理器
- * 职责：[一句话描述核心职责范围]
- */
-```
-
-> 完整示例见第七节。
-
----
-
-## 二、方法级别注释
-
-### 2.1 公开方法注释
-
-```java
-/**
- * [方法业务名称]
- * <p>
- * 场景：[什么情况下调用此方法]
- * <br>
- * 流程：[关键步骤，用 → 连接]
- * </p>
- */
-public void syncMaterialImportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-```
-
-> 完整示例见第七节。
-
-### 2.2 私有方法注释
-
-```java
-/**
- * [方法目的]
- * <p>
- * 规则：[关键业务规则]
- * </p>
- */
-private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
-    // ...
-}
-```
-
-> 完整示例见第七节。
-
----
-
-## 三、代码块注释
-
-### 3.1 步骤标注
-
-在多步骤的方法中，标注关键步骤：
-
-```java
-public void recalculateTotalAmount(PaymentRequest paymentRequest) {
-    if (paymentRequest.isAdvancePayment()) {
-        return;
-    }
-
-    BigDecimal gross = BigDecimal.ZERO;
-
-    // 1. 采购结算单金额合计
-    gross = gross.add(materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-        .stream()
-        .map(MaterialPurchaseSettlement::getTotalAmount)
-        .filter(Objects::nonNull)
-        .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-    // 2. 加工结算单金额合计
-    gross = gross.add(productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-        .stream()
-        .map(ProductionSettlement::getTotalAmount)
-        .filter(Objects::nonNull)
-        .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-    // 3. 物流部门费用合计
-    // ...
-
-    // 4. 船务结算单金额合计
-    // ...
-
-    // 5. 计算预付款抵扣（仅采购/加工）
-    BigDecimal offsetSum = calculateAdvanceOffset(paymentRequest);
-
-    // 6. 计算净金额：结算合计 − 预付抵扣
-    BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-    if (net.compareTo(BigDecimal.ZERO) < 0) {
-        throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
-    }
-    paymentRequest.setTotalAmount(net);
-}
-```
-
-### 3.2 业务规则说明
-
-在关键业务逻辑处，用行内注释说明规则：
-
-```java
-// expConsumeQty 历史上允许出现负数（用于对账回退/补录），保持原逻辑不做 clamp
-BigDecimal updatedConsume = adjust(dec0(img.getExpConsumeQty()), consumeQty, rollback, false);
-```
-
-```java
-// 规则：过滤钉钉API返回的字符串"null"（非Java null）
-if (formValue != null && !"null".equals(formValue.getValue())) {
-    // ...
-}
-```
-
-```java
-// 规则：开票金额 ≈ 结算金额（误差≤0.01） → FULL
-if (Math.abs(invoicedAmount.subtract(settledAmount).doubleValue()) <= 0.01) {
-    return MaterialPurchaseReceiptInvoiceStatus.FULL;
-}
-```
-
----
-
-## 四、分隔符使用
-
-### 4.1 方法分组
-
-使用分隔符对方法进行逻辑分组：
-
-```java
-// ==================== 公开方法（对外接口） ====================
-
-public void syncMaterialImportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-
-public void syncBulkExportUsage(SasInvtHead head, boolean rollback) {
-    // ...
-}
-
-// ==================== 私有方法（内部实现） ====================
-
-private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
-    // ...
-}
-```
-
-### 4.2 业务场景分组
-
-```java
-// ==================== 排产申请 ====================
-
-public void createScheduleForOrder(BulkOrder order) {
-    // ...
-}
-
-// ==================== 生产报告 ====================
-
-public void submitProductionReport(ProductionReport report) {
-    // ...
-}
-
-// ==================== 发货状态 ====================
-
-public void syncDeliveryStatus(DeliveryBooking booking) {
-    // ...
-}
-```
-
----
-
-## 五、注释原则
-
-### 5.1 写什么
+## 写什么
 
 | 类型 | 写什么 | 示例 |
 |------|--------|------|
@@ -202,7 +25,9 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 | 触发场景 | 调用链路 | "发票匹配生效 → syncInvoiceSurplus → InvoiceMatchRequestService" |
 | 业务概念 | 领域知识 | "台账 = 收料明细的结算记录" |
 
-### 5.2 不写什么
+---
+
+## 不写什么
 
 | 类型 | 不写什么 | 反例 | 正确做法 |
 |------|----------|------|----------|
@@ -210,8 +35,11 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 | 显而易见 | 一目了然的逻辑 | "// 遍历列表" | 删除此类注释 |
 | 技术细节 | 实现细节 | "// 使用Stream API进行过滤" | 只在必要时说明技术选择原因 |
 | TODO | 未完成的工作 | "// TODO: 优化性能" | 使用 TODO 注解或 Issue 跟踪 |
+| 格式标签 | 硬套格式 | "职责：xxx"（无实际内容） | 有内容直接写，无内容不写 |
 
-### 5.3 注释时机
+---
+
+## 注释时机
 
 | 场景 | 是否需要注释 | 原因 |
 |------|--------------|------|
@@ -225,132 +53,180 @@ public void syncDeliveryStatus(DeliveryBooking booking) {
 
 ---
 
-## 六、注释检查清单
+## 分层规则
 
-按以下清单检查注释质量：
+### 类注释
 
-- [ ] 类注释是否包含职责描述？
-- [ ] 公开方法是否说明业务场景和流程？
-- [ ] 私有方法是否说明目的和规则？
-- [ ] 复杂逻辑是否有步骤标注？
-- [ ] 关键业务规则是否有说明？
-- [ ] 是否删除了代码翻译类注释？
-- [ ] 是否删除了显而易见的注释？
-- [ ] 注释是否解释"为什么"而非"做什么"？
+**格式**：`/** 名称 + 定位 */`
 
----
+**定位类型**：
 
-## 七、完整示例
+| 层级 | 定位描述 |
+|------|----------|
+| Domain | 领域层核心实体 |
+| Service | 应用层业务用例 |
+| Manager | 跨模块协调层 |
+| Converter | 数据转换层 |
+| Controller | REST入口层 |
+| Repository | 数据访问层 |
+| Infra | 应用层基础设施 |
 
-### 7.1 Manager 类示例
+**何时需要**：所有类都需要
 
+**示例**：
 ```java
 /**
  * 付款管理器
- * 职责：付款金额计算、付款结算确认
+ * 定位：跨模块协调层
  */
-@Component
-@RequiredArgsConstructor
-public class PaymentManager {
+public class PaymentManager { }
 
-    private final MaterialSettlementRepository materialSettlementRepository;
-    private final ProductionSettlementRepository productionSettlementRepository;
-
-    // ==================== 公开方法（对外接口） ====================
-
-    /**
-     * 重算付款总金额
-     * <p>
-     * 场景：结算单关联/取消关联、预付款抵扣/取消抵扣
-     * <br>
-     * 流程：计算结算单合计 → 计算预付款抵扣 → 计算净金额
-     * </p>
-     */
-    public void recalculateTotalAmount(PaymentRequest paymentRequest) {
-        if (paymentRequest.isAdvancePayment()) {
-            return;
-        }
-
-        BigDecimal gross = BigDecimal.ZERO;
-
-        // 1. 采购结算单金额合计
-        gross = gross.add(materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-            .stream()
-            .map(MaterialPurchaseSettlement::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-        // 2. 加工结算单金额合计
-        gross = gross.add(productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId())
-            .stream()
-            .map(ProductionSettlement::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
-
-        // 3. 计算预付款抵扣（仅采购/加工）
-        BigDecimal offsetSum = calculateAdvanceOffset(paymentRequest);
-
-        // 4. 计算净金额：结算合计 − 预付抵扣
-        BigDecimal net = gross.subtract(offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        if (net.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
-        }
-        paymentRequest.setTotalAmount(net);
-    }
-
-    // ==================== 私有方法（内部实现） ====================
-
-    /**
-     * 计算预付款抵扣合计
-     * <p>
-     * 规则：仅采购/加工结算单参与抵扣
-     * </p>
-     */
-    private BigDecimal calculateAdvanceOffset(PaymentRequest paymentRequest) {
-        // 实现略
-        return BigDecimal.ZERO;
-    }
-}
+/**
+ * 客户实体
+ * 定位：领域层核心实体
+ */
+public class Customer { }
 ```
 
-### 7.2 Service 类示例
+---
 
+### 方法注释
+
+**格式**：`/** 内容 */`（无标签，直接写有价值的内容）
+
+**何时需要**：
+
+| 场景 | 是否需要 | 写什么 |
+|------|----------|--------|
+| 有业务规则约束 | ✅ 需要 | 业务规则 |
+| 有非直观逻辑 | ✅ 需要 | 原因说明 |
+| 有跨模块调用链路 | ✅ 需要 | 调用链路 |
+| 简单CRUD | ❌ 不需要 | - |
+| 方法名已足够清晰 | ❌ 不需要 | - |
+
+**示例**：
 ```java
 /**
- * 付款申请服务
- * 职责：付款申请的CRUD、状态流转、权限校验
+ * 仅草稿可提交
  */
-@Service
-@RequiredArgsConstructor
-public class PaymentRequestService {
+public void submit() { }
 
-    private final PaymentRequestRepository repository;
-    private final PaymentRequestConverter converter;
-    private final PaymentManager paymentManager;
+/**
+ * 预付款不参与计算，净金额不能为负
+ */
+public void recalculatePaymentAmount() { }
 
-    /**
-     * 提交付款申请
-     * <p>
-     * 场景：用户点击"提交"按钮
-     * <br>
-     * 流程：权限校验 → 状态校验 → 更新状态 → 触发审批流程
-     * </p>
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public PaymentRequestDto submit(Long id) {
-        var entity = repository.require(id);
-        
-        // 权限校验
-        var permission = actionManager.getPermission(entity, PaymentRequestAction.class);
-        permission.getSubmit().mustAllow();
-        
-        // 状态校验
-        AssertionUtils.must(entity.getStatus() == PaymentRequestStatus.DRAFT, "只有草稿状态可以提交");
-        
-        // 更新状态
-        entity.setStatus(PaymentRequestStatus.SUBMITTED);
-        
-        return converter.toDto(repository.save(entity));
-    }
+/**
+ * 发票匹配生效 → syncInvoiceSurplus → InvoiceMatchRequestService
+ */
+public void onInvoiceMatched() { }
+
+// 简单方法不需要注释
+public CustomerDto getById(Long id) { }
+```
+
+---
+
+### 方法体步骤标注
+
+**格式**：`// 步骤N：动词 + 对象`
+
+**何时需要**：
+
+| 场景 | 是否需要步骤标注 |
+|------|------------------|
+| 简单赋值/返回 | ❌ 不需要 |
+| 有多个逻辑步骤 | ✅ 需要 |
+| 逻辑复杂到需要拆分方法 | ✅ 需要 + 考虑拆分方法 |
+
+**步骤动词**：查询、校验、计算、更新、触发、同步、生成
+
+**示例**：
+```java
+public void submitContract(MaterialPurchaseContract contract) {
+    // 步骤1：校验状态
+    AssertionUtils.must(contract.getStatus() == DRAFT, "只有草稿可提交");
+    
+    // 步骤2：更新状态
+    contract.submit();
+    
+    // 步骤3：同步关联数据
+    syncContractSchedules(contract);
+    
+    // 步骤4：生成文件
+    generateContractFileIfPossible(contract);
 }
 ```
+
+---
+
+### 字段注释
+
+**格式**：`// [来源] [用途/规则]`
+
+**来源类型**：
+
+| 来源 | 说明 | 示例 |
+|------|------|------|
+| 用户输入 | 用户直接输入 | `// 用户输入 必填` |
+| 上游实体 | 从关联实体继承 | `// 从bulkOrder继承 限定范围` |
+| 计算字段 | 由其他字段计算 | `// 计算 汇总子明细数量` |
+| 状态机控制 | 只能通过方法修改 | `// 状态机控制 只能通过方法修改` |
+| 系统生成 | 自动生成 | `// 系统生成 创建时间` |
+
+**何时需要**：所有字段都需要
+
+**示例**：
+```java
+// 用户输入 查询条件 唯一
+@Column(name = "code", length = 64, unique = true)
+private String code;
+
+// 用户输入 必填
+@Column(name = "name", length = 200, nullable = false)
+private String name;
+
+// 从bulkOrder继承 用来限定范围
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "customer_id")
+private Customer customer;
+
+// 状态机控制 只能通过方法修改
+@Enumerated(EnumType.STRING)
+@Column(name = "status", length = 32, nullable = false)
+private CustomerStatus status = CustomerStatus.DRAFT;
+```
+
+---
+
+## 判断清单
+
+**类注释**：
+- 是否有定位？
+
+**方法注释**：
+- 是否有业务规则/非直观逻辑/调用链路？有则写，无则不写
+
+**方法体**：
+- 有多个逻辑步骤是否有步骤标注？
+
+**字段注释**：
+- 是否有来源说明？
+
+**通用**：
+- 是否解释"为什么"而非"做什么"？
+- 是否删除了代码翻译类注释？
+- 是否删除了显而易见的注释？
+- 是否删除了硬套格式的标签？
+
+---
+
+## 禁止项
+
+| 禁止项 | 反例 | 原因 |
+|--------|------|------|
+| `@author` 标签 | `@author 张三` | Git 已记录作者 |
+| `@date` 标签 | `@date 2024-01-01` | Git 已记录时间 |
+| `@version` 标签 | `@version 1.0` | Git 已记录版本 |
+| `// TODO:` 注释 | `// TODO: 优化性能` | 使用 Issue 跟踪 |
+| 空洞标签 | `职责：xxx`（无实际内容） | 格式主义，硬套格式 |

@@ -1,6 +1,8 @@
 # Service 设计
 
 > **应用场景**：实现业务用例、跨模块协调、事务控制、权限校验
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 
@@ -71,6 +73,10 @@ public class CustomerService {
 ## 含 Manager 的 Service
 
 ```java
+/**
+ * 采购合同服务
+ * 定位：应用层业务用例
+ */
 @Service
 @RequiredArgsConstructor
 public class MaterialPurchaseContractService {
@@ -80,14 +86,21 @@ public class MaterialPurchaseContractService {
     private final PurchaseManager manager;
     private final ActionManager actionManager;
 
+    /**
+     * 权限校验后提交，Manager处理跨模块协调
+     */
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContractDto submit(Long id) {
+        // 步骤1：加载实体
         var contract = repository.require(id);
 
+        // 步骤2：权限校验
         var permission = actionManager.getPermission(contract, MaterialPurchaseContractAction.class);
         permission.getSubmit().mustAllow();
 
+        // 步骤3：调用Manager处理业务
         manager.submitContract(contract);
+
         return converter.toDto(contract);
     }
 }

@@ -155,7 +155,7 @@ import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDt
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

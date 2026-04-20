@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
@@ -18,7 +17,7 @@ import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerTransaction;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -194,7 +193,7 @@ public class CostCalculator {
         var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
 
         var rateMap = cost.getRateMap();
-        var cnyRate = rateMap.get(SystemConstants.CURRENCY_CNY);
+        var cnyRate = rateMap.get(Currency.CNY);
 
         Map<Long, List<BulkMaterialCost>> materialCostsByShipment = cost.getMaterialCosts().stream()
             .filter(mc -> mc.getBulkShipment() != null)
@@ -398,7 +397,7 @@ public class CostCalculator {
             fabricCostOriginalTotal = fabricCostOriginalTotal.add(amount);
             if (fabricCurrency == null) fabricCurrency = currency;
 
-            if (SystemConstants.isRmbCurrency(currency)) {
+            if (Currency.isRmb(currency)) {
                 BigDecimal amountWithoutTax;
                 if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
@@ -407,7 +406,7 @@ public class CostCalculator {
                     amountWithoutTax = amount;
                 }
                 fabricCostOriginalWithoutTaxTotal = fabricCostOriginalWithoutTaxTotal.add(amountWithoutTax);
-            } else if (SystemConstants.CURRENCY_USD.equals(currency)) {
+            } else if (Currency.USD.equals(currency)) {
                 fabricCostUsdTotal = fabricCostUsdTotal.add(amountUsd);
             } else {
                 var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
@@ -420,7 +419,7 @@ public class CostCalculator {
         item.setFabricCostOriginalWithoutTax(fabricCostOriginalWithoutTaxTotal);
         item.setFabricCostCurrency(fabricCurrency);
         item.setFabricCostUsd(fabricCostUsdTotal);
-        item.setFabricCostRmb(SystemConstants.isRmbCurrency(fabricCurrency) ? fabricCostOriginalTotal : BigDecimal.ZERO);
+        item.setFabricCostRmb(Currency.isRmb(fabricCurrency) ? fabricCostOriginalTotal : BigDecimal.ZERO);
 
         var accessoryMaterialCosts = materialCosts.stream()
             .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
@@ -440,7 +439,7 @@ public class CostCalculator {
             accessoryCostOriginalTotal = accessoryCostOriginalTotal.add(amount);
             if (accessoryCurrency == null) accessoryCurrency = currency;
 
-            if (SystemConstants.isRmbCurrency(currency)) {
+            if (Currency.isRmb(currency)) {
                 BigDecimal amountWithoutTax;
                 if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
@@ -449,7 +448,7 @@ public class CostCalculator {
                     amountWithoutTax = amount;
                 }
                 accessoryCostOriginalWithoutTaxTotal = accessoryCostOriginalWithoutTaxTotal.add(amountWithoutTax);
-            } else if (SystemConstants.CURRENCY_USD.equals(currency)) {
+            } else if (Currency.USD.equals(currency)) {
                 accessoryCostUsdTotal = accessoryCostUsdTotal.add(amountUsd);
             } else {
                 var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
@@ -462,7 +461,7 @@ public class CostCalculator {
         item.setAccessoryCostOriginalWithoutTax(accessoryCostOriginalWithoutTaxTotal);
         item.setAccessoryCostCurrency(accessoryCurrency);
         item.setAccessoryCostUsd(accessoryCostUsdTotal);
-        item.setAccessoryCostRmb(SystemConstants.isRmbCurrency(accessoryCurrency) ? accessoryCostOriginalTotal : BigDecimal.ZERO);
+        item.setAccessoryCostRmb(Currency.isRmb(accessoryCurrency) ? accessoryCostOriginalTotal : BigDecimal.ZERO);
 
         var processingCurrency = shipment.getProductionSchedule() != null
             ? shipment.getProductionSchedule().getCurrency() : null;
@@ -472,12 +471,12 @@ public class CostCalculator {
         item.setProcessingCostOriginal(processingCost);
         item.setProcessingCostCurrency(processingCurrency);
 
-        if (SystemConstants.CURRENCY_USD.equals(processingCurrency)) {
+        if (Currency.USD.equals(processingCurrency)) {
             item.setProcessingCostRmb(BigDecimal.ZERO);
             item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
             item.setProcessingCostOriginalWithoutTax(processingCost);
             item.setProcessingCostUsd(processingCost);
-        } else if (SystemConstants.isRmbCurrency(processingCurrency)) {
+        } else if (Currency.isRmb(processingCurrency)) {
             item.setProcessingCostRmb(processingCost);
             item.setProcessingCostWithTaxRmb(item.getProcessingCostRmb());
             var taxRate = shipment.getProductionSchedule() != null
@@ -635,7 +634,7 @@ public class CostCalculator {
             cost.setCostType(CostType.SHIPPING);
             cost.setAmount(totalShippingUsd);
             cost.setAmountUsd(totalShippingUsd);
-            cost.setCurrency(SystemConstants.CURRENCY_USD);
+            cost.setCurrency(Currency.USD);
             item.addCompanyCost(cost);
         }
     }
@@ -643,11 +642,11 @@ public class CostCalculator {
     private BigDecimal calculateAmountUsd(BigDecimal amount, String currency, BigDecimal taxRate, BigDecimal rate) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
 
-        if (SystemConstants.CURRENCY_USD.equals(currency)) {
+        if (Currency.USD.equals(currency)) {
             return amount;
         }
 
-        if (SystemConstants.isRmbCurrency(currency)) {
+        if (Currency.isRmb(currency)) {
             BigDecimal amountWithoutTax;
             if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
                 BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));

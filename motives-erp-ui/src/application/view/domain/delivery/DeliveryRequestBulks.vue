@@ -101,7 +101,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

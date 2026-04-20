@@ -64,16 +64,14 @@ import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import SampleUsagePurpose from "@/application/model/enums/SampleUsagePurpose.ts";
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import LogisticsBillRequestFeeType from "@/application/model/enums/LogisticsBillRequestFeeType.ts";
-import LogisticsBillRequestPayeeType from "@/application/model/enums/LogisticsBillRequestPayeeType.ts";
+import PayeeType from "@/application/model/enums/PayeeType.ts";
 import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
 import LogisticsBillRequestItemStatus from "@/application/model/enums/LogisticsBillRequestItemStatus.ts";
 import LogisticsBillPaymentStatus from "@/application/model/enums/LogisticsBillPaymentStatus.ts";
 import ProductionTransferMode from "@/application/model/enums/ProductionTransferMode.ts";
 import ProductionTransferStatus from "@/application/model/enums/ProductionTransferStatus.ts";
-import BillFeeStatus from "@/application/model/enums/BillFeeStatus.ts";
+import OtherFeeStatus from "@/application/model/enums/OtherFeeStatus.ts";
 import InvoiceStatus from "@/application/model/enums/InvoiceStatus.ts";
-import BillFeePayerType from "@/application/model/enums/BillFeePayerType.ts";
-import BillFeePayeeType from "@/application/model/enums/BillFeePayeeType.ts";
 import InvoiceMatchRequestStatus from "@/application/model/enums/InvoiceMatchRequestStatus.ts";
 import MaterialPurchaseSettlementStatus from "@/application/model/enums/MaterialPurchaseSettlementStatus.ts";
 import MaterialPurchaseReceiptInvoiceStatus from "@/application/model/enums/MaterialPurchaseReceiptInvoiceStatus.ts";
@@ -83,11 +81,6 @@ import DeliveryBookingSettlementStatus from "@/application/model/enums/DeliveryB
 import PaymentRequestStatus from "@/application/model/enums/PaymentRequestStatus.ts";
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
 import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
-import MaterialTestType from "@/application/model/enums/MaterialTestType.ts";
-import MaterialTestCategory from "@/application/model/enums/MaterialTestCategory.ts";
-import MaterialTestNature from "@/application/model/enums/MaterialTestNature.ts";
-import FeeBearer from "@/application/model/enums/FeeBearer.ts";
-import MaterialTestRequestStatus from "@/application/model/enums/MaterialTestRequestStatus.ts";
 import MaterialRequestCategory from "@/application/model/enums/MaterialRequestCategory.ts";
 
 export default {
@@ -156,14 +149,12 @@ export default {
   SampleUsagePurpose: Dictionary.fromObject(SampleUsagePurpose),
   ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
   LogisticsBillRequestFeeType: Dictionary.fromObject(LogisticsBillRequestFeeType),
-  LogisticsBillRequestPayeeType: Dictionary.fromObject(LogisticsBillRequestPayeeType),
+  PayeeType: Dictionary.fromObject(PayeeType),
   LogisticsBillRequestStatus: Dictionary.fromObject(LogisticsBillRequestStatus),
   LogisticsBillRequestItemStatus: Dictionary.fromObject(LogisticsBillRequestItemStatus),
   LogisticsBillPaymentStatus: Dictionary.fromObject(LogisticsBillPaymentStatus),
-  BillFeeStatus: Dictionary.fromObject(BillFeeStatus),
+  OtherFeeStatus: Dictionary.fromObject(OtherFeeStatus),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
-  BillFeePayerType: Dictionary.fromObject(BillFeePayerType),
-  BillFeePayeeType: Dictionary.fromObject(BillFeePayeeType),
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),
@@ -175,10 +166,5 @@ export default {
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   DeliveryBookingSettlementStatus: Dictionary.fromObject(DeliveryBookingSettlementStatus),
   DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
-  MaterialTestType: Dictionary.fromObject(MaterialTestType),
-  MaterialTestCategory: Dictionary.fromObject(MaterialTestCategory),
-  MaterialTestNature: Dictionary.fromObject(MaterialTestNature),
-  FeeBearer: Dictionary.fromObject(FeeBearer),
-  MaterialTestRequestStatus: Dictionary.fromObject(MaterialTestRequestStatus),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
 };

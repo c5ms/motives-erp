@@ -97,7 +97,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import invoiceApi from "@/application/api/invoiceApi.ts";
 import InvoiceService from "@/application/service/InvoiceService.ts";
 import type {InvoiceDto} from "@/application/model/dto/InvoiceDto.ts";

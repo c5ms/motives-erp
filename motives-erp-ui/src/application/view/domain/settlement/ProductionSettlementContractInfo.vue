@@ -34,7 +34,7 @@ import { Document } from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary";
-import { SystemPages } from "@/application/common/const";
+import { SystemPages } from "@/application/common/SystemPages";
 import utils from "@/framework/util/Utils";
 import productionContractApi from "@/application/api/productionContractApi";
 import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";

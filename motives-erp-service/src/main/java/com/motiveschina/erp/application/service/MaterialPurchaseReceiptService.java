@@ -17,6 +17,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
@@ -54,6 +55,7 @@ public class MaterialPurchaseReceiptService {
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
+    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseSettlementFeeRepository materialPurchaseSettlementFeeRepository;
@@ -314,9 +316,17 @@ public class MaterialPurchaseReceiptService {
     public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(Long contractEntryId) {
         var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
         var materialId = contractEntry.getMaterial().getId();
-        var contractId = contractEntry.getContract().getId();
 
-        var requests = productionMaterialRequestRepository.findByMaterialIdAndContractId(materialId, contractId);
+        var schedules = materialPurchaseScheduleRepository.findByContractEntryId(contractEntryId);
+        var bulkOrderIds = schedules.stream()
+            .map(s -> s.getBulkOrder().getId())
+            .distinct()
+            .toList();
+
+        if (bulkOrderIds.isEmpty()) {
+            return List.of();
+        }
+        var requests = productionMaterialRequestRepository.findByMaterialIdAndBulkOrderIds(materialId, bulkOrderIds);
         return productionMaterialRequestConverter.toDtoList(requests);
     }
 

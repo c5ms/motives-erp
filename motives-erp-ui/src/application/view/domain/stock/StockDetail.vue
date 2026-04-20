@@ -108,7 +108,7 @@ import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
 import MaterialPurchaseOrderCell from '@/application/view/support/cell/MaterialPurchaseOrderCell.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppTag from '@/framework/component/AppTag.vue';
 

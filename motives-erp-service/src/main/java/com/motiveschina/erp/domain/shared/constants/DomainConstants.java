@@ -9,8 +9,7 @@ public class DomainConstants {
     public static final int DECIMAL_PRECISION = 18;
     // 金额小数位
     public static final int DECIMAL_SCALE = 8;
-    // 默认税率（中国增值税）
-    public static final java.math.BigDecimal DEFAULT_TAX_RATE = java.math.BigDecimal.valueOf(0.13);
+
     // 开票单价小数位（中国增值税发票要求）
     public static final int INVOICE_UNIT_PRICE_SCALE = 13;
 
@@ -69,7 +68,7 @@ public class DomainConstants {
     // 共享账单
     public static final String BIZ_LOGISTICS_BILL_ORDER = "LBO";
     // 共享账单
-    public static final String BIZ_BILL_FEE_ORDER = "BFO";
+    public static final String BIZ_OTHER_FEE_ORDER = "OFO";
     // 发票匹配登记
     public static final String BIZ_INVOICE_MATCH_REQUEST = "FPM";
     // 调厂申请

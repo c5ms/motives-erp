@@ -1,6 +1,8 @@
 # Model 设计
 
 > **应用场景**：定义 DTO/VO/Query/Command、定义操作权限
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 

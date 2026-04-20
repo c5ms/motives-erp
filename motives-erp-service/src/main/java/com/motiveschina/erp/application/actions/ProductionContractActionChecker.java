@@ -6,24 +6,38 @@ import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
 
+/**
+ * 加工合同操作权限检查器
+ * <p>
+ * 权限规则：
+ * - edit: 草稿、已驳回、已撤销可编辑
+ * - submit: 草稿、已驳回、已撤销可提交审批
+ * - revoke: 审批中可撤回审批，已生效可撤销合同
+ * - delete: 草稿、已驳回、已撤销可删除
+ * - regenerateContract: 草稿、已驳回、已撤销可重新生成
+ */
 @Component
 public class ProductionContractActionChecker extends AbstractActionChecker<ProductionContract, ProductionContractAction> {
 
     @Override
     protected ProductionContractAction doAuthorize(ProductionContract contract) {
         ProductionContractStatus status = contract.getStatus();
-        boolean isDraftOrRevoked =
+
+        boolean canEditOrSubmitOrDeleteOrRegenerate =
             status == ProductionContractStatus.DRAFT ||
-                status == ProductionContractStatus.REVOKED;
-        boolean isEffective = status == ProductionContractStatus.EFFECTIVE;
+            status == ProductionContractStatus.REFUSE ||
+            status == ProductionContractStatus.REVOKED;
+        boolean canRevoke =
+            status == ProductionContractStatus.REVIEW ||
+            status == ProductionContractStatus.EFFECTIVE;
 
         var action = new ProductionContractAction();
 
-        action.setEdit(Allow.allowWhen(isDraftOrRevoked, "只有草稿或撤销状态的合同可编辑"));
-        action.setSubmit(Allow.allowWhen(isDraftOrRevoked, "只有草稿或撤销状态的合同可提交"));
-        action.setDelete(Allow.allowWhen(isDraftOrRevoked, "只有草稿或撤销状态的合同可删除"));
-        action.setRevoke(Allow.allowWhen(isEffective, "只有已生效状态的合同可撤销"));
-        action.setRegenerateContract(Allow.allowWhen(isDraftOrRevoked, "只有草稿或撤销状态的合同可重新生成"));
+        action.setEdit(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可编辑"));
+        action.setSubmit(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可提交审批"));
+        action.setRevoke(Allow.allowWhen(canRevoke, "只有审批中或已生效可撤销"));
+        action.setDelete(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可删除"));
+        action.setRegenerateContract(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可重新生成"));
 
         return action;
     }

@@ -78,7 +78,7 @@ import sampleProductionScheduleApi from "@/application/api/sampleProductionSched
 import type {SampleProductionScheduleDto} from "@/application/model/dto/SampleProductionScheduleDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import SampleProductionScheduleService from "@/application/service/SampleProductionScheduleService.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import type {FormInstance} from "element-plus";

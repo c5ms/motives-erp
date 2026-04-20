@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.BulkShipmentCostSummaryConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
@@ -7,20 +8,16 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummary;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryItem;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryRepository;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost.CostType;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -214,7 +211,7 @@ public class BulkShipmentCostSummaryService {
 
             for (var detail : shipmentDetails) {
                 String cate = detail.getFeeTypeCate();
-                boolean isRmb = SystemConstants.isRmbCurrency(detail.getCurrency());
+                boolean isRmb = Currency.isRmb(detail.getCurrency());
                 BigDecimal amount = isRmb
                     ? (detail.getShippingCostOriginal() != null ? detail.getShippingCostOriginal() : BigDecimal.ZERO)
                     : (detail.getShippingCostUsd() != null ? detail.getShippingCostUsd() : BigDecimal.ZERO);

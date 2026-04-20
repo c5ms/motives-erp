@@ -56,6 +56,11 @@ motives:
             url: https://www.motivesinternational.io/
 
 
+app:
+    admin:
+        user-ids:
+            - 17448773609797742 # wzc
+
 jdbc:
     datasource-proxy:
         multiline: false

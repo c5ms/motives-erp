@@ -118,7 +118,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleOrderEdit from "@/application/view/domain/develop/SampleOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import {get} from "@vueuse/core";
 

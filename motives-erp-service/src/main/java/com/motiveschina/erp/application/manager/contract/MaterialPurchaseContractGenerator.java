@@ -38,9 +38,9 @@ public class MaterialPurchaseContractGenerator {
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(MaterialPurchaseContract contract) throws IOException {
         var fileName = String.format("采购合同-%s.html", contract.getNo().toString());
-        var directory = "/contract/purchase";
+        var category = SystemConstants.FILE_CATEGORY_CONTRACT_PURCHASE;
         var content = buildContractContent(contract);
-        return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
+        return fileManager.store(category, fileName, content.getBytes(StandardCharsets.UTF_8));
     }
 
     private String buildContractContent(MaterialPurchaseContract contract) {

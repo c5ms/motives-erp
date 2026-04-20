@@ -36,7 +36,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="roleEditor" height="900px" title="角色" width="800px">
+    <app-editor-window :editor="roleEditor" height="900px" title="功能角色" width="800px">
       <app-editor-view :editor="roleEditor" show-logs @save="saveRole">
         <template #buttons>
           <el-button :icon="Check" :loading="roleEditor.isLoading" @click="saveRole">保存</el-button>
@@ -79,7 +79,7 @@ import type {RoleQuery} from "@/application/model/query/RoleQuery.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 import RolePermissionSelector from "@/application/view/domain/user/RolePermissionSelector.vue";
-import permissions from "@/application/common/permissions.ts";
+import permissions from "@/application/common/Permissions";
 
 const roleFormRef = useTemplateRef<FormInstance>("roleFormRef");
 const roleEditor = useDataEditor<RoleDto>();
@@ -156,4 +156,3 @@ const deleteRole = async (row: RoleDto) => {
 
 onMounted(queryRole);
 </script>
-

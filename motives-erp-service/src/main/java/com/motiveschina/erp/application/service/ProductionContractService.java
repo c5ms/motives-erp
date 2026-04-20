@@ -2,13 +2,14 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.ProductionContractConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.command.ProductionContractUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
-import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
@@ -43,6 +44,7 @@ public class ProductionContractService {
     private final ProductionManager productionManager;
     private final ProductionContractConverter productionContractConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
+    private final ReviewManager reviewManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionContractDto> query(ProductionContractQuery query, Pageable pageable) {
@@ -96,7 +98,7 @@ public class ProductionContractService {
         contract.setPaymentFactory(dto.getPaymentFactoryId() != null ? factoryRepository.require(dto.getPaymentFactoryId()) : null);
         contract.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         contract.setCompany(dto.getCompanyId() != null ? companyRepository.require(dto.getCompanyId()) : null);
-        contract.setProductionFactory(dto.getProductionFactoryId() != null?factoryRepository.require(dto.getProductionFactoryId()) : null);
+        contract.setProductionFactory(dto.getProductionFactoryId() != null ? factoryRepository.require(dto.getProductionFactoryId()) : null);
 
         if (dto.getClauseId() != null) {
             var clause = clauseRepository.require(dto.getClauseId());
@@ -118,7 +120,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
+        AssertionUtils.must(contract.canDelete(), "只有草稿、已驳回、已撤销状态的合同可以删除");
 
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
         productionManager.clearSchedulesFromContract(schedules);
@@ -126,6 +128,11 @@ public class ProductionContractService {
         productionContractRepository.delete(contract);
     }
 
+    /**
+     * 提交审批
+     * 职责：发起钉钉审批流程
+     * 规则：仅草稿、已驳回、已撤销可提交
+     */
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto submit(Long id) {
         var contract = productionContractRepository.require(id);
@@ -137,48 +144,42 @@ public class ProductionContractService {
         AssertionUtils.must(contract.getProductionFactory() != null, "生产工厂未设置");
         AssertionUtils.must(contract.getPaymentFactory() != null, "收款工厂未设置");
         AssertionUtils.must(StringUtils.isNotBlank(contract.getClauseContent()), "合同条款未设置");
-        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
+        AssertionUtils.mustNot(contract.getStatus() == ProductionContractStatus.REVIEW, "合同已处于审批中，不可重复审批");
 
         for (ProductionSchedule schedule : schedules) {
             AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
-            AssertionUtils.must(schedule.getCurrency().equals(contract.getPaymentCurrency()), "排产 [" + schedule.getId() + "] 币种不一致");
-            AssertionUtils.must(schedule.getUnitPrice() != null, "排产单价不能未空");
+            AssertionUtils.must(schedule.getCurrency() != null && schedule.getCurrency().equals(contract.getPaymentCurrency()), "排产 [" + schedule.getId() + "] 币种不一致");
+            AssertionUtils.must(schedule.getUnitPrice() != null, "排产单价不能为空");
             AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
         }
 
-        contract.setStatus(ProductionContractStatus.EFFECTIVE);
-        productionManager.generateContractFileIfPossible(contract);
-        adjustContractForSchedules(contract);
+        reviewManager.startReview(contract);
 
-        return productionContractConverter.toDto(productionContractRepository.save(contract));
+        productionContractRepository.save(contract);
+        return productionContractConverter.toDto(contract);
     }
 
-    private void adjustContractForSchedules(ProductionContract contract) {
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
-        for (var schedule : schedules) {
-            schedule.setContract(contract);
-            schedule.tidy();
-            productionScheduleRepository.save(schedule);
-        }
-        contract.tidy(schedules);
-    }
-
+    /**
+     * 撤销/撤回
+     * 职责：委托给审批管理器处理
+     */
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto revoke(Long id) {
         var contract = productionContractRepository.require(id);
-        contract.revoke();
-        adjustContractForSchedules(contract);
-
-        return productionContractConverter.toDto(productionContractRepository.save(contract));
+        reviewManager.revokeReview(contract);
+        return productionContractConverter.toDto(contract);
     }
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         return productionScheduleRepository.findAvailableForContract(
-            contract.getProductionFactory().getId(),
-            contract.getCustomer().getId()
-        ).stream().map(productionScheduleConverter::toDto).toList();
+                contract.getProductionFactory().getId(),
+                contract.getCustomer().getId()
+            )
+            .stream()
+            .map(productionScheduleConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)
@@ -194,6 +195,7 @@ public class ProductionContractService {
         var schedules = productionScheduleRepository.findAllById(scheduleIds);
         AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, "加工合同状态无效");
         for (ProductionSchedule schedule : schedules) {
+            AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE, "只有生效状态的排产可以签合同。请先提交排产");
             AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), contract.getProductionFactory().getId()), "加工厂不一致，无法加入合同");
             AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), contract.getPaymentCurrency()), "无法添加与当前合同付款币种不一致的排产");
             productionManager.bindScheduleToContract(schedule, contract, contract.getPaymentCurrency());

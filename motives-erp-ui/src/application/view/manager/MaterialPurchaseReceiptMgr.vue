@@ -116,7 +116,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import MaterialPurchaseReceiptEdit from "@/application/view/domain/material/MaterialPurchaseReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

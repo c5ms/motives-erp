@@ -89,7 +89,7 @@ import {Calendar, Delete, List, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import MaterialPurchaseOrderLink from "@/application/view/support/link/MaterialPurchaseOrderLink.vue";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";

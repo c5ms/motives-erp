@@ -16,8 +16,8 @@
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseScheduleStatus" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="采购组">
-          <el-select v-model="scheduleGridParams.query.purchaseRoleIds" multiple clearable placeholder="全部">
-            <el-option v-for="role in purchaseRoles" :key="role.id" :label="role.name" :value="role.id!"/>
+          <el-select v-model="scheduleGridParams.query.purchasePositionIds" multiple clearable placeholder="全部">
+            <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id!"/>
           </el-select>
         </app-grid-param>
       </template>
@@ -60,7 +60,7 @@
           <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
           <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
           <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
-          <el-table-column label="采购组" prop="purchaseRole.name" width="100" align="center"/>
+          <el-table-column label="采购组" prop="purchasePosition.name" width="100" align="center"/>
           <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseScheduleStatus)"/>
@@ -114,15 +114,16 @@ import MaterialScheduler from "@/application/view/domain/material/MaterialSchedu
 import MaterialPurchaseScheduleService from "@/application/service/MaterialPurchaseScheduleService.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {useRouter} from "vue-router";
-import { SystemConsts, SystemPages } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
+import { SystemPages } from "@/application/common/SystemPages";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import MaterialPurchaseOrderLink from "@/application/view/support/link/MaterialPurchaseOrderLink.vue";
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import purchaseRoleApi from "@/application/api/purchaseRoleApi.ts";
-import type {PurchaseRoleDto} from "@/application/model/dto/PurchaseRoleDto.ts";
+import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
+import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto.ts";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
 
 const auth = useAuthentication();
@@ -133,11 +134,11 @@ const current = ref<MaterialPurchaseScheduleDto>();
 const router = useRouter();
 const scheduleEditor = useDataEditor<MaterialPurchaseScheduleDto>();
 const currentPlan = ref<MaterialRequestDto | null>(null);
-const purchaseRoles = ref<PurchaseRoleDto[]>([]);
+const purchasePositions = ref<PurchasePositionDto[]>([]);
 
 const loadPurchaseRoles = async () => {
   try {
-    purchaseRoles.value = await purchaseRoleApi.list()
+    purchasePositions.value = await purchasePositionApi.list()
   } catch (e) {
     console.error('加载采购组列表失败', e)
   }
@@ -161,9 +162,9 @@ const querySchedule = async (reset: boolean = false) => {
 const isFirstLoad = ref(true)
 
 watch(() => auth.user, (user) => {
-  if (user?.purchaseRoleIds && user.purchaseRoleIds.length > 0 && !auth.isAnonymous && !auth.subject.permissions?.includes('ROLE_admin')) {
-    if (!scheduleGridParams.query.purchaseRoleIds || scheduleGridParams.query.purchaseRoleIds.length === 0) {
-      scheduleGridParams.query.purchaseRoleIds = user.purchaseRoleIds
+  if (user?.purchasePositionIds && user.purchasePositionIds.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
+    if (!scheduleGridParams.query.purchasePositionIds || scheduleGridParams.query.purchasePositionIds.length === 0) {
+      scheduleGridParams.query.purchasePositionIds = user.purchasePositionIds
     }
   }
   if (isFirstLoad.value) {

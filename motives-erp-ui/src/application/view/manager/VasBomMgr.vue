@@ -97,7 +97,7 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 const grid = useDataGrid<VasBomDto>();
 const params = useDataGridParams<VasBomQuery>()

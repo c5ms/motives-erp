@@ -67,7 +67,7 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from "vue";
 import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 
 const visible = defineModel<boolean>({ default: false });

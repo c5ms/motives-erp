@@ -118,7 +118,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import {useRouter} from "vue-router";
 

@@ -81,7 +81,7 @@ import MaterialDevRequirements from "@/application/view/domain/material/Material
 import MaterialDevRecords from "@/application/view/domain/material/MaterialDevRecords.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import Utils from "@/framework/util/Utils.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
 
 const props = defineProps<{

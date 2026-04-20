@@ -17,12 +17,12 @@ export default {
     return client.get<DingUserDto>(`user.getById?id=${id}`);
   },
 
-  saveUserRoles(dingUserId: number, roleIds: number[]) {
-    return client.post(`user.saveUserRoles?dingUserId=${dingUserId}`, roleIds);
+  saveUserRoles(userId: number, roleIds: number[]) {
+    return client.post(`user.saveUserRoles?userId=${userId}`, roleIds);
   },
 
-  saveUserPurchaseRoles(dingUserId: number, purchaseRoleIds: number[]) {
-    return client.post(`user.saveUserPurchaseRoles?dingUserId=${dingUserId}`, purchaseRoleIds);
+  saveUserPurchasePositions(userId: number, positionIds: number[]) {
+    return client.post(`user.saveUserPurchasePositions?userId=${userId}`, positionIds);
   },
 
   syncByUserId(userId: string) {

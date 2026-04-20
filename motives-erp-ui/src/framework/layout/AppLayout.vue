@@ -59,7 +59,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
 import {Link, Paperclip, Share} from "@element-plus/icons-vue";
 import type Menu from "@/framework/util/Menu.ts";
-import type {Subject} from "@/framework/util/Security.ts";
+import type {UserDetails} from "@/framework/util/Security.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -67,7 +67,7 @@ const route = useRoute();
 
 withDefaults(defineProps<{
   menus: Array<Menu>,
-  subject: Subject,
+  userDetails: UserDetails,
 }>(), {});
 
 const hoveredGroupIndex = ref<number | null>(null);

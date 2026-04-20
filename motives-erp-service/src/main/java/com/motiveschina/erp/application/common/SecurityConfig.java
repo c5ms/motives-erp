@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.common;
 
-import com.motiveschina.erp.framework.security.Subject;
+import com.motiveschina.erp.framework.security.UserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,7 +46,7 @@ public class SecurityConfig {
             .httpBasic(AbstractHttpConfigurer::disable)
             .rememberMe(AbstractHttpConfigurer::disable)
             .headers(c -> c.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-            .anonymous(c -> c.principal(Subject.ANONYMOUS_INSTANCE))
+            .anonymous(c -> c.principal(UserDetails.ANONYMOUS_USER))
             .authorizeHttpRequests(c -> c
                     .requestMatchers("/").permitAll()
                     .requestMatchers("/assets/**").permitAll()

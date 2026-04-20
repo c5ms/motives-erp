@@ -3,14 +3,14 @@
 > **文档定位**：本文档描述服装外贸ERP系统的领域模型与核心业务规则，是系统的最核心、最稳定层。
 > **目标读者**：业务人员、开发人员、架构师
 > **呈现形式**：俯瞰图 + 业务语言描述，便于业务与技术的统一理解
-> **更新时间**：2026-04-14
-> **基准代码版本**：`db9164878d7eeb6e8ffb8d9ec89b25f2be7930d3`
+> **更新时间**：2026-04-19
+> **基准代码版本**：`c5c7f94b4`
 
 ---
 
 ## 📋 给AI助手的更新指南
 
-当前基准代码版本：`db9164878d7eeb6e8ffb8d9ec89b25f2be7930d3`
+当前基准代码版本：`c5c7f94b4`
 
 如需更新本文档，请对比当前版本与最新代码的差异，分析领域层变更后同步更新。
 
@@ -57,24 +57,26 @@ graph TB
         MDEV[物料开发单]
         MSAMPLE[物料打样单]
         MREG[物料登记单]
-        MTEST[物料检测申请]
-        MREQ[物料需求申请]
         MPO[采购订单]
         MPS[采购计划]
         MPC[采购合同]
         RECEIPT[收货单]
         MTRANS[调拨计划]
+        SHIP[采购发货]
         MR --> MPO --> MPS --> MPC --> RECEIPT
         MR --> MTRANS
+        MPC --> SHIP
     end
 
     subgraph "库存域"
         STOCK[库存]
         STO[调拨单]
         SCO[盘点单]
+        STRANS[库存交易]
         RECEIPT --> STOCK
         STO --> STOCK
         SCO --> STOCK
+        STOCK --> STRANS
     end
 
     subgraph "生产域"
@@ -82,7 +84,7 @@ graph TB
         PC[加工合同]
         PTRANS[调厂申请]
         PR[生产报告]
-        PMR[生产领料]
+        PMR[生产物料需求]
         PMRET[核料单]
         BS[出货单]
         ORDER --> PS --> PC
@@ -104,18 +106,40 @@ graph TB
         DB --> SAS
     end
 
+    subgraph "结算域"
+        MPSET[采购结算]
+        PSET[生产结算]
+        DBSET[物流结算]
+        MPC --> MPSET
+        PC --> PSET
+        DB --> DBSET
+    end
+
+    subgraph "台账域"
+        LEDGER[物料台账]
+        MPSET --> LEDGER
+    end
+
     subgraph "财务域"
         INV[发票]
         IM[发票匹配申请]
         LBR[物流账单]
-        MPSET[采购结算]
-        PSET[生产结算]
+        OFEE[其他费用]
+        INV --> IM
+        DBS --> LBR
+    end
+
+    subgraph "付款域"
         PAY[付款申请]
-        MPC --> MPSET --> PAY
-        PC --> PSET --> PAY
-        DBS --> LBR --> PAY
-        INV --> IM --> PAY
-        MPSET --> LEDGER
+        MPSET --> PAY
+        PSET --> PAY
+        DBS --> PAY
+        LBR --> PAY
+        IM --> PAY
+    end
+
+    subgraph "审批域"
+        DING[钉钉审批]
     end
 
     BASE --> ORDER
@@ -143,37 +167,40 @@ graph TB
 | **BulkMaterial** | 订单域 | 管理订单的具体物料需求 | 草稿 → 已确认 → 已取消 |
 | **VasBom** | 订单域 | 管理订单的增值服务项目 | 草稿 → 已生效 |
 | **BulkShipmentCost** | 订单域 | 计算出货的物料成本 | 草稿 → 已生效 → 已取消 |
-| **MaterialRequest** | 物料域 | 计算并跟踪物料的采购需求 | 有效 → 已完成 |
+| **MaterialRequest** | 订单域 | 订单层面的物料需求汇总（采购+调拨），由备料计算自动生成 | 有效 → 已完成 |
 | **MaterialDevOrder** | 物料域 | 管理新物料的开发流程 | 草稿 → 待处理 → 进行中 → 已完成 |
 | **MaterialSampleOrder** | 物料域 | 管理物料的打样流程 | 草稿 → 待处理 → 进行中 → 已完成 |
 | **MaterialRegisterOrder** | 物料域 | 登记新物料的基本信息 | 草稿 → 已生效 |
-| **MaterialTestRequest** | 物料域 | 申请物料的检测 | 草稿 → 已生效 → 进行中 → 已完成 → 已撤销 |
 | **MaterialPurchaseOrder** | 物料域 | 备料采购单，用于提前采购物料储备（客户未下订单时） | 草稿 → 已生效 |
 | **MaterialPurchaseSchedule** | 物料域 | 管理具体的采购计划 | 待签合同 → 合同草稿 → 合同生效 |
 | **MaterialPurchaseContract** | 物料域 | 管理与供应商的采购合同执行 | 草稿 → 审批中 → 已生效 → 已撤销 |
+| **MaterialPurchaseShipment** | 物料域 | 管理采购发货记录 | 草稿 → 已生效 |
 | **MaterialPurchaseReceipt** | 物料域 | 记录物料收货入库 | 草稿 → 已生效 → 已取消 |
 | **MaterialTransferSchedule** | 物料域 | 管理工厂间的物料调拨计划 | 待入调拨单 → 已入调拨单 → 已生效 |
 | **Stock** | 库存域 | 管理物料的库存数量和价值 | 正常 → 出清 |
 | **StockTransferOrder** | 库存域 | 管理工厂间的物料调拨执行 | 草稿 → 已生效 → 已撤销 |
 | **StockCollateOrder** | 库存域 | 管理库存盘点 | 草稿 → 进行中 → 复核 → 已完成 |
-| **MaterialLedger** | 物料域 | 记录物料的收发存和成本 | 有效 → 已出库 |
+| **StockTransaction** | 库存域 | 记录库存的出入库交易流水 | - |
 | **ProductionSchedule** | 生产域 | 管理订单的生产排期和进度 | 待排产 → 合同草稿 → 合同生效 → 已调厂 |
 | **ProductionContract** | 生产域 | 管理与工厂的加工合同 | 草稿 → 已生效 → 已撤销 |
 | **ProductionTransfer** | 生产域 | 管理生产调厂申请 | 草稿 → 已生效 → 已撤销 |
 | **ProductionReport** | 生产域 | 记录生产进度和包装数量 | - |
-| **ProductionMaterialRequest** | 生产域 | 管理生产领料申请 | - |
+| **ProductionMaterialRequest** | 生产域 | 排产层面的物料需求汇总（发料+核料），由排产确认自动生成 | 草稿 → 已生效 → 已完成 |
 | **ProductionMaterialReturn** | 生产域 | 核算生产完成后的物料消耗 | 待处理 → 已完成 → 已取消 |
 | **BulkShipment** | 交付域 | 管理订单的出货执行 | 草稿 → 已生效 |
 | **DeliveryRequest** | 交付域 | 申请物流订舱 | 草稿 → 待受理 → 受理中 → 已订舱 → 已齐货 → 已出运 → 已送达 |
 | **DeliveryBooking** | 交付域 | 管理物流订舱和费用 | 草稿 → 已生效 → 已订舱 → 已齐货 → 已出运 → 已送达 |
-| **DeliveryBookingSettlement** | 交付域 | 结算物流费用 | 草稿 → 已生效 → 已取消 |
 | **SasNptsEmlHead** | 报关域 | 管理报关核注清单 | 草稿 → 已生效 |
+| **MaterialPurchaseSettlement** | 结算域 | 与供应商的采购结算 | 草稿 → 已提交 → 已确认 → 已取消 |
+| **ProductionSettlement** | 结算域 | 与工厂的生产结算 | 草稿 → 已提交 → 已确认 → 已取消 |
+| **DeliveryBookingSettlement** | 结算域 | 结算物流费用 | 草稿 → 已生效 → 已取消 |
+| **MaterialLedger** | 台账域 | 记录物料的收发存和成本 | 有效 → 已出库 |
 | **Invoice** | 财务域 | 管理供应商发票 | 草稿 → 已提交 → 已取消 |
 | **InvoiceMatchRequest** | 财务域 | 申请发票与结算单匹配 | 草稿 → 已生效 → 已取消 |
 | **LogisticsBillRequest** | 财务域 | 管理物流费用账单 | 草稿 → 已提交 |
-| **MaterialPurchaseSettlement** | 财务域 | 与供应商的采购结算 | 草稿 → 已生效 → 已取消 |
-| **ProductionSettlement** | 财务域 | 与工厂的生产结算 | 草稿 → 已生效 → 已取消 |
-| **PaymentRequest** | 财务域 | 管理各类付款的执行 | 草稿 → 已提交 → 已付款 |
+| **OtherFee** | 财务域 | 管理其他费用记录 | 草稿 → 已生效 → 已取消 |
+| **PaymentRequest** | 付款域 | 管理各类付款的执行 | 草稿 → 已提交 → 已付款 |
+| **DingApproval** | 审批域 | 管理钉钉审批流程 | 审批中 → 已通过 → 已拒绝 |
 
 ---
 
@@ -214,14 +241,13 @@ flowchart TB
         MDEV[物料开发单]
         MSAMPLE[物料打样单]
         MREG[物料登记单]
-        MTEST[物料检测申请]
-        MREQ[物料需求申请]
         MPO[采购订单]
         MPS[采购计划]
         MPC[采购合同]
+        SHIP[采购发货]
         RECEIPT[收货单]
         MTRANS[调拨计划]
-        MR --> MPO --> MPS --> MPC --> RECEIPT
+        MR --> MPO --> MPS --> MPC --> SHIP --> RECEIPT
         MR --> MTRANS
     end
 
@@ -229,10 +255,11 @@ flowchart TB
         STOCK[库存]
         STO[调拨单]
         SCO[盘点单]
-        LEDGER[物料台账]
+        STRANS[库存交易]
         RECEIPT --> STOCK
         STO --> STOCK
         SCO --> STOCK
+        STOCK --> STRANS
     end
 
     subgraph 生产流程
@@ -240,7 +267,7 @@ flowchart TB
         PC[加工合同]
         PTRANS[调厂申请]
         PR[生产报告]
-        PMR[生产领料]
+        PMR[生产物料需求]
         PMRET[核料单]
         BS[出货单]
         BO --> PS --> PC
@@ -259,18 +286,36 @@ flowchart TB
         DB --> SAS
     end
 
+    subgraph 结算流程
+        MPSET[采购结算]
+        PSET[生产结算]
+        DBSET[物流结算]
+        MPC --> MPSET
+        PC --> PSET
+        DB --> DBSET
+    end
+
+    subgraph 台账流程
+        LEDGER[物料台账]
+        MPSET --> LEDGER
+    end
+
     subgraph 财务流程
         INV[发票]
         IM[发票匹配申请]
         LBR[物流账单]
-        MPSET[采购结算]
-        PSET[生产结算]
+        OFEE[其他费用]
+        INV --> IM
+        DBS --> LBR
+    end
+
+    subgraph 付款流程
         PAY[付款申请]
-        MPC --> MPSET --> PAY
-        PC --> PSET --> PAY
-        DBS --> LBR --> PAY
-        INV --> IM --> PAY
-        MPSET --> LEDGER
+        MPSET --> PAY
+        PSET --> PAY
+        DBS --> PAY
+        LBR --> PAY
+        IM --> PAY
     end
 ```
 
@@ -327,7 +372,7 @@ flowchart TB
 | 物料开发完成 | 物料开发单完成后 | 新物料可投入使用 |
 | 物料打样完成 | 物料打样单完成后 | 物料样品确认可用 |
 | 物料登记生效 | 物料登记单生效后 | 物料信息正式入库 |
-| 物料检测完成 | 物料检测申请完成后 | 记录检测结果 |
+| 采购发货记录 | 采购合同生效后记录发货信息 | 更新采购发货状态 |
 
 ### 4.6 采购域
 
@@ -431,9 +476,47 @@ flowchart TB
 | 台账发票信息同步 | 发票匹配生效后，将发票号、开票金额同步到台账 | 更新台账的发票信息 |
 | 发票匹配申请生效 | 发票匹配申请确认后生效 | 关联发票与结算单 |
 | 物流账单提交 | 物流账单从草稿变为已提交 | 生成付款申请 |
+| 其他费用记录 | 其他费用从草稿变为已生效 | 记录额外费用，可用于付款申请 |
+
+### 4.15 结算域
+
+| 业务场景 | 业务规则 | 产生结果 |
+|----------|----------|----------|
+| 采购结算提交 | 结算单从草稿变为已提交状态，为每条有结算数量的收料明细创建台账 | 生成物料台账（入库数量=结算数量，入库金额=结算数量×发票单价） |
+| 采购结算撤销 | 撤销已提交的结算单时，删除对应的物料台账（前提：台账无出库记录） | 清空物料台账，状态回退到草稿 |
+| 采购结算确认 | 已提交的结算单确认后变为已确认状态 | 生成付款申请 |
+| 生产结算提交 | 生产结算单从草稿变为已提交 | 生成付款申请 |
+| 物流结算生效 | 物流结算确认后生效 | 生成付款申请 |
+| 结算金额计算 | 结算金额 = 各收货明细的结算金额之和 | 更新结算单金额 |
+| 费用分摊 | 费用分摊金额 = 费用总金额 ×（该明细数量 ÷ 总数量） | 将费用分摊到各明细 |
+
+### 4.16 台账域
+
+| 业务场景 | 业务规则 | 产生结果 |
+|----------|----------|----------|
+| 入库 | 台账数量增加，台账金额增加 | 更新物料库存 |
+| 出库 | 台账数量减少，台账金额减少 | 更新物料库存 |
+| 出库单价 | 出库单价 = 台账金额 ÷ 台账数量 | 用于计算出库成本 |
+| 台账交易记录 | 每次出入库操作创建交易流水 | 记录台账变更历史 |
+
+### 4.17 付款域
+
+| 业务场景 | 业务规则 | 产生结果 |
+|----------|----------|----------|
+| 付款申请提交 | 付款申请从草稿变为已提交 | 发起付款流程 |
 | 付款金额计算 | 付款金额 = 各结算单金额之和 - 预付款抵扣金额 | 计算实际需付款金额 |
 | 预付款抵扣 | 实际付款 = 结算金额 - 预付款抵扣 | 减少本次实际付款金额 |
 | 付款确认 | 付款确认后，标记关联结算单已付款 | 更新结算单付款状态 |
+| 物流部门分摊 | 物流账单按部门分摊付款金额 | 生成部门付款明细 |
+
+### 4.18 审批域
+
+| 业务场景 | 业务规则 | 产生结果 |
+|----------|----------|----------|
+| 发起审批 | 创建钉钉审批实例 | 审批流程启动 |
+| 审批通过 | 所有审批节点通过 | 审批状态变为已通过 |
+| 审批拒绝 | 任一节点拒绝 | 审批状态变为已拒绝 |
+| 审批字段同步 | 审批结果同步到业务对象 | 更新业务对象状态 |
 
 ---
 
@@ -444,6 +527,7 @@ flowchart TB
 | 订单金额 | 成衣单价 × 订单总数量 |
 | 物料采购需求 | 订单数量 × 采购单耗 |
 | 物料生产需求 | 排产数量 × 生产单耗 |
+| 采购分发需求 | 排产数量 × 采购单耗（产线发料依据） |
 | 物料消耗 | 出货数量 × 生产单耗 |
 | 合同金额 | 各明细（数量 × 单价）之和 |
 | 含税金额 | 不含税金额 ×（1 + 税率） |
@@ -493,43 +577,87 @@ flowchart TB
 | 大货物料 | BulkMaterial | 订单的具体物料需求 |
 | 增值服务清单 | VasBom | 订单的增值服务项目 |
 | 出货成本 | BulkShipmentCost | 出货的物料成本 |
-| 物料需求 | MaterialRequest | 物料的采购需求 |
+| 物料需求 | MaterialRequest | 订单层面的物料需求（采购+调拨） |
 | 物料开发单 | MaterialDevOrder | 新物料开发流程 |
 | 物料打样单 | MaterialSampleOrder | 物料打样流程 |
 | 物料登记单 | MaterialRegisterOrder | 物料信息登记 |
-| 物料检测申请 | MaterialTestRequest | 物料检测申请 |
 | 采购订单 | MaterialPurchaseOrder | 汇总的采购订单 |
 | 采购计划 | MaterialPurchaseSchedule | 具体的采购计划 |
 | 采购合同 | MaterialPurchaseContract | 与供应商的采购合同 |
+| 采购发货 | MaterialPurchaseShipment | 采购发货记录 |
 | 收货单 | MaterialPurchaseReceipt | 物料收货入库 |
 | 调拨计划 | MaterialTransferSchedule | 工厂间物料调拨计划 |
 | 库存 | Stock | 物料的库存数量和价值 |
 | 调拨单 | StockTransferOrder | 工厂间的物料调拨执行 |
 | 盘点单 | StockCollateOrder | 库存盘点 |
+| 库存交易 | StockTransaction | 库存的出入库交易流水 |
 | 物料台账 | MaterialLedger | 物料的收发存和成本记录 |
 | 排产 | ProductionSchedule | 订单的生产计划安排 |
 | 加工合同 | ProductionContract | 与工厂的加工合同 |
 | 调厂申请 | ProductionTransfer | 生产调厂申请 |
 | 生产报告 | ProductionReport | 生产进度报告 |
-| 生产领料 | ProductionMaterialRequest | 生产物料领用申请 |
+| 生产物料需求 | ProductionMaterialRequest | 排产层面的物料需求（发料+核料） |
 | 核料单 | ProductionMaterialReturn | 生产完成后的物料核算 |
 | 出货单 | BulkShipment | 订单的出货执行 |
 | 订舱申请 | DeliveryRequest | 物流订舱申请 |
 | 订舱单 | DeliveryBooking | 物流订舱确认 |
 | 物流结算 | DeliveryBookingSettlement | 物流费用结算 |
 | 核注清单 | SasNptsEmlHead | 报关核注清单 |
+| 采购结算 | MaterialPurchaseSettlement | 与供应商的采购结算 |
+| 生产结算 | ProductionSettlement | 与工厂的生产结算 |
 | 发票 | Invoice | 供应商发票 |
 | 发票匹配申请 | InvoiceMatchRequest | 发票与结算单匹配申请 |
 | 物流账单 | LogisticsBillRequest | 物流费用账单 |
-| 采购结算 | MaterialPurchaseSettlement | 与供应商的采购结算 |
-| 生产结算 | ProductionSettlement | 与工厂的生产结算 |
+| 其他费用 | OtherFee | 其他费用记录 |
 | 付款申请 | PaymentRequest | 各类付款的执行申请 |
+| 钉钉审批 | DingApproval | 钉钉审批流程 |
 | 采购单耗 | purchaseConsumption | 采购时的物料消耗系数 |
 | 生产单耗 | productionConsumption | 生产时的物料消耗系数 |
 | 先进先出 | FIFO | 按入库先后顺序出库 |
 
 ---
 
-**文档版本**：v6.0  
+## 七、不变性约束汇总
+
+> 本章节汇总核心业务规则和不变性约束，补充代码中无法直接表达的业务语义。
+
+### 7.1 订单域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| B001 | BulkOrder | 草稿状态可编辑明细 | update | BulkOrderManager.java |
+| B002 | BulkOrder | 生效后不可修改订单明细 | update | BulkOrderManager.java |
+| B003 | BulkOrder | 撤销前必须先撤销排产 | revoke | BulkOrderManager.java |
+| B004 | BulkOrder | 最后走货标记后自动完成订单 | ship | BulkShipmentManager.java |
+
+### 7.2 物料域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| M001 | MaterialRequest | 需求量为0时自动无效化 | tidy | MaterialRequest.java:131 |
+| M002 | MaterialPurchaseContract | 合同金额=明细数量×单价之和 | tidy | MaterialPurchaseContract.java |
+| M003 | MaterialPurchaseContract | 合同生效后不可撤销明细 | revoke | MaterialPurchaseContractManager.java |
+
+### 7.3 生产域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| P001 | ProductionSchedule | 草稿状态可拆分排产 | split | ProductionScheduleManager.java |
+| P002 | ProductionSchedule | 生效后禁止拆分 | split | ProductionScheduleManager.java |
+| P003 | ProductionSchedule | 已签合同后禁止取消 | cancel | ProductionScheduleManager.java |
+
+### 7.4 结算域约束
+
+| 约束ID | 聚合根 | 规则描述 | 校验时机 | 代码位置 |
+|--------|--------|----------|----------|----------|
+| S001 | MaterialPurchaseSettlement | 结算提交时创建物料台账 | submit | LedgerManager.java:28 |
+| S002 | MaterialPurchaseSettlement | 台账有出库记录时不可撤销结算 | revoke | LedgerManager.java |
+| S003 | ProductionSettlement | 结算金额=明细数量×单价之和 | tidy | ProductionSettlement.java |
+
+---
+
+**文档版本**：v8.0  
+**基准代码版本**：`c5c7f94b4`  
 **文档定位**：领域模型与核心业务规则（稳定层）  
-**维护原则**：业务规则变更需同步更新本文档
+**维护原则**：业务规则变更需同步更新本文档  
+**更新时间**：2026-04-19

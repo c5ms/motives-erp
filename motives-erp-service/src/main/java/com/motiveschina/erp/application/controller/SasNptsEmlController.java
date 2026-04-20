@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
 import com.motiveschina.erp.application.service.SasNptsEmlService;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -71,6 +72,8 @@ public class SasNptsEmlController {
         }
         try {
             return sasNptsEmlService.importExcel(file.getInputStream(), headId, name);
+        } catch (BusinessException e) {
+            return SasNptsEmlImportResult.fail(e.getMessage());
         } catch (Exception e) {
             return SasNptsEmlImportResult.fail("上传失败：" + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
         }
@@ -90,8 +93,7 @@ public class SasNptsEmlController {
 
     @Operation(summary = "提交加贸手册")
     @PostMapping("sasNptsEml.submit")
-    public SasNptsEmlHeadDto submit(@Parameter(description = "ID") @RequestParam Long id,
-                                    @Parameter(description = "忽略加工厂与收发货企业名称不一致校验") @RequestParam(required = false, defaultValue = "false") boolean ignoreFactoryMismatch) {
-        return sasNptsEmlService.submit(id, ignoreFactoryMismatch);
+    public SasNptsEmlHeadDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        return sasNptsEmlService.submit(id);
     }
 }

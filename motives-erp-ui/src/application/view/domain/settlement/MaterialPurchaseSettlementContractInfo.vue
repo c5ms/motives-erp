@@ -35,7 +35,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemPages } from "@/application/common/const";
+import { SystemPages } from "@/application/common/SystemPages";
 import utils from "@/framework/util/Utils";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi";
 import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";

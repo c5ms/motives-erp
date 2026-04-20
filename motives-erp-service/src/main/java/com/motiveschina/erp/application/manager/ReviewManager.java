@@ -7,6 +7,7 @@ import com.dingtalk.api.response.OapiProcessinstanceGetResponse.TaskTopVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.infra.DingClient;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -52,6 +53,36 @@ public class ReviewManager {
 
         this.refreshReview(approval);
         dingApprovalRepository.save(approval);
+    }
+
+    /**
+     * 撤回审批流程
+     * <p>
+     * 流程：
+     * 1. 查找审批实例
+     * 2. 调用钉钉撤回 API
+     * 3. 同步审批状态
+     * 4. 调用 Handler 处理业务逻辑
+     */
+    @SuppressWarnings("unchecked")
+    public void revokeReview(AbstractDomainRoot entity) {
+        var approval = dingApprovalRepository.findByBasicInfoId(entity.getId())
+            .orElseThrow(() -> BusinessException.of("审批实例不存在"));
+
+        dingClient.revokeProcessInstance(
+            approval.getProcessInstanceId(),
+            ServiceUtils.getDingUser().getUserId(),
+            "发起人撤回"
+        );
+
+        approval.setStatus(DingApprovalStatus.TERMINATED);
+        dingApprovalRepository.save(approval);
+
+        handlers.stream()
+            .filter(handler -> handler.supports(entity))
+            .findFirst()
+            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler)
+            .ifPresent(handler -> handler.revokeReview(entity, approval));
     }
 
     /**

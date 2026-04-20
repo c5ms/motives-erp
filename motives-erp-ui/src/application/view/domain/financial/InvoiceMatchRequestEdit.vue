@@ -298,7 +298,7 @@ import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application
 import type { ElTable } from "element-plus";
 import type { SupplierDto } from "@/application/model/dto/SupplierDto.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

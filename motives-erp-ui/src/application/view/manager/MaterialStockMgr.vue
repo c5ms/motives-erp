@@ -126,7 +126,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
-import { SystemConsts } from '@/application/common/const.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
 import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';

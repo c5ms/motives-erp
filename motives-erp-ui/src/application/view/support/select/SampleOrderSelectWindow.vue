@@ -50,7 +50,7 @@ import type {SampleOrderQuery} from "@/application/model/query/SampleOrderQuery"
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 const emits = defineEmits<{ change: [order: SampleOrderDto | null] }>()
 

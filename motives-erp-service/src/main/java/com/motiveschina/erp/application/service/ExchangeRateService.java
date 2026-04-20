@@ -1,19 +1,20 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.domain.shared.constants.Currency;
+import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateMonthDto;
 import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateSummaryDto;
-import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.Principal;
-import com.motiveschina.erp.framework.security.SecurityUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,13 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,11 +53,11 @@ public class ExchangeRateService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        String user = SecurityUtils.getPrincipal().map(Principal::getName).orElse("system");
+        CurrentUser user = ServiceUtils.getCurrentUser();
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = SystemConstants.CURRENCY_USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             AssertionUtils.must(
                 rate != null && rate.compareTo(BigDecimal.ZERO) > 0,
                 "请填写币种 " + code + " 的汇率"
@@ -76,7 +71,7 @@ public class ExchangeRateService {
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = SystemConstants.CURRENCY_USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             MonthlyExchangeRate row = byCurrency.get(code);
             if (row == null) {
                 row = new MonthlyExchangeRate();
@@ -85,7 +80,7 @@ public class ExchangeRateService {
                 row.setCurrency(code);
             }
             row.setRate(rate);
-            row.setMaintainedBy(user);
+            row.setMaintainedBy(user.getName());
             row.setMaintainedAt(now);
             monthlyExchangeRateRepository.save(row);
         }
@@ -99,7 +94,7 @@ public class ExchangeRateService {
         YearMonth target = YearMonth.of(year, month);
         YearMonth cursor = target.minusMonths(1);
         LocalDateTime now = LocalDateTime.now();
-        String user = SecurityUtils.getPrincipal().map(Principal::getName).orElse("system");
+        String user = ServiceUtils.getCurrentUser().getName();
 
         for (int i = 0; i < maxMonthsBack; i++) {
             if (monthlyExchangeRateRepository.existsByYearAndMonth(cursor.getYear(), cursor.getMonthValue())) {

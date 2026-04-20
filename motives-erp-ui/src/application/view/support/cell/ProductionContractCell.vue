@@ -16,7 +16,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
 import {Edit} from "@element-plus/icons-vue";
 import {useRouter} from "vue-router";
-import {SystemPages} from "@/application/common/const.ts";
+import {SystemPages} from "@/application/common/SystemPages";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";
 
 const router = useRouter();

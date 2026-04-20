@@ -25,7 +25,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 
 defineProps<{

@@ -1,6 +1,8 @@
 # Controller 设计
 
 > **应用场景**：提供 REST API、处理 HTTP 请求
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 
@@ -14,13 +16,16 @@
 
 **典型代码**：
 ```java
+/**
+ * 采购合同控制器
+ * 定位：REST入口层
+ */
 @RestController
 @RequiredArgsConstructor
 public class MaterialPurchaseContractController {
 
     private final MaterialPurchaseContractService service;
 
-    // 分页查询（GET + @ParameterObject + PageResult）
     @Operation(summary = "分页查询")
     @GetMapping("MaterialPurchaseContract.query")
     public PageResult<MaterialPurchaseContractDto> query(
@@ -31,7 +36,6 @@ public class MaterialPurchaseContractController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    // 搜索（GET + keyword + 小 Pageable）
     @Operation(summary = "搜索")
     @GetMapping("MaterialPurchaseContract.search")
     public PageResult<MaterialPurchaseContractDto> search(
@@ -42,7 +46,6 @@ public class MaterialPurchaseContractController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    // 按ID查询（GET + @RequestParam）
     @Operation(summary = "按ID查询")
     @GetMapping("MaterialPurchaseContract.getById")
     public Optional<MaterialPurchaseContractDto> getById(
@@ -51,21 +54,18 @@ public class MaterialPurchaseContractController {
         return service.getById(id);
     }
 
-    // 保存（POST + @RequestBody DTO）
     @Operation(summary = "保存")
     @PostMapping("MaterialPurchaseContract.save")
     public MaterialPurchaseContractDto save(@Valid @RequestBody MaterialPurchaseContractDto dto) {
         return service.save(dto);
     }
 
-    // 删除（POST + @RequestParam id）
     @Operation(summary = "删除")
     @PostMapping("MaterialPurchaseContract.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         service.delete(id);
     }
 
-    // 特殊业务（POST + @RequestParam id）
     @Operation(summary = "提交")
     @PostMapping("MaterialPurchaseContract.submit")
     public MaterialPurchaseContractDto submit(@Parameter(description = "ID") @RequestParam Long id) {

@@ -1,11 +1,12 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUpdateClauseCommand;
@@ -54,7 +55,6 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseFeeConverter materialPurchaseFeeConverter;
     private final MaterialPurchaseFeeRepository materialPurchaseFeeRepository;
     private final ReviewManager reviewManager;
-    private final PurchaseRolePermissionService purchaseRolePermissionService;
 
     @Transactional(readOnly = true)
     public Page<MaterialPurchaseContractDto> query(MaterialPurchaseContractQuery query, Pageable pageable) {
@@ -134,18 +134,19 @@ public class MaterialPurchaseContractService {
         var contract = materialPurchaseContractRepository.require(contractId);
         var filteredSchedules = materialPurchaseScheduleRepository.findBySupplierIdAndContractIsNull(contract.getSupplier().getId());
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
-        
-        if (purchaseRolePermissionService.shouldFilterByPurchaseRole()) {
-            var userPurchaseRoleIds = purchaseRolePermissionService.getCurrentUserPurchaseRoleIds();
-            if (userPurchaseRoleIds == null || userPurchaseRoleIds.isEmpty()) {
-                matchedSchedules = matchedSchedules.filter(s -> s.getPurchaseRole() == null);
+
+        var currentUser = ServiceUtils.getCurrentUser();
+        if (UserPermissionChecker.shouldFilterByPurchasePosition(currentUser)) {
+            var userPositionIds = currentUser.getPurchasePositions();
+            if (userPositionIds == null || userPositionIds.isEmpty()) {
+                matchedSchedules = matchedSchedules.filter(s -> s.getPurchasePosition() == null);
             } else {
-                matchedSchedules = matchedSchedules.filter(s -> 
-                    s.getPurchaseRole() == null || userPurchaseRoleIds.contains(s.getPurchaseRole().getId())
+                matchedSchedules = matchedSchedules.filter(s ->
+                    s.getPurchasePosition() == null || userPositionIds.contains(s.getPurchasePosition().getId())
                 );
             }
         }
-        
+
         return matchedSchedules.map(materialPurchaseScheduleConverter::toDto).toList();
     }
 
@@ -172,7 +173,7 @@ public class MaterialPurchaseContractService {
         contract.setLightSource(dto.getLightSource());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
-        if (contract.getCurrency().equals(SystemConstants.CURRENCY_CNY)) {
+        if (contract.getCurrency().equals(Currency.CNY)) {
             contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
         }
 
@@ -205,18 +206,20 @@ public class MaterialPurchaseContractService {
     public MaterialPurchaseContractDto review(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         reviewManager.startReview(contract);
-        //        purchaseManager.submitContract(contract);
 
-        contract.setStatus(MaterialPurchaseContractStatus.REVIEW);
         materialPurchaseContractRepository.save(contract);
 
         return materialPurchaseContractConverter.toDto(contract);
     }
 
+    /**
+     * 撤销/撤回
+     * 职责：委托给审批管理器处理
+     */
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContractDto revoke(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
-        purchaseManager.revokeContract(contract);
+        reviewManager.revokeReview(contract);
         return materialPurchaseContractConverter.toDto(contract);
     }
 

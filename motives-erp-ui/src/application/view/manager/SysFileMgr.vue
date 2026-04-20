@@ -103,7 +103,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import type {SysFileDto} from "@/application/model/dto/SysFileDto";
 import type {SysFileQuery} from "@/application/model/query/SysFileQuery";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 
 const uploadForm = useTemplateRef<FormInstance>("uploadForm");

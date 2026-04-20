@@ -72,7 +72,7 @@ import StockCollateOrderService from "@/application/service/StockCollateOrderSer
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import StockCollateOrderItems from "@/application/view/domain/stock/StockCollateOrderItems.vue";
 
 const props = defineProps<{

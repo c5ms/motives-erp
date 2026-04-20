@@ -95,7 +95,7 @@ import { useOpenById } from "@/framework/util/useOpenById.ts";
 import stockTransferOrderApi from "@/application/api/stockTransferOrderApi.ts";
 import type { StockTransferOrderDto } from "@/application/model/dto/StockTransferOrderDto.ts";
 import type { StockTransferOrderQuery } from "@/application/model/query/StockTransferOrderQuery.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";

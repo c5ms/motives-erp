@@ -13,12 +13,11 @@ import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.sys.user.CurrentUser;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +30,10 @@ import java.lang.reflect.Method;
 import java.sql.Timestamp;
 import java.util.*;
 
+/**
+ * 审批服务。
+ * 提供审批查询、执行、转发等操作。
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -47,7 +50,7 @@ public class ApprovalService {
     @Transactional(readOnly = true)
     public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
-        if (!SecurityUtils.isAnonymous()) {
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
             DingUser dingUser = dingUserRepository.require(currentUser.getId());
             DingApprovalTabType tabType = query.getTabType();
@@ -70,7 +73,6 @@ public class ApprovalService {
         if (approval == null) {
             return null;
         }
-        //表单字段
         Map<String, String> formComponentValues = new TreeMap<>();
         if (approval.getFields() != null) {
             for (DingApprovalField field : approval.getFields()) {
@@ -79,7 +81,6 @@ public class ApprovalService {
                 }
             }
         }
-        //审批人列表
         List<DingApprovalDetailDto.TaskDto> tasks = new ArrayList<>();
         if (approval.getTasks() != null) {
             for (DingApprovalTask task : approval.getTasks()) {
@@ -124,7 +125,6 @@ public class ApprovalService {
             DingApprovalOperationType.REDIRECT_TASK,
             DingApprovalOperationType.TERMINATE_PROCESS_INSTANCE
         );
-        //操作人列表
         if (approval.getOperations() != null) {
             for (DingApprovalOperation record : approval.getOperations()) {
                 if (record.getType() != null && allowedOperationTypes.contains(record.getType())) {
@@ -155,7 +155,6 @@ public class ApprovalService {
         operationRecords = operationRecords.stream()
             .sorted(Comparator.comparing((DingApprovalDetailDto.OperationRecordDto r) -> r.getDate() != null ? r.getDate() : 0L))
             .toList();
-        //抄送人列表
         List<DingApprovalDetailDto.CcUserDto> ccUsers = new ArrayList<>();
         if (approval.getCcUserIds() != null) {
             for (String userId : approval.getCcUserIds()) {
@@ -323,5 +322,3 @@ public class ApprovalService {
             .getSpec();
     }
 }
-
-

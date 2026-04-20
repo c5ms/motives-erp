@@ -116,7 +116,7 @@ import { useOpenById } from "@/framework/util/useOpenById";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemConsts } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import materialPurchaseSettlementApi from "@/application/api/materialPurchaseSettlementApi";
 import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi";
 import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";

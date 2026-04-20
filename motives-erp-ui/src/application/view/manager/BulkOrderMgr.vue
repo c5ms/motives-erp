@@ -38,6 +38,7 @@
           <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="排产" prop="productionStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+          <el-table-column label="发货" prop="deliveryStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="客户订单号" prop="po" v-slot="{row}" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }} </span>
@@ -176,7 +177,8 @@ import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
-import { SystemConsts, SystemPages } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
+import { SystemPages } from "@/application/common/SystemPages";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";

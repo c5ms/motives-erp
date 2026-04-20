@@ -3,9 +3,9 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.RoleConverter;
 import com.motiveschina.erp.application.model.dto.RoleDto;
 import com.motiveschina.erp.application.model.query.RoleQuery;
-import com.motiveschina.erp.domain.sys.user.Role;
-import com.motiveschina.erp.domain.sys.user.RoleRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRoleRepository;
+import com.motiveschina.erp.domain.sys.user.permission.Role;
+import com.motiveschina.erp.domain.sys.user.permission.RoleRepository;
+import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +19,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 功能角色服务。
+ * 提供角色的 CRUD 操作，包括创建、查询、更新、删除。
+ */
 @Service
 @RequiredArgsConstructor
 public class RoleService {
 
     private final RoleRepository roleRepository;
-    private final DingUserRoleRepository dingUserRoleRepository;
+    private final UserRoleRepository userRoleRepository;
     private final RoleConverter roleConverter;
 
     @Transactional(rollbackFor = Exception.class)
@@ -38,7 +42,7 @@ public class RoleService {
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        dingUserRoleRepository.deleteByRoleId(id);
+        userRoleRepository.deleteByRoleId(id);
         roleRepository.delete(roleRepository.require(id));
     }
 

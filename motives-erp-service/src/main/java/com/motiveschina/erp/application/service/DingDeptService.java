@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.model.dto.DingDeptDto;
 import com.motiveschina.erp.application.model.query.DingDeptQuery;
 import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.domain.sys.user.DingDept;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingDept;
+import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +20,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 钉钉部门服务。
+ * 提供部门查询、同步等操作。
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -105,6 +109,4 @@ public class DingDeptService {
             log.error("同步部门失败, deptId={}", deptId, e);
         }
     }
-
 }
-

@@ -113,7 +113,7 @@
             <el-tag v-else type="info" size="small">未付款</el-tag>
           </el-table-column>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemConsts.default_currency}) }}</span>
+            <span>{{ utils.formatter.money(row.totalAmount ?? 0, {currency: row.currency || SystemConsts.currency_usd}) }}</span>
           </el-table-column>
           <el-table-column label="是否垫付" prop="advancePayment" width="90" align="center" v-slot="{row}">
             <span>{{ row.advancePayment ? '是' : '否' }}</span>
@@ -226,7 +226,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import LogisticsBillRequestStatus from "@/application/model/enums/LogisticsBillRequestStatus.ts";
 import LogisticsBillRequestService from "@/application/service/LogisticsBillRequestService.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";

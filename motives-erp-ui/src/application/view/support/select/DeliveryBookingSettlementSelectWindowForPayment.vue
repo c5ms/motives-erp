@@ -32,7 +32,7 @@ import { ref, watch } from "vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemConsts } from "@/application/common/const";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto";
 

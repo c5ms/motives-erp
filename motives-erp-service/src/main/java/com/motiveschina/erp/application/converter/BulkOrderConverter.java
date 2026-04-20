@@ -2,10 +2,13 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.vo.BulkOrderScheduleSummaryVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.VasBomVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -20,12 +23,14 @@ public class BulkOrderConverter {
 
     private final ActionManager actionManager;
     private final ModelMapper modelMapper;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     public BulkOrderDto toQueryResult(BulkOrder bulkOrder) {
         if (bulkOrder == null) return null;
         var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class, BulkOrder.Fields.items);
         dto.setAction(actionManager.getPermission(bulkOrder));
         this.enrichId(bulkOrder, dto);
+        this.enrichScheduleSummary(bulkOrder, dto);
         return dto;
     }
 
@@ -34,6 +39,7 @@ public class BulkOrderConverter {
         var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class);
         dto.setAction(actionManager.getPermission(bulkOrder));
         this.enrichId(bulkOrder, dto);
+        this.enrichScheduleSummary(bulkOrder, dto);
         return dto;
     }
 
@@ -42,7 +48,6 @@ public class BulkOrderConverter {
         return BeanUtil.copyProperties(item, BulkOrderDto.BulkOrderItemDto.class);
     }
 
-    // 填充其他无法自动填充的字段
     private void enrichId(BulkOrder bulkOrder, BulkOrderDto dto) {
         dto.setCustomerId(bulkOrder.getCustomer() != null ? bulkOrder.getCustomer().getId() : null);
         dto.setBomId(bulkOrder.getBom() != null ? bulkOrder.getBom().getId() : null);
@@ -52,6 +57,35 @@ public class BulkOrderConverter {
         dto.setTakingFactory(Optional.ofNullable(bulkOrder.getTakingFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
         dto.setQuotationId(bulkOrder.getQuotation() != null ? bulkOrder.getQuotation().getId() : null);
         dto.setStyleId(bulkOrder.getStyle() != null ? bulkOrder.getStyle().getId() : null);
+    }
+
+    private void enrichScheduleSummary(BulkOrder bulkOrder, BulkOrderDto dto) {
+        var schedules = productionScheduleRepository.findByBulkOrderId(bulkOrder.getId());
+        if (schedules.isEmpty()) {
+            return;
+        }
+        var summary = new BulkOrderScheduleSummaryVo();
+        summary.setTotalScheduleQty(schedules.stream()
+            .mapToInt(s -> s.getScheduleQty() != null ? s.getScheduleQty() : 0)
+            .sum());
+        summary.setTotalProducedQty(schedules.stream()
+            .mapToInt(s -> s.getProducedQty() != null ? s.getProducedQty() : 0)
+            .sum());
+        summary.setTotalDeliveredQty(schedules.stream()
+            .mapToInt(s -> s.getDeliveredQty() != null ? s.getDeliveredQty() : 0)
+            .sum());
+        summary.setFactories(schedules.stream()
+            .filter(s -> s.getFactory() != null)
+            .map(s -> {
+                var fs = new BulkOrderScheduleSummaryVo.FactorySummary();
+                fs.setFactoryId(s.getFactory().getId());
+                fs.setFactoryName(s.getFactory().getShortName());
+                fs.setScheduleQty(s.getScheduleQty());
+                fs.setStatus(s.getStatus().name());
+                return fs;
+            })
+            .toList());
+        dto.setScheduleSummary(summary);
     }
 
 }

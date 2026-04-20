@@ -60,7 +60,7 @@ import type {FactoryQuery} from "@/application/model/query/FactoryQuery";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/dictionary/BizDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 
 const emits = defineEmits<{
   change: [factory: FactoryDto | null]

@@ -20,6 +20,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static com.motiveschina.erp.domain.production.schedule.ProductionContractStatus.*;
+
 @Entity
 @Table(name = "production_contract")
 @Getter
@@ -103,13 +105,8 @@ public class ProductionContract extends AbstractDomainRoot {
     private BigDecimal remainingAdvanceAmount = BigDecimal.ZERO;
 
 
-    public void revoke() {
-        AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, "加工合同状态无效");
-        this.status = ProductionContractStatus.REVOKED;
-    }
-
     public boolean canDelete() {
-        return this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED;
+        return this.status == DRAFT || this.status == REFUSE || this.status == REVOKED;
     }
 
     public void tidy(List<ProductionSchedule> schedules) {

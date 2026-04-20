@@ -1,6 +1,8 @@
 # 实体设计
 
 > **应用场景**：创建实体、定义字段约定、实现生命周期方法、设计实体关系
+> 
+> **注释规范**：参见 `comment-conventions.md`
 
 ---
 
@@ -25,16 +27,24 @@
 @Getter @Setter
 public class Customer extends AbstractDomainRoot {
 
-    @Column(name = "code", length = 64, unique = true)  // 编码字段：唯一、50-64位
+    // 用户输入 查询条件
+    @Column(name = "code", length = 64, unique = true)
     private String code;
 
+    // 用户输入 必填
     @Column(name = "name", length = 200, nullable = false)
     private String name;
 
-    @Enumerated(EnumType.STRING)  // 状态枚举：STRING 存储
+    // 状态机控制 只能通过方法修改
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 32, nullable = false)
-    private CustomerStatus status = CustomerStatus.DRAFT;  // 默认 DRAFT
+    private CustomerStatus status = CustomerStatus.DRAFT;
 
+    /**
+     * 提交客户
+     * 职责：状态流转
+     * 规则：仅草稿可提交
+     */
     public void submit() {
         AssertionUtils.must(this.status == CustomerStatus.DRAFT, "只有草稿可提交");
         this.status = CustomerStatus.ENABLED;
@@ -100,15 +110,18 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 ### 完整示例
 
 ```java
+/**
+ * 汇总子明细数量，同步关联合同状态
+ */
 @PrePersist
 @PreUpdate
 public void tidy() {
-    // ✅ 汇总计算
+    // 步骤1：汇总子明细数量
     this.scheduleQty = this.items.stream()
         .mapToInt(i -> i.getScheduleQty() != null ? i.getScheduleQty() : 0)
         .sum();
 
-    // ✅ 状态机
+    // 步骤2：根据关联合同状态更新自身状态
     if (this.contract != null) {
         this.status = switch (this.contract.getStatus()) {
             case DRAFT, REVOKED -> Status.CONTRACT_DRAFT;
@@ -133,21 +146,27 @@ public void tidy() {
 ### 完整示例
 
 ```java
+/**
+ * 生产排程
+ * 定位：领域层核心实体
+ */
 @Entity
 public class ProductionSchedule extends AbstractDomainRoot {
 
+    // 上游实体 创建时传入
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
+    // 从bulkOrder继承 用来限定范围
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
-    private Customer customer;  // 从上游带出
+    private Customer customer;
 
     public static ProductionSchedule create(BulkOrder bulkOrder) {
         var schedule = new ProductionSchedule();
         schedule.setBulkOrder(bulkOrder);
-        schedule.setCustomer(bulkOrder.getCustomer());  // 从上游带出
+        schedule.setCustomer(bulkOrder.getCustomer());
         return schedule;
     }
 }

@@ -99,7 +99,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SampleUsageEdit from "@/application/view/domain/develop/SampleUsageEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SampleUsageStatus from "@/application/model/enums/SampleUsageStatus.ts";
 import {get} from "@vueuse/core";
 

@@ -27,6 +27,7 @@ import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocation
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
@@ -422,14 +423,14 @@ public class BulkShipmentCostService {
         for (var shipment : shipments) {
             if (shipment.getProductionSchedule() != null && shipment.getProductionSchedule().getCurrency() != null) {
                 var currency = shipment.getProductionSchedule().getCurrency();
-                if (!SystemConstants.CURRENCY_USD.equals(currency)) {
+                if (!Currency.USD.equals(currency)) {
                     currencies.add(currency);
                 }
             }
         }
 
         for (var mc : cost.getMaterialCosts()) {
-            if (mc.getCurrency() != null && !SystemConstants.CURRENCY_USD.equals(mc.getCurrency())) {
+            if (mc.getCurrency() != null && !Currency.USD.equals(mc.getCurrency())) {
                 currencies.add(mc.getCurrency());
             }
         }
@@ -463,7 +464,7 @@ public class BulkShipmentCostService {
 
         var fees = deliveryBookingFeeRepository.findByDeliveryBookingIdIn(new ArrayList<>(bookingIds));
         for (var fee : fees) {
-            if (fee.getCurrency() != null && !SystemConstants.CURRENCY_USD.equals(fee.getCurrency())) {
+            if (fee.getCurrency() != null && !Currency.USD.equals(fee.getCurrency())) {
                 currencies.add(fee.getCurrency());
             }
         }
@@ -502,9 +503,9 @@ public class BulkShipmentCostService {
             var currency = mc.getCurrency();
             var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
 
-            if (SystemConstants.CURRENCY_USD.equals(currency)) {
+            if (Currency.USD.equals(currency)) {
                 mc.setConsumeAmountUsd(amount);
-            } else if (SystemConstants.CURRENCY_CNY.equals(currency)) {
+            } else if (Currency.CNY.equals(currency)) {
                 var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
                 var rate = rateMap.get(currency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
@@ -542,17 +543,17 @@ public class BulkShipmentCostService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             shipment.setShippingCostUsd(shippingCostUsd);
 
-            var processingCurrency = shipment.getProductionSchedule() != null 
+            var processingCurrency = shipment.getProductionSchedule() != null
                 ? shipment.getProductionSchedule().getCurrency() : null;
-            var processingCost = shipment.getProcessingCost() != null 
+            var processingCost = shipment.getProcessingCost() != null
                 ? shipment.getProcessingCost() : BigDecimal.ZERO;
-            
+
             BigDecimal processingCostUsd;
-            if (SystemConstants.CURRENCY_USD.equals(processingCurrency)) {
+            if (Currency.USD.equals(processingCurrency)) {
                 processingCostUsd = processingCost;
-            } else if (SystemConstants.CURRENCY_CNY.equals(processingCurrency)) {
-                var taxRate = shipment.getProductionSchedule() != null 
-                    && shipment.getProductionSchedule().getContract() != null 
+            } else if (Currency.CNY.equals(processingCurrency)) {
+                var taxRate = shipment.getProductionSchedule() != null
+                    && shipment.getProductionSchedule().getContract() != null
                     ? shipment.getProductionSchedule().getContract().getTaxRate() : BigDecimal.ZERO;
                 var rate = rateMap.get(processingCurrency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
@@ -567,7 +568,7 @@ public class BulkShipmentCostService {
                 }
             } else if (processingCurrency != null) {
                 var rate = rateMap.get(processingCurrency);
-                processingCostUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0 
+                processingCostUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
                     ? processingCost.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             } else {
                 processingCostUsd = BigDecimal.ZERO;
@@ -597,10 +598,10 @@ public class BulkShipmentCostService {
                 BigDecimal rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
                 BigDecimal usdAmount;
 
-                if (SystemConstants.CURRENCY_USD.equals(currency)) {
+                if (Currency.USD.equals(currency)) {
                     rate = BigDecimal.ONE;
                     usdAmount = originalAmount;
-                } else if (SystemConstants.CURRENCY_CNY.equals(currency)) {
+                } else if (Currency.CNY.equals(currency)) {
                     usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
                         ? originalAmount.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
                 } else {
@@ -664,10 +665,10 @@ private void generateShippingCostDetails(BulkShipmentCost cost, List<BulkShipmen
 
             BigDecimal rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
             BigDecimal usdAmount;
-            if (SystemConstants.CURRENCY_USD.equals(currency)) {
+            if (Currency.USD.equals(currency)) {
                 rate = BigDecimal.ONE;
                 usdAmount = originalAmount;
-            } else if (SystemConstants.CURRENCY_CNY.equals(currency)) {
+            } else if (Currency.CNY.equals(currency)) {
                 usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
                     ? originalAmount.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             } else {
@@ -815,7 +816,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
 
         Map<String, BigDecimal> rateMap = cost.getRateMap();
 
-        if (SystemConstants.CURRENCY_USD.equals(baseCurrency)) {
+        if (Currency.USD.equals(baseCurrency)) {
             cost.setForeignExchangeAmount(totalOriginalAmount);
         } else {
             var rate = rateMap.get(baseCurrency);
@@ -846,7 +847,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
         if (shippingDetails == null || shipments.isEmpty()) return;
 
         var rateMap = cost.getRateMap();
-        var cnyRate = rateMap.getOrDefault(SystemConstants.CURRENCY_CNY, BigDecimal.ONE);
+        var cnyRate = rateMap.getOrDefault(Currency.CNY, BigDecimal.ONE);
 
         Map<Long, List<BulkShipmentCostDetail>> detailsByShipment = shippingDetails.stream()
             .filter(d -> d.getBulkShipmentId() != null)

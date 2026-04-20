@@ -81,7 +81,7 @@ import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
 import type {BulkTechnicDto} from "@/application/model/dto/BulkTechnicDto"
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import Utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";

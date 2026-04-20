@@ -172,6 +172,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "production_status", length = 20)
     private CompleteStatus productionStatus = CompleteStatus.PENDING;
 
+    // 发货状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_status", length = 20)
+    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
+
     // 备注
     @Column(name = "remark", length = 500)
     private String remark;

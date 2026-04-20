@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
+import com.motiveschina.erp.application.model.dto.PurchasePositionDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
@@ -21,7 +22,6 @@ public class BulkMaterialConverter {
 
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialRepository materialRepository;
-    private final PurchaseRoleConverter purchaseRoleConverter;
     private final ModelMapper modelMapper;
 
     public BulkMaterialDto toDto(BulkMaterial material) {
@@ -30,8 +30,10 @@ public class BulkMaterialConverter {
             .setMaterial(toMaterialVo(material.getMaterial()))
             .setSkuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
             .setBomId(material.getGroup() != null ? material.getGroup().getId() : null)
-            .setPurchaseRoleId(material.getPurchaseRole() != null ? material.getPurchaseRole().getId() : null)
-            .setPurchaseRole(material.getPurchaseRole() != null ? purchaseRoleConverter.toDto(material.getPurchaseRole()) : null);
+            .setPurchasePositionId(material.getPurchasePosition() != null ? material.getPurchasePosition().getId() : null)
+            .setPurchasePosition(Optional.ofNullable(material.getPurchasePosition())
+                .map(r -> modelMapper.map(r, PurchasePositionDto.class))
+                .orElse(null));
     }
 
     public BulkMaterialVo toVo(BulkMaterial material) {

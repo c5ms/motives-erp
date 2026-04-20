@@ -4,6 +4,6 @@ export interface MaterialPurchaseScheduleQuery {
   bulkOrderNo?: string;
   status?: string;
   styleId?: number;
-  purchaseRoleId?: number;
-  purchaseRoleIds?: number[];
+  purchasePositionId?: number;
+  purchasePositionIds?: number[];
 }

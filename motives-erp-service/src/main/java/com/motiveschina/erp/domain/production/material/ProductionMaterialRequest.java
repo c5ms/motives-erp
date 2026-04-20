@@ -1,13 +1,10 @@
 package com.motiveschina.erp.domain.production.material;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
-import com.motiveschina.erp.domain.inventory.transaction.StockTransaction;
-import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -28,6 +25,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * 生产物料需求（生产维度）
+ * <p>
+ * 业务定位：排产层面的物料需求汇总，用于工厂发料和核料管理。
+ * 由排产确认自动生成，支持发料跟踪和核料计算。
+ * </p>
+ */
 @Entity
 @Table(name = "production_material_request",
         indexes = @Index(name = "idx_request_return", columnList = "return_id"))
@@ -80,7 +84,7 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
     @JoinColumn(name = "style_id")
     private Style style;
 
-    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "production_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal productionDemandQty = BigDecimal.ZERO;
 
     @Column(name = "purchase_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -93,7 +97,7 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
     private Boolean isReady = false;
 
     // ==================== 核料字段 ====================
-    
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "return_id")
     private ProductionMaterialReturn returnDoc;

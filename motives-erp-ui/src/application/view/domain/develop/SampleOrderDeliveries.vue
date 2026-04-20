@@ -53,7 +53,7 @@ import type {SampleOrderDto} from "@/application/model/dto/SampleOrderDto"
 import type {SampleOrderDeliveryDto} from "@/application/model/dto/SampleOrderDeliveryDto"
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import { SystemConsts } from "@/application/common/const.ts";
+import { SystemConsts } from "@/application/common/SystemConsts";
 import SampleOrderDeliveryService from "@/application/service/SampleOrderDeliveryService.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
