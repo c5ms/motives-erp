@@ -1,9 +1,9 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialPurchaseContractFeeDto } from "@/application/model/dto/MaterialPurchaseContractFeeDto";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialPurchaseContractFeeDto } from '@/application/model/dto/MaterialPurchaseContractFeeDto';
 
 const materialPurchaseContractFeeApi = {
   list(contractId: number) {
-    return client.get<MaterialPurchaseContractFeeDto[]>("MaterialPurchaseContract.listContractFees", { contractId });
+    return client.get<MaterialPurchaseContractFeeDto[]>('MaterialPurchaseContract.listContractFees', { contractId });
   },
 
   save(contractId: number, dto: MaterialPurchaseContractFeeDto) {

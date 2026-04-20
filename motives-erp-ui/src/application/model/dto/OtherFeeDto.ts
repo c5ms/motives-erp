@@ -31,4 +31,3 @@ export interface OtherFeeDto {
   userName?: string;
   deptName?: string;
 }
-

@@ -6,9 +6,9 @@
         <div class="tracking-label">订舱</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="bookedCmd.bookedAt" :disabled="!canEditBooked" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
-            <el-input v-model="bookedCmd.bookingNo" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="订舱编号" size="small"/>
-            <el-input v-model="bookedCmd.remark" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="备注" size="small"/>
+            <el-date-picker v-model="bookedCmd.bookedAt" :disabled="!canEditBooked" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD" />
+            <el-input v-model="bookedCmd.bookingNo" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="订舱编号" size="small" />
+            <el-input v-model="bookedCmd.remark" :disabled="!canEditBooked" class="tracking-field" clearable placeholder="备注" size="small" />
           </div>
         </div>
         <div class="tracking-actions">
@@ -26,8 +26,8 @@
         <div class="tracking-label">齐货</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="cargoReadyCmd.cargoReadyAt" :disabled="!canEditCargoReady" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
-            <el-input v-model="cargoReadyCmd.remark" :disabled="!canEditCargoReady" class="tracking-field" clearable placeholder="备注" size="small"/>
+            <el-date-picker v-model="cargoReadyCmd.cargoReadyAt" :disabled="!canEditCargoReady" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD" />
+            <el-input v-model="cargoReadyCmd.remark" :disabled="!canEditCargoReady" class="tracking-field" clearable placeholder="备注" size="small" />
           </div>
         </div>
         <div class="tracking-actions">
@@ -45,8 +45,8 @@
         <div class="tracking-label">出运</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="shippedCmd.shippedAt" :disabled="!canEditShipped" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
-            <el-input v-model="shippedCmd.remark" :disabled="!canEditShipped" class="tracking-field" clearable placeholder="备注" size="small"/>
+            <el-date-picker v-model="shippedCmd.shippedAt" :disabled="!canEditShipped" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD" />
+            <el-input v-model="shippedCmd.remark" :disabled="!canEditShipped" class="tracking-field" clearable placeholder="备注" size="small" />
           </div>
         </div>
         <div class="tracking-actions">
@@ -64,8 +64,8 @@
         <div class="tracking-label">送达</div>
         <div class="tracking-content">
           <div class="tracking-fields">
-            <el-date-picker v-model="deliveredCmd.deliveredAt" :disabled="!canEditDelivered" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD"/>
-            <el-input v-model="deliveredCmd.remark" :disabled="!canEditDelivered" class="tracking-field" clearable placeholder="备注" size="small"/>
+            <el-date-picker v-model="deliveredCmd.deliveredAt" :disabled="!canEditDelivered" class="tracking-field" format="YYYY-MM-DD" placeholder="日期" size="small" type="date" value-format="YYYY-MM-DD" />
+            <el-input v-model="deliveredCmd.remark" :disabled="!canEditDelivered" class="tracking-field" clearable placeholder="备注" size="small" />
           </div>
         </div>
         <div class="tracking-actions">
@@ -82,35 +82,35 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, reactive, ref, watch} from "vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
-import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import {CircleCheck, Remove} from "@element-plus/icons-vue";
+import { computed, reactive, ref, watch } from 'vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto';
+import deliveryBookingApi from '@/application/api/deliveryBookingApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import { CircleCheck, Remove } from '@element-plus/icons-vue';
 
 const props = defineProps<{
   booking: DeliveryBookingDto | null;
   bookingId: number;
 }>();
 
-const emits = defineEmits<{ (e: "saved"): void }>();
+const emits = defineEmits<{ (e: 'saved'): void }>();
 
 const writing = ref(false);
 
-const bookedCmd = reactive({bookedAt: "", bookingNo: "", remark: ""});
-const cargoReadyCmd = reactive({cargoReadyAt: "", remark: ""});
-const shippedCmd = reactive({shippedAt: "", remark: ""});
-const deliveredCmd = reactive({deliveredAt: "", remark: ""});
+const bookedCmd = reactive({ bookedAt: '', bookingNo: '', remark: '' });
+const cargoReadyCmd = reactive({ cargoReadyAt: '', remark: '' });
+const shippedCmd = reactive({ shippedAt: '', remark: '' });
+const deliveredCmd = reactive({ deliveredAt: '', remark: '' });
 
-const canEditBooked = computed(() => props.booking && !props.booking.bookedAt && props.booking.status === "EFFECTIVE");
-const canEditCargoReady = computed(() => props.booking && !props.booking.cargoReadyAt && props.booking.status === "BOOKED");
-const canEditShipped = computed(() => props.booking && !props.booking.shippedAt && props.booking.status === "CARGO_READY");
-const canEditDelivered = computed(() => props.booking && !props.booking.deliveredAt && props.booking.status === "SHIPPED");
+const canEditBooked = computed(() => props.booking && !props.booking.bookedAt && props.booking.status === 'EFFECTIVE');
+const canEditCargoReady = computed(() => props.booking && !props.booking.cargoReadyAt && props.booking.status === 'BOOKED');
+const canEditShipped = computed(() => props.booking && !props.booking.shippedAt && props.booking.status === 'CARGO_READY');
+const canEditDelivered = computed(() => props.booking && !props.booking.deliveredAt && props.booking.status === 'SHIPPED');
 
 const today = () => {
   const n = new Date();
-  return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+  return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
 };
 
 function initCommands() {
@@ -119,37 +119,37 @@ function initCommands() {
   const t = today();
   if (b.bookedAt) {
     bookedCmd.bookedAt = b.bookedAt;
-    bookedCmd.bookingNo = b.bookingNo ?? "";
-    bookedCmd.remark = b.bookingRemark ?? "";
+    bookedCmd.bookingNo = b.bookingNo ?? '';
+    bookedCmd.remark = b.bookingRemark ?? '';
   } else if (canEditBooked.value) {
     bookedCmd.bookedAt = t;
-    bookedCmd.bookingNo = "";
-    bookedCmd.remark = "";
+    bookedCmd.bookingNo = '';
+    bookedCmd.remark = '';
   }
   if (b.cargoReadyAt) {
     cargoReadyCmd.cargoReadyAt = b.cargoReadyAt;
-    cargoReadyCmd.remark = b.cargoReadyRemark ?? "";
+    cargoReadyCmd.remark = b.cargoReadyRemark ?? '';
   } else if (canEditCargoReady.value) {
     cargoReadyCmd.cargoReadyAt = t;
-    cargoReadyCmd.remark = "";
+    cargoReadyCmd.remark = '';
   }
   if (b.shippedAt) {
     shippedCmd.shippedAt = b.shippedAt;
-    shippedCmd.remark = b.shippedRemark ?? "";
+    shippedCmd.remark = b.shippedRemark ?? '';
   } else if (canEditShipped.value) {
     shippedCmd.shippedAt = t;
-    shippedCmd.remark = "";
+    shippedCmd.remark = '';
   }
   if (b.deliveredAt) {
     deliveredCmd.deliveredAt = b.deliveredAt;
-    deliveredCmd.remark = b.deliveredRemark ?? "";
+    deliveredCmd.remark = b.deliveredRemark ?? '';
   } else if (canEditDelivered.value) {
     deliveredCmd.deliveredAt = t;
-    deliveredCmd.remark = "";
+    deliveredCmd.remark = '';
   }
 }
 
-watch(() => props.booking, initCommands, {immediate: true});
+watch(() => props.booking, initCommands, { immediate: true });
 
 async function submitBooked() {
   if (!props.bookingId) return;
@@ -160,8 +160,8 @@ async function submitBooked() {
       bookingNo: bookedCmd.bookingNo || undefined,
       remark: bookedCmd.remark || undefined,
     });
-    Notifier.messageSuccess("已更新");
-    emits("saved");
+    Notifier.messageSuccess('已更新');
+    emits('saved');
   } finally {
     writing.value = false;
   }
@@ -171,9 +171,9 @@ async function submitCargoReady() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markCargoReady(props.bookingId, {cargoReadyAt: cargoReadyCmd.cargoReadyAt || undefined, remark: cargoReadyCmd.remark || undefined});
-    Notifier.messageSuccess("已更新");
-    emits("saved");
+    await deliveryBookingApi.markCargoReady(props.bookingId, { cargoReadyAt: cargoReadyCmd.cargoReadyAt || undefined, remark: cargoReadyCmd.remark || undefined });
+    Notifier.messageSuccess('已更新');
+    emits('saved');
   } finally {
     writing.value = false;
   }
@@ -183,9 +183,9 @@ async function submitShipped() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markShipped(props.bookingId, {shippedAt: shippedCmd.shippedAt || undefined, remark: shippedCmd.remark || undefined});
-    Notifier.messageSuccess("已更新");
-    emits("saved");
+    await deliveryBookingApi.markShipped(props.bookingId, { shippedAt: shippedCmd.shippedAt || undefined, remark: shippedCmd.remark || undefined });
+    Notifier.messageSuccess('已更新');
+    emits('saved');
   } finally {
     writing.value = false;
   }
@@ -195,15 +195,15 @@ async function submitDelivered() {
   if (!props.bookingId) return;
   try {
     writing.value = true;
-    await deliveryBookingApi.markDelivered(props.bookingId, {deliveredAt: deliveredCmd.deliveredAt || undefined, remark: deliveredCmd.remark || undefined});
-    Notifier.messageSuccess("已更新");
-    emits("saved");
+    await deliveryBookingApi.markDelivered(props.bookingId, { deliveredAt: deliveredCmd.deliveredAt || undefined, remark: deliveredCmd.remark || undefined });
+    Notifier.messageSuccess('已更新');
+    emits('saved');
   } finally {
     writing.value = false;
   }
 }
 
-async function cancel(key: "booked" | "cargoReady" | "shipped" | "delivered", label: string) {
+async function cancel(key: 'booked' | 'cargoReady' | 'shipped' | 'delivered', label: string) {
   try {
     await Notifier.messageConfirm(`确定取消「${label}」吗？`);
   } catch {
@@ -213,12 +213,12 @@ async function cancel(key: "booked" | "cargoReady" | "shipped" | "delivered", la
   try {
     writing.value = true;
     const id = props.bookingId;
-    if (key === "booked") await deliveryBookingApi.cancelBooked(id);
-    else if (key === "cargoReady") await deliveryBookingApi.cancelCargoReady(id);
-    else if (key === "shipped") await deliveryBookingApi.cancelShipped(id);
+    if (key === 'booked') await deliveryBookingApi.cancelBooked(id);
+    else if (key === 'cargoReady') await deliveryBookingApi.cancelCargoReady(id);
+    else if (key === 'shipped') await deliveryBookingApi.cancelShipped(id);
     else await deliveryBookingApi.cancelDelivered(id);
-    Notifier.messageSuccess("已取消");
-    emits("saved");
+    Notifier.messageSuccess('已取消');
+    emits('saved');
   } finally {
     writing.value = false;
   }
@@ -240,7 +240,9 @@ async function cancel(key: "booked" | "cargoReady" | "shipped" | "delivered", la
   border-radius: 8px;
   margin-bottom: 6px;
   background: var(--el-fill-color-lighter);
-  transition: background 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
 }
 
 .tracking-row:last-child {

@@ -2,28 +2,14 @@
   <app-panel :icon="Document" title="报关单据">
     <template #buttons>
       <div class="flex flex-row items-center gap-2">
-        <el-button
-          :disabled="!bookingId || generating"
-          :icon="DocumentAdd"
-          :loading="generating"
-          type="primary"
-          @click="handleGenerate"
-        >
-          生成
-        </el-button>
+        <el-button :disabled="!bookingId || generating" :icon="DocumentAdd" :loading="generating" type="primary" @click="handleGenerate">生成</el-button>
         <el-button :icon="Refresh" @click="load">刷新</el-button>
       </div>
     </template>
-    <el-table
-      :data="rows"
-      border
-      highlight-current-row
-      row-key="id"
-      @current-change="selectedRow = $event ?? null"
-    >
+    <el-table :data="rows" border highlight-current-row row-key="id" @current-change="selectedRow = $event ?? null">
       <el-table-column label="加贸手册号/发票号" min-width="120">
         <template #default="{ row }">
-          {{ row.goodType === 'BULK' ? (row.groupEmlNo || '-') : (row.invoiceNo || '-') }}
+          {{ row.goodType === 'BULK' ? row.groupEmlNo || '-' : row.invoiceNo || '-' }}
         </template>
       </el-table-column>
       <el-table-column prop="goodType" label="来源" width="90" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
@@ -38,26 +24,21 @@
       </el-table-column>
     </el-table>
 
-    <delivery-booking-declaration-elements-dialog
-      v-model="declarationDialogVisible"
-      :booking-file-id="selectedDeclarationFileId"
-      :good-type="selectedDeclarationGoodType"
-      @saved="load"
-    />
+    <delivery-booking-declaration-elements-dialog v-model="declarationDialogVisible" :booking-file-id="selectedDeclarationFileId" :good-type="selectedDeclarationGoodType" @saved="load" />
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Document, DocumentAdd, Refresh } from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import type { DeliveryBookingFileDto } from "@/application/api/deliveryBookingApi";
-import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
-import DeliveryBookingDeclarationElementsDialog from "@/application/view/domain/delivery/DeliveryBookingDeclarationElementsDialog.vue";
+import { ref, watch } from 'vue';
+import { Document, DocumentAdd, Refresh } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import notifier from '@/framework/util/Notifier.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import type { DeliveryBookingFileDto } from '@/application/api/deliveryBookingApi';
+import deliveryBookingApi from '@/application/api/deliveryBookingApi.ts';
+import DeliveryBookingDeclarationElementsDialog from '@/application/view/domain/delivery/DeliveryBookingDeclarationElementsDialog.vue';
 
 const props = defineProps<{
   bookingId: number | undefined;
@@ -80,16 +61,16 @@ const load = async () => {
 
 const handleGenerate = async () => {
   if (!props.bookingId) {
-    notifier.messageWarning("订舱信息未加载完成");
+    notifier.messageWarning('订舱信息未加载完成');
     return;
   }
   try {
     generating.value = true;
     await deliveryBookingApi.generateDocuments(props.bookingId);
-    notifier.messageSuccess("生成成功");
+    notifier.messageSuccess('生成成功');
     await load();
   } catch (e) {
-    notifier.messageError((e as Error)?.message ?? "生成失败");
+    notifier.messageError((e as Error)?.message ?? '生成失败');
   } finally {
     generating.value = false;
   }
@@ -97,7 +78,7 @@ const handleGenerate = async () => {
 
 const handleExportRow = (row: DeliveryBookingFileDto) => {
   if (!row?.id) {
-    notifier.messageWarning("请选择有效记录后再导出");
+    notifier.messageWarning('请选择有效记录后再导出');
     return;
   }
   deliveryBookingApi.exportDocument(row.id);
@@ -105,7 +86,7 @@ const handleExportRow = (row: DeliveryBookingFileDto) => {
 
 const handleEditDeclarationElements = (row: DeliveryBookingFileDto) => {
   if (!row?.id) {
-    notifier.messageWarning("请选择有效记录");
+    notifier.messageWarning('请选择有效记录');
     return;
   }
   selectedDeclarationFileId.value = row.id;
@@ -118,6 +99,6 @@ watch(
   () => {
     load();
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

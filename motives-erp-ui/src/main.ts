@@ -1,9 +1,6 @@
-import {createApp} from 'vue'
-import ElementPlus from 'element-plus'
-import application from "@/application/AppDescriptor.ts";
-import App from "@/application/App.vue";
+import { createApp } from 'vue';
+import ElementPlus from 'element-plus';
+import application from '@/application/AppDescriptor.ts';
+import App from '@/application/App.vue';
 
-createApp(App)
-  .use(application)
-  .use(ElementPlus)
-  .mount('#app')
+createApp(App).use(application).use(ElementPlus).mount('#app');

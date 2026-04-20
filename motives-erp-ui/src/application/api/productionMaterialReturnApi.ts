@@ -1,13 +1,13 @@
-import client from "@/framework/util/apiClient.ts";
-import type { ProductionMaterialReturnDto } from "@/application/model/dto/ProductionMaterialReturnDto"
-import type { ProductionMaterialRequestDto } from "@/application/model/dto/ProductionMaterialRequestDto"
-import type {ProductionMaterialReturnQuery} from "@/application/model/query/ProductionMaterialReturnQuery.ts";
-import type {CreateProductionMaterialReturnCommand} from "@/application/model/command/CreateProductionMaterialReturnCommand.ts";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
+import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { ProductionMaterialReturnQuery } from '@/application/model/query/ProductionMaterialReturnQuery.ts';
+import type { CreateProductionMaterialReturnCommand } from '@/application/model/command/CreateProductionMaterialReturnCommand.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const productionMaterialReturnApi = {
   query(params: ProductionMaterialReturnQuery, page: PageQuery) {
-    return client.get<PageResult<ProductionMaterialReturnDto>>('productionMaterialReturn.query', {...params, ...page});
+    return client.get<PageResult<ProductionMaterialReturnDto>>('productionMaterialReturn.query', { ...params, ...page });
   },
   getById(id: number) {
     return client.get<ProductionMaterialReturnDto>(`productionMaterialReturn.getById?id=${id}`);

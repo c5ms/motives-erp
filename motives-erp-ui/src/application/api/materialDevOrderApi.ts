@@ -1,13 +1,13 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialDevOrderQuery } from "@/application/model/query/MaterialDevOrderQuery"
-import type { MaterialDevOrderDto } from "@/application/model/dto/MaterialDevOrderDto"
-import type { MaterialDevRequirementDto } from "@/application/model/dto/MaterialDevRequirementDto"
-import type { MaterialDevRecordDto } from "@/application/model/dto/MaterialDevRecordDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialDevOrderQuery } from '@/application/model/query/MaterialDevOrderQuery';
+import type { MaterialDevOrderDto } from '@/application/model/dto/MaterialDevOrderDto';
+import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto';
+import type { MaterialDevRecordDto } from '@/application/model/dto/MaterialDevRecordDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialDevOrderApi = {
   query(params: MaterialDevOrderQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialDevOrderDto>>("materialDevOrder.query", { ...params, ...page });
+    return client.get<PageResult<MaterialDevOrderDto>>('materialDevOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -15,7 +15,7 @@ const materialDevOrderApi = {
   },
 
   save(dto: MaterialDevOrderDto) {
-    return client.post<MaterialDevOrderDto>("materialDevOrder.save", dto);
+    return client.post<MaterialDevOrderDto>('materialDevOrder.save', dto);
   },
 
   delete(id: number) {

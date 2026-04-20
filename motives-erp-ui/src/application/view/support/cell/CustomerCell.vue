@@ -1,5 +1,5 @@
 <template>
-  <div :class="{'rich-cell-box':border}">
+  <div :class="{ 'rich-cell-box': border }">
     <div class="font-semibold">
       <span>{{ props.customer?.shortName }}</span>
     </div>
@@ -10,12 +10,10 @@
 </template>
 
 <script lang="ts" setup>
-
-import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 
 const props = defineProps<{
   customer?: Partial<CustomerDto>;
   border?: boolean;
 }>();
 </script>
-

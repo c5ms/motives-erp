@@ -1,8 +1,8 @@
-import {reactive} from "vue";
-import authApi from "@/application/api/authApi.ts";
-import {AbstractStore} from "@/application/store/AbstractStore.ts";
-import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
-import {Permission} from "@/framework/util/Security.ts";
+import { reactive } from 'vue';
+import authApi from '@/application/api/authApi.ts';
+import { AbstractStore } from '@/application/store/AbstractStore.ts';
+import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
+import { Permission } from '@/framework/util/Security.ts';
 
 const anonymousUser: AuthedUserDto = {
   id: -1,
@@ -10,7 +10,7 @@ const anonymousUser: AuthedUserDto = {
   purchasePositionIds: [],
   permissions: ['ROLE_anonymous'],
   anonymous: true,
-}
+};
 
 export class AuthStore extends AbstractStore {
   public user: AuthedUserDto = anonymousUser;
@@ -45,35 +45,34 @@ export class AuthStore extends AbstractStore {
 
   async load() {
     try {
-      this.startLoading()
+      this.startLoading();
       this.user = await authApi.current();
     } finally {
-      this.finishLoading()
+      this.finishLoading();
     }
   }
 
   async loginByDingDing(code: string) {
     try {
-      this.startLoading()
-      return await authApi.loginByDingDing(code)
+      this.startLoading();
+      return await authApi.loginByDingDing(code);
     } finally {
-      this.finishLoading()
+      this.finishLoading();
     }
   }
 
   async logout() {
     try {
-      this.startLoading()
+      this.startLoading();
       await authApi.logout();
       this.user = anonymousUser;
     } finally {
-      this.finishLoading()
+      this.finishLoading();
     }
   }
-
 }
 
-const authentication = reactive(new AuthStore()) as AuthStore
+const authentication = reactive(new AuthStore()) as AuthStore;
 
 export function useAuthentication() {
   return authentication;

@@ -1,9 +1,9 @@
-import client from "@/framework/util/apiClient.ts";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
-import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import type {SasNptsEmlImportResult} from '@/application/model/dto/SasNptsEmlImportResult.ts';
-import type {SysFileDto} from '@/application/model/dto/SysFileDto.ts';
-import type {SasNptsEmlQuery} from '@/application/model/query/SasNptsEmlQuery.ts';
+import client from '@/framework/util/apiClient.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type { SasNptsEmlImportResult } from '@/application/model/dto/SasNptsEmlImportResult.ts';
+import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
+import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
 
 const sasNptsEmlApi = {
   query(params: SasNptsEmlQuery, page: PageQuery) {

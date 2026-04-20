@@ -1,12 +1,12 @@
-import client from "@/framework/util/apiClient.ts";
-import type {StockCollateOrderDto} from "@/application/model/dto/StockCollateOrderDto";
-import type {StockCollateOrderQuery} from "@/application/model/query/StockCollateOrderQuery";
-import type {StockCollateOrderSaveItemDto} from "@/application/model/dto/StockCollateOrderSaveItemDto";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { StockCollateOrderDto } from '@/application/model/dto/StockCollateOrderDto';
+import type { StockCollateOrderQuery } from '@/application/model/query/StockCollateOrderQuery';
+import type { StockCollateOrderSaveItemDto } from '@/application/model/dto/StockCollateOrderSaveItemDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockCollateOrderApi = {
   query(params: StockCollateOrderQuery, page: PageQuery) {
-    return client.get<PageResult<StockCollateOrderDto>>("stockCollateOrder.query", {...params, ...page});
+    return client.get<PageResult<StockCollateOrderDto>>('stockCollateOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -14,7 +14,7 @@ const stockCollateOrderApi = {
   },
 
   save(order: StockCollateOrderDto) {
-    return client.post<StockCollateOrderDto>("stockCollateOrder.save", order);
+    return client.post<StockCollateOrderDto>('stockCollateOrder.save', order);
   },
 
   delete(id: number) {

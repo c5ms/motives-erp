@@ -1,22 +1,22 @@
-import client from "@/framework/util/apiClient.ts";
-import type { ProductionReportQuery } from "@/application/model/query/ProductionReportQuery"
-import type { ProductionReportDto } from "@/application/model/dto/ProductionReportDto"
-import type { FactoryDto } from "@/application/model/dto/FactoryDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { ProductionReportQuery } from '@/application/model/query/ProductionReportQuery';
+import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const productionReportApi = {
   getById(id: number) {
     return client.get<ProductionReportDto>(`productionReport.getById?id=${id}`);
   },
   query(params: ProductionReportQuery, page: PageQuery) {
-    return client.get<PageResult<ProductionReportDto>>("productionReport.query", {...params, ...page});
+    return client.get<PageResult<ProductionReportDto>>('productionReport.query', { ...params, ...page });
   },
 
   listByScheduleId(scheduleId: number) {
     return client.get<ProductionReportDto[]>(`productionReport.listByScheduleId?scheduleId=${scheduleId}`);
   },
   save(dto: ProductionReportDto) {
-    return client.post<ProductionReportDto>("productionReport.save", dto);
+    return client.post<ProductionReportDto>('productionReport.save', dto);
   },
   delete(id: number) {
     return client.post(`productionReport.delete?id=${id}`);

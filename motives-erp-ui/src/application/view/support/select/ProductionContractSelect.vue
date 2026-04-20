@@ -1,16 +1,18 @@
 <template>
-  <el-autocomplete v-model="display"
-                   :debounce="300"
-                   :disabled="disabled === true ? true : undefined"
-                   :fetch-suggestions="search"
-                   :trigger-on-focus="false"
-                   :append-to="body"
-                   highlight-first-item
-                   clearable
-                   @clear="clear"
-                   placeholder="请选择加工合同"
-                   @dblclick.stop.prevent="showSelectWindow = true"
-                   @select="select">
+  <el-autocomplete
+    v-model="display"
+    :debounce="300"
+    :disabled="disabled === true ? true : undefined"
+    :fetch-suggestions="search"
+    :trigger-on-focus="false"
+    :append-to="body"
+    highlight-first-item
+    clearable
+    @clear="clear"
+    placeholder="请选择加工合同"
+    @dblclick.stop.prevent="showSelectWindow = true"
+    @select="select"
+  >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
         <span class="grow">{{ item.no || '-' }}</span>
@@ -18,32 +20,35 @@
       </div>
     </template>
     <template #suffix>
-      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
   </el-autocomplete>
 
-  <production-contract-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select"/>
+  <production-contract-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Search } from "@element-plus/icons-vue";
-import ProductionContractSelectWindow from "@/application/view/support/select/ProductionContractSelectWindow.vue";
-import productionContractApi from "@/application/api/productionContractApi";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
-import { useDebounceFn } from "@vueuse/core";
+import { ref, watch } from 'vue';
+import { Search } from '@element-plus/icons-vue';
+import ProductionContractSelectWindow from '@/application/view/support/select/ProductionContractSelectWindow.vue';
+import productionContractApi from '@/application/api/productionContractApi';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
+import { useDebounceFn } from '@vueuse/core';
 
-const props = withDefaults(defineProps<{
-  disabled?: boolean;
-  effectiveOnly?: boolean;
-}>(), {
-  effectiveOnly: true,
-});
+const props = withDefaults(
+  defineProps<{
+    disabled?: boolean;
+    effectiveOnly?: boolean;
+  }>(),
+  {
+    effectiveOnly: true,
+  },
+);
 
 const body = window.document.body;
 
 const emits = defineEmits<{
-  select: [contract: ProductionContractDto | null]
+  select: [contract: ProductionContractDto | null];
 }>();
 
 const display = ref('');
@@ -119,9 +124,13 @@ const select = (contract: ProductionContractDto | null) => {
 
 const debouncedLoad = useDebounceFn(load, 300);
 
-watch(modelValue, (newNo) => {
-  if (newNo !== selected.value?.no) {
-    debouncedLoad(newNo ?? null);
-  }
-}, { immediate: true });
+watch(
+  modelValue,
+  newNo => {
+    if (newNo !== selected.value?.no) {
+      debouncedLoad(newNo ?? null);
+    }
+  },
+  { immediate: true },
+);
 </script>

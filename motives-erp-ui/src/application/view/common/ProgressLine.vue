@@ -4,14 +4,9 @@
       {{ label }}
     </div>
     <div class="flex-1 relative h-6 bg-gray-200 rounded overflow-hidden">
-      <div
-        :class="progressColorClass"
-        :style="{ width: `${Math.min(percentage, 100)}%` }"
-        class="absolute left-0 top-0 h-full transition-all duration-300"/>
-      <div :class="textColorClass" class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10 ">
-        <span v-if="showOverflowWarning" class="font-semibold">
-          +{{ formatOverflowRatio(overflowRatio) }}
-        </span>
+      <div :class="progressColorClass" :style="{ width: `${Math.min(percentage, 100)}%` }" class="absolute left-0 top-0 h-full transition-all duration-300" />
+      <div :class="textColorClass" class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10">
+        <span v-if="showOverflowWarning" class="font-semibold">+{{ formatOverflowRatio(overflowRatio) }}</span>
         <span class="ml-auto font-semibold">{{ displayText }}</span>
       </div>
     </div>
@@ -19,19 +14,22 @@
 </template>
 
 <script lang="ts" setup>
-import {computed} from "vue";
-import utils from "@/framework/util/Utils.ts";
+import { computed } from 'vue';
+import utils from '@/framework/util/Utils.ts';
 
-const props = withDefaults(defineProps<{
-  label?: string;
-  value: number;
-  total: number;
-  warningIfOverflow?: boolean;
-  percentageMode?: boolean;
-}>(), {
-  warningIfOverflow: false,
-  percentageMode: false
-});
+const props = withDefaults(
+  defineProps<{
+    label?: string;
+    value: number;
+    total: number;
+    warningIfOverflow?: boolean;
+    percentageMode?: boolean;
+  }>(),
+  {
+    warningIfOverflow: false,
+    percentageMode: false,
+  },
+);
 
 const percentage = computed(() => {
   if (props.total <= 0) {
@@ -101,7 +99,7 @@ const formatOverflowRatio = (num: number) => {
 
 const displayText = computed(() => {
   if (props.percentageMode) {
-    return `${utils.formatter.number(percentage.value, {digits: 1})}%`;
+    return `${utils.formatter.number(percentage.value, { digits: 1 })}%`;
   }
   return `${formatNumber(props.value)} / ${formatNumber(props.total)}`;
 });

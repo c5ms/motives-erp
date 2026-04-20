@@ -66,7 +66,7 @@ class HtmlPrintUtil {
     autoClose: true,
     margin: '20px',
     orientation: 'portrait',
-    useCurrentPageCss: false
+    useCurrentPageCss: false,
   };
 
   /**
@@ -75,7 +75,7 @@ class HtmlPrintUtil {
    * @returns 打印结果
    */
   static printElement(options: PrintOptions = {}): Promise<PrintResult> {
-    return new Promise(async (resolve) => {
+    return new Promise(async resolve => {
       try {
         let htmlContent: string;
 
@@ -95,7 +95,7 @@ class HtmlPrintUtil {
             if (!element) {
               resolve({
                 success: false,
-                message: `在远程内容中未找到选择器: ${options.remoteSelector}`
+                message: `在远程内容中未找到选择器: ${options.remoteSelector}`,
               });
               return;
             }
@@ -109,7 +109,7 @@ class HtmlPrintUtil {
           if (!element) {
             resolve({
               success: false,
-              message: `未找到需要打印的元素: ${options.selector}`
+              message: `未找到需要打印的元素: ${options.selector}`,
             });
             return;
           }
@@ -117,23 +117,23 @@ class HtmlPrintUtil {
         } else {
           resolve({
             success: false,
-            message: '请提供 selector 或 src 参数'
+            message: '请提供 selector 或 src 参数',
           });
           return;
         }
 
         this.printHtml(htmlContent, options)
           .then(resolve)
-          .catch((error) => {
+          .catch(error => {
             resolve({
               success: false,
-              message: `打印失败: ${error.message}`
+              message: `打印失败: ${error.message}`,
             });
           });
       } catch (error) {
         resolve({
           success: false,
-          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`
+          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`,
         });
       }
     });
@@ -146,27 +146,25 @@ class HtmlPrintUtil {
    * @returns 打印结果
    */
   static printHtml(html: string, options: PrintOptions = {}): Promise<PrintResult> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       try {
-        const config = {...this.DEFAULT_OPTIONS, ...options} as Required<PrintOptions>;
+        const config = { ...this.DEFAULT_OPTIONS, ...options } as Required<PrintOptions>;
 
         // 创建打印窗口
         const printWindow = window.open('', '_blank', 'width=1080,height=900');
         if (!printWindow) {
           resolve({
             success: false,
-            message: '无法打开打印窗口，请检查浏览器弹窗设置'
+            message: '无法打开打印窗口，请检查浏览器弹窗设置',
           });
           return;
         }
 
         // 根据配置决定是否获取样式表
-        const getStylesPromise = config.useCurrentPageCss 
-          ? this.getStyleSheets()
-          : Promise.resolve([] as StyleSheetInfo[]);
+        const getStylesPromise = config.useCurrentPageCss ? this.getStyleSheets() : Promise.resolve([] as StyleSheetInfo[]);
 
         getStylesPromise
-          .then((styles) => {
+          .then(styles => {
             // 写入HTML内容
             printWindow.document.write(this.generatePrintHtml(html, styles, config));
             printWindow.document.close();
@@ -174,16 +172,16 @@ class HtmlPrintUtil {
             // 设置窗口事件
             this.setupPrintWindow(printWindow, config, resolve);
           })
-          .catch((error) => {
+          .catch(error => {
             resolve({
               success: false,
-              message: `获取样式失败: ${error.message}`
+              message: `获取样式失败: ${error.message}`,
             });
           });
       } catch (error) {
         resolve({
           success: false,
-          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`
+          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`,
         });
       }
     });
@@ -195,23 +193,23 @@ class HtmlPrintUtil {
    * @returns 打印结果
    */
   static printPage(options: PrintOptions = {}): Promise<PrintResult> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       try {
-        const config = {...this.DEFAULT_OPTIONS, ...options};
+        const config = { ...this.DEFAULT_OPTIONS, ...options };
         const html = document.documentElement.outerHTML;
 
         this.printHtml(html, config)
           .then(resolve)
-          .catch((error) => {
+          .catch(error => {
             resolve({
               success: false,
-              message: `打印失败: ${error.message}`
+              message: `打印失败: ${error.message}`,
             });
           });
       } catch (error) {
         resolve({
           success: false,
-          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`
+          message: `打印失败: ${error instanceof Error ? error.message : '未知错误'}`,
         });
       }
     });
@@ -228,17 +226,17 @@ class HtmlPrintUtil {
       const response = await fetch(url, {
         method: 'GET',
         headers: {
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Cache-Control': 'no-cache',
-          ...fetchOptions?.headers
+          ...fetchOptions?.headers,
         },
-        ...fetchOptions
+        ...fetchOptions,
       });
 
       if (!response.ok) {
         return {
           success: false,
-          message: `HTTP错误: ${response.status} ${response.statusText}`
+          message: `HTTP错误: ${response.status} ${response.statusText}`,
         };
       }
 
@@ -246,19 +244,19 @@ class HtmlPrintUtil {
       if (!contentType || !contentType.includes('text/html')) {
         return {
           success: false,
-          message: `不支持的内容类型: ${contentType}`
+          message: `不支持的内容类型: ${contentType}`,
         };
       }
 
       const html = await response.text();
       return {
         success: true,
-        html
+        html,
       };
     } catch (error) {
       return {
         success: false,
-        message: `获取远程内容失败: ${error instanceof Error ? error.message : '网络错误'}`
+        message: `获取远程内容失败: ${error instanceof Error ? error.message : '网络错误'}`,
       };
     }
   }
@@ -278,14 +276,14 @@ class HtmlPrintUtil {
 
         styleSheets.push({
           href: styleSheet.href || undefined,
-          rules
+          rules,
         });
       } catch (error) {
         // 处理跨域样式表的访问限制
         console.warn('无法访问样式表:', styleSheet.href);
         styleSheets.push({
           href: styleSheet.href || undefined,
-          rules: ''
+          rules: '',
         });
       }
     }
@@ -301,9 +299,7 @@ class HtmlPrintUtil {
    * @returns 完整的HTML字符串
    */
   private static generatePrintHtml(content: string, styles: StyleSheetInfo[], options: Required<PrintOptions>): string {
-    const allStyles = options.useCurrentPageCss 
-      ? styles.map(style => style.rules).join('\n')
-      : '';
+    const allStyles = options.useCurrentPageCss ? styles.map(style => style.rules).join('\n') : '';
 
     return `
       <!DOCTYPE html>
@@ -397,11 +393,7 @@ class HtmlPrintUtil {
    * @param options 打印选项
    * @param resolve Promise resolve函数
    */
-  private static setupPrintWindow(
-    printWindow: Window,
-    options: Required<PrintOptions>,
-    resolve: (value: PrintResult) => void
-  ): void {
+  private static setupPrintWindow(printWindow: Window, options: Required<PrintOptions>, resolve: (value: PrintResult) => void): void {
     printWindow.onload = () => {
       if (options.autoPrint) {
         setTimeout(() => {
@@ -423,7 +415,7 @@ class HtmlPrintUtil {
       resolve({
         success: true,
         message: '打印完成',
-        printWindow
+        printWindow,
       });
     };
 
@@ -431,7 +423,7 @@ class HtmlPrintUtil {
     printWindow.onerror = (error: any) => {
       resolve({
         success: false,
-        message: `打印窗口错误: ${error!.message ?? '未知错误'}`
+        message: `打印窗口错误: ${error!.message ?? '未知错误'}`,
       });
     };
   }
@@ -441,9 +433,7 @@ class HtmlPrintUtil {
    * @returns 是否支持打印
    */
   static isPrintSupported(): boolean {
-    return typeof window !== 'undefined' &&
-      typeof window.print === 'function' &&
-      typeof window.open === 'function';
+    return typeof window !== 'undefined' && typeof window.print === 'function' && typeof window.open === 'function';
   }
 
   /**
@@ -455,7 +445,7 @@ class HtmlPrintUtil {
   static printRemoteContent(url: string, options: PrintOptions = {}): Promise<PrintResult> {
     return this.printElement({
       ...options,
-      src: url
+      src: url,
     });
   }
 
@@ -468,13 +458,11 @@ class HtmlPrintUtil {
   static getPrintPreviewUrl(html: string, options: PrintOptions = {}): Promise<string> {
     return new Promise(async (resolve, reject) => {
       try {
-        const config = {...this.DEFAULT_OPTIONS, ...options} as Required<PrintOptions>;
-        const styles = config.useCurrentPageCss 
-          ? await this.getStyleSheets()
-          : [];
+        const config = { ...this.DEFAULT_OPTIONS, ...options } as Required<PrintOptions>;
+        const styles = config.useCurrentPageCss ? await this.getStyleSheets() : [];
         const fullHtml = this.generatePrintHtml(html, styles, config);
 
-        const blob = new Blob([fullHtml], {type: 'text/html'});
+        const blob = new Blob([fullHtml], { type: 'text/html' });
         const url = URL.createObjectURL(blob);
         resolve(url);
       } catch (error) {
@@ -488,7 +476,7 @@ class HtmlPrintUtil {
 export default HtmlPrintUtil;
 
 // 导出类型和接口
-export type {PrintOptions, PrintResult, StyleSheetInfo, RemoteContentResult};
+export type { PrintOptions, PrintResult, StyleSheetInfo, RemoteContentResult };
 
 // 导出便捷方法
 export const printHtml = HtmlPrintUtil.printElement.bind(HtmlPrintUtil);

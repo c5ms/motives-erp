@@ -1,22 +1,13 @@
 <template>
   <div class="flex items-center gap-1 w-full">
-    <el-input
-      v-model="display"
-      :disabled="disabled"
-      readonly
-      clearable
-      placeholder="请选择库存"
-      class="flex-1"
-      @clear="clear"
-      @click="showSelectWindow = true"
-    >
+    <el-input v-model="display" :disabled="disabled" readonly clearable placeholder="请选择库存" class="flex-1" @clear="clear" @click="showSelectWindow = true">
       <template #suffix>
-        <el-button :disabled="disabled" :icon="Search" link @click.stop="showSelectWindow = true"/>
+        <el-button :disabled="disabled" :icon="Search" link @click.stop="showSelectWindow = true" />
       </template>
     </el-input>
   </div>
 
-  <stock-select-window v-model="showSelectWindow" @change="onSelect"/>
+  <stock-select-window v-model="showSelectWindow" @change="onSelect" />
 </template>
 
 <script lang="ts" setup>
@@ -31,7 +22,7 @@ const props = withDefaults(
   defineProps<{
     disabled?: boolean;
   }>(),
-  { disabled: false }
+  { disabled: false },
 );
 
 const emits = defineEmits<{
@@ -83,7 +74,11 @@ const load = async (id: number | null) => {
   }
 };
 
-watch(modelValue, (id) => {
-  if (id !== selected.value?.id) load(id ?? null);
-}, { immediate: true });
+watch(
+  modelValue,
+  id => {
+    if (id !== selected.value?.id) load(id ?? null);
+  },
+  { immediate: true },
+);
 </script>

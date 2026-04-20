@@ -14,7 +14,7 @@
         </app-grid-param>
         <app-grid-param label="采购岗位">
           <el-select v-model="userGridQuery.query.positionId" clearable placeholder="请选择" style="width: 100%">
-            <el-option v-for="r in purchasePositionList" :key="r.id" :label="r.name" :value="r.id"/>
+            <el-option v-for="r in purchasePositionList" :key="r.id" :label="r.name" :value="r.id" />
           </el-select>
         </app-grid-param>
       </template>
@@ -26,13 +26,13 @@
 
       <template #data>
         <el-table :data="userGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="ID" prop="id" align="right" width="70"/>
-          <el-table-column label="姓名" prop="name" width="100" :formatter="appGridFormatter.link(handleEdit)"/>
-          <el-table-column label="工号" prop="jobNumber" width="120"/>
-          <el-table-column label="邮箱" prop="email" width="180"/>
-          <el-table-column label="手机" prop="mobile" width="130"/>
-          <el-table-column label="部门" prop="departmentName" width="160"/>
-          <el-table-column label="职位" prop="position" width="140"/>
+          <el-table-column label="ID" prop="id" align="right" width="70" />
+          <el-table-column label="姓名" prop="name" width="100" :formatter="appGridFormatter.link(handleEdit)" />
+          <el-table-column label="工号" prop="jobNumber" width="120" />
+          <el-table-column label="邮箱" prop="email" width="180" />
+          <el-table-column label="手机" prop="mobile" width="130" />
+          <el-table-column label="部门" prop="departmentName" width="160" />
+          <el-table-column label="职位" prop="position" width="140" />
           <el-table-column label="采购岗位" min-width="200">
             <template #default="{ row }">
               <template v-if="row.purchasePositionIds?.length">
@@ -98,24 +98,24 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref} from "vue";
-import {Check, Edit, RefreshLeft, Search} from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import AppTag from "@/framework/component/AppTag.vue";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type {DingUserDto} from "@/application/model/dto/DingUserDto";
-import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
-import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto";
-import dingUserApi from "@/application/api/dingUserApi.ts";
-import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
+import { computed, onMounted, ref } from 'vue';
+import { Check, Edit, RefreshLeft, Search } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppTag from '@/framework/component/AppTag.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto';
+import type { DingUserQuery } from '@/application/model/query/DingUserQuery';
+import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto';
+import dingUserApi from '@/application/api/dingUserApi.ts';
+import purchasePositionApi from '@/application/api/purchasePositionApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
 
 const userGrid = useDataGrid<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({});
@@ -153,7 +153,7 @@ const handleEdit = async (user: DingUserDto) => {
       userEditor.close();
       return;
     }
-    userEditor.edit({...detail, purchasePositionIds: detail.purchasePositionIds ?? []});
+    userEditor.edit({ ...detail, purchasePositionIds: detail.purchasePositionIds ?? [] });
   } catch (e) {
     userEditor.addError(e as Error);
     userEditor.close();
@@ -166,9 +166,9 @@ const saveUserPurchasePositions = async () => {
   try {
     userEditor.startWriting();
     await dingUserApi.saveUserPurchasePositions(data.id, data.purchasePositionIds ?? []);
-    Notifier.messageSuccess("采购岗位已保存");
+    Notifier.messageSuccess('采购岗位已保存');
     const detail = await dingUserApi.getById(data.id);
-    userEditor.merge({...detail, purchasePositionIds: detail.purchasePositionIds ?? []});
+    userEditor.merge({ ...detail, purchasePositionIds: detail.purchasePositionIds ?? [] });
     await queryUser();
   } catch (e) {
     userEditor.addError(e as Error);

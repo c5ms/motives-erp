@@ -1,19 +1,13 @@
-import type { ProductionTransferDto } from "@/application/model/dto/ProductionTransferDto";
-import ProductionTransferStatus from "@/application/model/enums/ProductionTransferStatus";
-import { allTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
+import type { ProductionTransferDto } from '@/application/model/dto/ProductionTransferDto';
+import ProductionTransferStatus from '@/application/model/enums/ProductionTransferStatus';
+import { allTrue, isExisting, isStatusEqual } from '@/framework/util/Checks.ts';
 
 function canEdit(dto: ProductionTransferDto | null | undefined) {
-  return allTrue([
-    isExisting(dto?.id),
-    (isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)),
-  ]);
+  return allTrue([isExisting(dto?.id), isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)]);
 }
 
 function canSubmit(dto: ProductionTransferDto | null | undefined) {
-  return allTrue([
-    isExisting(dto?.id),
-    (isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)),
-  ]);
+  return allTrue([isExisting(dto?.id), isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)]);
 }
 
 function canRevoke(dto: ProductionTransferDto | null | undefined) {
@@ -21,10 +15,7 @@ function canRevoke(dto: ProductionTransferDto | null | undefined) {
 }
 
 function canDelete(dto: ProductionTransferDto | null | undefined) {
-  return allTrue([
-    isExisting(dto?.id),
-    (isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)),
-  ]);
+  return allTrue([isExisting(dto?.id), isStatusEqual(dto?.status, ProductionTransferStatus.DRAFT.name) || isStatusEqual(dto?.status, ProductionTransferStatus.REVOKED.name)]);
 }
 
 export default {

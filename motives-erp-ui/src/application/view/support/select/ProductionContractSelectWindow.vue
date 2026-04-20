@@ -4,10 +4,10 @@
       <app-grid-view :grid="contractGrid" pagination query-form-label-width="5em" show-query-form @query="queryContract">
         <template #form>
           <app-grid-param label="合同编号">
-            <el-input v-model="contractGridParams.query.no" clearable placeholder="包含"/>
+            <el-input v-model="contractGridParams.query.no" clearable placeholder="包含" />
           </app-grid-param>
           <app-grid-param label="状态">
-            <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.ProductionContractStatus" placeholder="全部"/>
+            <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.ProductionContractStatus" placeholder="全部" />
           </app-grid-param>
         </template>
 
@@ -18,13 +18,13 @@
 
         <template #data>
           <el-table :data="contractGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelectContract">
-            <el-table-column label="#" prop="id" width="60"/>
-            <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleSelectContract)"/>
-            <el-table-column label="生产工厂" prop="productionFactory.shortName" width="150"/>
-            <el-table-column label="客户" prop="customer.shortName" width="150"/>
-            <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
-            <el-table-column label="含税总额" prop="totalAmountWithTax" width="120" :formatter="appGridFormatter.money()"/>
-            <el-table-column label="签订日期" prop="signingDate" width="100"/>
+            <el-table-column label="#" prop="id" width="60" />
+            <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleSelectContract)" />
+            <el-table-column label="生产工厂" prop="productionFactory.shortName" width="150" />
+            <el-table-column label="客户" prop="customer.shortName" width="150" />
+            <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)" />
+            <el-table-column label="含税总额" prop="totalAmountWithTax" width="120" :formatter="appGridFormatter.money()" />
+            <el-table-column label="签订日期" prop="signingDate" width="100" />
           </el-table>
         </template>
       </app-grid-view>
@@ -33,31 +33,34 @@
 </template>
 
 <script lang="ts" setup>
-import { watch } from "vue";
-import { RefreshLeft, Search } from "@element-plus/icons-vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import productionContractApi from "@/application/api/productionContractApi";
-import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
-import type { ProductionContractQuery } from "@/application/model/query/ProductionContractQuery";
-import SysDictionary from "@/application/dictionary/SysDictionary";
-import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus";
+import { watch } from 'vue';
+import { RefreshLeft, Search } from '@element-plus/icons-vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import productionContractApi from '@/application/api/productionContractApi';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
+import type { ProductionContractQuery } from '@/application/model/query/ProductionContractQuery';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import ProductionContractStatus from '@/application/model/enums/ProductionContractStatus';
 
 const emits = defineEmits<{
-  change: [contract: ProductionContractDto | null]
+  change: [contract: ProductionContractDto | null];
 }>();
 
 const visible = defineModel<boolean>();
 
-const props = withDefaults(defineProps<{
-  effectiveOnly?: boolean;
-}>(), {
-  effectiveOnly: true,
-});
+const props = withDefaults(
+  defineProps<{
+    effectiveOnly?: boolean;
+  }>(),
+  {
+    effectiveOnly: true,
+  },
+);
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({});
@@ -85,7 +88,7 @@ const handleClose = () => {
   visible.value = false;
 };
 
-watch(visible, (newVal) => {
+watch(visible, newVal => {
   if (newVal) {
     queryContract();
   }

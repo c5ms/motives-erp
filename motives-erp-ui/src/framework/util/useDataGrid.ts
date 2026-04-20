@@ -1,9 +1,9 @@
-import {reactive} from "vue";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import { reactive } from 'vue';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 interface GridConfig {
-  pageNumber?: number
-  pageSize?: number
+  pageNumber?: number;
+  pageSize?: number;
 }
 
 export class UseDataGrid<Model> {
@@ -13,14 +13,14 @@ export class UseDataGrid<Model> {
 
   isLoading: boolean = false;
 
-  page: { curr: number; size: number; } = {curr: 1, size: 20}
+  page: { curr: number; size: number } = { curr: 1, size: 20 };
 
   queryResult = {
     items: [] as Model[],
-    total: 0 as number
-  }
+    total: 0 as number,
+  };
 
-  selection = [] as Model[]
+  selection = [] as Model[];
 
   constructor(config: GridConfig) {
     this.config = config;
@@ -29,11 +29,11 @@ export class UseDataGrid<Model> {
   }
 
   selectAll() {
-    this.selection = [...this.rows]
+    this.selection = [...this.rows];
   }
 
   select(selection: Model[]) {
-    this.selection = [...selection]
+    this.selection = [...selection];
   }
 
   startLoading() {
@@ -45,24 +45,24 @@ export class UseDataGrid<Model> {
   }
 
   updatePage(result: PageResult<Model>) {
-    this.queryResult.items = result?.items
-    this.queryResult.total = result?.total
+    this.queryResult.items = result?.items;
+    this.queryResult.total = result?.total;
     this.selection = [];
   }
 
   updateRows(rows: Model[]) {
-    this.queryResult.items = rows
+    this.queryResult.items = rows;
     this.selection = [];
   }
 
   clear() {
-    this.queryResult.items = []
+    this.queryResult.items = [];
     this.queryResult.total = 0;
     this.selection = [];
   }
 
   get rows() {
-    return this.queryResult.items
+    return this.queryResult.items;
   }
 
   get isEmpty() {
@@ -70,7 +70,7 @@ export class UseDataGrid<Model> {
   }
 
   get total() {
-    return this.queryResult.total
+    return this.queryResult.total;
   }
 
   get pagination(): PageQuery {
@@ -79,15 +79,13 @@ export class UseDataGrid<Model> {
         page: this.page.curr - 1,
         size: this.page.size,
       },
-    }
+    };
   }
-
 }
 
 export default function useDataGrid<Model>(config: GridConfig = {}): UseDataGrid<Model> {
   config.pageNumber = config.pageNumber || 1;
   config.pageSize = config.pageSize || 20;
-  const grid = new UseDataGrid<Model>(config)
+  const grid = new UseDataGrid<Model>(config);
   return reactive(grid) as UseDataGrid<Model>;
 }
-

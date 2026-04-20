@@ -6,19 +6,19 @@
       </template>
       <template #form>
         <app-grid-param label="清单编号">
-          <el-input v-model="gridParams.query.bondInvtNo" clearable placeholder="清单编号"/>
+          <el-input v-model="gridParams.query.bondInvtNo" clearable placeholder="清单编号" />
         </app-grid-param>
         <app-grid-param label="预录入统一编号">
-          <el-input v-model="gridParams.query.seqNo" clearable placeholder="预录入统一编号"/>
+          <el-input v-model="gridParams.query.seqNo" clearable placeholder="预录入统一编号" />
         </app-grid-param>
         <app-grid-param label="备案编号">
-          <el-input v-model="gridParams.query.putrecNo" clearable placeholder="备案编号"/>
+          <el-input v-model="gridParams.query.putrecNo" clearable placeholder="备案编号" />
         </app-grid-param>
         <app-grid-param label="经营企业名称">
-          <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称"/>
+          <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称" />
         </app-grid-param>
         <app-grid-param label="申报企业名称">
-          <el-input v-model="gridParams.query.dclEtpsNm" clearable placeholder="申报企业名称"/>
+          <el-input v-model="gridParams.query.dclEtpsNm" clearable placeholder="申报企业名称" />
         </app-grid-param>
       </template>
 
@@ -26,31 +26,24 @@
         <el-button :icon="Upload" type="primary" @click="triggerImport()">导入</el-button>
         <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
         <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
-        <input ref="importInputRef" accept=".xls,.xlsx,.pdf" type="file" style="display: none" @change="handleImportFile"/>
+        <input ref="importInputRef" accept=".xls,.xlsx,.pdf" type="file" style="display: none" @change="handleImportFile" />
       </template>
 
       <template #data>
-        <el-table
-          :data="grid.rows"
-          border
-          height="100%"
-          highlight-current-row
-          row-key="id"
-          show-overflow-tooltip
-        >
-          <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasInvtHeadDto) => row.id != null && openById(row.id))"/>
-          <el-table-column label="预录入统一编号" prop="seqNo" width="180" show-overflow-tooltip/>
-          <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip/>
-          <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip/>
-          <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadImpexpType)"/>
-          <el-table-column label="料件成品标识" prop="mtpckEndprdMark" width="110" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadListType)"/>
-          <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="收货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="对应报关单编号" prop="entryNo" width="160" show-overflow-tooltip/>
-          <el-table-column label="清单申报时间" prop="invtDclTime" width="140"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
+        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="清单编号" prop="bondInvtNo" width="180" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasInvtHeadDto) => row.id != null && openById(row.id))" />
+          <el-table-column label="预录入统一编号" prop="seqNo" width="180" show-overflow-tooltip />
+          <el-table-column label="备案编号" prop="putrecNo" width="160" show-overflow-tooltip />
+          <el-table-column label="清单类型" prop="invtType" width="110" align="center" show-overflow-tooltip />
+          <el-table-column label="进出口标识" prop="impexpMark" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadImpexpType)" />
+          <el-table-column label="料件成品标识" prop="mtpckEndprdMark" width="110" align="center" :formatter="appGridFormatter.dict(SysDictionary.SasInvtHeadListType)" />
+          <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="收货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="对应报关单编号" prop="entryNo" width="160" show-overflow-tooltip />
+          <el-table-column label="清单申报时间" prop="invtDclTime" width="140" />
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="90">
             <el-button :icon="Delete" type="danger" @click.stop="handleDelete(row)">删除</el-button>
           </el-table-column>
         </el-table>
@@ -58,30 +51,30 @@
     </app-grid-view>
   </app-page>
 
-  <sas-invt-head-edit v-if="id" :id="id" @back="backToList"/>
+  <sas-invt-head-edit v-if="id" :id="id" @back="backToList" />
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
-import {Delete, RefreshLeft, Search, Upload} from "@element-plus/icons-vue";
+import { onMounted, ref } from 'vue';
+import { Delete, RefreshLeft, Search, Upload } from '@element-plus/icons-vue';
 import sasInvtHeadApi from '@/application/api/sasInvtHeadApi.ts';
-import type {SasInvtHeadDto} from '@/application/model/dto/SasInvtHeadDto.ts';
-import type {SasInvtHeadQuery} from '@/application/model/query/SasInvtHeadQuery.ts';
+import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
+import type { SasInvtHeadQuery } from '@/application/model/query/SasInvtHeadQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
-import {useOpenById} from '@/framework/util/useOpenById.ts';
+import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SasInvtHeadEdit from '@/application/view/domain/customs/SasInvtHeadEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
 const grid = useDataGrid<SasInvtHeadDto>();
 const gridParams = useDataGridParams<SasInvtHeadQuery>({});
-const {id, backToList, openById, onBackToList} = useOpenById();
+const { id, backToList, openById, onBackToList } = useOpenById();
 const importInputRef = ref<HTMLInputElement | null>(null);
 
 const query = async (reset = false) => {
@@ -132,4 +125,3 @@ const handleDelete = async (row: SasInvtHeadDto) => {
 onBackToList(() => query());
 onMounted(query);
 </script>
-

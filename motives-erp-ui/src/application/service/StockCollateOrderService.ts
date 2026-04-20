@@ -1,6 +1,6 @@
-import type {StockCollateOrderDto} from "@/application/model/dto/StockCollateOrderDto";
-import {isExisting} from "@/framework/util/Checks.ts";
-import StockCollateOrderStatus from "@/application/model/enums/StockCollateOrderStatus.ts";
+import type { StockCollateOrderDto } from '@/application/model/dto/StockCollateOrderDto';
+import { isExisting } from '@/framework/util/Checks.ts';
+import StockCollateOrderStatus from '@/application/model/enums/StockCollateOrderStatus.ts';
 
 function canDelete(order: StockCollateOrderDto) {
   if (!isExisting(order.id)) return false;

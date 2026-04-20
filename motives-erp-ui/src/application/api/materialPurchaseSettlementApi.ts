@@ -1,28 +1,28 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto";
-import type { MaterialPurchaseSettlementInvoiceMatchReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementInvoiceMatchReceiptItemDto";
-import type { MaterialPurchaseSettlementPickReceiptItemQuery } from "@/application/model/query/MaterialPurchaseSettlementPickReceiptItemQuery";
-import type { MaterialPurchaseSettlementQuery } from "@/application/model/query/MaterialPurchaseSettlementQuery";
-import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto";
-import type { MaterialPurchaseSettlementFeeDto } from "@/application/model/dto/MaterialPurchaseSettlementFeeDto";
-import type { MaterialPurchaseReceiptDto } from "@/application/model/dto/MaterialPurchaseReceiptDto";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto';
+import type { MaterialPurchaseSettlementInvoiceMatchReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementInvoiceMatchReceiptItemDto';
+import type { MaterialPurchaseSettlementPickReceiptItemQuery } from '@/application/model/query/MaterialPurchaseSettlementPickReceiptItemQuery';
+import type { MaterialPurchaseSettlementQuery } from '@/application/model/query/MaterialPurchaseSettlementQuery';
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto';
+import type { MaterialPurchaseSettlementFeeDto } from '@/application/model/dto/MaterialPurchaseSettlementFeeDto';
+import type { MaterialPurchaseReceiptDto } from '@/application/model/dto/MaterialPurchaseReceiptDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialPurchaseSettlementApi = {
   query(params: MaterialPurchaseSettlementQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialPurchaseSettlementDto>>("materialPurchaseSettlement.query", { ...params, ...page });
+    return client.get<PageResult<MaterialPurchaseSettlementDto>>('materialPurchaseSettlement.query', { ...params, ...page });
   },
 
   queryPickReceiptItems(params: MaterialPurchaseSettlementPickReceiptItemQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialPurchaseSettlementPickReceiptItemDto>>("materialPurchaseSettlement.queryPickReceiptItems", {
+    return client.get<PageResult<MaterialPurchaseSettlementPickReceiptItemDto>>('materialPurchaseSettlement.queryPickReceiptItems', {
       ...params,
       ...page,
     });
   },
 
   getById(id: number) {
-    return client.get<MaterialPurchaseSettlementDto>("materialPurchaseSettlement.getById", { id });
+    return client.get<MaterialPurchaseSettlementDto>('materialPurchaseSettlement.getById', { id });
   },
 
   create(contractId: number) {
@@ -30,7 +30,7 @@ const materialPurchaseSettlementApi = {
   },
 
   save(dto: MaterialPurchaseSettlementDto) {
-    return client.post<MaterialPurchaseSettlementDto>("materialPurchaseSettlement.save", dto);
+    return client.post<MaterialPurchaseSettlementDto>('materialPurchaseSettlement.save', dto);
   },
 
   delete(id: number) {
@@ -38,15 +38,15 @@ const materialPurchaseSettlementApi = {
   },
 
   availableReceipts(contractId: number) {
-    return client.get<MaterialPurchaseReceiptDto[]>("materialPurchaseSettlement.availableReceipts", { contractId });
+    return client.get<MaterialPurchaseReceiptDto[]>('materialPurchaseSettlement.availableReceipts', { contractId });
   },
 
   listAvailableReceipts(contractId: number) {
-    return client.get<MaterialPurchaseReceiptDto[]>("materialPurchaseSettlement.listAvailableReceipts", { contractId });
+    return client.get<MaterialPurchaseReceiptDto[]>('materialPurchaseSettlement.listAvailableReceipts', { contractId });
   },
 
   listBoundReceiptItems(settlementId: number) {
-    return client.get<MaterialPurchaseReceiptItemDto[]>("materialPurchaseSettlement.listBoundReceiptItems", { settlementId });
+    return client.get<MaterialPurchaseReceiptItemDto[]>('materialPurchaseSettlement.listBoundReceiptItems', { settlementId });
   },
 
   addReceipts(id: number, receiptIds: number[]) {
@@ -62,7 +62,7 @@ const materialPurchaseSettlementApi = {
   },
 
   invoiceMatchReceiptItems(id: number) {
-    return client.get<MaterialPurchaseSettlementInvoiceMatchReceiptItemDto[]>("materialPurchaseSettlement.invoiceMatchReceiptItems", { id });
+    return client.get<MaterialPurchaseSettlementInvoiceMatchReceiptItemDto[]>('materialPurchaseSettlement.invoiceMatchReceiptItems', { id });
   },
 
   selectContractFees(id: number, contractFeeIds: number[]) {
@@ -82,10 +82,7 @@ const materialPurchaseSettlementApi = {
   },
 
   updateItemFees(settlementId: number, itemId: number, fees: MaterialPurchaseSettlementFeeDto[]) {
-    return client.post<MaterialPurchaseSettlementDto>(
-      `materialPurchaseSettlement.updateItemFees?settlementId=${settlementId}&itemId=${itemId}`,
-      fees
-    );
+    return client.post<MaterialPurchaseSettlementDto>(`materialPurchaseSettlement.updateItemFees?settlementId=${settlementId}&itemId=${itemId}`, fees);
   },
 
   submit(id: number) {

@@ -1,7 +1,7 @@
-import client from "@/framework/util/apiClient.ts";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
-import type {SasInvtHeadDto} from '@/application/model/dto/SasInvtHeadDto.ts';
-import type {SasInvtHeadQuery} from '@/application/model/query/SasInvtHeadQuery.ts';
+import client from '@/framework/util/apiClient.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { SasInvtHeadDto } from '@/application/model/dto/SasInvtHeadDto.ts';
+import type { SasInvtHeadQuery } from '@/application/model/query/SasInvtHeadQuery.ts';
 
 const sasInvtHeadApi = {
   query(params: SasInvtHeadQuery, page: PageQuery) {
@@ -25,4 +25,3 @@ const sasInvtHeadApi = {
 };
 
 export default sasInvtHeadApi;
-

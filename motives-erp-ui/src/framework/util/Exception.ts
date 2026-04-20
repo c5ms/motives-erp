@@ -3,7 +3,6 @@ export class Exception extends Error {
   public readonly timestamp: number;
   public readonly cause: unknown;
 
-
   // HTTP 相关属性
   public readonly isHttpError: boolean = false;
   public readonly httpStatus?: number;
@@ -34,7 +33,7 @@ export class Exception extends Error {
       request?: unknown;
       response?: unknown;
       error?: string;
-    }
+    },
   ) {
     super(message);
     this.name = 'HttpException';
@@ -88,11 +87,11 @@ export class Exception extends Error {
       request?: unknown;
       response?: unknown;
       error?: string;
-    }
+    },
   ): Exception {
     return new Exception(message, undefined, {
       status,
-      ...context
+      ...context,
     });
   }
 
@@ -129,5 +128,4 @@ export class Exception extends Error {
 
     return this.message || '发生未知错误';
   }
-
 }

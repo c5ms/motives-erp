@@ -1,34 +1,30 @@
 <template>
-
   <div class="login-page-modal">
     <div class="login-background">
       <div class="login-card" v-loading="isLoading" element-loading-text="安全认证中">
         <div class="login-header">
-          <img :src="assets.logo" class="login-logo" alt="Logo">
+          <img :src="assets.logo" class="login-logo" alt="Logo" />
           <h1 class="login-title">欢迎登录</h1>
           <p class="login-subtitle">蒙蒂夫企业资源管理系统</p>
         </div>
         <div class="text-center justify-center items-center">
-          <el-button type="primary" class="w-24 h-24 " @click="loginByDingDing()">钉钉登入</el-button>
+          <el-button type="primary" class="w-24 h-24" @click="loginByDingDing()">钉钉登入</el-button>
         </div>
       </div>
-
     </div>
   </div>
-
 </template>
 
 <script lang="ts" setup>
-import {ref} from 'vue'
-import assets from '@/application/assets'
-import DingDingService from "@/application/service/DingDingService.ts";
+import { ref } from 'vue';
+import assets from '@/application/assets';
+import DingDingService from '@/application/service/DingDingService.ts';
 
 const isLoading = ref(false);
 
 const loginByDingDing = () => {
-  DingDingService.redirectToLogin()
-}
-
+  DingDingService.redirectToLogin();
+};
 </script>
 
 <style>
@@ -43,7 +39,7 @@ const loginByDingDing = () => {
 }
 
 .login-card {
-  @apply bg-white  rounded shadow-2xl p-8 ;
+  @apply bg-white  rounded shadow-2xl p-8;
   backdrop-filter: blur(10px);
 }
 
@@ -66,6 +62,4 @@ const loginByDingDing = () => {
 .login-form {
   @apply space-y-6;
 }
-
-
 </style>

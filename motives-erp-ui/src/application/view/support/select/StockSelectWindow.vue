@@ -1,31 +1,25 @@
 <template>
   <el-dialog v-model="visible" append-to-body width="90%" title="选择库存" @close="handleClose">
     <div class="p-2 size-full h-[680px]">
-      <app-grid-view
-        :grid="stockGrid"
-        pagination
-        query-form-label-width="6em"
-        show-query-form
-        @query="queryStocks"
-      >
+      <app-grid-view :grid="stockGrid" pagination query-form-label-width="6em" show-query-form @query="queryStocks">
         <template #form>
           <app-grid-param label="库存类型">
-            <app-dict-select v-model="stockGridParams.query.stockType" :dictionary="SysDictionary.MaterialStockType" clearable placeholder="全部"/>
+            <app-dict-select v-model="stockGridParams.query.stockType" :dictionary="SysDictionary.MaterialStockType" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="物料品号">
-            <el-input v-model.trim="stockGridParams.query.materialCodeKeyword" clearable placeholder="按物料品号/编码筛选" @keyup.enter="queryStocks()"/>
+            <el-input v-model.trim="stockGridParams.query.materialCodeKeyword" clearable placeholder="按物料品号/编码筛选" @keyup.enter="queryStocks()" />
           </app-grid-param>
           <app-grid-param label="供应商">
-            <supplier-select-v2 v-model="stockGridParams.query.supplierId" clearable placeholder="全部"/>
+            <supplier-select-v2 v-model="stockGridParams.query.supplierId" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="工厂">
-            <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部"/>
+            <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="客户">
-            <customer-select-v2 v-model="stockGridParams.query.customerId" clearable placeholder="全部"/>
+            <customer-select-v2 v-model="stockGridParams.query.customerId" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="订单编号">
-            <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+            <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
           </app-grid-param>
         </template>
 
@@ -36,17 +30,17 @@
 
         <template #data>
           <el-table :data="stockGrid.rows" border height="100%" highlight-current-row row-key="id" @row-click="handleSelect">
-            <el-table-column label="ID" prop="id" width="70" align="center"/>
+            <el-table-column label="ID" prop="id" width="70" align="center" />
             <el-table-column label="库存类型" width="110" align="center">
               <template #default="{ row }">
                 <app-tag v-if="row.stockType" :type="getStockTypeColor(row.stockType)">{{ stockTypeLabel(row.stockType) }}</app-tag>
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="供应商品号" prop="material.supplierArticle" min-width="120" show-overflow-tooltip/>
-            <el-table-column label="品名" prop="material.invoiceName" min-width="160" show-overflow-tooltip/>
-            <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-            <el-table-column label="工厂" prop="factory.shortName" width="120"/>
+            <el-table-column label="供应商品号" prop="material.supplierArticle" min-width="120" show-overflow-tooltip />
+            <el-table-column label="品名" prop="material.invoiceName" min-width="160" show-overflow-tooltip />
+            <el-table-column label="供应商" prop="supplier.shortName" width="120" />
+            <el-table-column label="工厂" prop="factory.shortName" width="120" />
             <el-table-column label="客户" width="100">
               <template #default="{ row }">
                 <span>{{ row.customer?.shortName || '-' }}</span>
@@ -149,7 +143,7 @@ const stockTypeLabel = (code: string) => {
   return SysDictionary.StockType.findLabel(code) ?? code;
 };
 
-const getStockTypeColor = (code: string): "primary" | "success" | "warning" | "danger" | "info" => {
+const getStockTypeColor = (code: string): 'primary' | 'success' | 'warning' | 'danger' | 'info' => {
   const entry = SysDictionary.MaterialStockType.findEntry(code);
   return entry?.type || 'info';
 };
@@ -182,7 +176,7 @@ const handleClose = () => {
   visible.value = false;
 };
 
-watch(visible, (v) => {
+watch(visible, v => {
   if (v) queryStocks(true);
 });
 </script>

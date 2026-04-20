@@ -3,16 +3,19 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, onUnmounted, ref, watch} from "vue";
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 
-const props = withDefaults(defineProps<{
-  content?: string;
-  containerClass?: string;
-  containerStyle?: string | Record<string, string>;
-  mode?: 'open' | 'closed';
-}>(), {
-  mode: 'closed'
-});
+const props = withDefaults(
+  defineProps<{
+    content?: string;
+    containerClass?: string;
+    containerStyle?: string | Record<string, string>;
+    mode?: 'open' | 'closed';
+  }>(),
+  {
+    mode: 'closed',
+  },
+);
 
 const emits = defineEmits<{
   loaded: [];
@@ -36,15 +39,19 @@ const loadContent = () => {
   }
 
   if (!shadowRoot) {
-    shadowRoot = containerRef.value.attachShadow({mode: props.mode});
+    shadowRoot = containerRef.value.attachShadow({ mode: props.mode });
   }
   shadowRoot.innerHTML = htmlContent;
   emits('loaded');
 };
 
-watch(() => props.content, () => {
-  loadContent();
-}, {immediate: false});
+watch(
+  () => props.content,
+  () => {
+    loadContent();
+  },
+  { immediate: false },
+);
 
 onMounted(() => {
   loadContent();

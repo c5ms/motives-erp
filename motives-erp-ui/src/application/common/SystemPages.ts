@@ -1,4 +1,3 @@
-
 export const SystemPages = {
   dept_mgr: 'base.dept',
   role_mgr: 'base.role',
@@ -78,4 +77,4 @@ export const SystemPages = {
   production_overview: 'analysis.production',
   shipment_overview: 'analysis.shipment',
   cost_overview: 'analysis.cost',
-}
+};

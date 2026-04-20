@@ -8,4 +8,3 @@ export interface InvoiceReceiptUsageDetailDto {
   receiptNo?: string;
   supplierName?: string;
 }
-

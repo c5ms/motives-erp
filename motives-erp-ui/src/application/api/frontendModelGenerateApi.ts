@@ -1,4 +1,4 @@
-import client from "@/framework/util/apiClient";
+import client from '@/framework/util/apiClient';
 
 const frontendModelGenerateApi = {
   generate(outputDir?: string) {

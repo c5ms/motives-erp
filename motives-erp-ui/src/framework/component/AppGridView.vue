@@ -2,83 +2,78 @@
   <div class="app-grid">
     <div v-if="$slots.form && props.showQueryForm" class="app-grid__params">
       <form @keydown.enter.prevent.stop="handleQuery">
-        <slot name="form"/>
+        <slot name="form" />
       </form>
     </div>
     <div class="app-grid__body">
-
       <div class="app-grid__toolbar">
         <div class="flex items-center font-semibold">
           <span v-if="!$slots.title">{{ title }}</span>
-          <slot v-if="$slots.title" name="title"/>
+          <slot v-if="$slots.title" name="title" />
         </div>
 
         <div class="flex items-center">
-          <slot name="buttons"/>
+          <slot name="buttons" />
         </div>
       </div>
 
       <div class="app-grid__data" v-loading="props.grid.isLoading">
         <div class="app-grid__data-container">
-          <slot  name="data"/>
+          <slot name="data" />
         </div>
       </div>
 
       <div class="app-grid__footer" v-if="$slots.tools || pagination">
         <div class="app-grid__tools">
-          <slot name="tools"/>
+          <slot name="tools" />
         </div>
         <div v-if="pagination" class="app-grid__pager">
-          <el-pagination v-model:currentPage="props.grid.page.curr"
-                         v-model:pageSize="props.grid.page.size"
-                         background
-                         teleported
-                         @change="emits('query')"
-                         :layout="'prev, pager, next, sizes, total'"
-                         :total="props.grid.total || 0"/>
+          <el-pagination v-model:currentPage="props.grid.page.curr" v-model:pageSize="props.grid.page.size" background teleported @change="emits('query')" :layout="'prev, pager, next, sizes, total'" :total="props.grid.total || 0" />
         </div>
       </div>
-
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {UseDataGrid} from "@/framework/util/useDataGrid.ts";
-import {computed, provide, watch} from "vue";
+import { UseDataGrid } from '@/framework/util/useDataGrid.ts';
+import { computed, provide, watch } from 'vue';
 
-const props = withDefaults(defineProps<{
-  title?: string
-  grid: UseDataGrid<any>,
-  showQueryForm?: boolean
-  showToolbar?: boolean
-  pagination?: boolean
-}>(), {
-  showToolbar: false,
-  pagination: false,
-})
+const props = withDefaults(
+  defineProps<{
+    title?: string;
+    grid: UseDataGrid<any>;
+    showQueryForm?: boolean;
+    showToolbar?: boolean;
+    pagination?: boolean;
+  }>(),
+  {
+    showToolbar: false,
+    pagination: false,
+  },
+);
 
+const emits = defineEmits(['query']);
 
-const emits = defineEmits(['query'])
-
-watch(() => props.grid.changeVersion, (value, oldValue, onCleanup) => {
-  if (value !== oldValue) {
-    emits('query')
-  }
-})
-
+watch(
+  () => props.grid.changeVersion,
+  (value, oldValue, onCleanup) => {
+    if (value !== oldValue) {
+      emits('query');
+    }
+  },
+);
 
 const handleQuery = () => {
-  emits('query')
-}
-
+  emits('query');
+};
 </script>
 
 <style>
 @reference "tailwindcss";
 
 .app-grid {
-  @apply space-y-1 h-full flex flex-col ;
+  @apply space-y-1 h-full flex flex-col;
 
   .app-grid__body {
     @apply flex flex-col;
@@ -91,7 +86,6 @@ const handleQuery = () => {
   .app-grid__data-container {
     @apply absolute h-full w-full  overflow-auto;
   }
-
 }
 
 .app-grid__params {
@@ -107,7 +101,7 @@ const handleQuery = () => {
 }
 
 .app-grid__data-container {
-  @apply h-full relative p-1 ;
+  @apply h-full relative p-1;
 }
 
 .app-grid__footer {
@@ -122,6 +116,4 @@ const handleQuery = () => {
 .app-grid__tools {
   @apply p-1;
 }
-
-
 </style>

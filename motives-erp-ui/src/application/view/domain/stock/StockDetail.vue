@@ -6,10 +6,10 @@
         <el-descriptions :column="2" border label-width="7em">
           <el-descriptions-item label="库存ID">{{ detail.data.id }}</el-descriptions-item>
           <el-descriptions-item label="状态">
-            <app-dict-render :dictionary="SysDictionary.StockStatus" :value="detail.data.status"/>
+            <app-dict-render :dictionary="SysDictionary.StockStatus" :value="detail.data.status" />
           </el-descriptions-item>
           <el-descriptions-item label="类型">
-            <app-dict-render :dictionary="SysDictionary.StockType" :value="detail.data.stockType"/>
+            <app-dict-render :dictionary="SysDictionary.StockType" :value="detail.data.stockType" />
           </el-descriptions-item>
           <el-descriptions-item label="出清">
             <app-tag v-if="detail.data.status === 'EMPTY'" type="warning">已出清</app-tag>
@@ -31,7 +31,7 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="物料" :span="2">
-            <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main show-others/>
+            <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main show-others />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="总数量">
@@ -56,31 +56,31 @@
 
       <app-panel title="库存交易记录" :icon="List">
         <el-table :data="transactionRows" border empty-text="暂无交易记录" show-overflow-tooltip>
-          <el-table-column label="ID" prop="id" width="70" align="center"/>
+          <el-table-column label="ID" prop="id" width="70" align="center" />
           <el-table-column label="库存影响" prop="direction" width="80">
-            <template #default="{row}">
-              <app-dict-render :dictionary="SysDictionary.StockTransactionType" :value="row.direction"/>
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.StockTransactionType" :value="row.direction" />
             </template>
           </el-table-column>
           <el-table-column label="业务场景" prop="operation" width="100">
-            <template #default="{row}">
-              <app-dict-render :dictionary="SysDictionary.StockTransactionBiz" :value="row.operation"/>
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.StockTransactionBiz" :value="row.operation" />
             </template>
           </el-table-column>
           <el-table-column label="变更数量" prop="changeQty" align="right">
-            <template #default="{row}">
+            <template #default="{ row }">
               <span :class="(row.changeQty ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'">
                 {{ formatNumber(row.changeQty) }}
               </span>
             </template>
           </el-table-column>
           <el-table-column label="业务日期" prop="businessDate" width="120">
-            <template #default="{row}">
+            <template #default="{ row }">
               {{ row.businessDate ? utils.formatter.date(row.businessDate, SystemConsts.format_date) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="操作时间" prop="transactionTime" width="170">
-            <template #default="{row}">
+            <template #default="{ row }">
               {{ row.transactionTime ? utils.formatter.date(row.transactionTime, SystemConsts.format_datetime) : '-' }}
             </template>
           </el-table-column>
@@ -122,8 +122,11 @@ const emits = defineEmits<{
 }>();
 
 const show = ref(props.modelValue);
-watch(() => props.modelValue, (v) => (show.value = v));
-watch(show, (v) => emits('update:modelValue', v));
+watch(
+  () => props.modelValue,
+  v => (show.value = v),
+);
+watch(show, v => emits('update:modelValue', v));
 
 const detail = useDataDetail<StockDto>();
 const transactionRows = ref<StockTransactionDto[]>([]);
@@ -147,10 +150,7 @@ const loadDetail = async () => {
   if (!props.stockId) return;
   try {
     detail.startLoading();
-    const [stock, transactions] = await Promise.all([
-      stockApi.getById(props.stockId),
-      stockApi.listTransactions(props.stockId)
-    ]);
+    const [stock, transactions] = await Promise.all([stockApi.getById(props.stockId), stockApi.listTransactions(props.stockId)]);
     detail.load(stock);
     transactionRows.value = transactions ?? [];
   } finally {
@@ -169,6 +169,6 @@ watch(
       loadDetail();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

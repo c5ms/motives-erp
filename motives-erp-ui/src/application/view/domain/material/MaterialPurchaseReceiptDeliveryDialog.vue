@@ -1,24 +1,24 @@
 <template>
   <el-dialog v-model="visible" title="编辑发货信息" width="700px" :close-on-click-modal="false">
     <el-table :data="formData" border>
-      <el-table-column label="收货工厂" prop="factoryName" width="120"/>
+      <el-table-column label="收货工厂" prop="factoryName" width="120" />
       <el-table-column label="发货地址" min-width="180">
-        <template #default="{row}">
-          <el-input v-model.trim="row.deliveryAddress" placeholder="请输入发货地址" maxlength="200" clearable/>
+        <template #default="{ row }">
+          <el-input v-model.trim="row.deliveryAddress" placeholder="请输入发货地址" maxlength="200" clearable />
         </template>
       </el-table-column>
       <el-table-column label="联系人" width="120">
-        <template #default="{row}">
-          <el-input v-model.trim="row.deliveryContact" placeholder="联系人" maxlength="50" clearable/>
+        <template #default="{ row }">
+          <el-input v-model.trim="row.deliveryContact" placeholder="联系人" maxlength="50" clearable />
         </template>
       </el-table-column>
       <el-table-column label="联系电话" width="130">
-        <template #default="{row}">
-          <el-input v-model.trim="row.deliveryPhone" placeholder="联系电话" maxlength="30" clearable/>
+        <template #default="{ row }">
+          <el-input v-model.trim="row.deliveryPhone" placeholder="联系电话" maxlength="30" clearable />
         </template>
       </el-table-column>
       <el-table-column label="操作" width="80" align="center">
-        <template #default="{row}">
+        <template #default="{ row }">
           <el-button type="primary" link size="small" @click="handleReset(row)">重置</el-button>
         </template>
       </el-table-column>
@@ -31,10 +31,10 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, reactive} from "vue";
-import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi";
-import Notifier from "@/framework/util/Notifier";
-import type {DeliveryInfo} from "@/application/model/dto/MaterialPurchaseReceiptDto";
+import { ref, reactive } from 'vue';
+import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi';
+import Notifier from '@/framework/util/Notifier';
+import type { DeliveryInfo } from '@/application/model/dto/MaterialPurchaseReceiptDto';
 
 const props = defineProps<{
   receiptId?: number;
@@ -68,13 +68,13 @@ const handleSave = async () => {
   try {
     saving.value = true;
     await materialPurchaseReceiptApi.saveDeliveryInfos(props.receiptId, formData);
-    Notifier.messageSuccess("发货信息已保存");
+    Notifier.messageSuccess('发货信息已保存');
     visible.value = false;
-    emits("saved");
+    emits('saved');
   } finally {
     saving.value = false;
   }
 };
 
-defineExpose({open});
+defineExpose({ open });
 </script>

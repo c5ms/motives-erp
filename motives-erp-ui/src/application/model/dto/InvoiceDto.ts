@@ -1,5 +1,5 @@
-import type {InvoiceItemDto} from "@/application/model/dto/InvoiceItemDto.ts";
-import type { InvoiceReceiptUsageDetailDto } from "@/application/model/dto/InvoiceReceiptUsageDetailDto.ts";
+import type { InvoiceItemDto } from '@/application/model/dto/InvoiceItemDto.ts';
+import type { InvoiceReceiptUsageDetailDto } from '@/application/model/dto/InvoiceReceiptUsageDetailDto.ts';
 
 export interface InvoiceDto {
   id?: number;

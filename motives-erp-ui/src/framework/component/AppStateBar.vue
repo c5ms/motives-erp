@@ -1,26 +1,23 @@
 <script setup lang="ts">
-
-import type Message from "@/framework/util/Message.ts";
-import {format} from "timeago.js";
-import {computed} from "vue";
+import type Message from '@/framework/util/Message.ts';
+import { format } from 'timeago.js';
+import { computed } from 'vue';
 
 const props = defineProps<{
-  msg?: Message | null
-}>()
-
+  msg?: Message | null;
+}>();
 
 const formatHappenTime = () => {
-  return format(props.msg?.time || new Date(), 'zh_CN', {minInterval: 1000})
-}
+  return format(props.msg?.time || new Date(), 'zh_CN', { minInterval: 1000 });
+};
 
 const classes = computed(() => {
   return {
     'is-success': props.msg?.type === 'success',
     'is-error': props.msg?.type === 'error',
-    'is-warning': props.msg?.type === 'warning'
-  }
-})
-
+    'is-warning': props.msg?.type === 'warning',
+  };
+});
 </script>
 
 <template>
@@ -56,7 +53,7 @@ const classes = computed(() => {
 @reference "tailwindcss";
 
 .app-editor-view__logs {
-  @apply text-sm p-2 bg-gray-100 border-t border-t-gray-200 overflow-hidden ;
+  @apply text-sm p-2 bg-gray-100 border-t border-t-gray-200 overflow-hidden;
 }
 
 .app-editor-view__logs-container {
@@ -102,7 +99,6 @@ const classes = computed(() => {
 .app-editor-view__log-errors {
   @apply text-yellow-800;
 }
-
 
 @keyframes app-editor-view__log-slide-in {
   from {

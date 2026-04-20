@@ -1,5 +1,5 @@
 <template>
-  <div :class="{'rich-cell-box':border}">
+  <div :class="{ 'rich-cell-box': border }">
     <div class="font-semibold flex space-x-2 items-center">
       <app-tag v-if="showBizType" plain>大货订单</app-tag>
       <bulk-order-link v-if="props.bulkOrder?.no" :no="props.bulkOrder.no" />
@@ -7,20 +7,20 @@
     </div>
     <div class="flex flex-wrap space-x-3">
       <div class="text-xs">
-        <span class="text-gray-400 ">单号：</span>
-        <span class=" text-black font-semibold">{{ props.bulkOrder?.po }}{{ props.bulkOrder?.poItem ? '-' + props.bulkOrder.poItem : '' }}</span>
+        <span class="text-gray-400">单号：</span>
+        <span class="text-black font-semibold">{{ props.bulkOrder?.po }}{{ props.bulkOrder?.poItem ? '-' + props.bulkOrder.poItem : '' }}</span>
       </div>
       <div class="text-xs">
         <span class="text-gray-400">交期：</span>
-        <span class=" text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemConsts.format_date) : '' }}</span>
+        <span class="text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemConsts.format_date) : '' }}</span>
       </div>
       <div class="text-xs">
         <span class="text-gray-400">颜色：</span>
-        <span class=" text-black">{{ props.bulkOrder?.color }}</span>
+        <span class="text-black">{{ props.bulkOrder?.color }}</span>
       </div>
       <div class="text-xs">
         <span class="text-gray-400">数量：</span>
-        <span class=" text-black">{{ props.bulkOrder?.totalOrderQuantity ? utils.formatter.number(props.bulkOrder.totalOrderQuantity, { digits: 0 }) : '' }}</span>
+        <span class="text-black">{{ props.bulkOrder?.totalOrderQuantity ? utils.formatter.number(props.bulkOrder.totalOrderQuantity, { digits: 0 }) : '' }}</span>
       </div>
     </div>
     <div v-if="showSummary && props.bulkOrder?.scheduleSummary" class="pt-1 border-t border-gray-200 mt-1">
@@ -29,7 +29,7 @@
         <div v-for="factory in props.bulkOrder.scheduleSummary.factories" :key="factory.factoryId" class="flex justify-between">
           <span>{{ factory.factoryName }}</span>
           <span class="font-semibold">{{ factory.scheduleQty }}</span>
-          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="factory.status" text/>
+          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="factory.status" text />
         </div>
       </div>
     </div>
@@ -52,4 +52,3 @@ const props = defineProps<{
   showSummary?: boolean;
 }>();
 </script>
-

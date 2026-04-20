@@ -24,9 +24,9 @@
                   <template v-if="supplierGroups.length > 0">
                     <div v-for="(group, idx) in supplierGroups" :key="idx">
                       {{ group.factoryName }}
-                      <span v-if="group.factoryAddress"> | 地址：{{ group.factoryAddress }}</span>
-                      <span v-if="group.factoryContact"> | 联系人：{{ group.factoryContact }}</span>
-                      <span v-if="group.factoryPhone"> | 电话：{{ group.factoryPhone }}</span>
+                      <span v-if="group.factoryAddress">| 地址：{{ group.factoryAddress }}</span>
+                      <span v-if="group.factoryContact">| 联系人：{{ group.factoryContact }}</span>
+                      <span v-if="group.factoryPhone">| 电话：{{ group.factoryPhone }}</span>
                     </div>
                   </template>
                   <span v-else>-</span>
@@ -46,16 +46,16 @@
           <div v-for="(group, idx) in supplierGroups" :key="'s' + idx" class="mt-2">
             <table class="w-full border-collapse table-fixed text-xs text-black">
               <colgroup>
-                <col style="width: 70px"/>
-                <col style="width: 90px"/>
-                <col style="width: 90px"/>
-                <col style="width: 70px"/>
-                <col style="width: 90px"/>
-                <col style="width: 120px"/>
-                <col style="width: 80px"/>
-                <col style="width: 80px"/>
-                <col style="width: 50px"/>
-                <col style="width: 70px"/>
+                <col style="width: 70px" />
+                <col style="width: 90px" />
+                <col style="width: 90px" />
+                <col style="width: 70px" />
+                <col style="width: 90px" />
+                <col style="width: 120px" />
+                <col style="width: 80px" />
+                <col style="width: 80px" />
+                <col style="width: 50px" />
+                <col style="width: 70px" />
               </colgroup>
               <thead>
                 <tr class="header-row">
@@ -95,11 +95,10 @@
           <div v-if="supplierGroups.length === 0" class="text-center text-gray-500 py-4">暂无收料明细</div>
 
           <div class="mt-3 flex justify-between items-start">
-            <div class="text-sm font-bold">
-              合计发料数量：{{ fmtNum(totalDispatchQty) }} {{ totalUnit }}
-            </div>
+            <div class="text-sm font-bold">合计发料数量：{{ fmtNum(totalDispatchQty) }} {{ totalUnit }}</div>
             <div v-if="receipt.remark" class="text-xs max-w-xs">
-              <span class="font-semibold">备注：</span>{{ receipt.remark }}
+              <span class="font-semibold">备注：</span>
+              {{ receipt.remark }}
             </div>
           </div>
         </div>
@@ -133,14 +132,14 @@
             <div class="mt-2">
               <table class="w-full border-collapse table-fixed text-xs text-black">
                 <colgroup>
-                  <col style="width: 90px"/>
-                  <col style="width: 120px"/>
-                  <col style="width: 80px"/>
-                  <col style="width: 80px"/>
-                  <col style="width: 50px"/>
-                  <col style="width: 90px"/>
-                  <col style="width: 70px"/>
-                  <col style="width: 70px"/>
+                  <col style="width: 90px" />
+                  <col style="width: 120px" />
+                  <col style="width: 80px" />
+                  <col style="width: 80px" />
+                  <col style="width: 50px" />
+                  <col style="width: 90px" />
+                  <col style="width: 70px" />
+                  <col style="width: 70px" />
                 </colgroup>
                 <thead>
                   <tr class="header-row">
@@ -173,9 +172,7 @@
               </table>
             </div>
 
-            <div class="mt-3 text-sm font-bold">
-              合计发料数量：{{ fmtNum(group.totalQty) }} {{ group.unit }}
-            </div>
+            <div class="mt-3 text-sm font-bold">合计发料数量：{{ fmtNum(group.totalQty) }} {{ group.unit }}</div>
 
             <div v-if="idx < factoryGroups.length - 1" class="page-break"></div>
           </div>
@@ -188,14 +185,14 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref} from "vue";
-import {Tickets} from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import utils from "@/framework/util/Utils";
-import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
-import Notifier from "@/framework/util/Notifier";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
+import { computed, ref } from 'vue';
+import { Tickets } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import utils from '@/framework/util/Utils';
+import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
+import Notifier from '@/framework/util/Notifier';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import type { MaterialPurchaseReceiptDto } from '@/application/model/dto/MaterialPurchaseReceiptDto';
 
 const props = defineProps<{
   receipt?: MaterialPurchaseReceiptDto;
@@ -205,10 +202,10 @@ const activeTab = ref('supplier');
 const supplierPrintRef = ref<HTMLElement | null>(null);
 const factoryPrintRef = ref<HTMLElement | null>(null);
 
-const n = (v: unknown): number => (typeof v === "number" && !Number.isNaN(v) ? v : 0);
-const s = (v: unknown): string => (v == null ? "" : String(v));
+const n = (v: unknown): number => (typeof v === 'number' && !Number.isNaN(v) ? v : 0);
+const s = (v: unknown): string => (v == null ? '' : String(v));
 
-const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
+const fmtNum = (v: number) => utils.formatter.number(v, { digits: 2 });
 
 const contract = computed(() => props.receipt?.contract);
 const supplier = computed(() => props.receipt?.supplier || props.receipt?.contract?.supplier);
@@ -258,26 +255,26 @@ interface FactoryNoticeGroup {
 
 const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
   if (!props.receipt?.items) return [];
-  
-  const deliveryInfoMap = new Map<number, {address: string; contact: string; phone: string}>();
+
+  const deliveryInfoMap = new Map<number, { address: string; contact: string; phone: string }>();
   for (const info of props.receipt?.deliveryInfos || []) {
     deliveryInfoMap.set(info.factoryId, {
       address: info.deliveryAddress || '',
       contact: info.deliveryContact || '',
-      phone: info.deliveryPhone || ''
+      phone: info.deliveryPhone || '',
     });
   }
-  
+
   const factoryMap = new Map<number, SupplierNoticeGroup>();
-  
+
   for (const item of props.receipt.items) {
     const factoryId = item.receiveFactory?.id || 0;
     const factoryName = item.receiveFactory?.shortName || item.receiveFactory?.name || '未知工厂';
-    
+
     let factoryAddress: string;
     let factoryContact: string;
     let factoryPhone: string;
-    
+
     const customDelivery = deliveryInfoMap.get(factoryId);
     if (customDelivery) {
       factoryAddress = customDelivery.address;
@@ -288,11 +285,11 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
       factoryContact = item.receiveFactory?.warehouseContact || '';
       factoryPhone = item.receiveFactory?.warehouseContactPhone || item.receiveFactory?.phone || '';
     }
-    
+
     if (!factoryMap.has(factoryId)) {
-      factoryMap.set(factoryId, {factoryName, factoryAddress, factoryContact, factoryPhone, items: [], totalQty: 0});
+      factoryMap.set(factoryId, { factoryName, factoryAddress, factoryContact, factoryPhone, items: [], totalQty: 0 });
     }
-    
+
     const group = factoryMap.get(factoryId)!;
     group.items.push({
       factoryName,
@@ -304,28 +301,28 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
       specification: s(item.material?.specification),
       composition: s(item.material?.composition),
       unit: BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit),
-      dispatchQty: n(item.dispatchQty)
+      dispatchQty: n(item.dispatchQty),
     });
     group.totalQty += n(item.dispatchQty);
   }
-  
+
   return [...factoryMap.values()];
 });
 
 const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
   if (!props.receipt?.items) return [];
-  
+
   const factoryMap = new Map<number, FactoryNoticeGroup>();
-  
+
   for (const item of props.receipt.items) {
     const factoryId = item.receiveFactory?.id || 0;
     const factoryName = item.receiveFactory?.shortName || item.receiveFactory?.name || '未知工厂';
     const unit = BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit);
-    
+
     if (!factoryMap.has(factoryId)) {
       factoryMap.set(factoryId, { factoryId, factoryName, items: [], totalQty: 0, unit });
     }
-    
+
     const group = factoryMap.get(factoryId)!;
     group.items.push({
       supplierArticle: s(item.material?.supplierArticle),
@@ -335,11 +332,11 @@ const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
       unit,
       bulkOrderNo: s(item.bulkOrder?.no),
       styleNo: s(item.style?.styleNo),
-      dispatchQty: n(item.dispatchQty)
+      dispatchQty: n(item.dispatchQty),
     });
     group.totalQty += n(item.dispatchQty);
   }
-  
+
   return [...factoryMap.values()];
 });
 
@@ -356,20 +353,20 @@ const totalUnit = computed(() => {
 const handlePrint = async () => {
   const el = activeTab.value === 'supplier' ? supplierPrintRef.value : factoryPrintRef.value;
   if (!el) return;
-  
+
   const title = activeTab.value === 'supplier' ? '发料通知单' : '收料通知单';
   const html = el.outerHTML;
-  
+
   const res = await HtmlPrintUtil.printHtml(html, {
     title: `${title}-${props.receipt?.no || ''}`,
     customStyles: `${PRINT_BASE}${PRINT_RULES}`,
     autoPrint: false,
     autoClose: true,
-    margin: "5mm",
-    orientation: "landscape",
+    margin: '5mm',
+    orientation: 'landscape',
     useCurrentPageCss: false,
   });
-  
+
   if (!res.success && res.message) Notifier.messageError(res.message);
 };
 

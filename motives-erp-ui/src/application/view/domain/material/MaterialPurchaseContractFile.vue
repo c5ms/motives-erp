@@ -1,6 +1,6 @@
 <template>
   <div v-if="contractDetail.isReady">
-    <app-panel :icon="Document" title="合同文件" allow-collapse >
+    <app-panel :icon="Document" title="合同文件" allow-collapse>
       <template #buttons>
         <el-button-group>
           <el-button :disabled="!contract.$action?.edit" @click="clauseDialogVisible = true">修改条款</el-button>
@@ -9,7 +9,7 @@
         </el-button-group>
       </template>
       <div v-if="hasContract">
-        <app-html-render :content="contractContent" container-class="overflow-auto"/>
+        <app-html-render :content="contractContent" container-class="overflow-auto" />
       </div>
       <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
         <el-empty description="当前尚未生成正式采购合同文件">
@@ -21,11 +21,11 @@
     <el-dialog v-model="clauseDialogVisible" title="修改条款" width="800px" destroy-on-close @open="initClauseForm">
       <el-form :model="clauseForm" label-width="0">
         <el-form-item prop="clauseId">
-          <clause-select v-model="clauseForm.clauseId" :type="ClauseType.PURCHASE_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange"/>
+          <clause-select v-model="clauseForm.clauseId" :type="ClauseType.PURCHASE_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange" />
         </el-form-item>
         <el-form-item prop="clauseContent">
           <div class="h-80 w-full border rounded overflow-hidden">
-            <rich-text-editor-v2 v-model="clauseForm.clauseContent"/>
+            <rich-text-editor-v2 v-model="clauseForm.clauseContent" />
           </div>
         </el-form-item>
       </el-form>
@@ -38,21 +38,21 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, reactive, ref, watch} from "vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
-import type {ClauseDto} from "@/application/model/dto/ClauseDto"
-import Notifier from "@/framework/util/Notifier.ts";
-import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi.ts";
-import sysFileApi from "@/application/api/sysFileApi.ts";
-import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
-import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
-import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
-import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
-import {Document} from "@element-plus/icons-vue";
+import { computed, reactive, ref, watch } from 'vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
+import type { ClauseDto } from '@/application/model/dto/ClauseDto';
+import Notifier from '@/framework/util/Notifier.ts';
+import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
+import sysFileApi from '@/application/api/sysFileApi.ts';
+import { printHtml } from '@/framework/util/UseHtmlPrint.ts';
+import AppHtmlRender from '@/framework/component/AppHtmlRender.vue';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import PurchaseContractStatus from '@/application/model/enums/MaterialPurchaseContractStatus.ts';
+import ClauseSelect from '@/application/view/support/select/ClauseSelect.vue';
+import ClauseType from '@/application/model/enums/ClauseType.ts';
+import RichTextEditorV2 from '@/application/view/common/RichTextEditorV2.vue';
+import { Document } from '@element-plus/icons-vue';
 
 const props = defineProps<{
   contract: MaterialPurchaseContractDto;
@@ -66,18 +66,18 @@ const contractContent = ref<string>('');
 const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 const clauseDialogVisible = ref(false);
 const clauseSaving = ref(false);
-const clauseForm = reactive({clauseId: undefined as number | undefined, clauseContent: ''});
+const clauseForm = reactive({ clauseId: undefined as number | undefined, clauseContent: '' });
 
 const initClauseForm = () => {
   const data = contractDetail.data;
   clauseForm.clauseId = data?.clauseId;
   clauseForm.clauseContent = data?.clauseContent ?? data?.clause?.content ?? '';
-}
+};
 
 const handleClauseChange = (clause?: ClauseDto) => {
   clauseForm.clauseId = clause?.id;
   clauseForm.clauseContent = clause?.content ?? '';
-}
+};
 
 const handleSaveClause = async () => {
   if (!props.contract.id) {
@@ -88,7 +88,7 @@ const handleSaveClause = async () => {
     clauseSaving.value = true;
     const saved = await materialPurchaseContractApi.setClause(props.contract.id, {
       clauseId: clauseForm.clauseId,
-      clauseContent: clauseForm.clauseContent
+      clauseContent: clauseForm.clauseContent,
     });
     contractDetail.merge(saved);
     clauseDialogVisible.value = false;
@@ -97,7 +97,7 @@ const handleSaveClause = async () => {
   } finally {
     clauseSaving.value = false;
   }
-}
+};
 
 const loadContractContent = async () => {
   const fileId = props.contract?.contractFile?.id;
@@ -144,7 +144,7 @@ const handlePrint = async () => {
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
-      orientation: 'landscape'
+      orientation: 'landscape',
     });
     if (!result.success && result.message) {
       Notifier.messageError(result.message);
@@ -154,7 +154,9 @@ const handlePrint = async () => {
   }
 };
 
-watch(() => props.contract.version, (id) => loadContractContent(), {immediate: true});
-
+watch(
+  () => props.contract.version,
+  id => loadContractContent(),
+  { immediate: true },
+);
 </script>
-

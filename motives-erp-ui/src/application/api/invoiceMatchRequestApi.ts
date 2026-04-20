@@ -1,12 +1,9 @@
-import client from "@/framework/util/apiClient.ts";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
-import type { InvoiceMatchProgressDto } from "@/application/model/dto/InvoiceMatchProgressDto.ts";
-import type { InvoiceMatchRequestDto } from "@/application/model/dto/InvoiceMatchRequestDto.ts";
-import type { InvoiceMatchRequestBatchAllocateCommand } from "@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts";
-import type {
-  InvoiceMatchRequestItemDto,
-  InvoiceMatchRequestItemInvoiceUsageDetailDto,
-} from "@/application/model/dto/InvoiceMatchRequestItemDto.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { InvoiceMatchProgressDto } from '@/application/model/dto/InvoiceMatchProgressDto.ts';
+import type { InvoiceMatchRequestDto } from '@/application/model/dto/InvoiceMatchRequestDto.ts';
+import type { InvoiceMatchRequestBatchAllocateCommand } from '@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts';
+import type { InvoiceMatchRequestItemDto, InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
 
 export interface InvoiceMatchRequestQuery {
   no?: string;
@@ -40,24 +37,15 @@ const invoiceMatchRequestApi = {
   },
 
   removeReceiptItem(id: number, materialPurchaseReceiptItemId: number) {
-    return client.post<InvoiceMatchRequestDto>(
-      `invoiceMatchRequest.removeReceiptItem?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`,
-      {},
-    );
+    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.removeReceiptItem?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`, {});
   },
 
-  saveInvoiceReceiptAllocation(
-    id: number,
-    cmd: { materialPurchaseReceiptItemId: number; invoiceDetails: InvoiceMatchRequestItemInvoiceUsageDetailDto[] },
-  ) {
+  saveInvoiceReceiptAllocation(id: number, cmd: { materialPurchaseReceiptItemId: number; invoiceDetails: InvoiceMatchRequestItemInvoiceUsageDetailDto[] }) {
     return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.saveInvoiceReceiptAllocation?id=${id}`, cmd);
   },
 
   clearInvoiceReceiptAllocation(id: number, materialPurchaseReceiptItemId: number) {
-    return client.post<InvoiceMatchRequestDto>(
-      `invoiceMatchRequest.clearInvoiceReceiptAllocation?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`,
-      {},
-    );
+    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.clearInvoiceReceiptAllocation?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`, {});
   },
 
   submit(id: number) {

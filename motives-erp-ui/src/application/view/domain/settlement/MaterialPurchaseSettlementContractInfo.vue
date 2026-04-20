@@ -2,11 +2,7 @@
   <app-panel :icon="Document" :is-loading="loading" title="合同信息">
     <el-descriptions v-if="contract" :column="4" border label-width="8em">
       <el-descriptions-item label="采购合同">
-        <router-link
-          v-if="contract.id"
-          :to="{ name: SystemPages.purchase_contract_mgr, query: { id: contract.id } }"
-          class="text-blue-600 hover:underline"
-        >
+        <router-link v-if="contract.id" :to="{ name: SystemPages.purchase_contract_mgr, query: { id: contract.id } }" class="text-blue-600 hover:underline">
           {{ contract.no ?? '-' }}
         </router-link>
         <span v-else>{{ contract.no ?? '-' }}</span>
@@ -14,7 +10,7 @@
       <el-descriptions-item label="供应商">{{ contract.supplier?.shortName ?? '-' }}</el-descriptions-item>
       <el-descriptions-item label="客户">{{ contract.customer?.shortName ?? '-' }}</el-descriptions-item>
       <el-descriptions-item label="物料类型">
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" text/>
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" text />
       </el-descriptions-item>
       <el-descriptions-item label="币种">{{ BizDictionary.Currency.findLabel(contract.currency ?? '') }}</el-descriptions-item>
       <el-descriptions-item label="含税总额">{{ utils.formatter.money(contract.totalAmountWithTax, { currency: contract.currency }) }}</el-descriptions-item>
@@ -29,17 +25,17 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Document } from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import { SystemPages } from "@/application/common/SystemPages";
-import utils from "@/framework/util/Utils";
-import materialPurchaseContractApi from "@/application/api/materialPurchaseContractApi";
-import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";
-import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
+import { ref, watch } from 'vue';
+import { Document } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import { SystemPages } from '@/application/common/SystemPages';
+import utils from '@/framework/util/Utils';
+import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi';
+import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto';
 
 const props = defineProps<{
   settlement?: MaterialPurchaseSettlementDto | null;
@@ -64,6 +60,6 @@ watch(
       loading.value = false;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

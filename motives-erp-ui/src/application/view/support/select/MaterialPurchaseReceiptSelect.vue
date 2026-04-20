@@ -1,16 +1,17 @@
 <template>
-  <el-autocomplete v-model="display"
-                   :debounce="300"
-                   :disabled="disabled === true ? true : undefined"
-                   :fetch-suggestions="search"
-                   :trigger-on-focus="false"
-                   :append-to="body"
-                   highlight-first-item
-                   clearable
-                   @clear="clear"
-                   placeholder="请选择结算单"
-                   @dblclick.stop.prevent="showSelectWindow = true"
-                   @select="select"
+  <el-autocomplete
+    v-model="display"
+    :debounce="300"
+    :disabled="disabled === true ? true : undefined"
+    :fetch-suggestions="search"
+    :trigger-on-focus="false"
+    :append-to="body"
+    highlight-first-item
+    clearable
+    @clear="clear"
+    placeholder="请选择结算单"
+    @dblclick.stop.prevent="showSelectWindow = true"
+    @select="select"
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
@@ -20,32 +21,35 @@
       </div>
     </template>
     <template #suffix>
-      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
   </el-autocomplete>
 
-  <material-purchase-receipt-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select"/>
+  <material-purchase-receipt-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
-import {Search} from "@element-plus/icons-vue";
-import MaterialPurchaseReceiptSelectWindow from "@/application/view/support/select/MaterialPurchaseReceiptSelectWindow.vue";
-import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi.ts";
-import type {MaterialPurchaseReceiptDto} from "@/application/model/dto/MaterialPurchaseReceiptDto";
-import {useDebounceFn} from "@vueuse/core";
+import { ref, watch } from 'vue';
+import { Search } from '@element-plus/icons-vue';
+import MaterialPurchaseReceiptSelectWindow from '@/application/view/support/select/MaterialPurchaseReceiptSelectWindow.vue';
+import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
+import type { MaterialPurchaseReceiptDto } from '@/application/model/dto/MaterialPurchaseReceiptDto';
+import { useDebounceFn } from '@vueuse/core';
 
-const props = withDefaults(defineProps<{
-  disabled?: boolean;
-  effectiveOnly?: boolean;
-}>(), {
-  effectiveOnly: true
-});
+const props = withDefaults(
+  defineProps<{
+    disabled?: boolean;
+    effectiveOnly?: boolean;
+  }>(),
+  {
+    effectiveOnly: true,
+  },
+);
 
 const body = window.document.body;
 
 const emits = defineEmits<{
-  select: [receipt: MaterialPurchaseReceiptDto | null]
+  select: [receipt: MaterialPurchaseReceiptDto | null];
 }>();
 
 const display = ref('');
@@ -111,9 +115,13 @@ const select = (receipt: MaterialPurchaseReceiptDto | null) => {
 
 const debouncedLoadReceipt = useDebounceFn(load, 300);
 
-watch(modelValue, (newId) => {
-  if (newId !== selected.value?.id) {
-    debouncedLoadReceipt(newId ?? null);
-  }
-}, {immediate: true});
+watch(
+  modelValue,
+  newId => {
+    if (newId !== selected.value?.id) {
+      debouncedLoadReceipt(newId ?? null);
+    }
+  },
+  { immediate: true },
+);
 </script>

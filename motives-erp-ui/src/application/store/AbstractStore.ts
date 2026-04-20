@@ -1,5 +1,4 @@
 export abstract class AbstractStore {
-
   isLoading = false;
 
   startLoading() {
@@ -9,5 +8,4 @@ export abstract class AbstractStore {
   finishLoading() {
     this.isLoading = false;
   }
-
 }

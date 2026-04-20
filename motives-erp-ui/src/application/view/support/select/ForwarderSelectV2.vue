@@ -20,20 +20,20 @@
       </div>
     </template>
     <template #suffix>
-      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
   </el-autocomplete>
 
-  <forwarder-select-window v-model="showSelectWindow" @change="select"/>
+  <forwarder-select-window v-model="showSelectWindow" @change="select" />
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
-import {Search} from "@element-plus/icons-vue";
-import ForwarderSelectWindow from "@/application/view/support/select/ForwarderSelectWindow.vue";
-import forwarderApi from "@/application/api/forwarderApi.ts";
-import type {ForwarderDto} from "@/application/model/dto/ForwarderDto"
-import {useDebounceFn} from "@vueuse/core";
+import { ref, watch } from 'vue';
+import { Search } from '@element-plus/icons-vue';
+import ForwarderSelectWindow from '@/application/view/support/select/ForwarderSelectWindow.vue';
+import forwarderApi from '@/application/api/forwarderApi.ts';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto';
+import { useDebounceFn } from '@vueuse/core';
 
 defineProps<{
   disabled?: boolean;
@@ -45,7 +45,7 @@ const emits = defineEmits<{
   select: [forwarder: ForwarderDto | null];
 }>();
 
-const display = ref("");
+const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
 const selected = ref<ForwarderDto | null>(null);
@@ -53,9 +53,9 @@ const modelValue = defineModel<number | null>();
 
 const load = async (id: number | null) => {
   if (!id) {
-    display.value = "";
+    display.value = '';
     selected.value = null;
-    emits("select", null);
+    emits('select', null);
     return;
   }
   if (loading.value) return;
@@ -72,8 +72,8 @@ const load = async (id: number | null) => {
 const clear = () => {
   modelValue.value = null;
   selected.value = null;
-  display.value = "";
-  emits("select", null);
+  display.value = '';
+  emits('select', null);
 };
 
 const search = async (queryString: string, cb: (list: ForwarderDto[]) => void) => {
@@ -100,20 +100,17 @@ const select = (company: ForwarderDto | null) => {
   }
   modelValue.value = company.id;
   selected.value = company;
-  display.value =
-    company.shortName && company.name
-      ? `${company.shortName}(${company.name})`
-      : company.shortName || company.name || "";
-  emits("select", company);
+  display.value = company.shortName && company.name ? `${company.shortName}(${company.name})` : company.shortName || company.name || '';
+  emits('select', company);
 };
 
 const debouncedLoad = useDebounceFn(load, 300);
 
 watch(
   modelValue,
-  (newId) => {
+  newId => {
     if (newId !== selected.value?.id) debouncedLoad(newId!);
   },
-  {immediate: true}
+  { immediate: true },
 );
 </script>

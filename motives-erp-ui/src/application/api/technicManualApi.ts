@@ -1,12 +1,12 @@
-import client from "@/framework/util/apiClient.ts";
-import type { BulkTechnicQuery } from "@/application/model/query/BulkTechnicQuery"
-import type { BulkTechnicDto } from "@/application/model/dto/BulkTechnicDto"
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { BulkTechnicQuery } from '@/application/model/query/BulkTechnicQuery';
+import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const technicManualApi = {
   query(params: BulkTechnicQuery, page: PageQuery) {
-    return client.get<PageResult<BulkTechnicDto>>("technicManual.query", {...params, ...page});
+    return client.get<PageResult<BulkTechnicDto>>('technicManual.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -14,7 +14,7 @@ const technicManualApi = {
   },
 
   save(bulkTechnic: BulkTechnicDto) {
-    return client.post<BulkTechnicDto>("technicManual.save", bulkTechnic);
+    return client.post<BulkTechnicDto>('technicManual.save', bulkTechnic);
   },
 
   delete(id: number) {
@@ -44,7 +44,6 @@ const technicManualApi = {
   saveFiles(id: number, fileIds: number[]) {
     return client.post<BulkTechnicDto>(`technicManual.saveFiles?id=${id}`, fileIds);
   },
-
 };
 
 export default technicManualApi;

@@ -3,18 +3,36 @@
     <div class="mb-4">
       <div class="text-gray-600 mb-2">物料信息</div>
       <div class="grid grid-cols-3 gap-2 text-sm">
-        <div><span class="text-gray-500">供应商品号：</span>{{ entry?.material?.supplierArticle || '-' }}</div>
-        <div><span class="text-gray-500">品名：</span>{{ entry?.material?.invoiceName || '-' }}</div>
-        <div><span class="text-gray-500">颜色：</span>{{ entry?.material?.color || '-' }}</div>
-        <div><span class="text-gray-500">采购数量：</span>{{ fmtNum(entry?.purchaseQty || 0) }}</div>
-        <div><span class="text-gray-500">已收料数量：</span>{{ fmtNum(receivedQty) }}</div>
-        <div><span class="text-gray-500">待收料：</span>{{ fmtNum(pendingQty) }}</div>
+        <div>
+          <span class="text-gray-500">供应商品号：</span>
+          {{ entry?.material?.supplierArticle || '-' }}
+        </div>
+        <div>
+          <span class="text-gray-500">品名：</span>
+          {{ entry?.material?.invoiceName || '-' }}
+        </div>
+        <div>
+          <span class="text-gray-500">颜色：</span>
+          {{ entry?.material?.color || '-' }}
+        </div>
+        <div>
+          <span class="text-gray-500">采购数量：</span>
+          {{ fmtNum(entry?.purchaseQty || 0) }}
+        </div>
+        <div>
+          <span class="text-gray-500">已收料数量：</span>
+          {{ fmtNum(receivedQty) }}
+        </div>
+        <div>
+          <span class="text-gray-500">待收料：</span>
+          {{ fmtNum(pendingQty) }}
+        </div>
       </div>
     </div>
 
     <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
       <el-form-item label="收料工厂" prop="factoryId">
-        <factory-select-v2 v-model="form.factoryId" clearable placeholder="请选择收料工厂" style="width: 100%"/>
+        <factory-select-v2 v-model="form.factoryId" clearable placeholder="请选择收料工厂" style="width: 100%" />
       </el-form-item>
       <el-form-item label="收料数量" prop="receiveQty">
         <el-input v-model.number="form.receiveQty" type="number" :precision="2" placeholder="请输入收料数量">
@@ -22,7 +40,7 @@
         </el-input>
       </el-form-item>
       <el-form-item label="备注">
-        <el-input v-model="form.remark" maxlength="500" placeholder="备注"/>
+        <el-input v-model="form.remark" maxlength="500" placeholder="备注" />
       </el-form-item>
     </el-form>
 
@@ -34,13 +52,13 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, reactive, ref} from "vue";
-import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi";
-import Notifier from "@/framework/util/Notifier";
-import utils from "@/framework/util/Utils";
-import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto";
-import type {FormInstance, FormRules} from "element-plus";
+import { computed, reactive, ref } from 'vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi';
+import Notifier from '@/framework/util/Notifier';
+import utils from '@/framework/util/Utils';
+import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto';
+import type { FormInstance, FormRules } from 'element-plus';
 
 const props = defineProps<{
   receiptId?: number;
@@ -58,15 +76,15 @@ const formRef = ref<FormInstance>();
 const form = reactive({
   factoryId: undefined as number | undefined,
   receiveQty: undefined as number | undefined,
-  remark: ''
+  remark: '',
 });
 
 const rules: FormRules = {
-  factoryId: [{required: true, message: '请选择收料工厂', trigger: 'change'}],
-  receiveQty: [{required: true, message: '请输入收料数量', trigger: 'blur'}]
+  factoryId: [{ required: true, message: '请选择收料工厂', trigger: 'change' }],
+  receiveQty: [{ required: true, message: '请输入收料数量', trigger: 'blur' }],
 };
 
-const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
+const fmtNum = (v: number) => utils.formatter.number(v, { digits: 2 });
 
 const receivedQty = computed(() => {
   return props.entry?.settledQty || 0;
@@ -91,7 +109,7 @@ const open = (entry?: MaterialPurchaseContractEntryDto) => {
     Notifier.messageWarning('该合同条目已标记收料完成，不可继续收料');
     return;
   }
-  
+
   form.factoryId = undefined;
   form.receiveQty = pendingQty.value > 0 ? pendingQty.value : undefined;
   form.remark = '';
@@ -100,10 +118,10 @@ const open = (entry?: MaterialPurchaseContractEntryDto) => {
 
 const handleConfirm = async () => {
   if (!props.receiptId || !props.entry?.id) return;
-  
+
   const valid = await formRef.value?.validate().catch(() => false);
   if (!valid) return;
-  
+
   if (!form.factoryId) {
     Notifier.messageWarning('请选择收料工厂');
     return;
@@ -112,15 +130,10 @@ const handleConfirm = async () => {
     Notifier.messageWarning('收料数量必须大于0');
     return;
   }
-  
+
   try {
     loading.value = true;
-    await materialPurchaseReceiptApi.addItemForPrepareMaterial(
-      props.receiptId,
-      props.entry.id,
-      form.factoryId,
-      form.receiveQty
-    );
+    await materialPurchaseReceiptApi.addItemForPrepareMaterial(props.receiptId, props.entry.id, form.factoryId, form.receiveQty);
     visible.value = false;
     Notifier.messageSuccess('收料成功');
     emits('success');
@@ -133,5 +146,5 @@ const handleClose = () => {
   formRef.value?.resetFields();
 };
 
-defineExpose({open});
+defineExpose({ open });
 </script>

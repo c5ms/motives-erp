@@ -8,12 +8,12 @@
     <div v-else-if="contractDetail.isReady && contractDetail.data" class="space-y-4 p-4">
       <div v-if="hasContractFile">
         <div class="border border-gray-200 rounded bg-gray-50 overflow-auto p-4">
-          <app-html-render v-if="contractContent" :content="contractContent" container-class="overflow-auto"/>
+          <app-html-render v-if="contractContent" :content="contractContent" container-class="overflow-auto" />
           <div v-else class="text-center py-8 text-gray-400">加载中...</div>
         </div>
       </div>
       <div v-else class="text-center py-8 text-gray-400 border border-gray-200 rounded">
-        <el-empty description="当前尚未生成正式加工合同文件"/>
+        <el-empty description="当前尚未生成正式加工合同文件" />
       </div>
     </div>
     <div v-else-if="!contractDetail.isLoading" class="text-center py-8 text-gray-500">合同不存在</div>
@@ -21,18 +21,18 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto"
-import productionContractApi from "@/application/api/productionContractApi.ts";
-import sysFileApi from "@/application/api/sysFileApi.ts";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import AppWindow from "@/framework/component/AppWindow.vue";
-import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
+import { computed, ref, watch } from 'vue';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
+import productionContractApi from '@/application/api/productionContractApi.ts';
+import sysFileApi from '@/application/api/sysFileApi.ts';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import AppWindow from '@/framework/component/AppWindow.vue';
+import AppHtmlRender from '@/framework/component/AppHtmlRender.vue';
 
 const props = defineProps<{
   contractId?: number | null;
   contractNo?: string;
-}>()
+}>();
 
 const showDialog = ref(false);
 const contractDetail = useDataDetail<ProductionContractDto>();
@@ -63,10 +63,9 @@ const loadContract = async () => {
   }
 };
 
-watch(showDialog, (newVal) => {
+watch(showDialog, newVal => {
   if (newVal) {
     loadContract();
   }
 });
 </script>
-

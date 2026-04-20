@@ -1,11 +1,11 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialRegisterOrderQuery } from "@/application/model/query/MaterialRegisterOrderQuery";
-import type { MaterialRegisterOrderDto } from "@/application/model/dto/MaterialRegisterOrderDto";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialRegisterOrderQuery } from '@/application/model/query/MaterialRegisterOrderQuery';
+import type { MaterialRegisterOrderDto } from '@/application/model/dto/MaterialRegisterOrderDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialRegisterOrderApi = {
   query(params: MaterialRegisterOrderQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialRegisterOrderDto>>("materialRegisterOrder.query", { ...params, ...page });
+    return client.get<PageResult<MaterialRegisterOrderDto>>('materialRegisterOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -13,7 +13,7 @@ const materialRegisterOrderApi = {
   },
 
   save(dto: MaterialRegisterOrderDto) {
-    return client.post<MaterialRegisterOrderDto>("materialRegisterOrder.save", dto);
+    return client.post<MaterialRegisterOrderDto>('materialRegisterOrder.save', dto);
   },
 
   delete(id: number) {

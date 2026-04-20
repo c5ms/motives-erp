@@ -41,32 +41,25 @@
           <div class="filter-item">
             <span class="filter-label">客户</span>
             <el-select v-model="filters.customerId" placeholder="全部客户" clearable style="width: 180px">
-              <el-option label="ABC Apparel" :value="1"/>
-              <el-option label="Global Textiles" :value="2"/>
-              <el-option label="Style Co." :value="3"/>
+              <el-option label="ABC Apparel" :value="1" />
+              <el-option label="Global Textiles" :value="2" />
+              <el-option label="Style Co." :value="3" />
             </el-select>
           </div>
           <div class="filter-item">
             <span class="filter-label">款号</span>
-            <el-input v-model="filters.styleNo" placeholder="输入款号" clearable style="width: 150px"/>
+            <el-input v-model="filters.styleNo" placeholder="输入款号" clearable style="width: 150px" />
           </div>
           <div class="filter-item">
             <span class="filter-label">交期</span>
-            <el-date-picker
-              v-model="filters.deliveryDateRange"
-              type="daterange"
-              range-separator="至"
-              start-placeholder="开始"
-              end-placeholder="结束"
-              style="width: 240px"
-            />
+            <el-date-picker v-model="filters.deliveryDateRange" type="daterange" range-separator="至" start-placeholder="开始" end-placeholder="结束" style="width: 240px" />
           </div>
           <div class="filter-item">
             <span class="filter-label">状态</span>
             <el-select v-model="filters.riskLevel" placeholder="全部状态" clearable style="width: 120px">
-              <el-option label="🔴 高风险" value="HIGH"/>
-              <el-option label="🟡 中风险" value="MEDIUM"/>
-              <el-option label="🟢 正常" value="LOW"/>
+              <el-option label="🔴 高风险" value="HIGH" />
+              <el-option label="🟡 中风险" value="MEDIUM" />
+              <el-option label="🟢 正常" value="LOW" />
             </el-select>
           </div>
           <div class="filter-actions">
@@ -78,28 +71,19 @@
 
       <!-- 订单列表 -->
       <section class="table-section">
-        <el-table
-          :data="tableData"
-          style="width: 100%"
-          :height="tableHeight"
-          stripe
-          highlight-current-row
-          @row-click="onRowClick"
-        >
+        <el-table :data="tableData" style="width: 100%" :height="tableHeight" stripe highlight-current-row @row-click="onRowClick">
           <el-table-column label="订单编号" prop="orderNo" width="130" sortable>
             <template #default="{ row }">
               <span class="order-no-link">{{ row.orderNo }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="customer.name" width="150" sortable/>
-          <el-table-column label="款号" prop="styleNo" width="100" sortable/>
+          <el-table-column label="客户" prop="customer.name" width="150" sortable />
+          <el-table-column label="款号" prop="styleNo" width="100" sortable />
           <el-table-column label="交期" prop="deliveryDate" width="110" sortable>
             <template #default="{ row }">
               <span :class="{ 'date-warning': row.daysUntilDelivery <= 7 }">
                 {{ row.deliveryDate }}
-                <el-tag v-if="row.daysUntilDelivery <= 7" size="small" type="danger" effect="plain">
-                  剩{{ row.daysUntilDelivery }}天
-                </el-tag>
+                <el-tag v-if="row.daysUntilDelivery <= 7" size="small" type="danger" effect="plain">剩{{ row.daysUntilDelivery }}天</el-tag>
               </span>
             </template>
           </el-table-column>
@@ -109,11 +93,7 @@
           <el-table-column label="采购进度" width="140">
             <template #default="{ row }">
               <div class="progress-cell">
-                <el-progress
-                  :percentage="row.procurementProgress.percent"
-                  :stroke-width="8"
-                  :color="row.procurementProgress.percent === 100 ? '#67C23A' : '#409EFF'"
-                />
+                <el-progress :percentage="row.procurementProgress.percent" :stroke-width="8" :color="row.procurementProgress.percent === 100 ? '#67C23A' : '#409EFF'" />
                 <span class="progress-text">{{ row.procurementProgress.ready }}/{{ row.procurementProgress.total }}</span>
               </div>
             </template>
@@ -121,22 +101,14 @@
           <el-table-column label="生产进度" width="140">
             <template #default="{ row }">
               <div class="progress-cell">
-                <el-progress
-                  :percentage="row.productionProgress.percent"
-                  :stroke-width="8"
-                  :color="getProductionProgressColor(row.productionProgress.percent)"
-                />
+                <el-progress :percentage="row.productionProgress.percent" :stroke-width="8" :color="getProductionProgressColor(row.productionProgress.percent)" />
                 <span class="progress-text">{{ row.productionProgress.doneQty?.toLocaleString() }}/{{ row.productionProgress.totalQty?.toLocaleString() }}</span>
               </div>
             </template>
           </el-table-column>
           <el-table-column label="出运状态" width="90" align="center">
             <template #default="{ row }">
-              <el-tag
-                :type="row.shipmentStatus.status === 'SHIPPED' ? 'success' : row.shipmentStatus.status === 'BOOKED' ? 'warning' : 'info'"
-                size="small"
-                effect="plain"
-              >
+              <el-tag :type="row.shipmentStatus.status === 'SHIPPED' ? 'success' : row.shipmentStatus.status === 'BOOKED' ? 'warning' : 'info'" size="small" effect="plain">
                 {{ getShipmentStatusLabel(row.shipmentStatus.status) }}
               </el-tag>
             </template>
@@ -157,13 +129,7 @@
       </section>
 
       <!-- 详情抽屉 -->
-      <el-drawer
-        v-model="drawerVisible"
-        size="600px"
-        :title="selectedOrder?.orderNo"
-        direction="rtl"
-        class="tracking-drawer"
-      >
+      <el-drawer v-model="drawerVisible" size="600px" :title="selectedOrder?.orderNo" direction="rtl" class="tracking-drawer">
         <div class="drawer-content">
           <template v-if="selectedOrder">
             <!-- 订单概览 -->
@@ -171,13 +137,7 @@
               <div class="detail-header">
                 <span class="section-title">订单概览</span>
                 <div class="detail-risk" v-if="selectedOrder.riskLevel !== 'LOW'">
-                  <el-alert
-                    :title="getRiskAlertTitle(selectedOrder.riskLevel)"
-                    :type="selectedOrder.riskLevel === 'HIGH' ? 'error' : 'warning'"
-                    :closable="false"
-                    show-icon
-                    class="risk-alert"
-                  />
+                  <el-alert :title="getRiskAlertTitle(selectedOrder.riskLevel)" :type="selectedOrder.riskLevel === 'HIGH' ? 'error' : 'warning'" :closable="false" show-icon class="risk-alert" />
                 </div>
               </div>
               <el-descriptions :column="1" border size="small" class="order-descriptions">
@@ -199,20 +159,13 @@
             <div class="detail-section">
               <div class="detail-section-header">
                 <span class="section-title">采购进度</span>
-                <span class="section-summary">
-                  齐料 {{ selectedOrder.procurementProgress.ready }}/{{ selectedOrder.procurementProgress.total }}
-                </span>
+                <span class="section-summary">齐料 {{ selectedOrder.procurementProgress.ready }}/{{ selectedOrder.procurementProgress.total }}</span>
               </div>
               <div class="progress-bar">
-                <el-progress
-                  :percentage="selectedOrder.procurementProgress.percent"
-                  :stroke-width="6"
-                  :color="selectedOrder.procurementProgress.percent === 100 ? '#67C23A' : '#409EFF'"
-                  status="success"
-                />
+                <el-progress :percentage="selectedOrder.procurementProgress.percent" :stroke-width="6" :color="selectedOrder.procurementProgress.percent === 100 ? '#67C23A' : '#409EFF'" status="success" />
               </div>
               <el-table :data="procurementData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="物料" prop="material" min-width="120"/>
+                <el-table-column label="物料" prop="material" min-width="120" />
                 <el-table-column label="需求" prop="requiredQty" width="80" align="right">
                   <template #default="{ row }">{{ (row.requiredQty / 1000).toFixed(1) }}k</template>
                 </el-table-column>
@@ -221,11 +174,7 @@
                 </el-table-column>
                 <el-table-column label="状态" width="70" align="center">
                   <template #default="{ row }">
-                    <el-tag
-                      :type="row.status === '齐料' ? 'success' : 'warning'"
-                      size="small"
-                      effect="flat"
-                    >
+                    <el-tag :type="row.status === '齐料' ? 'success' : 'warning'" size="small" effect="flat">
                       {{ row.status }}
                     </el-tag>
                   </template>
@@ -237,19 +186,13 @@
             <div class="detail-section">
               <div class="detail-section-header">
                 <span class="section-title">生产进度</span>
-                <span class="section-summary">
-                  {{ selectedOrder.productionProgress.percent }}%
-                </span>
+                <span class="section-summary">{{ selectedOrder.productionProgress.percent }}%</span>
               </div>
               <div class="progress-bar">
-                <el-progress
-                  :percentage="selectedOrder.productionProgress.percent"
-                  :stroke-width="6"
-                  :color="getProductionProgressColor(selectedOrder.productionProgress.percent)"
-                />
+                <el-progress :percentage="selectedOrder.productionProgress.percent" :stroke-width="6" :color="getProductionProgressColor(selectedOrder.productionProgress.percent)" />
               </div>
               <el-table :data="productionData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="工厂" prop="factory" min-width="140"/>
+                <el-table-column label="工厂" prop="factory" min-width="140" />
                 <el-table-column label="排产" prop="qty" width="80" align="right">
                   <template #default="{ row }">{{ (row.qty / 1000).toFixed(1) }}k</template>
                 </el-table-column>
@@ -258,9 +201,7 @@
                 </el-table-column>
                 <el-table-column label="进度" width="100">
                   <template #default="{ row }">
-                    <span :style="{ color: getProductionProgressColor(row.percent) }" class="progress-percent">
-                      {{ row.percent }}%
-                    </span>
+                    <span :style="{ color: getProductionProgressColor(row.percent) }" class="progress-percent">{{ row.percent }}%</span>
                   </template>
                 </el-table-column>
               </el-table>
@@ -270,11 +211,7 @@
             <div class="detail-section">
               <div class="detail-section-header">
                 <span class="section-title">出运状态</span>
-                <el-tag
-                  :type="selectedOrder.shipmentStatus.status === 'SHIPPED' ? 'success' : selectedOrder.shipmentStatus.status === 'BOOKED' ? 'warning' : 'info'"
-                  size="small"
-                  effect="flat"
-                >
+                <el-tag :type="selectedOrder.shipmentStatus.status === 'SHIPPED' ? 'success' : selectedOrder.shipmentStatus.status === 'BOOKED' ? 'warning' : 'info'" size="small" effect="flat">
                   {{ getShipmentStatusLabel(selectedOrder.shipmentStatus.status) }}
                 </el-tag>
               </div>
@@ -294,19 +231,13 @@
             <div class="detail-section">
               <div class="detail-section-header">
                 <span class="section-title">费用执行</span>
-                <span class="section-summary">
-                  预算 ¥{{ selectedOrder.costExecution.budget }}万 / 已发生 ¥{{ selectedOrder.costExecution.actual }}万
-                </span>
+                <span class="section-summary">预算 ¥{{ selectedOrder.costExecution.budget }}万 / 已发生 ¥{{ selectedOrder.costExecution.actual }}万</span>
               </div>
               <div class="progress-bar">
-                <el-progress
-                  :percentage="Math.min(selectedOrder.costExecution.percent, 100)"
-                  :stroke-width="6"
-                  :color="selectedOrder.costExecution.percent <= 100 ? '#67C23A' : '#F56C6C'"
-                />
+                <el-progress :percentage="Math.min(selectedOrder.costExecution.percent, 100)" :stroke-width="6" :color="selectedOrder.costExecution.percent <= 100 ? '#67C23A' : '#F56C6C'" />
               </div>
               <el-table :data="costData" size="small" style="margin-top: 12px" :cell-style="{ padding: '8px 0' }">
-                <el-table-column label="费用项" prop="name" min-width="100"/>
+                <el-table-column label="费用项" prop="name" min-width="100" />
                 <el-table-column label="预算" prop="budget" width="90" align="right">
                   <template #default="{ row }">¥{{ row.budget }}万</template>
                 </el-table-column>
@@ -315,11 +246,7 @@
                 </el-table-column>
                 <el-table-column label="状态" width="70" align="center">
                   <template #default="{ row }">
-                    <el-tag
-                      :type="row.percent <= 100 ? 'success' : 'warning'"
-                      size="small"
-                      effect="flat"
-                    >
+                    <el-tag :type="row.percent <= 100 ? 'success' : 'warning'" size="small" effect="flat">
                       {{ row.percent <= 100 ? '正常' : '超支' }}
                     </el-tag>
                   </template>
@@ -329,12 +256,8 @@
 
             <!-- 操作按钮 -->
             <div class="detail-actions">
-              <el-button type="primary" size="default" @click="goToOrderDetail" class="action-btn">
-                前往订单管理
-              </el-button>
-              <el-button size="default" @click="exportReport" class="action-btn">
-                导出进度报告
-              </el-button>
+              <el-button type="primary" size="default" @click="goToOrderDetail" class="action-btn">前往订单管理</el-button>
+              <el-button size="default" @click="exportReport" class="action-btn">导出进度报告</el-button>
             </div>
           </template>
         </div>
@@ -344,9 +267,9 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, onUnmounted, ref} from 'vue';
-import {useRouter} from 'vue-router';
-import {RefreshLeft, Search} from '@element-plus/icons-vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { RefreshLeft, Search } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 
 const router = useRouter();
@@ -356,7 +279,7 @@ const filters = ref({
   customerId: null as number | null,
   styleNo: '',
   deliveryDateRange: [] as Date[],
-  riskLevel: '' as string
+  riskLevel: '' as string,
 });
 
 // KPI 筛选
@@ -372,111 +295,111 @@ const overview = ref({
   highRisk: 5,
   mediumRisk: 3,
   pendingMaterial: 4,
-  normal: 16
+  normal: 16,
 });
 
 const allOrders = ref<OrderTrackingDto[]>([
   {
     id: 1,
     orderNo: 'BO-2025-0130',
-    customer: {id: 1, name: 'ABC Apparel'},
+    customer: { id: 1, name: 'ABC Apparel' },
     styleNo: 'ST-8801',
     deliveryDate: '2025-03-15',
     daysUntilDelivery: 5,
     orderQty: 12000,
     orderAmount: '128.50',
-    procurementProgress: {total: 3, ready: 2, percent: 67},
-    productionProgress: {totalQty: 12000, doneQty: 9360, percent: 78},
-    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
-    costExecution: {budget: 82, actual: 58, percent: 71},
+    procurementProgress: { total: 3, ready: 2, percent: 67 },
+    productionProgress: { totalQty: 12000, doneQty: 9360, percent: 78 },
+    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
+    costExecution: { budget: 82, actual: 58, percent: 71 },
     riskLevel: 'HIGH',
-    riskReasons: ['交期临近但生产进度不足', '物料未齐料']
+    riskReasons: ['交期临近但生产进度不足', '物料未齐料'],
   },
   {
     id: 2,
     orderNo: 'BO-2025-0128',
-    customer: {id: 2, name: 'Global Textiles'},
+    customer: { id: 2, name: 'Global Textiles' },
     styleNo: 'ST-8802',
     deliveryDate: '2025-03-20',
     daysUntilDelivery: 10,
     orderQty: 8000,
     orderAmount: '86.00',
-    procurementProgress: {total: 2, ready: 2, percent: 100},
-    productionProgress: {totalQty: 8000, doneQty: 4000, percent: 50},
-    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
-    costExecution: {budget: 54, actual: 52, percent: 96},
+    procurementProgress: { total: 2, ready: 2, percent: 100 },
+    productionProgress: { totalQty: 8000, doneQty: 4000, percent: 50 },
+    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
+    costExecution: { budget: 54, actual: 52, percent: 96 },
     riskLevel: 'MEDIUM',
-    riskReasons: ['生产进度滞后']
+    riskReasons: ['生产进度滞后'],
   },
   {
     id: 3,
     orderNo: 'BO-2025-0125',
-    customer: {id: 3, name: 'Style Co.'},
+    customer: { id: 3, name: 'Style Co.' },
     styleNo: 'ST-8803',
     deliveryDate: '2025-03-25',
     daysUntilDelivery: 15,
     orderQty: 15000,
     orderAmount: '165.20',
-    procurementProgress: {total: 2, ready: 1, percent: 50},
-    productionProgress: {totalQty: 15000, doneQty: 3000, percent: 20},
-    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
-    costExecution: {budget: 87, actual: 12, percent: 14},
+    procurementProgress: { total: 2, ready: 1, percent: 50 },
+    productionProgress: { totalQty: 15000, doneQty: 3000, percent: 20 },
+    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
+    costExecution: { budget: 87, actual: 12, percent: 14 },
     riskLevel: 'MEDIUM',
-    riskReasons: ['物料未齐料']
+    riskReasons: ['物料未齐料'],
   },
   {
     id: 4,
     orderNo: 'BO-2025-0120',
-    customer: {id: 1, name: 'ABC Apparel'},
+    customer: { id: 1, name: 'ABC Apparel' },
     styleNo: 'ST-8804',
     deliveryDate: '2025-03-10',
     daysUntilDelivery: 0,
     orderQty: 10000,
     orderAmount: '95.00',
-    procurementProgress: {total: 3, ready: 3, percent: 100},
-    productionProgress: {totalQty: 10000, doneQty: 10000, percent: 100},
-    shipmentStatus: {status: 'BOOKED', shipmentNo: 'SH-2025-0085', shipmentQty: 10000},
-    costExecution: {budget: 65, actual: 63, percent: 97},
+    procurementProgress: { total: 3, ready: 3, percent: 100 },
+    productionProgress: { totalQty: 10000, doneQty: 10000, percent: 100 },
+    shipmentStatus: { status: 'BOOKED', shipmentNo: 'SH-2025-0085', shipmentQty: 10000 },
+    costExecution: { budget: 65, actual: 63, percent: 97 },
     riskLevel: 'LOW',
-    riskReasons: []
+    riskReasons: [],
   },
   {
     id: 5,
     orderNo: 'BO-2025-0118',
-    customer: {id: 2, name: 'Global Textiles'},
+    customer: { id: 2, name: 'Global Textiles' },
     styleNo: 'ST-8805',
     deliveryDate: '2025-03-08',
     daysUntilDelivery: -2,
     orderQty: 6000,
     orderAmount: '72.00',
-    procurementProgress: {total: 2, ready: 2, percent: 100},
-    productionProgress: {totalQty: 6000, doneQty: 2400, percent: 40},
-    shipmentStatus: {status: 'PENDING', shipmentNo: null, shipmentQty: null},
-    costExecution: {budget: 48, actual: 35, percent: 73},
+    procurementProgress: { total: 2, ready: 2, percent: 100 },
+    productionProgress: { totalQty: 6000, doneQty: 2400, percent: 40 },
+    shipmentStatus: { status: 'PENDING', shipmentNo: null, shipmentQty: null },
+    costExecution: { budget: 48, actual: 35, percent: 73 },
     riskLevel: 'HIGH',
-    riskReasons: ['已超期且生产进度严重滞后']
-  }
+    riskReasons: ['已超期且生产进度严重滞后'],
+  },
 ]);
 
 // 采购明细数据
 const procurementData = ref([
-  {material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
-  {material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
-  {material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中'}
+  { material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
+  { material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
+  { material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中' },
 ]);
 
 // 生产明细数据
 const productionData = ref([
-  {factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80},
-  {factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75}
+  { factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80 },
+  { factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75 },
 ]);
 
 // 费用明细数据
 const costData = ref([
-  {name: '面料', budget: '42', actual: '38', percent: 90},
-  {name: '加工费', budget: '28', actual: '18', percent: 64},
-  {name: '辅料', budget: '6', actual: '2', percent: 33},
-  {name: '物流', budget: '6', actual: '0', percent: 0}
+  { name: '面料', budget: '42', actual: '38', percent: 90 },
+  { name: '加工费', budget: '28', actual: '18', percent: 64 },
+  { name: '辅料', budget: '6', actual: '2', percent: 33 },
+  { name: '物流', budget: '6', actual: '0', percent: 0 },
 ]);
 
 // 表格数据（带筛选）
@@ -521,7 +444,7 @@ function resetFilters() {
     customerId: null,
     styleNo: '',
     deliveryDateRange: [],
-    riskLevel: ''
+    riskLevel: '',
   };
   kpiFilter.value = 'ALL';
 }
@@ -538,21 +461,21 @@ function onRowClick(row: OrderTrackingDto) {
 
   // 更新明细数据（Mock）
   procurementData.value = [
-    {material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
-    {material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料'},
-    {material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中'}
+    { material: '面料 A', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
+    { material: '里料 B', requiredQty: 12000, purchasedQty: 12000, status: '齐料' },
+    { material: '辅料 C', requiredQty: 12000, purchasedQty: 8400, status: '采购中' },
   ];
 
   productionData.value = [
-    {factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80},
-    {factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75}
+    { factory: '某某服装厂', qty: 7000, doneQty: 5600, percent: 80 },
+    { factory: '某某成衣厂', qty: 5000, doneQty: 3760, percent: 75 },
   ];
 
   costData.value = [
-    {name: '面料', budget: '42', actual: '38', percent: 90},
-    {name: '加工费', budget: '28', actual: '18', percent: 64},
-    {name: '辅料', budget: '6', actual: '2', percent: 33},
-    {name: '物流', budget: '6', actual: '0', percent: 0}
+    { name: '面料', budget: '42', actual: '38', percent: 90 },
+    { name: '加工费', budget: '28', actual: '18', percent: 64 },
+    { name: '辅料', budget: '6', actual: '2', percent: 33 },
+    { name: '物流', budget: '6', actual: '0', percent: 0 },
   ];
 }
 
@@ -578,9 +501,9 @@ function getProductionProgressColor(percent: number): string {
 // 获取出运状态标签
 function getShipmentStatusLabel(status: string): string {
   const map: Record<string, string> = {
-    'PENDING': '待出运',
-    'BOOKED': '已订舱',
-    'SHIPPED': '已出运'
+    PENDING: '待出运',
+    BOOKED: '已订舱',
+    SHIPPED: '已出运',
   };
   return map[status] || status;
 }
@@ -588,9 +511,9 @@ function getShipmentStatusLabel(status: string): string {
 // 获取风险图标
 function getRiskIcon(level: string): string {
   const map: Record<string, string> = {
-    'HIGH': '🔴',
-    'MEDIUM': '🟡',
-    'LOW': '🟢'
+    HIGH: '🔴',
+    MEDIUM: '🟡',
+    LOW: '🟢',
   };
   return map[level] || '⚪';
 }

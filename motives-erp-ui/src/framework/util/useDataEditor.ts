@@ -1,24 +1,24 @@
-import {reactive} from "vue";
-import XEUtils from "xe-utils/ctor";
-import Message from "@/framework/util/Message.ts";
+import { reactive } from 'vue';
+import XEUtils from 'xe-utils/ctor';
+import Message from '@/framework/util/Message.ts';
 
 export class UseDataEditor<D> {
-  original: D = {} as D
-  data: D = {} as D
-  idProperty: string = 'id'
-  isVisible: boolean = false
-  isWriting: boolean = false
-  isReading: boolean = false
-  log?: Message | null = null
+  original: D = {} as D;
+  data: D = {} as D;
+  idProperty: string = 'id';
+  isVisible: boolean = false;
+  isWriting: boolean = false;
+  isReading: boolean = false;
+  log?: Message | null = null;
 
   open(data: D | null = null): void {
     if (data == null) {
-      this.isVisible = true
+      this.isVisible = true;
       this.isReading = true;
       this.log = null;
       return;
     }
-    this.edit(data)
+    this.edit(data);
   }
 
   close(): void {
@@ -26,7 +26,7 @@ export class UseDataEditor<D> {
     this.log = null;
     this.isReading = false;
     this.isWriting = false;
-    this.data = {} as D
+    this.data = {} as D;
   }
 
   edit(data: D): void {
@@ -39,9 +39,8 @@ export class UseDataEditor<D> {
 
   merge(data: D): void {
     XEUtils.merge(this.data, data);
-    XEUtils.merge(this.original, this.data)
+    XEUtils.merge(this.original, this.data);
   }
-
 
   startWriting() {
     this.isWriting = true;
@@ -51,13 +50,12 @@ export class UseDataEditor<D> {
     this.isWriting = false;
   }
 
-
   get isCreate() {
-    return !(this.data??{})[this.idProperty]
+    return !(this.data ?? {})[this.idProperty];
   }
 
   get isEdit() {
-    return (this.data??{})[this.idProperty]
+    return (this.data ?? {})[this.idProperty];
   }
 
   get isLoading() {
@@ -66,30 +64,28 @@ export class UseDataEditor<D> {
 
   addError(err: string | Error) {
     this.finishWriting();
-    const log = Message.error(err)
-    this.setLog(log)
+    const log = Message.error(err);
+    this.setLog(log);
   }
 
   addWarning(message: string) {
-    this.setLog(Message.warning(message))
+    this.setLog(Message.warning(message));
   }
 
   addSuccess(message: string) {
-    this.setLog(Message.success(message))
+    this.setLog(Message.success(message));
   }
 
   setLog(log: Message) {
     this.log = log;
   }
-
 }
 
 export default function useDataEditor<D>(data: D | null = null, idProperty: string = 'id'): UseDataEditor<D> {
   const editor = new UseDataEditor<D>();
   editor.idProperty = idProperty;
   if (data) {
-    editor.edit(data)
+    editor.edit(data);
   }
   return reactive(editor) as UseDataEditor<D>;
 }
-

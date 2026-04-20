@@ -11,7 +11,7 @@
       <app-panel :icon="List" :is-loading="detail.isLoading" title="盘点单信息">
         <template #title>
           <span v-if="detail.data!.no" class="ml-2">{{ detail.data!.no }}</span>
-          <app-dict-render :dictionary="SysDictionary.StockCollateOrderStatus" :value="detail.data!.status" class="ml-2"/>
+          <app-dict-render :dictionary="SysDictionary.StockCollateOrderStatus" :value="detail.data!.status" class="ml-2" />
         </template>
         <template #buttons>
           <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
@@ -26,11 +26,11 @@
               </el-form-item>
               <el-form-item label="计划开始" prop="planStartDate">
                 <span v-if="!detail.isEditing">{{ detail.data!.planStartDate || '-' }}</span>
-                <el-date-picker v-else v-model="detail.data!.planStartDate" type="date" value-format="YYYY-MM-DD" placeholder="计划开始" style="width:100%"/>
+                <el-date-picker v-else v-model="detail.data!.planStartDate" type="date" value-format="YYYY-MM-DD" placeholder="计划开始" style="width: 100%" />
               </el-form-item>
               <el-form-item label="计划结束" prop="planEndDate">
                 <span v-if="!detail.isEditing">{{ detail.data!.planEndDate || '-' }}</span>
-                <el-date-picker v-else v-model="detail.data!.planEndDate" type="date" value-format="YYYY-MM-DD" placeholder="计划结束" style="width:100%"/>
+                <el-date-picker v-else v-model="detail.data!.planEndDate" type="date" value-format="YYYY-MM-DD" placeholder="计划结束" style="width: 100%" />
               </el-form-item>
               <el-form-item label="创建时间" prop="createAt">
                 <span>{{ detail.data!.createAt ? utils.formatter.date(detail.data!.createAt, SystemConsts.format_datetime) : '-' }}</span>
@@ -44,36 +44,36 @@
                 <span>{{ detail.data!.actualEndDate }}</span>
               </el-form-item>
             </div>
-            <el-form-item label="备注" prop="remark" style="max-width: 800px;">
-              <el-input v-if="detail.isEditing" v-model.trim="detail.data!.remark" :rows="3" clearable maxlength="500" type="textarea" style="width: 100%"/>
+            <el-form-item label="备注" prop="remark" style="max-width: 800px">
+              <el-input v-if="detail.isEditing" v-model.trim="detail.data!.remark" :rows="3" clearable maxlength="500" type="textarea" style="width: 100%" />
               <span v-else>{{ detail.data!.remark || '-' }}</span>
             </el-form-item>
           </el-form>
         </div>
       </app-panel>
 
-      <stock-collate-order-items v-if="detail.data" :order="detail.data" @saved="loadDetail()"/>
+      <stock-collate-order-items v-if="detail.data" :order="detail.data" @saved="loadDetail()" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
-import {Back, Check, CircleCheck, Delete, Edit, List} from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import type {StockCollateOrderDto} from "@/application/model/dto/StockCollateOrderDto";
-import stockCollateOrderApi from "@/application/api/stockCollateOrderApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import StockCollateOrderService from "@/application/service/StockCollateOrderService.ts";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import utils from "@/framework/util/Utils.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import StockCollateOrderItems from "@/application/view/domain/stock/StockCollateOrderItems.vue";
+import { useTemplateRef } from 'vue';
+import { Back, Check, CircleCheck, Delete, Edit, List } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import type { StockCollateOrderDto } from '@/application/model/dto/StockCollateOrderDto';
+import stockCollateOrderApi from '@/application/api/stockCollateOrderApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import StockCollateOrderService from '@/application/service/StockCollateOrderService.ts';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import utils from '@/framework/util/Utils.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import StockCollateOrderItems from '@/application/view/domain/stock/StockCollateOrderItems.vue';
 
 const props = defineProps<{
   id: number;
@@ -102,17 +102,17 @@ const handleSave = async () => {
       ...detail.data,
       planStartDate: detail.data!.planStartDate,
       planEndDate: detail.data!.planEndDate,
-      remark: detail.data!.remark
+      remark: detail.data!.remark,
     };
     const saved = await stockCollateOrderApi.save(dataToSave);
     detail.merge(saved);
     detail.endEdit();
-    Notifier.messageSuccess("保存成功");
+    Notifier.messageSuccess('保存成功');
     await loadDetail();
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存失败:', e);
-      Notifier.messageError("保存失败: " + (e as Error).message);
+      Notifier.messageError('保存失败: ' + (e as Error).message);
     }
   } finally {
     detail.finishWriting();

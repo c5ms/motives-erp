@@ -1,7 +1,6 @@
 <template>
   <app-page>
     <app-grid-view :grid="clauseGrid" pagination query-form-label-width="5em" show-query-form @query="queryClause">
-
       <template #form>
         <app-grid-param label="名称">
           <el-input v-model="clauseGridParams.query.name" clearable>
@@ -9,10 +8,10 @@
           </el-input>
         </app-grid-param>
         <app-grid-param label="类型">
-          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="SysDictionary.ClauseType" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="SysDictionary.ClauseType" placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="SysDictionary.ClauseStatus" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="SysDictionary.ClauseStatus" placeholder="全部" />
         </app-grid-param>
       </template>
 
@@ -27,10 +26,10 @@
 
       <template #data>
         <el-table :data="clauseGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
-          <el-table-column label="类型" prop="type" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)" />
+          <el-table-column label="类型" prop="type" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)" />
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)" />
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="ClauseService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"></el-button>
               <el-button v-if="ClauseService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
@@ -44,7 +43,6 @@
     </app-grid-view>
     <app-editor-window :editor="clauseEditor" height="800px" title="条款" width="1000px">
       <app-editor-view :editor="clauseEditor" show-logs @save="saveClause">
-
         <template #buttons>
           <el-button-group>
             <el-button :disabled="!ClauseService.canEdit(clauseEditor.data)" :icon="Check" :loading="clauseEditor.isLoading" @click="saveClause">保存</el-button>
@@ -59,16 +57,16 @@
           <div class="p-2 space-y-2">
             <el-form ref="clauseForm" :model="clauseEditor.data" class="pr-4" label-width="5em" @submit.prevent>
               <div class="flex flex-row">
-                <el-form-item :rules="[{required:true,message:'名称必填'}]" class="flex-1" label="名称" prop="name">
-                  <el-input v-model.trim="clauseEditor.data.name" clearable maxlength="200"/>
+                <el-form-item :rules="[{ required: true, message: '名称必填' }]" class="flex-1" label="名称" prop="name">
+                  <el-input v-model.trim="clauseEditor.data.name" clearable maxlength="200" />
                 </el-form-item>
-                <el-form-item :rules="[{required:true,message:'类型必填'}]" class="flex-1" label="类型" prop="type">
-                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="SysDictionary.ClauseType" placeholder="请选择类型"/>
+                <el-form-item :rules="[{ required: true, message: '类型必填' }]" class="flex-1" label="类型" prop="type">
+                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="SysDictionary.ClauseType" placeholder="请选择类型" />
                 </el-form-item>
               </div>
-              <el-form-item :rules="[{required:true,message:'内容必填'}]" label="内容" prop="content">
+              <el-form-item :rules="[{ required: true, message: '内容必填' }]" label="内容" prop="content">
                 <div class="h-170 w-full">
-                  <rich-text-editor-v2 v-model="clauseEditor.data.content"/>
+                  <rich-text-editor-v2 v-model="clauseEditor.data.content" />
                 </div>
               </el-form-item>
             </el-form>
@@ -80,52 +78,52 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/layout/AppPage.vue";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
+import { onMounted, useTemplateRef } from 'vue';
+import { Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
 import clauseApi from '@/application/api/clauseApi.ts';
-import type {ClauseDto} from '@/application/model/dto/ClauseDto';
-import type {ClauseQuery} from '@/application/model/query/ClauseQuery';
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import Notifier from "@/framework/util/Notifier.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import XEUtils from "xe-utils/ctor";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import ClauseService from "@/application/service/ClauseService.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
+import type { ClauseDto } from '@/application/model/dto/ClauseDto';
+import type { ClauseQuery } from '@/application/model/query/ClauseQuery';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import Notifier from '@/framework/util/Notifier.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import XEUtils from 'xe-utils/ctor';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import ClauseService from '@/application/service/ClauseService.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import ClauseStatus from '@/application/model/enums/ClauseStatus.ts';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import RichTextEditorV2 from '@/application/view/common/RichTextEditorV2.vue';
 
-const clauseForm = useTemplateRef<FormInstance>('clauseForm')
+const clauseForm = useTemplateRef<FormInstance>('clauseForm');
 const clauseEditor = useDataEditor<ClauseDto>();
 const clauseGrid = useDataGrid<ClauseDto>();
-const clauseGridParams = useDataGridParams<ClauseQuery>({})
+const clauseGridParams = useDataGridParams<ClauseQuery>({});
 
 const queryClause = async (reset: boolean = false) => {
   try {
     reset && clauseGridParams.reset();
     clauseGrid.startLoading();
     const result = await clauseApi.query(clauseGridParams.query, clauseGrid.pagination);
-    clauseGrid.updatePage(result)
+    clauseGrid.updatePage(result);
   } finally {
     clauseGrid.finishLoading();
   }
 };
 
 const deleteClause = async (clause: ClauseDto) => {
-  await Notifier.messageConfirm('您确定要删除该条款吗？')
+  await Notifier.messageConfirm('您确定要删除该条款吗？');
   try {
     clauseEditor.startWriting();
     await clauseApi.delete(clause.id!);
     await queryClause();
-    clauseEditor.addWarning("条款已删除");
+    clauseEditor.addWarning('条款已删除');
     clauseEditor.close();
   } catch (e) {
     clauseEditor.addError(e as Error);
@@ -135,12 +133,12 @@ const deleteClause = async (clause: ClauseDto) => {
 };
 
 const handleCreateClause = async () => {
-  clauseEditor.edit({status: ClauseStatus.DRAFT.name});
+  clauseEditor.edit({ status: ClauseStatus.DRAFT.name });
 };
 
 const handleEditClause = async (clause: ClauseDto) => {
   try {
-    clauseEditor.edit(clause)
+    clauseEditor.edit(clause);
   } catch (e) {
     clauseEditor.addError(e as Error);
   }
@@ -150,13 +148,13 @@ const handleSubmit = async (clause: ClauseDto) => {
   if (!clause?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要提交该条款吗？')
+  await Notifier.messageConfirm('您确定要提交该条款吗？');
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.submit(clause.id!);
-    clauseEditor.addSuccess("已提交");
+    clauseEditor.addSuccess('已提交');
     clauseEditor.merge(resp);
-    Notifier.messageSuccess("已提交");
+    Notifier.messageSuccess('已提交');
     await queryClause();
   } catch (e) {
     clauseEditor.addError(e as Error);
@@ -169,13 +167,13 @@ const handleEnable = async (clause: ClauseDto) => {
   if (!clause?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要启用该条款吗？')
+  await Notifier.messageConfirm('您确定要启用该条款吗？');
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.enable(clause.id!);
-    clauseEditor.addSuccess("已启用");
+    clauseEditor.addSuccess('已启用');
     clauseEditor.merge(resp);
-    Notifier.messageSuccess("已启用");
+    Notifier.messageSuccess('已启用');
     await queryClause();
   } finally {
     clauseEditor.finishWriting();
@@ -186,13 +184,13 @@ const handleDisable = async (clause: ClauseDto) => {
   if (!clause?.id) {
     return;
   }
-  await Notifier.messageConfirm('您确定要禁用该条款吗？')
+  await Notifier.messageConfirm('您确定要禁用该条款吗？');
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.disable(clause.id!);
-    clauseEditor.addSuccess("已禁用");
+    clauseEditor.addSuccess('已禁用');
     clauseEditor.merge(resp);
-    Notifier.messageSuccess("已禁用");
+    Notifier.messageSuccess('已禁用');
     await queryClause();
   } finally {
     clauseEditor.finishWriting();
@@ -206,7 +204,7 @@ const handleCopyClause = async (clause: ClauseDto) => {
     delete clause.status;
     delete clause.name;
     clause.status = ClauseStatus.DRAFT.name;
-    clauseEditor.edit(clause)
+    clauseEditor.edit(clause);
   } catch (e) {
     clauseEditor.addError(e as Error);
   }
@@ -218,7 +216,7 @@ const saveClause = async () => {
     clauseEditor.startWriting();
     const response = await clauseApi.save(clauseEditor.data);
     clauseEditor.merge(response);
-    clauseEditor.addSuccess("条款已保存");
+    clauseEditor.addSuccess('条款已保存');
     await queryClause();
   } catch (e) {
     clauseEditor.addError(e as Error);
@@ -227,6 +225,5 @@ const saveClause = async () => {
   }
 };
 
-onMounted(queryClause)
+onMounted(queryClause);
 </script>
-

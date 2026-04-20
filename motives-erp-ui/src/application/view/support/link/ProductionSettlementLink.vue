@@ -5,8 +5,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useRouter } from "vue-router";
-import { SystemPages } from "@/application/common/SystemPages";
+import { useRouter } from 'vue-router';
+import { SystemPages } from '@/application/common/SystemPages';
 
 const props = defineProps<{
   settlementId?: number | null;
@@ -19,7 +19,7 @@ const handleOpen = () => {
   if (props.settlementId) {
     router.push({
       name: SystemPages.production_settlement_mgr,
-      query: { id: props.settlementId }
+      query: { id: props.settlementId },
     });
   }
 };

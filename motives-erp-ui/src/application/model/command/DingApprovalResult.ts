@@ -1,3 +1,1 @@
-export interface DingApprovalResult {
-
-}
+export interface DingApprovalResult {}

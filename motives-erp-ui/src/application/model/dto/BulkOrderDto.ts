@@ -1,12 +1,12 @@
-import type {BulkBomDto} from '@/application/model/dto/BulkBomDto.ts';
-import type {BulkBudgetDto} from '@/application/model/dto/BulkBudgetDto.ts';
-import type {BulkBudgetItemDto} from '@/application/model/dto/BulkBudgetItemDto.ts';
-import type {BulkOrderItemDto} from '@/application/model/dto/BulkOrderItemDto.ts';
-import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto.ts';
-import type {BulkTechnicDto} from '@/application/model/dto/BulkTechnicDto.ts';
-import type {CustomerDto} from '@/application/model/dto/CustomerDto.ts';
-import type {FactoryDto} from '@/application/model/dto/FactoryDto.ts';
-import type {StyleDto} from '@/application/model/dto/StyleDto.ts';
+import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
+import type { BulkBudgetDto } from '@/application/model/dto/BulkBudgetDto.ts';
+import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
+import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
+import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface BulkOrderDto {
   id?: number;

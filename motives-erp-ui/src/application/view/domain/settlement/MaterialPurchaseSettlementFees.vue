@@ -1,13 +1,6 @@
 <template>
   <app-panel :icon="Document" :is-loading="loading.isLoading" title="扣款信息">
-    <el-table
-      v-if="allFees.length > 0"
-      :data="allFees"
-      border
-      empty-text="暂无扣补款"
-      show-overflow-tooltip
-      size="small"
-    >
+    <el-table v-if="allFees.length > 0" :data="allFees" border empty-text="暂无扣补款" show-overflow-tooltip size="small">
       <el-table-column label="批次" min-width="200">
         <template #default="{ row }">
           <div class="text-xs leading-relaxed">
@@ -18,7 +11,7 @@
       </el-table-column>
       <el-table-column label="费用类型" min-width="100">
         <template #default="{ row }">
-          <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType" text/>
+          <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType" text />
         </template>
       </el-table-column>
       <el-table-column align="right" label="金额" prop="amount" width="120">
@@ -41,16 +34,16 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRefs, watch } from "vue";
-import { Document } from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import utils from "@/framework/util/Utils";
-import materialPurchaseSettlementApi from "@/application/api/materialPurchaseSettlementApi";
-import { useLoading } from "@/framework/util/UseLoading";
-import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto";
-import type { MaterialPurchaseSettlementFeeDto } from "@/application/model/dto/MaterialPurchaseSettlementFeeDto";
+import { computed, ref, toRefs, watch } from 'vue';
+import { Document } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import utils from '@/framework/util/Utils';
+import materialPurchaseSettlementApi from '@/application/api/materialPurchaseSettlementApi';
+import { useLoading } from '@/framework/util/UseLoading';
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto';
+import type { MaterialPurchaseSettlementFeeDto } from '@/application/model/dto/MaterialPurchaseSettlementFeeDto';
 
 interface FeeWithBatch extends MaterialPurchaseSettlementFeeDto {
   materialName?: string;
@@ -102,6 +95,6 @@ watch(
   () => {
     loadReceiptItems();
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
