@@ -35,6 +35,7 @@
 </template>
 
 <script lang="ts" setup>
+import {computed} from "vue";
 import {Back, Check, CopyDocument, Delete, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleOrderApi from "@/application/api/sampleOrderApi.ts";
@@ -53,7 +54,7 @@ const props = defineProps<{ sampleOrder: SampleOrderDto }>();
 const loading = useLoading();
 const emits = defineEmits(["saved"]);
 
-const {markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange} = useArrayEditor<SampleOrderItemDto>(() => props.sampleOrder?.items ?? []);
+const {markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange} = useArrayEditor<SampleOrderItemDto>(computed(() => props.sampleOrder?.items ?? []));
 
 const cancelEdit = async () => {
   if (isAnyChange.value) await Notifier.messageConfirm("您对打样条目有更改未保存，确认取消编辑吗？");

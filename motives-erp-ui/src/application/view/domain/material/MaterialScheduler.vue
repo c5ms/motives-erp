@@ -142,7 +142,7 @@
       <!-- 采购计划 -->
       <div class="flex space-x-1 flex-1">
         <app-panel title="已规划采购" class="grow">
-          <el-table :data="schedules" border highlight-current-row row-key="id" height="100%" @row-click="handleEditPurchase" :row-class-name="getTableRowClassName">
+          <el-table :data="schedules" border highlight-current-row row-key="id" height="100%" @row-click="handleEditPurchase">
             <el-table-column label="ID" prop="id" align="center" width="80" />
             <el-table-column label="供应商" width="200" v-slot="{row}">
               <div class="rich-cell-box h-34">
@@ -374,7 +374,7 @@ const queryTransfers = async () => {
   }
   try {
     isTransferLoading.value = true;
-    transfers.value = await materialTransferApi.listByPlanId(props.request.id);
+    transfers.value = await materialTransferScheduleApi.listByPlanId(props.request.id);
   } finally {
     isTransferLoading.value = false;
   }
@@ -476,7 +476,7 @@ const handleSaveTransfer = async () => {
       receiveFactoryId: transferEditor.data.receiveFactoryId || undefined,
       remark: transferEditor.data.remark || undefined
     };
-    const updated = await materialTransferApi.saveTransfer(props.request.id!, transferDto);
+    const updated = await materialTransferScheduleApi.saveSchedule(props.request.id!, transferDto);
     transferEditor.merge(updated);
     transferEditor.addSuccess('调拨计划保存成功');
     await queryTransfers();

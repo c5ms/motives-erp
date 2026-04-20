@@ -27,7 +27,7 @@ export interface MaterialLedgerDto {
     styleYear?: number
   }
   productionSchedule?: { id?: number; no?: string }
-  bulkOrder?: { id?: number; orderNo?: string; styleNo?: string }
+  bulkOrder?: { id?: number; no?: string; orderNo?: string; styleNo?: string; po?: string; poItem?: string }
   contract?: { id?: number; no?: string }
   businessDate?: string
   settledUnitPrice?: number

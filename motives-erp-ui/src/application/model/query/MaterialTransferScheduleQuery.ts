@@ -6,4 +6,5 @@ export interface MaterialTransferScheduleQuery {
   sourceFactoryId?: number;
   targetFactoryId?: number;
   transferStatus?: string;
+  styleId?: number;
 }

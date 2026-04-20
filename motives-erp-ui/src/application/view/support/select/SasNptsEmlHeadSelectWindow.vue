@@ -16,7 +16,7 @@
 
         <template #buttons>
           <el-button :icon="Search" type="primary" @click="queryHandbook()">查询</el-button>
-          <el-button :icon="Undo" type="primary" @click="queryHandbook(true)">重置</el-button>
+          <el-button :icon="RefreshLeft" type="primary" @click="queryHandbook(true)">重置</el-button>
         </template>
 
         <template #data>
@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import { watch } from 'vue';
-import { Search, Undo } from '@icon-park/vue-next';
+import { Search, RefreshLeft } from '@element-plus/icons-vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';

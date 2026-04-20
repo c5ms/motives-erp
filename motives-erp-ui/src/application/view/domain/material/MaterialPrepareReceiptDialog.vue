@@ -18,7 +18,7 @@
       </el-form-item>
       <el-form-item label="收料数量" prop="receiveQty">
         <el-input v-model.number="form.receiveQty" type="number" :precision="2" placeholder="请输入收料数量">
-          <template #append>{{ entry?.material?.unit?.name || '单位' }}</template>
+          <template #append>{{ entry?.material?.purchaseUnit || '单位' }}</template>
         </el-input>
       </el-form-item>
       <el-form-item label="备注">

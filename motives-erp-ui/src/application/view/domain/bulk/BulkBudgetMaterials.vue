@@ -209,7 +209,7 @@ const addFabric = () => {
     taxRate: undefined
   }
   addItem(newMaterial)
-  startEdit(editableItems.value[editableItems.value.length - 1])
+  startEdit(editableItems[editableItems.length - 1])
 }
 
 const addAccessory = () => {
@@ -222,7 +222,7 @@ const addAccessory = () => {
     taxRate: undefined
   }
   addItem(newMaterial)
-  startEdit(editableItems.value[editableItems.value.length - 1])
+  startEdit(editableItems[editableItems.length - 1])
 }
 
 const handleDeleteItem = async (row: EditableItem<BulkBudgetMaterialDto>) => {

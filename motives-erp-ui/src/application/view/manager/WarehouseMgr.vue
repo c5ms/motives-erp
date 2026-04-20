@@ -151,8 +151,8 @@ const warehouseForm = useTemplateRef<FormInstance>('warehouseForm')
 const warehouseEditor = useDataEditor<WarehouseDto>();
 
 watch(() => warehouseEditor.data.type, (newType) => {
-  if (newType !== 'FACTORY') warehouseEditor.data.factoryId = null;
-  if (newType !== 'FORWARDER') warehouseEditor.data.forwarderId = null;
+  if (newType !== 'FACTORY') warehouseEditor.data.factoryId = undefined;
+  if (newType !== 'FORWARDER') warehouseEditor.data.forwarderId = undefined;
 });
 const warehouseGrid = useDataGrid<WarehouseDto>();
 const warehouseGridParams = useDataGridParams<WarehouseQuery>({})
@@ -251,8 +251,8 @@ const handleCopyWarehouse = async (warehouse: WarehouseDto) => {
     const cloned = XEUtils.clone(warehouse, true) as WarehouseDto;
     delete cloned.id;
     cloned.status = PartnerStatus.DRAFT.name;
-    cloned.factoryId = null;
-    cloned.forwarderId = null;
+    cloned.factoryId = undefined;
+    cloned.forwarderId = undefined;
     cloned.factory = undefined;
     cloned.forwarder = undefined;
     warehouseEditor.edit(cloned);

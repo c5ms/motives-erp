@@ -211,8 +211,10 @@ const handlePdfSelected = async (uploadFile: UploadFile) => {
   if (!file) return;
   try {
     const saved = await invoiceApi.importPdf(file);
-    Notifier.messageSuccess("导入成功");
-    editor.edit(normalizeInvoiceDto(saved));
+    if (saved) {
+      Notifier.messageSuccess("导入成功");
+      editor.edit(normalizeInvoiceDto(saved));
+    }
     await query();
   } catch {
     // 失败提示由 apiClient.upload 统一弹出

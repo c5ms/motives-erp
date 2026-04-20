@@ -334,7 +334,7 @@ const handleCreatePaymentRequest = async () => {
         </hero-stat>
         <hero-stat label="结算日期">{{ settlementDateDisplay }}</hero-stat>
         <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
-        <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount, detail.data?.currency) }}</hero-stat>
+        <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}</hero-stat>
         <hero-stat label="币种">{{ BizDictionary.Currency.findLabel(detail.data?.currency!) }}</hero-stat>
       </template>
     </hero-header>
@@ -369,7 +369,7 @@ const handleCreatePaymentRequest = async () => {
               <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data?.currency"/>
             </el-form-item>
             <el-form-item label="总金额">
-              <el-input :value="utils.formatter.money(detail.data?.totalAmount, detail.data?.currency)" disabled/>
+              <el-input :value="utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency })" disabled/>
             </el-form-item>
             <el-form-item label="结算日期" prop="settlementDate">
               <el-date-picker v-model="detail.data!.settlementDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择结算日期" style="width: 100%" clearable/>

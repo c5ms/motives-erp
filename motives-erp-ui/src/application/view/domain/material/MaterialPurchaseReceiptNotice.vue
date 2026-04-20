@@ -38,7 +38,7 @@
                 <td class="border border-black px-2 py-1 bg-gray-50">合同号：</td>
                 <td class="border border-black px-2 py-1">{{ contract?.no || '-' }}</td>
                 <td class="border border-black px-2 py-1 bg-gray-50 w-12">批次：</td>
-                <td class="border border-black px-2 py-1" colspan="5">{{ utils.formatter.date(receipt.batchDate, 'YYYY/M/D') }}</td>
+                <td class="border border-black px-2 py-1" colspan="5">{{ receipt.batchDate ? utils.formatter.date(receipt.batchDate, 'YYYY/M/D') : '-' }}</td>
               </tr>
             </tbody>
           </table>
@@ -119,7 +119,7 @@
                   <td class="border border-black px-2 py-1 bg-gray-50 w-16">供应商：</td>
                   <td class="border border-black px-2 py-1">{{ supplier?.shortName || supplier?.name || '-' }}</td>
                   <td class="border border-black px-2 py-1 bg-gray-50 w-16">批次：</td>
-                  <td class="border border-black px-2 py-1">{{ utils.formatter.date(receipt.batchDate, 'YYYY/M/D') }}</td>
+                  <td class="border border-black px-2 py-1">{{ receipt.batchDate ? utils.formatter.date(receipt.batchDate, 'YYYY/M/D') : '-' }}</td>
                 </tr>
                 <tr>
                   <td class="border border-black px-2 py-1 bg-gray-50">收料单号：</td>

@@ -11,8 +11,9 @@ export class DataDetail<D> {
   original: D  = {} as D
   data: D  = {} as D 
 
-  load(data: D ): void {
+  load(data: D | null): void {
     if (!data) {
+      this.isReady = false;
       return;
     }
     // 深拷贝数据，确保 original 和 data 是独立的对象
@@ -60,6 +61,10 @@ export class DataDetail<D> {
 
   finishLoading() {
     this.isLoading = false;
+  }
+
+  addError(error: Error) {
+    console.error('Error:', error);
   }
 
 

@@ -154,7 +154,8 @@ const handleAddMaterial = (sku: VasBomSkuDto) => {
   showMaterialSelect.value = true;
 };
 
-const handleMaterialSelected = async (material: MaterialDto) => {
+const handleMaterialSelected = async (material: MaterialDto | null) => {
+  if (!material) return;
   try {
     loading.startLoading();
     const updated = await vasBomApi.addItem({

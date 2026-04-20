@@ -208,7 +208,7 @@ const prepareDialogRef = ref<InstanceType<typeof MaterialPrepareReceiptDialog>>(
 const deliveryDialogRef = ref<InstanceType<typeof MaterialPurchaseReceiptDeliveryDialog>>();
 
 const addDialog = reactive({
-  currentEntry: null as MaterialPurchaseContractEntryDto | null
+  currentEntry: undefined as MaterialPurchaseContractEntryDto | undefined
 });
 
 const toNum = (v: unknown): number => {

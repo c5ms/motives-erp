@@ -143,7 +143,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">手册工厂：</span>
-                    <span class="font-medium">{{ selectedSchedule?.emlFactory?.shortName ?? selectedSchedule?.emlFactory?.name ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.emlHead?.factory?.shortName ?? selectedSchedule?.emlHead?.factory?.name ?? '-' }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">币种：</span>

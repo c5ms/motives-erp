@@ -33,7 +33,7 @@
 </template>
 
 <script lang="ts" setup>
-import {watch} from "vue";
+import {computed, watch} from "vue";
 import {Back, Check, CopyDocument, Delete, Edit, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import sampleProductionReportApi from "@/application/api/sampleProductionReportApi.ts";
@@ -53,7 +53,7 @@ const props = defineProps<{ schedule: SampleProductionScheduleDto; scheduleId: n
 const loading = useLoading();
 const emits = defineEmits(["saved"]);
 
-const {markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange, initial} = useArrayEditor<SampleProductionReportDto>(() => props.items ?? []);
+const {markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange, initial} = useArrayEditor<SampleProductionReportDto>(computed(() => props.items ?? []));
 
 watch(() => props.items, (val) => initial(val ?? []), {immediate: false});
 

@@ -102,7 +102,7 @@ const loadFees = async () => {
     allFees.value = sameCurrencyRows(raw)
     handleQuery()
   } catch (e) {
-    Notifier.showError(e as Error)
+    Notifier.notifyError(e instanceof Error ? e.message : String(e))
   }
 }
 

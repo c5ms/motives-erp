@@ -164,7 +164,7 @@ const handleStartEdit = (row: EditableItem<ProductionContractFeeDto>) => {
 }
 
 const handleRowDblClick = (row: EditableItem<ProductionContractFeeDto>) => {
-  if (!row.isEditing.value) {
+  if (!row.isEditing) {
     handleStartEdit(row)
   }
 }

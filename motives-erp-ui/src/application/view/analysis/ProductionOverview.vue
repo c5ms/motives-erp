@@ -4,11 +4,11 @@
       <el-table-column type="expand" width="50">
         <template #default="{ row }">
           <div class="expand-wrapper" v-if="row._orders?.length">
-            <el-table :data="row._orders" size="small" stripe border row-key="id"  show-overflow-tooltip @expand-change="(order, expandedRows) => handleOrderExpand(order, expandedRows)">
+            <el-table :data="row._orders" size="small" stripe border row-key="id"  show-overflow-tooltip @expand-change="(order: OrderWithSchedules, expandedRows: OrderWithSchedules[]) => handleOrderExpand(order, expandedRows)">
               <el-table-column type="expand" width="50">
                 <template #default="{ row: order }">
                   <div class="expand-wrapper" v-if="order._schedules?.length">
-                    <el-table :data="order._schedules" size="small"  show-overflow-tooltip stripe border row-key="id" @expand-change="(schedule, expandedRows) => handleScheduleExpand(schedule, expandedRows)">
+                    <el-table :data="order._schedules" size="small"  show-overflow-tooltip stripe border row-key="id" @expand-change="(schedule: ScheduleWithMaterials, expandedRows: ScheduleWithMaterials[]) => handleScheduleExpand(schedule, expandedRows)">
                       <el-table-column type="expand" width="50">
                         <template #default="{ row: schedule }">
                           <div class="expand-wrapper" v-if="schedule._materials?.length">
@@ -200,7 +200,7 @@ import type { ProductionMaterialRequestDto } from '@/application/model/dto/Produ
 import { SystemConsts } from '@/application/common/SystemConsts';
 
 interface StyleWithOrders extends StyleDto {
-  _orders?: BulkOrderDto[];
+  _orders?: OrderWithSchedules[];
   _ordersLoaded?: boolean;
 }
 
@@ -243,7 +243,7 @@ const handleStyleExpand = async (row: StyleWithOrders, expandedRows: StyleWithOr
   if (isExpanded && !row._ordersLoaded && row.id) {
     try {
       const result = await bulkOrderApi.query({ styleId: row.id }, { page: 0, size: 1000 });
-      row._orders = (result?.items || []).map(o => ({ ...o, _schedulesLoaded: false }));
+      row._orders = (result?.items || []).map(o => ({ ...o, _schedulesLoaded: false })) as OrderWithSchedules[];
       row._ordersLoaded = true;
       kpi.orderCount += row._orders?.length || 0;
     } catch (e) {

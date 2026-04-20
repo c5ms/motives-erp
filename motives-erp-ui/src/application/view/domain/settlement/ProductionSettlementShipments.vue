@@ -46,7 +46,7 @@
             size="small"
             @change="handleItemChange(row)"
           />
-          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice, { precision: 4 }) }}</span>
+          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice, { digits: 4 }) }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="结算金额" width="100">
@@ -126,12 +126,12 @@
         <el-table-column align="right" label="出货数量" prop="shipQuantity" width="100"/>
         <el-table-column align="right" label="排产单价" width="100">
           <template #default="{ row }">
-            {{ utils.formatter.money(row.productionSchedule?.unitPrice, { precision: 4 }) }}
+            {{ utils.formatter.money(row.productionSchedule?.unitPrice, { digits: 4 }) }}
           </template>
         </el-table-column>
         <el-table-column align="right" label="预估金额" width="100">
           <template #default="{ row }">
-            {{ utils.formatter.money(calcEstimatedAmount(row)) }}
+            {{ utils.formatter.money(calcEstimatedAmount(row) ?? undefined) }}
           </template>
         </el-table-column>
       </el-table>
@@ -262,7 +262,7 @@ const handleRowDblClick = (row: BulkShipmentDto) => {
 const handleItemChange = (row: BulkShipmentDto) => {
   const qty = row.settledQty ?? row.shipQuantity ?? 0;
   const price = row.settledUnitPrice ?? 0;
-  row.settledAmount = utils.number.round(qty * price, 2);
+  row.settledAmount = Math.round(qty * price * 100) / 100;
 };
 
 const handleSaveShipment = async (row: BulkShipmentDto) => {

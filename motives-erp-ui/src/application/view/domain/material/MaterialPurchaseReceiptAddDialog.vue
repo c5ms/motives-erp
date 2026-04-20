@@ -294,7 +294,7 @@ const open = async (entry?: MaterialPurchaseContractEntryDto) => {
   
   try {
     requestGrid.startLoading();
-    const requests = await materialPurchaseReceiptApi.listAvailableProductionMaterialRequests(targetEntry.id);
+    const requests = await materialPurchaseReceiptApi.listAvailableProductionMaterialRequests(targetEntry.id!);
     requestGrid.updateRows((requests || []).map(r => ({...r, dispatchQty: undefined})));
     totalDispatchQty.value = undefined;
     visible.value = true;
@@ -322,7 +322,7 @@ const handleConfirm = async () => {
     loading.value = true;
     const requests: DispatchRequest[] = selectedRows.map(r => ({
       productionMaterialRequestId: r.id!,
-      dispatchQty: r.dispatchQty
+      dispatchQty: r.dispatchQty!
     }));
     await materialPurchaseReceiptApi.addItems(props.receiptId, props.entry.id, requests);
     visible.value = false;

@@ -19,7 +19,8 @@ const emits = defineEmits<{
 
 interface SelectOption {
   label: string;
-  code: string | number;
+  value?: string | number;
+  code?: string | number;
 }
 
 const props = withDefaults(
@@ -61,8 +62,8 @@ const handleInput = (value: string) => {
 const handleSelectChange = (event: Event) => {
   const select = event.target as HTMLSelectElement
   const value = select.value
-  const selectedOption = props.options.find(opt => String(opt.value) === value)
-  const outputValue = selectedOption ? selectedOption.value : value
+  const selectedOption = props.options.find(opt => String(opt.value ?? opt.code) === value)
+  const outputValue = selectedOption ? (selectedOption.value ?? selectedOption.code ?? value) : value
   emits('update:modelValue', outputValue)
   emits('input', outputValue)
   emits('change')
@@ -93,7 +94,7 @@ const showInput = computed(() => {
 const formattedDisplay = computed(() => {
   const value = props.display || props.modelValue
   if (props.type === 'select' && props.options.length > 0) {
-    const option = props.options.find(opt => opt.code === value)
+    const option = props.options.find(opt => (opt.value ?? opt.code) === value)
     return option ? option.label : value
   }
   if (props.type === 'number' && props.precision !== undefined && value !== null && value !== undefined && value !== '') {
@@ -134,7 +135,7 @@ const formattedDisplay = computed(() => {
                 :value="props.modelValue != null ? String(props.modelValue) : ''"
                 class="app-inline-editor bg-yellow-50 focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full rounded"
                 @change="handleSelectChange">
-          <option v-for="option in props.options" :key="String(option.code)" :value="String(option.code)">
+          <option v-for="option in props.options" :key="String(option.value ?? option.code)" :value="String(option.value ?? option.code)">
             {{ option.label }}
           </option>
         </select>

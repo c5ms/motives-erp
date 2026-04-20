@@ -61,12 +61,13 @@ const modelValue = defineModel<number | null>()
 const cachedList = ref<ProductionScheduleDto[]>([])
 
 function getStatusClass(status: string): string {
-  if (status === ProductionScheduleStatus.CONTRACT_EFFECTIVE.name) return 'bg-green-100 text-green-700'
+  if (status === ProductionScheduleStatus.CONTRACTED.name) return 'bg-green-100 text-green-700'
   return 'bg-gray-100 text-gray-600'
 }
 
 function getStatusLabel(status: string): string {
-  return ProductionScheduleStatus[status]?.label ?? status
+  const entry = ProductionScheduleStatus[status as keyof typeof ProductionScheduleStatus]
+  return entry?.label ?? status
 }
 
 function getDisplayText(schedule: ProductionScheduleDto | null): string {

@@ -92,7 +92,7 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits(["back", "deleted"]);
+const emits = defineEmits(["back", "deleted", "saved"]);
 const detail = useDataDetail<SampleProductionScheduleDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
 const fetchedOrderItems = ref<SampleOrderItemDto[]>([]);
@@ -120,7 +120,7 @@ const load = async () => {
   try {
     detail.startLoading();
     const data = await sampleProductionScheduleApi.getById(props.id);
-    detail.load(data ?? undefined);
+    detail.load(data ?? null);
   } finally {
     detail.finishLoading();
   }

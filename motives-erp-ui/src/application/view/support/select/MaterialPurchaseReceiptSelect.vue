@@ -37,7 +37,10 @@ import {useDebounceFn} from "@vueuse/core";
 
 const props = withDefaults(defineProps<{
   disabled?: boolean;
-}>(), {});
+  effectiveOnly?: boolean;
+}>(), {
+  effectiveOnly: true
+});
 
 const body = window.document.body;
 

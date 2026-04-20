@@ -149,7 +149,7 @@ const stockTypeLabel = (code: string) => {
   return SysDictionary.StockType.findLabel(code) ?? code;
 };
 
-const getStockTypeColor = (code: string): string => {
+const getStockTypeColor = (code: string): "primary" | "success" | "warning" | "danger" | "info" => {
   const entry = SysDictionary.MaterialStockType.findEntry(code);
   return entry?.type || 'info';
 };

@@ -119,8 +119,8 @@ const dialogTitle = computed(() => {
 });
 
 const feeTypeOptions = computed(() => [
-  { label: "请选择", code: "" },
-  ...BizDictionary.FeeType.entries.map(e => ({ label: e.label, code: e.code })),
+  { label: "请选择", value: "" },
+  ...BizDictionary.FeeType.entries.map(e => ({ label: e.label, value: e.code })),
 ]);
 
 const feeSummary = computed(() => {

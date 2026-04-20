@@ -39,8 +39,8 @@
             <template #default="{row}">{{ row.shipments?.length ?? 0 }}</template>
           </el-table-column>
           <el-table-column label="总数量" prop="totalShipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="总成本" prop="totalCost" width="110" align="right" :formatter="appGridFormatter.money(2)"/>
-          <el-table-column label="单位成本" prop="unitCost" width="100" align="right" :formatter="appGridFormatter.money(2)"/>
+          <el-table-column label="总成本" prop="totalCost" width="110" align="right" :formatter="appGridFormatter.money('USD', 2)"/>
+          <el-table-column label="单位成本" prop="unitCost" width="100" align="right" :formatter="appGridFormatter.money('USD', 2)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>

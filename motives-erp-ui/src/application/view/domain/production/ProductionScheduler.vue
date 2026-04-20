@@ -170,7 +170,7 @@ const calculatedAmount = computed(() => {
 
 const canSubmit = computed(() => formData.value?.$action?.submit === true);
 
-function handleFactorySelect(factory: { settlementCurrency?: string }) {
+function handleFactorySelect(factory: { settlementCurrency?: string } | null) {
   if (factory?.settlementCurrency && editor.data) {
     editor.data.currency = factory.settlementCurrency;
   }

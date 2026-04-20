@@ -249,7 +249,7 @@ const materialSpec = (m?: Partial<MaterialDto>) => ({
   effectiveWidth: s(m?.specification),
   yarnCount: s(m?.construction),
   density: s(m?.density),
-  weight: m?.weight != null && m?.weight !== "" ? s(m?.weight) : "",
+  weight: m?.weight != null ? s(m?.weight) : "",
   composition: s(m?.composition),
   unit: s(m?.purchaseUnit ?? m?.baseUnit),
 });

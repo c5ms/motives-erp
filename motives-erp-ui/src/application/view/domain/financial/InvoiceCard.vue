@@ -37,9 +37,9 @@
     </div>
 
     <div class="flex justify-between items-center text-xs">
-      <span class="text-gray-500">分配到 {{ usageCount }} 条收料明细</span>
+      <span class="text-gray-500">分配到 {{ usageCount ?? 0 }} 条收料明细</span>
       <div class="flex gap-1">
-        <el-button v-if="usageCount > 0" link size="small" type="primary" @click="emit('viewDetails')">
+        <el-button v-if="(usageCount ?? 0) > 0" link size="small" type="primary" @click="emit('viewDetails')">
           查看详情
         </el-button>
         <el-button v-if="removable" link size="small" type="danger" @click="emit('remove')">移除</el-button>
