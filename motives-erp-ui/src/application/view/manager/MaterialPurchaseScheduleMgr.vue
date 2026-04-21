@@ -66,7 +66,7 @@
               </span>
             </div>
             <div v-else class="flex items-center space-x-2">
-              <span class="text-gray-400">未签</span>
+              <span class="text-gray-400">未做合同</span>
               <el-button :icon="Document" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
             </div>
           </el-table-column>

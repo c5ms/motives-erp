@@ -37,8 +37,8 @@ const stockTransferOrderApi = {
     return client.post<StockTransferOrderDto>(`stockTransferOrder.removeItem?orderId=${orderId}&scheduleId=${scheduleId}`);
   },
 
-  confirm(orderId: number) {
-    return client.post<StockTransferOrderDto>(`stockTransferOrder.confirm?orderId=${orderId}`);
+  confirm(orderId: number, command?: StockTransferOrderConfirmCommand) {
+    return client.post<StockTransferOrderDto>('stockTransferOrder.confirm?orderId=' + orderId, command ?? {});
   },
 
   revoke(orderId: number) {

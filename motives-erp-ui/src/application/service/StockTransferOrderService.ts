@@ -15,7 +15,7 @@ function canRevoke(order: StockTransferOrderDto) {
 }
 
 function canDelete(order: StockTransferOrderDto) {
-  return allTrue([isExisting(order?.id), isStatusEqual(order?.status, StockTransferOrderStatus.DRAFT)]);
+  return allTrue([isExisting(order?.id), isStatusIn(order?.status, [StockTransferOrderStatus.DRAFT, StockTransferOrderStatus.REVOKED])]);
 }
 
 export default {

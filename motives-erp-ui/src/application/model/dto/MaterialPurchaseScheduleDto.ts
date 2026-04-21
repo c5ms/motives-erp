@@ -25,7 +25,6 @@ export interface MaterialPurchaseScheduleDto {
   style?: Partial<StyleDto>;
   purchaseQuantity?: number;
   effectiveQty?: number;
-  shippedQty?: number;
   unitPrice?: number;
   currency?: string;
   purchaseAmount?: number;

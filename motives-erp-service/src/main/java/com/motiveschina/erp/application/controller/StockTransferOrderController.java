@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.StockTransferOrderConfirmCommand;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
@@ -78,10 +79,12 @@ public class StockTransferOrderController {
         return stockTransferOrderService.removeItem(orderId, scheduleId);
     }
 
-    @Operation(summary = "确认调拨单（扣减源库存并置为生效）")
+    @Operation(summary = "确认调拨单（扣减源库存、关联产线物料需求并置为生效）")
     @PostMapping("stockTransferOrder.confirm")
-    public StockTransferOrderDto confirm(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
-        return stockTransferOrderService.confirm(orderId);
+    public StockTransferOrderDto confirm(
+        @Parameter(description = "调拨单ID") @RequestParam Long orderId,
+        @RequestBody(required = false) StockTransferOrderConfirmCommand command) {
+        return stockTransferOrderService.confirm(orderId, command);
     }
 
     @Operation(summary = "撤销调拨单（回滚源库存并置为已撤销）")

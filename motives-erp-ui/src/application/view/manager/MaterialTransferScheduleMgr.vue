@@ -44,22 +44,15 @@
           <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
           <el-table-column label="调出位置" prop="originalFactory.shortName" width="120" show-overflow-tooltip />
           <el-table-column label="调入位置" prop="receiveFactory.shortName" width="120" show-overflow-tooltip />
-          <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="收料情况" v-slot="{ row }" width="180">
-            <div class="flex items-center space-x-2">
-              <progress-line :total="row.transferQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow />
-              <span class="text-xs whitespace-nowrap">{{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), { digits: 0 }) }}/{{ utils.formatter.number(row.transferQty, { digits: 0 }) }}</span>
-            </div>
-          </el-table-column>
+<el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
           <el-table-column label="调拨单" min-width="160" v-slot="{ row }">
             <stock-transfer-order-link v-if="row.stockTransferOrder?.id" :id="row.stockTransferOrder.id" :no="row.stockTransferOrder.no" />
             <div v-else class="flex items-center space-x-2">
-              <span class="text-gray-400">未入</span>
+              <span class="text-gray-400">未做调拨单</span>
               <el-button :icon="Document" link size="small" type="primary" @click="handleCreateTransferOrder(row)">做调拨单</el-button>
             </div>
           </el-table-column>
           <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
-          <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="80">
             <el-button :disabled="!MaterialTransferScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)" />
           </el-table-column>
@@ -85,8 +78,6 @@ import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
-import ProgressLine from '@/application/view/common/ProgressLine.vue';
-import utils from '@/framework/util/Utils.ts';
 import MaterialTransferScheduleService from '@/application/service/MaterialTransferScheduleService.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppGridParam from '@/framework/component/AppGridParam.vue';

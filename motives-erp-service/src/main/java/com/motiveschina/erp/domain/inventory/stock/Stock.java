@@ -184,6 +184,18 @@ public class Stock extends AbstractDomainRoot {
         AssertionUtils.must(quantity == null || quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
     }
 
+    /**
+     * 校验是否可锁定
+     * 场景：调拨计划创建前校验源库存
+     * 规则：locked=false 且 availableQty >= qty
+     */
+    public void validateCanLock(BigDecimal qty) {
+        AssertionUtils.must(!Boolean.TRUE.equals(this.locked), "库存已被整体锁定，无法调拨");
+        AssertionUtils.must(this.quantity != null && this.quantity.getAvailableQty() != null
+                && this.quantity.getAvailableQty().compareTo(qty) >= 0,
+            "库存可用数量不足，需要=" + qty + "，可用=" + (this.quantity != null ? this.quantity.getAvailableQty() : BigDecimal.ZERO));
+    }
+
     public static StockType toStockType(MaterialPurchasePurpose purpose) {
         if (purpose == null) {
             throw new IllegalArgumentException("物料用途不能为空");

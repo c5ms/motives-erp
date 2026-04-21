@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.converter.StockTransferOrderConverter;
+import com.motiveschina.erp.application.model.command.StockTransferOrderConfirmCommand;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
@@ -11,7 +12,9 @@ import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderReposito
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderStatus;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.application.manager.StockManager;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -26,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ public class StockTransferOrderService {
 
     private final StockTransferOrderRepository stockTransferOrderRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final FactoryRepository factoryRepository;
     private final StockTransferOrderConverter stockTransferOrderConverter;
     private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
@@ -70,7 +76,8 @@ public class StockTransferOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var order = stockTransferOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == StockTransferOrderStatus.DRAFT, "只有草稿状态的调拨单才能删除");
+        AssertionUtils.must(order.getStatus() == StockTransferOrderStatus.DRAFT || order.getStatus() == StockTransferOrderStatus.REVOKED,
+            "只有草稿或已撤销状态的调拨单才能删除");
         var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId());
         schedules.forEach(s -> s.setStockTransferOrder(null));
         materialTransferScheduleRepository.saveAll(schedules);
@@ -124,36 +131,56 @@ public class StockTransferOrderService {
     }
 
     /**
-     * 提交调拨单：扣减源库存并置为生效，同步调拨计划收料数量与状态。草稿或已撤销状态可提交。
+     * 提交调拨单：关联产线物料需求、扣减源库存、置为生效
+     * 场景：调拨单确认时执行
+     * 流程：校验状态 → 关联产线物料需求 → 执行出入库 → 更新状态
      */
     @Transactional(rollbackFor = Exception.class)
-    public StockTransferOrderDto confirm(Long orderId) {
+    public StockTransferOrderDto confirm(Long orderId, StockTransferOrderConfirmCommand command) {
         var order = stockTransferOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == StockTransferOrderStatus.DRAFT || order.getStatus() == StockTransferOrderStatus.REVOKED,
-            "只有草稿或已撤销状态的调拨单才能提交");
+        AssertionUtils.must(order.getStatus() == StockTransferOrderStatus.DRAFT || order.getStatus() == StockTransferOrderStatus.REVOKED, "只有草稿或已撤销状态的调拨单才能提交");
         var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(orderId);
         AssertionUtils.must(!schedules.isEmpty(), "请先添加调拨明细再提交");
+
+        AssertionUtils.must(command != null && command.getScheduleAllocations() != null && !command.getScheduleAllocations().isEmpty(), "调拨单确认必须指定产线物料需求");
+
+        var scheduleMap = schedules.stream()
+            .collect(Collectors.toMap(MaterialTransferSchedule::getId, Function.identity()));
+
+        for (var allocation : command.getScheduleAllocations()) {
+            AssertionUtils.must(allocation.getScheduleId() != null && allocation.getProductionMaterialRequestId() != null, "产线物料需求分配信息不完整");
+            var schedule = scheduleMap.get(allocation.getScheduleId());
+            AssertionUtils.must(schedule != null, "调拨计划不存在：scheduleId=" + allocation.getScheduleId());
+            var pmr = productionMaterialRequestRepository.findById(allocation.getProductionMaterialRequestId()).orElse(null);
+            AssertionUtils.must(pmr != null, "产线物料需求不存在：pmrId=" + allocation.getProductionMaterialRequestId());
+            schedule.setProductionMaterialRequest(pmr);
+        }
+
+        materialTransferScheduleRepository.saveAll(schedules);
+
         stockManager.confirmStockTransferOrder(order);
+
+        schedules.forEach(s -> s.setTransferStatus(MaterialTransferScheduleStatus.ORDER_EFFECTIVE));
+        materialTransferScheduleRepository.saveAll(schedules);
+
         order.setStatus(StockTransferOrderStatus.EFFECTIVE);
         stockTransferOrderRepository.save(order);
-
-        schedules.forEach(s -> {
-            s.setReceivedQty(s.getEffectiveQty());
-            s.setTransferStatus(MaterialTransferScheduleStatus.ORDER_EFFECTIVE);
-        });
-        materialTransferScheduleRepository.saveAll(schedules);
 
         return stockTransferOrderConverter.toDto(order);
     }
 
     /**
-     * 撤销调拨单：仅生效状态可撤销，回滚源库存扣减并将状态置为已撤销，调拨计划解绑并恢复待入单
+     * 撤销调拨单：回滚库存、回滚产线物料需求、置为已撤销
+     * 场景：调拨单撤销时执行
+     * 流程：回滚出入库和产线物料需求 → 更新状态
      */
     @Transactional(rollbackFor = Exception.class)
     public StockTransferOrderDto revoke(Long orderId) {
         var order = stockTransferOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == StockTransferOrderStatus.EFFECTIVE, "只有生效状态的调拨单才能撤销");
+
         stockManager.cancelStockTransferOrder(order);
+
         order.setStatus(StockTransferOrderStatus.REVOKED);
         stockTransferOrderRepository.save(order);
         return stockTransferOrderConverter.toDto(order);

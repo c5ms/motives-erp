@@ -40,11 +40,39 @@
       </app-panel>
       <stock-transfer-order-schedules v-if="orderDetail.data?.id" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder" />
     </div>
+
+    <el-dialog v-model="showProductionSelect" :close-on-click-modal="false" title="产线物料需求分配" width="1200px" align-center>
+      <div class="mb-2 text-gray-600">请为每条调拨计划选择对应的产线物料需求（可选）</div>
+      <el-table :data="productionAllocations" border height="400">
+        <el-table-column label="调拨计划ID" prop="scheduleId" width="100" align="center" />
+        <el-table-column label="物料" min-width="150" v-slot="{ row }">
+          <span>{{ row.material?.invoiceName ?? '-' }}</span>
+        </el-table-column>
+        <el-table-column label="大货订单" min-width="120" v-slot="{ row }">
+          <span>{{ row.bulkOrder?.no ?? '-' }}</span>
+        </el-table-column>
+        <el-table-column label="调入工厂" min-width="100" v-slot="{ row }">
+          <span>{{ row.receiveFactory?.shortName ?? '-' }}</span>
+        </el-table-column>
+        <el-table-column label="有效数量" prop="effectiveQty" width="100" align="right" />
+        <el-table-column label="产线物料需求" min-width="200" v-slot="{ row }">
+          <el-select v-model="row.productionMaterialRequestId" placeholder="请选择" clearable filterable>
+            <el-option v-for="pmr in row.availablePmrList" :key="pmr.id" :label="`${pmr.bulkOrder?.no ?? '-'} / ${pmr.factory?.shortName ?? '-'} (需求:${pmr.purchaseDemandQty}, 已收:${pmr.receivedQty ?? 0})`" :value="pmr.id" />
+          </el-select>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <div class="flex gap-2">
+          <el-button @click="showProductionSelect = false">取消</el-button>
+          <el-button type="primary" :loading="orderDetail.isWriting" @click="handleConfirmProductionSelect">确认提交</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft } from '@element-plus/icons-vue';
 import { get } from '@vueuse/core';
@@ -53,13 +81,26 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
+import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
 import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
+import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
+import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
 import StockTransferOrderSchedules from '@/application/view/domain/stock/StockTransferOrderSchedules.vue';
 import StockTransferOrderService from '@/application/service/StockTransferOrderService.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
+
+interface ProductionAllocationItem {
+  scheduleId: number;
+  material?: MaterialTransferScheduleDto['material'];
+  bulkOrder?: MaterialTransferScheduleDto['bulkOrder'];
+  receiveFactory?: MaterialTransferScheduleDto['receiveFactory'];
+  effectiveQty?: number;
+  productionMaterialRequestId?: number;
+  availablePmrList: ProductionMaterialRequestDto[];
+}
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ saved: []; deleted: []; revoked: [StockTransferOrderDto] }>();
@@ -68,6 +109,9 @@ const orderDetail = useDataDetail<StockTransferOrderDto>();
 const orderForm = useTemplateRef<FormInstance>('orderForm');
 
 const formDisabled = computed(() => !orderDetail.isEditing);
+
+const showProductionSelect = ref(false);
+const productionAllocations = ref<ProductionAllocationItem[]>([]);
 
 const permissions = {
   canStartEdit() {
@@ -117,11 +161,52 @@ const handleSaveOrder = async () => {
 
 const handleConfirm = async () => {
   if (!permissions.confirm()) return;
-  await notifier.messageConfirm('提交后将扣减源库存并置为生效，是否继续？');
   try {
     orderDetail.startWriting();
-    const updated = await stockTransferOrderApi.confirm(props.id);
+    const schedules = await stockTransferOrderApi.listSchedules(props.id);
+    if (!schedules || schedules.length === 0) {
+      notifier.messageError('请先添加调拨明细');
+      return;
+    }
+
+    productionAllocations.value = [];
+    for (const s of schedules) {
+      const pmrList: ProductionMaterialRequestDto[] = [];
+      if (s.id) {
+        try {
+          const pmrs = await materialTransferScheduleApi.queryAvailableProductionMaterialRequests(s.id);
+          if (pmrs) pmrList.push(...pmrs);
+        } catch { /* ignore */ }
+      }
+      productionAllocations.value.push({
+        scheduleId: s.id!,
+        material: s.material,
+        bulkOrder: s.bulkOrder,
+        receiveFactory: s.receiveFactory,
+        effectiveQty: s.effectiveQty,
+        productionMaterialRequestId: undefined,
+        availablePmrList: pmrList,
+      });
+    }
+
+    showProductionSelect.value = true;
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleConfirmProductionSelect = async () => {
+  try {
+    orderDetail.startWriting();
+    const command = {
+      scheduleAllocations: productionAllocations.value.map(a => ({
+        scheduleId: a.scheduleId,
+        productionMaterialRequestId: a.productionMaterialRequestId,
+      })),
+    };
+    const updated = await stockTransferOrderApi.confirm(props.id, command);
     orderDetail.merge(updated);
+    showProductionSelect.value = false;
     notifier.messageSuccess('调拨单已提交');
     emits('saved');
     await loadOrder();

@@ -19,6 +19,12 @@
       <el-table-column label="成分" prop="material.composition" min-width="100" />
       <el-table-column label="调出工厂" prop="originalFactory.shortName" width="120" />
       <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="120" />
+      <el-table-column label="产线物料需求" min-width="180" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">
+          {{ row.productionMaterialRequest.bulkOrderNo ?? '-' }} / {{ row.productionMaterialRequest.factory?.shortName ?? '-' }}
+        </span>
+        <span v-else class="text-gray-400">-</span>
+      </el-table-column>
       <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
       <el-table-column label="备注" prop="remark" min-width="120" />

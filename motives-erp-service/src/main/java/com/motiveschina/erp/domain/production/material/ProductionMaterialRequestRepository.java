@@ -57,4 +57,18 @@ public interface ProductionMaterialRequestRepository extends DomainRepository<Pr
         @Param("materialId") Long materialId,
         @Param("bulkOrderIds") List<Long> bulkOrderIds);
 
+    /**
+     * 查询匹配的产线物料需求（工厂 + 物料 + 订单）
+     * 场景：调拨单确认时匹配产线物料需求
+     */
+    @Query("SELECT r FROM ProductionMaterialRequest r " +
+           "WHERE r.factory.id = :factoryId " +
+           "AND r.material.id = :materialId " +
+           "AND r.bulkOrder.id = :bulkOrderId " +
+           "ORDER BY r.id ASC")
+    List<ProductionMaterialRequest> findByFactoryIdAndMaterialIdAndBulkOrderId(
+        @Param("factoryId") Long factoryId,
+        @Param("materialId") Long materialId,
+        @Param("bulkOrderId") Long bulkOrderId);
+
 }

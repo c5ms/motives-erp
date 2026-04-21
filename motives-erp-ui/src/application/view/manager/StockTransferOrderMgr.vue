@@ -69,7 +69,7 @@
 <script lang="ts" setup>
 import { onMounted, useTemplateRef } from 'vue';
 import type { FormInstance, FormRules } from 'element-plus';
-import { Check, CircleCheck, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Check, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';

@@ -26,8 +26,10 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import cn.hutool.core.util.NumberUtil;
 
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -50,6 +52,7 @@ public class StockManager {
     private final StockTransactionRepository stockTransactionRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
 
     // ==================== 库存整理 ====================
 
@@ -162,12 +165,53 @@ public class StockManager {
     // ==================== 库存调拨 ====================
 
     /**
+     * 为调拨计划锁定源库存
+     * 场景：调拨计划创建时锁定源库存，防止重复调拨
+     * 流程：校验库存可锁定 → 锁定数量 → 保存库存
+     * 业务规则：locked=false 且 availableQty >= transferQty
+     */
+    public void lockForTransfer(MaterialTransferSchedule schedule) {
+        if (schedule == null || schedule.getStockId() == null || schedule.getTransferQty() == null) {
+            return;
+        }
+        var stock = stockRepository.require(schedule.getStockId());
+        var lockQty = schedule.getTransferQty();
+        stock.validateCanLock(lockQty);
+        stock.getQuantity().lock(lockQty);
+        stockRepository.save(stock);
+    }
+
+    /**
+     * 解锁调拨计划锁定的源库存
+     * 场景：调拨计划删除或撤销时解锁源库存
+     * 流程：解锁数量 → 保存库存
+     */
+    public void unlockTransfer(MaterialTransferSchedule schedule) {
+        if (schedule == null || schedule.getStockId() == null || schedule.getTransferQty() == null) {
+            return;
+        }
+        var stock = stockRepository.findById(schedule.getStockId()).orElse(null);
+        if (stock == null || stock.getQuantity() == null) {
+            return;
+        }
+        var unlockQty = schedule.getTransferQty();
+        stock.getQuantity().unlock(unlockQty);
+        stockRepository.save(stock);
+    }
+
+    /**
      * 确认调拨单
      * <p>
-     * 场景：调拨单确认时，执行所有调拨计划
+     * 场景：调拨单确认时，执行所有调拨计划（库存出入库 + 产线物料分配）
      * <br>
-     * 流程：遍历调拨计划 → 执行单笔调拨
+     * 流程：遍历调拨计划 → 库存出入库 → 产线物料分配
      * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>每条调拨计划必须已关联产线物料需求</li>
+     *   <li>产线物料需求的 receivedQty 累加不超过 purchaseDemandQty</li>
+     * </ul>
      */
     public void confirmStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
@@ -177,25 +221,43 @@ public class StockManager {
         if (CollectionUtils.isEmpty(schedules)) {
             return;
         }
-        for (MaterialTransferSchedule materialTransfer : schedules) {
-            if (materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
-                || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
+
+        for (MaterialTransferSchedule schedule : schedules) {
+            if (schedule.getStockId() == null || schedule.getTransferQty() == null
+                || schedule.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-            confirmTransfer(materialTransfer);
+
+            confirmTransfer(schedule);
+
+            var pmr = schedule.getProductionMaterialRequest();
+            AssertionUtils.must(pmr != null, "调拨计划必须关联产线物料需求");
+
+            var effectiveQty = schedule.getEffectiveQty() != null ? schedule.getEffectiveQty() : BigDecimal.ZERO;
+            var currentReceived = pmr.getReceivedQty() != null ? pmr.getReceivedQty() : BigDecimal.ZERO;
+            var demandQty = pmr.getPurchaseDemandQty() != null ? pmr.getPurchaseDemandQty() : BigDecimal.ZERO;
+
+            AssertionUtils.must(currentReceived.add(effectiveQty).compareTo(demandQty) <= 0,
+                "产线物料需求已收数量超出需求数量");
+
+            pmr.setReceivedQty(currentReceived.add(effectiveQty));
+            productionMaterialRequestRepository.save(pmr);
         }
     }
 
     /**
      * 撤销调拨单
      * <p>
-     * 场景：调拨单撤销时，删除所有出库和入库交易
+     * 场景：调拨单撤销时，删除所有出库和入库交易，回滚产线物料需求
      * </p>
      */
     public void cancelStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
         }
+
+        var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(stockTransferOrder.getId());
+
         var outLogs = stockTransactionRepository.findByDirectionAndBizAndStockTransferOrder_Id(
             StockTransactionType.OUT, StockTransactionBiz.MATERIAL_TRANSFER, stockTransferOrder.getId());
         for (StockTransaction tx : outLogs) {
@@ -209,8 +271,23 @@ public class StockManager {
             var stock = stockRepository.require(tx.getStock().getId());
             stockTransactionRepository.delete(tx);
             tidyStock(stock);
-
         }
+
+        for (var schedule : schedules) {
+            if (schedule.getProductionMaterialRequest() != null) {
+                var pmr = schedule.getProductionMaterialRequest();
+                var effectiveQty = schedule.getEffectiveQty() != null ? schedule.getEffectiveQty() : BigDecimal.ZERO;
+                var currentReceived = pmr.getReceivedQty() != null ? pmr.getReceivedQty() : BigDecimal.ZERO;
+                pmr.setReceivedQty(currentReceived.subtract(effectiveQty));
+                productionMaterialRequestRepository.save(pmr);
+                schedule.setProductionMaterialRequest(null);
+            }
+            schedule.setStockTransferOrder(null);
+            schedule.setTransferStatus(MaterialTransferScheduleStatus.ORDER_PENDING);
+            lockForTransfer(schedule);
+        }
+
+        materialTransferScheduleRepository.saveAll(schedules);
     }
 
     /**

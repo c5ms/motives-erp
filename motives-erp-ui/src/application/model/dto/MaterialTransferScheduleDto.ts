@@ -21,7 +21,6 @@ export interface MaterialTransferScheduleDto {
   stockId?: number | null;
   transferQty?: number;
   effectiveQty?: number;
-  receivedQty?: number;
   transferStatus?: string;
   originalFactoryId?: number;
   originalFactory?: Partial<FactoryDto>;
@@ -31,6 +30,16 @@ export interface MaterialTransferScheduleDto {
     id: number;
     no?: string;
     status?: string;
+  };
+  productionMaterialRequestId?: number;
+  productionMaterialRequest?: {
+    id: number;
+    scheduleId?: number;
+    factoryId?: number;
+    bulkOrderId?: number;
+    materialId?: number;
+    purchaseDemandQty?: number;
+    receivedQty?: number;
   };
   currency?: string;
   unitPrice?: number;

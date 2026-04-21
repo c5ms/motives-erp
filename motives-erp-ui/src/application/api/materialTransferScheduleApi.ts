@@ -1,5 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
+import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
 import type { MaterialTransferScheduleQuery } from '@/application/model/query/MaterialTransferScheduleQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -22,6 +23,10 @@ const materialTransferScheduleApi = {
 
   queryAvailableForTransferOrder(params: MaterialTransferScheduleQuery, page: PageQuery) {
     return client.get<PageResult<MaterialTransferScheduleDto>>('materialTransferSchedule.queryAvailableForTransferOrder', { ...params, ...page });
+  },
+
+  queryAvailableProductionMaterialRequests(scheduleId: number) {
+    return client.get<ProductionMaterialRequestDto[]>(`materialTransferSchedule.queryAvailableProductionMaterialRequests?scheduleId=${scheduleId}`);
   },
 };
 

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferScheduleQuery;
 import com.motiveschina.erp.application.service.MaterialTransferScheduleService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -28,7 +29,7 @@ public class MaterialTransferScheduleController {
     @Operation(summary = "分页查询")
     @GetMapping("materialTransferSchedule.query")
     public PageResult<MaterialTransferScheduleDto> query(@ParameterObject MaterialTransferScheduleQuery query,
-                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialTransferScheduleService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
@@ -60,6 +61,13 @@ public class MaterialTransferScheduleController {
                                                                           @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialTransferScheduleService.queryAvailableForTransferOrder(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "查询调拨计划可关联的产线物料需求")
+    @GetMapping("materialTransferSchedule.queryAvailableProductionMaterialRequests")
+    public List<ProductionMaterialRequestDto> queryAvailableProductionMaterialRequests(
+        @Parameter(description = "调拨计划ID") @RequestParam Long scheduleId) {
+        return materialTransferScheduleService.queryAvailableProductionMaterialRequests(scheduleId);
     }
 
 }
