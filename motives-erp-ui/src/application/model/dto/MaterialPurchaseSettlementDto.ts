@@ -1,7 +1,7 @@
-import type { MaterialPurchaseReceiptVo } from "./MaterialPurchaseReceiptVo";
-import type { MaterialPurchaseReceiptItemDto } from "./MaterialPurchaseReceiptItemDto";
-import type { MaterialPurchaseContractFeeDto } from "./MaterialPurchaseContractFeeDto";
-import type { MaterialPurchaseSettlementFeeDto } from "./MaterialPurchaseSettlementFeeDto";
+import type { MaterialPurchaseReceiptVo } from './MaterialPurchaseReceiptVo';
+import type { MaterialPurchaseReceiptItemDto } from './MaterialPurchaseReceiptItemDto';
+import type { MaterialPurchaseContractFeeDto } from './MaterialPurchaseContractFeeDto';
+import type { MaterialPurchaseSettlementFeeDto } from './MaterialPurchaseSettlementFeeDto';
 
 export interface SettlementReceiptGroupDto {
   receipt: MaterialPurchaseReceiptVo;

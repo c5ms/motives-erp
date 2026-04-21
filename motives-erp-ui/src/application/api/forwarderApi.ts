@@ -1,15 +1,15 @@
-import client from "@/framework/util/apiClient.ts";
-import type { ForwarderQuery } from "@/application/model/query/ForwarderQuery"
-import type { ForwarderDto } from "@/application/model/dto/ForwarderDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { ForwarderQuery } from '@/application/model/query/ForwarderQuery';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const forwarderApi = {
   query(params: ForwarderQuery, page: PageQuery) {
-    return client.get<PageResult<ForwarderDto>>("forwarder.query", { ...params, ...page });
+    return client.get<PageResult<ForwarderDto>>('forwarder.query', { ...params, ...page });
   },
 
   search(keyword: string) {
-    return client.get<PageResult<ForwarderDto>>("forwarder.search", { keyword: keyword || "" });
+    return client.get<PageResult<ForwarderDto>>('forwarder.search', { keyword: keyword || '' });
   },
 
   getById(id: number) {
@@ -17,7 +17,7 @@ const forwarderApi = {
   },
 
   save(forwarder: ForwarderDto) {
-    return client.post<ForwarderDto>("forwarder.save", forwarder);
+    return client.post<ForwarderDto>('forwarder.save', forwarder);
   },
 
   delete(id: number) {

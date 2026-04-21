@@ -9,61 +9,43 @@
     </template>
     <el-form ref="formRef" :disabled="!isEditing" :model="form" class="pt-3 pr-6 grid grid-cols-3" label-width="7em">
       <el-form-item label="结算人" prop="settler">
-        <el-input
-          v-model.trim="form.settler"
-          clearable
-          maxlength="30"
-          placeholder="请输入结算人"
-        />
+        <el-input v-model.trim="form.settler" clearable maxlength="30" placeholder="请输入结算人" />
       </el-form-item>
       <el-form-item label="结算日期" prop="settlementDate">
-        <el-date-picker
-          v-model="form.settlementDate"
-          type="date"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
-          placeholder="请选择结算日期"
-        />
+        <el-date-picker v-model="form.settlementDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择结算日期" />
       </el-form-item>
       <el-form-item label="备注" prop="remark" class="col-span-3">
-        <el-input
-          v-model.trim="form.remark"
-          clearable
-          maxlength="500"
-          placeholder="请输入备注"
-        />
+        <el-input v-model.trim="form.remark" clearable maxlength="500" placeholder="请输入备注" />
       </el-form-item>
       <el-form-item label="开票备注" prop="invoiceRemark" class="col-span-3">
-        <el-input
-          v-model.trim="form.invoiceRemark"
-          clearable
-          maxlength="500"
-          placeholder="请输入开票备注（用于生成开票通知单）"
-        />
+        <el-input v-model.trim="form.invoiceRemark" clearable maxlength="500" placeholder="请输入开票备注（用于生成开票通知单）" />
       </el-form-item>
     </el-form>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, useTemplateRef } from "vue";
-import { Back, Check, Document, Edit } from "@element-plus/icons-vue";
-import type { FormInstance } from "element-plus";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import productionSettlementApi from "@/application/api/productionSettlementApi";
-import Notifier from "@/framework/util/Notifier";
-import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
-import { get } from "@vueuse/core";
-import dayjs from "dayjs";
+import { ref, watch, useTemplateRef } from 'vue';
+import { Back, Check, Document, Edit } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import productionSettlementApi from '@/application/api/productionSettlementApi';
+import Notifier from '@/framework/util/Notifier';
+import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
+import { get } from '@vueuse/core';
+import dayjs from 'dayjs';
 
-const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementDto;
-  canEdit: boolean;
-}>(), {
-  settlement: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    settlement?: ProductionSettlementDto;
+    canEdit: boolean;
+  }>(),
+  {
+    settlement: undefined,
+  },
+);
 
-const emits = defineEmits<{ (e: "changed"): void }>();
+const emits = defineEmits<{ (e: 'changed'): void }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const isEditing = ref(false);
@@ -73,10 +55,10 @@ const buildFormFromProps = () => {
   const s = props.settlement;
   const isCreate = !s?.settler && !s?.settlementDate && !s?.remark;
   return {
-    settler: s?.settler ?? "",
-    settlementDate: isCreate ? (s?.settlementDate || dayjs().format("YYYY-MM-DD")) : s?.settlementDate ?? "",
-    remark: s?.remark ?? "",
-    invoiceRemark: s?.invoiceRemark ?? "",
+    settler: s?.settler ?? '',
+    settlementDate: isCreate ? s?.settlementDate || dayjs().format('YYYY-MM-DD') : (s?.settlementDate ?? ''),
+    remark: s?.remark ?? '',
+    invoiceRemark: s?.invoiceRemark ?? '',
   };
 };
 
@@ -86,7 +68,7 @@ const didAutoStartEdit = ref(false);
 
 watch(
   () => props.settlement,
-  (s) => {
+  s => {
     form.value = buildFormFromProps();
     originalForm.value = { ...form.value };
 
@@ -96,7 +78,7 @@ watch(
       didAutoStartEdit.value = true;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const startEdit = () => {
@@ -122,9 +104,9 @@ const handleSave = async () => {
       remark: form.value.remark,
       invoiceRemark: form.value.invoiceRemark,
     } as ProductionSettlementDto);
-    Notifier.messageSuccess("结算信息已保存");
+    Notifier.messageSuccess('结算信息已保存');
     isEditing.value = false;
-    emits("changed");
+    emits('changed');
   } finally {
     saving.value = false;
   }

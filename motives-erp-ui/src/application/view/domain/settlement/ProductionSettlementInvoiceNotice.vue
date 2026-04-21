@@ -7,110 +7,110 @@
       <div ref="printRootRef" class="invoice-notice-content">
         <table class="w-full border-collapse table-fixed text-xs text-black">
           <colgroup>
-            <col class="w-[9em]"/>
-            <col/>
-            <col class="w-[9em]"/>
-            <col/>
+            <col class="w-[9em]" />
+            <col />
+            <col class="w-[9em]" />
+            <col />
           </colgroup>
           <tbody>
-          <tr>
-            <td class="border border-black text-center text-base font-bold py-2" colspan="4">开票通知单</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">需方：</td>
-            <td class="border border-black px-1 py-1">{{ notice.header.buyerName }}</td>
-            <td class="border border-black px-1 py-1">供方：</td>
-            <td class="border border-black px-1 py-1">{{ notice.header.supplierName }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">结算单号：</td>
-            <td class="border border-black px-1 py-1">{{ notice.header.settlementNo }}</td>
-            <td class="border border-black px-1 py-1">加工合同号：</td>
-            <td class="border border-black px-1 py-1">{{ notice.header.contractNo }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black text-center font-semibold px-1 py-1" colspan="2">开票信息</td>
-            <td class="border border-black text-center font-semibold px-1 py-1" colspan="2">开票备注</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">名称：</td>
-            <td class="border border-black px-1 py-1">{{ notice.billing.name }}</td>
-            <td class="border border-black px-1 py-1 align-top min-h-[72px] whitespace-pre-wrap" colspan="2" rowspan="4">{{ notice.noticeRemark }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">纳税识别号：</td>
-            <td class="border border-black px-1 py-1">{{ notice.billing.taxId }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">地址、电话：</td>
-            <td class="border border-black px-1 py-1">{{ notice.billing.addressPhone }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1">开户行及账号：</td>
-            <td class="border border-black px-1 py-1">{{ notice.billing.bankAccount }}</td>
-          </tr>
+            <tr>
+              <td class="border border-black text-center text-base font-bold py-2" colspan="4">开票通知单</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">需方：</td>
+              <td class="border border-black px-1 py-1">{{ notice.header.buyerName }}</td>
+              <td class="border border-black px-1 py-1">供方：</td>
+              <td class="border border-black px-1 py-1">{{ notice.header.supplierName }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">结算单号：</td>
+              <td class="border border-black px-1 py-1">{{ notice.header.settlementNo }}</td>
+              <td class="border border-black px-1 py-1">加工合同号：</td>
+              <td class="border border-black px-1 py-1">{{ notice.header.contractNo }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black text-center font-semibold px-1 py-1" colspan="2">开票信息</td>
+              <td class="border border-black text-center font-semibold px-1 py-1" colspan="2">开票备注</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">名称：</td>
+              <td class="border border-black px-1 py-1">{{ notice.billing.name }}</td>
+              <td class="border border-black px-1 py-1 align-top min-h-[72px] whitespace-pre-wrap" colspan="2" rowspan="4">{{ notice.noticeRemark }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">纳税识别号：</td>
+              <td class="border border-black px-1 py-1">{{ notice.billing.taxId }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">地址、电话：</td>
+              <td class="border border-black px-1 py-1">{{ notice.billing.addressPhone }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1">开户行及账号：</td>
+              <td class="border border-black px-1 py-1">{{ notice.billing.bankAccount }}</td>
+            </tr>
           </tbody>
         </table>
 
         <table class="w-full border-collapse table-fixed text-xs text-black mt-2">
           <thead>
-          <tr class="header-row">
-            <th class="border border-black px-1 py-1 font-semibold text-center">出货单号</th>
-            <th class="border border-black px-1 py-1 font-semibold text-center">出货日期</th>
-            <th class="border border-black px-1 py-1 font-semibold text-center">数量</th>
-            <th class="border border-black px-1 py-1 font-semibold text-right">结算单价(含税)</th>
-            <th class="border border-black px-1 py-1 font-semibold text-right">结算金额(含税)</th>
-            <th class="border border-black px-1 py-1 font-semibold text-right">扣补款</th>
-            <th class="border border-black px-1 py-1 font-semibold text-right">发票单价(含税)</th>
-          </tr>
+            <tr class="header-row">
+              <th class="border border-black px-1 py-1 font-semibold text-center">出货单号</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">出货日期</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">数量</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">结算单价(含税)</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">结算金额(含税)</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">扣补款</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">发票单价(含税)</th>
+            </tr>
           </thead>
           <tbody>
-          <tr v-for="(row, idx) in notice.shipmentRows" :key="'s' + idx">
-            <td class="border border-black px-1 py-1 wrap-break-word">{{ row.shipmentNo }}</td>
-            <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.shipDate }}</td>
-            <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.shipQuantity) }}</td>
-            <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtPrice(row.settledUnitPrice) }}</td>
-            <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtMoney(row.settledAmount) }}</td>
-            <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtMoney(row.totalFeeAmount) }}</td>
-            <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtPrice(row.invoiceUnitPrice) }}</td>
-          </tr>
-          <tr v-if="!notice.shipmentRows.length">
-            <td class="border border-black text-center text-gray-500 py-3" colspan="7">暂无出货单</td>
-          </tr>
-          <tr class="font-semibold">
-            <td class="border border-black px-1 py-1" colspan="2">合计</td>
-            <td class="border border-black px-1 py-1 text-right">{{ fmtNum(notice.totalShipQuantity) }}</td>
-            <td class="border border-black px-1 py-1 text-right"/>
-            <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(notice.totalSettledAmount) }}</td>
-            <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(notice.totalFeeAmount) }}</td>
-            <td class="border border-black px-1 py-1 text-right"/>
-          </tr>
+            <tr v-for="(row, idx) in notice.shipmentRows" :key="'s' + idx">
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ row.shipmentNo }}</td>
+              <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.shipDate }}</td>
+              <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.shipQuantity) }}</td>
+              <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtPrice(row.settledUnitPrice) }}</td>
+              <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtMoney(row.settledAmount) }}</td>
+              <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtMoney(row.totalFeeAmount) }}</td>
+              <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtPrice(row.invoiceUnitPrice) }}</td>
+            </tr>
+            <tr v-if="!notice.shipmentRows.length">
+              <td class="border border-black text-center text-gray-500 py-3" colspan="7">暂无出货单</td>
+            </tr>
+            <tr class="font-semibold">
+              <td class="border border-black px-1 py-1" colspan="2">合计</td>
+              <td class="border border-black px-1 py-1 text-right">{{ fmtNum(notice.totalShipQuantity) }}</td>
+              <td class="border border-black px-1 py-1 text-right" />
+              <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(notice.totalSettledAmount) }}</td>
+              <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(notice.totalFeeAmount) }}</td>
+              <td class="border border-black px-1 py-1 text-right" />
+            </tr>
           </tbody>
         </table>
 
         <div class="section-title mt-3">扣补款明细</div>
         <table class="w-full border-collapse table-fixed text-xs text-black">
           <thead>
-          <tr class="header-row">
-            <th class="border border-black px-1 py-1 font-semibold text-center">费用类型</th>
-            <th class="border border-black px-1 py-1 font-semibold text-right">金额</th>
-            <th class="border border-black px-1 py-1 font-semibold text-center">备注</th>
-          </tr>
+            <tr class="header-row">
+              <th class="border border-black px-1 py-1 font-semibold text-center">费用类型</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">金额</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">备注</th>
+            </tr>
           </thead>
           <tbody>
-          <tr v-for="(row, idx) in notice.feeRows" :key="'f' + idx">
-            <td class="border border-black px-1 py-1 wrap-break-word">{{ feeLabel(row.feeType) }}</td>
-            <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(row.amount) }}</td>
-            <td class="border border-black px-1 py-1 wrap-break-word">{{ row.remark || '-' }}</td>
-          </tr>
-          <tr v-if="!notice.feeRows.length">
-            <td class="border border-black text-center text-gray-500 py-3" colspan="3">暂无扣补款</td>
-          </tr>
-          <tr class="summary-row">
-            <td class="border border-black px-2 py-1.5 font-bold text-center">合计 ({{ notice.feeRows.length }} 条)</td>
-            <td class="border border-black px-2 py-1.5 text-right font-bold">{{ fmtMoney(notice.totalFeeAmount) }}</td>
-            <td class="border border-black px-2 py-1.5 text-center">-</td>
-          </tr>
+            <tr v-for="(row, idx) in notice.feeRows" :key="'f' + idx">
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ feeLabel(row.feeType) }}</td>
+              <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(row.amount) }}</td>
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ row.remark || '-' }}</td>
+            </tr>
+            <tr v-if="!notice.feeRows.length">
+              <td class="border border-black text-center text-gray-500 py-3" colspan="3">暂无扣补款</td>
+            </tr>
+            <tr class="summary-row">
+              <td class="border border-black px-2 py-1.5 font-bold text-center">合计 ({{ notice.feeRows.length }} 条)</td>
+              <td class="border border-black px-2 py-1.5 text-right font-bold">{{ fmtMoney(notice.totalFeeAmount) }}</td>
+              <td class="border border-black px-2 py-1.5 text-center">-</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -119,44 +119,44 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRef, watch } from "vue";
-import { Tickets } from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import productionSettlementApi from "@/application/api/productionSettlementApi";
-import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
-import type { ProductionSettlementNoticeDto } from "@/application/model/dto/ProductionSettlementNoticeDto";
-import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
-import utils from "@/framework/util/Utils";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import Notifier from "@/framework/util/Notifier";
+import { computed, ref, toRef, watch } from 'vue';
+import { Tickets } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import productionSettlementApi from '@/application/api/productionSettlementApi';
+import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { ProductionSettlementNoticeDto } from '@/application/model/dto/ProductionSettlementNoticeDto';
+import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
+import utils from '@/framework/util/Utils';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import Notifier from '@/framework/util/Notifier';
 
-const props = withDefaults(defineProps<{
-  settlement?: ProductionSettlementDto;
-}>(), {
-  settlement: undefined,
-});
+const props = withDefaults(
+  defineProps<{
+    settlement?: ProductionSettlementDto;
+  }>(),
+  {
+    settlement: undefined,
+  },
+);
 
 const settlement = toRef(props, 'settlement');
 const loading = ref(false);
 const shipments = ref<BulkShipmentDto[]>([]);
 const printRootRef = ref<HTMLElement | null>(null);
 
-const n = (v: unknown): number => (typeof v === "number" && !Number.isNaN(v) ? v : 0);
-const s = (v: unknown): string => (v == null ? "" : String(v));
+const n = (v: unknown): number => (typeof v === 'number' && !Number.isNaN(v) ? v : 0);
+const s = (v: unknown): string => (v == null ? '' : String(v));
 
-const buildNotice = (
-  settlement: ProductionSettlementDto,
-  shipments: BulkShipmentDto[]
-): ProductionSettlementNoticeDto => {
+const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkShipmentDto[]): ProductionSettlementNoticeDto => {
   const company = settlement.company;
   const buyerName = s(company?.name);
   const supplierName = s(settlement.productionFactory?.shortName ?? settlement.productionFactory?.name);
 
   const billingName = s(company?.name);
   const taxId = s(company?.unifiedCode);
-  const addressPhone = [company?.address, company?.phone].filter(Boolean).join(" ").trim();
-  const bankAccount = [company?.bankName, company?.bankAccount].filter(Boolean).join(" ").trim();
+  const addressPhone = [company?.address, company?.phone].filter(Boolean).join(' ').trim();
+  const bankAccount = [company?.bankName, company?.bankAccount].filter(Boolean).join(' ').trim();
 
   const header = {
     buyerName,
@@ -172,7 +172,7 @@ const buildNotice = (
     bankAccount,
   };
 
-  const shipmentRows = shipments.map((sh) => ({
+  const shipmentRows = shipments.map(sh => ({
     shipmentNo: s(sh.no),
     shipDate: sh.shipDate ? utils.formatter.date(sh.shipDate) : '',
     shipQuantity: n(sh.shipQuantity),
@@ -186,15 +186,15 @@ const buildNotice = (
   const totalSettledAmount = shipmentRows.reduce((sum, r) => sum + n(r.settledAmount), 0);
   const totalFeeAmount = shipmentRows.reduce((sum, r) => sum + n(r.totalFeeAmount), 0);
 
-  const feeRows = shipments.flatMap((sh) =>
-    (sh.fees ?? []).map((f) => ({
+  const feeRows = shipments.flatMap(sh =>
+    (sh.fees ?? []).map(f => ({
       feeType: s(f.feeType),
       amount: n(f.amount),
       remark: s(f.remark),
-    }))
+    })),
   );
 
-  const noticeRemark = s(settlement.contract?.no) + (settlement.invoiceRemark ? "\n" + s(settlement.invoiceRemark) : "");
+  const noticeRemark = s(settlement.contract?.no) + (settlement.invoiceRemark ? '\n' + s(settlement.invoiceRemark) : '');
 
   return {
     header,
@@ -208,9 +208,7 @@ const buildNotice = (
   };
 };
 
-const notice = computed<ProductionSettlementNoticeDto | null>(() =>
-  settlement.value ? buildNotice(settlement.value, shipments.value) : null
-);
+const notice = computed<ProductionSettlementNoticeDto | null>(() => (settlement.value ? buildNotice(settlement.value, shipments.value) : null));
 
 watch(
   () => [settlement.value?.id, settlement.value?.version] as const,
@@ -228,7 +226,7 @@ watch(
       loading.value = false;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const fmtNum = (v: number) => utils.formatter.number(v, { digits: 2 });
@@ -245,12 +243,12 @@ const handlePrint = async () => {
   if (!el) return;
   const html = el.outerHTML;
   const res = await HtmlPrintUtil.printHtml(html, {
-    title: `开票通知单-${notice.value?.header.settlementNo ?? ""}`,
+    title: `开票通知单-${notice.value?.header.settlementNo ?? ''}`,
     customStyles: `${PS_PRINT_BASE}${PS_PRINT_RULES}`,
     autoPrint: false,
     autoClose: true,
-    margin: "5mm",
-    orientation: "portrait",
+    margin: '5mm',
+    orientation: 'portrait',
     useCurrentPageCss: false,
   });
   if (!res.success && res.message) Notifier.messageError(res.message);

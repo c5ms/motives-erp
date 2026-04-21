@@ -1,6 +1,6 @@
-import type { SampleOrderDeliveryDto } from "@/application/model/dto/SampleOrderDeliveryDto"
-import SampleOrderDeliveryStatus from "@/application/model/enums/SampleOrderDeliveryStatus.ts";
-import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
+import type { SampleOrderDeliveryDto } from '@/application/model/dto/SampleOrderDeliveryDto';
+import SampleOrderDeliveryStatus from '@/application/model/enums/SampleOrderDeliveryStatus.ts';
+import { allTrue, isExisting, isStatusEqual } from '@/framework/util/Checks.ts';
 
 function canDelete(delivery: SampleOrderDeliveryDto) {
   return allTrue([isExisting(delivery?.id), isStatusEqual(delivery?.status, SampleOrderDeliveryStatus.DRAFT.name)]);

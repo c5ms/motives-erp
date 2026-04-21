@@ -8,12 +8,12 @@
       <el-descriptions :column="2" border>
         <el-descriptions-item :span="2" label="采购单号">{{ orderDetail.data.no || '-' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="orderDetail.data.status"/>
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="orderDetail.data.status" />
         </el-descriptions-item>
         <el-descriptions-item label="客户">{{ orderDetail.data.customer?.shortName || orderDetail.data.customer?.name || '-' }}</el-descriptions-item>
         <el-descriptions-item label="款式">{{ orderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="物料类型">
-          <app-dict-render :dictionary="bizDictionary.MaterialCategory" :value="orderDetail.data.category"/>
+          <app-dict-render :dictionary="bizDictionary.MaterialCategory" :value="orderDetail.data.category" />
         </el-descriptions-item>
         <el-descriptions-item label="计划工厂">{{ orderDetail.data.planFactory?.shortName || orderDetail.data.planFactory?.name || '-' }}</el-descriptions-item>
         <el-descriptions-item label="计划手册">{{ orderDetail.data.planEmlHead?.no || '-' }}</el-descriptions-item>
@@ -25,10 +25,10 @@
       <div v-if="orderDetail.data.items?.length" class="mt-4">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300 pb-1">采购明细</div>
         <el-table :data="orderDetail.data.items" border>
-          <el-table-column label="物料" prop="material.invoiceName" min-width="150" show-overflow-tooltip/>
-          <el-table-column label="供应商" prop="supplier.shortName" min-width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="数量" prop="quantity" width="100"/>
-          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip/>
+          <el-table-column label="物料" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
+          <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="数量" prop="quantity" width="100" />
+          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip />
         </el-table>
       </div>
     </div>
@@ -37,15 +37,15 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
-import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto";
-import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppWindow from "@/framework/component/AppWindow.vue";
+import { computed, ref, watch } from 'vue';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto';
+import materialPurchaseOrderApi from '@/application/api/materialPurchaseOrderApi.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import AppWindow from '@/framework/component/AppWindow.vue';
 
 const props = defineProps<{
   no?: string;
@@ -54,8 +54,7 @@ const props = defineProps<{
 const showDialog = ref(false);
 const orderDetail = useDataDetail<MaterialPurchaseOrderDto>();
 
-const dialogTitle = computed(() =>
-  orderDetail.data?.no ? `采购单详情 - ${orderDetail.data.no}` : "采购单详情");
+const dialogTitle = computed(() => (orderDetail.data?.no ? `采购单详情 - ${orderDetail.data.no}` : '采购单详情'));
 
 const loadOrder = async () => {
   if (!props.no) return;
@@ -68,7 +67,7 @@ const loadOrder = async () => {
   }
 };
 
-watch(showDialog, (newVal) => {
+watch(showDialog, newVal => {
   if (newVal) loadOrder();
 });
 </script>

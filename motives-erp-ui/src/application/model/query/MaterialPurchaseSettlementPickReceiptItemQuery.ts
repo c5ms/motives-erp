@@ -6,4 +6,3 @@ export interface MaterialPurchaseSettlementPickReceiptItemQuery {
   materialKeyword?: string;
   excludeItemIds?: number[];
 }
-

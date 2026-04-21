@@ -1,14 +1,14 @@
-import authApi from "@/application/api/authApi.ts";
+import authApi from '@/application/api/authApi.ts';
 
 export async function redirectToLogin() {
-  const setting = await authApi.getDingLoginSetting()
+  const setting = await authApi.getDingLoginSetting();
   window.location.href = setting.url!;
-  window.open(setting.url, "_self")
+  window.open(setting.url, '_self');
 }
 
 export function getDingLoginCode(): string {
   const url = new URL(window.location.href);
-  return url.searchParams.get('code') as string
+  return url.searchParams.get('code') as string;
 }
 
 export function isDingLoginProcessing() {
@@ -30,5 +30,5 @@ export default {
   redirectToLogin,
   getDingLoginCode,
   isDingLoginProcessing,
-  afterLogin
+  afterLogin,
 };

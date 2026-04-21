@@ -1,9 +1,9 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialTypeDto } from "@/application/model/dto/MaterialTypeDto";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialTypeDto } from '@/application/model/dto/MaterialTypeDto';
 
 const materialTypeApi = {
   listAll() {
-    return client.get<MaterialTypeDto[]>("materialType.listAll");
+    return client.get<MaterialTypeDto[]>('materialType.listAll');
   },
 
   getById(id: number) {
@@ -11,7 +11,7 @@ const materialTypeApi = {
   },
 
   save(materialType: MaterialTypeDto) {
-    return client.post<MaterialTypeDto>("materialType.save", materialType);
+    return client.post<MaterialTypeDto>('materialType.save', materialType);
   },
 
   delete(id: number) {

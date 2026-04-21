@@ -19,26 +19,26 @@
       </div>
     </template>
     <template #suffix>
-      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true"/>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
   </el-autocomplete>
-  <bulk-order-select-window v-model="showSelectWindow" @change="select"/>
+  <bulk-order-select-window v-model="showSelectWindow" @change="select" />
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import { Search } from "@element-plus/icons-vue";
-import { useDebounceFn } from "@vueuse/core";
-import BulkOrderSelectWindow from "@/application/view/support/select/BulkOrderSelectWindow.vue";
-import bulkOrderApi from "@/application/api/bulkOrderApi.ts";
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto.ts";
+import { ref, watch } from 'vue';
+import { Search } from '@element-plus/icons-vue';
+import { useDebounceFn } from '@vueuse/core';
+import BulkOrderSelectWindow from '@/application/view/support/select/BulkOrderSelectWindow.vue';
+import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 
 defineProps<{ disabled?: boolean }>();
 
 const body = window.document.body;
 const emits = defineEmits<{ select: [item: BulkOrderDto | null] }>();
 
-const display = ref("");
+const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
 const selected = ref<BulkOrderDto | null>(null);
@@ -46,7 +46,7 @@ const modelValue = defineModel<number | null>();
 
 const load = async (id: number | null) => {
   if (!id) {
-    display.value = "";
+    display.value = '';
     selected.value = null;
     return;
   }
@@ -64,8 +64,8 @@ const load = async (id: number | null) => {
 const clear = () => {
   modelValue.value = null;
   selected.value = null;
-  display.value = "";
-  emits("select", null);
+  display.value = '';
+  emits('select', null);
 };
 
 const search = async (queryString: string, cb: (list: BulkOrderDto[]) => void) => {
@@ -91,17 +91,17 @@ const select = (item: BulkOrderDto | null) => {
   }
   modelValue.value = item.id;
   selected.value = item;
-  display.value = `${item.no ?? ""} ${item.customer?.shortName ?? ""}`.trim() || "–";
-  emits("select", item);
+  display.value = `${item.no ?? ''} ${item.customer?.shortName ?? ''}`.trim() || '–';
+  emits('select', item);
 };
 
 const debouncedLoad = useDebounceFn(load, 300);
 
 watch(
   modelValue,
-  (newId) => {
+  newId => {
     if (newId !== selected.value?.id) debouncedLoad(newId ?? null);
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

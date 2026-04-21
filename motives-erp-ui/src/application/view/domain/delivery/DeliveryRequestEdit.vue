@@ -1,6 +1,5 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-
     <hero-header :title="detail.data?.no ?? '出运委托'">
       <template #meta>
         <div class="space-x-1">
@@ -17,7 +16,7 @@
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
         <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
-        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) ?? '-' }}</hero-stat>
+        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, { currency: 'USD' }) ?? '-' }}</hero-stat>
       </template>
     </hero-header>
 
@@ -42,65 +41,65 @@
           <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
             <el-form-item label="发票号" prop="invoiceNo">
               <template v-if="detail.data?.deliveryType === 'MATERIAL'">
-                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100" placeholder="请输入发票号"/>
+                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100" placeholder="请输入发票号" />
               </template>
               <template v-else>
                 <div>{{ invoiceNoDisplay }}</div>
               </template>
             </el-form-item>
             <el-form-item label="报关模式" prop="tradeMode">
-              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable/>
+              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable />
             </el-form-item>
             <el-form-item label="船期" prop="shipDate">
-              <el-date-picker v-model="detail.data!.shipDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD"/>
+              <el-date-picker v-model="detail.data!.shipDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
             <el-form-item label="启运港" prop="portOfLoading">
-              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable placeholder="请选择启运港"/>
+              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable placeholder="请选择启运港" />
             </el-form-item>
             <el-form-item label="目的港" prop="portOfDestination">
-              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable placeholder="请选择目的港"/>
+              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable placeholder="请选择目的港" />
             </el-form-item>
             <el-form-item label="发货人" prop="shipper">
-              <el-input v-model="detail.data!.shipper" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.shipper" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="收货人" prop="consignee">
-              <el-input v-model="detail.data!.consignee" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.consignee" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="通知人" prop="notifier">
-              <el-input v-model="detail.data!.notifier" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.notifier" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="装货联系人" prop="loadingContact">
-              <el-input v-model="detail.data!.loadingContact" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.loadingContact" clearable maxlength="100" />
             </el-form-item>
-            <el-form-item :rules="[{required:true,message:'请选择运输方式'}]" label="运输方式" prop="transportType">
-              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式"/>
+            <el-form-item :rules="[{ required: true, message: '请选择运输方式' }]" label="运输方式" prop="transportType">
+              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式" />
             </el-form-item>
             <el-form-item label="集装箱规格" prop="containerType">
-              <el-input v-model="detail.data!.containerType" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.containerType" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="集装箱数量" prop="containerQuantity">
-              <el-input v-model="detail.data!.containerQuantity" :controls="false" :min="0" type="number"/>
+              <el-input v-model="detail.data!.containerQuantity" :controls="false" :min="0" type="number" />
             </el-form-item>
             <el-form-item label="装箱方式" prop="packingDescription">
-              <el-input v-model="detail.data!.packingDescription" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.packingDescription" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="装箱顺序" prop="packingSequence">
-              <el-input v-model="detail.data!.packingSequence" :controls="false" :min="0" type="number"/>
+              <el-input v-model="detail.data!.packingSequence" :controls="false" :min="0" type="number" />
             </el-form-item>
             <el-form-item label="订舱箱型" prop="containerMode">
               <el-select v-model="detail.data!.containerMode" clearable placeholder="请选择" class="w-full">
-                <el-option label="拼箱" value="LCL"/>
-                <el-option label="整箱" value="FCL"/>
+                <el-option label="拼箱" value="LCL" />
+                <el-option label="整箱" value="FCL" />
               </el-select>
             </el-form-item>
             <el-form-item label="预排箱号" prop="prePackingNo">
-              <el-input v-model="detail.data!.prePackingNo" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.prePackingNo" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="实际箱号" prop="actualPackingNo">
-              <el-input v-model="detail.data!.actualPackingNo" clearable maxlength="100"/>
+              <el-input v-model="detail.data!.actualPackingNo" clearable maxlength="100" />
             </el-form-item>
             <el-form-item class="col-span-4" label="备注" prop="remark">
-              <el-input v-model="detail.data!.remark" :rows="2" type="textarea"/>
+              <el-input v-model="detail.data!.remark" :rows="2" type="textarea" />
             </el-form-item>
 
             <!--            <div class="col-span-4">
@@ -127,41 +126,35 @@
         </div>
       </app-panel>
 
-      <delivery-request-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'"
-                              :can-edit="canEdit"
-                              :request-id="detail.data.id"
-                              @updated="(dto) => detail.merge(dto)"/>
-      <delivery-request-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'"
-                                  :can-edit="canEdit"
-                                  :request-id="detail.data.id"
-                                  @updated="(dto) => detail.merge(dto)"/>
+      <delivery-request-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :request-id="detail.data.id" @updated="dto => detail.merge(dto)" />
+      <delivery-request-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :request-id="detail.data.id" @updated="dto => detail.merge(dto)" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Back, Check, Delete, Document, Edit, RefreshLeft, Upload} from "@element-plus/icons-vue";
-import {get} from "@vueuse/core";
-import type {FormInstance} from "element-plus";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
-import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import notifier from "@/framework/util/Notifier.ts";
-import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";
-import DeliveryRequestBulks from "@/application/view/domain/delivery/DeliveryRequestBulks.vue";
-import DeliveryRequestMaterials from "@/application/view/domain/delivery/DeliveryRequestMaterials.vue";
-import utils from "@/framework/util/Utils.ts";
-import AppPage from "@/framework/layout/AppPage.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { Back, Check, Delete, Document, Edit, RefreshLeft, Upload } from '@element-plus/icons-vue';
+import { get } from '@vueuse/core';
+import type { FormInstance } from 'element-plus';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
+import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
+import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import notifier from '@/framework/util/Notifier.ts';
+import DeliveryRequestService from '@/application/service/DeliveryRequestService.ts';
+import DeliveryRequestBulks from '@/application/view/domain/delivery/DeliveryRequestBulks.vue';
+import DeliveryRequestMaterials from '@/application/view/domain/delivery/DeliveryRequestMaterials.vue';
+import utils from '@/framework/util/Utils.ts';
+import AppPage from '@/framework/layout/AppPage.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();
+const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
 
 const detail = useDataDetail<DeliveryRequestDto>();
 const requestFormRef = useTemplateRef<FormInstance>('requestFormRef');
@@ -191,7 +184,7 @@ async function load() {
 }
 
 function handleBack() {
-  emits("back");
+  emits('back');
 }
 
 function handleCancelEdit() {
@@ -203,7 +196,7 @@ async function handleSaveOrder() {
   try {
     await get(requestFormRef)?.validate();
     detail.startWriting();
-    const dto = {...detail.data};
+    const dto = { ...detail.data };
     delete (dto as Record<string, unknown>).bulks;
     const saved = await deliveryRequestApi.save(dto);
     detail.merge(saved);

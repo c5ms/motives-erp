@@ -3,10 +3,10 @@
     <app-grid-view :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
       <template #form>
         <app-grid-param label="&nbsp;&nbsp;&nbsp;分类">
-          <material-type-select v-model="orderGridParams.query.type" clearable/>
+          <material-type-select v-model="orderGridParams.query.type" clearable />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialRegisterOrderStatus" placeholder="全部"/>
+          <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialRegisterOrderStatus" placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="供应商品号">
           <el-input v-model="orderGridParams.query.supplierArticle" clearable>
@@ -19,13 +19,13 @@
           </el-input>
         </app-grid-param>
         <app-grid-param label="供应商">
-          <supplier-select-v2 v-model="orderGridParams.query.supplierId" clearable/>
+          <supplier-select-v2 v-model="orderGridParams.query.supplierId" clearable />
         </app-grid-param>
         <app-grid-param label="客户">
-          <customer-select-v2 v-model="orderGridParams.query.customerId" clearable/>
+          <customer-select-v2 v-model="orderGridParams.query.customerId" clearable />
         </app-grid-param>
         <app-grid-param label="物料类型">
-          <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
+          <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部" />
         </app-grid-param>
       </template>
 
@@ -40,20 +40,20 @@
 
       <template #data>
         <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="ID" prop="id" width="90"/>
-          <el-table-column label="登记单号" prop="no" min-width="130" :formatter="appGridFormatter.link(handleEdit)"/>
-          <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialRegisterOrderStatus)"/>
-          <el-table-column label="分类" prop="path" min-width="130"/>
-          <el-table-column label="供应商品号" prop="supplierArticle" min-width="130"/>
-          <el-table-column label="客户品号" prop="customerArticle" min-width="130"/>
-          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定','自主开发')"/>
-          <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
-          <el-table-column label="客户" prop="customer.shortName" width="130"/>
+          <el-table-column label="ID" prop="id" width="90" />
+          <el-table-column label="登记单号" prop="no" min-width="130" :formatter="appGridFormatter.link(handleEdit)" />
+          <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialRegisterOrderStatus)" />
+          <el-table-column label="分类" prop="path" min-width="130" />
+          <el-table-column label="供应商品号" prop="supplierArticle" min-width="130" />
+          <el-table-column label="客户品号" prop="customerArticle" min-width="130" />
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定', '自主开发')" />
+          <el-table-column label="供应商" prop="supplier.shortName" width="130" />
+          <el-table-column label="客户" prop="customer.shortName" width="130" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
             <el-button-group>
-              <el-button v-if="MaterialRegisterOrderService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
-              <el-button :icon="CopyDocument" @click="handleCopyOrder(row)"/>
-              <el-button :disabled="!MaterialRegisterOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
+              <el-button v-if="MaterialRegisterOrderService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)" />
+              <el-button :icon="CopyDocument" @click="handleCopyOrder(row)" />
+              <el-button :disabled="!MaterialRegisterOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)" />
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -75,11 +75,11 @@
             <el-form class="flex-4 space-y-1 overflow-auto" ref="orderForm" :model="orderEditor.data" label-width="7em" @submit.prevent :disabled="!MaterialRegisterOrderService.canEdit(orderEditor.data)">
               <app-panel title="登记信息" :icon="Edit">
                 <el-form-item label="登记单号">
-                  <el-input v-model="orderEditor.data.no" disabled/>
+                  <el-input v-model="orderEditor.data.no" disabled />
                 </el-form-item>
                 <div class="grid grid-cols-2">
                   <el-form-item :rules="[{ required: true, message: '物料分类必须选择' }]" label="物料分类" prop="type">
-                    <material-type-select v-model="orderEditor.data.type" placeholder="请选择物料分类"/>
+                    <material-type-select v-model="orderEditor.data.type" placeholder="请选择物料分类" />
                   </el-form-item>
                   <el-form-item label="客户指定" prop="isCustomerSpecified">
                     <el-checkbox v-model="orderEditor.data.isCustomerSpecified">客户指定物料</el-checkbox>
@@ -87,22 +87,22 @@
                 </div>
                 <div class="grid grid-cols-2">
                   <el-form-item :rules="[{ required: true, message: '供应商必填' }]" label="供应商" prop="supplierId">
-                    <supplier-select-v2 v-model="orderEditor.data.supplierId"/>
+                    <supplier-select-v2 v-model="orderEditor.data.supplierId" />
                   </el-form-item>
                   <el-form-item :rules="[{ required: true, message: '供应商品号必填' }]" label="供应商品号" prop="supplierArticle">
-                    <el-input v-model.trim="orderEditor.data.supplierArticle" clearable maxlength="100"/>
+                    <el-input v-model.trim="orderEditor.data.supplierArticle" clearable maxlength="100" />
                   </el-form-item>
                 </div>
                 <div class="grid grid-cols-2">
                   <el-form-item label="客户" prop="customerId">
-                    <customer-select-v2 v-model="orderEditor.data.customerId" clearable placeholder="请选择客户"/>
+                    <customer-select-v2 v-model="orderEditor.data.customerId" clearable placeholder="请选择客户" />
                   </el-form-item>
                   <el-form-item label="客户品号" prop="customerArticle">
-                    <el-input v-model.trim="orderEditor.data.customerArticle" clearable maxlength="100"/>
+                    <el-input v-model.trim="orderEditor.data.customerArticle" clearable maxlength="100" />
                   </el-form-item>
                 </div>
                 <el-form-item label="备注" prop="remark">
-                  <el-input v-model.trim="orderEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                  <el-input v-model.trim="orderEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" />
                 </el-form-item>
               </app-panel>
               <app-panel title="物料属性" :icon="Setting">
@@ -118,25 +118,25 @@
                     </el-input>
                   </el-form-item>
                   <el-form-item label="采购币种" prop="purchaseCurrency">
-                    <app-dict-select v-model="orderEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="币种"/>
+                    <app-dict-select v-model="orderEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" />
                   </el-form-item>
                 </div>
                 <div class="grid grid-cols-3">
                   <el-form-item label="采购单位" prop="purchaseUnit">
-                    <app-dict-select v-model="orderEditor.data.purchaseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="采购单位" clearable/>
+                    <app-dict-select v-model="orderEditor.data.purchaseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="采购单位" clearable />
                   </el-form-item>
                   <el-form-item label="使用单位" prop="baseUnit">
-                    <app-dict-select v-model="orderEditor.data.baseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="使用单位" clearable/>
+                    <app-dict-select v-model="orderEditor.data.baseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="使用单位" clearable />
                   </el-form-item>
                   <el-form-item label="转换比率" prop="conversionRate">
-                    <el-input v-model="orderEditor.data.conversionRate" clearable type="number"/>
+                    <el-input v-model="orderEditor.data.conversionRate" clearable type="number" />
                   </el-form-item>
 
                   <el-form-item label="加工方式" prop="technique">
-                    <el-input v-model.trim="orderEditor.data.technique" clearable maxlength="200"/>
+                    <el-input v-model.trim="orderEditor.data.technique" clearable maxlength="200" />
                   </el-form-item>
                   <el-form-item label="起订量" prop="minimumOrderQuantity">
-                    <el-input v-model="orderEditor.data.minimumOrderQuantity" clearable type="number" placeholder="起订量"/>
+                    <el-input v-model="orderEditor.data.minimumOrderQuantity" clearable type="number" placeholder="起订量" />
                   </el-form-item>
                   <el-form-item label="生产周期" prop="productionCycleDays">
                     <el-input v-model="orderEditor.data.productionCycleDays" clearable type="number" placeholder="天">
@@ -145,13 +145,13 @@
                   </el-form-item>
 
                   <el-form-item label="纱织" prop="construction">
-                    <el-input v-model.trim="orderEditor.data.construction" clearable maxlength="100"/>
+                    <el-input v-model.trim="orderEditor.data.construction" clearable maxlength="100" />
                   </el-form-item>
                   <el-form-item label="密度" prop="density">
-                    <el-input v-model.trim="orderEditor.data.density" clearable maxlength="100"/>
+                    <el-input v-model.trim="orderEditor.data.density" clearable maxlength="100" />
                   </el-form-item>
                   <el-form-item label="克重" prop="weight">
-                    <el-input v-model="orderEditor.data.weight" clearable type="number"/>
+                    <el-input v-model="orderEditor.data.weight" clearable type="number" />
                   </el-form-item>
 
                   <el-form-item label="成分" prop="composition" class="col-span-3">
@@ -173,7 +173,7 @@
                 <el-table :data="orderEditor.data.items ?? []" border>
                   <el-table-column label="规格" min-width="90">
                     <template #default="{ row }">
-                      <el-input v-model.trim="row.specification" clearable maxlength="50"/>
+                      <el-input v-model.trim="row.specification" clearable maxlength="50" />
                     </template>
                   </el-table-column>
                   <el-table-column label="颜色" min-width="90">
@@ -192,7 +192,7 @@
                   </el-table-column>
                   <el-table-column label="单价" min-width="100">
                     <template #default="{ row }">
-                      <el-input v-model="row.price" clearable type="number"/>
+                      <el-input v-model="row.price" clearable type="number" />
                     </template>
                   </el-table-column>
                   <el-table-column label="特价" width="70" align="center">
@@ -207,13 +207,13 @@
                   </el-table-column>
                   <el-table-column label="公司品号" min-width="130">
                     <template #default="{ row }">
-                      <el-input v-model.trim="row.internalArticle" clearable maxlength="100"/>
+                      <el-input v-model.trim="row.internalArticle" clearable maxlength="100" />
                     </template>
                   </el-table-column>
-                  <el-table-column v-if="orderEditor.data.status === 'EFFECTIVE'" label="物料ID" prop="materialId" width="90" align="center"/>
+                  <el-table-column v-if="orderEditor.data.status === 'EFFECTIVE'" label="物料ID" prop="materialId" width="90" align="center" />
                   <el-table-column label="" width="56" align="center" fixed="right">
                     <template #default="{ $index }">
-                      <el-button :icon="Delete" type="danger" @click="removeItem($index)"/>
+                      <el-button :icon="Delete" type="danger" @click="removeItem($index)" />
                     </template>
                   </el-table-column>
                 </el-table>
@@ -221,11 +221,11 @@
             </el-form>
             <app-panel class="flex-2 sticky top-0 min-w-0" title="可能重复的物料" :icon="Warning">
               <el-table :data="similarMaterials" border row-key="id" show-overflow-tooltip v-loading="similarLoading">
-                <el-table-column label="规格" prop="specification" min-width="90"/>
-                <el-table-column label="颜色" prop="color" width="90"/>
-                <el-table-column label="单价" prop="price" align="right" width="90"/>
-                <el-table-column label="币种" prop="purchaseCurrency" width="70" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
-                <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
+                <el-table-column label="规格" prop="specification" min-width="90" />
+                <el-table-column label="颜色" prop="color" width="90" />
+                <el-table-column label="单价" prop="price" align="right" width="90" />
+                <el-table-column label="币种" prop="purchaseCurrency" width="70" :formatter="appGridFormatter.dict(bizDictionary.Currency)" />
+                <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)" />
               </el-table>
               <div v-if="similarMaterials.length === 0 && !similarLoading" class="text-sm text-gray-400 py-4 text-center">暂无相似物料</div>
             </app-panel>
@@ -237,36 +237,36 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref, useTemplateRef} from "vue";
-import {Check, CircleCheck, CopyDocument, Delete, Document, Edit, Plus, RefreshLeft, Search, Setting, Warning} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import materialRegisterOrderApi from "@/application/api/materialRegisterOrderApi.ts";
-import type {MaterialRegisterOrderDto} from "@/application/model/dto/MaterialRegisterOrderDto";
-import type {MaterialRegisterOrderQuery} from "@/application/model/query/MaterialRegisterOrderQuery";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import MaterialRegisterOrderService from "@/application/service/MaterialRegisterOrderService.ts";
-import XEUtils from "xe-utils/ctor";
-import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import MaterialTypeSelect from "@/application/view/support/select/MaterialTypeSelect.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import materialApi from "@/application/api/materialApi.ts";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import {watchDebounced} from "@vueuse/core";
+import { onMounted, ref, useTemplateRef } from 'vue';
+import { Check, CircleCheck, CopyDocument, Delete, Document, Edit, Plus, RefreshLeft, Search, Setting, Warning } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import materialRegisterOrderApi from '@/application/api/materialRegisterOrderApi.ts';
+import type { MaterialRegisterOrderDto } from '@/application/model/dto/MaterialRegisterOrderDto';
+import type { MaterialRegisterOrderQuery } from '@/application/model/query/MaterialRegisterOrderQuery';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import MaterialRegisterOrderService from '@/application/service/MaterialRegisterOrderService.ts';
+import XEUtils from 'xe-utils/ctor';
+import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import MaterialTypeSelect from '@/application/view/support/select/MaterialTypeSelect.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import materialApi from '@/application/api/materialApi.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import { watchDebounced } from '@vueuse/core';
 
-const orderForm = useTemplateRef<FormInstance>("orderForm");
+const orderForm = useTemplateRef<FormInstance>('orderForm');
 const orderEditor = useDataEditor<MaterialRegisterOrderDto>();
 const orderGrid = useDataGrid<MaterialRegisterOrderDto>();
 const orderGridParams = useDataGridParams<MaterialRegisterOrderQuery>({});
@@ -285,13 +285,13 @@ const loadSimilarMaterial = async () => {
     similarLoading.value = true;
     const result = await materialApi.listSimilar({
       supplierId: data.supplierId ?? undefined,
-      supplierArticle: data.supplierArticle?.trim() || undefined
+      supplierArticle: data.supplierArticle?.trim() || undefined,
     });
     similarMaterials.value = Array.isArray(result) ? result : [];
   } finally {
     similarLoading.value = false;
   }
-}
+};
 
 const queryOrder = async (reset = false) => {
   try {
@@ -306,12 +306,12 @@ const queryOrder = async (reset = false) => {
 
 const deleteOrder = async (order: MaterialRegisterOrderDto) => {
   if (!order?.id) return;
-  await Notifier.messageConfirm("您确定要删除该物料登记单吗？");
+  await Notifier.messageConfirm('您确定要删除该物料登记单吗？');
   try {
     orderEditor.startWriting();
     await materialRegisterOrderApi.delete(order.id);
     await queryOrder();
-    orderEditor.addWarning("登记单已删除");
+    orderEditor.addWarning('登记单已删除');
     orderEditor.close();
   } catch (e) {
     orderEditor.addError(e as Error);
@@ -336,7 +336,7 @@ const handleEdit = async (order: MaterialRegisterOrderDto) => {
 };
 
 const handleCreate = () => {
-  orderEditor.edit({items: []});
+  orderEditor.edit({ items: [] });
 };
 
 function addItem() {
@@ -348,7 +348,7 @@ function addItem() {
 
 function removeItem(index: number) {
   const items = orderEditor.data?.items;
-  XEUtils.remove(items, index)
+  XEUtils.remove(items, index);
 }
 
 const handleCopyOrder = (order: MaterialRegisterOrderDto) => {
@@ -358,8 +358,8 @@ const handleCopyOrder = (order: MaterialRegisterOrderDto) => {
     delete copy.version;
     delete copy.no;
     delete copy.status;
-    copy.items = (copy.items ?? []).map((it) => {
-      const {id, materialId, ...rest} = it;
+    copy.items = (copy.items ?? []).map(it => {
+      const { id, materialId, ...rest } = it;
       return rest;
     });
     orderEditor.edit(copy);
@@ -370,13 +370,13 @@ const handleCopyOrder = (order: MaterialRegisterOrderDto) => {
 
 const handleSubmit = async (order: MaterialRegisterOrderDto) => {
   if (!order?.id) return;
-  await Notifier.messageConfirm("提交后将生成新物料，确定提交吗？");
+  await Notifier.messageConfirm('提交后将生成新物料，确定提交吗？');
   try {
     orderEditor.startWriting();
     const resp = await materialRegisterOrderApi.submit(order.id);
-    orderEditor.addSuccess("已提交，已生成物料");
+    orderEditor.addSuccess('已提交，已生成物料');
     orderEditor.merge(resp);
-    Notifier.messageSuccess("已提交");
+    Notifier.messageSuccess('已提交');
     await queryOrder();
   } catch (e) {
     orderEditor.addError(e as Error);
@@ -391,7 +391,7 @@ const saveOrder = async (order: MaterialRegisterOrderDto) => {
     orderEditor.startWriting();
     const response = await materialRegisterOrderApi.save(order);
     orderEditor.merge(response);
-    orderEditor.addSuccess("登记单已保存");
+    orderEditor.addSuccess('登记单已保存');
     await queryOrder();
   } catch (e) {
     orderEditor.addError(e as Error);
@@ -403,7 +403,7 @@ const saveOrder = async (order: MaterialRegisterOrderDto) => {
 watchDebounced(
   () => [orderEditor.data?.supplierId, orderEditor.data?.supplierArticle],
   () => loadSimilarMaterial(),
-  {deep: true, immediate: true, debounce: 500, maxWait: 1000}
+  { deep: true, immediate: true, debounce: 500, maxWait: 1000 },
 );
 
 onMounted(() => {

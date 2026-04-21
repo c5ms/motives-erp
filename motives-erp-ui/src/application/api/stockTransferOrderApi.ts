@@ -6,7 +6,7 @@ import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockTransferOrderApi = {
   query(params: StockTransferOrderQuery, page: PageQuery) {
-    return client.get<PageResult<StockTransferOrderDto>>('stockTransferOrder.query', {...params, ...page});
+    return client.get<PageResult<StockTransferOrderDto>>('stockTransferOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {

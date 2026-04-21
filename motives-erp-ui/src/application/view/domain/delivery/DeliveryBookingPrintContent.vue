@@ -4,90 +4,90 @@
       <div class="print-body">
         <table class="w-full border-collapse text-xs text-black">
           <tbody>
-          <tr>
-            <td class="border border-black text-center text-lg font-bold py-3" colspan="12">订仓委托</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发票号</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ invoiceNosText }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">客户组</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.groupName || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">业务员</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.salesman || '-' }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">订舱编号</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ booking.no || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">日期</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ formatDate(booking.createAt) }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">打印日期</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ printDate }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">品名</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">收货人</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">目的港</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发货人(SHIPPER)</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.shipper || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">收货人(CONSIGNEE)</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.consignee || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">通知人(NOTIFY)</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.notifier || '-' }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">件数</td>
-            <td class="border border-black px-1 py-1 text-right" colspan="2">{{ booking.totalCarton || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">要求到仓日期</td>
-            <td class="border border-black px-1 py-1" colspan="2">{{ formatDate(booking.cargoReadyAt) }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">是否分票报关</td>
-            <td class="border border-black px-1 py-1" colspan="2">-</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">总箱数</td>
-            <td class="border border-black px-1 py-1 text-right" colspan="2">{{ booking.totalContainerQuantity || '-' }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">是否合票出单</td>
-            <td class="border border-black px-1 py-1" colspan="6">-</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">毛重</td>
-            <td class="border border-black px-1 py-1 text-right" colspan="10">{{ formatNumber(booking.totalGrossWeight) }} KG</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">体积</td>
-            <td class="border border-black px-1 py-1 text-right" colspan="10">{{ formatNumber(booking.totalVolume) }} CBM</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">运输方式</td>
-            <td class="border border-black px-1 py-1" colspan="3">{{ transportTypeLabel }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">价格条款</td>
-            <td class="border border-black px-1 py-1" colspan="5">-</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">箱型箱量</td>
-            <td class="border border-black px-1 py-1" colspan="4">{{ containerTypeText }}</td>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">装箱时间</td>
-            <td class="border border-black px-1 py-1" colspan="4">{{ formatDate(booking.shippedAt) }}</td>
-          </tr>
-          <tr>
-            <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">订舱联系人</td>
-            <td class="border border-black px-1 py-1" colspan="10">-</td>
-          </tr>
+            <tr>
+              <td class="border border-black text-center text-lg font-bold py-3" colspan="12">订仓委托</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发票号</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ invoiceNosText }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">客户组</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.groupName || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">业务员</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.salesman || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">订舱编号</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ booking.no || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">日期</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ formatDate(booking.createAt) }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">打印日期</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ printDate }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">品名</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">收货人</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">目的港</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发货人(SHIPPER)</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">收货人(CONSIGNEE)</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">通知人(NOTIFY)</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.notifier || '-' }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">件数</td>
+              <td class="border border-black px-1 py-1 text-right" colspan="2">{{ booking.totalCarton || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">要求到仓日期</td>
+              <td class="border border-black px-1 py-1" colspan="2">{{ formatDate(booking.cargoReadyAt) }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">是否分票报关</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">总箱数</td>
+              <td class="border border-black px-1 py-1 text-right" colspan="2">{{ booking.totalContainerQuantity || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">是否合票出单</td>
+              <td class="border border-black px-1 py-1" colspan="6">-</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">毛重</td>
+              <td class="border border-black px-1 py-1 text-right" colspan="10">{{ formatNumber(booking.totalGrossWeight) }} KG</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">体积</td>
+              <td class="border border-black px-1 py-1 text-right" colspan="10">{{ formatNumber(booking.totalVolume) }} CBM</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">运输方式</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ transportTypeLabel }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">价格条款</td>
+              <td class="border border-black px-1 py-1" colspan="5">-</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">箱型箱量</td>
+              <td class="border border-black px-1 py-1" colspan="4">{{ containerTypeText }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">装箱时间</td>
+              <td class="border border-black px-1 py-1" colspan="4">{{ formatDate(booking.shippedAt) }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">订舱联系人</td>
+              <td class="border border-black px-1 py-1" colspan="10">-</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -96,14 +96,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRef } from "vue";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto";
-import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto";
-import HtmlPrintUtil from "@/framework/util/UseHtmlPrint.ts";
-import utils from "@/framework/util/Utils";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import Notifier from "@/framework/util/Notifier";
+import { computed, ref, toRef } from 'vue';
+import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto';
+import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
+import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
+import utils from '@/framework/util/Utils';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import Notifier from '@/framework/util/Notifier';
 
 const PRINT_STYLES = `
 .print-content{padding:0;background:transparent;box-shadow:none;border-radius:0}
@@ -181,19 +181,19 @@ const handlePrint = async () => {
   if (!el) return;
   const html = el.outerHTML;
   const res = await HtmlPrintUtil.printHtml(html, {
-    title: `订舱委托-${booking.value?.no ?? ""}`,
+    title: `订舱委托-${booking.value?.no ?? ''}`,
     customStyles: PRINT_STYLES,
     autoPrint: false,
     autoClose: true,
-    margin: "10mm",
-    orientation: "portrait",
+    margin: '10mm',
+    orientation: 'portrait',
     useCurrentPageCss: false,
   });
   if (!res.success && res.message) Notifier.messageError(res.message);
 };
 
 defineExpose({
-  handlePrint
+  handlePrint,
 });
 </script>
 
@@ -292,27 +292,27 @@ defineExpose({
     top: auto;
     visibility: visible;
   }
-  
+
   .print-content {
     width: 100%;
     padding: 0;
   }
-  
+
   .print-body {
     width: 100%;
     height: 100%;
   }
-  
+
   table {
     page-break-inside: avoid;
   }
-  
+
   .bg-gray-50 {
     background-color: #f9fafb !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  
+
   @page {
     size: A4 portrait;
     margin: 10mm;

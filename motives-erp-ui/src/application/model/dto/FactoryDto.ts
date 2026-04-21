@@ -46,4 +46,6 @@ export interface FactoryDto {
   email?: string;
   region?: string;
   contacts?: string;
+  contactName?: string;
+  contactPhone?: string;
 }

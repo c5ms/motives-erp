@@ -27,42 +27,42 @@
               </el-form-item>
               <el-form-item label="款式" prop="styleId">
                 <div v-if="orderDetail.isEditing" class="w-full">
-                  <style-select-v2 v-model="orderDetail.data.styleId" clearable placeholder="请选择款式"/>
+                  <style-select-v2 v-model="orderDetail.data.styleId" clearable placeholder="请选择款式" />
                 </div>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.style?.styleName || '-' }}</span>
               </el-form-item>
               <el-form-item label="物料类别" prop="category">
-                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="orderDetail.data.category"/>
+                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="orderDetail.data.category" />
               </el-form-item>
               <el-form-item label="申请类别" prop="applyCategory">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.applyCategory" clearable maxlength="50" placeholder="请输入申请类别"/>
+                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.applyCategory" clearable maxlength="50" placeholder="请输入申请类别" />
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.applyCategory || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户" prop="customerId">
                 <span>{{ orderDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户指定" prop="customerDesignatedMaterial">
-                <el-checkbox v-if="orderDetail.isEditing" v-model="orderDetail.data.customerDesignatedMaterial"/>
+                <el-checkbox v-if="orderDetail.isEditing" v-model="orderDetail.data.customerDesignatedMaterial" />
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customerDesignatedMaterial ? '是' : '否' }}</span>
               </el-form-item>
               <el-form-item label="金额" prop="amount">
-                <span>{{ orderDetail.data.amount != null ? Utils.formatter.money(orderDetail.data.amount, {currency: orderDetail.data.currency}) : '-' }}</span>
+                <span>{{ orderDetail.data.amount != null ? Utils.formatter.money(orderDetail.data.amount, { currency: orderDetail.data.currency }) : '-' }}</span>
               </el-form-item>
               <el-form-item label="数量" prop="quantity">
                 <span>{{ orderDetail.data.quantity ?? '-' }}</span>
               </el-form-item>
               <el-form-item label="期望交期" prop="expectedDeliveryDate">
-                <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.expectedDeliveryDate" value-format="YYYY-MM-DD" placeholder="选择期望交期" type="date"/>
+                <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.expectedDeliveryDate" value-format="YYYY-MM-DD" placeholder="选择期望交期" type="date" />
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.expectedDeliveryDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
                 <span>{{ orderDetail.data.currency || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
-                <app-dict-render :dictionary="SysDictionary.MaterialSampleOrderStatus" :value="orderDetail.data.status"/>
+                <app-dict-render :dictionary="SysDictionary.MaterialSampleOrderStatus" :value="orderDetail.data.status" />
               </el-form-item>
               <el-form-item class="col-span-4" label="业务备注" prop="businessRemark">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.businessRemark" :rows="3" maxlength="1000" show-word-limit type="textarea" placeholder="请输入业务备注"/>
+                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.businessRemark" :rows="3" maxlength="1000" show-word-limit type="textarea" placeholder="请输入业务备注" />
                 <pre v-if="!orderDetail.isEditing" class="whitespace-pre-wrap">{{ orderDetail.data.businessRemark || '-' }}</pre>
               </el-form-item>
               <el-form-item class="col-span-4" label="开发备注" prop="devRemark">
@@ -72,37 +72,37 @@
           </el-form>
         </div>
       </app-panel>
-      <material-dev-order-items :order="orderDetail.data!" @saved="loadOrder"/>
+      <material-dev-order-items :order="orderDetail.data!" @saved="loadOrder" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import type {MaterialSampleOrderDto} from "@/application/model/dto/MaterialSampleOrderDto"
-import materialSampleApi from "@/application/api/materialSampleApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, CircleCheck, Delete, Document, Edit, VideoPlay} from "@element-plus/icons-vue";
-import MaterialDevOrderService from "@/application/service/MaterialSampleOrderService.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import MaterialDevOrderItems from "@/application/view/domain/material/MaterialSampleOrderItems.vue";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import Utils from "@/framework/util/Utils.ts";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
+import { useTemplateRef } from 'vue';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
+import materialSampleApi from '@/application/api/materialSampleApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import { Back, Check, CircleCheck, Delete, Document, Edit, VideoPlay } from '@element-plus/icons-vue';
+import MaterialDevOrderService from '@/application/service/MaterialSampleOrderService.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import MaterialDevOrderItems from '@/application/view/domain/material/MaterialSampleOrderItems.vue';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import Utils from '@/framework/util/Utils.ts';
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 
 const props = defineProps<{
   id: number;
 }>();
 
-const emits = defineEmits(["saved", "deleted"]);
+const emits = defineEmits(['saved', 'deleted']);
 
 const orderDetail = useDataDetail<MaterialSampleOrderDto>();
-const orderForm = useTemplateRef<FormInstance>("orderForm");
+const orderForm = useTemplateRef<FormInstance>('orderForm');
 
 const loadOrder = async () => {
   try {
@@ -127,8 +127,8 @@ const handleSaveOrder = async () => {
     orderDetail.merge(saved);
     orderDetail.endEdit();
     get(orderForm)?.clearValidate();
-    Notifier.messageSuccess("表头已保存");
-    emits("saved");
+    Notifier.messageSuccess('表头已保存');
+    emits('saved');
   } finally {
     orderDetail.finishWriting();
   }
@@ -136,12 +136,12 @@ const handleSaveOrder = async () => {
 
 const handleSubmit = async () => {
   try {
-    await Notifier.messageConfirm("确认提交该物料开发单吗？");
+    await Notifier.messageConfirm('确认提交该物料开发单吗？');
     orderDetail.startWriting();
     const resp = await materialSampleApi.submit(orderDetail.data!.id!);
     orderDetail.merge(resp);
-    Notifier.messageSuccess("已提交");
-    emits("saved");
+    Notifier.messageSuccess('已提交');
+    emits('saved');
   } finally {
     orderDetail.finishWriting();
   }
@@ -149,12 +149,12 @@ const handleSubmit = async () => {
 
 const handleStartProcess = async () => {
   try {
-    await Notifier.messageConfirm("确认开始办理吗？");
+    await Notifier.messageConfirm('确认开始办理吗？');
     orderDetail.startWriting();
     const resp = await materialSampleApi.startProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
-    Notifier.messageSuccess("已开始办理");
-    emits("saved");
+    Notifier.messageSuccess('已开始办理');
+    emits('saved');
   } finally {
     orderDetail.finishWriting();
   }
@@ -162,12 +162,12 @@ const handleStartProcess = async () => {
 
 const handleCompleteProcess = async () => {
   try {
-    await Notifier.messageConfirm("确认完成办理吗？");
+    await Notifier.messageConfirm('确认完成办理吗？');
     orderDetail.startWriting();
     const resp = await materialSampleApi.completeProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
-    Notifier.messageSuccess("已完成办理");
-    emits("saved");
+    Notifier.messageSuccess('已完成办理');
+    emits('saved');
   } finally {
     orderDetail.finishWriting();
   }
@@ -175,11 +175,11 @@ const handleCompleteProcess = async () => {
 
 const handleDelete = async () => {
   try {
-    await Notifier.messageConfirm("确认删除该物料开发单吗？");
+    await Notifier.messageConfirm('确认删除该物料开发单吗？');
     orderDetail.startWriting();
     await materialSampleApi.delete(orderDetail.data!.id!);
-    Notifier.messageSuccess("已删除");
-    emits("deleted");
+    Notifier.messageSuccess('已删除');
+    emits('deleted');
   } finally {
     orderDetail.finishWriting();
   }

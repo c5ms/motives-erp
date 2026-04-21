@@ -5,13 +5,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { Component } from 'vue'
+import type { Component } from 'vue';
 
 interface Props {
-  icon: Component
-  size?: number | string
-  color?: string
+  icon: Component;
+  size?: number | string;
+  color?: string;
 }
 
-defineProps<Props>()
+defineProps<Props>();
 </script>

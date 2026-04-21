@@ -27,21 +27,8 @@
           <el-input v-if="!params.query.payeeType" disabled placeholder="请先选择收款方类型" />
         </app-grid-param>
         <app-grid-param label="业务人员">
-          <el-select
-            v-model="params.query.userId"
-            filterable
-            clearable
-            placeholder="请选择业务人员"
-            class="w-full"
-            :loading="userLoading"
-            @focus="loadUsers"
-          >
-            <el-option
-              v-for="user in userOptions"
-              :key="user.id"
-              :label="user.name"
-              :value="user.id"
-            >
+          <el-select v-model="params.query.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
+            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id">
               <div class="flex items-center justify-between">
                 <span>{{ user.name }}</span>
                 <span v-if="user.departmentName" class="text-xs text-gray-400 ml-2">{{ user.departmentName }}</span>
@@ -68,31 +55,10 @@
       <!-- 表格数据 -->
       <template #data>
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column
-            label="单据编号"
-            prop="no"
-            width="140"
-            :formatter="appGridFormatter.link(handleEdit)"
-          />
-          <el-table-column
-            label="状态"
-            prop="status"
-            width="90"
-            align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.OtherFeeStatus)"
-          />
-          <el-table-column
-            label="单据日期"
-            prop="billDate"
-            width="120"
-            :formatter="appGridFormatter.date(SystemConsts.format_date)"
-          />
-          <el-table-column
-            label="费用类型"
-            prop="feeType"
-            width="120"
-            :formatter="appGridFormatter.dict(BizDictionary.FeeType)"
-          />
+          <el-table-column label="单据编号" prop="no" width="140" :formatter="appGridFormatter.link(handleEdit)" />
+          <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.OtherFeeStatus)" />
+          <el-table-column label="单据日期" prop="billDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
           <el-table-column label="金额" prop="amount" width="130" align="right" v-slot="{ row }">
             <span class="font-medium">
               {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.currency_usd }) }}
@@ -105,7 +71,7 @@
                 <app-tag v-if="row.payeeType" size="small" text>
                   {{ SysDictionary.PayeeType.findLabel(row.payeeType) }}
                 </app-tag>
-                <span>{{ getPayeeName(row) || "-" }}</span>
+                <span>{{ getPayeeName(row) || '-' }}</span>
               </div>
             </template>
           </el-table-column>
@@ -117,7 +83,7 @@
           </el-table-column>
           <el-table-column label="客户" prop="bulkOrderCustomerName" min-width="120">
             <template #default="{ row }">
-              <span>{{ row.bulkOrderCustomerName || "-" }}</span>
+              <span>{{ row.bulkOrderCustomerName || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="业务人员" prop="userName" width="100" />
@@ -125,17 +91,8 @@
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="140">
             <el-button-group>
               <el-button :icon="CopyDocument" @click="handleCopy(row)" />
-              <el-button
-                :disabled="!OtherFeeService.canSubmit(row)"
-                :icon="CircleCheck"
-                @click="handleSubmit(row)"
-              />
-              <el-button
-                :disabled="!OtherFeeService.canDelete(row)"
-                :icon="Delete"
-                type="danger"
-                @click="handleDelete(row)"
-              />
+              <el-button :disabled="!OtherFeeService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)" />
+              <el-button :disabled="!OtherFeeService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)" />
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -152,41 +109,41 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from "vue";
-import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppTag from "@/framework/component/AppTag.vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
-import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
-import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
-import DeptSelect from "@/application/view/support/select/DeptSelect.vue";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import BizDictionary from "@/application/dictionary/BizDictionary.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import otherFeeApi, { type OtherFeeQuery } from "@/application/api/otherFeeApi.ts";
-import OtherFeeService from "@/application/service/OtherFeeService.ts";
-import OtherFeeStatus from "@/application/model/enums/OtherFeeStatus.ts";
-import PayeeType from "@/application/model/enums/PayeeType.ts";
-import OtherFeeEdit from "@/application/view/domain/financial/OtherFeeEdit.vue";
-import utils from "@/framework/util/Utils.ts";
-import dingUserApi from "@/application/api/dingUserApi.ts";
-import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
-import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
-import XEUtils from "xe-utils/ctor";
+import { onMounted, ref } from 'vue';
+import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppTag from '@/framework/component/AppTag.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
+import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import ForwarderSelectV2 from '@/application/view/support/select/ForwarderSelectV2.vue';
+import ThirdCompanySelect from '@/application/view/support/select/ThirdCompanySelect.vue';
+import DeptSelect from '@/application/view/support/select/DeptSelect.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import otherFeeApi, { type OtherFeeQuery } from '@/application/api/otherFeeApi.ts';
+import OtherFeeService from '@/application/service/OtherFeeService.ts';
+import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
+import PayeeType from '@/application/model/enums/PayeeType.ts';
+import OtherFeeEdit from '@/application/view/domain/financial/OtherFeeEdit.vue';
+import utils from '@/framework/util/Utils.ts';
+import dingUserApi from '@/application/api/dingUserApi.ts';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
+import XEUtils from 'xe-utils/ctor';
 
 const grid = useDataGrid<OtherFeeDto>();
 const params = useDataGridParams<OtherFeeQuery>({});
@@ -265,7 +222,7 @@ const handleSave = async () => {
     editor.startWriting();
     const saved = await otherFeeApi.save(editor.data as OtherFeeDto);
     editor.merge(saved);
-    editor.addSuccess("费用登记已保存");
+    editor.addSuccess('费用登记已保存');
     await query();
   } finally {
     editor.finishWriting();
@@ -279,11 +236,11 @@ const handleSubmitted = async () => {
 
 const handleDelete = async (row: OtherFeeDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定删除该费用登记？");
+  await Notifier.messageConfirm('确定删除该费用登记？');
   try {
     editor.startWriting();
     await otherFeeApi.delete(row.id);
-    editor.addWarning("费用登记已删除");
+    editor.addWarning('费用登记已删除');
     await query();
   } finally {
     editor.finishWriting();
@@ -292,12 +249,12 @@ const handleDelete = async (row: OtherFeeDto) => {
 
 const handleSubmit = async (row: OtherFeeDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定提交该费用登记？");
+  await Notifier.messageConfirm('确定提交该费用登记？');
   try {
     editor.startWriting();
     const res = await otherFeeApi.submit(row.id);
     editor.merge(res);
-    editor.addSuccess("费用登记已提交");
+    editor.addSuccess('费用登记已提交');
     await query();
   } finally {
     editor.finishWriting();

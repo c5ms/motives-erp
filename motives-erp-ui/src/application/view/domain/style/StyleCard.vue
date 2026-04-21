@@ -27,17 +27,17 @@
       </div>
     </div>
     <div class="w-50 text-center border border-gray-200 bg-gray-100 flex items-center justify-center overflow-hidden rounded">
-      <el-image v-if="styleImageUrl" fit="cover" :src="styleImageUrl"/>
+      <el-image v-if="styleImageUrl" fit="cover" :src="styleImageUrl" />
       <div v-else class="w-full h-32 flex items-center justify-center text-gray-400 text-xs">暂无款式图片</div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {computed} from "vue";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import sysFileApi from "@/application/api/sysFileApi.ts";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
+import { computed } from 'vue';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import sysFileApi from '@/application/api/sysFileApi.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 const props = defineProps<{
   style?: Partial<StyleDto>;

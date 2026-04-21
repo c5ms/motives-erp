@@ -1,8 +1,8 @@
-import client from "@/framework/util/apiClient.ts";
-import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
-import type {DingUserDto} from "@/application/model/dto/DingUserDto";
-import type {DingUserImportResult} from "@/application/model/dto/DingUserImportResult";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { DingUserQuery } from '@/application/model/query/DingUserQuery';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto';
+import type { DingUserImportResult } from '@/application/model/dto/DingUserImportResult';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 export default {
   searchUser(params: DingUserQuery) {
@@ -37,4 +37,3 @@ export default {
     return client.post<DingUserImportResult>('user.importExcel', formData);
   },
 };
-

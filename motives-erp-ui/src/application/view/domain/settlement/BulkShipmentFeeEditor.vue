@@ -1,59 +1,29 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    :close-on-click-modal="false"
-    :title="dialogTitle"
-    width="800px"
-    @close="handleClose"
-  >
-    <el-table
-      :data="editableItems"
-      :row-class-name="getRowClass"
-      border
-      empty-text="暂无扣补款"
-      show-overflow-tooltip
-      size="small"
-    >
+  <el-dialog v-model="visible" :close-on-click-modal="false" :title="dialogTitle" width="800px" @close="handleClose">
+    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无扣补款" show-overflow-tooltip size="small">
       <el-table-column v-slot="{ row }" label="费用类型" min-width="140" prop="item.feeType">
-        <rich-cell-editor
-          v-model="row.item.feeType"
-          :is-editing="row.isEditing"
-          type="select"
-          :options="feeTypeOptions"
-          @change="() => markChanged(row)"
-        >
+        <rich-cell-editor v-model="row.item.feeType" :is-editing="row.isEditing" type="select" :options="feeTypeOptions" @change="() => markChanged(row)">
           <template #display>
-            <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.item.feeType" text/>
+            <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.item.feeType" text />
           </template>
         </rich-cell-editor>
       </el-table-column>
       <el-table-column v-slot="{ row }" align="right" label="金额" prop="item.amount" width="120">
-        <rich-cell-editor
-          v-model="row.item.amount"
-          :is-editing="row.isEditing"
-          :precision="2"
-          type="number"
-          @change="() => markChanged(row)"
-        >
+        <rich-cell-editor v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="() => markChanged(row)">
           <template #display>
             {{ utils.formatter.money(row.item.amount) }}
           </template>
         </rich-cell-editor>
       </el-table-column>
       <el-table-column v-slot="{ row }" label="备注" min-width="160" prop="item.remark">
-        <rich-cell-editor
-          v-model="row.item.remark"
-          :is-editing="row.isEditing"
-          type="text"
-          @change="() => markChanged(row)"
-        />
+        <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="() => markChanged(row)" />
       </el-table-column>
       <el-table-column v-slot="{ row, $index }" align="center" fixed="right" label="操作" width="140">
-        <app-array-editor-state :item="row"/>
+        <app-array-editor-state :item="row" />
         <el-button-group>
-          <el-button :disabled="row.isEditing" :icon="Edit" size="small" type="primary" @click="startEdit(row)"/>
-          <el-button :disabled="row.isEditing" :icon="CopyDocument" size="small" type="primary" @click="copyOne($index, row.item)"/>
-          <el-button :icon="Delete" size="small" type="warning" @click="markDeleted(row)"/>
+          <el-button :disabled="row.isEditing" :icon="Edit" size="small" type="primary" @click="startEdit(row)" />
+          <el-button :disabled="row.isEditing" :icon="CopyDocument" size="small" type="primary" @click="copyOne($index, row.item)" />
+          <el-button :icon="Delete" size="small" type="warning" @click="markDeleted(row)" />
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -71,19 +41,19 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from "vue";
-import { CopyDocument, Delete, Edit, Plus } from "@element-plus/icons-vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import utils from "@/framework/util/Utils";
-import productionSettlementApi from "@/application/api/productionSettlementApi";
-import Notifier from "@/framework/util/Notifier";
-import { EditableItem, useArrayEditor } from "@/framework/util/useArrayEditor";
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
-import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto";
-import XEUtils from "xe-utils/ctor";
+import { computed, ref, watch } from 'vue';
+import { CopyDocument, Delete, Edit, Plus } from '@element-plus/icons-vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
+import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import utils from '@/framework/util/Utils';
+import productionSettlementApi from '@/application/api/productionSettlementApi';
+import Notifier from '@/framework/util/Notifier';
+import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto';
+import XEUtils from 'xe-utils/ctor';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -92,68 +62,55 @@ const props = defineProps<{
 }>();
 
 const emits = defineEmits<{
-  (e: "update:modelValue", value: boolean): void;
-  (e: "saved"): void;
+  (e: 'update:modelValue', value: boolean): void;
+  (e: 'saved'): void;
 }>();
 
 const saving = ref(false);
 
-const {
-  markChanged,
-  markDeleted,
-  startEdit,
-  addItem,
-  insertItem,
-  initial,
-  editableItems,
-} = useArrayEditor<ProductionSettlementFeeDto>([]);
+const { markChanged, markDeleted, startEdit, addItem, insertItem, initial, editableItems } = useArrayEditor<ProductionSettlementFeeDto>([]);
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (value) => emits("update:modelValue", value),
+  set: value => emits('update:modelValue', value),
 });
 
 const dialogTitle = computed(() => {
-  const styleNo = props.shipment?.style?.styleNo || "出货单";
+  const styleNo = props.shipment?.style?.styleNo || '出货单';
   return `扣补款 - ${styleNo}`;
 });
 
-const feeTypeOptions = computed(() => [
-  { label: "请选择", code: "" },
-  ...BizDictionary.FeeType.entries.map(e => ({ label: e.label, code: e.code })),
-]);
+const feeTypeOptions = computed(() => [{ label: '请选择', value: '' }, ...BizDictionary.FeeType.entries.map(e => ({ label: e.label, value: e.code }))]);
 
 const feeSummary = computed(() => {
-  return editableItems
-    .filter(r => !r.isDeleted)
-    .reduce((sum, r) => sum + (r.item.amount ?? 0), 0);
+  return editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + (r.item.amount ?? 0), 0);
 });
 
 watch(
   () => props.shipment,
-  (shipment) => {
+  shipment => {
     if (shipment && props.modelValue) {
       initial(shipment.fees ?? []);
     }
   },
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 );
 
 watch(
   () => props.modelValue,
-  (val) => {
+  val => {
     if (val && props.shipment) {
       initial(props.shipment.fees ?? []);
     }
-  }
+  },
 );
 
 const getRowClass = ({ row }: { row: EditableItem<ProductionSettlementFeeDto> }) => {
-  return row.isDeleted ? "text-gray-300 line-through" : "";
+  return row.isDeleted ? 'text-gray-300 line-through' : '';
 };
 
 const addNew = () => {
-  addItem({ feeType: "", amount: 0, remark: "" });
+  addItem({ feeType: '', amount: 0, remark: '' });
 };
 
 const copyOne = (idx: number, from: ProductionSettlementFeeDto) => {
@@ -178,20 +135,14 @@ const handleSave = async () => {
     }
   }
 
-  const fees = editableItems
-    .filter(r => !r.isDeleted)
-    .map(r => r.item);
+  const fees = editableItems.filter(r => !r.isDeleted).map(r => r.item);
 
   try {
     saving.value = true;
-    await productionSettlementApi.updateShipmentFees(
-      props.settlementId,
-      props.shipment.id,
-      fees
-    );
-    Notifier.messageSuccess("扣补款已保存");
+    await productionSettlementApi.updateShipmentFees(props.settlementId, props.shipment.id, fees);
+    Notifier.messageSuccess('扣补款已保存');
     visible.value = false;
-    emits("saved");
+    emits('saved');
   } finally {
     saving.value = false;
   }

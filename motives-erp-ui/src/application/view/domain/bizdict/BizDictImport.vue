@@ -14,7 +14,7 @@
 
       <div>
         <div class="mb-2 font-semibold">粘贴内容：</div>
-        <el-input v-model="csvContent" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" type="textarea" @input="handleInput"/>
+        <el-input v-model="csvContent" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" type="textarea" @input="handleInput" />
       </div>
 
       <div>
@@ -24,16 +24,16 @@
       <div v-if="previewData.length > 0">
         <div class="mb-2 font-semibold">导入预览（共 {{ previewData.length }} 条）：</div>
         <el-table :data="previewData" border highlight-current-row max-height="300">
-          <el-table-column label="编码" prop="code" width="150"/>
-          <el-table-column label="名称" prop="label" width="200"/>
-          <el-table-column label="描述" prop="description"/>
-          <el-table-column v-slot="{row}" align="center" label="状态" width="100">
+          <el-table-column label="编码" prop="code" width="150" />
+          <el-table-column label="名称" prop="label" width="200" />
+          <el-table-column label="描述" prop="description" />
+          <el-table-column v-slot="{ row }" align="center" label="状态" width="100">
             <el-tag v-if="row.importStatus === 'success'" type="success">成功</el-tag>
             <el-tag v-else-if="row.importStatus === 'error'" type="danger">失败</el-tag>
             <el-tag v-else-if="row.importStatus === 'pending'" type="info">待导入</el-tag>
             <span v-else>-</span>
           </el-table-column>
-          <el-table-column v-if="hasError" label="错误信息" prop="errorMessage" show-overflow-tooltip/>
+          <el-table-column v-if="hasError" label="错误信息" prop="errorMessage" show-overflow-tooltip />
         </el-table>
       </div>
 
@@ -51,12 +51,12 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
-import type {BizDictDto} from "@/application/model/dto/BizDictDto"
-import bizDictApi from "@/application/api/bizDictApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
+import { computed, ref, watch } from 'vue';
+import type { BizDictDto } from '@/application/model/dto/BizDictDto';
+import bizDictApi from '@/application/api/bizDictApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import type { DictionarySchema } from '@/framework/util/Dictionary.ts';
+import BizDictStatus from '@/application/model/enums/BizDictStatus.ts';
 
 interface PreviewItem extends BizDictDto {
   importStatus?: 'pending' | 'success' | 'error';
@@ -75,12 +75,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean];
-  'imported': [];
+  imported: [];
 }>();
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (value) => emit('update:modelValue', value)
+  set: value => emit('update:modelValue', value),
 });
 
 const csvContent = ref('');
@@ -96,7 +96,10 @@ const parseCSV = (content: string): PreviewItem[] => {
     return [];
   }
 
-  const lines = content.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+  const lines = content
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0);
   const result: PreviewItem[] = [];
 
   for (let i = 0; i < lines.length; i++) {
@@ -117,7 +120,7 @@ const parseCSV = (content: string): PreviewItem[] => {
         description: parts[2] || '',
         status: BizDictStatus.DRAFT.name,
         extension: {},
-        importStatus: 'pending'
+        importStatus: 'pending',
       };
       result.push(item);
     }
@@ -143,7 +146,7 @@ const handleImport = async () => {
   await Notifier.messageConfirm(`确定要导入 ${previewData.value.length} 条字典记录吗？`);
 
   isImporting.value = true;
-  importResult.value = {success: 0, failed: 0};
+  importResult.value = { success: 0, failed: 0 };
 
   try {
     const itemsToImport = previewData.value.map(item => ({
@@ -152,9 +155,9 @@ const handleImport = async () => {
       label: item.label,
       description: item.description,
       status: item.status,
-      extension: item.extension
+      extension: item.extension,
     }));
-    await bizDictApi.batchImport({items: itemsToImport, autoSubmit: autoSubmit.value});
+    await bizDictApi.batchImport({ items: itemsToImport, autoSubmit: autoSubmit.value });
     previewData.value.forEach(item => {
       item.importStatus = 'success';
       importResult.value!.success++;
@@ -186,12 +189,14 @@ const handleClose = () => {
   visible.value = false;
 };
 
-watch(() => props.dictionary, () => {
-  if (props.dictionary && previewData.value.length > 0) {
-    previewData.value.forEach(item => {
-      item.dictionary = props.dictionary.code;
-    });
-  }
-});
+watch(
+  () => props.dictionary,
+  () => {
+    if (props.dictionary && previewData.value.length > 0) {
+      previewData.value.forEach(item => {
+        item.dictionary = props.dictionary.code;
+      });
+    }
+  },
+);
 </script>
-

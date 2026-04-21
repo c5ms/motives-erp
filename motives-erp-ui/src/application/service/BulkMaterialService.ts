@@ -1,15 +1,12 @@
-import type { BulkMaterialDto } from "@/application/model/dto/BulkMaterialDto"
-import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
-import {allTrue, anyTrue, isExisting, isNew, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
-import bulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
+import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto';
+import BulkMaterialStatus from '@/application/model/enums/BulkMaterialStatus.ts';
+import { allTrue, anyTrue, isExisting, isNew, isStatusEqual, isStatusIn } from '@/framework/util/Checks.ts';
+import bulkMaterialProgress from '@/application/model/enums/BulkMaterialProgress.ts';
 
 const DRAFT_OR_CANCELED = [BulkMaterialStatus.DRAFT, BulkMaterialStatus.CANCELED];
 
 function canSubmit(material: BulkMaterialDto) {
-  return allTrue([
-    isExisting(material.id),
-    isStatusIn(material.status, DRAFT_OR_CANCELED)
-  ]);
+  return allTrue([isExisting(material.id), isStatusIn(material.status, DRAFT_OR_CANCELED)]);
 }
 
 function canRevoke(material: BulkMaterialDto) {
@@ -21,10 +18,7 @@ function canRevoke(material: BulkMaterialDto) {
 }
 
 function canEdit(material: BulkMaterialDto) {
-  return anyTrue([
-    isNew(material.id),
-    isStatusIn(material.status, DRAFT_OR_CANCELED)
-  ]);
+  return anyTrue([isNew(material.id), isStatusIn(material.status, DRAFT_OR_CANCELED)]);
 }
 
 function canDelete(material: BulkMaterialDto) {

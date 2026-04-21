@@ -30,7 +30,7 @@ export interface ProductionScheduleDto {
   producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;
-  contractNo?:string;
+  contractNo?: string;
   actualCuttingDate?: string;
   materialReadyDate?: string;
   materialReleaseDate?: string;

@@ -1,13 +1,12 @@
 <template>
   <app-page>
     <app-grid-view :grid="approvalGrid" pagination query-form-label-width="5em" show-query-form @query="queryApproval">
-
       <template #title>
         <el-tabs v-model="activeTab" class="approval-tabs">
           <el-tab-pane name="ALL">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="List" size="1em"/>
+                <app-icon :icon="List" size="1em" />
                 <span>全部审批</span>
               </span>
             </template>
@@ -15,7 +14,7 @@
           <el-tab-pane name="PENDING">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Tickets" size="1em"/>
+                <app-icon :icon="Tickets" size="1em" />
                 <span>待处理的</span>
               </span>
             </template>
@@ -23,7 +22,7 @@
           <el-tab-pane name="PROCESSED">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Check" size="1em"/>
+                <app-icon :icon="Check" size="1em" />
                 <span>已处理的</span>
               </span>
             </template>
@@ -31,7 +30,7 @@
           <el-tab-pane name="MY_INITIATED">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Position" size="1em"/>
+                <app-icon :icon="Position" size="1em" />
                 <span>我发起的</span>
               </span>
             </template>
@@ -39,7 +38,7 @@
           <el-tab-pane name="CC_TO_ME">
             <template #label>
               <span class="flex items-center gap-2">
-                <app-icon :icon="Share" size="1em"/>
+                <app-icon :icon="Share" size="1em" />
                 <span>抄送我的</span>
               </span>
             </template>
@@ -49,17 +48,17 @@
 
       <template #form>
         <app-grid-param label="钉钉审批号">
-          <el-input v-model="approvalGridParams.query.businessId" clearable placeholder="请输入钉钉审批号"/>
+          <el-input v-model="approvalGridParams.query.businessId" clearable placeholder="请输入钉钉审批号" />
         </app-grid-param>
         <app-grid-param label="单号">
-          <el-input v-model="approvalGridParams.query.no" clearable placeholder="请输入单号"/>
+          <el-input v-model="approvalGridParams.query.no" clearable placeholder="请输入单号" />
         </app-grid-param>
         <app-grid-param label="审批标题">
-          <el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题"/>
+          <el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题" />
         </app-grid-param>
         <app-grid-param label="当前状态">
           <el-select v-model="approvalGridParams.query.status" clearable placeholder="全部" class="w-full">
-            <el-option v-for="(value, key) in DingApprovalStatus" :key="key" :label="value.label" :value="key"/>
+            <el-option v-for="(value, key) in DingApprovalStatus" :key="key" :label="value.label" :value="key" />
           </el-select>
         </app-grid-param>
       </template>
@@ -71,48 +70,48 @@
 
       <template #data>
         <el-table :data="approvalGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column type="index" label="序号" width="60" align="center"/>
-          <el-table-column label="钉钉审批号" prop="businessId" width="180" v-slot="{row}">
-            <el-link v-if="row.businessId && row.processInstanceId" type="primary" @click="handleViewDetail(row.processInstanceId)" style="cursor: pointer;">{{ row.businessId }}</el-link>
+          <el-table-column type="index" label="序号" width="60" align="center" />
+          <el-table-column label="钉钉审批号" prop="businessId" width="180" v-slot="{ row }">
+            <el-link v-if="row.businessId && row.processInstanceId" type="primary" @click="handleViewDetail(row.processInstanceId)" style="cursor: pointer">{{ row.businessId }}</el-link>
             <span v-else>{{ row.businessId || '-' }}</span>
           </el-table-column>
-          <el-table-column label="发起人" min-width="180" v-slot="{row}">
+          <el-table-column label="发起人" min-width="180" v-slot="{ row }">
             <div v-if="row.originatorUserName || row.originatorDeptName" class="space-y-0.5">
               <div v-if="row.originatorUserName" class="font-semibold">{{ row.originatorUserName }}</div>
               <div v-if="row.originatorDeptName" class="text-xs text-gray-500">{{ row.originatorDeptName }}</div>
             </div>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="审批标题" prop="title" min-width="200"/>
-          <el-table-column label="单号" prop="no" min-width="150" v-slot="{row}">
+          <el-table-column label="审批标题" prop="title" min-width="200" />
+          <el-table-column label="单号" prop="no" min-width="150" v-slot="{ row }">
             <span v-if="row.no" class="text-sm">{{ row.no }}</span>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="完税金额" v-slot="{row}" min-width="150">
+          <el-table-column label="完税金额" v-slot="{ row }" min-width="150">
             <span v-if="row.taxAmount">{{ formatMoney(row.taxAmount, row.currency) }}</span>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" min-width="200">
-            <customer-cell :customer="row.customer"/>
+          <el-table-column label="客户" v-slot="{ row }" min-width="200">
+            <customer-cell :customer="row.customer" />
           </el-table-column>
-          <el-table-column label="供应商" v-slot="{row}" min-width="200">
-            <supplier-cell :supplier="row.supplier"/>
+          <el-table-column label="供应商" v-slot="{ row }" min-width="200">
+            <supplier-cell :supplier="row.supplier" />
           </el-table-column>
-          <el-table-column label="审批人" v-slot="{row}" min-width="200">
+          <el-table-column label="审批人" v-slot="{ row }" min-width="200">
             <div v-if="row.waitExecutorUserNames && row.waitExecutorUserNames.length > 0" class="flex flex-wrap gap-1">
               <el-tag v-for="(userName, index) in row.waitExecutorUserNames" :key="index" size="small" class="mb-1">{{ userName }}</el-tag>
             </div>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="当前状态" prop="status" width="130">
-            <template #default="{row}">
+            <template #default="{ row }">
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
           <el-table-column label="操作" width="100" align="center" fixed="right">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button>
             </template>
           </el-table-column>
@@ -123,17 +122,17 @@
     <el-dialog v-model="detailDialogVisible" :close-on-click-modal="false" title="审批详情" width="1000px">
       <div v-loading="detailLoading.isLoading" class="approval-detail-content">
         <div v-if="approvalDetail">
-          <approval-detail-basic-info :detail="approvalDetail"/>
+          <approval-detail-basic-info :detail="approvalDetail" />
 
-          <approval-detail-content :detail="approvalDetail"/>
+          <approval-detail-content :detail="approvalDetail" />
 
-          <approval-detail-tasks :detail="approvalDetail"/>
+          <approval-detail-tasks :detail="approvalDetail" />
 
           <el-divider content-position="left">抄送人</el-divider>
           <div v-if="approvalDetail.ccUsers && approvalDetail.ccUsers.length > 0" class="mb-4">
             <div class="flex flex-wrap gap-3">
               <div v-for="ccUser in approvalDetail.ccUsers" :key="ccUser.userId" class="flex items-center gap-2">
-                <el-avatar v-if="ccUser.avatar" :src="ccUser.avatar" :size="32"/>
+                <el-avatar v-if="ccUser.avatar" :src="ccUser.avatar" :size="32" />
                 <el-avatar v-else :size="32">
                   <span>{{ ccUser.userName?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -143,7 +142,7 @@
           </div>
           <div v-else class="text-gray-500 mb-4">暂无抄送人</div>
 
-          <approval-detail-operations :detail="approvalDetail"/>
+          <approval-detail-operations :detail="approvalDetail" />
         </div>
         <div v-else class="text-gray-500">暂无数据</div>
       </div>
@@ -159,8 +158,8 @@
 
     <el-dialog v-model="commentDialogVisible" :close-on-click-modal="false" title="审批评论" width="500px">
       <el-form ref="commentFormRef" :model="commentForm" label-width="100px">
-        <el-form-item label="评论内容" prop="text" :rules="[{required: true, message: '评论内容不能为空'}]">
-          <el-input v-model="commentForm.text" type="textarea" :rows="4" placeholder="请输入评论内容"/>
+        <el-form-item label="评论内容" prop="text" :rules="[{ required: true, message: '评论内容不能为空' }]">
+          <el-input v-model="commentForm.text" type="textarea" :rows="4" placeholder="请输入评论内容" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -171,11 +170,11 @@
 
     <el-dialog v-model="forwardDialogVisible" :close-on-click-modal="false" title="审批转交" width="500px">
       <el-form ref="forwardFormRef" :model="forwardForm" label-width="100px">
-        <el-form-item label="转交给" prop="toUserId" :rules="[{required: true, message: '请选择转交人'}]">
+        <el-form-item label="转交给" prop="toUserId" :rules="[{ required: true, message: '请选择转交人' }]">
           <el-select v-model="forwardForm.toUserId" filterable :loading="userSearchLoading" clearable placeholder="请选择转交人" class="w-full">
             <el-option v-for="user in userList" :key="user.userId" :label="user.name" :value="user.userId">
               <div class="flex items-center gap-2">
-                <el-avatar v-if="user.avatar" :src="user.avatar" :size="24"/>
+                <el-avatar v-if="user.avatar" :src="user.avatar" :size="24" />
                 <el-avatar v-else :size="24">
                   <span>{{ user.name?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -185,7 +184,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="forwardForm.remark" type="textarea" :rows="3" placeholder="请输入备注"/>
+          <el-input v-model="forwardForm.remark" type="textarea" :rows="3" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -197,7 +196,7 @@
     <el-dialog v-model="executeDialogVisible" :close-on-click-modal="false" :title="executeForm.result === 'agree' ? '审批同意' : '审批拒绝'" width="500px">
       <el-form ref="executeFormRef" :model="executeForm" label-width="100px">
         <el-form-item label="备注">
-          <el-input v-model="executeForm.remark" type="textarea" :rows="4" placeholder="请输入备注"/>
+          <el-input v-model="executeForm.remark" type="textarea" :rows="4" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -205,43 +204,42 @@
         <el-button :loading="executeLoading.isLoading" type="primary" @click="handleSubmitExecute">提交</el-button>
       </template>
     </el-dialog>
-
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref, watch} from "vue";
-import {Check, List, Position, RefreshLeft, Search, Share, Tickets} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppIcon from "@/framework/component/AppIcon.vue";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import dingApprovalApi from "@/application/api/dingApprovalApi.ts";
-import type {DingApprovalDto} from "@/application/model/dto/DingApprovalDto";
-import type {DingApprovalQuery} from "@/application/model/query/DingApprovalQuery";
-import type {DingApprovalCommentCommand} from "@/application/model/command/DingApprovalCommentCommand"
-import type {DingApprovalExecuteCommand} from "@/application/model/command/DingApprovalExecuteCommand"
-import type {DingApprovalForwardCommand} from "@/application/model/command/DingApprovalForwardCommand"
-import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
-import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import {useLoading} from "@/framework/util/UseLoading.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";
-import DingApprovalTaskStatus from "@/application/model/enums/DingApprovalTaskStatus.ts";
-import dingUserApi from "@/application/api/dingUserApi.ts";
-import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
-import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import utils from "@/framework/util/Utils.ts";
-import ApprovalDetailBasicInfo from "@/application/view/domain/approval/ApprovalDetailBasicInfo.vue";
-import ApprovalDetailContent from "@/application/view/domain/approval/ApprovalDetailContent.vue";
-import ApprovalDetailTasks from "@/application/view/domain/approval/ApprovalDetailTasks.vue";
-import ApprovalDetailOperations from "@/application/view/domain/approval/ApprovalDetailOperations.vue";
-import {useAuthentication} from "@/application/store/AuthStore.ts";
+import { computed, onMounted, ref, watch } from 'vue';
+import { Check, List, Position, RefreshLeft, Search, Share, Tickets } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppIcon from '@/framework/component/AppIcon.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import dingApprovalApi from '@/application/api/dingApprovalApi.ts';
+import type { DingApprovalDto } from '@/application/model/dto/DingApprovalDto';
+import type { DingApprovalQuery } from '@/application/model/query/DingApprovalQuery';
+import type { DingApprovalCommentCommand } from '@/application/model/command/DingApprovalCommentCommand';
+import type { DingApprovalExecuteCommand } from '@/application/model/command/DingApprovalExecuteCommand';
+import type { DingApprovalForwardCommand } from '@/application/model/command/DingApprovalForwardCommand';
+import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import { useLoading } from '@/framework/util/UseLoading.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts';
+import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
+import dingUserApi from '@/application/api/dingUserApi.ts';
+import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
+import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
+import utils from '@/framework/util/Utils.ts';
+import ApprovalDetailBasicInfo from '@/application/view/domain/approval/ApprovalDetailBasicInfo.vue';
+import ApprovalDetailContent from '@/application/view/domain/approval/ApprovalDetailContent.vue';
+import ApprovalDetailTasks from '@/application/view/domain/approval/ApprovalDetailTasks.vue';
+import ApprovalDetailOperations from '@/application/view/domain/approval/ApprovalDetailOperations.vue';
+import { useAuthentication } from '@/application/store/AuthStore.ts';
 
 const approvalGrid = useDataGrid<DingApprovalDto>();
 const approvalGridParams = useDataGridParams<DingApprovalQuery>({});
@@ -251,17 +249,17 @@ const approvalDetail = ref<DingApprovalDetailDto | null>(null);
 const detailLoading = useLoading();
 const commentDialogVisible = ref(false);
 const commentFormRef = ref<FormInstance>();
-const commentForm = ref({text: ''});
+const commentForm = ref({ text: '' });
 const commentLoading = useLoading();
 const forwardDialogVisible = ref(false);
 const forwardFormRef = ref<FormInstance>();
-const forwardForm = ref({toUserId: '', remark: ''});
+const forwardForm = ref({ toUserId: '', remark: '' });
 const forwardLoading = useLoading();
 const userSearchLoading = ref(false);
 const userList = ref<DingUserDto[]>([]);
 const executeDialogVisible = ref(false);
 const executeFormRef = ref<FormInstance>();
-const executeForm = ref({result: 'agree' as 'agree' | 'refuse', remark: ''});
+const executeForm = ref({ result: 'agree' as 'agree' | 'refuse', remark: '' });
 const executeLoading = useLoading();
 
 const auth = useAuthentication();
@@ -292,7 +290,7 @@ const formatTimestamp = (timestamp?: number): string => {
     return '-';
   }
   const date = new Date(timestamp);
-  return date.toLocaleString('zh-CN', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  return date.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 };
 
 const handleViewDetail = async (processInstanceId: string) => {
@@ -314,29 +312,29 @@ const handleViewDetail = async (processInstanceId: string) => {
 
 const handleRefreshApproval = async (approval: DingApprovalDto) => {
   if (!approval?.id) {
-    Notifier.messageError("审批ID不存在");
+    Notifier.messageError('审批ID不存在');
     return;
   }
   try {
     await dingApprovalApi.refresh(approval.id);
-    Notifier.messageSuccess("审批已刷新");
+    Notifier.messageSuccess('审批已刷新');
     await queryApproval();
   } catch (error) {
-    console.error("刷新审批失败:", error);
-    Notifier.messageError("刷新审批失败");
+    console.error('刷新审批失败:', error);
+    Notifier.messageError('刷新审批失败');
   }
 };
 
 const formatMoney = (amount?: number, currency?: string) => {
   if (amount == null) return '-';
-  return utils.formatter.money(amount, {currency: currency});
+  return utils.formatter.money(amount, { currency: currency });
 };
 
 const queryApproval = async (reset: boolean = false) => {
   try {
     reset && approvalGridParams.reset();
 
-    const query = {...approvalGridParams.query};
+    const query = { ...approvalGridParams.query };
     query.tabType = activeTab.value;
 
     approvalGrid.startLoading();
@@ -356,7 +354,7 @@ const handleComment = () => {
     Notifier.messageError('流程实例ID不存在');
     return;
   }
-  commentForm.value = {text: ''};
+  commentForm.value = { text: '' };
   commentDialogVisible.value = true;
 };
 
@@ -370,7 +368,7 @@ const handleSubmitComment = async () => {
     commentLoading.startLoading();
     const command: DingApprovalCommentCommand = {
       processInstanceId: approvalDetail.value.processInstanceId,
-      text: commentForm.value.text
+      text: commentForm.value.text,
     };
     await dingApprovalApi.comment(command);
     Notifier.messageSuccess('评论已提交');
@@ -402,7 +400,7 @@ const handleForward = async () => {
     Notifier.messageError('流程实例ID不存在');
     return;
   }
-  forwardForm.value = {toUserId: '', remark: ''};
+  forwardForm.value = { toUserId: '', remark: '' };
   forwardDialogVisible.value = true;
   await loadUserList();
 };
@@ -418,7 +416,7 @@ const handleSubmitForward = async () => {
     const command: DingApprovalForwardCommand = {
       processInstanceId: approvalDetail.value.processInstanceId,
       toUserId: forwardForm.value.toUserId,
-      remark: forwardForm.value.remark
+      remark: forwardForm.value.remark,
     };
     await dingApprovalApi.forward(command);
     Notifier.messageSuccess('审批已转交');
@@ -437,7 +435,7 @@ const handleExecute = (result: 'agree' | 'refuse') => {
     Notifier.messageError('流程实例ID不存在');
     return;
   }
-  executeForm.value = {result, remark: ''};
+  executeForm.value = { result, remark: '' };
   executeDialogVisible.value = true;
 };
 
@@ -451,7 +449,7 @@ const handleSubmitExecute = async () => {
     const command: DingApprovalExecuteCommand = {
       processInstanceId: approvalDetail.value.processInstanceId,
       result: executeForm.value.result,
-      remark: executeForm.value.remark
+      remark: executeForm.value.remark,
     };
     await dingApprovalApi.execute(command);
     Notifier.messageSuccess(executeForm.value.result === 'agree' ? '审批已同意' : '审批已拒绝');
@@ -511,4 +509,3 @@ onMounted(queryApproval);
   padding-right: 8px;
 }
 </style>
-

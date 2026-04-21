@@ -1,13 +1,13 @@
 <template>
   <div class="bg-orange-50 p-2 border border-gray-200">
-    <div ref="chartRef" style="width: 100%; height: 200px;"></div>
+    <div ref="chartRef" style="width: 100%; height: 200px"></div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
-import * as echarts from "echarts";
-import type {ProductionReportDto} from "@/application/model/dto/ProductionReportDto"
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import * as echarts from 'echarts';
+import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
 
 const props = defineProps<{
   reports: ProductionReportDto[];
@@ -27,18 +27,18 @@ const updateChart = () => {
       return;
     }
   }
-  const dateMap = new Map<string, { online: number, offline: number, packaging: number }>();
+  const dateMap = new Map<string, { online: number; offline: number; packaging: number }>();
   props.reports.forEach(report => {
     if (report.reportDate) {
       const date = report.reportDate;
       const online = report.onlineQuantity || 0;
       const offline = report.offlineQuantity || 0;
       const packaging = report.packagingQuantity || 0;
-      const existing = dateMap.get(date) || {online: 0, offline: 0, packaging: 0};
+      const existing = dateMap.get(date) || { online: 0, offline: 0, packaging: 0 };
       dateMap.set(date, {
         online: existing.online + online,
         offline: existing.offline + offline,
-        packaging: existing.packaging + packaging
+        packaging: existing.packaging + packaging,
       });
     }
   });
@@ -56,14 +56,14 @@ const updateChart = () => {
           result += `${param.seriesName}: ${param.value} 件<br/>`;
         });
         return result;
-      }
+      },
     },
     grid: {
       left: '3%',
       right: '4%',
       bottom: '3%',
       top: '15%',
-      containLabel: true
+      containLabel: true,
     },
     xAxis: {
       type: 'category',
@@ -72,15 +72,15 @@ const updateChart = () => {
       axisLabel: {
         formatter: (value: string) => {
           return value.substring(5);
-        }
-      }
+        },
+      },
     },
     yAxis: {
       type: 'value',
       name: '数量 (件)',
       axisLabel: {
-        formatter: '{value}'
-      }
+        formatter: '{value}',
+      },
     },
     series: [
       {
@@ -89,7 +89,7 @@ const updateChart = () => {
         smooth: true,
         data: offlineQuantities,
         itemStyle: {
-          color: '#67C23A'
+          color: '#67C23A',
         },
         areaStyle: {
           color: {
@@ -99,11 +99,11 @@ const updateChart = () => {
             x2: 0,
             y2: 1,
             colorStops: [
-              {offset: 0, color: 'rgba(103, 194, 58, 0.3)'},
-              {offset: 1, color: 'rgba(103, 194, 58, 0.1)'}
-            ]
-          }
-        }
+              { offset: 0, color: 'rgba(103, 194, 58, 0.3)' },
+              { offset: 1, color: 'rgba(103, 194, 58, 0.1)' },
+            ],
+          },
+        },
       },
       {
         name: '上线数量',
@@ -111,7 +111,7 @@ const updateChart = () => {
         smooth: true,
         data: onlineQuantities,
         itemStyle: {
-          color: '#409EFF'
+          color: '#409EFF',
         },
         areaStyle: {
           color: {
@@ -121,11 +121,11 @@ const updateChart = () => {
             x2: 0,
             y2: 1,
             colorStops: [
-              {offset: 0, color: 'rgba(64, 158, 255, 0.3)'},
-              {offset: 1, color: 'rgba(64, 158, 255, 0.1)'}
-            ]
-          }
-        }
+              { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
+              { offset: 1, color: 'rgba(64, 158, 255, 0.1)' },
+            ],
+          },
+        },
       },
       {
         name: '包装数量',
@@ -133,7 +133,7 @@ const updateChart = () => {
         smooth: true,
         data: packagingQuantities,
         itemStyle: {
-          color: '#E6A23C'
+          color: '#E6A23C',
         },
         areaStyle: {
           color: {
@@ -143,13 +143,13 @@ const updateChart = () => {
             x2: 0,
             y2: 1,
             colorStops: [
-              {offset: 0, color: 'rgba(230, 162, 60, 0.3)'},
-              {offset: 1, color: 'rgba(230, 162, 60, 0.1)'}
-            ]
-          }
-        }
-      }
-    ]
+              { offset: 0, color: 'rgba(230, 162, 60, 0.3)' },
+              { offset: 1, color: 'rgba(230, 162, 60, 0.1)' },
+            ],
+          },
+        },
+      },
+    ],
   };
   chartInstance.setOption(option);
 };
@@ -160,12 +160,16 @@ const handleChartResize = () => {
   }
 };
 
-watch(() => props.reports, () => {
-  nextTick(() => {
-    updateChart();
-    handleChartResize();
-  });
-}, {deep: true});
+watch(
+  () => props.reports,
+  () => {
+    nextTick(() => {
+      updateChart();
+      handleChartResize();
+    });
+  },
+  { deep: true },
+);
 
 onMounted(() => {
   nextTick(() => {

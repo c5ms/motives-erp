@@ -1,18 +1,18 @@
-import client from "@/framework/util/apiClient.ts";
-import type { DeliveryBookingDto } from "@/application/model/dto/DeliveryBookingDto"
-import type { DeliveryBookingQuery } from "@/application/model/query/DeliveryBookingQuery"
-import type { DeliveryBookingCreateCommand } from "@/application/model/command/DeliveryBookingCreateCommand"
-import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { MaterialPurchaseShipmentDto } from "@/application/model/dto/MaterialPurchaseShipmentDto"
-import type { DeliveryBookingFeeDto } from "@/application/model/dto/DeliveryBookingFeeDto"
-import type { DeliveryBookingMarkBookedCommand } from "@/application/model/command/DeliveryBookingMarkBookedCommand"
-import type { DeliveryBookingMarkCargoReadyCommand } from "@/application/model/command/DeliveryBookingMarkCargoReadyCommand"
-import type { DeliveryBookingMarkShippedCommand } from "@/application/model/command/DeliveryBookingMarkShippedCommand"
-import type { DeliveryBookingMarkDeliveredCommand } from "@/application/model/command/DeliveryBookingMarkDeliveredCommand"
-import type { CusDeclareGoodDto } from "@/application/model/dto/CusDeclareGoodDto"
-import type { DeclarationElementDto } from "@/application/model/dto/DeclarationElementDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto';
+import type { DeliveryBookingQuery } from '@/application/model/query/DeliveryBookingQuery';
+import type { DeliveryBookingCreateCommand } from '@/application/model/command/DeliveryBookingCreateCommand';
+import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { MaterialPurchaseShipmentDto } from '@/application/model/dto/MaterialPurchaseShipmentDto';
+import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto';
+import type { DeliveryBookingMarkBookedCommand } from '@/application/model/command/DeliveryBookingMarkBookedCommand';
+import type { DeliveryBookingMarkCargoReadyCommand } from '@/application/model/command/DeliveryBookingMarkCargoReadyCommand';
+import type { DeliveryBookingMarkShippedCommand } from '@/application/model/command/DeliveryBookingMarkShippedCommand';
+import type { DeliveryBookingMarkDeliveredCommand } from '@/application/model/command/DeliveryBookingMarkDeliveredCommand';
+import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto';
+import type { DeclarationElementDto } from '@/application/model/dto/DeclarationElementDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 export interface DeliveryBookingFileDto {
   id: number;
@@ -24,7 +24,7 @@ export interface DeliveryBookingFileDto {
   fileId?: number;
   fileName?: string;
   /** 货物类型：MATERIAL=物料，BULK=大货 */
-  goodType?: "MATERIAL" | "BULK";
+  goodType?: 'MATERIAL' | 'BULK';
   groupInvoiceNo?: string;
   groupSplitLabel?: string;
   groupEmlHeadId?: number;
@@ -66,7 +66,7 @@ export interface DeliveryBookingFeeAllocationDto {
 
 const deliveryBookingApi = {
   query(params: DeliveryBookingQuery, page: PageQuery) {
-    return client.get<PageResult<DeliveryBookingDto>>("deliveryBooking.query", { ...params, ...page });
+    return client.get<PageResult<DeliveryBookingDto>>('deliveryBooking.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -74,11 +74,11 @@ const deliveryBookingApi = {
   },
 
   create(command: DeliveryBookingCreateCommand) {
-    return client.post<DeliveryBookingDto>("deliveryBooking.create", command);
+    return client.post<DeliveryBookingDto>('deliveryBooking.create', command);
   },
 
   save(dto: DeliveryBookingDto) {
-    return client.post<DeliveryBookingDto>("deliveryBooking.save", dto);
+    return client.post<DeliveryBookingDto>('deliveryBooking.save', dto);
   },
 
   delete(id: number) {
@@ -183,7 +183,23 @@ const deliveryBookingApi = {
     return client.get<CusDeclareGoodDto[]>(`deliveryBooking.listDeclarationGoods?bookingFileId=${bookingFileId}`);
   },
 
-  updateDeclarationElements(commands: { cusDeclareGoodId: number; hsCode?: string; declarationName?: string; declarationElement?: string; stuff?: string; goodsSpec?: string; goodsModel?: string; goodsBrand?: string; unit?: string; domesticSource?: string; type: string; styleId?: number; materialId?: number }[]) {
+  updateDeclarationElements(
+    commands: {
+      cusDeclareGoodId: number;
+      hsCode?: string;
+      declarationName?: string;
+      declarationElement?: string;
+      stuff?: string;
+      goodsSpec?: string;
+      goodsModel?: string;
+      goodsBrand?: string;
+      unit?: string;
+      domesticSource?: string;
+      type: string;
+      styleId?: number;
+      materialId?: number;
+    }[],
+  ) {
     return client.post('deliveryBooking.updateDeclarationElements', commands);
   },
 

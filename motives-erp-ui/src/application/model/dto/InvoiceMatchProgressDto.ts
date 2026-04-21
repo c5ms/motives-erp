@@ -1,4 +1,4 @@
-export type InvoiceMatchStatus = "BALANCED" | "SURPLUS" | "DEFICIT";
+export type InvoiceMatchStatus = 'BALANCED' | 'SURPLUS' | 'DEFICIT';
 
 export interface InvoiceMatchProgressDto {
   invoiceTotalAmount?: number;

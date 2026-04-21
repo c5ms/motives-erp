@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import {computed} from "vue";
-import {Check} from "@element-plus/icons-vue";
+import { computed } from 'vue';
+import { Check } from '@element-plus/icons-vue';
 
 const emits = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
   (e: 'change', value: boolean): void;
-}>()
+}>();
 
 const props = withDefaults(
   defineProps<{
@@ -20,13 +20,13 @@ const props = withDefaults(
     isEditing: false,
     disabled: false,
     label: undefined,
-    size: 'large'
-  }
-)
+    size: 'large',
+  },
+);
 
 const isClickable = computed(() => {
   return props.isEditing && !props.disabled;
-})
+});
 
 const handleClick = () => {
   if (!isClickable.value) {
@@ -35,47 +35,49 @@ const handleClick = () => {
   const newValue = !props.modelValue;
   emits('update:modelValue', newValue);
   emits('change', newValue);
-}
+};
 
 const boxSize = computed(() => {
   return props.size === 'large' ? '24px' : '20px';
-})
+});
 
 const iconSize = computed(() => {
   return props.size === 'large' ? '16px' : '14px';
-})
-
+});
 </script>
 
 <template>
   <div class="size-full flex items-center justify-center gap-2">
     <div
       :class="[
-          'relative flex items-center justify-center rounded border transition-colors duration-150',
-          {
-            'bg-blue-500 border-blue-500': modelValue && !(disabled || !isEditing),
-            'bg-white border-gray-300': !modelValue && !(disabled || !isEditing),
-            'bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed': disabled || !isEditing,
-            'bg-gray-400 border-gray-400': modelValue && (disabled || !isEditing),
-            'cursor-pointer hover:border-blue-500': isClickable && !modelValue,
-            'cursor-pointer hover:border-blue-600': isClickable && modelValue
-          }
-        ]"
+        'relative flex items-center justify-center rounded border transition-colors duration-150',
+        {
+          'bg-blue-500 border-blue-500': modelValue && !(disabled || !isEditing),
+          'bg-white border-gray-300': !modelValue && !(disabled || !isEditing),
+          'bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed': disabled || !isEditing,
+          'bg-gray-400 border-gray-400': modelValue && (disabled || !isEditing),
+          'cursor-pointer hover:border-blue-500': isClickable && !modelValue,
+          'cursor-pointer hover:border-blue-600': isClickable && modelValue,
+        },
+      ]"
       :style="{ width: boxSize, height: boxSize }"
-      @click="handleClick">
+      @click="handleClick"
+    >
       <div v-if="modelValue" class="checkbox-icon animate-checkmark">
-        <Check :fill="'#fff'" :size="iconSize" :theme="'filled'"/>
+        <Check :fill="'#fff'" :size="iconSize" :theme="'filled'" />
       </div>
     </div>
-    <span v-if="label"
-          :class="[
-            'text-sm font-medium select-none',
-            {
-              'text-blue-500 font-semibold': modelValue && !(disabled || !isEditing),
-              'text-gray-600': !modelValue && !(disabled || !isEditing),
-              'text-gray-400': disabled || !isEditing
-            }
-          ]">
+    <span
+      v-if="label"
+      :class="[
+        'text-sm font-medium select-none',
+        {
+          'text-blue-500 font-semibold': modelValue && !(disabled || !isEditing),
+          'text-gray-600': !modelValue && !(disabled || !isEditing),
+          'text-gray-400': disabled || !isEditing,
+        },
+      ]"
+    >
       {{ label }}
     </span>
   </div>

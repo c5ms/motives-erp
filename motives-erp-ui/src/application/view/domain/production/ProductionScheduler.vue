@@ -4,7 +4,7 @@
     <span class="ml-2">加载排产数据...</span>
   </div>
   <div v-else-if="formData" class="h-full flex flex-col p-4">
-    <el-descriptions :column="2" border class="mb-4" label-width="8em" >
+    <el-descriptions :column="2" border class="mb-4" label-width="8em">
       <el-descriptions-item>
         <template #label><b>订单编号</b></template>
         {{ bulkOrder?.no || '-' }}
@@ -39,17 +39,17 @@
       </el-descriptions-item>
     </el-descriptions>
     <el-form ref="formRef" :model="formData" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
-      <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="生产工厂" prop="factoryId">
-        <factory-select-v2 v-model="formData.factoryId" placeholder="请选择工厂" @select="handleFactorySelect"/>
+      <el-form-item :rules="[{ required: true, message: '请选择工厂', trigger: 'change' }]" label="生产工厂" prop="factoryId">
+        <factory-select-v2 v-model="formData.factoryId" placeholder="请选择工厂" @select="handleFactorySelect" />
       </el-form-item>
-      <el-form-item :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]" label="工厂交期" prop="deliveryDate">
-        <el-date-picker v-model="formData.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
+      <el-form-item :rules="[{ required: true, message: '请选择工厂交期', trigger: 'change' }]" label="工厂交期" prop="deliveryDate">
+        <el-date-picker v-model="formData.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD" />
       </el-form-item>
       <el-form-item label="加工费币种" prop="currency">
-        <app-dict-select v-model="formData.currency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种"/>
+        <app-dict-select v-model="formData.currency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种" />
       </el-form-item>
       <el-form-item label="加工费单价" prop="unitPrice">
-        <el-input v-model="formData.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价" type="number"/>
+        <el-input v-model="formData.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价" type="number" />
       </el-form-item>
       <el-form-item label="排产明细" required>
         <el-table :data="itemRows" border class="w-full" max-height="280" size="small">
@@ -59,7 +59,7 @@
               <app-tag v-else type="warning">待排产</app-tag>
             </template>
           </el-table-column>
-          <el-table-column label="尺码" prop="size" width="100"/>
+          <el-table-column label="尺码" prop="size" width="100" />
           <el-table-column label="订单数量" width="120">
             <template #default="{ row }">{{ utils.formatter.number(row.totalQuantity ?? 0) }}</template>
           </el-table-column>
@@ -72,21 +72,25 @@
           </el-table-column>
         </el-table>
         <div class="mt-2 text-sm text-gray-500">
-          排产合计：<span class="font-semibold text-gray-800">{{ utils.formatter.number(totalScheduleQty) }}</span>
-          <span class="ml-2">当前订单总件数：<span class="font-semibold">{{ utils.formatter.number(currentOrderTotal) }}</span></span>
+          排产合计：
+          <span class="font-semibold text-gray-800">{{ utils.formatter.number(totalScheduleQty) }}</span>
+          <span class="ml-2">
+            当前订单总件数：
+            <span class="font-semibold">{{ utils.formatter.number(currentOrderTotal) }}</span>
+          </span>
         </div>
       </el-form-item>
       <el-form-item label="手册编号">
-        <sas-npts-eml-selector v-model="formData.emlHeadId" placeholder="请选择手册编号"/>
+        <sas-npts-eml-selector v-model="formData.emlHeadId" placeholder="请选择手册编号" />
       </el-form-item>
       <el-form-item label="班组人数">
-        <el-input v-model.number="formData.teamSize" :min="0" placeholder="请输入" type="number"/>
+        <el-input v-model.number="formData.teamSize" :min="0" placeholder="请输入" type="number" />
       </el-form-item>
       <el-form-item label="班组产量">
-        <el-input v-model.number="formData.teamOutput" :min="0" placeholder="请输入" type="number"/>
+        <el-input v-model.number="formData.teamOutput" :min="0" placeholder="请输入" type="number" />
       </el-form-item>
       <el-form-item label="人均产量">
-        <el-input v-model.number="formData.perCapitaOutput" :min="0" placeholder="请输入" type="number"/>
+        <el-input v-model.number="formData.perCapitaOutput" :min="0" placeholder="请输入" type="number" />
       </el-form-item>
       <el-form-item label="预估金额">
         <el-tag type="warning" disable-transitions size="large" class="w-full text-center py-2">
@@ -151,14 +155,9 @@ const isSubmitting = ref(false);
 const itemRows = ref<ScheduleItemRow[]>([]);
 const bulkOrder = ref<Partial<BulkOrderDto> | null>(null);
 
-const totalScheduleQty = computed(() =>
-  itemRows.value.reduce((sum, r) => sum + (r.scheduleQty ?? 0), 0)
-);
+const totalScheduleQty = computed(() => itemRows.value.reduce((sum, r) => sum + (r.scheduleQty ?? 0), 0));
 
-const currentOrderTotal = computed(() =>
-  itemRows.value.reduce((sum, r) => sum + (r.totalQuantity ?? 0), 0)
-);
-
+const currentOrderTotal = computed(() => itemRows.value.reduce((sum, r) => sum + (r.totalQuantity ?? 0), 0));
 
 const calculatedAmount = computed(() => {
   if (formData.value?.unitPrice == null || totalScheduleQty.value <= 0) {
@@ -170,7 +169,7 @@ const calculatedAmount = computed(() => {
 
 const canSubmit = computed(() => formData.value?.$action?.submit === true);
 
-function handleFactorySelect(factory: { settlementCurrency?: string }) {
+function handleFactorySelect(factory: { settlementCurrency?: string } | null) {
   if (factory?.settlementCurrency && editor.data) {
     editor.data.currency = factory.settlementCurrency;
   }
@@ -183,7 +182,7 @@ function buildItemRows(schedule: ProductionScheduleDto, orderItems: BulkOrderIte
       scheduleItemByOrderItemId.set(it.bulkOrderItemId, { id: it.id, scheduleQty: it.scheduleQty });
     }
   }
-  return orderItems.map((item) => {
+  return orderItems.map(item => {
     const scheduleItem = scheduleItemByOrderItemId.get(item.id!);
     const hasScheduleItem = scheduleItem != null;
     return {
@@ -202,10 +201,7 @@ onMounted(async () => {
   if (!schedule?.id) return;
   try {
     editor.isReading = true;
-    const [fullSchedule, bulkOrderData] = await Promise.all([
-      productionScheduleApi.getById(schedule.id),
-      schedule.bulkOrderId ? bulkOrderApi.getById(schedule.bulkOrderId) : Promise.resolve(null),
-    ]);
+    const [fullSchedule, bulkOrderData] = await Promise.all([productionScheduleApi.getById(schedule.id), schedule.bulkOrderId ? bulkOrderApi.getById(schedule.bulkOrderId) : Promise.resolve(null)]);
     editor.edit(fullSchedule);
     bulkOrder.value = bulkOrderData;
     const orderItems = bulkOrderData?.items ?? fullSchedule.bulkOrder?.items ?? [];
@@ -232,9 +228,7 @@ async function handleSave() {
       Notifier.messageError('请至少为一个尺码填写排产数量');
       return;
     }
-    const items: ProductionScheduleItemDto[] = itemRows.value
-      .filter((r) => (r.scheduleQty ?? 0) > 0 && r.bulkOrderItemId)
-      .map((r) => ({ bulkOrderItemId: r.bulkOrderItemId, scheduleQty: r.scheduleQty }));
+    const items: ProductionScheduleItemDto[] = itemRows.value.filter(r => (r.scheduleQty ?? 0) > 0 && r.bulkOrderItemId).map(r => ({ bulkOrderItemId: r.bulkOrderItemId, scheduleQty: r.scheduleQty }));
     editor.startWriting();
     await productionScheduleApi.saveSchedule({
       ...editor.data,

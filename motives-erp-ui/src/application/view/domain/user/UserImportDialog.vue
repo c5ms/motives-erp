@@ -5,7 +5,7 @@
       <div
         :class="{
           'border-blue-400 bg-blue-50': isDragOver,
-          'border-gray-300': !isDragOver
+          'border-gray-300': !isDragOver,
         }"
         class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center transition-colors"
         @click="triggerFileInput"
@@ -15,7 +15,7 @@
       >
         <div class="flex flex-col items-center">
           <el-icon class="text-gray-400 mb-4" size="48">
-            <Upload/>
+            <Upload />
           </el-icon>
           <p class="text-lg font-medium text-gray-700 mb-2">拖拽Excel文件到此处</p>
           <p class="text-sm text-gray-500 mb-4">或点击选择文件</p>
@@ -24,20 +24,14 @@
       </div>
 
       <!-- 隐藏的文件输入 -->
-      <input
-        ref="fileInput"
-        accept=".xlsx,.xls"
-        style="display: none"
-        type="file"
-        @change="handleFileSelect"
-      />
+      <input ref="fileInput" accept=".xlsx,.xls" style="display: none" type="file" @change="handleFileSelect" />
 
       <!-- 已选择的文件信息 -->
       <div v-if="selectedFile" class="mt-4 p-3 bg-gray-50 rounded-lg">
         <div class="flex items-center justify-between">
           <div class="flex items-center">
             <el-icon class="text-green-500 mr-2">
-              <Document/>
+              <Document />
             </el-icon>
             <span class="font-medium">{{ selectedFile.name }}</span>
             <span class="text-sm text-gray-500 ml-2">({{ formatFileSize(selectedFile.size) }})</span>
@@ -51,7 +45,11 @@
         <h4 class="font-medium text-blue-800 mb-2">导入说明：</h4>
         <ul class="text-sm text-gray-700 space-y-1">
           <li>• 支持.xlsx和.xls格式的Excel文件</li>
-          <li>• 请确保Excel文件是从 <a class="text-blue-500" href="https://oa.dingtalk.com/contacts.htm#/contacts">钉钉后台</a> 导出的</li>
+          <li>
+            • 请确保Excel文件是从
+            <a class="text-blue-500" href="https://oa.dingtalk.com/contacts.htm#/contacts">钉钉后台</a>
+            导出的
+          </li>
           <li>• 如果用户已存在，将更新其信息</li>
           <li>• 如果用户不存在，将创建新用户</li>
         </ul>
@@ -61,12 +59,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="handleCancel">取消</el-button>
-        <el-button
-          :disabled="!selectedFile"
-          :loading="importing"
-          type="primary"
-          @click="handleImport"
-        >
+        <el-button :disabled="!selectedFile" :loading="importing" type="primary" @click="handleImport">
           {{ importing ? '导入中...' : '确认导入' }}
         </el-button>
       </div>
@@ -75,127 +68,128 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref} from 'vue';
-import {Delete, Document, Upload} from "@element-plus/icons-vue";
+import { computed, ref } from 'vue';
+import { Delete, Document, Upload } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import dingUserApi from '@/application/api/dingUserApi.ts';
 
 const props = defineProps<{
-  modelValue: boolean
-}>()
+  modelValue: boolean;
+}>();
 
 const emits = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'success': []
-}>()
+  'update:modelValue': [value: boolean];
+  success: [];
+}>();
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (value) => emits('update:modelValue', value)
-})
+  set: value => emits('update:modelValue', value),
+});
 
-const fileInput = ref<HTMLInputElement>()
-const selectedFile = ref<File | null>(null)
-const importing = ref(false)
-const isDragOver = ref(false)
+const fileInput = ref<HTMLInputElement>();
+const selectedFile = ref<File | null>(null);
+const importing = ref(false);
+const isDragOver = ref(false);
 
 const handleDragOver = (e: DragEvent) => {
-  e.preventDefault()
-  isDragOver.value = true
-}
+  e.preventDefault();
+  isDragOver.value = true;
+};
 
 const handleDragLeave = (e: DragEvent) => {
-  e.preventDefault()
-  isDragOver.value = false
-}
+  e.preventDefault();
+  isDragOver.value = false;
+};
 
 const handleDrop = (e: DragEvent) => {
-  e.preventDefault()
-  isDragOver.value = false
+  e.preventDefault();
+  isDragOver.value = false;
 
-  const files = e.dataTransfer?.files
+  const files = e.dataTransfer?.files;
   if (files && files.length > 0) {
-    const file = files[0]
+    const file = files[0];
     if (isValidFile(file)) {
-      selectedFile.value = file
+      selectedFile.value = file;
     }
   }
-}
+};
 
 const triggerFileInput = () => {
-  fileInput.value?.click()
-}
+  fileInput.value?.click();
+};
 
 const handleFileSelect = (e: Event) => {
-  const target = e.target as HTMLInputElement
-  const file = target.files?.[0]
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
   if (file && isValidFile(file)) {
-    selectedFile.value = file
+    selectedFile.value = file;
   }
-}
+};
 
 const isValidFile = (file: File): boolean => {
-  const validTypes = ['.xlsx', '.xls']
-  const fileName = file.name.toLowerCase()
-  const isValidType = validTypes.some(type => fileName.endsWith(type))
+  const validTypes = ['.xlsx', '.xls'];
+  const fileName = file.name.toLowerCase();
+  const isValidType = validTypes.some(type => fileName.endsWith(type));
 
   if (!isValidType) {
-    Notifier.messageError('只支持Excel文件(.xlsx或.xls)')
-    return false
+    Notifier.messageError('只支持Excel文件(.xlsx或.xls)');
+    return false;
   }
 
-  if (file.size > 10 * 1024 * 1024) { // 10MB
-    Notifier.messageError('文件大小不能超过10MB')
-    return false
+  if (file.size > 10 * 1024 * 1024) {
+    // 10MB
+    Notifier.messageError('文件大小不能超过10MB');
+    return false;
   }
 
-  return true
-}
+  return true;
+};
 
 const formatFileSize = (bytes: number): string => {
-  if (bytes === 0) return '0 Bytes'
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-}
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
 
 const clearFile = () => {
-  selectedFile.value = null
+  selectedFile.value = null;
   if (fileInput.value) {
-    fileInput.value.value = ''
+    fileInput.value.value = '';
   }
-}
+};
 
 const handleImport = async () => {
-  if (!selectedFile.value) return
+  if (!selectedFile.value) return;
 
   try {
-    importing.value = true
+    importing.value = true;
 
-    const formData = new FormData()
-    formData.append('file', selectedFile.value)
+    const formData = new FormData();
+    formData.append('file', selectedFile.value);
 
-    const result = await dingUserApi.importExcel(formData)
+    const result = await dingUserApi.importExcel(formData);
 
     if (result.success) {
-      Notifier.messageSuccess(`导入成功！共导入 ${result.successCount} 个用户`)
-      emits('success')
-      handleCancel()
+      Notifier.messageSuccess(`导入成功！共导入 ${result.successCount} 个用户`);
+      emits('success');
+      handleCancel();
     } else {
-      Notifier.messageError(`导入失败：${result.message}`)
+      Notifier.messageError(`导入失败：${result.message}`);
     }
   } catch (error) {
-    Notifier.messageError(`导入失败：${(error as Error).message}`)
+    Notifier.messageError(`导入失败：${(error as Error).message}`);
   } finally {
-    importing.value = false
+    importing.value = false;
   }
-}
+};
 
 const handleCancel = () => {
-  clearFile()
-  visible.value = false
-}
+  clearFile();
+  visible.value = false;
+};
 </script>
 
 <style scoped>

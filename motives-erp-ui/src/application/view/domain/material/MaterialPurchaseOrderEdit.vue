@@ -2,11 +2,11 @@
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
     <hero-header :title="detail.data!.no ?? '新建物料采购单'">
       <template #meta>
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text/>
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text />
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="detail.data!.status" text/>
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="detail.data!.status" text />
         </hero-stat>
       </template>
     </hero-header>
@@ -21,17 +21,13 @@
 
     <div class="space-y-1">
       <div class="flex gap-1 mt-1">
-        <app-panel
-          :icon="InfoFilled"
-          title="款式"
-          class="w-55"
-        >
+        <app-panel :icon="InfoFilled" title="款式" class="w-55">
           <template #buttons>
             <el-button-group>
               <el-button v-if="detail.isEditing" :icon="Refresh" :loading="detail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
             </el-button-group>
           </template>
-          <style-card :style="detail.data?.style"/>
+          <style-card :style="detail.data?.style" />
         </app-panel>
 
         <app-panel :icon="Odometer" title="采购单信息" class="grow">
@@ -43,51 +39,35 @@
             </el-button-group>
           </template>
           <div v-if="detail.isReady">
-            <el-form
-              ref="formRef"
-              :model="detail.data"
-              :disabled="!detail.isEditing"
-              class="pr-8"
-              label-width="8em"
-            >
+            <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" class="pr-8" label-width="8em">
               <div class="grid grid-cols-4 gap-x-12">
                 <el-form-item label="采购单号">
                   <span>{{ detail.data.no || '-' }}</span>
                 </el-form-item>
-                <el-form-item label="物料类型" prop="category" :rules="[{required: true, message: '物料类型必填'}]">
-                  <app-dict-select
-                    v-model="detail.data.category"
-                    :dictionary="SysDictionary.MaterialCategory"
-                    clearable
-                    placeholder="请选择物料类型"
-                  />
+                <el-form-item label="物料类型" prop="category" :rules="[{ required: true, message: '物料类型必填' }]">
+                  <app-dict-select v-model="detail.data.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="请选择物料类型" />
                 </el-form-item>
                 <el-form-item label="计划排产工厂" prop="planFactoryId">
-                  <factory-select-v2
-                    v-model="detail.data.planFactoryId"
-                    clearable
-                    placeholder="请选择计划排产工厂"
-                  />
+                  <factory-select-v2 v-model="detail.data.planFactoryId" clearable placeholder="请选择计划排产工厂" />
                 </el-form-item>
               </div>
 
               <div class="grid grid-cols-4 gap-x-12">
-                <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
+                <el-form-item label="客户" prop="customerId" :rules="[{ required: true, message: '客户必填' }]">
                   <customer-select-v2
                     v-model="detail.data.customerId"
                     class="w-full"
                     clearable
                     placeholder="请选择客户"
-                    @select="customer => { detail.data.customer = customer ?? undefined }"
+                    @select="
+                      customer => {
+                        detail.data.customer = customer ?? undefined;
+                      }
+                    "
                   />
                 </el-form-item>
                 <el-form-item label="款名" prop="styleId">
-                  <style-select-v2
-                    v-model="detail.data.styleId"
-                    class="w-full"
-                    clearable
-                    placeholder="请选择款式"
-                  />
+                  <style-select-v2 v-model="detail.data.styleId" class="w-full" clearable placeholder="请选择款式" />
                 </el-form-item>
                 <el-form-item label="款号">
                   <span>{{ detail.data.style?.styleNo || '-' }}</span>
@@ -96,77 +76,67 @@
 
               <div class="grid grid-cols-4 gap-x-12">
                 <el-form-item label="计划加贸手册" prop="planEmlHeadId">
-                  <sas-npts-eml-selector
-                    v-model="detail.data.planEmlHeadId"
-                    clearable
-                    placeholder="请选择计划加贸手册"
-                  />
+                  <sas-npts-eml-selector v-model="detail.data.planEmlHeadId" clearable placeholder="请选择计划加贸手册" />
                 </el-form-item>
               </div>
 
               <el-form-item class="col-span-4" label="备注" prop="remark">
-                <el-input
-                  v-model.trim="detail.data.remark"
-                  :rows="3"
-                  clearable
-                  maxlength="500"
-                  type="textarea"
-                />
+                <el-input v-model.trim="detail.data.remark" :rows="3" clearable maxlength="500" type="textarea" />
               </el-form-item>
             </el-form>
           </div>
         </app-panel>
       </div>
 
-      <material-purchase-order-items :order="detail.data!" @saved="loadDetail()"/>
+      <material-purchase-order-items :order="detail.data!" @saved="loadDetail()" />
     </div>
 
-    <style-select-window v-model="showChangeStyleDialog" @change="handleStyleChange"/>
+    <style-select-window v-model="showChangeStyleDialog" @change="handleStyleChange" />
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {ref, useTemplateRef} from "vue";
-import {Check, CircleClose, Close, Delete, Document, Edit, InfoFilled, Odometer, Refresh} from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto"
-import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import MaterialPurchaseOrderService from "@/application/service/MaterialPurchaseOrderService.ts";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import MaterialPurchaseOrderItems from "@/application/view/domain/material/MaterialPurchaseOrderItems.vue";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import StyleSelectWindow from "@/application/view/support/select/StyleSelectWindow.vue";
-import StyleCard from "@/application/view/domain/style/StyleCard.vue";
-import type {StyleDto} from "@/application/model/dto/StyleDto";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import SasNptsEmlSelector from "@/application/view/support/select/SasNptsEmlSelector.vue";
+import { ref, useTemplateRef } from 'vue';
+import { Check, CircleClose, Close, Delete, Document, Edit, InfoFilled, Odometer, Refresh } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto';
+import materialPurchaseOrderApi from '@/application/api/materialPurchaseOrderApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import MaterialPurchaseOrderService from '@/application/service/MaterialPurchaseOrderService.ts';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import MaterialPurchaseOrderItems from '@/application/view/domain/material/MaterialPurchaseOrderItems.vue';
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import StyleSelectWindow from '@/application/view/support/select/StyleSelectWindow.vue';
+import StyleCard from '@/application/view/domain/style/StyleCard.vue';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
 
 const props = defineProps<{
   id: number;
-}>()
+}>();
 
-const emits = defineEmits(['deleted'])
+const emits = defineEmits(['deleted']);
 
-const detail = useDataDetail<MaterialPurchaseOrderDto>()
-const formRef = useTemplateRef<FormInstance>('formRef')
-const showChangeStyleDialog = ref(false)
+const detail = useDataDetail<MaterialPurchaseOrderDto>();
+const formRef = useTemplateRef<FormInstance>('formRef');
+const showChangeStyleDialog = ref(false);
 
 const loadDetail = async () => {
   try {
     detail.startLoading();
     if (props.id <= 0) {
       detail.load({
-        status: "DRAFT",
+        status: 'DRAFT',
         items: [],
       } as MaterialPurchaseOrderDto);
     } else {
@@ -185,17 +155,17 @@ const handleSave = async () => {
     const saved = await materialPurchaseOrderApi.save(detail.data);
     detail.merge(saved);
     detail.endEdit();
-    Notifier.messageSuccess("物料采购单信息已保存");
+    Notifier.messageSuccess('物料采购单信息已保存');
     await loadDetail();
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存物料采购单失败:', e);
-      Notifier.messageError("保存失败：" + (e as Error).message);
+      Notifier.messageError('保存失败：' + (e as Error).message);
     }
   } finally {
     detail.finishWriting();
   }
-}
+};
 
 const handleSubmit = async () => {
   try {
@@ -249,5 +219,5 @@ const handleStyleChange = (newStyle: StyleDto | null) => {
   }
 };
 
-loadDetail()
+loadDetail();
 </script>

@@ -1,40 +1,33 @@
 <template>
   <app-page>
-    <app-grid-view :grid="stockGrid"
-      pagination
-      query-form-label-width="5em"
-      show-query-form
-      @query="queryStock" >
+    <app-grid-view :grid="stockGrid" pagination query-form-label-width="5em" show-query-form @query="queryStock">
       <template #form>
         <app-grid-param label="库存类型">
-          <app-dict-select v-model="stockGridParams.query.stockType"
-            :dictionary="SysDictionary.MaterialStockType"
-            clearable
-            placeholder="全部"/>
+          <app-dict-select v-model="stockGridParams.query.stockType" :dictionary="SysDictionary.MaterialStockType" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="物料">
-          <material-select-v2 v-model="stockGridParams.query.materialId" clearable placeholder="全部"/>
+          <material-select-v2 v-model="stockGridParams.query.materialId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="供应商">
-          <supplier-select-v2 v-model="stockGridParams.query.supplierId" clearable placeholder="全部"/>
+          <supplier-select-v2 v-model="stockGridParams.query.supplierId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="工厂">
-          <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="款式">
-          <style-select-v2 v-model="stockGridParams.query.styleId" clearable placeholder="全部"/>
+          <style-select-v2 v-model="stockGridParams.query.styleId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="订单编号">
-          <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号"/>
+          <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
         </app-grid-param>
         <app-grid-param label="库存状态">
-          <app-dict-select v-model="stockGridParams.query.status" :dictionary="SysDictionary.StockStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="stockGridParams.query.status" :dictionary="SysDictionary.StockStatus" clearable placeholder="全部" />
         </app-grid-param>
       </template>
 
       <template #title>
         <div class="flex items-center space-x-2">
-          <app-icon :icon="House"/>
+          <app-icon :icon="House" />
           <span>物料库存</span>
         </div>
       </template>
@@ -51,22 +44,18 @@
               <span>{{ row.stockType ? stockTypeLabel(row.stockType) : '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="供应商品号" prop="material.supplierArticle" min-width="120"/>
-          <el-table-column label="开票品名" prop="material.invoiceName" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-          <el-table-column label="生产工厂" prop="factory.shortName" width="120"/>
+          <el-table-column label="供应商品号" prop="material.supplierArticle" min-width="120" />
+          <el-table-column label="开票品名" prop="material.invoiceName" min-width="160" show-overflow-tooltip />
+          <el-table-column label="供应商" prop="supplier.shortName" width="120" />
+          <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
           <el-table-column label="总数量" width="120" align="right">
             <template #default="{ row }">
-              <span class="text-orange-600 font-semibold">
-                {{ formatNumber(row.totalQty) }}{{ purchaseUnitSuffix(row) }}
-              </span>
+              <span class="text-orange-600 font-semibold">{{ formatNumber(row.totalQty) }}{{ purchaseUnitSuffix(row) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="可用数量" width="120" align="right">
             <template #default="{ row }">
-              <span class="text-orange-600 font-semibold">
-                {{ formatNumber(row.availableQty) }}{{ purchaseUnitSuffix(row) }}
-              </span>
+              <span class="text-orange-600 font-semibold">{{ formatNumber(row.availableQty) }}{{ purchaseUnitSuffix(row) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="总量(基)" width="120" align="right">
@@ -89,14 +78,11 @@
               <span>{{ formatMoney(row.totalValue) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="入库时间" prop="stockInTime" width="110"
-            :formatter="(row: StockDto) => row.stockInTime ? utils.formatter.date(row.stockInTime, SystemConsts.format_date) : '-'"/>
-          <el-table-column label="出库时间" prop="stockOutTime" width="110"
-            :formatter="(row: StockDto) => row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemConsts.format_date) : '-'"/>
-          <el-table-column label="库存状态" prop="status" width="100" align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.StockStatus)"/>
+          <el-table-column label="入库时间" prop="stockInTime" width="110" :formatter="(row: StockDto) => (row.stockInTime ? utils.formatter.date(row.stockInTime, SystemConsts.format_date) : '-')" />
+          <el-table-column label="出库时间" prop="stockOutTime" width="110" :formatter="(row: StockDto) => (row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemConsts.format_date) : '-')" />
+          <el-table-column label="库存状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.StockStatus)" />
           <el-table-column label="操作" width="100" align="center" fixed="right">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-button type="primary" link @click="openDetail(row)">查看详情</el-button>
             </template>
           </el-table-column>
@@ -104,7 +90,7 @@
       </template>
     </app-grid-view>
 
-    <stock-detail v-model="showDetail" :stock-id="selectedStockId"/>
+    <stock-detail v-model="showDetail" :stock-id="selectedStockId" />
   </app-page>
 </template>
 

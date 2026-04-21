@@ -1,7 +1,6 @@
 <template>
   <app-page v-if="!scheduleEditId">
     <app-grid-view :grid="scheduleGrid" pagination query-form-label-width="5em" show-query-form @query="querySchedules">
-
       <template #form>
         <app-grid-param label="订单编号">
           <el-input v-model="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号" />
@@ -37,22 +36,22 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="大货订单" v-slot="{row}" min-width="200">
+          <el-table-column label="大货订单" v-slot="{ row }" min-width="200">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border />
           </el-table-column>
-          <el-table-column label="客户" v-slot="{row}" width="200">
+          <el-table-column label="客户" v-slot="{ row }" width="200">
             <customer-cell :customer="row.customer" border />
           </el-table-column>
-          <el-table-column label="款式" v-slot="{row}" width="200">
+          <el-table-column label="款式" v-slot="{ row }" width="200">
             <style-cell :style="row.style" border />
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{row}" width="200">
+          <el-table-column label="排产工厂" v-slot="{ row }" width="200">
             <factory-cell v-if="row.factory" :factory="row.factory" border />
-            <div v-else class="rich-cell-box ">
+            <div v-else class="rich-cell-box">
               <span class="text-gray-500">尚未排产</span>
             </div>
           </el-table-column>
-          <el-table-column label="状态" v-slot="{row}" width="280">
+          <el-table-column label="状态" v-slot="{ row }" width="280">
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <production-contract-cell v-if="row.contract" :contract="row.contract" />
@@ -75,17 +74,17 @@
             </div>
           </el-table-column>
 
-          <el-table-column label="生产情况" v-slot="{row}" min-width="200">
+          <el-table-column label="生产情况" v-slot="{ row }" min-width="200">
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" warning-if-overflow />
               </div>
               <div class="text-xs flex justify-between">
-                <div class=" space-x-1">
+                <div class="space-x-1">
                   <span class="text-gray-500">手册</span>
                   <span>{{ row.emlHead?.emlNo || '无' }}</span>
                 </div>
-                <div class=" space-x-1">
+                <div class="space-x-1">
                   <span class="text-gray-500">交期</span>
                   <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
                 </div>
@@ -96,27 +95,27 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="走货情况" v-slot="{row}" min-width="180">
+          <el-table-column label="走货情况" v-slot="{ row }" min-width="180">
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
                 <div class="grow">
                   <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" warning-if-overflow />
                 </div>
               </div>
-              <div class="text-xs flex justify-between items-center ">
+              <div class="text-xs flex justify-between items-center">
                 <div class="space-x-1">
                   <span class="text-gray-500">出运</span>
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.deliveryStatus" text />
                 </div>
                 <div class="space-x-1 flex items-center">
-                  <span class="text-gray-500 ">核料</span>
+                  <span class="text-gray-500">核料</span>
                   <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.stockStatus" text />
                   <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
                 </div>
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" width="120">
+          <el-table-column label="操作" v-slot="{ row }" width="120">
             <div class="grid grid-cols-2">
               <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
               <el-button :disabled="!row.$action?.split" :icon="CopyDocument" type="primary" @click="handleSplit(row)" link>拆分</el-button>
@@ -223,11 +222,10 @@ const handleCancelSchedule = async () => {
     await querySchedules();
     scheduleDialogVisible.value = false;
     currentSchedule.value = null;
-  }  finally {
+  } finally {
     scheduleGrid.finishLoading();
   }
 };
-
 
 const handleDelete = async (row: ProductionScheduleDto) => {
   if (!row.id) return;
@@ -237,18 +235,17 @@ const handleDelete = async (row: ProductionScheduleDto) => {
     await productionScheduleApi.deleteSchedule(row.id);
     Notifier.messageSuccess('排产已删除');
     await querySchedules();
-  }  finally {
+  } finally {
     scheduleGrid.finishLoading();
   }
 };
-
 
 const handleCreateContract = (schedule: ProductionScheduleDto) => {
   putQuickActions(SystemConsts.quick_action_create_production_contract, {
     factoryId: schedule.factory?.id,
     customerId: schedule.customer?.id || schedule.bulkOrder?.customer?.id,
     currency: schedule.currency,
-    scheduleId: schedule.id
+    scheduleId: schedule.id,
   });
   router.push({ name: SystemPages.production_contract_mgr });
 };
@@ -273,9 +270,7 @@ const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
 const handleSplit = async (row: ProductionScheduleDto) => {
   if (!row.id) return;
   try {
-    await Notifier.messageConfirm(
-      '确认拆分排产？将创建一个新的空白排产，您可以通过"编辑"按钮填写排产信息。'
-    );
+    await Notifier.messageConfirm('确认拆分排产？将创建一个新的空白排产，您可以通过"编辑"按钮填写排产信息。');
     scheduleGrid.startLoading();
     const newSchedule = await productionScheduleApi.createEmptySchedule(row.id);
     Notifier.messageSuccess(`已创建新排产 #${newSchedule.id}，请点击编辑按钮填写排产信息`);

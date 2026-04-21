@@ -5,7 +5,7 @@
         <el-button :icon="Upload" type="primary" @click="triggerImport">导入</el-button>
         <el-button :icon="Check" :disabled="!canSubmit" type="success" @click="handleSubmit">提交</el-button>
       </el-button-group>
-      <input ref="importInputRef" accept=".xls,.xlsx" type="file" style="display: none" @change="handleImportFile"/>
+      <input ref="importInputRef" accept=".xls,.xlsx" type="file" style="display: none" @change="handleImportFile" />
     </template>
     <div class="space-y-4">
       <app-panel title="手册表头信息">
@@ -16,7 +16,7 @@
             <el-descriptions-item label="手册编号">{{ detail.data?.emlNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="状态">
-              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="detail.data?.status"/>
+              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="detail.data?.status" />
             </el-descriptions-item>
             <el-descriptions-item label="企业预录入编号">{{ detail.data?.etpsPreentNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="申报类型">{{ detail.data?.dclType ?? '-' }}</el-descriptions-item>
@@ -62,99 +62,57 @@
 
       <app-panel title="料件表体">
         <el-table :data="detail.data?.sasNptsEmlImgs ?? []" border empty-text="暂无料件" row-key="id" show-overflow-tooltip>
-          <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right"/>
-          <el-table-column label="商品料号" prop="gdsMtno" width="120"/>
-          <el-table-column label="商品编码" prop="gdeCd" width="100"/>
-          <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
-          <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120"/>
-          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column
-            label="已进口数量"
-            prop="impQty"
-            width="100"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column
-            label="理论剩余进口数量"
-            prop="theorRemainImpQty"
-            width="140"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column
-            label="已出口成品消耗数量"
-            prop="expConsumeQty"
-            width="140"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column
-            label="理论剩余可消耗数量"
-            prop="theorRemainExpConsumeQty"
-            width="160"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="币制" prop="dclCurr" width="70"/>
-          <el-table-column label="原产国" prop="natcd" width="80"/>
+          <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right" />
+          <el-table-column label="商品料号" prop="gdsMtno" width="120" />
+          <el-table-column label="商品编码" prop="gdeCd" width="100" />
+          <el-table-column label="商品名称" prop="gdsNm" min-width="140" />
+          <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120" />
+          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="已进口数量" prop="impQty" width="100" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="理论剩余进口数量" prop="theorRemainImpQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="已出口成品消耗数量" prop="expConsumeQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="理论剩余可消耗数量" prop="theorRemainExpConsumeQty" width="160" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="币制" prop="dclCurr" width="70" />
+          <el-table-column label="原产国" prop="natcd" width="80" />
         </el-table>
       </app-panel>
 
       <app-panel title="成品表体">
         <el-table :data="detail.data?.sasNptsEmlExgs ?? []" border empty-text="暂无成品" row-key="id" show-overflow-tooltip>
-          <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right"/>
-          <el-table-column label="商品料号" prop="gdsMtno" width="120"/>
-          <el-table-column label="商品编码" prop="gdeCd" width="100"/>
-          <el-table-column label="商品名称" prop="gdsNm" min-width="140"/>
-          <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120"/>
-          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column
-            label="已出口数量"
-            prop="expQty"
-            width="100"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column
-            label="理论剩余出口数量"
-            prop="theorRemainExpQty"
-            width="140"
-            align="right"
-            class-name="text-orange-600 font-semibold"
-            :formatter="appGridFormatter.number(5)"
-          />
-          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)"/>
-          <el-table-column label="币制" prop="dclCurr" width="70"/>
+          <el-table-column label="序号" prop="gdsSeqNo" width="70" align="right" />
+          <el-table-column label="商品料号" prop="gdsMtno" width="120" />
+          <el-table-column label="商品编码" prop="gdeCd" width="100" />
+          <el-table-column label="商品名称" prop="gdsNm" min-width="140" />
+          <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120" />
+          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="已出口数量" prop="expQty" width="100" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="理论剩余出口数量" prop="theorRemainExpQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="币制" prop="dclCurr" width="70" />
         </el-table>
       </app-panel>
       <app-panel title="单耗表体">
         <el-table :data="detail.data?.sasNptsEmlConsumes ?? []" border empty-text="暂无单耗" row-key="id" show-overflow-tooltip>
-          <el-table-column label="序号" prop="gseqNo" width="70" align="right"/>
-          <el-table-column label="成品序号" prop="endprdSeqNo" width="90" align="right"/>
-          <el-table-column label="成品料号" prop="endprdGdsMtno" width="120"/>
-          <el-table-column label="成品商品名称" prop="endprdGdsNm" min-width="120"/>
-          <el-table-column label="料件序号" prop="mtpckSeqNo" width="90" align="right"/>
-          <el-table-column label="料件料号" prop="mtpckGdsMtno" width="120"/>
-          <el-table-column label="料件商品名称" prop="mtpckGdsNm" min-width="120"/>
-          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
-          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
-          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
-          <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)"/>
+          <el-table-column label="序号" prop="gseqNo" width="70" align="right" />
+          <el-table-column label="成品序号" prop="endprdSeqNo" width="90" align="right" />
+          <el-table-column label="成品料号" prop="endprdGdsMtno" width="120" />
+          <el-table-column label="成品商品名称" prop="endprdGdsNm" min-width="120" />
+          <el-table-column label="料件序号" prop="mtpckSeqNo" width="90" align="right" />
+          <el-table-column label="料件料号" prop="mtpckGdsMtno" width="120" />
+          <el-table-column label="料件商品名称" prop="mtpckGdsNm" min-width="120" />
+          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)" />
+          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)" />
+          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)" />
+          <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)" />
         </el-table>
       </app-panel>
       <app-panel title="文件记录">
         <el-table :data="fileList" border empty-text="暂无上传文件（导入 Excel 后将在此展示）" row-key="id" show-overflow-tooltip>
-          <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-          <el-table-column label="文件名" prop="originalName" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="文件名" prop="originalName" min-width="200" show-overflow-tooltip />
           <el-table-column label="文件大小" prop="size" width="130" align="right">
             <template #default="{ row }">
               {{ row.size != null ? utils.formatter.fileSize(row.size) : '-' }}
@@ -172,17 +130,17 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from 'vue';
+import { computed, ref, watch } from 'vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
-import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import {Check, Download, Upload} from "@element-plus/icons-vue";
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import { Check, Download, Upload } from '@element-plus/icons-vue';
 import factoryApi from '@/application/api/factoryApi.ts';
 import sysFileApi from '@/application/api/sysFileApi.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
@@ -211,7 +169,7 @@ const loadFileList = async () => {
     return;
   }
   try {
-    fileList.value = await sasNptsEmlApi.listFilesByEmlHeadId(props.id) ?? [];
+    fileList.value = (await sasNptsEmlApi.listFilesByEmlHeadId(props.id)) ?? [];
   } catch {
     fileList.value = [];
   }
@@ -305,5 +263,5 @@ const handleSubmit = async () => {
   }
 };
 
-watch(() => props.id, loadDetail, {immediate: true});
+watch(() => props.id, loadDetail, { immediate: true });
 </script>

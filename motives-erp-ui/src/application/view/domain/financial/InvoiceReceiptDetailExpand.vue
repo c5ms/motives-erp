@@ -10,9 +10,7 @@
       </template>
     </template>
 
-    <div v-if="localDetails.length === 0" class="text-center text-gray-400 py-6 text-sm">
-      暂无开票明细，请点击"开票"按钮添加
-    </div>
+    <div v-if="localDetails.length === 0" class="text-center text-gray-400 py-6 text-sm">暂无开票明细，请点击"开票"按钮添加</div>
 
     <el-table v-else :data="localDetails" border size="small" show-overflow-tooltip>
       <el-table-column label="发票号" min-width="120">
@@ -37,15 +35,7 @@
         <template #default="{ row }">
           <template v-if="isEditing">
             <div class="flex items-center gap-1">
-              <el-input-number
-                v-model="row.usedAmountWithTax"
-                :controls="false"
-                :max="row.invoiceTotalAmount"
-                :min="0"
-                :precision="2"
-                size="small"
-                style="width: 80px"
-              />
+              <el-input-number v-model="row.usedAmountWithTax" :controls="false" :max="row.invoiceTotalAmount" :min="0" :precision="2" size="small" style="width: 80px" />
               <el-button link size="small" type="primary" @click="fullAllocate(row)">全开</el-button>
             </div>
           </template>
@@ -62,13 +52,13 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from "@/application/model/dto/InvoiceMatchRequestItemDto.ts";
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from "@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import utils from "@/framework/util/Utils.ts";
+import { ref, watch } from 'vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
+import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
+import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import utils from '@/framework/util/Utils.ts';
 
 const props = defineProps<{
   row: MaterialPurchaseSettlementPickReceiptItemDto;
@@ -100,7 +90,7 @@ const buildDetails = () => {
   for (const inv of props.invoices) {
     if (inv.id) invoiceMap.set(inv.id, inv);
   }
-  localDetails.value = details.map((d) => {
+  localDetails.value = details.map(d => {
     const inv = invoiceMap.get(d.invoiceId ?? 0);
     return {
       ...d,
@@ -116,7 +106,7 @@ const buildDetails = () => {
 watch(
   () => [props.detailItems, props.invoices],
   () => buildDetails(),
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 );
 
 const startEdit = () => {
@@ -129,12 +119,12 @@ const cancelEdit = () => {
 
 const saveEdit = () => {
   const details: InvoiceMatchRequestItemInvoiceUsageDetailDto[] = localDetails.value
-    .filter((d) => (d.usedAmountWithTax ?? 0) > 0)
-    .map((d) => ({
+    .filter(d => (d.usedAmountWithTax ?? 0) > 0)
+    .map(d => ({
       invoiceId: d.invoiceId,
       usedAmountWithTax: d.usedAmountWithTax,
     }));
-  emit("save", details);
+  emit('save', details);
   isEditing.value = false;
 };
 
@@ -145,7 +135,7 @@ const fullAllocate = (row: InvoiceDetailRow) => {
 };
 
 const removeRow = (row: InvoiceDetailRow) => {
-  const idx = localDetails.value.findIndex((d) => d.invoiceId === row.invoiceId);
+  const idx = localDetails.value.findIndex(d => d.invoiceId === row.invoiceId);
   if (idx >= 0) {
     localDetails.value.splice(idx, 1);
   }
@@ -153,7 +143,7 @@ const removeRow = (row: InvoiceDetailRow) => {
 
 const openInvoiceDetail = (row: InvoiceDetailRow) => {
   if (row.invoiceId) {
-    emit("openInvoice", row.invoiceId);
+    emit('openInvoice', row.invoiceId);
   }
 };
 </script>

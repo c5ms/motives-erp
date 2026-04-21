@@ -12,7 +12,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" text />
         </hero-stat>
         <hero-stat label="付款">
           <app-tag v-if="detail.data?.isPaid" type="success" text>已付款</app-tag>
@@ -36,63 +36,44 @@
     </template>
 
     <div class="space-y-1">
-      <ProductionSettlementInfo
-        :can-edit="canEdit"
-        :settlement="detail.data"
-        @changed="load"
-      />
+      <ProductionSettlementInfo :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <ProductionSettlementContractInfo :settlement="detail.data"/>
+      <ProductionSettlementContractInfo :settlement="detail.data" />
 
-      <ProductionSettlementContractFees
-        v-if="detail.data"
-        :can-edit="canEdit"
-        :settlement-id="detail.data.id!"
-        :contract-fees="detail.data.contractFees"
-        :contract-fee-ids="detail.data.contractFeeIds"
-        @changed="load"
-      />
+      <ProductionSettlementContractFees v-if="detail.data" :can-edit="canEdit" :settlement-id="detail.data.id!" :contract-fees="detail.data.contractFees" :contract-fee-ids="detail.data.contractFeeIds" @changed="load" />
 
-      <ProductionSettlementShipments
-        v-if="detail.data"
-        :can-edit="canEdit"
-        :settlement="detail.data"
-        @changed="load"
-      />
+      <ProductionSettlementShipments v-if="detail.data" :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <ProductionSettlementFees
-        v-if="detail.data"
-        :settlement="detail.data"
-      />
+      <ProductionSettlementFees v-if="detail.data" :settlement="detail.data" />
 
-      <ProductionSettlementInvoiceNotice :settlement="detail.data"/>
+      <ProductionSettlementInvoiceNotice :settlement="detail.data" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import { computed } from "vue";
-import { Check, Delete, RefreshLeft } from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import useDataDetail from "@/framework/util/useDataDetail";
-import Notifier from "@/framework/util/Notifier";
-import utils from "@/framework/util/Utils";
-import SysDictionary from "@/application/dictionary/SysDictionary";
-import productionSettlementApi from "@/application/api/productionSettlementApi";
-import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto";
-import ProductionSettlementInfo from "./ProductionSettlementInfo.vue";
-import ProductionSettlementContractInfo from "./ProductionSettlementContractInfo.vue";
-import ProductionSettlementContractFees from "./ProductionSettlementContractFees.vue";
-import ProductionSettlementShipments from "./ProductionSettlementShipments.vue";
-import ProductionSettlementFees from "./ProductionSettlementFees.vue";
-import ProductionSettlementInvoiceNotice from "./ProductionSettlementInvoiceNotice.vue";
+import { computed } from 'vue';
+import { Check, Delete, RefreshLeft } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import useDataDetail from '@/framework/util/useDataDetail';
+import Notifier from '@/framework/util/Notifier';
+import utils from '@/framework/util/Utils';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import productionSettlementApi from '@/application/api/productionSettlementApi';
+import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
+import ProductionSettlementInfo from './ProductionSettlementInfo.vue';
+import ProductionSettlementContractInfo from './ProductionSettlementContractInfo.vue';
+import ProductionSettlementContractFees from './ProductionSettlementContractFees.vue';
+import ProductionSettlementShipments from './ProductionSettlementShipments.vue';
+import ProductionSettlementFees from './ProductionSettlementFees.vue';
+import ProductionSettlementInvoiceNotice from './ProductionSettlementInvoiceNotice.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits<{ (e: "saved"): void; (e: "deleted"): void }>();
+const emits = defineEmits<{ (e: 'saved'): void; (e: 'deleted'): void }>();
 
 const detail = useDataDetail<ProductionSettlementDto>();
 
@@ -129,12 +110,12 @@ const handleSubmit = async () => {
     Notifier.messageWarning('请先添加出货单');
     return;
   }
-await Notifier.messageConfirm('确认提交该结算单吗？提交后将锁定结算信息。');
-    try {
-      detail.startWriting();
-      const saved = await productionSettlementApi.submit(props.id);
-      detail.merge(saved);
-      Notifier.messageSuccess('结算单已提交');
+  await Notifier.messageConfirm('确认提交该结算单吗？提交后将锁定结算信息。');
+  try {
+    detail.startWriting();
+    const saved = await productionSettlementApi.submit(props.id);
+    detail.merge(saved);
+    Notifier.messageSuccess('结算单已提交');
     emits('saved');
   } finally {
     detail.finishWriting();

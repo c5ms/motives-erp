@@ -1,4 +1,4 @@
-import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto.ts";
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto.ts';
 
 export interface MaterialPurchaseSettlementInvoiceMatchReceiptItemDto {
   requestId?: number;
@@ -14,4 +14,3 @@ export interface MaterialPurchaseSettlementInvoiceMatchReceiptItemDto {
 
   invoiceDetails?: number[];
 }
-

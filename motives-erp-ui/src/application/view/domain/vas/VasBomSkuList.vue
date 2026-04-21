@@ -27,7 +27,7 @@ const editingItemId = ref<number | null>(null);
 const editingData = ref<{ materialId?: number; purpose: string; quantity: number; remark: string }>({
   purpose: '',
   quantity: 1,
-  remark: ''
+  remark: '',
 });
 
 const syncItemsToSkus = (vasBom: VasBomDto) => {
@@ -52,7 +52,7 @@ const syncItemsToSkus = (vasBom: VasBomDto) => {
         purpose: item.purpose,
         quantity: item.quantity,
         isPurchased: item.isPurchased,
-        remark: item.remark
+        remark: item.remark,
       }));
     } else {
       sku.configuredMaterials = [];
@@ -115,7 +115,7 @@ const treeData = computed<TreeNode[]>(() => {
       garmentSize: sku.garmentSize,
       totalQuantity: sku.totalQuantity,
       materialCount: sku.configuredMaterials?.length || 0,
-      isSku: true
+      isSku: true,
     };
 
     if (sku.configuredMaterials && sku.configuredMaterials.length > 0) {
@@ -129,7 +129,7 @@ const treeData = computed<TreeNode[]>(() => {
         isPurchased: m.isPurchased,
         vasBomItemId: m.vasBomItemId,
         isSku: false,
-        isEditing: editingItemId.value === m.vasBomItemId
+        isEditing: editingItemId.value === m.vasBomItemId,
       }));
       return { ...skuNode, children: materialNodes };
     }
@@ -154,7 +154,8 @@ const handleAddMaterial = (sku: VasBomSkuDto) => {
   showMaterialSelect.value = true;
 };
 
-const handleMaterialSelected = async (material: MaterialDto) => {
+const handleMaterialSelected = async (material: MaterialDto | null) => {
+  if (!material) return;
   try {
     loading.startLoading();
     const updated = await vasBomApi.addItem({
@@ -162,7 +163,7 @@ const handleMaterialSelected = async (material: MaterialDto) => {
       skuCode: currentSku.value!.code!,
       materialId: material.id!,
       purpose: editingData.value.purpose,
-      quantity: editingData.value.quantity
+      quantity: editingData.value.quantity,
     });
     Notifier.messageSuccess('已添加');
     showMaterialSelect.value = false;
@@ -179,7 +180,7 @@ const handleStartEdit = (node: TreeNode) => {
     materialId: node.material?.id,
     purpose: node.purpose || '',
     quantity: node.quantity || 0,
-    remark: node.remark || ''
+    remark: node.remark || '',
   };
 };
 
@@ -195,7 +196,7 @@ const handleSaveEdit = async (node: TreeNode) => {
       materialId: editingData.value.materialId,
       purpose: editingData.value.purpose,
       quantity: editingData.value.quantity,
-      remark: editingData.value.remark
+      remark: editingData.value.remark,
     });
     Notifier.messageSuccess('已保存');
     editingItemId.value = null;
@@ -267,16 +268,9 @@ watch(() => props.vasBom.version, loadSkus, { immediate: true });
       <el-button :icon="Refresh" :loading="loading.isLoading" size="small" @click="loadSkus">刷新</el-button>
     </template>
 
-    <el-table v-loading="loading.isLoading"
-              :data="treeData"
-              :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
-              row-key="id"
-              :row-class-name="getRowClassName"
-              border
-              default-expand-all
-              empty-text="请先添加订单并配置SKU维度">
+    <el-table v-loading="loading.isLoading" :data="treeData" :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" row-key="id" :row-class-name="getRowClassName" border default-expand-all empty-text="请先添加订单并配置SKU维度">
       <el-table-column label="SKU编码">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="row.isSku" class="font-semibold">{{ row.code }}</span>
         </template>
       </el-table-column>
@@ -294,84 +288,70 @@ watch(() => props.vasBom.version, loadSkus, { immediate: true });
             </el-table-column>-->
 
       <el-table-column label="用途" width="100">
-        <template #default="{row}">
-          <rich-cell-editor
-            v-if="!row.isSku && row.isEditing"
-            v-model="editingData.purpose"
-            :is-editing="true"
-            type="text"
-          />
+        <template #default="{ row }">
+          <rich-cell-editor v-if="!row.isSku && row.isEditing" v-model="editingData.purpose" :is-editing="true" type="text" />
           <span v-else-if="!row.isSku" class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.purpose }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="物料ID" width="70" align="right">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.id }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="供应商品号" width="100">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.supplierArticle }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="物料颜色" width="80">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.color }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="品名" width="120">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.invoiceName }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="规格" width="80">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.specification }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="成分" width="100">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="!row.isSku">{{ row.material?.composition }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="价格" width="90">
-        <template #default="{row}">
-          <span v-if="!row.isSku && row.material">
-            {{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}
-          </span>
+        <template #default="{ row }">
+          <span v-if="!row.isSku && row.material">{{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}</span>
         </template>
       </el-table-column>
 
-
       <el-table-column align="right" label="数量" width="100">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="row.isSku" class="text-blue-600 font-semibold">{{ formatNumber(row.totalQuantity) }}</span>
-          <rich-cell-editor
-            v-else-if="row.isEditing"
-            v-model="editingData.quantity"
-            :is-editing="true"
-            type="number"
-            :precision="0"
-          />
+          <rich-cell-editor v-else-if="row.isEditing" v-model="editingData.quantity" :is-editing="true" type="number" :precision="0" />
           <span v-else-if="!row.isSku" class="cursor-pointer font-semibold" @dblclick="handleStartEdit(row)">{{ formatNumber(row.quantity) }}</span>
         </template>
       </el-table-column>
 
       <el-table-column label="确认状态" width="80">
-        <template #default="{row}">
+        <template #default="{ row }">
           <app-dict-render v-if="!row.isSku" :dictionary="SysDictionary.VasBomItemStatus" :value="row.status" />
         </template>
       </el-table-column>
 
       <el-table-column label="采购状态" width="70">
-        <template #default="{row}">
+        <template #default="{ row }">
           <app-tag v-if="!row.isSku" :type="row.isPurchased ? 'success' : 'info'" size="small">
             {{ row.isPurchased ? '已采购' : '待采购' }}
           </app-tag>
@@ -379,19 +359,14 @@ watch(() => props.vasBom.version, loadSkus, { immediate: true });
       </el-table-column>
 
       <el-table-column label="备注" min-width="80">
-        <template #default="{row}">
-          <rich-cell-editor
-            v-if="!row.isSku && row.isEditing"
-            v-model="editingData.remark"
-            :is-editing="true"
-            type="text"
-          />
+        <template #default="{ row }">
+          <rich-cell-editor v-if="!row.isSku && row.isEditing" v-model="editingData.remark" :is-editing="true" type="text" />
           <span v-else-if="!row.isSku" class="cursor-pointer" @dblclick="handleStartEdit(row)">{{ row.remark }}</span>
         </template>
       </el-table-column>
 
       <el-table-column v-if="vasBom.$action?.addItem" label="操作" width="150" fixed="right">
-        <template #default="{row}">
+        <template #default="{ row }">
           <template v-if="row.isSku">
             <el-button-group size="small">
               <el-button type="primary" @click="handleAddMaterial(skus.find(s => s.code === row.code)!)">添加</el-button>
@@ -426,9 +401,6 @@ watch(() => props.vasBom.version, loadSkus, { immediate: true });
       </el-table-column>
     </el-table>
 
-    <material-select-window
-      v-model="showMaterialSelect"
-      @change="handleMaterialSelected"
-    />
+    <material-select-window v-model="showMaterialSelect" @change="handleMaterialSelected" />
   </app-panel>
 </template>

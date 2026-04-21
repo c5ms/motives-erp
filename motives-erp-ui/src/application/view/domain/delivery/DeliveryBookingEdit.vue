@@ -1,6 +1,5 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-
     <hero-header :title="detail.data?.no ?? '订舱'">
       <template #meta>
         <div class="space-x-1">
@@ -12,12 +11,12 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态"> {{ SysDictionary.DeliveryBookingStatus.findLabel(detail.data.status) }}</hero-stat>
+        <hero-stat label="状态">{{ SysDictionary.DeliveryBookingStatus.findLabel(detail.data.status) }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
         <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
-        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) || '0' }}</hero-stat>
+        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, { currency: 'USD' }) || '0' }}</hero-stat>
         <hero-stat label="总集装箱数">{{ detail.data?.totalContainerQuantity ?? 0 }}</hero-stat>
       </template>
     </hero-header>
@@ -51,67 +50,67 @@
             <span v-else>{{ detail.data?.seller?.name ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="货物类型" prop="goodType">
-            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择"/>
+            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择" />
           </el-form-item>
           <el-form-item label="报关模式" prop="tradeMode">
-            <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="请选择"/>
+            <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="请选择" />
           </el-form-item>
           <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
-            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择"/>
+            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable placeholder="请选择" />
           </el-form-item>
 
           <el-form-item class="col-span-4" label="备注" prop="remark">
-            <el-input v-model="detail.data!.remark" :rows="2" clearable maxlength="1000" type="textarea"/>
+            <el-input v-model="detail.data!.remark" :rows="2" clearable maxlength="1000" type="textarea" />
           </el-form-item>
         </el-form>
       </app-panel>
 
       <app-panel title="出运委托">
-        <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
+        <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail" />
       </app-panel>
       <app-panel title="出运明细">
-        <delivery-booking-shipments :booking="detail.data"/>
+        <delivery-booking-shipments :booking="detail.data" />
       </app-panel>
       <app-panel title="费用预计">
-        <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail"/>
+        <delivery-booking-fees :booking="detail.data" @fees-changed="loadDetail" />
       </app-panel>
-      <delivery-booking-documents :booking-id="detail.data?.id"/>
+      <delivery-booking-documents :booking-id="detail.data?.id" />
       <app-panel title="跟踪信息">
-        <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail"/>
+        <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail" />
       </app-panel>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, useTemplateRef} from "vue";
-import {Back, Check, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
-import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
-import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import DeliveryBookingTracking from "@/application/view/domain/delivery/DeliveryBookingTracking.vue";
-import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
-import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";
-import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
-import DeliveryBookingDocuments from "@/application/view/domain/delivery/DeliveryBookingDocuments.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import utils from "@/framework/util/Utils.ts";
-import AppPage from "@/framework/layout/AppPage.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
+import { computed, useTemplateRef } from 'vue';
+import { Back, Check, Close, Delete, Document, Edit } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto';
+import deliveryBookingApi from '@/application/api/deliveryBookingApi.ts';
+import DeliveryBookingService from '@/application/service/DeliveryBookingService.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import DeliveryBookingTracking from '@/application/view/domain/delivery/DeliveryBookingTracking.vue';
+import DeliveryBookingRequests from '@/application/view/domain/delivery/DeliveryBookingRequests.vue';
+import DeliveryBookingShipments from '@/application/view/domain/delivery/DeliveryBookingShipments.vue';
+import DeliveryBookingFees from '@/application/view/domain/delivery/DeliveryBookingFees.vue';
+import DeliveryBookingDocuments from '@/application/view/domain/delivery/DeliveryBookingDocuments.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import utils from '@/framework/util/Utils.ts';
+import AppPage from '@/framework/layout/AppPage.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits<{ (e: "deleted"): void }>();
+const emits = defineEmits<{ (e: 'deleted'): void }>();
 
 const detail = useDataDetail<DeliveryBookingDto>();
-const bookingForm = useTemplateRef<FormInstance>("bookingForm");
+const bookingForm = useTemplateRef<FormInstance>('bookingForm');
 const formDisabled = computed(() => !detail.isEditing);
 
 const loadDetail = async () => {
@@ -137,21 +136,21 @@ const handleSave = async () => {
     detail.merge(saved);
     detail.endEdit();
     get(bookingForm)?.clearValidate();
-    Notifier.messageSuccess("已保存");
+    Notifier.messageSuccess('已保存');
     await loadDetail();
   } catch (e) {
-    if (e !== "cancel") Notifier.messageError((e as Error)?.message ?? "保存失败");
+    if (e !== 'cancel') Notifier.messageError((e as Error)?.message ?? '保存失败');
   } finally {
     detail.finishWriting();
   }
 };
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm("提交后订舱将生效，确定提交吗？");
+  await Notifier.messageConfirm('提交后订舱将生效，确定提交吗？');
   try {
     detail.startWriting();
     await deliveryBookingApi.submit(props.id);
-    Notifier.messageSuccess("已提交");
+    Notifier.messageSuccess('已提交');
     await loadDetail();
   } finally {
     detail.finishWriting();
@@ -159,11 +158,11 @@ const handleSubmit = async () => {
 };
 
 const handleRevoke = async () => {
-  await Notifier.messageConfirm("确定要撤销该订舱吗？");
+  await Notifier.messageConfirm('确定要撤销该订舱吗？');
   try {
     detail.startWriting();
     await deliveryBookingApi.revoke(props.id);
-    Notifier.messageSuccess("已撤销");
+    Notifier.messageSuccess('已撤销');
     await loadDetail();
   } finally {
     detail.finishWriting();
@@ -171,17 +170,16 @@ const handleRevoke = async () => {
 };
 
 const handleDelete = async () => {
-  await Notifier.messageConfirm("确定要删除该订舱吗？");
+  await Notifier.messageConfirm('确定要删除该订舱吗？');
   try {
     detail.startWriting();
     await deliveryBookingApi.delete(props.id);
-    Notifier.messageSuccess("已删除");
-    emits("deleted");
+    Notifier.messageSuccess('已删除');
+    emits('deleted');
   } finally {
     detail.finishWriting();
   }
 };
-
 
 loadDetail();
 </script>

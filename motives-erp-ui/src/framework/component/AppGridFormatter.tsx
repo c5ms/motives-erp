@@ -1,164 +1,172 @@
-import type {TableColumnInstance} from "element-plus";
-import type {Dictionary} from "@/framework/util/Dictionary.ts";
-import utils from "@/framework/util/Utils.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppTag from "@/framework/component/AppTag.vue";
+import type { TableColumnInstance } from 'element-plus';
+import type { Dictionary } from '@/framework/util/Dictionary.ts';
+import utils from '@/framework/util/Utils.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppTag from '@/framework/component/AppTag.vue';
 
 export default {
-
   link(handler: (row: any) => unknown) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <el-link underline="always" onClick={() => handler(row)}><span class="text-gray-400">未知</span></el-link>
+        return (
+          <el-link underline="always" onClick={() => handler(row)}>
+            <span class="text-gray-400">未知</span>
+          </el-link>
+        );
       }
       return (
-        <el-link underline="always" onClick={() => handler(row)}>{cellValue}</el-link>
-      )
-    }
+        <el-link underline="always" onClick={() => handler(row)}>
+          {cellValue}
+        </el-link>
+      );
+    };
   },
 
-  dict(dict: Dictionary, empty?: string ) {
+  dict(dict: Dictionary, empty?: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
         if (empty) {
-          return <AppTag type="warning" text>{empty}</AppTag>
+          return (
+            <AppTag type="warning" text>
+              {empty}
+            </AppTag>
+          );
         }
-        return <span class="text-gray-300">{empty}</span>
+        return <span class="text-gray-300">{empty}</span>;
       }
-      return (<AppDictRender dictionary={dict} value={cellValue} text/>)
-    }
+      return <AppDictRender dictionary={dict} value={cellValue} text />;
+    };
   },
-
 
   onEmpty(label: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <AppTag>{label}</AppTag>
+        return <AppTag>{label}</AppTag>;
       } else {
-        return <span>{cellValue}</span>
+        return <span>{cellValue}</span>;
       }
-    }
+    };
   },
 
   date(format: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
-      return (
-        <span>{utils.formatter.date(cellValue, format)}</span>
-      )
-    }
+      return <span>{utils.formatter.date(cellValue, format)}</span>;
+    };
   },
 
   timeAge() {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
-      return <span>{utils.formatter.timeAge(cellValue)}</span>
-    }
+      return <span>{utils.formatter.timeAge(cellValue)}</span>;
+    };
   },
 
-  onTrue(label: string, type: "primary" | "success" | "warning" | "danger" | "info" = "info") {
+  onTrue(label: string, type: 'primary' | 'success' | 'warning' | 'danger' | 'info' = 'info') {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
-      return (
-        !!cellValue ? <AppTag type={type}>{label}</AppTag> : null
-      )
-    }
+      return !!cellValue ? <AppTag type={type}>{label}</AppTag> : null;
+    };
   },
 
   yesOrNo(yes: string = '是', no: string = '否', yesIsWarning: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
-      if(!yesIsWarning){
-        return (
-         cellValue===true
-            ? <AppTag text type={'success'}>{yes}</AppTag>
-            : <AppTag text type='warning'>{no}</AppTag>
-        )
+      if (!yesIsWarning) {
+        return cellValue === true ? (
+          <AppTag text type={'success'}>
+            {yes}
+          </AppTag>
+        ) : (
+          <AppTag text type="warning">
+            {no}
+          </AppTag>
+        );
       }
-      return (
-        cellValue===true
-          ? <AppTag text type={'warning'}>{yes}</AppTag>
-          : <AppTag text type='success'>{no}</AppTag>
-      )
-    }
+      return cellValue === true ? (
+        <AppTag text type={'warning'}>
+          {yes}
+        </AppTag>
+      ) : (
+        <AppTag text type="success">
+          {no}
+        </AppTag>
+      );
+    };
   },
 
   suffix(suffix: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
       return (
-        <span>{cellValue}{suffix}</span>
-      )
-    }
+        <span>
+          {cellValue}
+          {suffix}
+        </span>
+      );
+    };
   },
 
   prefix(prefix: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
       return (
-        <span>{prefix}{cellValue}</span>
-      )
-    }
+        <span>
+          {prefix}
+          {cellValue}
+        </span>
+      );
+    };
   },
 
   number(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
-      return (
-        <span>{utils.formatter.number(cellValue, {digits})}</span>
-      )
-    }
+      return <span>{utils.formatter.number(cellValue, { digits })}</span>;
+    };
   },
 
   percent(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
-      return (
-        <span>{utils.formatter.number(cellValue, {digits})}%</span>
-      )
-    }
+      return <span>{utils.formatter.number(cellValue, { digits })}%</span>;
+    };
   },
 
   money(currency = 'CNY', digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (cellValue == null || cellValue === '' || Number.isNaN(cellValue)) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
-      return (
-        <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
-      )
-    }
+      return <span>{utils.formatter.money(cellValue, { currency, digits })}</span>;
+    };
   },
 
   moneyFromRow(getCurrency: (row: any) => string | undefined | null, digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (cellValue == null || cellValue === '' || Number.isNaN(cellValue)) {
-        return <span class="text-gray-300">-</span>
+        return <span class="text-gray-300">-</span>;
       }
-      const currency = getCurrency(row) || 'CNY'
-      return (
-        <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
-      )
-    }
+      const currency = getCurrency(row) || 'CNY';
+      return <span>{utils.formatter.money(cellValue, { currency, digits })}</span>;
+    };
   },
 
   array(splitter: string = '') {
     if (splitter) {
       return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
         if (!cellValue) {
-          return <span class="text-gray-300">-</span>
+          return <span class="text-gray-300">-</span>;
         }
-        return (
-          <span> {(cellValue as Array<any>).join(splitter)}</span>
-        )
-      }
+        return <span> {(cellValue as Array<any>).join(splitter)}</span>;
+      };
     }
 
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
@@ -168,11 +176,12 @@ export default {
       return (
         <div class={'space-x-1'}>
           {cellValue.map((item: any, index: number) => (
-            <AppTag key={index} plain>{item}</AppTag>
+            <AppTag key={index} plain>
+              {item}
+            </AppTag>
           ))}
         </div>
-      )
-    }
+      );
+    };
   },
-
-}
+};

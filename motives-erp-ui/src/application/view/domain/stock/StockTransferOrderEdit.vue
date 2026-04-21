@@ -10,7 +10,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.StockTransferOrderStatus" :value="orderDetail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.StockTransferOrderStatus" :value="orderDetail.data?.status" text />
         </hero-stat>
       </template>
     </hero-header>
@@ -33,44 +33,39 @@
         <div v-if="orderDetail.isReady">
           <el-form ref="orderForm" :model="orderDetail.data" :disabled="formDisabled" label-width="7em" class="grid grid-cols-4 pr-24">
             <el-form-item label="备注" prop="remark" class="col-span-2">
-              <el-input v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
+              <el-input v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit />
             </el-form-item>
           </el-form>
         </div>
       </app-panel>
-      <stock-transfer-order-schedules
-        v-if="orderDetail.data?.id"
-        :order-id="orderDetail.data.id"
-        :order-status="orderDetail.data.status"
-        @saved="loadOrder"
-      />
+      <stock-transfer-order-schedules v-if="orderDetail.data?.id" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder" />
     </div>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
-import type { FormInstance } from "element-plus";
-import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft } from "@element-plus/icons-vue";
-import { get } from "@vueuse/core";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import notifier from "@/framework/util/Notifier.ts";
-import stockTransferOrderApi from "@/application/api/stockTransferOrderApi.ts";
-import type { StockTransferOrderDto } from "@/application/model/dto/StockTransferOrderDto.ts";
-import StockTransferOrderSchedules from "@/application/view/domain/stock/StockTransferOrderSchedules.vue";
-import StockTransferOrderService from "@/application/service/StockTransferOrderService.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import HeroStat from "@/application/view/common/HeroStat.vue";
+import { computed, useTemplateRef } from 'vue';
+import type { FormInstance } from 'element-plus';
+import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft } from '@element-plus/icons-vue';
+import { get } from '@vueuse/core';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import notifier from '@/framework/util/Notifier.ts';
+import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
+import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
+import StockTransferOrderSchedules from '@/application/view/domain/stock/StockTransferOrderSchedules.vue';
+import StockTransferOrderService from '@/application/service/StockTransferOrderService.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ saved: []; deleted: []; revoked: [StockTransferOrderDto] }>();
 
 const orderDetail = useDataDetail<StockTransferOrderDto>();
-const orderForm = useTemplateRef<FormInstance>("orderForm");
+const orderForm = useTemplateRef<FormInstance>('orderForm');
 
 const formDisabled = computed(() => !orderDetail.isEditing);
 
@@ -113,8 +108,8 @@ const handleSaveOrder = async () => {
     orderDetail.merge(saved);
     orderDetail.endEdit();
     get(orderForm)?.clearValidate();
-    notifier.messageSuccess("调拨单信息已保存");
-    emits("saved");
+    notifier.messageSuccess('调拨单信息已保存');
+    emits('saved');
   } finally {
     orderDetail.finishWriting();
   }
@@ -122,13 +117,13 @@ const handleSaveOrder = async () => {
 
 const handleConfirm = async () => {
   if (!permissions.confirm()) return;
-  await notifier.messageConfirm("提交后将扣减源库存并置为生效，是否继续？");
+  await notifier.messageConfirm('提交后将扣减源库存并置为生效，是否继续？');
   try {
     orderDetail.startWriting();
     const updated = await stockTransferOrderApi.confirm(props.id);
     orderDetail.merge(updated);
-    notifier.messageSuccess("调拨单已提交");
-    emits("saved");
+    notifier.messageSuccess('调拨单已提交');
+    emits('saved');
     await loadOrder();
   } finally {
     orderDetail.finishWriting();
@@ -137,14 +132,14 @@ const handleConfirm = async () => {
 
 const handleRevoke = async () => {
   if (!permissions.revoke()) return;
-  await notifier.messageConfirm("撤销后将回滚源库存与目标端库存，调拨计划恢复待入单，是否继续？");
+  await notifier.messageConfirm('撤销后将回滚源库存与目标端库存，调拨计划恢复待入单，是否继续？');
   try {
     orderDetail.startWriting();
     const updated = await stockTransferOrderApi.revoke(props.id);
     orderDetail.merge(updated);
-    notifier.messageSuccess("调拨单已撤销");
-    emits("revoked", updated);
-    emits("saved");
+    notifier.messageSuccess('调拨单已撤销');
+    emits('revoked', updated);
+    emits('saved');
     await loadOrder();
   } finally {
     orderDetail.finishWriting();
@@ -153,12 +148,12 @@ const handleRevoke = async () => {
 
 const handleDelete = async () => {
   if (!permissions.delete()) return;
-  await notifier.messageConfirm("确认删除该调拨单吗？");
+  await notifier.messageConfirm('确认删除该调拨单吗？');
   try {
     orderDetail.startWriting();
     await stockTransferOrderApi.delete(props.id);
-    notifier.messageSuccess("调拨单已删除");
-    emits("deleted");
+    notifier.messageSuccess('调拨单已删除');
+    emits('deleted');
   } finally {
     orderDetail.finishWriting();
   }
