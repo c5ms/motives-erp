@@ -185,6 +185,20 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.recalculateBalance();
     }
 
+    /**
+     * 出库登记（物料出运同步）
+     * <p>
+     * 场景：采购结算台账同步出运台账时，添加出库记录
+     * </p>
+     */
+    public void ledgerOutForShipmentSync(MaterialLedgerBizType bizType, BigDecimal qty,
+            BigDecimal amount, LocalDate businessDate, Long materialShipmentId) {
+        var tx = MaterialLedgerTransaction.out(bizType, qty, amount, businessDate);
+        tx.setMaterialShipmentId(materialShipmentId);
+        this.addTransaction(tx);
+        this.recalculateBalance();
+    }
+
     public void recalculateBalance() {
         var totalInQty = BigDecimal.ZERO;
         var totalInAmount = BigDecimal.ZERO;
@@ -209,7 +223,7 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.balanceAmount = NumberUtil.sub(totalInAmount, totalOutAmount);
     }
 
-    public void ledgerExport(MaterialLedgerBizType bizType, BigDecimal qty,
+    public void ledgerShipment(MaterialLedgerBizType bizType, BigDecimal qty,
             BigDecimal amount, LocalDate businessDate, Long deliveryBookingId, Long deliveryRequestId, Long materialShipmentId) {
         var tx = MaterialLedgerTransaction.in(bizType, qty, amount, businessDate);
         tx.setDeliveryBookingId(deliveryBookingId);

@@ -17,6 +17,10 @@ public interface MaterialLedgerRepository extends DomainRepository<MaterialLedge
 
     List<MaterialLedger> findByDeliveryBookingId(Long deliveryBookingId);
 
+    List<MaterialLedger> findByContractIdAndMaterialIdAndDeliveryBookingIdNotNull(Long contractId, Long materialId);
+
+    List<MaterialLedger> findByContractIdAndMaterialIdAndReceiptItemIdNotNull(Long contractId, Long materialId);
+
     List<MaterialLedger> findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
         Long productionScheduleId, Long materialId, BigDecimal balanceQty);
 

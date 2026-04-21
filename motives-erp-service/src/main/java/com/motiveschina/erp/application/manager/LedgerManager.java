@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.ledger.MaterialLedger;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
@@ -22,7 +23,22 @@ import java.util.List;
 
 /**
  * 台账管理器
- * 职责：采购结算台账的创建与撤销
+ * <p>
+ * 职责：采购结算台账、物料出口出运台账的创建与撤销，以及台账同步逻辑
+ * </p>
+ *
+ * <h3>核心概念</h3>
+ * <ul>
+ *   <li>采购结算台账：采购结算生效时创建，记录入库（SETTLEMENT, IN）</li>
+ *   <li>出运台账：物料出口出运提交时创建，记录入库（SHIPMENT, IN）</li>
+ *   <li>同步逻辑：同一合同下同一物料的采购结算台账和出运台账需要双向同步</li>
+ * </ul>
+ *
+ * <h3>同步规则</h3>
+ * <ul>
+ *   <li>采购结算时：如有出运台账，采购结算台账添加出账记录（数量=出运台账入账数量）</li>
+ *   <li>出运时：如有采购结算台账，采购结算台账添加出账记录（数量=出运数量）</li>
+ * </ul>
  */
 @Component
 @RequiredArgsConstructor
@@ -32,14 +48,23 @@ public class LedgerManager {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
 
-    // ==================== 公开方法（台账生命周期） ====================
+    // ==================== 采购结算台账 ====================
 
     /**
-     * 创建结算台账
+     * 创建结算台账并同步出运台账
      * <p>
      * 场景：采购结算生效后，为每条收料明细创建台账 <br>
-     * 流程：遍历收料明细 → 过滤有效结算数量 → 创建台账 → 入库登记 → 保存
+     * 流程：
+     * 1. 遍历收料明细 → 过滤有效结算数量 → 创建台账 → 入库登记 → 保存
+     * 2. 查找同一合同下同一物料的出运台账 → 同步出账记录
      * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>采购结算台账入库方向（IN），业务类型 SETTLEMENT</li>
+     *   <li>同一合同下同一物料如存在出运台账，采购结算台账需添加出账记录</li>
+     *   <li>出账数量 = 出运台账的入账数量，出账金额 = 出运台账的入账金额</li>
+     * </ul>
      */
     public void createLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
         AssertionUtils.must(settlement != null, "结算单不能为空");
@@ -53,10 +78,11 @@ public class LedgerManager {
 
                 var ledger = new MaterialLedger();
                 ledger.syncFromReceiptItem(item);
-                // 入库金额 = 结算数量 × 发票单价
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
-                ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount,  settlement.getSettlementDate(), item);
+                ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
                 ledgerRepository.save(ledger);
+
+                syncShipmentLedgerToSettlementLedger(ledger, settlement.getSettlementDate());
             }
         }
     }
@@ -74,7 +100,8 @@ public class LedgerManager {
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
                 ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(ledger -> {
-                    AssertionUtils.must( NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO),  "台账已有出库记录，无法撤销");
+                    AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO),
+                        "台账已有出库记录，无法撤销");
                     ledgerRepository.delete(ledger);
                 });
             }
@@ -84,11 +111,20 @@ public class LedgerManager {
     // ==================== 物料出口出运台账 ====================
 
     /**
-     * 创建物料出口出运台账
+     * 创建物料出口出运台账并同步采购结算台账
      * <p>
      * 场景：出运订舱提交（DRAFT → PENDING），货物类型为 MATERIAL，报关类型为 EXPORT <br>
-     * 流程：获取出运委托 → 获取物料出运明细 → 创建台账 → 入库登记 → 保存
+     * 流程：
+     * 1. 获取出运委托 → 获取物料出运明细 → 创建台账 → 入库登记 → 保存
+     * 2. 查找同一合同下同一物料的采购结算台账 → 同步出账记录
      * </p>
+     *
+     * <h3>业务规则</h3>
+     * <ul>
+     *   <li>出运台账入库方向（IN），业务类型 SHIPMENT</li>
+     *   <li>同一合同下同一物料如存在采购结算台账，采购结算台账需添加出账记录</li>
+     *   <li>出账数量 = 出运数量，出账金额 = 出运金额</li>
+     * </ul>
      */
     public void createLedgersForExport(DeliveryBooking booking) {
         AssertionUtils.must(booking != null, "出运订舱不能为空");
@@ -135,9 +171,11 @@ public class LedgerManager {
 
                 var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
                 var amount = NumberUtil.nullToZero(shipment.getTotalAmount());
-                ledger.ledgerExport(MaterialLedgerBizType.EXPORT, qty, amount, businessDate,
+                ledger.ledgerShipment(MaterialLedgerBizType.SHIPMENT, qty, amount, businessDate,
                     booking.getId(), request.getId(), shipment.getId());
                 ledgerRepository.save(ledger);
+
+                syncShipmentLedgerToSettlementLedger(shipment, businessDate);
             }
         }
     }
@@ -153,5 +191,69 @@ public class LedgerManager {
         AssertionUtils.must(booking != null, "出运订舱不能为空");
         var ledgers = ledgerRepository.findByDeliveryBookingId(booking.getId());
         ledgerRepository.deleteAll(ledgers);
+    }
+
+    // ==================== 私有方法（同步逻辑） ====================
+
+    /**
+     * 采购结算台账同步出运台账的出账记录
+     * <p>
+     * 场景：采购结算生效后，查找同一合同下同一物料的出运台账
+     * <br>
+     * 规则：如有出运台账，采购结算台账添加出账记录，数量=出运台账入账数量
+     * </p>
+     */
+    private void syncShipmentLedgerToSettlementLedger(MaterialLedger settlementLedger, LocalDate businessDate) {
+        var contract = settlementLedger.getContract();
+        var material = settlementLedger.getMaterial();
+        if (contract == null || material == null) {
+            return;
+        }
+
+        var shipmentLedgers = ledgerRepository.findByContractIdAndMaterialIdAndDeliveryBookingIdNotNull(
+            contract.getId(), material.getId());
+
+        for (var shipmentLedger : shipmentLedgers) {
+            var shipmentInQty = shipmentLedger.getInQty();
+            var shipmentInAmount = shipmentLedger.getInAmount();
+            if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(shipmentInQty), BigDecimal.ZERO)) {
+                continue;
+            }
+
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.SHIPMENT, shipmentInQty, shipmentInAmount,
+                businessDate, shipmentLedger.getMaterialShipmentId());
+            ledgerRepository.save(settlementLedger);
+        }
+    }
+
+    /**
+     * 出运台账同步采购结算台账的出账记录
+     * <p>
+     * 场景：出运提交后，查找同一合同下同一物料的采购结算台账
+     * <br>
+     * 规则：如有采购结算台账，采购结算台账添加出账记录，数量=出运数量
+     * </p>
+     */
+    private void syncShipmentLedgerToSettlementLedger(MaterialPurchaseShipment shipment, LocalDate businessDate) {
+        var contract = shipment.getContract();
+        var material = shipment.getMaterial();
+        if (contract == null || material == null) {
+            return;
+        }
+
+        var settlementLedgers = ledgerRepository.findByContractIdAndMaterialIdAndReceiptItemIdNotNull(
+            contract.getId(), material.getId());
+
+        var shipmentQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+        var shipmentAmount = NumberUtil.nullToZero(shipment.getTotalAmount());
+        if (NumberUtil.isLessOrEqual(shipmentQty, BigDecimal.ZERO)) {
+            return;
+        }
+
+        for (var settlementLedger : settlementLedgers) {
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.SHIPMENT, shipmentQty, shipmentAmount,
+                businessDate, shipment.getId());
+            ledgerRepository.save(settlementLedger);
+        }
     }
 }
