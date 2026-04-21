@@ -132,12 +132,12 @@ public class CostCalculator {
                 .orElseThrow(() -> new IllegalStateException("台账不存在，无法生效成本: 收料明细ID=" + cost.getReceiptItem().getId()));
 
             var transaction = MaterialLedgerTransaction.out(
-                MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
+                MaterialLedgerBizType.BULK_SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
             transaction.setLedger(ledger);
             transaction.setBulkMaterialCostId(cost.getId());
             transactionRepository.save(transaction);
 
-            ledger.ledgerOut(MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate, cost.getId());
+            ledger.ledgerOut(MaterialLedgerBizType.BULK_SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate, cost.getId());
             ledgerRepository.save(ledger);
         }
     }

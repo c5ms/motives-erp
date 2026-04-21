@@ -49,8 +49,8 @@
         <el-table :data="transactionRows" border empty-text="暂无流水记录" show-overflow-tooltip>
           <el-table-column label="业务类型" width="100" align="center">
             <template #default="{row}">
-              <app-tag :type="row.bizType === 'SETTLEMENT' ? 'success' : 'warning'">
-                {{ row.bizType === 'SETTLEMENT' ? '结算入账' : '走货出库' }}
+              <app-tag :type="bizTypeConfig[row.bizType]?.type || 'info'">
+                {{ bizTypeConfig[row.bizType]?.label || row.bizType }}
               </app-tag>
             </template>
           </el-table-column>
@@ -137,6 +137,12 @@ const formatMoney = (amount?: number | null) => {
 const formatNumber = (value?: number | null) => {
   if (value == null) return '-'
   return utils.formatter.number(value, { digits: 2 })
+}
+
+const bizTypeConfig: Record<string, { label: string; type: string }> = {
+  SETTLEMENT: { label: '结算入账', type: 'success' },
+  BULK_SHIPMENT: { label: '成衣出货', type: 'warning' },
+  MATERIAL_SHIPMENT: { label: '物料出运', type: 'warning' },
 }
 
 const getUnitLabel = (unitCode?: string | null) => {

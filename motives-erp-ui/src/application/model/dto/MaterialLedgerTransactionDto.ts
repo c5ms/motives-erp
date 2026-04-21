@@ -1,4 +1,4 @@
-export type MaterialLedgerBizType = 'SETTLEMENT' | 'SHIPMENT'
+export type MaterialLedgerBizType = 'SETTLEMENT' | 'BULK_SHIPMENT' | 'MATERIAL_SHIPMENT'
 export type MaterialLedgerDirection = 'IN' | 'OUT'
 
 export interface MaterialLedgerTransactionDto {

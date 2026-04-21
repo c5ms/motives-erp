@@ -194,7 +194,7 @@ public class LedgerManager {
 
                 var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
                 var amount = NumberUtil.nullToZero(shipment.getTotalAmount());
-                ledger.ledgerShipment(MaterialLedgerBizType.SHIPMENT, qty, amount, businessDate,
+                ledger.ledgerShipment(MaterialLedgerBizType.MATERIAL_SHIPMENT, qty, amount, businessDate,
                     booking.getId(), request.getId(), shipment.getId());
                 ledgerRepository.save(ledger);
 
@@ -267,7 +267,7 @@ public class LedgerManager {
                 continue;
             }
 
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.SHIPMENT, shipmentInQty, shipmentInAmount,
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentInQty, shipmentInAmount,
                 businessDate, shipmentLedger.getMaterialShipmentId());
             ledgerRepository.save(settlementLedger);
         }
@@ -298,7 +298,7 @@ public class LedgerManager {
         }
 
         for (var settlementLedger : settlementLedgers) {
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.SHIPMENT, shipmentQty, shipmentAmount,
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentQty, shipmentAmount,
                 businessDate, shipment.getId());
             ledgerRepository.save(settlementLedger);
         }
