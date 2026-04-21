@@ -26,18 +26,8 @@
               <el-link type="primary" underline="always" @click="handleOpenOrder(row)">{{ row.no || `#${row.id}` }}</el-link>
             </template>
           </el-table-column>
-          <el-table-column label="调出工厂" min-width="120">
-            <template #default="{ row }">
-              <factory-cell v-if="row.originalFactory" :factory="row.originalFactory" />
-              <span v-else class="text-gray-400">-</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="调入工厂" min-width="120">
-            <template #default="{ row }">
-              <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" />
-              <span v-else class="text-gray-400">-</span>
-            </template>
-          </el-table-column>
+          <el-table-column label="调出工厂" min-width="120" prop="originalFactory.shortName" />
+          <el-table-column label="调入工厂" min-width="120" prop="receiveFactory.shortName" />
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.StockTransferOrderStatus)" />
           <el-table-column label="备注" prop="remark" min-width="180" />
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
@@ -98,7 +88,6 @@ import type { StockTransferOrderQuery } from '@/application/model/query/StockTra
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import StockTransferOrderEdit from '@/application/view/domain/stock/StockTransferOrderEdit.vue';
 import StockTransferOrderService from '@/application/service/StockTransferOrderService.ts';
