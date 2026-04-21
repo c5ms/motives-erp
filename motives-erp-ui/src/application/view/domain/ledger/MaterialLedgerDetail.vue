@@ -20,7 +20,9 @@
           <el-descriptions-item label="采购单位">{{ getUnitLabel(detail.data.material?.purchaseUnit) || '-' }}</el-descriptions-item>
           <el-descriptions-item label="结算单价">{{ formatMoney(detail.data.settledUnitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="开票单价">{{ formatMoney(detail.data.invoiceUnitPrice) }}</el-descriptions-item>
-          <el-descriptions-item label="币种">{{ detail.data.currency || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="币种">
+            <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data.currency" text />
+          </el-descriptions-item>
           <el-descriptions-item label="入库时间">{{ detail.data.businessDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="入账数量">
             <span class="text-green-600 font-semibold">{{ formatNumber(detail.data.inQty) }}</span>
