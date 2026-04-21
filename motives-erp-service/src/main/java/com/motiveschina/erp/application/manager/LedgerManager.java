@@ -118,7 +118,12 @@ public class LedgerManager {
                 ledger.setCustomer(shipment.getCustomer());
                 ledger.setStyle(shipment.getStyle());
                 ledger.setContract(shipment.getContract());
-                ledger.setCurrency(booking.getCurrency());
+
+                var currency = booking.getCurrency();
+                if (currency == null && shipment.getContract() != null) {
+                    currency = shipment.getContract().getCurrency();
+                }
+                ledger.setCurrency(currency);
 
                 var receiptItem = shipment.getReceiptItem();
                 if (receiptItem != null) {
