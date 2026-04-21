@@ -250,6 +250,13 @@
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="shipment.totalNetWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="shipment.totalVolume" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="shipment.totalAmount" width="95"/>
+      <el-table-column align="right" label="加价后总金额" width="105">
+        <template #default="{ row }">
+          <span v-if="row.shipment.adjustedAmount != null">{{ utils.formatter.number(row.shipment.adjustedAmount, {digits: 2}) }}</span>
+          <span v-else-if="isOverseasBooking">--</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
     </el-table>
   </app-panel>
 </template>
@@ -279,6 +286,7 @@ const props = defineProps<{
 }>();
 
 const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
+const isOverseasBooking = computed(() => props.booking?.buyer?.isOverseas === true);
 const shipments = ref<BulkShipmentDto[]>([]);
 const materialShipments = ref<MaterialPurchaseShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});

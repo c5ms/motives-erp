@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
+import com.motiveschina.erp.application.model.vo.MarkupCoefficientChangeCheckResult;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
 import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -59,8 +60,15 @@ public class DeliveryBookingController {
 
     @Operation(summary = "提交订舱")
     @PostMapping("deliveryBooking.submit")
-    public DeliveryBookingDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        return deliveryBookingService.submit(id);
+    public DeliveryBookingDto submit(@Parameter(description = "ID") @RequestParam Long id,
+                                      @Parameter(description = "强制提交（跳过系数变化检查）") @RequestParam(defaultValue = "false") Boolean force) {
+        return deliveryBookingService.submit(id, force);
+    }
+
+    @Operation(summary = "提交前检查系数变化情况")
+    @GetMapping("deliveryBooking.checkBeforeSubmit")
+    public MarkupCoefficientChangeCheckResult checkBeforeSubmit(@Parameter(description = "ID") @RequestParam Long id) {
+        return deliveryBookingService.checkBeforeSubmit(id);
     }
 
     @Operation(summary = "撤销订舱")

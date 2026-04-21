@@ -83,6 +83,9 @@ public class DeliveryBookingDto {
     @Schema(description = "总价值", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalValue;
 
+    @Schema(description = "加价后总价值", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal adjustedTotalValue;
+
     @Schema(description = "发票号汇总", accessMode = Schema.AccessMode.READ_ONLY)
     private List<String> invoiceNos;
 

@@ -31,6 +31,8 @@ export interface MaterialPurchaseShipmentDto {
   totalNetWeight?: number;
   totalVolume?: number;
   totalAmount?: number;
+  adjustedAmount?: number;
+  markupCoefficientId?: number;
   isStocked?: boolean;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;

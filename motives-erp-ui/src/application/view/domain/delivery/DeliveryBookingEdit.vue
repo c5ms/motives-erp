@@ -17,7 +17,7 @@
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
         <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }}</hero-stat>
-        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.totalValue, {currency: 'USD'}) || '0' }}</hero-stat>
+        <hero-stat label="总价值">{{ utils.formatter.money(detail.data?.adjustedTotalValue ?? detail.data?.totalValue, {currency: 'USD'}) || '0' }}</hero-stat>
         <hero-stat label="总集装箱数">{{ detail.data?.totalContainerQuantity ?? 0 }}</hero-stat>
       </template>
     </hero-header>
@@ -160,7 +160,18 @@ const handleSubmit = async () => {
   await Notifier.messageConfirm("提交后订舱将生效，确定提交吗？");
   try {
     detail.startWriting();
-    await deliveryBookingApi.submit(props.id);
+    try {
+      var checkResult = await deliveryBookingApi.checkBeforeSubmit(props.id);
+      if (checkResult.needConfirm) {
+        await Notifier.messageConfirm(checkResult.message + "\n\n确定继续提交吗？");
+        await deliveryBookingApi.submit(props.id, true);
+      } else {
+        await deliveryBookingApi.submit(props.id, false);
+      }
+    } catch (checkError) {
+      Notifier.messageError("提交前检查失败：" + ((checkError as Error)?.message ?? "未知错误"));
+      return;
+    }
     Notifier.messageSuccess("已提交");
     await loadDetail();
   } finally {

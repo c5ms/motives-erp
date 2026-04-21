@@ -65,6 +65,14 @@ export interface DeliveryBookingFeeAllocationDto {
   forwarderName?: string;
 }
 
+export interface MarkupCoefficientChangeCheckResult {
+  needConfirm?: boolean;
+  message?: string;
+  oldCoefficient?: number;
+  newCoefficient?: number;
+  affectedCount?: number;
+}
+
 const deliveryBookingApi = {
   query(params: DeliveryBookingQuery, page: PageQuery) {
     return client.get<PageResult<DeliveryBookingDto>>("deliveryBooking.query", { ...params, ...page });
@@ -86,8 +94,12 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.delete?id=${id}`);
   },
 
-  submit(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}`);
+  submit(id: number, force: boolean = false) {
+    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}&force=${force}`);
+  },
+
+  checkBeforeSubmit(id: number) {
+    return client.get<MarkupCoefficientChangeCheckResult>(`deliveryBooking.checkBeforeSubmit?id=${id}`);
   },
 
   revoke(id: number) {

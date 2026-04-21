@@ -75,6 +75,12 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
+    @Schema(description = "加价后总金额")
+    private BigDecimal adjustedAmount;
+
+    @Schema(description = "加价系数ID")
+    private Long markupCoefficientId;
+
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 

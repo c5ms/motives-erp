@@ -177,23 +177,12 @@ public class LedgerManager {
                     ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
                 }
 
-                Customer customer = shipment.getCustomer();
-                if (customer != null && isOverseas) {
-                    Optional<CustomerMarkupCoefficient> coefficientOpt = customerMarkupCoefficientRepository
-                        .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-                    if (coefficientOpt.isPresent()) {
-                        CustomerMarkupCoefficient coefficient = coefficientOpt.get();
-                        ledger.setMarkupCoefficientId(coefficient.getId());
-                        BigDecimal settledUnitPrice = ledger.getSettledUnitPrice();
-                        if (settledUnitPrice != null && coefficient.getCoefficient() != null) {
-                            BigDecimal adjustedPrice = NumberUtil.div(settledUnitPrice, coefficient.getCoefficient());
-                            ledger.setAdjustedUnitPrice(adjustedPrice);
-                        }
-                    }
-                }
+                ledger.setMarkupCoefficientId(shipment.getMarkupCoefficientId());
 
                 var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
-                var amount = NumberUtil.nullToZero(shipment.getTotalAmount());
+                var amount = isOverseas && shipment.getAdjustedAmount() != null
+                    ? NumberUtil.nullToZero(shipment.getAdjustedAmount())
+                    : NumberUtil.nullToZero(shipment.getTotalAmount());
                 ledger.ledgerShipment(MaterialLedgerBizType.MATERIAL_SHIPMENT, qty, amount, businessDate,
                     booking.getId(), request.getId(), shipment.getId());
                 ledgerRepository.save(ledger);
@@ -247,7 +236,9 @@ public class LedgerManager {
      * <p>
      * 场景：采购结算生效后，查找同一合同下同一物料的出运台账
      * <br>
-     * 规则：如有出运台账，采购结算台账添加出账记录，数量=出运台账入账数量
+     * 规则：如有出运台账，采购结算台账添加出账记录
+     * <br>
+     * 数量=出运台账入账数量，金额=出运数量×采购结算台账入账单价（保持与入账金额一致，避免负数余额）
      * </p>
      */
     private void syncShipmentLedgerToSettlementLedger(MaterialLedger settlementLedger, LocalDate businessDate) {
@@ -262,12 +253,14 @@ public class LedgerManager {
 
         for (var shipmentLedger : shipmentLedgers) {
             var shipmentInQty = shipmentLedger.getInQty();
-            var shipmentInAmount = shipmentLedger.getInAmount();
             if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(shipmentInQty), BigDecimal.ZERO)) {
                 continue;
             }
 
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentInQty, shipmentInAmount,
+            var unitPrice = settlementLedger.getInvoiceUnitPrice();
+            var outAmount = NumberUtil.mul(shipmentInQty, NumberUtil.nullToZero(unitPrice));
+
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentInQty, outAmount,
                 businessDate, shipmentLedger.getMaterialShipmentId());
             ledgerRepository.save(settlementLedger);
         }
@@ -278,7 +271,9 @@ public class LedgerManager {
      * <p>
      * 场景：出运提交后，查找同一合同下同一物料的采购结算台账
      * <br>
-     * 规则：如有采购结算台账，采购结算台账添加出账记录，数量=出运数量
+     * 规则：如有采购结算台账，采购结算台账添加出账记录
+     * <br>
+     * 数量=出运数量，金额=出运数量×采购结算台账入账单价（保持与入账金额一致，避免负数余额）
      * </p>
      */
     private void syncShipmentLedgerToSettlementLedger(MaterialPurchaseShipment shipment, LocalDate businessDate) {
@@ -292,13 +287,14 @@ public class LedgerManager {
             contract.getId(), material.getId());
 
         var shipmentQty = NumberUtil.nullToZero(shipment.getShipQuantity());
-        var shipmentAmount = NumberUtil.nullToZero(shipment.getTotalAmount());
         if (NumberUtil.isLessOrEqual(shipmentQty, BigDecimal.ZERO)) {
             return;
         }
 
         for (var settlementLedger : settlementLedgers) {
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentQty, shipmentAmount,
+            var unitPrice = settlementLedger.getInvoiceUnitPrice();
+            var outAmount = NumberUtil.mul(shipmentQty, NumberUtil.nullToZero(unitPrice));
+            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentQty, outAmount,
                 businessDate, shipment.getId());
             ledgerRepository.save(settlementLedger);
         }
