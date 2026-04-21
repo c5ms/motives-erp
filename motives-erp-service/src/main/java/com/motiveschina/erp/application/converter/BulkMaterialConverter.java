@@ -20,7 +20,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkMaterialConverter {
 
-    private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialRepository materialRepository;
     private final ModelMapper modelMapper;
 
@@ -36,11 +35,6 @@ public class BulkMaterialConverter {
                 .orElse(null));
     }
 
-    public BulkMaterialVo toVo(BulkMaterial material) {
-        if (material == null) return null;
-        return modelMapper.map(material, BulkMaterialVo.class);
-    }
-
     private List<BulkMaterialSkuConfigDto> toSkuConfigDtos(List<BulkMaterialSkuConfig> skuConfigs) {
         if (skuConfigs == null) return null;
         return skuConfigs.stream()
@@ -54,9 +48,5 @@ public class BulkMaterialConverter {
         return modelMapper.map(material, MaterialVo.class);
     }
 
-    public Optional<BulkMaterialVo> toVo(Long bulkMaterialId) {
-        if (bulkMaterialId == null) return Optional.empty();
-        return bulkMaterialRepository.findById(bulkMaterialId).map(this::toVo);
-    }
 }
 
