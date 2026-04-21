@@ -135,6 +135,12 @@ public class MaterialLedger extends AbstractDomainRoot {
     @Column(name = "invoice_status", length = 20)
     private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
 
+    @Column(name = "markup_coefficient_id")
+    private Long markupCoefficientId;
+
+    @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal adjustedUnitPrice;
+
     @OneToMany(mappedBy = "ledger", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialLedgerTransaction> transactions = new ArrayList<>();
 
@@ -230,6 +236,14 @@ public class MaterialLedger extends AbstractDomainRoot {
         tx.setDeliveryRequestId(deliveryRequestId);
         tx.setMaterialShipmentId(materialShipmentId);
         this.addTransaction(tx);
+        this.recalculateBalance();
+    }
+
+    public void removeTransactionsByMaterialShipmentId(Long materialShipmentId) {
+        this.transactions.removeIf(tx -> 
+            tx.getDirection() == MaterialLedgerDirection.OUT 
+            && tx.getMaterialShipmentId() != null 
+            && tx.getMaterialShipmentId().equals(materialShipmentId));
         this.recalculateBalance();
     }
 }

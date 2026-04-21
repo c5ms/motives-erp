@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
@@ -9,10 +11,12 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.ledger.MaterialLedger;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -20,6 +24,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 台账管理器
@@ -45,8 +51,10 @@ import java.util.List;
 public class LedgerManager {
 
     private final MaterialLedgerRepository ledgerRepository;
+    private final MaterialLedgerTransactionRepository transactionRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
 
     // ==================== 采购结算台账 ====================
 
@@ -169,6 +177,21 @@ public class LedgerManager {
                     ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
                 }
 
+                Customer customer = shipment.getCustomer();
+                if (customer != null && isOverseas) {
+                    Optional<CustomerMarkupCoefficient> coefficientOpt = customerMarkupCoefficientRepository
+                        .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+                    if (coefficientOpt.isPresent()) {
+                        CustomerMarkupCoefficient coefficient = coefficientOpt.get();
+                        ledger.setMarkupCoefficientId(coefficient.getId());
+                        BigDecimal settledUnitPrice = ledger.getSettledUnitPrice();
+                        if (settledUnitPrice != null && coefficient.getCoefficient() != null) {
+                            BigDecimal adjustedPrice = NumberUtil.div(settledUnitPrice, coefficient.getCoefficient());
+                            ledger.setAdjustedUnitPrice(adjustedPrice);
+                        }
+                    }
+                }
+
                 var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
                 var amount = NumberUtil.nullToZero(shipment.getTotalAmount());
                 ledger.ledgerShipment(MaterialLedgerBizType.SHIPMENT, qty, amount, businessDate,
@@ -183,14 +206,38 @@ public class LedgerManager {
     /**
      * 删除物料出口出运台账
      * <p>
-     * 场景：出运订舱撤回（从 PENDING 状态撤回） <br>
-     * 流程：根据出运订舱ID删除所有相关台账记录
+     * 场景：出运订舱撤回（从 EFFECTIVE 状态撤回到 DRAFT） <br>
+     * 流程：
+     * 1. 根据出运订舱ID获取所有出运台账，提取 materialShipmentId 列表
+     * 2. 查找采购结算台账上与这些 materialShipmentId 关联的出账记录，删除并重新计算余额
+     * 3. 删除出运台账本身
      * </p>
      */
     public void deleteLedgersForExport(DeliveryBooking booking) {
         AssertionUtils.must(booking != null, "出运订舱不能为空");
-        var ledgers = ledgerRepository.findByDeliveryBookingId(booking.getId());
-        ledgerRepository.deleteAll(ledgers);
+
+        var shipmentLedgers = ledgerRepository.findByDeliveryBookingId(booking.getId());
+        if (CollUtil.isEmpty(shipmentLedgers)) {
+            return;
+        }
+
+        var materialShipmentIds = shipmentLedgers.stream()
+            .map(MaterialLedger::getMaterialShipmentId)
+            .filter(Objects::nonNull)
+            .toList();
+
+        for (var materialShipmentId : materialShipmentIds) {
+            var outTransactions = transactionRepository.findByMaterialShipmentId(materialShipmentId);
+            for (var tx : outTransactions) {
+                var ledger = tx.getLedger();
+                if (ledger != null && ledger.getReceiptItem() != null) {
+                    ledger.removeTransactionsByMaterialShipmentId(materialShipmentId);
+                    ledgerRepository.save(ledger);
+                }
+            }
+        }
+
+        ledgerRepository.deleteAll(shipmentLedgers);
     }
 
     // ==================== 私有方法（同步逻辑） ====================
