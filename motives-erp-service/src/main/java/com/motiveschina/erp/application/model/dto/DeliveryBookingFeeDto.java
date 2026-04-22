@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -31,6 +32,12 @@ public class DeliveryBookingFeeDto {
 
     @Schema(description = "货代公司", accessMode = Schema.AccessMode.READ_ONLY)
     private ForwarderVo forwarderVo;
+
+    @Schema(description = "往来账户ID", required = true)
+    private Long companyId;
+
+    @Schema(description = "往来账户", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo companyVo;
 
     @Schema(description = "费用类型")
     private String feeType;

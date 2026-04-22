@@ -8,5 +8,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum MaterialLedgerBizType implements DomainEnum {
     SETTLEMENT,
-    SHIPMENT
+    BULK_SHIPMENT,
+    MATERIAL_SHIPMENT
 }

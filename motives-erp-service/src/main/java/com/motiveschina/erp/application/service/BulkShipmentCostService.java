@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
 import com.motiveschina.erp.application.model.command.BulkShipmentCustomsTaxRateCommand;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostFreight;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
@@ -23,10 +24,13 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocation;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocationRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.application.common.SystemConstants;
@@ -67,6 +71,7 @@ public class BulkShipmentCostService {
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final DictionaryReader dictionaryReader;
 
     @Transactional(readOnly = true)
@@ -135,7 +140,7 @@ public class BulkShipmentCostService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentCostDetailDto> listShippingCostDetails(Long costId) {
-        return shippingCostDetailRepository.findByShipmentCostId(costId)
+        return shippingCostDetailRepository.findByShipmentCostIdWithPayer(costId)
             .stream()
             .map(converter::toShippingCostDetailDto)
             .toList();
@@ -190,9 +195,12 @@ public class BulkShipmentCostService {
 
         var allShipments = shipmentRepository.findByShipmentCost_IdWithDetails(costId);
         collectCurrencies(cost, allShipments);
+        allocateMaterialFreightCosts(cost, allShipments);
+        calculateMaterialExportCost(cost);
         generateShippingCostDetails(cost, allShipments);
         calculateUsdCosts(cost, allShipments);
         calculateForeignExchangeAmount(cost, allShipments);
+        cost.calculateCommissionCosts();
         cost.calculateTotalShipQuantity(allShipments);
         cost.calculateProfit();
         cost.allocateCostsToShipments(allShipments);
@@ -233,11 +241,17 @@ public class BulkShipmentCostService {
             d.getBulkShipment() != null && shipmentId.equals(d.getBulkShipment().getId())
         );
 
+        // 释放当前成本单占用的所有费用分摊，后续重新计算时会重新占用
+        feeAllocationRepository.releaseByBulkShipmentCostId(costId);
+
         var shipments = shipmentRepository.findByShipmentCost_IdWithDetails(costId);
         collectCurrencies(cost, shipments);
+        allocateMaterialFreightCosts(cost, shipments);
+        calculateMaterialExportCost(cost);
         generateShippingCostDetails(cost, shipments);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
+        cost.calculateCommissionCosts();
         cost.calculateTotalShipQuantity(shipments);
         cost.calculateProfit();
         cost.allocateCostsToShipments(shipments);
@@ -316,6 +330,9 @@ public class BulkShipmentCostService {
             mc.setBulkShipment(null);
         }
 
+        // 释放占用的费用分摊
+        feeAllocationRepository.releaseByBulkShipmentCostId(id);
+
         costRepository.delete(cost);
     }
 
@@ -327,16 +344,16 @@ public class BulkShipmentCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
 
-        cost.setCommissionCost1(command.getCommissionCost1() != null ? command.getCommissionCost1() : BigDecimal.ZERO);
-        cost.setCommissionCost2(command.getCommissionCost2() != null ? command.getCommissionCost2() : BigDecimal.ZERO);
-        cost.setTaxCostUsd(command.getTaxCostUsd() != null ? command.getTaxCostUsd() : BigDecimal.ZERO);
+        cost.setCommissionRate1(command.getCommissionRate1());
+        cost.setCommissionRate2(command.getCommissionRate2());
         cost.setCustomsDeclarationDate(command.getCustomsDeclarationDate());
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
-        cost.setFabricAccessoryExportFreightUsd(command.getFabricAccessoryExportFreightUsd() != null ? command.getFabricAccessoryExportFreightUsd() : BigDecimal.ZERO);
+        cost.setMaterialExportCostUsd(command.getMaterialExportCostUsd() != null ? command.getMaterialExportCostUsd() : BigDecimal.ZERO);
 
         var shipments = shipmentRepository.findByShipmentCost_Id(command.getId());
         recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
+        cost.calculateCommissionCosts();
         cost.calculateUsdTotals();
         cost.calculateProfit();
         cost.allocateCostsToShipments(shipments);
@@ -398,13 +415,17 @@ public class BulkShipmentCostService {
                 cost.addMaterialCost(mc);
             }
 
+            shipment.tidy();
             shipmentRepository.save(shipment);
         }
 
         collectCurrencies(cost, shipments);
+        allocateMaterialFreightCosts(cost, shipments);
+        calculateMaterialExportCost(cost);
         generateShippingCostDetails(cost, shipments);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
+        cost.calculateCommissionCosts();
         cost.calculateTotalShipQuantity(shipments);
         cost.calculateProfit();
         cost.allocateCostsToShipments(shipments);
@@ -488,6 +509,7 @@ public class BulkShipmentCostService {
         recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
+        cost.calculateCommissionCosts();
 
         cost.calculateTotalShipQuantity(shipments);
         cost.calculateProfit();
@@ -531,8 +553,11 @@ public class BulkShipmentCostService {
         for (var shipment : shipments) {
             var materialCostUsd = cost.getMaterialCosts().stream()
                 .filter(mc -> mc.getBulkShipmentId() != null && mc.getBulkShipmentId().equals(shipment.getId()))
-                .map(BulkMaterialCost::getConsumeAmountUsd)
-                .filter(Objects::nonNull)
+                .map(mc -> {
+                    var consume = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
+                    var freight = mc.getTotalFreightCostUsd();
+                    return consume.add(freight);
+                })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             shipment.setMaterialCostUsd(materialCostUsd);
 
@@ -697,11 +722,11 @@ private void generateShippingCostDetails(BulkShipmentCost cost, List<BulkShipmen
             detail.setRate(rate);
             detail.setShippingCostUsd(usdAmount);
 
-            if (fee.getSettlement() != null && fee.getSettlement().getPayer() != null) {
-                detail.setPayer(fee.getSettlement().getPayer());
-                detail.setPayerName(fee.getSettlement().getPayer().getShortName() != null
-                    ? fee.getSettlement().getPayer().getShortName()
-                    : fee.getSettlement().getPayer().getName());
+            if (fee.getCompany() != null) {
+                detail.setPayer(fee.getCompany());
+                detail.setPayerName(fee.getCompany().getShortName() != null
+                    ? fee.getCompany().getShortName()
+                    : fee.getCompany().getName());
             }
 
             cost.getShippingCostDetails().add(detail);
@@ -882,5 +907,257 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
             .map(s -> s.getCustomsTaxAmountUsd() != null ? s.getCustomsTaxAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         cost.setTaxCostUsd(totalCustomsTaxUsd);
+    }
+
+    /**
+     * 分摊物料出运费用到物料成本明细
+     * <p>
+     * 当物料出运产生船务费用（海运费、报关费、港杂费等）时，
+     * 这些费用已通过 DeliveryBookingFeeAllocation 分摊到 MaterialPurchaseShipment。
+     * 大货出货时，物料消耗成本通过 BulkMaterialCost 记录（FIFO算法）。
+     * 本方法将出运费用继续分摊到 BulkMaterialCost，作为物料成本的一部分。
+     * </p>
+     *
+     * <h3>分摊规则</h3>
+     * <ul>
+     *   <li>分摊金额 = 物料出运费用总额 × (本次消耗数量 / 物料出运总数量)</li>
+     *   <li>末次出货或最后一条明细取剩余金额（尾差处理）</li>
+     *   <li>按费用类型分别存储明细</li>
+     * </ul>
+     */
+    private void allocateMaterialFreightCosts(BulkShipmentCost cost, List<BulkShipment> shipments) {
+        if (cost.getMaterialCosts() == null || cost.getMaterialCosts().isEmpty()) {
+            return;
+        }
+
+        // 清除所有物料成本的旧运费分摊
+        for (var mc : cost.getMaterialCosts()) {
+            if (mc.getFreightCosts() != null) {
+                mc.getFreightCosts().clear();
+            }
+        }
+
+        // 1. 收集所有物料成本明细的 receiptItem
+        var receiptItemIds = cost.getMaterialCosts().stream()
+            .map(mc -> mc.getReceiptItem() != null ? mc.getReceiptItem().getId() : null)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+
+        if (receiptItemIds.isEmpty()) {
+            return;
+        }
+
+        // 2. 查询这些 receiptItem 对应的物料出运单
+        var materialShipments = materialPurchaseShipmentRepository.findByReceiptItem_IdIn(receiptItemIds);
+        if (materialShipments.isEmpty()) {
+            return;
+        }
+
+        var materialShipmentIds = materialShipments.stream()
+            .map(MaterialPurchaseShipment::getId)
+            .filter(Objects::nonNull)
+            .toList();
+
+        // 3. 查询物料出运的费用分摊（过滤已占用或已被当前成本单占用）
+        var allocations = feeAllocationRepository.findByMaterialPurchaseShipmentIdInWithFeeAndNotUsed(materialShipmentIds, cost.getId());
+        if (allocations.isEmpty()) {
+            return;
+        }
+
+        // 4. 构建数据映射
+        var shipmentMap = materialShipments.stream()
+            .collect(Collectors.toMap(MaterialPurchaseShipment::getId, s -> s));
+
+        var rateMap = cost.getRateMap();
+
+        // 5. 按 receiptItem 分组物料出运单
+        Map<Long, List<MaterialPurchaseShipment>> shipmentsByReceiptItem = materialShipments.stream()
+            .filter(s -> s.getReceiptItem() != null)
+            .collect(Collectors.groupingBy(s -> s.getReceiptItem().getId()));
+
+        // 6. 按 materialShipmentId 分组费用分摊
+        Map<Long, List<DeliveryBookingFeeAllocation>> allocationsByShipment = allocations.stream()
+            .collect(Collectors.groupingBy(DeliveryBookingFeeAllocation::getMaterialPurchaseShipmentId));
+
+        // 7. 按 receiptItem + feeType 分组物料成本明细
+        Map<Long, List<BulkMaterialCost>> mcByReceiptItem = cost.getMaterialCosts().stream()
+            .filter(mc -> mc.getReceiptItem() != null)
+            .collect(Collectors.groupingBy(mc -> mc.getReceiptItem().getId()));
+
+        // 8. 分摊计算
+        for (var entry : mcByReceiptItem.entrySet()) {
+            var receiptItemId = entry.getKey();
+            var materialCosts = entry.getValue();
+
+            var relatedShipments = shipmentsByReceiptItem.get(receiptItemId);
+            if (relatedShipments == null || relatedShipments.isEmpty()) {
+                continue;
+            }
+
+            // 计算总出运数量
+            BigDecimal totalShipmentQty = relatedShipments.stream()
+                .map(MaterialPurchaseShipment::getShipQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (totalShipmentQty.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+
+            // 按费用类型分别处理
+            Map<String, List<DeliveryBookingFeeAllocation>> feeAllocationsByType = new HashMap<>();
+            for (var shipment : relatedShipments) {
+                var shipmentAllocations = allocationsByShipment.get(shipment.getId());
+                if (shipmentAllocations == null) continue;
+
+                for (var allocation : shipmentAllocations) {
+                    var fee = allocation.getDeliveryBookingFee();
+                    if (fee == null) continue;
+
+                    feeAllocationsByType.computeIfAbsent(fee.getFeeType(), k -> new ArrayList<>())
+                        .add(allocation);
+                }
+            }
+
+            // 判断是否包含末次出货
+            boolean hasFinalShipment = materialCosts.stream()
+                .anyMatch(mc -> mc.getBulkShipment() != null 
+                    && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal()));
+
+            // 按费用类型分摊
+            for (var feeEntry : feeAllocationsByType.entrySet()) {
+                var feeType = feeEntry.getKey();
+                var feeAllocations = feeEntry.getValue();
+
+                // 该费用类型的原币总金额
+                BigDecimal totalFeeOriginal = feeAllocations.stream()
+                    .map(a -> a.getAllocatedAmount() != null ? a.getAllocatedAmount() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                var sourceCurrency = feeAllocations.get(0).getCurrency();
+
+                if (totalFeeOriginal.compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+
+                // 计算原币总金额对应的美元金额（用于汇总）
+                BigDecimal totalFeeUsd;
+                if (Currency.USD.equals(sourceCurrency)) {
+                    totalFeeUsd = totalFeeOriginal;
+                } else {
+                    var rate = rateMap.getOrDefault(sourceCurrency, BigDecimal.ONE);
+                    if (rate.compareTo(BigDecimal.ZERO) > 0) {
+                        totalFeeUsd = totalFeeOriginal.divide(rate, 2, RoundingMode.HALF_UP);
+                    } else {
+                        totalFeeUsd = BigDecimal.ZERO;
+                    }
+                }
+
+                BigDecimal allocatedOriginalSum = BigDecimal.ZERO;
+
+                for (int i = 0; i < materialCosts.size(); i++) {
+                    var mc = materialCosts.get(i);
+                    var isFinal = mc.getBulkShipment() != null 
+                        && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal());
+
+                    BigDecimal consumeLedgerQty = mc.getLedgerQty() != null ? mc.getLedgerQty() : BigDecimal.ZERO;
+                    BigDecimal allocatedOriginal;
+
+                    if (hasFinalShipment && isFinal) {
+                        // 末次出货：取剩余原币金额
+                        allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
+                    } else if (i == materialCosts.size() - 1) {
+                        // 最后一条（普通模式）：取剩余原币金额
+                        allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
+                    } else {
+                        // 按比例计算原币金额
+                        BigDecimal ratio = consumeLedgerQty.divide(totalShipmentQty, 6, RoundingMode.HALF_UP);
+                        allocatedOriginal = totalFeeOriginal.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                        allocatedOriginalSum = allocatedOriginalSum.add(allocatedOriginal);
+                    }
+
+                    // 从原币金额转换美元金额
+                    BigDecimal allocatedUsd;
+                    if (Currency.USD.equals(sourceCurrency)) {
+                        allocatedUsd = allocatedOriginal;
+                    } else {
+                        var rate = rateMap.getOrDefault(sourceCurrency, BigDecimal.ONE);
+                        if (rate.compareTo(BigDecimal.ZERO) > 0) {
+                            allocatedUsd = allocatedOriginal.divide(rate, 2, RoundingMode.HALF_UP);
+                        } else {
+                            allocatedUsd = BigDecimal.ZERO;
+                        }
+                    }
+
+                    // 创建费用明细
+                    var freight = new BulkMaterialCostFreight();
+                    freight.setMaterialCost(mc);
+                    freight.setMaterialPurchaseShipment(feeAllocations.get(0).getMaterialPurchaseShipment());
+                    freight.setDeliveryBookingFeeId(feeAllocations.get(0).getDeliveryBookingFeeId());
+                    freight.setFeeType(feeType);
+
+                    freight.setCurrency(sourceCurrency);
+                    freight.setAllocatedAmountOriginal(allocatedOriginal);
+                    freight.setAllocatedAmountUsd(allocatedUsd);
+
+                    var fee = feeAllocations.get(0).getDeliveryBookingFee();
+                    if (fee != null && fee.getCompany() != null) {
+                        freight.setPayer(fee.getCompany());
+                        freight.setPayerName(fee.getCompany().getShortName() != null
+                            ? fee.getCompany().getShortName()
+                            : fee.getCompany().getName());
+                    }
+
+                    mc.getFreightCosts().add(freight);
+                }
+            }
+        }
+
+        // 9. 设置费用分摊的占用标记
+        if (!allocations.isEmpty()) {
+            var usedAllocationIds = allocations.stream()
+                .map(DeliveryBookingFeeAllocation::getId)
+                .filter(Objects::nonNull)
+                .toList();
+            feeAllocationRepository.occupyByIds(usedAllocationIds, cost.getId());
+        }
+    }
+
+    /**
+     * 自动汇总物料出运费用分摊到物料出口费用
+     * <p>
+     * 将所有物料成本明细的出运费用分摊汇总，设置到 materialExportCostUsd 字段
+     * </p>
+     */
+    private void calculateMaterialExportCost(BulkShipmentCost cost) {
+        if (cost.getMaterialCosts() == null || cost.getMaterialCosts().isEmpty()) {
+            cost.setMaterialExportCostUsd(BigDecimal.ZERO);
+            return;
+        }
+
+        BigDecimal totalFreightUsd = cost.getMaterialCosts().stream()
+            .map(BulkMaterialCost::getTotalFreightCostUsd)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        cost.setMaterialExportCostUsd(totalFreightUsd);
+    }
+
+    private BigDecimal convertToUsd(BigDecimal amount, String currency, Map<String, BigDecimal> rateMap) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+
+        if (Currency.USD.equals(currency)) {
+            return amount;
+        }
+
+        var rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
+        if (rate.compareTo(BigDecimal.ZERO) <= 0) {
+            return amount;
+        }
+
+        return amount.divide(rate, 2, RoundingMode.HALF_UP);
     }
 }

@@ -5,62 +5,29 @@
         <span class="text-blue-600 font-semibold">📦 当前采购条目</span>
       </div>
       <div class="flex items-center gap-4 text-sm flex-wrap">
-        <span>
-          供应商品号:
-          <b>{{ entry.material?.supplierArticle || '-' }}</b>
-        </span>
-        <span>
-          客户品号:
-          <b>{{ entry.material?.customerArticle || '-' }}</b>
-        </span>
-        <span>
-          品名:
-          <b>{{ entry.material?.invoiceName || '-' }}</b>
-        </span>
+        <span>供应商品号: <b>{{ entry.material?.supplierArticle || '-' }}</b></span>
+        <span>客户品号: <b>{{ entry.material?.customerArticle || '-' }}</b></span>
+        <span>品名: <b>{{ entry.material?.invoiceName || '-' }}</b></span>
       </div>
       <div class="flex items-center gap-4 text-sm mt-2">
-        <span>
-          合同数量:
-          <b class="text-blue-700">{{ fmtNum(entry.purchaseQty ?? 0) }}</b>
-        </span>
-        <span>
-          已收数量:
-          <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b>
-        </span>
-        <span>
-          待收数量:
-          <b class="text-orange-600">{{ fmtNum((entry.purchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b>
-        </span>
+        <span>合同数量: <b class="text-blue-700">{{ fmtNum(entry.purchaseQty ?? 0) }}</b></span>
+        <span>已收数量: <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b></span>
+        <span>待收数量: <b class="text-orange-600">{{ fmtNum((entry.effectivePurchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b></span>
       </div>
     </div>
 
     <div class="mb-3 p-3 bg-gray-50 rounded border">
       <div class="flex items-center gap-2 text-sm flex-wrap">
         <span class="text-gray-600">预计收料:</span>
-        <el-input v-model.number="totalDispatchQty" type="number" :precision="2" size="small" style="width: 100px" placeholder="可选" />
+        <el-input v-model.number="totalDispatchQty" type="number" :precision="2" size="small" style="width: 100px" placeholder="可选"/>
         <el-button size="small" type="primary" @click="handleAutoAllocate">自动分配</el-button>
         <el-button size="small" @click="handleClearDispatch">清空</el-button>
         <span class="mx-2 text-gray-300">|</span>
-        <span>
-          待发合计:
-          <b>{{ fmtNum(totalPendingQty) }}</b>
-        </span>
-        <span>
-          已分配:
-          <b>{{ fmtNum(totalAllocatedQty) }}</b>
-        </span>
-        <span v-if="summary.normal > 0" class="text-green-600">
-          满足:
-          <b>{{ fmtNum(summary.normal) }}</b>
-        </span>
-        <span v-if="summary.over > 0" class="text-red-600 font-semibold">
-          ⚠ 超发:
-          <b>{{ fmtNum(summary.over) }}</b>
-        </span>
-        <span v-if="summary.shortage > 0" class="text-orange-600">
-          剩余待发:
-          <b>{{ fmtNum(summary.shortage) }}</b>
-        </span>
+        <span>待发合计: <b>{{ fmtNum(totalPendingQty) }}</b></span>
+        <span>已分配: <b>{{ fmtNum(totalAllocatedQty) }}</b></span>
+        <span v-if="summary.normal > 0" class="text-green-600">满足: <b>{{ fmtNum(summary.normal) }}</b></span>
+        <span v-if="summary.over > 0" class="text-red-600 font-semibold">⚠ 超发: <b>{{ fmtNum(summary.over) }}</b></span>
+        <span v-if="summary.shortage > 0" class="text-orange-600">剩余待发: <b>{{ fmtNum(summary.shortage) }}</b></span>
       </div>
       <el-alert v-if="allocationPreview" :type="allocationPreview.type" :closable="false" class="mt-2" show-icon>
         {{ allocationPreview.message }}
@@ -68,40 +35,34 @@
     </div>
 
     <el-table :data="requestGrid.rows" row-key="id" border show-overflow-tooltip @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="50" />
-      <el-table-column label="工厂" prop="factory.shortName" width="70" />
-      <el-table-column label="大货订单" prop="bulkOrder.no" width="110" />
-      <el-table-column label="客户PO" prop="bulkOrder.po" width="100" />
-      <el-table-column label="款式" prop="style.styleNo" width="90" />
+      <el-table-column type="selection" width="50"/>
+      <el-table-column label="工厂" prop="factory.shortName" width="70"/>
+      <el-table-column label="大货订单" prop="bulkOrder.no" width="110"/>
+      <el-table-column label="客户PO" prop="bulkOrder.po" width="100"/>
+      <el-table-column label="款式" prop="style.styleNo" width="90"/>
       <el-table-column label="需求对比" width="120" align="right">
-        <template #default="{ row }">
+        <template #default="{row}">
           <div class="leading-tight">
-            <span>
-              采购需求
-              <b>{{ fmtNum(row.purchaseDemandQty ?? 0) }}</b>
-            </span>
-            <span class="text-gray-400  block">
-              生产需求 {{ fmtNum(getDisplayProductionQty(row)) }}
-              <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
+            <span>采购 <b>{{ fmtNum(row.purchaseDemandQty ?? 0) }}</b></span>
+            <span class="text-gray-400 text-xs block">
+              生产 {{ fmtNum(getDisplayProductionQty(row)) }} <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
             </span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="收料情况" width="100" align="right">
-        <template #default="{ row }">
-          <div class="leading-tight">
-            <div class="text-gray-500">已发 {{ fmtNum(row.receivedQty ?? 0) }}</div>
-            <div :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'">待发{{ fmtNum(getRequestPendingQty(row))||0 }}</div>
-          </div>
+      <el-table-column label="进度" width="100" align="right">
+        <template #default="{row}">
+          <span class="text-gray-500">已{{ fmtNum(row.receivedQty ?? 0) }}</span>
+          <span :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'"> 待{{ fmtNum(getRequestPendingQty(row)) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="本次发料" width="100" align="right">
-        <template #default="{ row }">
-          <el-input v-model.number="row.dispatchQty" type="number" :precision="2" size="small" placeholder="数量" />
+        <template #default="{row}">
+          <el-input v-model.number="row.dispatchQty" type="number" :precision="2" size="small" placeholder="数量"/>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="80" align="center">
-        <template #default="{ row }">
+        <template #default="{row}">
           <span :class="getAllocationResult(row).class">{{ getAllocationResult(row).text }}</span>
         </template>
       </el-table-column>
@@ -114,13 +75,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
-import useDataGrid from '@/framework/util/useDataGrid';
-import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi';
-import Notifier from '@/framework/util/Notifier';
-import utils from '@/framework/util/Utils';
-import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import {computed, ref, watch} from "vue";
+import useDataGrid from "@/framework/util/useDataGrid";
+import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi";
+import Notifier from "@/framework/util/Notifier";
+import utils from "@/framework/util/Utils";
+import type {MaterialPurchaseContractEntryDto} from "@/application/model/dto/MaterialPurchaseContractEntryDto";
+import type {ProductionMaterialRequestDto} from "@/application/model/dto/ProductionMaterialRequestDto";
 
 interface DispatchRequest {
   productionMaterialRequestId: number;
@@ -144,10 +105,10 @@ const emits = defineEmits<{
 
 const visible = ref(false);
 const loading = ref(false);
-const requestGrid = useDataGrid<ProductionMaterialRequestDto & { dispatchQty?: number }>();
+const requestGrid = useDataGrid<ProductionMaterialRequestDto & {dispatchQty?: number}>();
 const totalDispatchQty = ref<number>();
 
-const fmtNum = (v: number) => utils.formatter.number(v, { digits: 2 });
+const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
 
 const isBulkBomRequest = (row: ProductionMaterialRequestDto) => {
   return row.bulkBom != null;
@@ -161,16 +122,16 @@ const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
     const demand = row.purchaseDemandQty ?? 0;
     const received = row.receivedQty ?? 0;
-    return Math.max(0, demand - received);
+    return demand - received;
   }
   if (isVasBomRequest(row)) {
     const demand = row.productionDemandQty ?? 0;
     const received = row.receivedQty ?? 0;
-    return Math.max(0, demand - received);
+    return demand - received;
   }
   const demand = row.purchaseDemandQty ?? 0;
   const received = row.receivedQty ?? 0;
-  return Math.max(0, demand - received);
+  return demand - received;
 };
 
 const getDisplayProductionQty = (row: ProductionMaterialRequestDto) => {
@@ -209,53 +170,57 @@ const getDemandDiffClass = (row: ProductionMaterialRequestDto) => {
   return '';
 };
 
-const totalPendingQty = computed(() => requestGrid.rows.reduce((sum, r) => sum + getRequestPendingQty(r), 0));
+const totalPendingQty = computed(() => 
+  requestGrid.rows.reduce((sum, r) => sum + getRequestPendingQty(r), 0)
+);
 
-const totalAllocatedQty = computed(() => requestGrid.rows.reduce((sum, r) => sum + (r.dispatchQty || 0), 0));
+const totalAllocatedQty = computed(() => 
+  requestGrid.rows.reduce((sum, r) => sum + (r.dispatchQty || 0), 0)
+);
 
 const allocationPreview = computed(() => {
   if (totalDispatchQty.value === undefined || totalDispatchQty.value === null) return null;
-
+  
   const total = totalDispatchQty.value || 0;
   const pending = totalPendingQty.value;
-
+  
   if (total <= pending) {
     if (total === 0) return null;
     return {
       type: 'info',
-      message: `预计收料 ${fmtNum(total)} 可全部分配，还有 ${fmtNum(pending - total)} 待发未分配`,
+      message: `预计收料 ${fmtNum(total)} 可全部分配，还有 ${fmtNum(pending - total)} 待发未分配`
     };
   } else {
     const remaining = total - pending;
     return {
       type: 'success',
-      message: `预计收料可满足全部产线需求，剩余 ${fmtNum(remaining)} 可额外分配`,
+      message: `预计收料可满足全部产线需求，剩余 ${fmtNum(remaining)} 可额外分配`
     };
   }
 });
 
-const getAllocationResult = (row: ProductionMaterialRequestDto & { dispatchQty?: number }): AllocationResult => {
+const getAllocationResult = (row: ProductionMaterialRequestDto & {dispatchQty?: number}): AllocationResult => {
   const pending = getRequestPendingQty(row);
   const allocated = row.dispatchQty || 0;
-
+  
   if (allocated === 0) {
     return { status: 'none', text: '—', class: 'text-gray-400' };
   }
-
+  
   if (pending === 0 && allocated > 0) {
     return { status: 'over', text: `⚠ 超发 ${fmtNum(allocated)}`, class: 'text-red-600 font-semibold' };
   }
-
+  
   if (allocated > pending) {
     const over = allocated - pending;
     return { status: 'over', text: `⚠ 超发 ${fmtNum(over)}`, class: 'text-red-600 font-semibold' };
   }
-
+  
   if (allocated < pending) {
     const shortage = pending - allocated;
     return { status: 'shortage', text: `△ 缺料 ${fmtNum(shortage)}`, class: 'text-orange-600' };
   }
-
+  
   return { status: 'normal', text: '✓ 满足需求', class: 'text-green-600' };
 };
 
@@ -263,26 +228,27 @@ const summary = computed(() => {
   let normal = 0;
   let over = 0;
   let shortage = 0;
-
+  
   for (const row of requestGrid.rows) {
     const pending = getRequestPendingQty(row);
     const dispatch = row.dispatchQty || 0;
-
+    
     if (dispatch === 0) continue;
-
+    
     if (dispatch > pending) {
-      over += dispatch - pending;
+      over += (dispatch - pending);
       normal += pending;
     } else if (dispatch < pending) {
-      shortage += pending - dispatch;
+      shortage += (pending - dispatch);
       normal += dispatch;
     } else {
       normal += dispatch;
     }
   }
-
+  
   return { normal, over, shortage };
 });
+
 
 const handleAutoAllocate = () => {
   if (!totalDispatchQty.value || totalDispatchQty.value <= 0) {
@@ -325,11 +291,11 @@ const open = async (entry?: MaterialPurchaseContractEntryDto) => {
     Notifier.messageWarning('该合同条目已标记收料完成，不可继续收料');
     return;
   }
-
+  
   try {
     requestGrid.startLoading();
     const requests = await materialPurchaseReceiptApi.listAvailableProductionMaterialRequests(targetEntry.id!);
-    requestGrid.updateRows((requests || []).map(r => ({ ...r, dispatchQty: undefined })));
+    requestGrid.updateRows((requests || []).map(r => ({...r, dispatchQty: undefined})));
     totalDispatchQty.value = undefined;
     visible.value = true;
   } finally {
@@ -339,22 +305,24 @@ const open = async (entry?: MaterialPurchaseContractEntryDto) => {
 
 const handleConfirm = async () => {
   if (!props.receiptId || !props.entry?.id) return;
-
+  
   const selectedRows = requestGrid.rows.filter(r => r.dispatchQty && r.dispatchQty > 0);
   if (selectedRows.length === 0) {
     Notifier.messageWarning('请选择要收料的产线需求并填写发料数量');
     return;
   }
-
+  
   if (summary.value.over > 0) {
-    await Notifier.messageConfirm(`已分配数量 (${fmtNum(totalAllocatedQty.value)}) 包含超发 ${fmtNum(summary.value.over)}，是否继续？`);
+    await Notifier.messageConfirm(
+      `已分配数量 (${fmtNum(totalAllocatedQty.value)}) 包含超发 ${fmtNum(summary.value.over)}，是否继续？`
+    );
   }
-
+  
   try {
     loading.value = true;
     const requests: DispatchRequest[] = selectedRows.map(r => ({
       productionMaterialRequestId: r.id!,
-      dispatchQty: r.dispatchQty!,
+      dispatchQty: r.dispatchQty ?? 0
     }));
     await materialPurchaseReceiptApi.addItems(props.receiptId, props.entry.id, requests);
     visible.value = false;
@@ -370,11 +338,7 @@ const handleClose = () => {
   totalDispatchQty.value = undefined;
 };
 
-watch(
-  () => props.entry,
-  () => {},
-  { immediate: true },
-);
+watch(() => props.entry, () => {}, {immediate: true});
 
-defineExpose({ open });
+defineExpose({open});
 </script>

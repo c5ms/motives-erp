@@ -2,7 +2,6 @@ import client from '@/framework/util/apiClient.ts';
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto.ts';
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto.ts';
-import type { BulkShipmentCostSummaryDto } from '@/application/model/dto/BulkShipmentCostSummaryDto.ts';
 import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto.ts';
 import type { BulkShipmentCostSummaryQueryResultDto } from '@/application/model/dto/BulkShipmentCostSummaryQueryResultDto.ts';
 import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery.ts';
@@ -78,7 +77,7 @@ const bulkShipmentCostApi = {
   },
 
   getSummary(costId: number) {
-    return client.get<BulkShipmentCostSummaryDto>('bulkShipmentCost.getSummary', { costId });
+    return client.get<BulkShipmentCostSummaryQueryResultDto>('bulkShipmentCost.getSummary', { costId });
   },
 
   querySummary(params: BulkShipmentCostSummaryQuery, page: PageQuery) {

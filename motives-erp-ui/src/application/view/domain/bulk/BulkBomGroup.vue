@@ -146,7 +146,7 @@
         <el-select v-if="row.isEditing" v-model="row.item.purchasePositionId" class="w-full" clearable placeholder="请选择" @change="markChanged(row)">
           <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id!" />
         </el-select>
-        <span v-else>{{ row.item.purchaseRole?.name || '-' }}</span>
+        <span v-else>{{ row.item.purchasePosition?.name || '-' }}</span>
       </el-table-column>
       <el-table-column v-for="sku in props.group.skus" :key="sku.code" :label="sku.code" width="300">
         <template #header>

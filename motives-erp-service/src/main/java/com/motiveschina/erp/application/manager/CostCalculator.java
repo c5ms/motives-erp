@@ -2,11 +2,18 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.cost.*;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost.CostType;
+import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCostRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.ledger.*;
+import com.motiveschina.erp.domain.ledger.MaterialLedger;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerTransaction;
+import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -16,7 +23,11 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -48,7 +59,7 @@ public class CostCalculator {
     private final MaterialLedgerRepository ledgerRepository;
     private final MaterialLedgerTransactionRepository transactionRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final BulkShipmentCostSummaryRepository summaryRepository;
+    private final BulkShipmentCompanyCostRepository companyCostRepository;
     private final BulkShipmentRepository shipmentRepository;
     private final MaterialCalculator materialCalculator;
 
@@ -70,8 +81,12 @@ public class CostCalculator {
      * </ul>
      */
     public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment bulkShipment) {
+        AssertionUtils.must(bulkShipment != null, "出货单不能为空");
+        AssertionUtils.must(bulkShipment.getProductionSchedule() != null, "出货单未关联排产");
+
         var schedule = bulkShipment.getProductionSchedule();
         var items = bulkShipment.getItems();
+        AssertionUtils.must(items != null && !items.isEmpty(), "出货明细不能为空");
 
         var bomId = schedule.getBulkOrder().getBom().getId();
         var bulkMaterials = bulkMaterialRepository.findByBomIdAndConfirmed(bomId);
@@ -117,12 +132,12 @@ public class CostCalculator {
                 .orElseThrow(() -> new IllegalStateException("台账不存在，无法生效成本: 收料明细ID=" + cost.getReceiptItem().getId()));
 
             var transaction = MaterialLedgerTransaction.out(
-                MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
+                MaterialLedgerBizType.BULK_SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
             transaction.setLedger(ledger);
             transaction.setBulkMaterialCostId(cost.getId());
             transactionRepository.save(transaction);
 
-            ledger.ledgerOut(MaterialLedgerBizType.SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate, cost.getId());
+            ledger.ledgerOut(MaterialLedgerBizType.BULK_SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate, cost.getId());
             ledgerRepository.save(ledger);
         }
     }
@@ -152,25 +167,18 @@ public class CostCalculator {
     // ==================== 成本汇总 ====================
 
     /**
-     * 生成成本汇总
+     * 生成成本各主体费用明细
      * <p>
-     * 场景：成本单生效后，生成汇总报表用于利润分析
+     * 场景：成本单生效后，为每个出货单生成各主体费用明细用于利润分析
      * <br>
-     * 流程：删除旧汇总 → 按出货单分组物料成本 → 生成汇总明细 → 计算总额
+     * 流程：删除旧明细 → 按出货单生成各主体费用明细
      * </p>
      */
     public void generateSummary(BulkShipmentCost cost) {
         AssertionUtils.must(cost != null, "成本单不能为空");
 
-        var existing = summaryRepository.findByShipmentCostId(cost.getId());
-        if (existing.isPresent()) {
-            summaryRepository.delete(existing.get());
-        }
-
-        var summary = new BulkShipmentCostSummary();
-        summary.setShipmentCost(cost);
-        summary.setForeignExchangeAmount(cost.getForeignExchangeAmount() != null
-            ? cost.getForeignExchangeAmount() : BigDecimal.ZERO);
+        // 删除旧的费用明细
+        deleteSummary(cost.getId());
 
         var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
 
@@ -186,23 +194,19 @@ public class CostCalculator {
             .collect(Collectors.groupingBy(d -> d.getBulkShipment().getId()));
 
         for (var shipment : shipments) {
-            var item = buildSummaryItem(shipment, materialCostsByShipment, shippingDetailsByShipment, cnyRate);
-            item.setExchangeRate(cnyRate);
-            summary.addItem(item);
+            buildCompanyCosts(shipment, materialCostsByShipment.getOrDefault(shipment.getId(), List.of()), 
+                shippingDetailsByShipment.getOrDefault(shipment.getId(), List.of()), cnyRate);
         }
-
-        summary.calculateTotals();
-        summaryRepository.save(summary);
     }
 
     /**
-     * 删除成本汇总
+     * 删除成本各主体费用明细
      * <p>
-     * 场景：成本单撤销时，删除汇总报表
+     * 场景：成本单撤销时，删除费用明细
      * </p>
      */
     public void deleteSummary(Long costId) {
-        summaryRepository.deleteByShipmentCostId(costId);
+        companyCostRepository.deleteByShipmentCostId(costId);
     }
 
     // ==================== 私有方法（FIFO 算法） ====================
@@ -327,186 +331,17 @@ public class CostCalculator {
     // ==================== 私有方法（汇总计算） ====================
 
     /**
-     * 构建汇总明细项
-     * <p>
-     * 规则：按出货单归集物料成本、船务费用，计算面料/辅料/加工费
-     * </p>
-     */
-    private BulkShipmentCostSummaryItem buildSummaryItem(
-        BulkShipment shipment,
-        Map<Long, List<BulkMaterialCost>> materialCostsByShipment,
-        Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment,
-        BigDecimal cnyRate
-    ) {
-        var item = new BulkShipmentCostSummaryItem();
-        item.setShipment(shipment);
-        item.setInvoiceNo(shipment.getInvoiceNo());
-
-        var order = shipment.getProductionSchedule() != null
-            ? shipment.getProductionSchedule().getBulkOrder() : null;
-        if (order != null) {
-            var po = order.getPo() != null ? order.getPo() : "";
-            var poItem = order.getPoItem() != null ? order.getPoItem() : "";
-            item.setOrderPo(String.join("-", po, poItem).replaceAll("-+$", ""));
-        }
-
-        item.setShipDate(shipment.getShipDate());
-        item.setShipQuantity(shipment.getShipQuantity());
-        item.setCommissionCost1Usd(shipment.getCommissionCost1Usd() != null
-            ? shipment.getCommissionCost1Usd() : BigDecimal.ZERO);
-        item.setCommissionCost2Usd(shipment.getCommissionCost2Usd() != null
-            ? shipment.getCommissionCost2Usd() : BigDecimal.ZERO);
-
-        var materialCosts = materialCostsByShipment.getOrDefault(shipment.getId(), List.of());
-
-        var rate = cnyRate;
-
-        var fabricMaterialCosts = materialCosts.stream()
-            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.FABRIC)
-            .toList();
-
-        BigDecimal fabricCostOriginalTotal = BigDecimal.ZERO;
-        BigDecimal fabricCostOriginalWithoutTaxTotal = BigDecimal.ZERO;
-        BigDecimal fabricCostUsdTotal = BigDecimal.ZERO;
-        String fabricCurrency = null;
-
-        for (var mc : fabricMaterialCosts) {
-            var currency = mc.getCurrency();
-            var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
-            var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
-            var amountUsd = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
-
-            fabricCostOriginalTotal = fabricCostOriginalTotal.add(amount);
-            if (fabricCurrency == null) fabricCurrency = currency;
-
-            if (Currency.isRmb(currency)) {
-                BigDecimal amountWithoutTax;
-                if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                    BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                    amountWithoutTax = amount.divide(divisor, 2, RoundingMode.HALF_UP);
-                } else {
-                    amountWithoutTax = amount;
-                }
-                fabricCostOriginalWithoutTaxTotal = fabricCostOriginalWithoutTaxTotal.add(amountWithoutTax);
-            } else if (Currency.USD.equals(currency)) {
-                fabricCostUsdTotal = fabricCostUsdTotal.add(amountUsd);
-            } else {
-                var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                    ? amount.divide(rate, 2, RoundingMode.HALF_UP) : amountUsd;
-                fabricCostUsdTotal = fabricCostUsdTotal.add(costUsd);
-            }
-        }
-
-        item.setFabricCostOriginal(fabricCostOriginalTotal);
-        item.setFabricCostOriginalWithoutTax(fabricCostOriginalWithoutTaxTotal);
-        item.setFabricCostCurrency(fabricCurrency);
-        item.setFabricCostUsd(fabricCostUsdTotal);
-        item.setFabricCostRmb(Currency.isRmb(fabricCurrency) ? fabricCostOriginalTotal : BigDecimal.ZERO);
-
-        var accessoryMaterialCosts = materialCosts.stream()
-            .filter(mc -> mc.getMaterialCategory() == MaterialCategory.ACCESSORY)
-            .toList();
-
-        BigDecimal accessoryCostOriginalTotal = BigDecimal.ZERO;
-        BigDecimal accessoryCostOriginalWithoutTaxTotal = BigDecimal.ZERO;
-        BigDecimal accessoryCostUsdTotal = BigDecimal.ZERO;
-        String accessoryCurrency = null;
-
-        for (var mc : accessoryMaterialCosts) {
-            var currency = mc.getCurrency();
-            var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
-            var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
-            var amountUsd = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
-
-            accessoryCostOriginalTotal = accessoryCostOriginalTotal.add(amount);
-            if (accessoryCurrency == null) accessoryCurrency = currency;
-
-            if (Currency.isRmb(currency)) {
-                BigDecimal amountWithoutTax;
-                if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                    BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                    amountWithoutTax = amount.divide(divisor, 2, RoundingMode.HALF_UP);
-                } else {
-                    amountWithoutTax = amount;
-                }
-                accessoryCostOriginalWithoutTaxTotal = accessoryCostOriginalWithoutTaxTotal.add(amountWithoutTax);
-            } else if (Currency.USD.equals(currency)) {
-                accessoryCostUsdTotal = accessoryCostUsdTotal.add(amountUsd);
-            } else {
-                var costUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                    ? amount.divide(rate, 2, RoundingMode.HALF_UP) : amountUsd;
-                accessoryCostUsdTotal = accessoryCostUsdTotal.add(costUsd);
-            }
-        }
-
-        item.setAccessoryCostOriginal(accessoryCostOriginalTotal);
-        item.setAccessoryCostOriginalWithoutTax(accessoryCostOriginalWithoutTaxTotal);
-        item.setAccessoryCostCurrency(accessoryCurrency);
-        item.setAccessoryCostUsd(accessoryCostUsdTotal);
-        item.setAccessoryCostRmb(Currency.isRmb(accessoryCurrency) ? accessoryCostOriginalTotal : BigDecimal.ZERO);
-
-        var processingCurrency = shipment.getProductionSchedule() != null
-            ? shipment.getProductionSchedule().getCurrency() : null;
-        var processingCost = shipment.getProcessingCost() != null
-            ? shipment.getProcessingCost() : BigDecimal.ZERO;
-
-        item.setProcessingCostOriginal(processingCost);
-        item.setProcessingCostCurrency(processingCurrency);
-
-        if (Currency.USD.equals(processingCurrency)) {
-            item.setProcessingCostRmb(BigDecimal.ZERO);
-            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
-            item.setProcessingCostOriginalWithoutTax(processingCost);
-            item.setProcessingCostUsd(processingCost);
-        } else if (Currency.isRmb(processingCurrency)) {
-            item.setProcessingCostRmb(processingCost);
-            item.setProcessingCostWithTaxRmb(item.getProcessingCostRmb());
-            var taxRate = shipment.getProductionSchedule() != null
-                && shipment.getProductionSchedule().getContract() != null
-                ? shipment.getProductionSchedule().getContract().getTaxRate() : BigDecimal.ZERO;
-            BigDecimal amountWithoutTax;
-            if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                amountWithoutTax = processingCost.divide(divisor, 2, RoundingMode.HALF_UP);
-            } else {
-                amountWithoutTax = processingCost;
-            }
-            item.setProcessingCostOriginalWithoutTax(amountWithoutTax);
-            item.setProcessingCostUsd(rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                ? amountWithoutTax.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
-        } else if (processingCurrency != null) {
-            item.setProcessingCostRmb(BigDecimal.ZERO);
-            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
-            item.setProcessingCostOriginalWithoutTax(processingCost);
-            item.setProcessingCostUsd(rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                ? processingCost.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
-        } else {
-            item.setProcessingCostRmb(BigDecimal.ZERO);
-            item.setProcessingCostWithTaxRmb(BigDecimal.ZERO);
-            item.setProcessingCostOriginalWithoutTax(BigDecimal.ZERO);
-            item.setProcessingCostUsd(BigDecimal.ZERO);
-        }
-
-        buildCompanyCosts(item, materialCosts, shipment, rate, shippingDetailsByShipment);
-
-        item.calculateTotals();
-
-        return item;
-    }
-
-    /**
-     * 构建公司成本明细
+     * 构建出货单的各主体费用明细
      * <p>
      * 规则：按公司分组物料成本，区分面料/辅料/加工费/出运费用
      * 人民币扣税转USD，非人民币直接转USD
      * </p>
      */
     private void buildCompanyCosts(
-        BulkShipmentCostSummaryItem item,
-        List<BulkMaterialCost> materialCosts,
         BulkShipment shipment,
-        BigDecimal rate,
-        Map<Long, List<BulkShipmentCostDetail>> shippingDetailsByShipment
+        List<BulkMaterialCost> materialCosts,
+        List<BulkShipmentCostDetail> shippingDetails,
+        BigDecimal rate
     ) {
         Map<Long, List<BulkMaterialCost>> byCompany = materialCosts.stream()
             .filter(mc -> mc.getCompany() != null)
@@ -536,14 +371,15 @@ public class CostCalculator {
                 var taxRate = firstMc.getTaxRate() != null ? firstMc.getTaxRate() : BigDecimal.ZERO;
                 BigDecimal totalFabricAmountUsd = calculateAmountUsd(totalFabricAmount, currency, taxRate, rate);
 
-                var cost = new BulkShipmentCostSummaryCompanyCost();
+                var cost = new BulkShipmentCompanyCost();
+                cost.setShipment(shipment);
                 cost.setCompany(company);
                 cost.setCompanyName(companyName);
-                cost.setCostType(CostType.FABRIC);
+                cost.setCostType(BulkShipmentCompanyCost.CostType.FABRIC);
                 cost.setAmount(totalFabricAmount);
                 cost.setAmountUsd(totalFabricAmountUsd);
                 cost.setCurrency(currency);
-                item.addCompanyCost(cost);
+                companyCostRepository.save(cost);
             }
 
             var accessoryCosts = entry.getValue().stream()
@@ -560,14 +396,15 @@ public class CostCalculator {
                 var taxRate = firstMc.getTaxRate() != null ? firstMc.getTaxRate() : BigDecimal.ZERO;
                 BigDecimal totalAccessoryAmountUsd = calculateAmountUsd(totalAccessoryAmount, currency, taxRate, rate);
 
-                var cost = new BulkShipmentCostSummaryCompanyCost();
+                var cost = new BulkShipmentCompanyCost();
+                cost.setShipment(shipment);
                 cost.setCompany(company);
                 cost.setCompanyName(companyName);
-                cost.setCostType(CostType.ACCESSORY);
+                cost.setCostType(BulkShipmentCompanyCost.CostType.ACCESSORY);
                 cost.setAmount(totalAccessoryAmount);
                 cost.setAmountUsd(totalAccessoryAmountUsd);
                 cost.setCurrency(currency);
-                item.addCompanyCost(cost);
+                companyCostRepository.save(cost);
             }
         }
 
@@ -583,17 +420,17 @@ public class CostCalculator {
             var amount = shipment.getProcessingCost();
             BigDecimal amountUsd = calculateAmountUsd(amount, currency, processingTaxRate, rate);
 
-            var cost = new BulkShipmentCostSummaryCompanyCost();
+            var cost = new BulkShipmentCompanyCost();
+            cost.setShipment(shipment);
             cost.setCompany(company);
             cost.setCompanyName(companyName);
-            cost.setCostType(CostType.PROCESSING);
+            cost.setCostType(BulkShipmentCompanyCost.CostType.PROCESSING);
             cost.setAmount(amount);
             cost.setAmountUsd(amountUsd);
             cost.setCurrency(currency);
-            item.addCompanyCost(cost);
+            companyCostRepository.save(cost);
         }
 
-        var shippingDetails = shippingDetailsByShipment.getOrDefault(shipment.getId(), List.of());
         Map<Long, List<BulkShipmentCostDetail>> shippingByPayer = shippingDetails.stream()
             .filter(d -> d.getPayer() != null)
             .collect(Collectors.groupingBy(d -> d.getPayer().getId()));
@@ -610,14 +447,15 @@ public class CostCalculator {
                 .map(d -> d.getShippingCostUsd() != null ? d.getShippingCostUsd() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            var cost = new BulkShipmentCostSummaryCompanyCost();
+            var cost = new BulkShipmentCompanyCost();
+            cost.setShipment(shipment);
             cost.setCompany(payer);
             cost.setCompanyName(payerName);
-            cost.setCostType(CostType.SHIPPING);
+            cost.setCostType(BulkShipmentCompanyCost.CostType.SHIPPING);
             cost.setAmount(totalShippingUsd);
             cost.setAmountUsd(totalShippingUsd);
             cost.setCurrency(Currency.USD);
-            item.addCompanyCost(cost);
+            companyCostRepository.save(cost);
         }
     }
 

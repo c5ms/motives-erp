@@ -1,30 +1,34 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.purchase.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -38,7 +42,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -53,6 +63,8 @@ public class DeliveryRequestService {
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
+    private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
+    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
@@ -371,7 +383,41 @@ public class DeliveryRequestService {
             shipment.setStyle(item.getStyle());
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
             shipment.setShipQuantity(item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO);
+            shipment.setCurrency(contract != null ? contract.getCurrency() : null);
+            shipment.setContractUnitPrice(item.getContractUnitPrice());
+            shipment.setSettledUnitPrice(item.getSettledUnitPrice());
+            if (contract != null && contract.getCurrency() != null) {
+                var yearMonth = YearMonth.now();
+                var rateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
+                    yearMonth.getYear(), yearMonth.getMonthValue(), contract.getCurrency());
+                rateOpt.ifPresent(monthlyExchangeRate -> shipment.setExchangeRate(monthlyExchangeRate.getRate()));
+            }
             shipment.tidy();
+
+            var customer = request.getCustomer();
+            if (customer != null) {
+                var businessDate = LocalDate.now();
+                var coefficientOpt = customerMarkupCoefficientRepository
+                    .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+                if (coefficientOpt.isPresent() && coefficientOpt.get().getCoefficient() != null
+                    && shipment.getTotalAmount() != null && shipment.getShipQuantity() != null
+                    && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+                    var coefficient = coefficientOpt.get();
+                    var adjustedAmount = shipment.getTotalAmount()
+                        .divide(coefficient.getCoefficient(), 2, RoundingMode.HALF_UP);
+                    var adjustedUnitPrice = adjustedAmount
+                        .divide(shipment.getShipQuantity(), 2, RoundingMode.HALF_UP);
+                    shipment.setAdjustedAmount(adjustedAmount);
+                    shipment.setAdjustedUnitPrice(adjustedUnitPrice);
+                    shipment.setMarkupCoefficientId(coefficient.getId());
+                    if (shipment.getSettledUnitPrice() != null && NumberUtil.isGreater(shipment.getSettledUnitPrice(), BigDecimal.ZERO)) {
+                        var markupCoefficient = adjustedUnitPrice.subtract(shipment.getSettledUnitPrice())
+                            .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                        shipment.setMarkupCoefficient(markupCoefficient);
+                    }
+                }
+            }
+
             materialPurchaseShipmentRepository.save(shipment);
         }
         var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);

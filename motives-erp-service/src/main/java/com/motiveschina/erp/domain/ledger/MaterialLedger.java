@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -80,6 +81,25 @@ public class MaterialLedger extends AbstractDomainRoot {
     @JoinColumn(name = "contract_id")
     private MaterialPurchaseContract contract;
 
+    @Column(name = "delivery_booking_id")
+    private Long deliveryBookingId;
+
+    @Column(name = "delivery_request_id")
+    private Long deliveryRequestId;
+
+    @Column(name = "material_shipment_id")
+    private Long materialShipmentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id")
+    private Company buyer;
+
+    @Column(name = "is_overseas")
+    private Boolean isOverseas;
+
+    @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractUnitPrice;
+
     @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledUnitPrice;
 
@@ -118,6 +138,12 @@ public class MaterialLedger extends AbstractDomainRoot {
     @Column(name = "invoice_status", length = 20)
     private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
 
+    @Column(name = "markup_coefficient_id")
+    private Long markupCoefficientId;
+
+    @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal adjustedUnitPrice;
+
     @OneToMany(mappedBy = "ledger", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialLedgerTransaction> transactions = new ArrayList<>();
 
@@ -134,11 +160,18 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.style = item.getStyle();
         this.bulkOrder = item.getBulkOrder();
         this.settledUnitPrice = item.getSettledUnitPrice();
+        this.contractUnitPrice = item.getContractUnitPrice();
         this.invoiceUnitPrice = item.getInvoiceUnitPrice();
         this.currency = item.getReceipt() != null && item.getReceipt().getContract() != null 
             ? item.getReceipt().getContract().getCurrency() 
             : null;
         this.contract = item.getReceipt() != null ? item.getReceipt().getContract() : null;
+
+        var contract = this.contract;
+        if (contract != null && contract.getCompany() != null) {
+            this.buyer = contract.getCompany();
+            this.isOverseas = Boolean.FALSE;
+        }
     }
 
     public void addTransaction(MaterialLedgerTransaction tx) {
@@ -158,6 +191,20 @@ public class MaterialLedger extends AbstractDomainRoot {
             BigDecimal amount, LocalDate businessDate, Long bulkMaterialCostId) {
         var tx = MaterialLedgerTransaction.out(bizType, qty, amount, businessDate);
         tx.setBulkMaterialCostId(bulkMaterialCostId);
+        this.addTransaction(tx);
+        this.recalculateBalance();
+    }
+
+    /**
+     * 出库登记（物料出运同步）
+     * <p>
+     * 场景：采购结算台账同步出运台账时，添加出库记录
+     * </p>
+     */
+    public void ledgerOutForShipmentSync(MaterialLedgerBizType bizType, BigDecimal qty,
+            BigDecimal amount, LocalDate businessDate, Long materialShipmentId) {
+        var tx = MaterialLedgerTransaction.out(bizType, qty, amount, businessDate);
+        tx.setMaterialShipmentId(materialShipmentId);
         this.addTransaction(tx);
         this.recalculateBalance();
     }
@@ -184,5 +231,23 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.outAmount = totalOutAmount;
         this.balanceQty = NumberUtil.sub(totalInQty, totalOutQty);
         this.balanceAmount = NumberUtil.sub(totalInAmount, totalOutAmount);
+    }
+
+    public void ledgerShipment(MaterialLedgerBizType bizType, BigDecimal qty,
+            BigDecimal amount, LocalDate businessDate, Long deliveryBookingId, Long deliveryRequestId, Long materialShipmentId) {
+        var tx = MaterialLedgerTransaction.in(bizType, qty, amount, businessDate);
+        tx.setDeliveryBookingId(deliveryBookingId);
+        tx.setDeliveryRequestId(deliveryRequestId);
+        tx.setMaterialShipmentId(materialShipmentId);
+        this.addTransaction(tx);
+        this.recalculateBalance();
+    }
+
+    public void removeTransactionsByMaterialShipmentId(Long materialShipmentId) {
+        this.transactions.removeIf(tx -> 
+            tx.getDirection() == MaterialLedgerDirection.OUT 
+            && tx.getMaterialShipmentId() != null 
+            && tx.getMaterialShipmentId().equals(materialShipmentId));
+        this.recalculateBalance();
     }
 }

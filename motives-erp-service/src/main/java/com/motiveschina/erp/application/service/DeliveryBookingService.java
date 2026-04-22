@@ -1,16 +1,20 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.*;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.LedgerManager;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
-import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.vo.MarkupCoefficientChangeCheckResult;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
@@ -69,6 +73,7 @@ public class DeliveryBookingService {
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final DeliveryBookingFileRepository deliveryBookingFileRepository;
+    private final LedgerManager ledgerManager;
     private final ProductionManager productionManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
     private final DeliveryBookingFileConverter deliveryBookingFileConverter;
@@ -88,6 +93,7 @@ public class DeliveryBookingService {
     private final DeliveryBookingFeeAllocationConverter feeAllocationConverter;
     private final DeclarationElementConverter declarationElementConverter;
     private final CusDeclareGoodConverter cusDeclareGoodConverter;
+    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -159,7 +165,7 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBookingDto submit(Long id) {
+    public DeliveryBookingDto submit(Long id, Boolean force) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
 
@@ -173,14 +179,122 @@ public class DeliveryBookingService {
             }
         }
 
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
+            validateMarkupCoefficientForOverseasBuyer(booking);
+            if (!Boolean.TRUE.equals(force)) {
+                var checkResult = checkCoefficientChange(booking);
+                AssertionUtils.must(!Boolean.TRUE.equals(checkResult.getNeedConfirm()),
+                    "加价系数已变更，将按新系数重新计算金额。请确认后提交。");
+            }
+            refreshAllMaterialShipmentAdjustedAmount(booking);
+        }
+
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
-        return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
+        deliveryBookingRepository.save(booking);
+
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
+            ledgerManager.createLedgersForExport(booking);
+        }
+
+        return deliveryBookingConverter.toDto(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public MarkupCoefficientChangeCheckResult checkBeforeSubmit(Long id) {
+        var booking = deliveryBookingRepository.require(id);
+        if (booking.getGoodType() != DeliveryGoodType.MATERIAL || booking.getTradeMode() != DeliveryTradeMode.EXPORT) {
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
+        }
+        return checkCoefficientChange(booking);
+    }
+
+    private MarkupCoefficientChangeCheckResult checkCoefficientChange(DeliveryBooking booking) {
+        var buyer = booking.getBuyer();
+        if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
+        }
+        var customer = booking.getCustomer();
+        if (customer == null) {
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
+        }
+        var businessDate = LocalDate.now();
+        var currentCoefficientOpt = customerMarkupCoefficientRepository
+            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+        if (!currentCoefficientOpt.isPresent()) {
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
+        }
+        var currentCoefficient = currentCoefficientOpt.get();
+        var currentCoefficientValue = currentCoefficient.getCoefficient();
+
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        BigDecimal oldCoefficientValue = null;
+        int coefficientAffectedCount = 0;
+
+        for (var request : requests) {
+            var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
+            for (var shipment : shipments) {
+                var storedAdjustedAmount = shipment.getAdjustedAmount();
+                var totalAmount = shipment.getTotalAmount();
+                if (totalAmount == null || currentCoefficientValue == null) {
+                    continue;
+                }
+                if (oldCoefficientValue == null && storedAdjustedAmount != null
+                    && NumberUtil.isGreater(storedAdjustedAmount, BigDecimal.ZERO)) {
+                    oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                }
+                var newAdjustedAmount = totalAmount.divide(currentCoefficientValue, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
+                    coefficientAffectedCount++;
+                }
+            }
+        }
+
+        boolean coefficientChanged = oldCoefficientValue != null && currentCoefficientValue != null
+            && oldCoefficientValue.compareTo(currentCoefficientValue) != 0;
+
+        String message = null;
+        if (coefficientChanged && coefficientAffectedCount > 0) {
+            message = String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
+                oldCoefficientValue, currentCoefficientValue, coefficientAffectedCount);
+        }
+
+        return new MarkupCoefficientChangeCheckResult(
+            coefficientChanged && coefficientAffectedCount > 0,
+            message,
+            oldCoefficientValue,
+            currentCoefficientValue,
+            coefficientAffectedCount,
+            null,
+            null,
+            0
+        );
+    }
+
+    private void validateMarkupCoefficientForOverseasBuyer(DeliveryBooking booking) {
+        var buyer = booking.getBuyer();
+        if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
+            return;
+        }
+        var customer = booking.getCustomer();
+        AssertionUtils.must(customer != null, "国外买方订舱必须指定客户");
+        var businessDate = LocalDate.now();
+        Optional<CustomerMarkupCoefficient> coefficientOpt = customerMarkupCoefficientRepository
+            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+        AssertionUtils.must(coefficientOpt.isPresent(),
+            "国外买方订舱必须有有效加价系数，请先为客户「" + customer.getName() + "」配置加价系数");
+        AssertionUtils.must(coefficientOpt.get().getCoefficient() != null,
+            "客户「" + customer.getName() + "」的加价系数配置不完整，系数值不能为空");
     }
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto revoke(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
+
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
+            ledgerManager.deleteLedgersForExport(booking);
+        }
+
         booking.setStatus(DeliveryBookingStatus.DRAFT);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
     }
@@ -251,13 +365,91 @@ public class DeliveryBookingService {
                 ship.setDeliveryBookingId(bookingId);
                 bulkShipmentRepository.save(ship);
             }
+            if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+                updateMaterialShipmentAdjustedAmount(booking, requestId);
+            }
             request.assignTo(bookingId);
             deliveryRequestRepository.save(request);
         }
-        // 可能在循环中设置了 sellers，需要保存订舱
         deliveryBookingRepository.save(booking);
         recalcAggregation(bookingId);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.findById(bookingId).orElseThrow());
+    }
+
+    private void updateMaterialShipmentAdjustedAmount(DeliveryBooking booking, Long requestId) {
+        var buyer = booking.getBuyer();
+        if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
+            return;
+        }
+        var customer = booking.getCustomer();
+        if (customer == null) {
+            return;
+        }
+        var businessDate = LocalDate.now();
+        var coefficientOpt = customerMarkupCoefficientRepository
+            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+        if (coefficientOpt.isEmpty()) {
+            return;
+        }
+        var coefficient = coefficientOpt.get();
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        for (var shipment : shipments) {
+            if (shipment.getTotalAmount() != null && coefficient.getCoefficient() != null) {
+                var adjustedAmount = shipment.getTotalAmount()
+                    .divide(coefficient.getCoefficient(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                shipment.setAdjustedAmount(adjustedAmount);
+                shipment.setMarkupCoefficientId(coefficient.getId());
+                materialPurchaseShipmentRepository.save(shipment);
+            }
+        }
+    }
+
+    private void refreshAllMaterialShipmentAdjustedAmount(DeliveryBooking booking) {
+        var buyer = booking.getBuyer();
+        if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
+            return;
+        }
+        var customer = booking.getCustomer();
+        if (customer == null) {
+            return;
+        }
+        var businessDate = LocalDate.now();
+        var coefficientOpt = customerMarkupCoefficientRepository
+            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
+        if (coefficientOpt.isEmpty()) {
+            return;
+        }
+        var coefficient = coefficientOpt.get();
+        if (coefficient.getCoefficient() == null) {
+            return;
+        }
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        for (var request : requests) {
+            var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
+            for (var shipment : shipments) {
+                if (shipment.getTotalAmount() == null || shipment.getShipQuantity() == null
+                    || NumberUtil.isLessOrEqual(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+                    continue;
+                }
+                var newAdjustedAmount = shipment.getTotalAmount()
+                    .divide(coefficient.getCoefficient(), 2, RoundingMode.HALF_UP);
+                var newAdjustedUnitPrice = newAdjustedAmount
+                    .divide(shipment.getShipQuantity(), 2, RoundingMode.HALF_UP);
+                BigDecimal newMarkupCoefficient = null;
+                if (shipment.getSettledUnitPrice() != null && NumberUtil.isGreater(shipment.getSettledUnitPrice(), BigDecimal.ZERO)) {
+                    newMarkupCoefficient = newAdjustedUnitPrice.subtract(shipment.getSettledUnitPrice())
+                        .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                }
+                var storedAdjustedAmount = shipment.getAdjustedAmount();
+                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
+                    shipment.setAdjustedAmount(newAdjustedAmount);
+                    shipment.setAdjustedUnitPrice(newAdjustedUnitPrice);
+                    shipment.setMarkupCoefficient(newMarkupCoefficient);
+                    shipment.setMarkupCoefficientId(coefficient.getId());
+                    materialPurchaseShipmentRepository.save(shipment);
+                }
+            }
+        }
     }
 
     private String companyName(Long companyId) {
@@ -366,6 +558,9 @@ public class DeliveryBookingService {
                 fee = new DeliveryBookingFee();
                 fee.setDeliveryBooking(booking);
             }
+            AssertionUtils.must(dto.getCompanyId() != null, "往来账户必填");
+            AssertionUtils.must(dto.getExpectedAmount() != null && dto.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0, "预计费用必填且必须大于0");
+            fee.setCompany(companyRepository.require(dto.getCompanyId()));
             fee.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
             fee.setFeeType(dto.getFeeType());
             fee.setCurrency(dto.getCurrency());
@@ -1976,13 +2171,24 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void allocateShippingCost(Long bookingId) {
+    public DeliveryBookingDto allocateShippingCost(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可执行费用分摊");
 
         feeAllocationRepository.deleteByDeliveryBookingId(bookingId);
 
-        var shipments = bulkShipmentRepository.findByDeliveryBookingId(bookingId);
+        if (booking.getGoodType() == DeliveryGoodType.BULK) {
+            allocateForBulkShipments(booking);
+        } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            allocateForMaterialShipments(booking);
+        }
+
+        booking = deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(booking);
+    }
+
+    private void allocateForBulkShipments(DeliveryBooking booking) {
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
         if (shipments.isEmpty()) return;
 
         var fees = booking.getFees();
@@ -2024,6 +2230,53 @@ public class DeliveryBookingService {
         }
     }
 
+    private void allocateForMaterialShipments(DeliveryBooking booking) {
+        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(booking.getId())
+            .stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+        if (requestIds.isEmpty()) return;
+
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        if (shipments.isEmpty()) return;
+
+        var fees = booking.getFees();
+        if (fees == null || fees.isEmpty()) return;
+
+        var method = booking.getFeeAllocationMethod();
+        var weights = shipments.stream()
+            .map(s -> getMaterialAllocationWeight(s, method))
+            .toList();
+
+        BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
+
+        for (var fee : fees) {
+            if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
+
+            BigDecimal allocated = BigDecimal.ZERO;
+            for (int i = 0; i < shipments.size(); i++) {
+                var shipment = shipments.get(i);
+                var weight = weights.get(i);
+
+                BigDecimal share;
+                if (i == shipments.size() - 1) {
+                    share = fee.getExpectedAmount().subtract(allocated).setScale(2, RoundingMode.HALF_UP);
+                } else {
+                    share = fee.getExpectedAmount().multiply(weight)
+                        .divide(totalWeight, 2, RoundingMode.HALF_UP);
+                    allocated = allocated.add(share);
+                }
+
+                var allocation = new DeliveryBookingFeeAllocation();
+                allocation.setDeliveryBooking(booking);
+                allocation.setDeliveryBookingFee(fee);
+                allocation.setMaterialPurchaseShipment(shipment);
+                allocation.setCurrency(fee.getCurrency());
+                allocation.setAllocatedAmount(share);
+                feeAllocationRepository.save(allocation);
+            }
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<DeliveryBookingFeeAllocationDto> listFeeAllocations(Long bookingId) {
         return feeAllocationRepository.findByDeliveryBookingId(bookingId)
@@ -2035,6 +2288,14 @@ public class DeliveryBookingService {
     @Transactional(readOnly = true)
     public List<DeliveryBookingFeeAllocationDto> listShipmentFeeAllocations(Long shipmentId) {
         return feeAllocationRepository.findByBulkShipmentId(shipmentId)
+            .stream()
+            .map(feeAllocationConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeliveryBookingFeeAllocationDto> listMaterialShipmentFeeAllocations(Long materialShipmentId) {
+        return feeAllocationRepository.findByMaterialPurchaseShipmentId(materialShipmentId)
             .stream()
             .map(feeAllocationConverter::toDto)
             .toList();
@@ -2053,10 +2314,43 @@ public class DeliveryBookingService {
             .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getBulkShipmentId));
     }
 
+    @Transactional(readOnly = true)
+    public Map<Long, List<DeliveryBookingFeeAllocationDto>> listMaterialShipmentFeeAllocationsByBooking(Long bookingId) {
+        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(bookingId)
+            .stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+        if (requestIds.isEmpty()) return Map.of();
+
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        if (shipments.isEmpty()) return Map.of();
+
+        var shipmentIds = shipments.stream().map(AbstractDomainRoot::getId).toList();
+        var allocations = feeAllocationRepository.findByMaterialPurchaseShipmentIdIn(shipmentIds);
+
+        return allocations.stream()
+            .map(feeAllocationConverter::toDto)
+            .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getMaterialPurchaseShipmentId));
+    }
+
     private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMethod method) {
         return switch (method) {
             case QUANTITY -> shipment.getShipQuantity() != null
                 ? BigDecimal.valueOf(shipment.getShipQuantity()) : BigDecimal.ZERO;
+            case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
+                ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
+            case NET_WEIGHT -> shipment.getTotalNetWeight() != null
+                ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
+            case VOLUME -> shipment.getTotalVolume() != null
+                ? shipment.getTotalVolume() : BigDecimal.ZERO;
+            case VALUE -> shipment.getTotalAmount() != null
+                ? shipment.getTotalAmount() : BigDecimal.ZERO;
+            default -> BigDecimal.ZERO;
+        };
+    }
+
+    private BigDecimal getMaterialAllocationWeight(MaterialPurchaseShipment shipment, FeeAllocationMethod method) {
+        return switch (method) {
+            case QUANTITY -> shipment.getShipQuantity() != null
+                ? shipment.getShipQuantity() : BigDecimal.ZERO;
             case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
                 ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
             case NET_WEIGHT -> shipment.getTotalNetWeight() != null

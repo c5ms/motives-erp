@@ -24,6 +24,7 @@ export interface DeliveryBookingDto {
   totalContainerQuantity?: number;
   totalVolume?: number;
   totalValue?: number;
+  adjustedTotalValue?: number;
   invoiceNos?: Array<string>;
   status?: string;
   bookedAt?: string;

@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
-import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
@@ -156,10 +155,10 @@ public class BulkShipmentCostController {
         return service.updateCustomsTaxRates(costId, commands);
     }
 
-    @Operation(summary = "查询成本汇总统计")
-    @GetMapping("bulkShipmentCost.getSummary")
-    public Optional<BulkShipmentCostSummaryDto> getSummary(@Parameter(description = "成本单ID") @RequestParam Long costId) {
-        return summaryService.getSummary(costId);
+    @Operation(summary = "查询成本汇总明细")
+    @GetMapping("bulkShipmentCost.getSummaryItems")
+    public List<BulkShipmentCostSummaryItemDto> getSummaryItems(@Parameter(description = "成本单ID") @RequestParam Long costId) {
+        return summaryService.getItemsByCostId(costId);
     }
 
     @Operation(summary = "查询成本明细统计报表")

@@ -77,6 +77,30 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
+    @Column(name = "adjusted_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal adjustedAmount;
+
+    @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal exchangeRate;
+
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractUnitPrice;
+
+    @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledUnitPrice;
+
+    @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal adjustedUnitPrice;
+
+    @Column(name = "markup_coefficient", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal markupCoefficient;
+
+    @Column(name = "markup_coefficient_id")
+    private Long markupCoefficientId;
+
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
 

@@ -58,10 +58,19 @@ export interface DeliveryBookingFeeAllocationDto {
   deliveryBookingFeeId?: number;
   feeType?: string;
   bulkShipmentId?: number;
+  materialPurchaseShipmentId?: number;
   invoiceNo?: string;
   currency?: string;
   allocatedAmount?: number;
   forwarderName?: string;
+}
+
+export interface MarkupCoefficientChangeCheckResult {
+  needConfirm?: boolean;
+  message?: string;
+  oldCoefficient?: number;
+  newCoefficient?: number;
+  affectedCount?: number;
 }
 
 const deliveryBookingApi = {
@@ -85,8 +94,12 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.delete?id=${id}`);
   },
 
-  submit(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}`);
+  submit(id: number, force: boolean = false) {
+    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}&force=${force}`);
+  },
+
+  checkBeforeSubmit(id: number) {
+    return client.get<MarkupCoefficientChangeCheckResult>(`deliveryBooking.checkBeforeSubmit?id=${id}`);
   },
 
   revoke(id: number) {
@@ -210,7 +223,7 @@ const deliveryBookingApi = {
   },
 
   allocateShippingCost(bookingId: number) {
-    return client.post(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
+    return client.post<DeliveryBookingDto>(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
   },
 
   listFeeAllocations(bookingId: number) {
@@ -223,6 +236,14 @@ const deliveryBookingApi = {
 
   listShipmentFeeAllocationsByBooking(bookingId: number) {
     return client.get<Record<number, DeliveryBookingFeeAllocationDto[]>>(`deliveryBooking.listShipmentFeeAllocationsByBooking?bookingId=${bookingId}`);
+  },
+
+  listMaterialShipmentFeeAllocations(materialShipmentId: number) {
+    return client.get<DeliveryBookingFeeAllocationDto[]>(`deliveryBooking.listMaterialShipmentFeeAllocations?materialShipmentId=${materialShipmentId}`);
+  },
+
+  listMaterialShipmentFeeAllocationsByBooking(bookingId: number) {
+    return client.get<Record<number, DeliveryBookingFeeAllocationDto[]>>(`deliveryBooking.listMaterialShipmentFeeAllocationsByBooking?bookingId=${bookingId}`);
   },
 };
 

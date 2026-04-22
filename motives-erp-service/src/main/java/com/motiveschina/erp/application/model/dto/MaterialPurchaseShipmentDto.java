@@ -75,6 +75,30 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
+    @Schema(description = "加价后总金额")
+    private BigDecimal adjustedAmount;
+
+    @Schema(description = "加价后单价")
+    private BigDecimal adjustedUnitPrice;
+
+    @Schema(description = "合同单价")
+    private BigDecimal contractUnitPrice;
+
+    @Schema(description = "结算单价")
+    private BigDecimal settledUnitPrice;
+
+    @Schema(description = "加价率")
+    private BigDecimal markupCoefficient;
+
+    @Schema(description = "汇率")
+    private BigDecimal exchangeRate;
+
+    @Schema(description = "币种")
+    private String currency;
+
+    @Schema(description = "加价系数ID")
+    private Long markupCoefficientId;
+
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 
@@ -104,6 +128,12 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;
+
+    @Schema(description = "人民币汇率（CNY对USD）")
+    private BigDecimal cnyExchangeRate;
+
+    @Schema(description = "人民币总金额")
+    private BigDecimal cnyAmount;
 
     @Schema(description = "项号（报关/发票等排序合并用）")
     private Integer itemNo;

@@ -9,4 +9,6 @@ public interface MaterialLedgerTransactionRepository extends DomainRepository<Ma
     List<MaterialLedgerTransaction> findByLedgerIdOrderByBusinessDateAsc(Long ledgerId);
     
     List<MaterialLedgerTransaction> findByBulkMaterialCostId(Long bulkMaterialCostId);
+
+    List<MaterialLedgerTransaction> findByMaterialShipmentId(Long materialShipmentId);
 }

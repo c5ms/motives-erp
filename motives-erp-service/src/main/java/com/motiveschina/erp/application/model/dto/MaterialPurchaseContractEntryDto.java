@@ -51,6 +51,9 @@ public class MaterialPurchaseContractEntryDto {
     @Schema(description = "采购数量")
     private BigDecimal purchaseQty = BigDecimal.ZERO;
 
+    @Schema(description = "基本单位采购数量")
+    private BigDecimal effectivePurchaseQty = BigDecimal.ZERO;
+
     @Schema(description = "已结算数量")
     private BigDecimal settledQty = BigDecimal.ZERO;
 

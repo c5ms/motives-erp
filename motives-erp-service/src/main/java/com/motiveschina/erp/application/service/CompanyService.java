@@ -48,6 +48,7 @@ public class CompanyService {
         company.setBankAddress(dto.getBankAddress());
         company.setSwiftCode(dto.getSwiftCode());
         company.setBankAccount(dto.getBankAccount());
+        company.setIsOverseas(dto.getIsOverseas());
 
         companyRepository.save(company);
         return companyConverter.toDto(company);

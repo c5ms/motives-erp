@@ -77,7 +77,16 @@ public class Company extends AbstractDomainRoot {
 
     @Column(name = "bank_account", length = 100)
     private String bankAccount;
-    // 状态
+
+    /**
+     * 是否为国外公司
+     * <p>
+     * 用于物料台账筛选：当出运订舱的买方为国外公司时，记录物料出口出运台账
+     * </p>
+     */
+    @Column(name = "is_overseas", columnDefinition = "boolean default false")
+    private Boolean isOverseas = false;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private CompanyStatus status = CompanyStatus.DRAFT;

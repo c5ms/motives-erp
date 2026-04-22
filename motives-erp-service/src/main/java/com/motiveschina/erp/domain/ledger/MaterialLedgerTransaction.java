@@ -50,6 +50,15 @@ public class MaterialLedgerTransaction extends AbstractDomainRoot {
     @Column(name = "bulk_material_cost_id")
     private Long bulkMaterialCostId;
 
+    @Column(name = "delivery_booking_id")
+    private Long deliveryBookingId;
+
+    @Column(name = "delivery_request_id")
+    private Long deliveryRequestId;
+
+    @Column(name = "material_shipment_id")
+    private Long materialShipmentId;
+
     public static MaterialLedgerTransaction in(MaterialLedgerBizType bizType,
             BigDecimal qty, BigDecimal amount, LocalDate businessDate) {
         var tx = new MaterialLedgerTransaction();
