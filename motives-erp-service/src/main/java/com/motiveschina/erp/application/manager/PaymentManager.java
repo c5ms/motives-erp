@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.payment.PaymentRequest;
@@ -94,7 +93,7 @@ public class PaymentManager {
 
         // 5. 计算预付款抵扣（仅采购/加工）
         BigDecimal offsetSum = BigDecimal.ZERO;
-        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE 
+        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE
             || paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
             for (var o : advanceOffsetRepository.findBySettlementPaymentRequestIdOrderById(paymentRequest.getId())) {
                 if (o.getAmount() != null) {

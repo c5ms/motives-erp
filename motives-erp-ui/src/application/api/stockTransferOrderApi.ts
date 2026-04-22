@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
 import type { StockTransferOrderQuery } from '@/application/model/query/StockTransferOrderQuery.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
+import type { StockTransferOrderConfirmCommand } from '@/application/model/command/StockTransferOrderConfirmCommand.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockTransferOrderApi = {

@@ -77,20 +77,22 @@
         <template #default="{ row }">
           <div class="leading-tight">
             <span>
-              采购
+              采购需求
               <b>{{ fmtNum(row.purchaseDemandQty ?? 0) }}</b>
             </span>
-            <span class="text-gray-400 text-xs block">
-              生产 {{ fmtNum(getDisplayProductionQty(row)) }}
+            <span class="text-gray-400  block">
+              生产需求 {{ fmtNum(getDisplayProductionQty(row)) }}
               <span :class="getDemandDiffClass(row)">{{ getDemandDiffText(row) }}</span>
             </span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="进度" width="100" align="right">
+      <el-table-column label="收料情况" width="100" align="right">
         <template #default="{ row }">
-          <span class="text-gray-500">已{{ fmtNum(row.receivedQty ?? 0) }}</span>
-          <span :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'">待{{ fmtNum(getRequestPendingQty(row)) }}</span>
+          <div class="leading-tight">
+            <div class="text-gray-500">已发 {{ fmtNum(row.receivedQty ?? 0) }}</div>
+            <div :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'">待发{{ fmtNum(getRequestPendingQty(row))||0 }}</div>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="本次发料" width="100" align="right">
@@ -159,16 +161,16 @@ const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
     const demand = row.purchaseDemandQty ?? 0;
     const received = row.receivedQty ?? 0;
-    return demand - received;
+    return Math.max(0, demand - received);
   }
   if (isVasBomRequest(row)) {
     const demand = row.productionDemandQty ?? 0;
     const received = row.receivedQty ?? 0;
-    return demand - received;
+    return Math.max(0, demand - received);
   }
   const demand = row.purchaseDemandQty ?? 0;
   const received = row.receivedQty ?? 0;
-  return demand - received;
+  return Math.max(0, demand - received);
 };
 
 const getDisplayProductionQty = (row: ProductionMaterialRequestDto) => {

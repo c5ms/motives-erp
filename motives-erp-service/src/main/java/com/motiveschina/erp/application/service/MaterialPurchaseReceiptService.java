@@ -314,19 +314,24 @@ public class MaterialPurchaseReceiptService {
 
     @Transactional(readOnly = true)
     public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(Long contractEntryId) {
-        var contractEntry = materialPurchaseContractEntryRepository.require(contractEntryId);
-        var materialId = contractEntry.getMaterial().getId();
-
         var schedules = materialPurchaseScheduleRepository.findByContractEntryId(contractEntryId);
+
+        var bulkMaterialIds = schedules.stream()
+            .map(s -> s.getBulkMaterial().getId())
+            .distinct()
+            .toList();
+
         var bulkOrderIds = schedules.stream()
             .map(s -> s.getBulkOrder().getId())
             .distinct()
             .toList();
 
-        if (bulkOrderIds.isEmpty()) {
+        if (bulkMaterialIds.isEmpty() || bulkOrderIds.isEmpty()) {
             return List.of();
         }
-        var requests = productionMaterialRequestRepository.findByMaterialIdAndBulkOrderIds(materialId, bulkOrderIds);
+
+        var requests = productionMaterialRequestRepository.findByBulkMaterialIdInAndBulkOrderIds(
+            bulkMaterialIds, bulkOrderIds);
         return productionMaterialRequestConverter.toDtoList(requests);
     }
 

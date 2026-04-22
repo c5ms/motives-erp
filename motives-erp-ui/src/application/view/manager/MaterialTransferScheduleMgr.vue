@@ -93,13 +93,6 @@ const transferGrid = useDataGrid<MaterialTransferScheduleDto>();
 const transferGridParams = useDataGridParams<MaterialTransferScheduleQuery>({});
 const current = ref<MaterialTransferScheduleDto>();
 
-const getReceivedQtyInPurchaseUnit = (row: MaterialTransferScheduleDto) => {
-  if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
-    return 0;
-  }
-  return row.receivedQty / row.material.conversionRate;
-};
-
 const querySchedule = async (reset: boolean = false) => {
   try {
     reset && transferGridParams.reset();

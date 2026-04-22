@@ -15,14 +15,14 @@
 
 <script lang="ts" setup>
 import { computed, watch } from 'vue';
-import permissions from '@/application/common/Permissions';
 import type { Permission } from '@/framework/util/Security.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
+import Permissions from '@/application/common/Permissions';
 
 const props = defineProps<{ modelValue: string[] }>();
 const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>();
 
-const permissionList = Object.values(permissions) as Permission[];
+const permissionList = Object.values(Permissions) as Permission[];
 const validCodeSet = new Set(permissionList.map(p => p.code));
 
 function onlyValid(codes: string[]): string[] {

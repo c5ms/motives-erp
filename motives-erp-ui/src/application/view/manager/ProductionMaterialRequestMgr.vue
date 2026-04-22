@@ -70,15 +70,21 @@
             <span v-else-if="getMaterialDiff(row) < 0" class="text-red-500 font-semibold">-{{ formatMaterialDiff(row) }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="齐料状态" prop="isReady" align="center" min-width="80" fixed="right" :formatter="appGridFormatter.yesOrNo('已齐料', '未齐料')" />
+          <el-table-column label="齐料状态" prop="isReady" align="center" min-width="80" :formatter="appGridFormatter.yesOrNo('已齐料', '未齐料')" />
+          <el-table-column label="操作" min-width="60" fixed="right" align="center" v-slot="{ row }">
+            <el-button type="primary" link size="small" @click="showDetail(row)">来源</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
+
+    <production-material-request-detail v-model="detailVisible" :pmr-id="selectedPmrId" />
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import { List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { ref } from 'vue';
 import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
 import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
 import type { ProductionMaterialRequestQuery } from '@/application/model/query/ProductionMaterialRequestQuery.ts';
@@ -94,12 +100,16 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
+import ProductionMaterialRequestDetail from '@/application/view/domain/production/ProductionMaterialRequestDetail.vue';
 import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { onMounted } from 'vue';
 
 const grid = useDataGrid<ProductionMaterialRequestDto>();
 const gridQuery = useDataGridParams<ProductionMaterialRequestQuery>({});
+
+const detailVisible = ref(false);
+const selectedPmrId = ref<number>();
 
 const query = async (reset: boolean = false) => {
   try {
@@ -121,6 +131,11 @@ const getMaterialDiff = (row: ProductionMaterialRequestDto): number => {
 const formatMaterialDiff = (row: ProductionMaterialRequestDto): string => {
   const diff = getMaterialDiff(row);
   return utils.formatter.number(Math.abs(diff), { digits: 2 });
+};
+
+const showDetail = (row: ProductionMaterialRequestDto) => {
+  selectedPmrId.value = row.id;
+  detailVisible.value = true;
 };
 
 onMounted(query);

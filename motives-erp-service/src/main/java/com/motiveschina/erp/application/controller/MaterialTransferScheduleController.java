@@ -70,4 +70,18 @@ public class MaterialTransferScheduleController {
         return materialTransferScheduleService.queryAvailableProductionMaterialRequests(scheduleId);
     }
 
+    @Operation(summary = "查询调拨计划可分配的产线物料需求（分配产线时使用）")
+    @GetMapping("materialTransferSchedule.queryAvailableForAllocation")
+    public List<ProductionMaterialRequestDto> queryAvailableForAllocation(@Parameter(description = "调拨计划ID") @RequestParam Long scheduleId) {
+        return materialTransferScheduleService.queryAvailableForAllocation(scheduleId);
+    }
+
+    @Operation(summary = "更新调拨计划的产线物料需求")
+    @PostMapping("materialTransferSchedule.updateProductionMaterialRequest")
+    public MaterialTransferScheduleDto updateProductionMaterialRequest(
+        @Parameter(description = "调拨计划ID") @RequestParam Long scheduleId,
+        @Parameter(description = "产线物料需求ID") @RequestParam Long productionMaterialRequestId) {
+        return materialTransferScheduleService.updateProductionMaterialRequest(scheduleId, productionMaterialRequestId);
+    }
+
 }

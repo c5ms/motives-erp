@@ -191,8 +191,8 @@ public class CustomsManager {
      */
     private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
         if (delta == null) return current;
-        BigDecimal updated = rollback 
-            ? NumberUtil.sub(current, delta) 
+        BigDecimal updated = rollback
+            ? NumberUtil.sub(current, delta)
             : NumberUtil.add(current, delta);
         return clampToZero ? NumberUtil.max(updated, BigDecimal.ZERO) : updated;
     }

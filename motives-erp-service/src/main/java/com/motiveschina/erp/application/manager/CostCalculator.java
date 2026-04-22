@@ -2,21 +2,11 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummary;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost;
+import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryCompanyCost.CostType;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryItem;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostSummaryRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.ledger.MaterialLedger;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerTransaction;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
+import com.motiveschina.erp.domain.ledger.*;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.sys.material.MaterialCategory;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -26,11 +16,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -84,12 +70,8 @@ public class CostCalculator {
      * </ul>
      */
     public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment bulkShipment) {
-        AssertionUtils.must(bulkShipment != null, "出货单不能为空");
-        AssertionUtils.must(bulkShipment.getProductionSchedule() != null, "出货单未关联排产");
-
         var schedule = bulkShipment.getProductionSchedule();
         var items = bulkShipment.getItems();
-        AssertionUtils.must(items != null && !items.isEmpty(), "出货明细不能为空");
 
         var bomId = schedule.getBulkOrder().getBom().getId();
         var bulkMaterials = bulkMaterialRepository.findByBomIdAndConfirmed(bomId);
@@ -363,8 +345,8 @@ public class CostCalculator {
         var order = shipment.getProductionSchedule() != null
             ? shipment.getProductionSchedule().getBulkOrder() : null;
         if (order != null) {
-            var po = order.getPo() != null ? order.getPo().toString() : "";
-            var poItem = order.getPoItem() != null ? order.getPoItem().toString() : "";
+            var po = order.getPo() != null ? order.getPo() : "";
+            var poItem = order.getPoItem() != null ? order.getPoItem() : "";
             item.setOrderPo(String.join("-", po, poItem).replaceAll("-+$", ""));
         }
 

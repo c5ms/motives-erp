@@ -2,19 +2,13 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
-import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
-import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
+import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -46,7 +40,6 @@ public class PurchaseManager {
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final VasBomRepository vasBomRepository;
     private final VasBomItemRepository vasBomItemRepository;
 
     // ==================== 采购合同 ====================
@@ -125,13 +118,12 @@ public class PurchaseManager {
         }
     }
 
-    /**
-     * 业务效果：
-     * 场景	    需求量	采购量	            调拨量	旧结果	    新结果
-     * 场景1	    1000	200（生效合同）	    0	    已采购 ❌	待采购 ✅
-     * 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
-     * 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
-     */
+
+     // 业务效果：
+     // 场景	        需求量	采购量	            调拨量	旧结果	    新结果
+     // 场景1	    1000	200（生效合同）	    0	    已采购 ❌	待采购 ✅
+     // 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
+     // 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
     /**
      * 判断采购是否完成
      * <p>

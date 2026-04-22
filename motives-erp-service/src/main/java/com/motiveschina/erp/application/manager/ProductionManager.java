@@ -7,10 +7,15 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
+import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -46,6 +51,7 @@ public class ProductionManager {
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final ProductionContractRepository productionContractRepository;
     private final MaterialCalculator materialCalculator;
@@ -57,7 +63,7 @@ public class ProductionManager {
      */
     public void syncOrderScheduleProgress(BulkOrder order) {
         var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-        
+
         // 1. 先计算 SKU 维度排产进度
         var allScheduleItems = schedules.stream()
             .filter(s -> s.getStatus() != ProductionScheduleStatus.TRANSFERRED)
@@ -66,10 +72,10 @@ public class ProductionManager {
         for (var orderItem : order.getItems()) {
             orderItem.updateScheduleProgress(allScheduleItems);
         }
-        
+
         // 2. 再汇总订单维度排产进度
         order.updateScheduleProgress();
-        
+
         bulkOrderRepository.save(order);
     }
 
@@ -284,23 +290,56 @@ public class ProductionManager {
     // ==================== 物料收货 ====================
 
     /**
-     * 同步物料需求收到数量（收货确认/取消后刷新）
-     * 1. 查询关联的物料需求
-     * 2. 汇总有效收货数量
-     * 3. 更新物料需求收到数量
+     * 同步物料需求收到数量（采购收货）
      */
     public void syncMaterialRequestReceivedQty(MaterialPurchaseReceipt receipt) {
         if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
             return;
         }
-        var requests = receipt.getItems().stream().map(MaterialPurchaseReceiptItem::getProductionMaterialRequest)
-            .filter(request -> request != null && request.getId() != null).distinct().toList();
-        for (var request : requests) {
-            var receivedQty = receiptItemRepository.findByProductionMaterialRequestId(request.getId()).stream()
+        var pmrIds = receipt.getItems().stream()
+            .map(MaterialPurchaseReceiptItem::getProductionMaterialRequest)
+            .filter(pmr -> pmr != null && pmr.getId() != null)
+            .map(ProductionMaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(pmrIds);
+    }
+
+    /**
+     * 同步物料需求收到数量（调拨单）
+     */
+    public void syncMaterialRequestReceivedQty(StockTransferOrder order) {
+        if (order == null || order.getId() == null) {
+            return;
+        }
+        var pmrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
+            .stream()
+            .map(MaterialTransferSchedule::getProductionMaterialRequest)
+            .filter(pmr -> pmr != null && pmr.getId() != null)
+            .map(ProductionMaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(pmrIds);
+    }
+
+    /**
+     * 核心逻辑：汇总采购收货 + 调拨计划
+     */
+    private void syncMaterialRequestReceivedQtyByIds(List<Long> pmrIds) {
+        for (var pmrId : pmrIds) {
+            var request = productionMaterialRequestRepository.require(pmrId);
+
+            var purchaseReceived = receiptItemRepository.findByProductionMaterialRequestId(pmrId)
+                .stream()
                 .filter(item -> item.getReceipt().getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE)
                 .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-            request.setReceivedQty(receivedQty);
+
+            var transferReceived = materialTransferScheduleRepository
+                .findByProductionMaterialRequestIdAndTransferStatus(pmrId, MaterialTransferScheduleStatus.ORDER_EFFECTIVE)
+                .stream()
+                .map(s -> s.getEffectiveQty() != null ? s.getEffectiveQty() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            request.setReceivedQty(purchaseReceived.add(transferReceived));
             productionMaterialRequestRepository.save(request);
         }
     }

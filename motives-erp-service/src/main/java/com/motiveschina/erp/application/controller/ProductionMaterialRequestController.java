@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialRequestQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialRequestService;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @Tag(name = "生产物料需求管理", description = "生产物料需求的管理接口")
@@ -38,5 +42,19 @@ public class ProductionMaterialRequestController {
         @Parameter(description = "物料需求ID") @RequestParam Long id,
         @Parameter(description = "是否已齐料") @RequestParam Boolean isReady) {
         return productionMaterialRequestService.markReady(id, isReady);
+    }
+
+    @Operation(summary = "查询关联采购收货明细")
+    @GetMapping("productionMaterialRequest.listReceiptItems")
+    public List<MaterialPurchaseReceiptItemDto> listReceiptItems(
+        @Parameter(description = "物料需求ID") @RequestParam Long id) {
+        return productionMaterialRequestService.listReceiptItems(id);
+    }
+
+    @Operation(summary = "查询关联调拨计划")
+    @GetMapping("productionMaterialRequest.listTransferSchedules")
+    public List<MaterialTransferScheduleDto> listTransferSchedules(
+        @Parameter(description = "物料需求ID") @RequestParam Long id) {
+        return productionMaterialRequestService.listTransferSchedules(id);
     }
 }

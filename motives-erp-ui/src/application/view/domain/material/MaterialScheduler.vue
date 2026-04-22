@@ -275,7 +275,7 @@
               </el-input>
             </el-form-item>
             <el-form-item label="收料工厂">
-              <el-select v-model="transferEditor.data.receiveFactoryId" placeholder="请选择收料工厂" style="width: 100%">
+              <el-select v-model="transferEditor.data.receiveFactoryId" placeholder="请选择收料工厂" clearable>
                 <el-option v-for="factory in receivableFactories" :key="factory.id" :label="factory.name" :value="factory.id" />
               </el-select>
             </el-form-item>
@@ -346,10 +346,11 @@ const transferEditor = useDataEditor<MaterialTransferScheduleDto>();
 const selectedStock = ref<StockDto | null>(null);
 
 const getReceivedQtyInTransferUnit = (row: MaterialTransferScheduleDto) => {
-  if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
+  const receivedQty = row.productionMaterialRequest?.receivedQty;
+  if (!receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }
-  return row.receivedQty / row.material.conversionRate;
+  return receivedQty / row.material.conversionRate;
 };
 
 const queryPurchases = async () => {
@@ -454,11 +455,6 @@ const handleSaveTransfer = async () => {
     Notifier.messageWarning('请输入调拨数量');
     return;
   }
-  if (!transferEditor.data.receiveFactoryId) {
-    Notifier.messageWarning('请选择收料工厂');
-    return;
-  }
-
   try {
     transferEditor.startWriting();
     const transferDto: MaterialTransferScheduleDto = {

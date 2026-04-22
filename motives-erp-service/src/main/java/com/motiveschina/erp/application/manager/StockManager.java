@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
@@ -13,23 +14,18 @@ import com.motiveschina.erp.domain.inventory.transaction.StockTransactionReposit
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-
-import cn.hutool.core.util.NumberUtil;
-
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -202,16 +198,8 @@ public class StockManager {
     /**
      * 确认调拨单
      * <p>
-     * 场景：调拨单确认时，执行所有调拨计划（库存出入库 + 产线物料分配）
-     * <br>
-     * 流程：遍历调拨计划 → 库存出入库 → 产线物料分配
+     * 场景：调拨单确认时，执行所有调拨计划（库存出入库）
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>每条调拨计划必须已关联产线物料需求</li>
-     *   <li>产线物料需求的 receivedQty 累加不超过 purchaseDemandQty</li>
-     * </ul>
      */
     public void confirmStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
@@ -227,28 +215,14 @@ public class StockManager {
                 || schedule.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-
             confirmTransfer(schedule);
-
-            var pmr = schedule.getProductionMaterialRequest();
-            AssertionUtils.must(pmr != null, "调拨计划必须关联产线物料需求");
-
-            var effectiveQty = schedule.getEffectiveQty() != null ? schedule.getEffectiveQty() : BigDecimal.ZERO;
-            var currentReceived = pmr.getReceivedQty() != null ? pmr.getReceivedQty() : BigDecimal.ZERO;
-            var demandQty = pmr.getPurchaseDemandQty() != null ? pmr.getPurchaseDemandQty() : BigDecimal.ZERO;
-
-            AssertionUtils.must(currentReceived.add(effectiveQty).compareTo(demandQty) <= 0,
-                "产线物料需求已收数量超出需求数量");
-
-            pmr.setReceivedQty(currentReceived.add(effectiveQty));
-            productionMaterialRequestRepository.save(pmr);
         }
     }
 
     /**
      * 撤销调拨单
      * <p>
-     * 场景：调拨单撤销时，删除所有出库和入库交易，回滚产线物料需求
+     * 场景：调拨单撤销时，删除所有出库和入库交易，状态变为 ORDER_DRAFT
      * </p>
      */
     public void cancelStockTransferOrder(StockTransferOrder stockTransferOrder) {
@@ -274,16 +248,7 @@ public class StockManager {
         }
 
         for (var schedule : schedules) {
-            if (schedule.getProductionMaterialRequest() != null) {
-                var pmr = schedule.getProductionMaterialRequest();
-                var effectiveQty = schedule.getEffectiveQty() != null ? schedule.getEffectiveQty() : BigDecimal.ZERO;
-                var currentReceived = pmr.getReceivedQty() != null ? pmr.getReceivedQty() : BigDecimal.ZERO;
-                pmr.setReceivedQty(currentReceived.subtract(effectiveQty));
-                productionMaterialRequestRepository.save(pmr);
-                schedule.setProductionMaterialRequest(null);
-            }
-            schedule.setStockTransferOrder(null);
-            schedule.setTransferStatus(MaterialTransferScheduleStatus.ORDER_PENDING);
+            schedule.setTransferStatus(MaterialTransferScheduleStatus.ORDER_DRAFT);
             lockForTransfer(schedule);
         }
 
@@ -455,7 +420,7 @@ public class StockManager {
 
         // 撤销 IN 交易（扣除生成的余料库存）
         List<StockTransaction> inTransactions = stockTransactionRepository.findByDirectionAndBizAndProductionReturn_Id(
-                StockTransactionType.IN, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, returnDoc.getId());
+            StockTransactionType.IN, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, returnDoc.getId());
         for (StockTransaction inTx : inTransactions) {
             var stock = inTx.getStock();
             var rollbackOutTx = StockTransaction.out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, inTx.getChangeQty().abs(), inTx.getBusinessDate());

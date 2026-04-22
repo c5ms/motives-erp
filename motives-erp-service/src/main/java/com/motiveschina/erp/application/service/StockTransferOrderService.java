@@ -7,13 +7,14 @@ import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderStatus;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -43,6 +44,7 @@ public class StockTransferOrderService {
     private final StockTransferOrderConverter stockTransferOrderConverter;
     private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
     private final StockManager stockManager;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Page<StockTransferOrderDto> query(StockTransferOrderQuery query, Pageable pageable) {
@@ -94,22 +96,28 @@ public class StockTransferOrderService {
     @Transactional(readOnly = true)
     public List<MaterialTransferScheduleDto> queryAvailableSchedules(Long orderId) {
         var order = stockTransferOrderRepository.require(orderId);
-        AssertionUtils.must(order.getOriginalFactory() != null && order.getReceiveFactory() != null, "请先设置调拨单的调出工厂和调入工厂");
-        var schedules = materialTransferScheduleRepository.findByStockTransferOrderIsNullAndOriginalFactory_IdAndReceiveFactory_Id(
-            order.getOriginalFactory().getId(), order.getReceiveFactory().getId());
+        AssertionUtils.must(order.getOriginalFactory() != null, "请先设置调拨单的调出工厂");
+        var schedules = materialTransferScheduleRepository.findByStockTransferOrderIsNullAndOriginalFactory_Id(order.getOriginalFactory().getId())
+            .stream()
+            .filter(s -> s.getReceiveFactory() == null || s.getReceiveFactory().getId().equals(order.getReceiveFactory().getId()))
+            .toList();
         return schedules.stream().map(materialTransferScheduleConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public StockTransferOrderDto addItemsFromSchedules(Long orderId, List<Long> scheduleIds) {
         var order = stockTransferOrderRepository.require(orderId);
-        AssertionUtils.must(order.getOriginalFactory() != null && order.getReceiveFactory() != null, "请先设置调拨单的调出工厂和调入工厂");
+        AssertionUtils.must(order.getOriginalFactory() != null, "请先设置调拨单的调出工厂");
+        AssertionUtils.must(order.getReceiveFactory() != null, "请先设置调拨单的调入工厂");
         var schedules = materialTransferScheduleRepository.findAllById(scheduleIds);
         Long orderOutId = order.getOriginalFactory().getId();
         Long orderInId = order.getReceiveFactory().getId();
         for (var s : schedules) {
             AssertionUtils.must(s.getOriginalFactory() != null && s.getOriginalFactory().getId().equals(orderOutId), "调拨计划的调出工厂必须与调拨单一致");
-            AssertionUtils.must(s.getReceiveFactory() != null && s.getReceiveFactory().getId().equals(orderInId), "调拨计划的调入工厂必须与调拨单一致");
+            if (s.getReceiveFactory() == null) {
+                s.setReceiveFactory(order.getReceiveFactory());
+            }
+            AssertionUtils.must(s.getReceiveFactory().getId().equals(orderInId), "调拨计划的调入工厂必须与调拨单一致");
         }
         schedules.forEach(s -> {
             s.setStockTransferOrder(order);
@@ -131,9 +139,9 @@ public class StockTransferOrderService {
     }
 
     /**
-     * 提交调拨单：关联产线物料需求、扣减源库存、置为生效
+     * 提交调拨单：校验产线分配完整性、扣减源库存、置为生效
      * 场景：调拨单确认时执行
-     * 流程：校验状态 → 关联产线物料需求 → 执行出入库 → 更新状态
+     * 流程：校验状态 → 校验产线分配 → 执行出入库 → 更新状态 → 同步物料需求收到数量
      */
     @Transactional(rollbackFor = Exception.class)
     public StockTransferOrderDto confirm(Long orderId, StockTransferOrderConfirmCommand command) {
@@ -142,21 +150,10 @@ public class StockTransferOrderService {
         var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(orderId);
         AssertionUtils.must(!schedules.isEmpty(), "请先添加调拨明细再提交");
 
-        AssertionUtils.must(command != null && command.getScheduleAllocations() != null && !command.getScheduleAllocations().isEmpty(), "调拨单确认必须指定产线物料需求");
-
-        var scheduleMap = schedules.stream()
-            .collect(Collectors.toMap(MaterialTransferSchedule::getId, Function.identity()));
-
-        for (var allocation : command.getScheduleAllocations()) {
-            AssertionUtils.must(allocation.getScheduleId() != null && allocation.getProductionMaterialRequestId() != null, "产线物料需求分配信息不完整");
-            var schedule = scheduleMap.get(allocation.getScheduleId());
-            AssertionUtils.must(schedule != null, "调拨计划不存在：scheduleId=" + allocation.getScheduleId());
-            var pmr = productionMaterialRequestRepository.findById(allocation.getProductionMaterialRequestId()).orElse(null);
-            AssertionUtils.must(pmr != null, "产线物料需求不存在：pmrId=" + allocation.getProductionMaterialRequestId());
-            schedule.setProductionMaterialRequest(pmr);
+        for (var schedule : schedules) {
+            AssertionUtils.must(schedule.getProductionMaterialRequest() != null,
+                "调拨计划 #" + schedule.getId() + " 未分配产线物料需求，请先分配");
         }
-
-        materialTransferScheduleRepository.saveAll(schedules);
 
         stockManager.confirmStockTransferOrder(order);
 
@@ -166,13 +163,15 @@ public class StockTransferOrderService {
         order.setStatus(StockTransferOrderStatus.EFFECTIVE);
         stockTransferOrderRepository.save(order);
 
+        productionManager.syncMaterialRequestReceivedQty(order);
+
         return stockTransferOrderConverter.toDto(order);
     }
 
     /**
-     * 撤销调拨单：回滚库存、回滚产线物料需求、置为已撤销
+     * 撤销调拨单：回滚库存、更新状态、同步物料需求收到数量
      * 场景：调拨单撤销时执行
-     * 流程：回滚出入库和产线物料需求 → 更新状态
+     * 流程：回滚出入库 → 更新状态 → 同步物料需求收到数量
      */
     @Transactional(rollbackFor = Exception.class)
     public StockTransferOrderDto revoke(Long orderId) {
@@ -183,6 +182,9 @@ public class StockTransferOrderService {
 
         order.setStatus(StockTransferOrderStatus.REVOKED);
         stockTransferOrderRepository.save(order);
+
+        productionManager.syncMaterialRequestReceivedQty(order);
+
         return stockTransferOrderConverter.toDto(order);
     }
 }

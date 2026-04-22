@@ -41,7 +41,7 @@ export default {
   onEmpty(label: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <AppTag>{label}</AppTag>;
+        return <AppTag text>{label}</AppTag>;
       } else {
         return <span>{cellValue}</span>;
       }
@@ -65,7 +65,7 @@ export default {
 
   onTrue(label: string, type: 'primary' | 'success' | 'warning' | 'danger' | 'info' = 'info') {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
-      return !!cellValue ? <AppTag type={type}>{label}</AppTag> : null;
+      return !!cellValue ? <AppTag type={type} text>{label}</AppTag> : null;
     };
   },
 

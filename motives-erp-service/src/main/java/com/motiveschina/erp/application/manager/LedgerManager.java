@@ -47,7 +47,7 @@ public class LedgerManager {
                 ledger.syncFromReceiptItem(item);
                 // 入库金额 = 结算数量 × 发票单价
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
-                ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount,  settlement.getSettlementDate(), item);
+                ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
                 ledgerRepository.save(ledger);
             }
         }
@@ -66,7 +66,7 @@ public class LedgerManager {
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
                 ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(ledger -> {
-                    AssertionUtils.must( NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO),  "台账已有出库记录，无法撤销");
+                    AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO), "台账已有出库记录，无法撤销");
                     ledgerRepository.delete(ledger);
                 });
             }

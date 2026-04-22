@@ -34,6 +34,9 @@ public class MaterialPurchaseReceiptItemDto {
     @Schema(description = "收料单批次日期", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDate receiptBatchDate;
 
+    @Schema(description = "收料单状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private String receiptStatus;
+
     @Schema(description = "合同行号")
     private Long contractEntryId;
 

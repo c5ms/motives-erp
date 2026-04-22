@@ -28,6 +28,14 @@ const materialTransferScheduleApi = {
   queryAvailableProductionMaterialRequests(scheduleId: number) {
     return client.get<ProductionMaterialRequestDto[]>(`materialTransferSchedule.queryAvailableProductionMaterialRequests?scheduleId=${scheduleId}`);
   },
+
+  queryAvailableForAllocation(scheduleId: number) {
+    return client.get<ProductionMaterialRequestDto[]>(`materialTransferSchedule.queryAvailableForAllocation?scheduleId=${scheduleId}`);
+  },
+
+  updateProductionMaterialRequest(scheduleId: number, productionMaterialRequestId: number) {
+    return client.post<MaterialTransferScheduleDto>(`materialTransferSchedule.updateProductionMaterialRequest?scheduleId=${scheduleId}&productionMaterialRequestId=${productionMaterialRequestId}`);
+  },
 };
 
 export default materialTransferScheduleApi;

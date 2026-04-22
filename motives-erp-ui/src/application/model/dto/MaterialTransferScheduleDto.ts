@@ -34,10 +34,10 @@ export interface MaterialTransferScheduleDto {
   productionMaterialRequestId?: number;
   productionMaterialRequest?: {
     id: number;
-    scheduleId?: number;
-    factoryId?: number;
-    bulkOrderId?: number;
-    materialId?: number;
+    factory?: Partial<FactoryDto>;
+    bulkOrder?: Partial<BulkOrderDto>;
+    bulkOrderNo?: string;
+    productionDemandQty?: number;
     purchaseDemandQty?: number;
     receivedQty?: number;
   };

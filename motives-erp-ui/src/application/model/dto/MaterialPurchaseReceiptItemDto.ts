@@ -32,6 +32,7 @@ export interface MaterialPurchaseReceiptItemDto {
   receiptId?: number;
   receiptNo?: string;
   receiptBatchDate?: string;
+  receiptStatus?: string;
   contractEntryId?: number;
   materialId?: number;
   material?: Partial<MaterialDto>;

@@ -174,16 +174,63 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
         var schedule = materialTransferScheduleRepository.require(scheduleId);
 
         Long factoryId = schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null;
-        Long materialId = schedule.getMaterial() != null ? schedule.getMaterial().getId() : null;
+        Long bulkMaterialId = schedule.getBulkMaterialId();
         Long bulkOrderId = schedule.getBulkOrderId();
 
-        if (factoryId == null || materialId == null || bulkOrderId == null) {
+        if (factoryId == null || bulkMaterialId == null || bulkOrderId == null) {
             return List.of();
         }
 
-        var requests = productionMaterialRequestRepository.findByFactoryIdAndMaterialIdAndBulkOrderId(
-            factoryId, materialId, bulkOrderId);
+        var requests = productionMaterialRequestRepository.findByFactoryIdAndBulkMaterialIdAndBulkOrderId(
+            factoryId, bulkMaterialId, bulkOrderId);
         return productionMaterialRequestConverter.toDtoList(requests);
+    }
+
+    /**
+     * 查询调拨计划可分配的产线物料需求
+     * 场景：调拨单分配产线时按BOM物料锁定范围
+     * 条件：同一 BOM 物料 + 同一大货订单（不限制工厂）
+     */
+    @Transactional(readOnly = true)
+    public List<ProductionMaterialRequestDto> queryAvailableForAllocation(Long scheduleId) {
+        var schedule = materialTransferScheduleRepository.require(scheduleId);
+
+        Long bulkMaterialId = schedule.getBulkMaterialId();
+        Long bulkOrderId = schedule.getBulkOrderId();
+
+        if (bulkMaterialId == null || bulkOrderId == null) {
+            return List.of();
+        }
+
+        var requests = productionMaterialRequestRepository.findByBulkMaterialIdAndBulkOrderId(bulkMaterialId, bulkOrderId);
+        return productionMaterialRequestConverter.toDtoList(requests);
+    }
+
+    /**
+     * 更新调拨计划的产线物料需求
+     * 场景：调拨单分配产线时使用
+     * 流程：校验状态 → 校验匹配 → 更新产线需求 → 同步收料工厂 → 保存
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialTransferScheduleDto updateProductionMaterialRequest(Long scheduleId, Long pmrId) {
+        var schedule = materialTransferScheduleRepository.require(scheduleId);
+        AssertionUtils.must(schedule.getStockTransferOrder() != null, "调拨计划未关联调拨单");
+        AssertionUtils.must(schedule.getTransferStatus() == MaterialTransferScheduleStatus.ORDER_DRAFT,
+            "只有草稿状态的调拨单可编辑产线需求");
+
+        var pmr = productionMaterialRequestRepository.require(pmrId);
+
+        AssertionUtils.must(
+            Objects.equals(schedule.getBulkMaterialId(), pmr.getBulkMaterial().getId()),
+            "产线物料需求的BOM物料不匹配");
+        AssertionUtils.must(
+            Objects.equals(schedule.getBulkOrderId(), pmr.getBulkOrder().getId()),
+            "产线物料需求的订单不匹配");
+
+        schedule.setProductionMaterialRequest(pmr);
+        schedule.setReceiveFactory(pmr.getFactory());
+
+        return materialTransferScheduleConverter.toDto(materialTransferScheduleRepository.save(schedule));
     }
 
 }

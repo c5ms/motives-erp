@@ -17,20 +17,39 @@
       <el-table-column label="规格" prop="material.specification" width="100" />
       <el-table-column label="颜色" prop="material.color" width="80" />
       <el-table-column label="成分" prop="material.composition" min-width="100" />
-      <el-table-column label="调出工厂" prop="originalFactory.shortName" width="120" />
-      <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="120" />
-      <el-table-column label="产线物料需求" min-width="180" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">
-          {{ row.productionMaterialRequest.bulkOrderNo ?? '-' }} / {{ row.productionMaterialRequest.factory?.shortName ?? '-' }}
-        </span>
-        <span v-else class="text-gray-400">-</span>
+      <el-table-column label="调出工厂" prop="originalFactory.shortName" width="100" />
+      <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="100" />
+      <el-table-column label="产线" width="80" align="center" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.factory?.shortName ?? '-' }}</span>
+        <span v-else class="text-orange-500">未分配</span>
+      </el-table-column>
+      <el-table-column label="生产需求" width="90" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.productionDemandQty ?? 0 }}</span>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column label="采购需求" width="90" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.purchaseDemandQty ?? 0 }}</span>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column label="已收数量" width="90" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.receivedQty ?? 0 }}</span>
+        <span v-else>-</span>
+      </el-table-column>
+      <el-table-column label="待收数量" width="90" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ ((row.productionMaterialRequest.purchaseDemandQty ?? 0) - (row.productionMaterialRequest.receivedQty ?? 0)).toFixed(2) }}</span>
+        <span v-else>-</span>
       </el-table-column>
       <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
+      <el-table-column label="单价" width="100" align="right" v-slot="{ row }">
+        {{ row.unitPrice ?? '-' }} {{ row.currency ?? '' }}
+      </el-table-column>
       <el-table-column label="备注" prop="remark" min-width="120" />
-      <el-table-column v-if="canRemove()" align="center" fixed="right" label="操作" width="90">
+      <el-table-column v-if="canOperate()" align="center" fixed="right" label="操作" width="160">
         <template #default="{ row }">
-          <el-button :icon="Delete" type="danger" @click="handleRemove(row)">移除</el-button>
+          <el-button size="small" type="primary" @click="handleAllocate(row)">
+            {{ row.productionMaterialRequest ? '修改产线' : '分配产线' }}
+          </el-button>
+          <el-button size="small" type="danger" @click="handleRemove(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -54,10 +73,12 @@
         <el-table-column label="规格" prop="material.specification" width="100" />
         <el-table-column label="颜色" prop="material.color" width="80" />
         <el-table-column label="成分" prop="material.composition" min-width="100" />
-        <el-table-column label="调出工厂" prop="originalFactory.shortName" width="120" />
-        <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="120" />
+        <el-table-column label="调出工厂" prop="originalFactory.shortName" width="100" />
+        <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="100" />
         <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
+        <el-table-column label="单价" width="100" align="right" v-slot="{ row }">
+          {{ row.unitPrice ?? '-' }} {{ row.currency ?? '' }}
+        </el-table-column>
         <el-table-column label="备注" prop="remark" min-width="120" />
       </el-table>
       <template #footer>
@@ -70,6 +91,30 @@
         </div>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="showPmrSelector" :close-on-click-modal="false" title="选择产线物料需求" width="1000px" align-center>
+      <div v-if="currentSchedule" class="mb-2 text-gray-600">
+        调拨计划 #{{ currentSchedule.id }} - {{ currentSchedule.material?.invoiceName ?? '-' }}
+        <span class="ml-2">（需求范围：BOM物料 + 大货订单）</span>
+      </div>
+      <el-table :data="pmrList" border empty-text="暂无可选的产线物料需求" highlight-current-row height="300" show-overflow-tooltip
+        :loading="pmrLoading" @current-change="handlePmrSelect">
+        <el-table-column label="工厂" prop="factory.shortName" width="80" />
+        <el-table-column label="大货订单" prop="bulkOrder.no" width="120" />
+        <el-table-column label="生产需求" prop="productionDemandQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
+        <el-table-column label="采购需求" prop="purchaseDemandQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
+        <el-table-column label="已收数量" prop="receivedQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
+        <el-table-column label="待收数量" width="90" align="right" v-slot="{ row }">
+          {{ ((row.purchaseDemandQty ?? 0) - (row.receivedQty ?? 0)).toFixed(2) }}
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <div class="flex gap-2">
+          <el-button @click="showPmrSelector = false">取消</el-button>
+          <el-button :disabled="!selectedPmr" type="primary" :loading="loading.isLoading" @click="handleConfirmPmr">确认分配</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </app-panel>
 </template>
 
@@ -77,7 +122,9 @@
 import { ref, watch } from 'vue';
 import { Delete, List, Plus, Refresh } from '@element-plus/icons-vue';
 import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
+import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
+import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -96,11 +143,18 @@ const emits = defineEmits<{ saved: [] }>();
 const DRAFT = 'DRAFT';
 const canAdd = () => props.orderStatus === DRAFT && !!props.orderId;
 const canRemove = () => props.orderStatus === DRAFT && !!props.orderId;
+const canOperate = () => props.orderStatus === DRAFT && !!props.orderId;
 
 const loading = useLoading();
 const items = ref<MaterialTransferScheduleDto[]>([]);
 const showSelector = ref(false);
 const availableGrid = useDataGrid<MaterialTransferScheduleDto>();
+
+const showPmrSelector = ref(false);
+const pmrList = ref<ProductionMaterialRequestDto[]>([]);
+const pmrLoading = ref(false);
+const currentSchedule = ref<MaterialTransferScheduleDto | null>(null);
+const selectedPmr = ref<ProductionMaterialRequestDto | null>(null);
 
 const loadItems = async () => {
   if (!props.orderId) {
@@ -154,6 +208,47 @@ const handleRemove = async (row: MaterialTransferScheduleDto) => {
     await stockTransferOrderApi.removeItem(props.orderId, row.id);
     Notifier.messageSuccess('已移除');
     await loadItems();
+    emits('saved');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleAllocate = async (row: MaterialTransferScheduleDto) => {
+  if (!row.id) return;
+  currentSchedule.value = row;
+  selectedPmr.value = null;
+  pmrList.value = [];
+  showPmrSelector.value = true;
+
+  try {
+    pmrLoading.value = true;
+    pmrList.value = await materialTransferScheduleApi.queryAvailableForAllocation(row.id) ?? [];
+  } catch {
+    pmrList.value = [];
+  } finally {
+    pmrLoading.value = false;
+  }
+};
+
+const handlePmrSelect = (pmr: ProductionMaterialRequestDto | null) => {
+  selectedPmr.value = pmr;
+};
+
+const handleConfirmPmr = async () => {
+  if (!currentSchedule.value?.id || !selectedPmr.value?.id) return;
+  try {
+    loading.startLoading();
+    const updated = await materialTransferScheduleApi.updateProductionMaterialRequest(
+      currentSchedule.value.id,
+      selectedPmr.value.id
+    );
+    const idx = items.value.findIndex(i => i.id === updated.id);
+    if (idx >= 0) {
+      items.value[idx] = updated;
+    }
+    Notifier.messageSuccess('已分配产线');
+    showPmrSelector.value = false;
     emits('saved');
   } finally {
     loading.finishLoading();
