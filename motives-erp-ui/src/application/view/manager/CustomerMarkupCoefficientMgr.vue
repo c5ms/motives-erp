@@ -38,7 +38,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="editor" title="客户加价系数" width="600px">
+    <app-editor-window :editor="editor" title="客户系数" width="600px">
       <app-editor-view :editor="editor" @save="save">
         <template #buttons>
           <el-button-group>

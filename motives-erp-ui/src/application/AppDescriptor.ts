@@ -194,7 +194,7 @@ export default createApplication({
         {label: "采购费结算", name: SystemPages.material_purchase_settlement_mgr, path: "/MaterialPurchaseSettlementMgr", component: MaterialPurchaseSettlementMgr},
         {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "船务费结算", name: SystemPages.delivery_booking_settlement_mgr, path: "/DeliveryBookingSettlementMgr", component: DeliveryBookingSettlementMgr},
-        {label: "客户加价系数", name: SystemPages.customer_markup_coefficient_mgr, path: "/CustomerMarkupCoefficientMgr", component: CustomerMarkupCoefficientMgr},
+        {label: "客户系数", name: SystemPages.customer_markup_coefficient_mgr, path: "/CustomerMarkupCoefficientMgr", component: CustomerMarkupCoefficientMgr},
         {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
         {label: "成本统计报表", name: SystemPages.bulk_shipment_cost_summary_mgr, path: "/BulkShipmentCostSummaryMgr", component: BulkShipmentCostSummaryMgr},
