@@ -15,13 +15,11 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -172,20 +170,19 @@ public class LedgerManager {
                 if (receiptItem != null) {
                     ledger.setFactory(receiptItem.getReceiveFactory());
                     ledger.setBulkOrder(receiptItem.getBulkOrder());
-                    ledger.setSettledUnitPrice(receiptItem.getSettledUnitPrice());
                     ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
                 }
 
-                ledger.setMarkupCoefficientId(shipment.getMarkupCoefficientId());
+                if (isOverseas && shipment.getAdjustedUnitPrice() != null) {
+                    ledger.setSettledUnitPrice(shipment.getAdjustedUnitPrice());
+                } else if (receiptItem != null) {
+                    ledger.setSettledUnitPrice(receiptItem.getSettledUnitPrice());
+                }
 
                 var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
                 var amount = isOverseas && shipment.getAdjustedAmount() != null
                     ? NumberUtil.nullToZero(shipment.getAdjustedAmount())
                     : NumberUtil.nullToZero(shipment.getTotalAmount());
-
-                if (isOverseas && shipment.getAdjustedAmount() != null && NumberUtil.isGreater(qty, BigDecimal.ZERO)) {
-                    ledger.setAdjustedUnitPrice(shipment.getAdjustedAmount().divide(qty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-                }
 
                 ledger.ledgerShipment(MaterialLedgerBizType.MATERIAL_SHIPMENT, qty, amount, businessDate,
                     booking.getId(), request.getId(), shipment.getId());

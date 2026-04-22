@@ -27,4 +27,13 @@ public class MarkupCoefficientChangeCheckResult {
 
     @Schema(description = "影响的明细数量")
     private Integer affectedCount;
+
+    @Schema(description = "旧汇率（CNY）")
+    private BigDecimal oldExchangeRate;
+
+    @Schema(description = "新汇率（CNY）")
+    private BigDecimal newExchangeRate;
+
+    @Schema(description = "汇率影响的明细数量")
+    private Integer exchangeRateAffectedCount;
 }

@@ -7,11 +7,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MonthlyExchangeRateRepository extends DomainRepository<MonthlyExchangeRate, Long> {
 
     List<MonthlyExchangeRate> findByYearAndMonthOrderByCurrencyAsc(int year, int month);
+
+    Optional<MonthlyExchangeRate> findByYearAndMonthAndCurrency(int year, int month, String currency);
 
     @Query("SELECT COUNT(m) > 0 FROM MonthlyExchangeRate m WHERE m.year = :year AND m.month = :month")
     boolean existsByYearAndMonth(@Param("year") int year, @Param("month") int month);

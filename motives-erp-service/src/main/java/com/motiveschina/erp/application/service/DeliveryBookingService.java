@@ -1,20 +1,20 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.*;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.LedgerManager;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.model.vo.MarkupCoefficientChangeCheckResult;
-import com.motiveschina.erp.application.manager.LedgerManager;
-import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.service.support.*;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
+import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
@@ -38,7 +38,6 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
-import cn.hutool.core.util.NumberUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -204,7 +203,7 @@ public class DeliveryBookingService {
     public MarkupCoefficientChangeCheckResult checkBeforeSubmit(Long id) {
         var booking = deliveryBookingRepository.require(id);
         if (booking.getGoodType() != DeliveryGoodType.MATERIAL || booking.getTradeMode() != DeliveryTradeMode.EXPORT) {
-            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0);
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         return checkCoefficientChange(booking);
     }
@@ -212,24 +211,25 @@ public class DeliveryBookingService {
     private MarkupCoefficientChangeCheckResult checkCoefficientChange(DeliveryBooking booking) {
         var buyer = booking.getBuyer();
         if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
-            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0);
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         var customer = booking.getCustomer();
         if (customer == null) {
-            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0);
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         var businessDate = LocalDate.now();
         var currentCoefficientOpt = customerMarkupCoefficientRepository
             .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
         if (!currentCoefficientOpt.isPresent()) {
-            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0);
+            return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         var currentCoefficient = currentCoefficientOpt.get();
         var currentCoefficientValue = currentCoefficient.getCoefficient();
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
-        int affectedCount = 0;
         BigDecimal oldCoefficientValue = null;
+        int coefficientAffectedCount = 0;
+
         for (var request : requests) {
             var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
             for (var shipment : shipments) {
@@ -238,25 +238,36 @@ public class DeliveryBookingService {
                 if (totalAmount == null || currentCoefficientValue == null) {
                     continue;
                 }
+                if (oldCoefficientValue == null && storedAdjustedAmount != null
+                    && NumberUtil.isGreater(storedAdjustedAmount, BigDecimal.ZERO)) {
+                    oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                }
                 var newAdjustedAmount = totalAmount.divide(currentCoefficientValue, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
-                    affectedCount++;
-                    if (oldCoefficientValue == null && storedAdjustedAmount != null
-                        && NumberUtil.isGreater(storedAdjustedAmount, BigDecimal.ZERO)) {
-                        oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                    }
+                    coefficientAffectedCount++;
                 }
             }
         }
 
-        if (affectedCount > 0) {
-            var message = String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
-                oldCoefficientValue != null ? oldCoefficientValue : BigDecimal.ZERO,
-                currentCoefficientValue != null ? currentCoefficientValue : BigDecimal.ZERO,
-                affectedCount);
-            return new MarkupCoefficientChangeCheckResult(true, message, oldCoefficientValue, currentCoefficientValue, affectedCount);
+        boolean coefficientChanged = oldCoefficientValue != null && currentCoefficientValue != null
+            && oldCoefficientValue.compareTo(currentCoefficientValue) != 0;
+
+        String message = null;
+        if (coefficientChanged && coefficientAffectedCount > 0) {
+            message = String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
+                oldCoefficientValue, currentCoefficientValue, coefficientAffectedCount);
         }
-        return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0);
+
+        return new MarkupCoefficientChangeCheckResult(
+            coefficientChanged && coefficientAffectedCount > 0,
+            message,
+            oldCoefficientValue,
+            currentCoefficientValue,
+            coefficientAffectedCount,
+            null,
+            null,
+            0
+        );
     }
 
     private void validateMarkupCoefficientForOverseasBuyer(DeliveryBooking booking) {
@@ -377,7 +388,7 @@ public class DeliveryBookingService {
         var businessDate = LocalDate.now();
         var coefficientOpt = customerMarkupCoefficientRepository
             .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (!coefficientOpt.isPresent()) {
+        if (coefficientOpt.isEmpty()) {
             return;
         }
         var coefficient = coefficientOpt.get();
@@ -405,7 +416,7 @@ public class DeliveryBookingService {
         var businessDate = LocalDate.now();
         var coefficientOpt = customerMarkupCoefficientRepository
             .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (!coefficientOpt.isPresent()) {
+        if (coefficientOpt.isEmpty()) {
             return;
         }
         var coefficient = coefficientOpt.get();
@@ -416,14 +427,24 @@ public class DeliveryBookingService {
         for (var request : requests) {
             var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
             for (var shipment : shipments) {
-                if (shipment.getTotalAmount() == null) {
+                if (shipment.getTotalAmount() == null || shipment.getShipQuantity() == null
+                    || NumberUtil.isLessOrEqual(shipment.getShipQuantity(), BigDecimal.ZERO)) {
                     continue;
                 }
                 var newAdjustedAmount = shipment.getTotalAmount()
-                    .divide(coefficient.getCoefficient(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    .divide(coefficient.getCoefficient(), 2, RoundingMode.HALF_UP);
+                var newAdjustedUnitPrice = newAdjustedAmount
+                    .divide(shipment.getShipQuantity(), 2, RoundingMode.HALF_UP);
+                BigDecimal newMarkupCoefficient = null;
+                if (shipment.getSettledUnitPrice() != null && NumberUtil.isGreater(shipment.getSettledUnitPrice(), BigDecimal.ZERO)) {
+                    newMarkupCoefficient = newAdjustedUnitPrice.subtract(shipment.getSettledUnitPrice())
+                        .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                }
                 var storedAdjustedAmount = shipment.getAdjustedAmount();
                 if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
                     shipment.setAdjustedAmount(newAdjustedAmount);
+                    shipment.setAdjustedUnitPrice(newAdjustedUnitPrice);
+                    shipment.setMarkupCoefficient(newMarkupCoefficient);
                     shipment.setMarkupCoefficientId(coefficient.getId());
                     materialPurchaseShipmentRepository.save(shipment);
                 }

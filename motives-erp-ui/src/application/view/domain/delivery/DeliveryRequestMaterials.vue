@@ -99,7 +99,21 @@
           />
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="合同单价" prop="contractUnitPrice" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="settledUnitPrice" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加价后单价" width="95">
+        <template #default="{ row }">{{ row.adjustedUnitPrice ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="加价率" width="80">
+        <template #default="{ row }">
+          <span v-if="row.markupCoefficient">{{ (row.markupCoefficient * 100).toFixed(2) }}%</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="合同币种" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" prop="currency"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="totalAmount" width="105"/>
+      <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="cnyExchangeRate" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="人民币总金额" prop="cnyAmount" width="105"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
           <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
