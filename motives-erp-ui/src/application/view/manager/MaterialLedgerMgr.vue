@@ -59,10 +59,30 @@
           </el-table-column>
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="150"/>
           <el-table-column label="开票品名" prop="material.invoiceName" width="200"/>
+          <el-table-column label="合同单价" prop="contractUnitPrice" width="100" align="right"
+            :formatter="appGridFormatter.moneyFromRow((row: MaterialLedgerDto) => row.currency, 2)"/>
           <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right"
             :formatter="appGridFormatter.moneyFromRow((row: MaterialLedgerDto) => row.currency, 2)"/>
           <el-table-column label="开票单价" prop="invoiceUnitPrice" width="100" align="right"
             :formatter="appGridFormatter.moneyFromRow((row: MaterialLedgerDto) => row.currency, 2)"/>
+          <el-table-column label="加价后单价" width="100" align="right">
+            <template #default="{row}">
+              <span v-if="row.isOverseas && row.adjustedUnitPrice">{{ utils.formatter.money(row.adjustedUnitPrice, {currency: row.currency, digits: 2}) }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="加价率" width="80" align="right">
+            <template #default="{row}">
+              <span v-if="row.isOverseas && row.markupCoefficient">{{ (row.markupCoefficient * 100).toFixed(2) }}%</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="出口单价" width="100" align="right">
+            <template #default="{row}">
+              <span v-if="row.isOverseas && row.adjustedUnitPrice">{{ utils.formatter.money(row.adjustedUnitPrice, {currency: row.currency, digits: 2}) }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
           <el-table-column label="入库时间" prop="businessDate" width="100"/>
           <el-table-column label="入账数量" width="100" align="right">
             <template #default="{row}">

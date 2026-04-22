@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
 import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
@@ -16,16 +15,16 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * 台账管理器
@@ -183,6 +182,11 @@ public class LedgerManager {
                 var amount = isOverseas && shipment.getAdjustedAmount() != null
                     ? NumberUtil.nullToZero(shipment.getAdjustedAmount())
                     : NumberUtil.nullToZero(shipment.getTotalAmount());
+
+                if (isOverseas && shipment.getAdjustedAmount() != null && NumberUtil.isGreater(qty, BigDecimal.ZERO)) {
+                    ledger.setAdjustedUnitPrice(shipment.getAdjustedAmount().divide(qty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                }
+
                 ledger.ledgerShipment(MaterialLedgerBizType.MATERIAL_SHIPMENT, qty, amount, businessDate,
                     booking.getId(), request.getId(), shipment.getId());
                 ledgerRepository.save(ledger);

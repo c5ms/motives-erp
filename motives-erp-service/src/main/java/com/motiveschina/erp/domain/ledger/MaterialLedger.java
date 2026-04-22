@@ -97,6 +97,9 @@ public class MaterialLedger extends AbstractDomainRoot {
     @Column(name = "is_overseas")
     private Boolean isOverseas;
 
+    @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractUnitPrice;
+
     @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledUnitPrice;
 
@@ -157,6 +160,7 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.style = item.getStyle();
         this.bulkOrder = item.getBulkOrder();
         this.settledUnitPrice = item.getSettledUnitPrice();
+        this.contractUnitPrice = item.getContractUnitPrice();
         this.invoiceUnitPrice = item.getInvoiceUnitPrice();
         this.currency = item.getReceipt() != null && item.getReceipt().getContract() != null 
             ? item.getReceipt().getContract().getCurrency() 

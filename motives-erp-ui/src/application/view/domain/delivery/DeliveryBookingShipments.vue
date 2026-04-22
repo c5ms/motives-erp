@@ -249,8 +249,8 @@
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="shipment.totalGrossWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="shipment.totalNetWeight" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="shipment.totalVolume" width="90"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="shipment.totalAmount" width="95"/>
-      <el-table-column align="right" label="加价后总金额" width="105">
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="shipment.totalAmount" width="95" fixed="right"/>
+      <el-table-column align="right" label="加价后总金额" width="105" fixed="right">
         <template #default="{ row }">
           <span v-if="row.shipment.adjustedAmount != null">{{ utils.formatter.number(row.shipment.adjustedAmount, {digits: 2}) }}</span>
           <span v-else-if="isOverseasBooking">--</span>

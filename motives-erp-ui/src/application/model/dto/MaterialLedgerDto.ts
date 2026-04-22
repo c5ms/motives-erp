@@ -33,8 +33,11 @@ export interface MaterialLedgerDto {
   contract?: { id?: number; no?: string }
   buyer?: { id?: number; name?: string; shortName?: string }
   businessDate?: string
+  contractUnitPrice?: number
   settledUnitPrice?: number
   invoiceUnitPrice?: number
+  adjustedUnitPrice?: number
+  markupCoefficient?: number
   currency?: string
   inQty?: number
   inAmount?: number

@@ -1,14 +1,11 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerDirection;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -43,8 +40,11 @@ public class MaterialLedgerDto {
 
     private LocalDate businessDate;
 
+    private BigDecimal contractUnitPrice;
     private BigDecimal settledUnitPrice;
     private BigDecimal invoiceUnitPrice;
+    private BigDecimal adjustedUnitPrice;
+    private BigDecimal markupCoefficient;
     private String currency;
     private BigDecimal inQty;
     private BigDecimal inAmount;
