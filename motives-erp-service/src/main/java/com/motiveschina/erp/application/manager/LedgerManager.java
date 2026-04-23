@@ -170,7 +170,7 @@ public class LedgerManager {
                 if (receiptItem != null) {
                     ledger.setFactory(receiptItem.getReceiveFactory());
                     ledger.setBulkOrder(receiptItem.getBulkOrder());
-                    ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
+//                    ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
                 }
 
                 if (isOverseas && shipment.getAdjustedUnitPrice() != null) {
