@@ -83,6 +83,9 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exchangeRate;
 
+    @Column(name = "cny_exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal cnyExchangeRate;
+
     @Column(name = "currency", length = 20)
     private String currency;
 

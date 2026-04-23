@@ -25,6 +25,7 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRep
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -386,12 +387,15 @@ public class DeliveryRequestService {
             shipment.setCurrency(contract != null ? contract.getCurrency() : null);
             shipment.setContractUnitPrice(item.getContractUnitPrice());
             shipment.setSettledUnitPrice(item.getSettledUnitPrice());
+            var yearMonth = YearMonth.now();
             if (contract != null && contract.getCurrency() != null) {
-                var yearMonth = YearMonth.now();
                 var rateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
                     yearMonth.getYear(), yearMonth.getMonthValue(), contract.getCurrency());
                 rateOpt.ifPresent(monthlyExchangeRate -> shipment.setExchangeRate(monthlyExchangeRate.getRate()));
             }
+            var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
+                yearMonth.getYear(), yearMonth.getMonthValue(), Currency.CNY);
+            cnyRateOpt.ifPresent(monthlyExchangeRate -> shipment.setCnyExchangeRate(monthlyExchangeRate.getRate()));
             shipment.tidy();
 
             var customer = request.getCustomer();

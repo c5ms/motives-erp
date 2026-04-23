@@ -85,7 +85,10 @@ public class MaterialPurchaseShipmentConverter {
         YearMonth ym = YearMonth.now();
         var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
             ym.getYear(), ym.getMonthValue(), Currency.CNY);
-        if (cnyRateOpt.isPresent() && cnyRateOpt.get().getRate() != null) {
+
+        if (shipment.getCnyExchangeRate() != null) {
+            dto.setCnyExchangeRate(shipment.getCnyExchangeRate());
+        } else if (cnyRateOpt.isPresent() && cnyRateOpt.get().getRate() != null) {
             dto.setCnyExchangeRate(cnyRateOpt.get().getRate());
         }
 

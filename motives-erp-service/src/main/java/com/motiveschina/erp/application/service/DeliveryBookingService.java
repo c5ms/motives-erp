@@ -27,8 +27,11 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
+import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
@@ -55,8 +58,11 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -94,6 +100,7 @@ public class DeliveryBookingService {
     private final DeclarationElementConverter declarationElementConverter;
     private final CusDeclareGoodConverter cusDeclareGoodConverter;
     private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
+    private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -220,7 +227,7 @@ public class DeliveryBookingService {
         var businessDate = LocalDate.now();
         var currentCoefficientOpt = customerMarkupCoefficientRepository
             .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (!currentCoefficientOpt.isPresent()) {
+        if (currentCoefficientOpt.isEmpty()) {
             return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         var currentCoefficient = currentCoefficientOpt.get();
@@ -240,33 +247,68 @@ public class DeliveryBookingService {
                 }
                 if (oldCoefficientValue == null && storedAdjustedAmount != null
                     && NumberUtil.isGreater(storedAdjustedAmount, BigDecimal.ZERO)) {
-                    oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, 4, RoundingMode.HALF_UP);
                 }
-                var newAdjustedAmount = totalAmount.divide(currentCoefficientValue, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                var newAdjustedAmount = totalAmount.divide(currentCoefficientValue, 4, RoundingMode.HALF_UP);
                 if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
                     coefficientAffectedCount++;
                 }
             }
         }
 
-        boolean coefficientChanged = oldCoefficientValue != null && currentCoefficientValue != null
-            && oldCoefficientValue.compareTo(currentCoefficientValue) != 0;
+        boolean coefficientChanged = oldCoefficientValue != null && oldCoefficientValue.stripTrailingZeros().compareTo(currentCoefficientValue.stripTrailingZeros()) != 0;
 
-        String message = null;
-        if (coefficientChanged && coefficientAffectedCount > 0) {
-            message = String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
-                oldCoefficientValue, currentCoefficientValue, coefficientAffectedCount);
+        YearMonth ym = YearMonth.now();
+        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
+            ym.getYear(), ym.getMonthValue(), Currency.CNY);
+        BigDecimal newCnyExchangeRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
+        AtomicReference<BigDecimal> oldCnyExchangeRate = new AtomicReference<>();
+        AtomicInteger exchangeRateAffectedCount = new AtomicInteger();
+
+        var materialPurchaseShipmentList = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+        Map<Long, List<MaterialPurchaseShipment>> shipmentByRequestIdMap = materialPurchaseShipmentList.stream().collect(Collectors.groupingBy(MaterialPurchaseShipment::getDeliveryRequestId));
+        shipmentByRequestIdMap.forEach((key, value) -> value.forEach(shipment -> {
+            var storedCnyRate = shipment.getCnyExchangeRate();
+            if (storedCnyRate != null && NumberUtil.isGreater(storedCnyRate, BigDecimal.ZERO)) {
+                oldCnyExchangeRate.set(storedCnyRate);
+            }
+        }));
+        boolean exchangeRateChanged = oldCnyExchangeRate.get() != null && newCnyExchangeRate != null
+            && oldCnyExchangeRate.get().compareTo(newCnyExchangeRate) != 0;
+
+
+        if (exchangeRateChanged) {
+            shipmentByRequestIdMap.forEach((key, value) -> value.forEach(shipment -> {
+                if (shipment.getCnyExchangeRate() != null && shipment.getCnyExchangeRate().compareTo(newCnyExchangeRate) != 0) {
+                    exchangeRateAffectedCount.getAndIncrement();
+                }
+            }));
+
         }
 
+        StringBuilder messageBuilder = new StringBuilder();
+        if (coefficientChanged && coefficientAffectedCount > 0) {
+            messageBuilder.append(String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
+                oldCoefficientValue, currentCoefficientValue, coefficientAffectedCount));
+        }
+        if (exchangeRateChanged && exchangeRateAffectedCount.get() > 0) {
+            if (!messageBuilder.isEmpty()) {
+                messageBuilder.append("\n");
+            }
+            messageBuilder.append(String.format("汇率已从 %.4f 变更为 %.4f，将按新汇率重新计算 %d 条明细的人民币总金额",
+                oldCnyExchangeRate.get(), newCnyExchangeRate, exchangeRateAffectedCount.get()));
+        }
+
+        boolean needConfirm = !messageBuilder.isEmpty();
         return new MarkupCoefficientChangeCheckResult(
-            coefficientChanged && coefficientAffectedCount > 0,
-            message,
+            needConfirm,
+            needConfirm ? messageBuilder.toString() : null,
             oldCoefficientValue,
             currentCoefficientValue,
             coefficientAffectedCount,
-            null,
-            null,
-            0
+            oldCnyExchangeRate.get(),
+            newCnyExchangeRate,
+            exchangeRateAffectedCount.get()
         );
     }
 
@@ -423,6 +465,12 @@ public class DeliveryBookingService {
         if (coefficient.getCoefficient() == null) {
             return;
         }
+
+        YearMonth ym = YearMonth.now();
+        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
+            ym.getYear(), ym.getMonthValue(), Currency.CNY);
+        BigDecimal currentCnyRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
+
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         for (var request : requests) {
             var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
@@ -441,11 +489,22 @@ public class DeliveryBookingService {
                         .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 }
                 var storedAdjustedAmount = shipment.getAdjustedAmount();
+                boolean needSave = false;
                 if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
                     shipment.setAdjustedAmount(newAdjustedAmount);
                     shipment.setAdjustedUnitPrice(newAdjustedUnitPrice);
                     shipment.setMarkupCoefficient(newMarkupCoefficient);
                     shipment.setMarkupCoefficientId(coefficient.getId());
+                    needSave = true;
+                }
+                if (currentCnyRate != null) {
+                    var storedCnyRate = shipment.getCnyExchangeRate();
+                    if (storedCnyRate == null || storedCnyRate.compareTo(currentCnyRate) != 0) {
+                        shipment.setCnyExchangeRate(currentCnyRate);
+                        needSave = true;
+                    }
+                }
+                if (needSave) {
                     materialPurchaseShipmentRepository.save(shipment);
                 }
             }
@@ -1837,8 +1896,8 @@ public class DeliveryBookingService {
             String declarationElement = good.getDeclarationElement();
             if (declarationElement != null && !declarationElement.isBlank()) {
                 String[] elements = declarationElement.split("\n");
-                for (int j = 0; j < elements.length; j++) {
-                    String element = elements[j].trim();
+                for (String s : elements) {
+                    String element = s.trim();
                     if (!element.isEmpty()) {
                         setCellValue(sheet, currentRow, 1, element.split(";")[0] + ";");
                         String[] parts = element.split(";");
