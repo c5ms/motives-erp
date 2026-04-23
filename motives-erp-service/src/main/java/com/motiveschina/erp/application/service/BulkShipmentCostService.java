@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
 import com.motiveschina.erp.application.model.command.BulkShipmentCustomsTaxRateCommand;
@@ -16,9 +17,17 @@ import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetailRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFee;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFeeRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
 import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
+import com.motiveschina.erp.domain.bulk.cost.FeeTypeCate;
+import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.financial.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.OtherFeeStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
@@ -73,6 +82,9 @@ public class BulkShipmentCostService {
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
     private final DictionaryReader dictionaryReader;
+    private final OtherFeeRepository otherFeeRepository;
+    private final BulkShipmentCostOtherFeeRepository costOtherFeeRepository;
+    private final GarmentInvoiceCounterpartService garmentInvoiceCounterpartService;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -288,6 +300,10 @@ public class BulkShipmentCostService {
 
         costCalculator.generateSummary(cost);
 
+        for (var shipment : shipments) {
+            garmentInvoiceCounterpartService.autoCreateIfNeeded(shipment);
+        }
+
         return converter.toDto(cost);
     }
 
@@ -297,6 +313,11 @@ public class BulkShipmentCostService {
             .orElseThrow(() -> BusinessException.of("成本单不存在"));
 
         AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE, "只有生效可撤销");
+
+        var shipments = shipmentRepository.findByShipmentCost_Id(id);
+        for (var shipment : shipments) {
+            garmentInvoiceCounterpartService.checkAndDeleteDraftCounterpart(shipment);
+        }
 
         costCalculator.revokeShipmentCost(cost.getMaterialCosts());
 
@@ -533,9 +554,9 @@ public class BulkShipmentCostService {
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
                     if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
                         BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                        mc.setConsumeAmountUsd(amount.divide(divisor.multiply(rate), 2, RoundingMode.HALF_UP));
+                        mc.setConsumeAmountUsd(amount.divide(divisor.multiply(rate), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
                     } else {
-                        mc.setConsumeAmountUsd(amount.divide(rate, 2, RoundingMode.HALF_UP));
+                        mc.setConsumeAmountUsd(amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
                     }
                 } else {
                     mc.setConsumeAmountUsd(BigDecimal.ZERO);
@@ -543,7 +564,7 @@ public class BulkShipmentCostService {
             } else {
                 var rate = rateMap.get(currency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-                    mc.setConsumeAmountUsd(amount.divide(rate, 2, RoundingMode.HALF_UP));
+                    mc.setConsumeAmountUsd(amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
                 } else {
                     mc.setConsumeAmountUsd(BigDecimal.ZERO);
                 }
@@ -584,9 +605,9 @@ public class BulkShipmentCostService {
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
                     if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
                         BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                        processingCostUsd = processingCost.divide(divisor.multiply(rate), 2, RoundingMode.HALF_UP);
+                        processingCostUsd = processingCost.divide(divisor.multiply(rate), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                     } else {
-                        processingCostUsd = processingCost.divide(rate, 2, RoundingMode.HALF_UP);
+                        processingCostUsd = processingCost.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                     }
                 } else {
                     processingCostUsd = BigDecimal.ZERO;
@@ -594,7 +615,7 @@ public class BulkShipmentCostService {
             } else if (processingCurrency != null) {
                 var rate = rateMap.get(processingCurrency);
                 processingCostUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                    ? processingCost.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                    ? processingCost.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             } else {
                 processingCostUsd = BigDecimal.ZERO;
             }
@@ -628,9 +649,9 @@ public class BulkShipmentCostService {
                     usdAmount = originalAmount;
                 } else if (Currency.CNY.equals(currency)) {
                     usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
-                        ? originalAmount.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                        ? originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
                 } else {
-                    usdAmount = originalAmount.divide(rate, 2, RoundingMode.HALF_UP);
+                    usdAmount = originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 }
 
                 detail.setRate(rate);
@@ -695,9 +716,9 @@ private void generateShippingCostDetails(BulkShipmentCost cost, List<BulkShipmen
                 usdAmount = originalAmount;
             } else if (Currency.CNY.equals(currency)) {
                 usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
-                    ? originalAmount.divide(rate, 2, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                    ? originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
             } else {
-                usdAmount = originalAmount.divide(rate, 2, RoundingMode.HALF_UP);
+                usdAmount = originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
             }
 
             var detail = new BulkShipmentCostDetail();
@@ -846,7 +867,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
         } else {
             var rate = rateMap.get(baseCurrency);
             if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-                cost.setForeignExchangeAmount(totalOriginalAmount.divide(rate, 2, RoundingMode.HALF_UP));
+                cost.setForeignExchangeAmount(totalOriginalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
             } else {
                 cost.setForeignExchangeAmount(BigDecimal.ZERO);
             }
@@ -858,6 +879,19 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
         return dictionaryReader.getEntry(SystemConstants.DICTIONARY_FEE_TYPE, feeType)
             .map(entry -> entry.getAttribute("cate"))
             .orElse(null);
+    }
+
+    private FeeTypeCate getFeeTypeCateEnum(String feeType) {
+        if (StringUtils.isBlank(feeType)) return null;
+        var cate = dictionaryReader.getEntry(SystemConstants.DICTIONARY_FEE_TYPE, feeType)
+            .map(entry -> entry.getAttribute("cate"))
+            .orElse(null);
+        if (StringUtils.isBlank(cate)) return null;
+        try {
+            return FeeTypeCate.valueOf(cate);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private void saveShipments(List<BulkShipment> shipments) {
@@ -985,7 +1019,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
             .filter(mc -> mc.getReceiptItem() != null)
             .collect(Collectors.groupingBy(mc -> mc.getReceiptItem().getId()));
 
-        // 8. 分摊计算
+        // 8. 分摊计算（每条费用分摊记录单独处理，不合并）
         for (var entry : mcByReceiptItem.entrySet()) {
             var receiptItemId = entry.getKey();
             var materialCosts = entry.getValue();
@@ -1005,8 +1039,12 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
                 continue;
             }
 
-            // 按费用类型分别处理
-            Map<String, List<DeliveryBookingFeeAllocation>> feeAllocationsByType = new HashMap<>();
+            // 判断是否包含末次出货
+            boolean hasFinalShipment = materialCosts.stream()
+                .anyMatch(mc -> mc.getBulkShipment() != null 
+                    && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal()));
+
+            // 遍历每条费用分摊记录，单独进行二次分摊
             for (var shipment : relatedShipments) {
                 var shipmentAllocations = allocationsByShipment.get(shipment.getId());
                 if (shipmentAllocations == null) continue;
@@ -1015,101 +1053,85 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
                     var fee = allocation.getDeliveryBookingFee();
                     if (fee == null) continue;
 
-                    feeAllocationsByType.computeIfAbsent(fee.getFeeType(), k -> new ArrayList<>())
-                        .add(allocation);
-                }
-            }
+                    var feeType = fee.getFeeType();
+                    var sourceCurrency = allocation.getCurrency();
+                    var totalFeeOriginal = allocation.getAllocatedAmount() != null 
+                        ? allocation.getAllocatedAmount() : BigDecimal.ZERO;
 
-            // 判断是否包含末次出货
-            boolean hasFinalShipment = materialCosts.stream()
-                .anyMatch(mc -> mc.getBulkShipment() != null 
-                    && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal()));
-
-            // 按费用类型分摊
-            for (var feeEntry : feeAllocationsByType.entrySet()) {
-                var feeType = feeEntry.getKey();
-                var feeAllocations = feeEntry.getValue();
-
-                // 该费用类型的原币总金额
-                BigDecimal totalFeeOriginal = feeAllocations.stream()
-                    .map(a -> a.getAllocatedAmount() != null ? a.getAllocatedAmount() : BigDecimal.ZERO)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                var sourceCurrency = feeAllocations.get(0).getCurrency();
-
-                if (totalFeeOriginal.compareTo(BigDecimal.ZERO) <= 0) {
-                    continue;
-                }
-
-                // 计算原币总金额对应的美元金额（用于汇总）
-                BigDecimal totalFeeUsd;
-                if (Currency.USD.equals(sourceCurrency)) {
-                    totalFeeUsd = totalFeeOriginal;
-                } else {
-                    var rate = rateMap.getOrDefault(sourceCurrency, BigDecimal.ONE);
-                    if (rate.compareTo(BigDecimal.ZERO) > 0) {
-                        totalFeeUsd = totalFeeOriginal.divide(rate, 2, RoundingMode.HALF_UP);
-                    } else {
-                        totalFeeUsd = BigDecimal.ZERO;
-                    }
-                }
-
-                BigDecimal allocatedOriginalSum = BigDecimal.ZERO;
-
-                for (int i = 0; i < materialCosts.size(); i++) {
-                    var mc = materialCosts.get(i);
-                    var isFinal = mc.getBulkShipment() != null 
-                        && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal());
-
-                    BigDecimal consumeLedgerQty = mc.getLedgerQty() != null ? mc.getLedgerQty() : BigDecimal.ZERO;
-                    BigDecimal allocatedOriginal;
-
-                    if (hasFinalShipment && isFinal) {
-                        // 末次出货：取剩余原币金额
-                        allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
-                    } else if (i == materialCosts.size() - 1) {
-                        // 最后一条（普通模式）：取剩余原币金额
-                        allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
-                    } else {
-                        // 按比例计算原币金额
-                        BigDecimal ratio = consumeLedgerQty.divide(totalShipmentQty, 6, RoundingMode.HALF_UP);
-                        allocatedOriginal = totalFeeOriginal.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
-                        allocatedOriginalSum = allocatedOriginalSum.add(allocatedOriginal);
+                    if (totalFeeOriginal.compareTo(BigDecimal.ZERO) <= 0) {
+                        continue;
                     }
 
-                    // 从原币金额转换美元金额
-                    BigDecimal allocatedUsd;
+                    // 计算原币金额对应的美元金额
+                    BigDecimal totalFeeUsd;
                     if (Currency.USD.equals(sourceCurrency)) {
-                        allocatedUsd = allocatedOriginal;
+                        totalFeeUsd = totalFeeOriginal;
                     } else {
                         var rate = rateMap.getOrDefault(sourceCurrency, BigDecimal.ONE);
                         if (rate.compareTo(BigDecimal.ZERO) > 0) {
-                            allocatedUsd = allocatedOriginal.divide(rate, 2, RoundingMode.HALF_UP);
+                            totalFeeUsd = totalFeeOriginal.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                         } else {
-                            allocatedUsd = BigDecimal.ZERO;
+                            totalFeeUsd = BigDecimal.ZERO;
                         }
                     }
 
-                    // 创建费用明细
-                    var freight = new BulkMaterialCostFreight();
-                    freight.setMaterialCost(mc);
-                    freight.setMaterialPurchaseShipment(feeAllocations.get(0).getMaterialPurchaseShipment());
-                    freight.setDeliveryBookingFeeId(feeAllocations.get(0).getDeliveryBookingFeeId());
-                    freight.setFeeType(feeType);
+                    BigDecimal allocatedOriginalSum = BigDecimal.ZERO;
 
-                    freight.setCurrency(sourceCurrency);
-                    freight.setAllocatedAmountOriginal(allocatedOriginal);
-                    freight.setAllocatedAmountUsd(allocatedUsd);
+                    for (int i = 0; i < materialCosts.size(); i++) {
+                        var mc = materialCosts.get(i);
+                        var isFinal = mc.getBulkShipment() != null 
+                            && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal());
 
-                    var fee = feeAllocations.get(0).getDeliveryBookingFee();
-                    if (fee != null && fee.getCompany() != null) {
-                        freight.setPayer(fee.getCompany());
-                        freight.setPayerName(fee.getCompany().getShortName() != null
-                            ? fee.getCompany().getShortName()
-                            : fee.getCompany().getName());
+                        BigDecimal consumeLedgerQty = mc.getLedgerQty() != null ? mc.getLedgerQty() : BigDecimal.ZERO;
+                        BigDecimal allocatedOriginal;
+
+                        if (hasFinalShipment && isFinal) {
+                            // 末次出货：取剩余原币金额
+                            allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
+                        } else if (i == materialCosts.size() - 1) {
+                            // 最后一条（普通模式）：取剩余原币金额
+                            allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
+                        } else {
+                            // 按比例计算原币金额
+                            BigDecimal ratio = consumeLedgerQty.divide(totalShipmentQty, 6, RoundingMode.HALF_UP);
+                            allocatedOriginal = totalFeeOriginal.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                            allocatedOriginalSum = allocatedOriginalSum.add(allocatedOriginal);
+                        }
+
+                        // 从原币金额转换美元金额
+                        BigDecimal allocatedUsd;
+                        if (Currency.USD.equals(sourceCurrency)) {
+                            allocatedUsd = allocatedOriginal;
+                        } else {
+                            var rate = rateMap.getOrDefault(sourceCurrency, BigDecimal.ONE);
+                            if (rate.compareTo(BigDecimal.ZERO) > 0) {
+                                allocatedUsd = allocatedOriginal.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                            } else {
+                                allocatedUsd = BigDecimal.ZERO;
+                            }
+                        }
+
+                        // 创建费用明细
+                        var freight = new BulkMaterialCostFreight();
+                        freight.setMaterialCost(mc);
+                        freight.setMaterialPurchaseShipment(allocation.getMaterialPurchaseShipment());
+                        freight.setDeliveryBookingFeeId(allocation.getDeliveryBookingFeeId());
+                        freight.setFeeType(feeType);
+                        freight.setFeeTypeCate(getFeeTypeCateEnum(feeType));
+
+                        freight.setCurrency(sourceCurrency);
+                        freight.setAllocatedAmountOriginal(allocatedOriginal);
+                        freight.setAllocatedAmountUsd(allocatedUsd);
+
+                        if (fee.getCompany() != null) {
+                            freight.setPayer(fee.getCompany());
+                            freight.setPayerName(fee.getCompany().getShortName() != null
+                                ? fee.getCompany().getShortName()
+                                : fee.getCompany().getName());
+                        }
+
+                        mc.getFreightCosts().add(freight);
                     }
-
-                    mc.getFreightCosts().add(freight);
                 }
             }
         }
@@ -1158,6 +1180,151 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
             return amount;
         }
 
-        return amount.divide(rate, 2, RoundingMode.HALF_UP);
+        return amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OtherFeeSimpleDto> listAvailableOtherFees(Long costId) {
+        var cost = costRepository.require(costId);
+        return otherFeeRepository.findAll().stream()
+            .filter(f -> f.getStatus() == OtherFeeStatus.SUBMITTED)
+            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED)
+            .map(f -> {
+                var dto = new OtherFeeSimpleDto();
+                dto.setId(f.getId());
+                dto.setNo(f.getNo() != null ? f.getNo().toString() : null);
+                dto.setFeeType(f.getFeeType());
+                dto.setAmount(f.getAmount());
+                dto.setCurrency(f.getCurrency());
+                dto.setRemark(f.getRemark());
+                if (f.getPayerCompany() != null) {
+                    dto.setPayerCompanyId(f.getPayerCompany().getId());
+                    dto.setPayerCompanyName(f.getPayerCompany().getShortName() != null 
+                        ? f.getPayerCompany().getShortName() 
+                        : f.getPayerCompany().getName());
+                }
+                dto.setPayeeType(f.getPayeeType());
+                dto.setPayeeId(getPayeeIdFromOtherFee(f));
+                dto.setPayeeName(getPayeeNameFromOtherFee(f));
+                return dto;
+            })
+            .toList();
+    }
+
+    private Long getPayeeIdFromOtherFee(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER) return fee.getSupplier() != null ? fee.getSupplier().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FACTORY) return fee.getFactory() != null ? fee.getFactory().getId() : null;
+        if (fee.getPayeeType() == PayeeType.CUSTOMER) return fee.getCustomer() != null ? fee.getCustomer().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FORWARDER) return fee.getForwarder() != null ? fee.getForwarder().getId() : null;
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY) return fee.getThirdPartyCompany() != null ? fee.getThirdPartyCompany().getId() : null;
+        return null;
+    }
+
+    private String getPayeeNameFromOtherFee(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER && fee.getSupplier() != null) {
+            return fee.getSupplier().getShortName() != null ? fee.getSupplier().getShortName() : fee.getSupplier().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FACTORY && fee.getFactory() != null) {
+            return fee.getFactory().getShortName() != null ? fee.getFactory().getShortName() : fee.getFactory().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.CUSTOMER && fee.getCustomer() != null) {
+            return fee.getCustomer().getShortName() != null ? fee.getCustomer().getShortName() : fee.getCustomer().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FORWARDER && fee.getForwarder() != null) {
+            return fee.getForwarder().getShortName() != null ? fee.getForwarder().getShortName() : fee.getForwarder().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY && fee.getThirdPartyCompany() != null) {
+            return fee.getThirdPartyCompany().getShortName() != null ? fee.getThirdPartyCompany().getShortName() : fee.getThirdPartyCompany().getName();
+        }
+        return null;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto linkOtherFee(Long costId, Long otherFeeId) {
+        var cost = costRepository.require(costId);
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
+
+        var otherFee = otherFeeRepository.require(otherFeeId);
+        AssertionUtils.must(otherFee.getStatus() == OtherFeeStatus.SUBMITTED, "费用未提交，无法关联");
+        AssertionUtils.must(otherFee.getCostStatus() == null || otherFee.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED,
+            "费用已关联其他成本单");
+
+        var amountUsd = calculateOtherFeeAmountUsd(otherFee, cost);
+
+        var link = new BulkShipmentCostOtherFee();
+        link.setCost(cost);
+        link.setOtherFee(otherFee);
+        link.setAmountUsd(amountUsd);
+        costOtherFeeRepository.save(link);
+
+        otherFee.setCostId(cost.getId());
+        otherFee.setCostStatus(OtherFeeCostStatus.IN_PROGRESS);
+        otherFeeRepository.save(otherFee);
+
+        recalculateOtherCostAndAllocate(cost);
+
+        return converter.toDto(cost);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto unlinkOtherFee(Long costId, Long otherFeeId) {
+        var cost = costRepository.require(costId);
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可编辑");
+
+        var link = costOtherFeeRepository.findByCostId(costId).stream()
+            .filter(l -> l.getOtherFee().getId().equals(otherFeeId))
+            .findFirst()
+            .orElseThrow(() -> BusinessException.of("费用未关联此成本单"));
+
+        var otherFee = link.getOtherFee();
+        costOtherFeeRepository.delete(link);
+
+        otherFee.setCostId(null);
+        otherFee.setCostStatus(OtherFeeCostStatus.NOT_INCLUDED);
+        otherFeeRepository.save(otherFee);
+
+        recalculateOtherCostAndAllocate(cost);
+
+        return converter.toDto(cost);
+    }
+
+    private void recalculateOtherCostAndAllocate(BulkShipmentCost cost) {
+        var otherCost = calculateOtherFeeTotalUsd(cost.getId());
+        cost.setOtherCost(otherCost);
+
+        var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
+        cost.allocateCostsToShipments(shipments);
+        cost.calculateUsdTotals();
+        cost.calculateProfit();
+
+        costRepository.save(cost);
+        shipmentRepository.saveAll(shipments);
+    }
+
+    private BigDecimal calculateOtherFeeTotalUsd(Long costId) {
+        var links = costOtherFeeRepository.findByCostId(costId);
+        if (links.isEmpty()) return BigDecimal.ZERO;
+
+        return links.stream()
+            .map(link -> link.getAmountUsd() != null ? link.getAmountUsd() : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal calculateOtherFeeAmountUsd(OtherFee otherFee, BulkShipmentCost cost) {
+        var amount = otherFee.getAmount() != null ? otherFee.getAmount() : BigDecimal.ZERO;
+        var currency = otherFee.getCurrency();
+
+        if ("USD".equals(currency)) {
+            return amount.setScale(3, RoundingMode.HALF_UP);
+        }
+
+        var rateMap = cost.getRateMap();
+        var rate = rateMap.get(currency);
+        if (rate == null || rate.compareTo(BigDecimal.ZERO) <= 0) {
+            throw BusinessException.of("未找到币种[" + currency + "]的汇率，请先配置汇率列表");
+        }
+
+        return amount.divide(rate, 8, RoundingMode.HALF_UP).setScale(3, RoundingMode.HALF_UP);
     }
 }

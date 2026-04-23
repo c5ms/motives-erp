@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -166,6 +167,7 @@ public class OtherFeeService {
         var entity = otherFeeRepository.require(id);
         AssertionUtils.must(entity.getStatus() == OtherFeeStatus.DRAFT, "只有草稿可提交");
         entity.setStatus(OtherFeeStatus.SUBMITTED);
+        entity.setCostStatus(OtherFeeCostStatus.NOT_INCLUDED);
         otherFeeRepository.save(entity);
         return converter.toDto(entity);
     }

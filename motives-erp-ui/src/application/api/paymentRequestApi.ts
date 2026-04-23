@@ -9,6 +9,7 @@ import type { ProductionContractDto } from "@/application/model/dto/ProductionCo
 import type { PaymentRequestContractAdvanceGroupDto } from "@/application/model/dto/PaymentRequestContractAdvanceGroupDto";
 import type { LogisticsBillRequestDto } from "@/application/model/dto/LogisticsBillRequestDto";
 import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
+import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
 import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
 
 const paymentRequestApi = {
@@ -20,10 +21,12 @@ const paymentRequestApi = {
     return client.get<PaymentRequestDto>("paymentRequest.getById", { id });
   },
 
-  create(biz: string, companyId: number, payeeId: number, currency: string, paymentMethod: string) {
-    return client.post<PaymentRequestDto>(
-      `paymentRequest.create?biz=${biz}&companyId=${companyId}&payeeId=${payeeId}&currency=${currency}&paymentMethod=${paymentMethod}`
-    );
+  create(biz: string, companyId: number, payeeId: number, currency: string, paymentMethod: string, payeeType?: string) {
+    let url = `paymentRequest.create?biz=${biz}&companyId=${companyId}&payeeId=${payeeId}&currency=${currency}&paymentMethod=${paymentMethod}`;
+    if (payeeType) {
+      url += `&payeeType=${payeeType}`;
+    }
+    return client.post<PaymentRequestDto>(url);
   },
 
   createAdvancePayment(biz: string, contractId: number, amount: number) {
@@ -165,6 +168,22 @@ const paymentRequestApi = {
   removeDeliveryBookingSettlement(paymentRequestId: number, settlementId: number) {
     return client.post<PaymentRequestDto>(
       `paymentRequest.removeDeliveryBookingSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
+    );
+  },
+
+  listAvailableOtherFees(paymentRequestId: number) {
+    return client.get<OtherFeeSimpleDto[]>("paymentRequest.listAvailableOtherFees", { paymentRequestId });
+  },
+
+  addOtherFee(paymentRequestId: number, otherFeeId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addOtherFee?paymentRequestId=${paymentRequestId}&otherFeeId=${otherFeeId}`
+    );
+  },
+
+  removeOtherFee(paymentRequestId: number, otherFeeId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeOtherFee?paymentRequestId=${paymentRequestId}&otherFeeId=${otherFeeId}`
     );
   },
 };

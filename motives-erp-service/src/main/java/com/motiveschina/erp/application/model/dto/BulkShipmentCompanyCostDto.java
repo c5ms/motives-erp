@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCost.CostType;
+import com.motiveschina.erp.domain.bulk.cost.FeeTypeCate;
+import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -24,6 +26,9 @@ public class BulkShipmentCompanyCostDto {
     @Schema(description = "往来账户名称")
     private String companyName;
 
+    @Schema(description = "是否国外公司")
+    private Boolean isOverseas;
+
     @Schema(description = "费用类型")
     private CostType costType;
 
@@ -33,6 +38,18 @@ public class BulkShipmentCompanyCostDto {
     @Schema(description = "金额(USD)")
     private BigDecimal amountUsd;
 
+    @Schema(description = "去税金额(人民币)")
+    private BigDecimal amountRmbWithoutTax;
+
+    @Schema(description = "含税金额(人民币)")
+    private BigDecimal amountRmbWithTax;
+
     @Schema(description = "币种")
     private String currency;
+
+    @Schema(description = "费用类型类别（运费/启运港费用/目的港费用）")
+    private FeeTypeCate feeTypeCate;
+
+    @Schema(description = "货物类型（BULK=成衣/MATERIAL=物料）")
+    private DeliveryGoodType goodType;
 }

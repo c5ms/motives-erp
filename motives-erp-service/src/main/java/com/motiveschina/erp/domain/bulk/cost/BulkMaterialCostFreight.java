@@ -35,6 +35,10 @@ public class BulkMaterialCostFreight extends AbstractDomainRoot {
     @Column(name = "fee_type", length = 30)
     private String feeType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_type_cate", length = 20)
+    private FeeTypeCate feeTypeCate;
+
     @Column(name = "currency", length = 10)
     private String currency;
 

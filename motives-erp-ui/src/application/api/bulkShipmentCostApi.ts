@@ -10,6 +10,7 @@ import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipme
 import type { BulkShipmentCostSaveCommand } from '@/application/model/command/BulkShipmentCostSaveCommand.ts'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto.ts'
+import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto.ts'
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts'
 
 const bulkShipmentCostApi = {
@@ -75,6 +76,18 @@ const bulkShipmentCostApi = {
 
   delete(id: number) {
     return client.delete<void>('bulkShipmentCost.delete', { id })
+  },
+
+  listAvailableOtherFees(costId: number) {
+    return client.get<OtherFeeSimpleDto[]>('bulkShipmentCost.listAvailableOtherFees', { costId })
+  },
+
+  linkOtherFee(costId: number, otherFeeId: number) {
+    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.linkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
+  },
+
+  unlinkOtherFee(costId: number, otherFeeId: number) {
+    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.unlinkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
   },
 
   getSummary(costId: number) {

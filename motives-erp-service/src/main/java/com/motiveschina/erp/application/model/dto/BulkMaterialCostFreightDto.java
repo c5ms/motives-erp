@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.bulk.cost.FeeTypeCate;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,6 +27,9 @@ public class BulkMaterialCostFreightDto {
 
     @Schema(description = "费用类型")
     private String feeType;
+
+    @Schema(description = "费用类型类别（运费/启运港费用/目的港费用）")
+    private FeeTypeCate feeTypeCate;
 
     @Schema(description = "原币币种")
     private String currency;

@@ -82,6 +82,9 @@ import PaymentRequestStatus from "@/application/model/enums/PaymentRequestStatus
 import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz.ts";
 import DeclarationElementType from "@/application/model/enums/DeclarationElementType.ts";
 import MaterialRequestCategory from "@/application/model/enums/MaterialRequestCategory.ts";
+import MaterialInvoiceCounterpartRegisterStatus from "@/application/model/enums/MaterialInvoiceCounterpartRegisterStatus.ts";
+import GarmentInvoiceCounterpartStatus from "@/application/model/enums/GarmentInvoiceCounterpartStatus.ts";
+import OtherFeeCostStatus from "@/application/model/enums/OtherFeeCostStatus.ts";
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -167,4 +170,7 @@ export default {
   DeliveryBookingSettlementStatus: Dictionary.fromObject(DeliveryBookingSettlementStatus),
   DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
+  MaterialInvoiceCounterpartRegisterStatus: Dictionary.fromObject(MaterialInvoiceCounterpartRegisterStatus),
+  GarmentInvoiceCounterpartStatus: Dictionary.fromObject(GarmentInvoiceCounterpartStatus),
+  OtherFeeCostStatus: Dictionary.fromObject(OtherFeeCostStatus),
 };

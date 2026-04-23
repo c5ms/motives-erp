@@ -102,7 +102,7 @@ export interface BulkShipmentDto {
   fobAmountUsd?: number;
   /** 清关单价(USD) = FOB金额 ÷ 出货数量 */
   customsUnitPrice?: number;
-  /** 报关税率(%)，用户输入 */
+  /** 关税税率(%)，用户输入 */
   customsTaxRate?: number;
   /** 报关税金(USD) = 清关单价 × 税率 × 数量 */
   customsTaxAmountUsd?: number;

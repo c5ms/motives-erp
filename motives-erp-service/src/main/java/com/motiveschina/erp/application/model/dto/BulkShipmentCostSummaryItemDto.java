@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.motiveschina.erp.application.model.dto.BulkShipmentCompanyShippingCostDto;
+
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(description = "走货成本统计明细项")
@@ -82,6 +84,36 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "$总成本")
     private BigDecimal totalCostUsd;
 
+    @Schema(description = "$面料成本（国内公司美元）")
+    private BigDecimal fabricCostUsd;
+
+    @Schema(description = "$辅料成本（国内公司美元）")
+    private BigDecimal accessoryCostUsd;
+
+    @Schema(description = "$国内成本合计")
+    private BigDecimal domesticCostUsd;
+
+    @Schema(description = "￥面料成本（国内公司）")
+    private BigDecimal fabricCostRmb;
+
+    @Schema(description = "￥辅料成本（国内公司）")
+    private BigDecimal accessoryCostRmb;
+
+    @Schema(description = "￥去税加工费（国内公司）")
+    private BigDecimal processingCostRmbWithoutTax;
+
+    @Schema(description = "￥含税加工费（国内公司）")
+    private BigDecimal processingCostRmbWithTax;
+
+    @Schema(description = "￥港杂费（启运港+目的港）")
+    private BigDecimal portFeeRmb;
+
+    @Schema(description = "￥运输费")
+    private BigDecimal transportFeeRmb;
+
+    @Schema(description = "￥国内成本合计")
+    private BigDecimal domesticCostRmb;
+
     @Schema(description = "$佣金成本1")
     private BigDecimal commissionCost1Usd;
 
@@ -94,9 +126,6 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "$其他杂费分摊")
     private BigDecimal otherCostUsd;
 
-    @Schema(description = "$物料出口费用分摊")
-    private BigDecimal materialExportCostUsd;
-
     @Schema(description = "$收汇金额")
     private BigDecimal foreignExchangeAmountUsd;
 
@@ -106,6 +135,12 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "利润率%")
     private BigDecimal profitRate;
 
+    @Schema(description = "汇率列表")
+    private List<CurrencyExchangeRateDto> exchangeRates;
+
     @Schema(description = "各主体费用明细")
     private List<BulkShipmentCompanyCostDto> companyCosts;
+
+    @Schema(description = "各主体船务费明细")
+    private List<BulkShipmentCompanyShippingCostDto> companyShippingCosts;
 }

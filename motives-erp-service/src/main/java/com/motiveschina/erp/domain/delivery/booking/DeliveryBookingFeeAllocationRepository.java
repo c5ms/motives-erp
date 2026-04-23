@@ -19,6 +19,10 @@ public interface DeliveryBookingFeeAllocationRepository extends DomainRepository
 
     List<DeliveryBookingFeeAllocation> findByDeliveryBookingFeeId(Long feeId);
 
+    @Modifying
+    @Query("DELETE FROM DeliveryBookingFeeAllocation a WHERE a.deliveryBookingFee.id = :feeId")
+    void deleteByDeliveryBookingFeeId(@Param("feeId") Long feeId);
+
     void deleteByDeliveryBookingId(Long bookingId);
 
     List<DeliveryBookingFeeAllocation> findByBulkShipmentIdIn(List<Long> shipmentIds);

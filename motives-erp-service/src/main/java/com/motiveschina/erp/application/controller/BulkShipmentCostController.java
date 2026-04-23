@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostQuery;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
 import com.motiveschina.erp.application.model.command.BulkShipmentCostSaveCommand;
@@ -84,6 +85,28 @@ public class BulkShipmentCostController {
     @GetMapping("bulkShipmentCost.listShippingCostDetails")
     public List<BulkShipmentCostDetailDto> listShippingCostDetails(@Parameter(description = "成本单ID") @RequestParam Long costId) {
         return service.listShippingCostDetails(costId);
+    }
+
+    @Operation(summary = "查询可关联的费用登记")
+    @GetMapping("bulkShipmentCost.listAvailableOtherFees")
+    public List<OtherFeeSimpleDto> listAvailableOtherFees(@Parameter(description = "成本单ID") @RequestParam Long costId) {
+        return service.listAvailableOtherFees(costId);
+    }
+
+    @Operation(summary = "关联费用登记")
+    @PostMapping("bulkShipmentCost.linkOtherFee")
+    public BulkShipmentCostDto linkOtherFee(
+            @Parameter(description = "成本单ID") @RequestParam Long costId,
+            @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.linkOtherFee(costId, otherFeeId);
+    }
+
+    @Operation(summary = "移除关联费用登记")
+    @PostMapping("bulkShipmentCost.unlinkOtherFee")
+    public BulkShipmentCostDto unlinkOtherFee(
+            @Parameter(description = "成本单ID") @RequestParam Long costId,
+            @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.unlinkOtherFee(costId, otherFeeId);
     }
 
     @Operation(summary = "添加出货单")

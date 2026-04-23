@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.financial;
 
+import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -106,5 +107,23 @@ public class OtherFee extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private OtherFeeStatus status = OtherFeeStatus.DRAFT;
+
+    // 付款申请关联
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_request_id")
+    private PaymentRequest paymentRequest;
+
+    // 是否已付款
+    @Column(name = "is_paid")
+    private Boolean isPaid = false;
+
+    // 成本计入状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cost_status", length = 20)
+    private OtherFeeCostStatus costStatus;
+
+    // 关联成本单ID
+    @Column(name = "cost_id")
+    private Long costId;
 
 }

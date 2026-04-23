@@ -603,6 +603,14 @@ public class DeliveryBookingService {
     public DeliveryBookingDto updateFees(Long bookingId, List<DeliveryBookingFeeDto> feeDtos) {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可维护费用预计");
+        
+        // 先删除所有费用分摊记录（避免外键约束冲突）
+        for (var fee : booking.getFees()) {
+            if (fee.getId() != null) {
+                feeAllocationRepository.deleteByDeliveryBookingFeeId(fee.getId());
+            }
+        }
+        
         if (CollectionUtils.isEmpty(feeDtos)) {
             booking.getFees().clear();
             return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));

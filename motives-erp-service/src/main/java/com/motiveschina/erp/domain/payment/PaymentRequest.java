@@ -4,12 +4,15 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -51,6 +54,18 @@ public class PaymentRequest extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "forwarder_id")
     private Forwarder forwarder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "third_company_id")
+    private ThirdCompany thirdCompany;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payee_type", length = 20)
+    private PayeeType payeeType;
 
     @Column(name = "currency", length = 20)
     private String currency;

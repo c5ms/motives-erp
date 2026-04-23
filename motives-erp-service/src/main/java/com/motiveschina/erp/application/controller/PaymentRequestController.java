@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
@@ -12,6 +13,7 @@ import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.service.PaymentRequestService;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -42,8 +44,9 @@ public class PaymentRequestController {
         @Parameter(description = "付款方ID") @RequestParam Long companyId,
         @Parameter(description = "收款方ID") @RequestParam Long payeeId,
         @Parameter(description = "币种") @RequestParam String currency,
-        @Parameter(description = "付款方式") @RequestParam String paymentMethod) {
-        return service.create(biz, companyId, payeeId, currency, paymentMethod);
+        @Parameter(description = "付款方式") @RequestParam String paymentMethod,
+        @Parameter(description = "收款方类型(OTHER_FEE专用)") @RequestParam(required = false) PayeeType payeeType) {
+        return service.create(biz, companyId, payeeId, currency, paymentMethod, payeeType);
     }
 
     @Operation(summary = "根据ID获取")
@@ -203,6 +206,29 @@ public class PaymentRequestController {
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "部门费用ID") @RequestParam Long deptFeeId) {
         return service.removeLogisticsDeptFee(paymentRequestId, deptFeeId);
+    }
+
+    @Operation(summary = "查询可添加的费用登记")
+    @GetMapping("paymentRequest.listAvailableOtherFees")
+    public List<OtherFeeSimpleDto> listAvailableOtherFees(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.listAvailableOtherFees(paymentRequestId);
+    }
+
+    @Operation(summary = "添加费用登记")
+    @PostMapping("paymentRequest.addOtherFee")
+    public PaymentRequestDto addOtherFee(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.addOtherFee(paymentRequestId, otherFeeId);
+    }
+
+    @Operation(summary = "移除费用登记")
+    @PostMapping("paymentRequest.removeOtherFee")
+    public PaymentRequestDto removeOtherFee(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.removeOtherFee(paymentRequestId, otherFeeId);
     }
 
     @Operation(summary = "查询可添加的船务费结算单")

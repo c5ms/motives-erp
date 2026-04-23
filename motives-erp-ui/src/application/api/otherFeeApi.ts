@@ -1,6 +1,7 @@
 import client from "@/framework/util/apiClient.ts";
 import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
 import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
+import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto.ts";
 
 export interface OtherFeeQuery {
   no?: string;
@@ -24,7 +25,7 @@ const otherFeeApi = {
   },
 
   getById(id: number) {
-    return client.get<OtherFeeDto>(`otherFee.getById?id=${id}`);
+    return client.get<OtherFeeDto>(`billFee.getById?id=${id}`);
   },
 
   save(data: OtherFeeDto) {
@@ -32,11 +33,15 @@ const otherFeeApi = {
   },
 
   delete(id: number) {
-    return client.post(`otherFee.delete?id=${id}`);
+    return client.post(`billFee.delete?id=${id}`);
   },
 
   submit(id: number) {
-    return client.post<OtherFeeDto>(`otherFee.submit?id=${id}`);
+    return client.post<OtherFeeDto>(`billFee.submit?id=${id}`);
+  },
+
+  listAvailableForCost() {
+    return client.get<OtherFeeSimpleDto[]>('otherFee.listAvailableForCost');
   },
 };
 

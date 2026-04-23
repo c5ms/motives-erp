@@ -162,8 +162,8 @@ public class MaterialLedger extends AbstractDomainRoot {
         this.settledUnitPrice = item.getSettledUnitPrice();
         this.contractUnitPrice = item.getContractUnitPrice();
         this.invoiceUnitPrice = item.getInvoiceUnitPrice();
-        this.currency = item.getReceipt() != null && item.getReceipt().getContract() != null 
-            ? item.getReceipt().getContract().getCurrency() 
+        this.currency = item.getReceipt() != null && item.getReceipt().getContract() != null
+            ? item.getReceipt().getContract().getCurrency()
             : null;
         this.contract = item.getReceipt() != null ? item.getReceipt().getContract() : null;
 
@@ -244,9 +244,9 @@ public class MaterialLedger extends AbstractDomainRoot {
     }
 
     public void removeTransactionsByMaterialShipmentId(Long materialShipmentId) {
-        this.transactions.removeIf(tx -> 
-            tx.getDirection() == MaterialLedgerDirection.OUT 
-            && tx.getMaterialShipmentId() != null 
+        this.transactions.removeIf(tx ->
+            tx.getDirection() == MaterialLedgerDirection.OUT
+            && tx.getMaterialShipmentId() != null
             && tx.getMaterialShipmentId().equals(materialShipmentId));
         this.recalculateBalance();
     }

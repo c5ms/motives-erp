@@ -5,6 +5,7 @@ const PaymentRequestBiz = {
   PRODUCTION_ADVANCE: { name: 'PRODUCTION_ADVANCE', label: '加工预付款', type: 'warning' },
   LOGISTICS: { name: 'LOGISTICS', label: '物流账单付款', type: 'success' },
   DELIVERY_BOOKING_SETTLEMENT: { name: 'DELIVERY_BOOKING_SETTLEMENT', label: '船务费结算付款', type: 'primary' },
+  OTHER_FEE: { name: 'OTHER_FEE', label: '费用登记付款', type: 'info' },
 } as const;
 
 export default PaymentRequestBiz;

@@ -40,6 +40,8 @@ public class BulkShipmentCostSummaryConverter {
             .map(DomainRoot::getId)
             .orElse(null));
 
+        dto.setIsOverseas(entity.getIsOverseas());
+
         return dto;
     }
 }

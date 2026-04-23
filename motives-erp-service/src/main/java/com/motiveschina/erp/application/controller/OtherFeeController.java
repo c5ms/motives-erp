@@ -1,8 +1,14 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.OtherFeeQuery;
 import com.motiveschina.erp.application.service.OtherFeeService;
+import com.motiveschina.erp.application.converter.OtherFeeConverter;
+import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.financial.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.financial.OtherFeeStatus;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +34,8 @@ import java.util.Optional;
 public class OtherFeeController {
 
     private final OtherFeeService otherFeeService;
+    private final OtherFeeRepository otherFeeRepository;
+    private final OtherFeeConverter otherFeeConverter;
 
     @Operation(summary = "保存费用登记单")
     @PostMapping("otherFee.save")
@@ -59,6 +67,28 @@ public class OtherFeeController {
                                         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable) {
         var page = otherFeeService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
+    }
+
+    @Operation(summary = "查询可用于成本单关联的费用")
+    @GetMapping("otherFee.listAvailableForCost")
+    public java.util.List<OtherFeeSimpleDto> listAvailableForCost() {
+        return otherFeeRepository.findAll().stream()
+            .filter(f -> f.getStatus() == OtherFeeStatus.SUBMITTED)
+            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED)
+            .map(this::toSimpleDto)
+            .toList();
+    }
+
+    private OtherFeeSimpleDto toSimpleDto(OtherFee entity) {
+        var dto = new OtherFeeSimpleDto();
+        dto.setId(entity.getId());
+        dto.setNo(entity.getNo() != null ? entity.getNo().toString() : null);
+        dto.setFeeType(entity.getFeeType());
+        dto.setAmount(entity.getAmount());
+        dto.setCurrency(entity.getCurrency());
+        dto.setAmountUsd("USD".equals(entity.getCurrency()) ? entity.getAmount() : null);
+        dto.setRemark(entity.getRemark());
+        return dto;
     }
 }
 

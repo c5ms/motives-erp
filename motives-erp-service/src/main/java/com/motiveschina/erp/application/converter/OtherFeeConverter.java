@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -24,6 +26,7 @@ public class OtherFeeConverter {
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final BulkShipmentCostRepository bulkShipmentCostRepository;
 
     public OtherFeeDto toDto(OtherFee entity) {
         if (entity == null) {
@@ -45,6 +48,22 @@ public class OtherFeeConverter {
         dto.setPayeeType(entity.getPayeeType());
         dto.setRemark(entity.getRemark());
         dto.setStatus(entity.getStatus());
+
+        dto.setIsPaid(entity.getIsPaid());
+        dto.setCostStatus(entity.getCostStatus());
+        dto.setCostId(entity.getCostId());
+
+        if (entity.getPaymentRequest() != null) {
+            dto.setPaymentRequestId(entity.getPaymentRequest().getId());
+            dto.setPaymentRequestNo(entity.getPaymentRequest().getNo() != null ? entity.getPaymentRequest().getNo().toString() : null);
+        }
+
+        if (entity.getCostId() != null) {
+            var cost = bulkShipmentCostRepository.findById(entity.getCostId()).orElse(null);
+            if (cost != null && cost.getNo() != null) {
+                dto.setCostNo(cost.getNo().toString());
+            }
+        }
 
         if (entity.getBulkOrderId() != null) {
             BulkOrder bulkOrder = bulkOrderRepository.findById(entity.getBulkOrderId()).orElse(null);

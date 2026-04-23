@@ -31,7 +31,7 @@ public final class SystemConstants {
     // ========== 费用分类 ==========
 
     public final static String FEE_TYPE_CATE_FREIGHT = "运费";
-    public final static String FEE_TYPE_CATE_ORIGIN_PORT = "起运港费用";
+    public final static String FEE_TYPE_CATE_ORIGIN_PORT = "启运港费用";
     public final static String FEE_TYPE_CATE_DEST_PORT = "目的港费用";
 
     // ========== 文件管理常量 ==========

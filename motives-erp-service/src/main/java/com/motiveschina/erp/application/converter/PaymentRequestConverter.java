@@ -15,7 +15,10 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
+import com.motiveschina.erp.domain.financial.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.OtherFee;
 import com.motiveschina.erp.application.model.dto.PaymentRequestLogisticsDeptDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
@@ -73,6 +76,7 @@ import com.motiveschina.erp.domain.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementFeeRepository;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -111,6 +115,7 @@ public class PaymentRequestConverter {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final ProductionReportRepository productionReportRepository;
+    private final OtherFeeRepository otherFeeRepository;
     private final ActionManager actionManager;
 
     public PaymentRequestDto toQueryResult(PaymentRequest entity) {
@@ -142,6 +147,12 @@ public class PaymentRequestConverter {
         dto.setForwarder(entity.getForwarder() != null
             ? BeanUtil.copyProperties(entity.getForwarder(), ForwarderVo.class)
             : null);
+
+        dto.setPayeeType(entity.getPayeeType());
+        if (entity.getPayeeType() != null) {
+            dto.setPayeeId(getPayeeIdByType(entity));
+            dto.setPayeeName(getPayeeNameByType(entity));
+        }
 
         if (entity.getMaterialPurchaseContract() != null) {
             var contractVo = new MaterialPurchaseContractVo();
@@ -206,6 +217,15 @@ public class PaymentRequestConverter {
                 .toList());
         } else {
             dto.setDeliveryBookingSettlements(Collections.emptyList());
+        }
+
+        if (entity.getBiz() == PaymentRequestBiz.OTHER_FEE) {
+            var otherFees = otherFeeRepository.findByPaymentRequestId(entity.getId());
+            dto.setOtherFees(otherFees.stream()
+                .map(this::toOtherFeeDto)
+                .toList());
+        } else {
+            dto.setOtherFees(Collections.emptyList());
         }
 
         dto.setAction(actionManager.getPermission(entity, PaymentRequestAction.class));
@@ -762,6 +782,80 @@ public class PaymentRequestConverter {
         if (fee.getSettlement() != null) {
             dto.setSettlementId(fee.getSettlement().getId());
         }
+        return dto;
+    }
+
+    private Long getPayeeIdByType(PaymentRequest entity) {
+        if (entity.getPayeeType() == PayeeType.SUPPLIER) return entity.getSupplier() != null ? entity.getSupplier().getId() : null;
+        if (entity.getPayeeType() == PayeeType.FACTORY) return entity.getFactory() != null ? entity.getFactory().getId() : null;
+        if (entity.getPayeeType() == PayeeType.CUSTOMER) return entity.getCustomer() != null ? entity.getCustomer().getId() : null;
+        if (entity.getPayeeType() == PayeeType.FORWARDER) return entity.getForwarder() != null ? entity.getForwarder().getId() : null;
+        if (entity.getPayeeType() == PayeeType.THIRD_COMPANY) return entity.getThirdCompany() != null ? entity.getThirdCompany().getId() : null;
+        return null;
+    }
+
+    private String getPayeeNameByType(PaymentRequest entity) {
+        if (entity.getPayeeType() == PayeeType.SUPPLIER) return entity.getSupplier() != null ? entity.getSupplier().getShortName() : null;
+        if (entity.getPayeeType() == PayeeType.FACTORY) return entity.getFactory() != null ? entity.getFactory().getShortName() : null;
+        if (entity.getPayeeType() == PayeeType.CUSTOMER) return entity.getCustomer() != null ? entity.getCustomer().getShortName() : null;
+        if (entity.getPayeeType() == PayeeType.FORWARDER) return entity.getForwarder() != null ? entity.getForwarder().getShortName() : null;
+        if (entity.getPayeeType() == PayeeType.THIRD_COMPANY) return entity.getThirdCompany() != null ? entity.getThirdCompany().getShortName() : null;
+        return null;
+    }
+
+    private OtherFeeDto toOtherFeeDto(OtherFee entity) {
+        if (entity == null) return null;
+        var dto = new OtherFeeDto();
+        dto.setId(entity.getId());
+        dto.setVersion(entity.getVersion());
+        dto.setCreateAt(entity.getCreateAt());
+        dto.setUpdateAt(entity.getUpdateAt());
+        dto.setNo(entity.getNo() != null ? entity.getNo().toString() : null);
+        dto.setBillDate(entity.getBillDate());
+        dto.setFeeType(entity.getFeeType());
+        dto.setAmount(entity.getAmount());
+        dto.setCurrency(entity.getCurrency());
+        dto.setRemark(entity.getRemark());
+        dto.setStatus(entity.getStatus());
+        dto.setIsPaid(entity.getIsPaid());
+        dto.setCostStatus(entity.getCostStatus());
+        dto.setCostId(entity.getCostId());
+
+        if (entity.getPaymentRequest() != null) {
+            dto.setPaymentRequestId(entity.getPaymentRequest().getId());
+            dto.setPaymentRequestNo(entity.getPaymentRequest().getNo() != null ? entity.getPaymentRequest().getNo().toString() : null);
+        }
+
+        if (entity.getPayerCompany() != null) {
+            dto.setPayerCompanyId(entity.getPayerCompany().getId());
+            dto.setPayerCompanyName(entity.getPayerCompany().getName());
+        }
+
+        if (entity.getSupplier() != null) {
+            dto.setSupplierId(entity.getSupplier().getId());
+            dto.setSupplierName(entity.getSupplier().getShortName() != null ? entity.getSupplier().getShortName() : entity.getSupplier().getName());
+        }
+
+        if (entity.getFactory() != null) {
+            dto.setFactoryId(entity.getFactory().getId());
+            dto.setFactoryName(entity.getFactory().getShortName() != null ? entity.getFactory().getShortName() : entity.getFactory().getName());
+        }
+
+        if (entity.getCustomer() != null) {
+            dto.setCustomerId(entity.getCustomer().getId());
+            dto.setCustomerName(entity.getCustomer().getShortName() != null ? entity.getCustomer().getShortName() : entity.getCustomer().getName());
+        }
+
+        if (entity.getForwarder() != null) {
+            dto.setForwarderId(entity.getForwarder().getId());
+            dto.setForwarderName(entity.getForwarder().getShortName() != null ? entity.getForwarder().getShortName() : entity.getForwarder().getName());
+        }
+
+        if (entity.getThirdPartyCompany() != null) {
+            dto.setThirdPartyCompanyId(entity.getThirdPartyCompany().getId());
+            dto.setThirdPartyCompanyName(entity.getThirdPartyCompany().getShortName() != null ? entity.getThirdPartyCompany().getShortName() : entity.getThirdPartyCompany().getName());
+        }
+
         return dto;
     }
 }

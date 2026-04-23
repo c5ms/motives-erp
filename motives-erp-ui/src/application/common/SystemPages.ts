@@ -65,6 +65,8 @@ export const SystemPages = {
   invoice_mgr: 'finance.invoice',
   invoice_match_request_mgr: 'finance.invoice-match',
   payment_request_mgr: 'finance.payment-request',
+  counterpart_report: 'finance.counterpart-report',
+  garment_invoice_counterpart_mgr: 'finance.garment-invoice-counterpart',
   payment_execution_mgr: 'finance.payment-execution',
   financial_settlement_mgr: 'finance.settlement',
   shipping_insurance_mgr: 'business.insurance',

@@ -1,8 +1,9 @@
 export interface BulkShipmentCostSaveCommand {
   id: number
-  commissionCost1?: number
-  commissionCost2?: number
-  taxCostUsd?: number
+  commissionRate1?: number
+  commissionRate2?: number
   customsDeclarationDate?: string
   otherCost?: number
+  materialExportCostUsd?: number
+  otherFeeIds?: number[]
 }

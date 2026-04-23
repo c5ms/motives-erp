@@ -1,4 +1,5 @@
 import type { BulkShipmentCompanyCostDto } from './BulkShipmentCompanyCostDto'
+import type { BulkShipmentCompanyShippingCostDto } from './BulkShipmentCompanyShippingCostDto'
 
 export interface BulkShipmentCostSummaryItemDto {
   id?: number
@@ -24,13 +25,24 @@ export interface BulkShipmentCostSummaryItemDto {
   processingCostUsd?: number
   shippingCostUsd?: number
   totalCostUsd?: number
+  fabricCostUsd?: number
+  accessoryCostUsd?: number
+  domesticCostUsd?: number
+  fabricCostRmb?: number
+  accessoryCostRmb?: number
+  processingCostRmbWithoutTax?: number
+  processingCostRmbWithTax?: number
+  portFeeRmb?: number
+  transportFeeRmb?: number
+  domesticCostRmb?: number
   commissionCost1Usd?: number
   commissionCost2Usd?: number
   taxCostUsd?: number
   otherCostUsd?: number
-  materialExportCostUsd?: number
   foreignExchangeAmountUsd?: number
   profitUsd?: number
   profitRate?: number
+  exchangeRates?: { currency?: string; rate?: number }[]
   companyCosts?: BulkShipmentCompanyCostDto[]
+  companyShippingCosts?: BulkShipmentCompanyShippingCostDto[]
 }

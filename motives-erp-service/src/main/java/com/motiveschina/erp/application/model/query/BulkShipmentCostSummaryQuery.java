@@ -15,11 +15,14 @@ public class BulkShipmentCostSummaryQuery {
     @Schema(description = "款式ID")
     private Long styleId;
 
-    @Schema(description = "提交时间开始")
-    private LocalDate submitDateStart;
+    @Schema(description = "成本单编号")
+    private String costNo;
 
-    @Schema(description = "提交时间结束")
-    private LocalDate submitDateEnd;
+    @Schema(description = "船期开始")
+    private LocalDate shipDateStart;
+
+    @Schema(description = "船期结束")
+    private LocalDate shipDateEnd;
 
     @Schema(description = "出口发票号")
     private String invoiceNo;

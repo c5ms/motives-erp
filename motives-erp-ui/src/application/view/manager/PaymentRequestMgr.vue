@@ -37,7 +37,7 @@
           </el-table-column>
           <el-table-column label="收款方" min-width="120">
             <template #default="{ row }">
-              {{ row.supplier?.shortName ?? row.factory?.shortName ?? row.forwarder?.shortName ?? '' }}
+              {{ row.supplier?.shortName ?? row.factory?.shortName ?? row.forwarder?.shortName ?? row.payeeName ?? '' }}
             </template>
           </el-table-column>
           <el-table-column align="right" label="付款金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
@@ -94,6 +94,28 @@
           <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT.name" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
             <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代"/>
           </el-form-item>
+          
+          <template v-if="createEditor.data.biz === PaymentRequestBiz.OTHER_FEE.name">
+            <el-form-item :rules="[{required:true,message:'请选择收款方类型'}]" label="收款方类型" prop="payeeType">
+              <app-dict-select v-model="createEditor.data.payeeType" :dictionary="SysDictionary.PayeeType" placeholder="请选择收款方类型" @change="handlePayeeTypeChange"/>
+            </el-form-item>
+            <el-form-item v-if="createEditor.data.payeeType === 'SUPPLIER'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+              <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商"/>
+            </el-form-item>
+            <el-form-item v-if="createEditor.data.payeeType === 'FACTORY'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+              <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
+            </el-form-item>
+            <el-form-item v-if="createEditor.data.payeeType === 'CUSTOMER'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+              <customer-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择客户"/>
+            </el-form-item>
+            <el-form-item v-if="createEditor.data.payeeType === 'FORWARDER'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+              <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代"/>
+            </el-form-item>
+            <el-form-item v-if="createEditor.data.payeeType === 'THIRD_COMPANY'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
+              <third-company-select v-model="createEditor.data.payeeId" placeholder="请选择第三方公司"/>
+            </el-form-item>
+          </template>
+          
           <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
             <app-dict-select v-model="createEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>
           </el-form-item>
@@ -125,6 +147,8 @@ import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid";
 import useDataGridParams from "@/framework/util/useDataGridParams";
 import useDataEditor from "@/framework/util/useDataEditor";
@@ -146,6 +170,7 @@ interface CreateFormData {
   biz: string;
   companyId: number | null;
   payeeId: number | null;
+  payeeType: string | null;
   currency: string;
   paymentMethod: string;
   contractId: number | null;
@@ -196,6 +221,7 @@ const handleCreate = () => {
     biz: '',
     companyId: null,
     payeeId: null,
+    payeeType: null,
     currency: '',
     paymentMethod: '',
     contractId: null,
@@ -206,6 +232,7 @@ const handleCreate = () => {
 
 const handleBizChange = async () => {
   createEditor.data.payeeId = null;
+  createEditor.data.payeeType = null;
   createEditor.data.contractId = null;
   createEditor.data.amount = null;
   availableContracts.value = [];
@@ -223,6 +250,10 @@ const handleBizChange = async () => {
       console.error('Failed to load production contracts', error);
     }
   }
+};
+
+const handlePayeeTypeChange = () => {
+  createEditor.data.payeeId = null;
 };
 
 const saveCreate = async () => {
@@ -265,7 +296,8 @@ const saveCreate = async () => {
         createEditor.data.companyId!,
         createEditor.data.payeeId!,
         createEditor.data.currency,
-        createEditor.data.paymentMethod
+        createEditor.data.paymentMethod,
+        createEditor.data.biz === PaymentRequestBiz.OTHER_FEE.name ? createEditor.data.payeeType! : undefined
       );
       createEditor.close();
       openById(paymentRequest.id);

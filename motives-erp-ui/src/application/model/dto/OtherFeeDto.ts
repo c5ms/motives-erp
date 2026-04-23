@@ -30,5 +30,11 @@ export interface OtherFeeDto {
   status?: string;
   userName?: string;
   deptName?: string;
+  paymentRequestId?: number;
+  paymentRequestNo?: string;
+  isPaid?: boolean;
+  costStatus?: string;
+  costId?: number;
+  costNo?: string;
 }
 

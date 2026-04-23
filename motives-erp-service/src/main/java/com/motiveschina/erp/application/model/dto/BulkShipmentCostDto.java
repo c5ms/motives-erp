@@ -93,6 +93,9 @@ public class BulkShipmentCostDto {
     @Schema(description = "出运费用明细")
     private List<BulkShipmentCostDetailDto> shippingCostDetails;
 
+    @Schema(description = "关联其他费用明细")
+    private List<OtherFeeSimpleDto> otherFeeDetails;
+
     private LocalDateTime createAt;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")

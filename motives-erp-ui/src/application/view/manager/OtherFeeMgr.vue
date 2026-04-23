@@ -81,6 +81,20 @@
             align="center"
             :formatter="appGridFormatter.dict(SysDictionary.OtherFeeStatus)"
           />
+          <el-table-column label="付款状态" width="100" align="center">
+            <template #default="{ row }">
+              <el-tag v-if="row.isPaid" type="success" size="small">已付款</el-tag>
+              <el-tag v-else-if="row.paymentRequestId" type="warning" size="small">付款中</el-tag>
+              <el-tag v-else type="info" size="small">未付款</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="成本状态"
+            prop="costStatus"
+            width="100"
+            align="center"
+            :formatter="appGridFormatter.dict(SysDictionary.OtherFeeCostStatus)"
+          />
           <el-table-column
             label="单据日期"
             prop="billDate"
@@ -122,22 +136,23 @@
           </el-table-column>
           <el-table-column label="业务人员" prop="userName" width="100" />
           <el-table-column label="备注" prop="remark" min-width="160" show-overflow-tooltip />
-          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="140">
-            <el-button-group>
-              <el-button :icon="CopyDocument" @click="handleCopy(row)" />
-              <el-button
-                :disabled="!OtherFeeService.canSubmit(row)"
-                :icon="CircleCheck"
-                @click="handleSubmit(row)"
-              />
-              <el-button
-                :disabled="!OtherFeeService.canDelete(row)"
-                :icon="Delete"
-                type="danger"
-                @click="handleDelete(row)"
-              />
-            </el-button-group>
-          </el-table-column>
+<el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
+             <el-button-group>
+               <el-button v-if="canCreatePayment(row)" :icon="Money" type="primary" @click="handleCreatePayment(row)" />
+               <el-button :icon="CopyDocument" @click="handleCopy(row)" />
+               <el-button
+                 :disabled="!OtherFeeService.canSubmit(row)"
+                 :icon="CircleCheck"
+                 @click="handleSubmit(row)"
+               />
+               <el-button
+                 :disabled="!OtherFeeService.canDelete(row)"
+                 :icon="Delete"
+                 type="danger"
+                 @click="handleDelete(row)"
+               />
+             </el-button-group>
+           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -153,7 +168,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from "vue";
-import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
+import { CircleCheck, CopyDocument, Delete, Money, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -299,6 +314,27 @@ const handleSubmit = async (row: OtherFeeDto) => {
     editor.merge(res);
     editor.addSuccess("费用登记已提交");
     await query();
+  } finally {
+    editor.finishWriting();
+  }
+};
+
+const canCreatePayment = (row: OtherFeeDto): boolean => {
+  return OtherFeeStatus.SUBMITTED.name === row.status
+    && !row.isPaid
+    && !row.paymentRequestId;
+};
+
+const handleCreatePayment = async (row: OtherFeeDto) => {
+  if (!row?.id) return;
+  await Notifier.messageConfirm("确定发起付款申请？");
+  try {
+    editor.startWriting();
+    // TODO: 调用付款申请API创建OTHER_FEE类型付款申请
+    editor.addSuccess("付款申请已创建");
+    await query();
+  } catch (e) {
+    editor.addError(e as Error);
   } finally {
     editor.finishWriting();
   }

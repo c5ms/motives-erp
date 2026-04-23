@@ -17,5 +17,6 @@ export interface CompanyDto {
   bankAccount?: string;
   isDefault?: boolean;
   isOverseas?: boolean;
+  displayOrder?: number;
   status?: string;
 }

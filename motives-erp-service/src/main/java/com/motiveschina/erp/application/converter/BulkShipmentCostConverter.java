@@ -2,10 +2,12 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
+import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
@@ -16,9 +18,21 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostFreight;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFee;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFeeRepository;
 import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.shared.constants.Currency;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -36,7 +50,9 @@ import java.util.stream.Collectors;
 public class BulkShipmentCostConverter {
 
     private final ActionManager actionManager;
-    private final BulkMaterialCostFreightConverter bulkMaterialCostFreightConverter;
+    private final BulkShipmentCostOtherFeeRepository costOtherFeeRepository;
+    private final DeliveryRequestRepository deliveryRequestRepository;
+    private final DeliveryBookingRepository deliveryBookingRepository;
 
     public BulkShipmentCostDto toDto(BulkShipmentCost entity) {
         if (entity == null) return null;
@@ -94,7 +110,65 @@ public class BulkShipmentCostConverter {
             dto.setShipments(shipmentItems);
         }
 
+        // 填充其他费用明细
+        var otherFeeLinks = costOtherFeeRepository.findByCostId(entity.getId());
+        if (!otherFeeLinks.isEmpty()) {
+            dto.setOtherFeeDetails(otherFeeLinks.stream()
+                .map(this::toOtherFeeSimpleDto)
+                .toList());
+        }
+
         return dto;
+    }
+
+    private OtherFeeSimpleDto toOtherFeeSimpleDto(BulkShipmentCostOtherFee link) {
+        var otherFee = link.getOtherFee();
+        var dto = new OtherFeeSimpleDto();
+        dto.setId(otherFee.getId());
+        dto.setNo(otherFee.getNo() != null ? otherFee.getNo().toString() : null);
+        dto.setFeeType(otherFee.getFeeType());
+        dto.setAmount(otherFee.getAmount());
+        dto.setCurrency(otherFee.getCurrency());
+        dto.setAmountUsd(link.getAmountUsd());
+        dto.setRemark(otherFee.getRemark());
+        if (otherFee.getPayerCompany() != null) {
+            dto.setPayerCompanyId(otherFee.getPayerCompany().getId());
+            dto.setPayerCompanyName(otherFee.getPayerCompany().getShortName() != null 
+                ? otherFee.getPayerCompany().getShortName() 
+                : otherFee.getPayerCompany().getName());
+        }
+        dto.setPayeeType(otherFee.getPayeeType());
+        dto.setPayeeId(getPayeeId(otherFee));
+        dto.setPayeeName(getPayeeName(otherFee));
+        return dto;
+    }
+
+    private Long getPayeeId(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER) return fee.getSupplier() != null ? fee.getSupplier().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FACTORY) return fee.getFactory() != null ? fee.getFactory().getId() : null;
+        if (fee.getPayeeType() == PayeeType.CUSTOMER) return fee.getCustomer() != null ? fee.getCustomer().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FORWARDER) return fee.getForwarder() != null ? fee.getForwarder().getId() : null;
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY) return fee.getThirdPartyCompany() != null ? fee.getThirdPartyCompany().getId() : null;
+        return null;
+    }
+
+    private String getPayeeName(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER && fee.getSupplier() != null) {
+            return fee.getSupplier().getShortName() != null ? fee.getSupplier().getShortName() : fee.getSupplier().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FACTORY && fee.getFactory() != null) {
+            return fee.getFactory().getShortName() != null ? fee.getFactory().getShortName() : fee.getFactory().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.CUSTOMER && fee.getCustomer() != null) {
+            return fee.getCustomer().getShortName() != null ? fee.getCustomer().getShortName() : fee.getCustomer().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FORWARDER && fee.getForwarder() != null) {
+            return fee.getForwarder().getShortName() != null ? fee.getForwarder().getShortName() : fee.getForwarder().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY && fee.getThirdPartyCompany() != null) {
+            return fee.getThirdPartyCompany().getShortName() != null ? fee.getThirdPartyCompany().getShortName() : fee.getThirdPartyCompany().getName();
+        }
+        return null;
     }
 
     public CurrencyExchangeRateDto toExchangeRateDto(CurrencyExchangeRate entity) {
@@ -183,10 +257,15 @@ public class BulkShipmentCostConverter {
         // 出运费用分摊明细
         if (entity.getFreightCosts() != null && !entity.getFreightCosts().isEmpty()) {
             dto.setFreightCosts(entity.getFreightCosts().stream()
-                .map(bulkMaterialCostFreightConverter::toDto)
+                .map(this::toFreightCostDto)
                 .toList());
         }
         dto.setTotalFreightCostUsd(entity.getTotalFreightCostUsd());
+
+        // 计算去税金额（人民币）
+        BigDecimal consumeAmountWithoutTax = calculateAmountWithoutTax(
+            entity.getConsumeAmount(), entity.getCurrency(), entity.getTaxRate());
+        dto.setConsumeAmountWithoutTax(consumeAmountWithoutTax);
 
         return dto;
     }
@@ -237,6 +316,65 @@ public class BulkShipmentCostConverter {
             .map(o -> o.getBudgetItem())
             .map(b -> b.getGp())
             .orElse(null));
+
+        return dto;
+    }
+
+    private BigDecimal calculateAmountWithoutTax(BigDecimal amount, String currency, BigDecimal taxRate) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
+        if (!Currency.isRmb(currency)) return amount;
+
+        if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+            return amount.divide(divisor, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        }
+        return amount;
+    }
+
+    private BulkMaterialCostFreightDto toFreightCostDto(BulkMaterialCostFreight entity) {
+        if (entity == null) return null;
+
+        var dto = new BulkMaterialCostFreightDto();
+        dto.setId(entity.getId());
+        dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
+        dto.setMaterialPurchaseShipmentId(entity.getMaterialPurchaseShipmentId());
+        dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
+        dto.setFeeType(entity.getFeeType());
+        dto.setFeeTypeCate(entity.getFeeTypeCate());
+        dto.setCurrency(entity.getCurrency());
+        dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
+        dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
+        dto.setPayerId(entity.getPayerId());
+        dto.setPayerName(entity.getPayerName());
+
+        MaterialPurchaseShipment shipment = entity.getMaterialPurchaseShipment();
+        if (shipment != null) {
+            if (shipment.getContract() != null && shipment.getContract().getNo() != null) {
+                dto.setMaterialPurchaseShipmentNo(shipment.getContract().getNo().toString());
+            }
+
+            Long deliveryRequestId = shipment.getDeliveryRequestId();
+            if (deliveryRequestId != null) {
+                var requestOpt = deliveryRequestRepository.findById(deliveryRequestId);
+                if (requestOpt.isPresent()) {
+                    DeliveryRequest request = requestOpt.get();
+                    Long deliveryBookingId = request.getDeliveryBookingId();
+                    if (deliveryBookingId != null) {
+                        var bookingOpt = deliveryBookingRepository.findById(deliveryBookingId);
+                        if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
+                            dto.setDeliveryBookingNo(bookingOpt.get().getNo().toString());
+                        }
+                    }
+                }
+            }
+
+            if (shipment.getReceiptItem() != null && shipment.getReceiptItem().getReceipt() != null) {
+                var receipt = shipment.getReceiptItem().getReceipt();
+                if (receipt.getNo() != null) {
+                    dto.setReceiptNo(receipt.getNo().toString());
+                }
+            }
+        }
 
         return dto;
     }

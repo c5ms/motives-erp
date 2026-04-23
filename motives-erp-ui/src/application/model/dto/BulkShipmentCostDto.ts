@@ -3,6 +3,7 @@ import type { BulkShipmentCostDetailDto } from './BulkShipmentCostDetailDto'
 import type { StyleDto } from './StyleDto'
 import type { CustomerDto } from './CustomerDto'
 import type { CurrencyExchangeRateDto } from './CurrencyExchangeRateDto'
+import type { OtherFeeSimpleDto } from './OtherFeeSimpleDto'
 
 interface Allow {
   allow: boolean
@@ -46,6 +47,7 @@ export interface BulkShipmentCostDto {
   status?: string
   shipments?: Partial<BulkShipmentDto>[]
   shippingCostDetails?: BulkShipmentCostDetailDto[]
+  otherFeeDetails?: OtherFeeSimpleDto[]
   exchangeRates?: CurrencyExchangeRateDto[]
   version?: number
   createAt?: string

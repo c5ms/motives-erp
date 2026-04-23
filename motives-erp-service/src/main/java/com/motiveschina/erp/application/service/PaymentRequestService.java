@@ -14,6 +14,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
@@ -26,6 +27,9 @@ import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
+import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.financial.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.OtherFeeStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
@@ -47,10 +51,13 @@ import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementReposito
 import com.motiveschina.erp.domain.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +101,8 @@ public class PaymentRequestService {
     private final SupplierRepository supplierRepository;
     private final FactoryRepository factoryRepository;
     private final ForwarderRepository forwarderRepository;
+    private final CustomerRepository customerRepository;
+    private final ThirdCompanyRepository thirdCompanyRepository;
     private final PaymentRequestConverter converter;
     private final MaterialPurchaseSettlementConverter materialSettlementConverter;
     private final ProductionSettlementConverter productionSettlementConverter;
@@ -101,10 +110,11 @@ public class PaymentRequestService {
     private final LogisticsBillRequestConverter logisticsBillRequestConverter;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
+    private final OtherFeeRepository otherFeeRepository;
     private final PaymentManager paymentManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod) {
+    public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod, PayeeType payeeType) {
         var company = companyRepository.require(companyId);
         PaymentRequest paymentRequest = new PaymentRequest();
         paymentRequest.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_PAYMENT_REQUEST));
@@ -129,6 +139,25 @@ public class PaymentRequestService {
         } else if (biz == PaymentRequestBiz.LOGISTICS || biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
             var forwarder = forwarderRepository.require(payeeId);
             paymentRequest.setForwarder(forwarder);
+        } else if (biz == PaymentRequestBiz.OTHER_FEE) {
+            AssertionUtils.must(payeeType != null, "收款方类型不能为空");
+            paymentRequest.setPayeeType(payeeType);
+            if (payeeType == PayeeType.SUPPLIER) {
+                var supplier = supplierRepository.require(payeeId);
+                paymentRequest.setSupplier(supplier);
+            } else if (payeeType == PayeeType.FACTORY) {
+                var factory = factoryRepository.require(payeeId);
+                paymentRequest.setFactory(factory);
+            } else if (payeeType == PayeeType.CUSTOMER) {
+                var customer = customerRepository.require(payeeId);
+                paymentRequest.setCustomer(customer);
+            } else if (payeeType == PayeeType.FORWARDER) {
+                var forwarder = forwarderRepository.require(payeeId);
+                paymentRequest.setForwarder(forwarder);
+            } else if (payeeType == PayeeType.THIRD_COMPANY) {
+                var thirdCompany = thirdCompanyRepository.require(payeeId);
+                paymentRequest.setThirdCompany(thirdCompany);
+            }
         }
 
         paymentRequestRepository.save(paymentRequest);
@@ -288,6 +317,11 @@ public class PaymentRequestService {
             var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
             AssertionUtils.must(!deptFees.isEmpty(), "请添加物流账单");
             paymentManager.recalculateTotalAmount(paymentRequest);
+            paymentRequestRepository.save(paymentRequest);
+        } else if (paymentRequest.getBiz() == PaymentRequestBiz.OTHER_FEE) {
+            var otherFees = otherFeeRepository.findByPaymentRequestId(paymentRequest.getId());
+            AssertionUtils.must(!otherFees.isEmpty(), "请添加费用登记");
+            recalculateOtherFeeTotalAmount(paymentRequest);
             paymentRequestRepository.save(paymentRequest);
         } else {
             var hasSettlements = hasSettlements(paymentRequest);
@@ -1070,5 +1104,139 @@ public class PaymentRequestService {
         paymentRequestRepository.save(paymentRequest);
 
         return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addOtherFee(Long paymentRequestId, Long otherFeeId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.OTHER_FEE, "业务类型不正确");
+
+        var otherFee = otherFeeRepository.require(otherFeeId);
+        AssertionUtils.must(otherFee.getStatus() == OtherFeeStatus.SUBMITTED, "费用未提交");
+        AssertionUtils.must(!Boolean.TRUE.equals(otherFee.getIsPaid()), "费用已付款");
+        AssertionUtils.must(otherFee.getPaymentRequest() == null, "费用已关联其他付款申请");
+        AssertionUtils.must(otherFee.getPayerCompany() != null
+            && otherFee.getPayerCompany().getId().equals(paymentRequest.getCompany().getId()), "付款方公司不一致");
+        AssertionUtils.must(otherFee.getCurrency() != null
+            && otherFee.getCurrency().equals(paymentRequest.getCurrency()), "币种不一致");
+
+        AssertionUtils.must(otherFee.getPayeeType() == paymentRequest.getPayeeType(), "收款方类型不一致");
+        AssertionUtils.must(getPayeeId(otherFee) == getPayeeIdByType(paymentRequest), "收款方不一致");
+
+        otherFee.setPaymentRequest(paymentRequest);
+        otherFeeRepository.save(otherFee);
+
+        recalculateOtherFeeTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto removeOtherFee(Long paymentRequestId, Long otherFeeId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+
+        var otherFee = otherFeeRepository.require(otherFeeId);
+        AssertionUtils.must(!Boolean.TRUE.equals(otherFee.getIsPaid()), "费用已付款，无法移除");
+        otherFee.setPaymentRequest(null);
+        otherFeeRepository.save(otherFee);
+
+        recalculateOtherFeeTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OtherFeeSimpleDto> listAvailableOtherFees(Long paymentRequestId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.OTHER_FEE, "业务类型不正确");
+
+        var payerCompanyId = paymentRequest.getCompany() != null ? paymentRequest.getCompany().getId() : null;
+        var currency = paymentRequest.getCurrency();
+        var payeeType = paymentRequest.getPayeeType();
+        var payeeId = getPayeeIdByType(paymentRequest);
+
+        if (payerCompanyId == null || currency == null || payeeType == null || payeeId == null) {
+            return List.of();
+        }
+
+        var otherFees = otherFeeRepository.findAvailableForPayment(
+            OtherFeeStatus.SUBMITTED, payerCompanyId, currency, payeeType);
+
+        return otherFees.stream()
+            .filter(fee -> getPayeeId(fee) != null && getPayeeId(fee).equals(payeeId))
+            .map(this::toOtherFeeSimpleDto)
+            .toList();
+    }
+
+    private OtherFeeSimpleDto toOtherFeeSimpleDto(OtherFee entity) {
+        var dto = new OtherFeeSimpleDto();
+        dto.setId(entity.getId());
+        dto.setNo(entity.getNo() != null ? entity.getNo().toString() : null);
+        dto.setFeeType(entity.getFeeType());
+        dto.setAmount(entity.getAmount());
+        dto.setCurrency(entity.getCurrency());
+        dto.setRemark(entity.getRemark());
+
+        if (entity.getPayerCompany() != null) {
+            dto.setPayerCompanyId(entity.getPayerCompany().getId());
+            dto.setPayerCompanyName(entity.getPayerCompany().getName());
+        }
+
+        dto.setPayeeType(entity.getPayeeType());
+        dto.setPayeeId(getPayeeId(entity));
+        dto.setPayeeName(getPayeeName(entity));
+
+        return dto;
+    }
+
+    private String getPayeeName(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER && fee.getSupplier() != null) {
+            return fee.getSupplier().getShortName() != null ? fee.getSupplier().getShortName() : fee.getSupplier().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FACTORY && fee.getFactory() != null) {
+            return fee.getFactory().getShortName() != null ? fee.getFactory().getShortName() : fee.getFactory().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.CUSTOMER && fee.getCustomer() != null) {
+            return fee.getCustomer().getShortName() != null ? fee.getCustomer().getShortName() : fee.getCustomer().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.FORWARDER && fee.getForwarder() != null) {
+            return fee.getForwarder().getShortName() != null ? fee.getForwarder().getShortName() : fee.getForwarder().getName();
+        }
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY && fee.getThirdPartyCompany() != null) {
+            return fee.getThirdPartyCompany().getShortName() != null ? fee.getThirdPartyCompany().getShortName() : fee.getThirdPartyCompany().getName();
+        }
+        return null;
+    }
+
+    private void recalculateOtherFeeTotalAmount(PaymentRequest paymentRequest) {
+        var otherFees = otherFeeRepository.findByPaymentRequestId(paymentRequest.getId());
+        BigDecimal total = otherFees.stream()
+            .map(OtherFee::getAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(2, RoundingMode.HALF_UP);
+        paymentRequest.setTotalAmount(total);
+    }
+
+    private Long getPayeeId(OtherFee fee) {
+        if (fee.getPayeeType() == PayeeType.SUPPLIER) return fee.getSupplier() != null ? fee.getSupplier().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FACTORY) return fee.getFactory() != null ? fee.getFactory().getId() : null;
+        if (fee.getPayeeType() == PayeeType.CUSTOMER) return fee.getCustomer() != null ? fee.getCustomer().getId() : null;
+        if (fee.getPayeeType() == PayeeType.FORWARDER) return fee.getForwarder() != null ? fee.getForwarder().getId() : null;
+        if (fee.getPayeeType() == PayeeType.THIRD_COMPANY) return fee.getThirdPartyCompany() != null ? fee.getThirdPartyCompany().getId() : null;
+        return null;
+    }
+
+    private Long getPayeeIdByType(PaymentRequest pr) {
+        if (pr.getPayeeType() == PayeeType.SUPPLIER) return pr.getSupplier() != null ? pr.getSupplier().getId() : null;
+        if (pr.getPayeeType() == PayeeType.FACTORY) return pr.getFactory() != null ? pr.getFactory().getId() : null;
+        if (pr.getPayeeType() == PayeeType.CUSTOMER) return pr.getCustomer() != null ? pr.getCustomer().getId() : null;
+        if (pr.getPayeeType() == PayeeType.FORWARDER) return pr.getForwarder() != null ? pr.getForwarder().getId() : null;
+        if (pr.getPayeeType() == PayeeType.THIRD_COMPANY) return pr.getThirdCompany() != null ? pr.getThirdCompany().getId() : null;
+        return null;
     }
 }

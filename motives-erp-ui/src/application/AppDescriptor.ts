@@ -73,6 +73,8 @@ import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue"
 import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 import BulkShipmentCostSummaryMgr from "@/application/view/manager/BulkShipmentCostSummaryMgr.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
+import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvoiceCounterpartMgr.vue";
+import GarmentInvoiceCounterpartEdit from "@/application/view/domain/financial/GarmentInvoiceCounterpartEdit.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import DeclarationElementMgr from "@/application/view/manager/DeclarationElementMgr.vue";
 import CustomerMarkupCoefficientMgr from "@/application/view/manager/CustomerMarkupCoefficientMgr.vue";
@@ -203,6 +205,7 @@ export default createApplication({
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
         {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
+        {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr, detailPath: "/GarmentInvoiceCounterpartEdit", detailComponent: GarmentInvoiceCounterpartEdit},
         {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", isDeveloping: true},
         {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", isDeveloping: true},
       ]

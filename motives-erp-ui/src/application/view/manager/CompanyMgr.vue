@@ -43,6 +43,7 @@
               <el-tag v-else type="info" size="small">否</el-tag>
             </template>
           </el-table-column>
+          <el-table-column label="排序" prop="displayOrder" align="center" width="80"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.CompanyStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
@@ -120,6 +121,9 @@
               </el-form-item>
               <el-form-item label="是否国外公司" prop="isOverseas">
                 <el-switch v-model="companyEditor.data.isOverseas"/>
+              </el-form-item>
+              <el-form-item label="显示排序" prop="displayOrder">
+                <el-input-number v-model="companyEditor.data.displayOrder" :min="0" :max="9999" controls-position="right"/>
               </el-form-item>
             </el-form>
           </div>

@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.payment.PaymentRequestStatus;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -63,6 +64,15 @@ public class PaymentRequestDto {
 
     @Schema(description = "收款方-货代", accessMode = Schema.AccessMode.READ_ONLY)
     private ForwarderVo forwarder;
+
+    @Schema(description = "收款方类型(OTHER_FEE专用)")
+    private PayeeType payeeType;
+
+    @Schema(description = "收款方ID(OTHER_FEE专用，根据payeeType判断是哪个收款方)")
+    private Long payeeId;
+
+    @Schema(description = "收款方名称(OTHER_FEE专用)", accessMode = Schema.AccessMode.READ_ONLY)
+    private String payeeName;
 
     @Schema(description = "币种")
     private String currency;
@@ -123,6 +133,9 @@ public class PaymentRequestDto {
 
     @Schema(description = "关联的船务费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<DeliveryBookingSettlementDto> deliveryBookingSettlements;
+
+    @Schema(description = "关联的费用登记列表(OTHER_FEE专用)", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<OtherFeeDto> otherFees;
 
     @Schema(description = "预付款抵扣明细", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PaymentRequestAdvanceOffsetDto> advanceOffsets;

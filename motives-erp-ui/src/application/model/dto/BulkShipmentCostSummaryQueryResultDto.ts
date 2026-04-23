@@ -1,4 +1,5 @@
 import type { BulkShipmentCostSummaryItemDto } from './BulkShipmentCostSummaryItemDto'
+import type { CompanyDto } from './CompanyDto'
 
 export interface SpringPage<T> {
   content?: T[]
@@ -10,7 +11,7 @@ export interface SpringPage<T> {
 
 export interface BulkShipmentCostSummaryQueryResultDto {
   page?: SpringPage<BulkShipmentCostSummaryItemDto>
-  companyNames?: string[]
+  companies?: CompanyDto[]
   totalShipQuantity?: number
   totalMaterialCostUsd?: number
   totalProcessingCostUsd?: number

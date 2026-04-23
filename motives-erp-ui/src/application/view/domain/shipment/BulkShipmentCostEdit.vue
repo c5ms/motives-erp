@@ -106,18 +106,18 @@
           <el-form-item label="佣金成本2">
             <span>{{ utils.formatter.money(calculatedCommissionCost2, {currency: 'USD'}) }} (自动计算)</span>
           </el-form-item>
-          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="其他杂费" prop="otherCost">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.otherCost, {currency: 'USD'}) }} (不含税)</span>
-            <el-input v-else v-model.number="detail.data!.otherCost">
-              <template #append>USD(不含税)</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item :rules="[{type: 'number', min: 0, message: '请输入有效数字'}]" label="物料出口费用" prop="materialExportCostUsd">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
-            <el-input v-else v-model.number="detail.data!.materialExportCostUsd">
-              <template #append>USD(不含税)</template>
-            </el-input>
-          </el-form-item>
+<el-form-item label="其他杂费">
+              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }} (由费用明细汇算)</span>
+            </el-form-item>
+            <el-form-item label="其他费用">
+              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>
+            </el-form-item>
+           <el-form-item label="物料出口费用">
+             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
+             <el-input v-else :model-value="detail.data?.materialExportCostUsd" disabled>
+               <template #append>USD(不含税)</template>
+             </el-input>
+           </el-form-item>
           <el-form-item label="总成本">
             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.totalCostUsd, {currency: 'USD'}) }} (含税)</span>
             <el-input v-else :model-value="detail.data?.totalCostUsd" disabled>
@@ -213,7 +213,7 @@
              <el-table-column label="报关单价(USD)" prop="customsUnitPrice" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.customsUnitPrice ?? 0, {currency: 'USD', digits: 4}) }}</template>
             </el-table-column>
-            <el-table-column label="报关税率(%)" prop="customsTaxRate" width="100" align="right">
+            <el-table-column label="关税税率(%)" prop="customsTaxRate" width="100" align="right">
               <template #default="{row}">
                 <el-input-number v-if="canEditCost" v-model="row.customsTaxRate" :controls="false" :min="0" :precision="2" size="small" @change="handleCustomsTaxRateChange(row)"/>
                 <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '-' }}</span>
@@ -256,36 +256,70 @@
             <el-table-column label="佣金成本2(USD)" prop="commissionCost2Usd" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.commissionCost2Usd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
-            <el-table-column label="其他杂费(USD)" prop="allocatedOtherCostUsd" width="110" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.allocatedOtherCostUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="物料出口费用(USD)" prop="allocatedMaterialExportCostUsd" width="130" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.allocatedMaterialExportCostUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column v-if="canRemoveShipment" label="操作" width="80" align="center">
+<el-table-column label="其他杂费(USD)" prop="allocatedOtherCostUsd" width="110" align="right">
+               <template #default="{row}">{{ utils.formatter.money(row.allocatedOtherCostUsd ?? 0, {currency: 'USD'}) }}</template>
+             </el-table-column>
+             <el-table-column v-if="canRemoveShipment" label="操作" width="80" align="center">
              <template #default="{row}">
                <el-button :icon="Delete" link type="danger" @click="handleRemoveShipment(row)"/>
              </template>
            </el-table-column>
          </el-table>
-        <div v-else class="text-center py-8 text-gray-400">暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效</div>
-      </app-panel>
+<div v-else class="text-center py-8 text-gray-400">暂无可添加的出货单。请确保出货单已在"加工费结算"模块完成结算并生效</div>
+       </app-panel>
 
-      <app-panel :icon="Wallet" title="物料成本明细">
+       <app-panel :icon="Money" title="其他费用明细">
+         <template #buttons>
+           <el-button v-if="canEditCost" :icon="Plus" size="small" type="primary" @click="showOtherFeeSelector = true">关联费用登记</el-button>
+         </template>
+         <el-table v-if="detail.data?.otherFeeDetails?.length" :data="detail.data.otherFeeDetails" border size="small" row-key="id">
+           <el-table-column label="费用单号" prop="no" width="140"/>
+           <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+           <el-table-column label="原币金额" width="130" align="right">
+             <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
+           </el-table-column>
+           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+           <el-table-column label="折合美元" width="130" align="right">
+             <template #default="{row}">{{ utils.formatter.money(row.amountUsd ?? 0, {currency: 'USD', digits: 3}) }}</template>
+           </el-table-column>
+<el-table-column label="付款方" prop="payerCompanyName" width="120"/>
+            <el-table-column label="收款方类型" prop="payeeType" width="100" :formatter="appGridFormatter.dict(SysDictionary.PayeeType)"/>
+            <el-table-column label="收款方" prop="payeeName" width="120"/>
+            <el-table-column label="备注" prop="remark" min-width="150"/>
+           <el-table-column v-if="canEditCost" label="操作" width="80" align="center">
+             <template #default="{row}">
+               <el-button :icon="Delete" link type="danger" @click="handleUnlinkOtherFee(row)"/>
+             </template>
+           </el-table-column>
+         </el-table>
+         <div v-else class="text-center py-8 text-gray-400">暂无关联费用</div>
+         <div class="mt-2 text-right font-semibold">
+           其他费用合计(USD): {{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}
+         </div>
+       </app-panel>
+
+       <app-panel :icon="Wallet" title="物料成本明细">
         <el-table v-if="materialCosts.length" :data="materialCosts" border size="small" row-key="id">
           <el-table-column type="expand">
             <template #default="{row}">
               <div v-if="row.freightCosts && row.freightCosts.length > 0" class="p-4 bg-gray-50">
                 <div class="mb-2 text-sm text-gray-500">出运费用分摊明细</div>
                 <el-table :data="row.freightCosts" border size="small">
-                  <el-table-column label="费用类型" width="120">
-                    <template #default="{row}">
-                      <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
-                    </template>
+                  <el-table-column label="往来账户" width="120">
+                    <template #default="{row}">{{ row.payerName ?? '-' }}</template>
                   </el-table-column>
-<el-table-column label="往来账户" width="120">
-                     <template #default="{row}">{{ row.payerName ?? '-' }}</template>
+                    <el-table-column label="费用类型" width="120">
+                     <template #default="{row}">
+                       <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
+                     </template>
                    </el-table-column>
+                   <el-table-column label="费用类别" width="100" align="center">
+                     <template #default="{row}">
+                       <span v-if="row.feeTypeCate">{{ row.feeTypeCate }}</span>
+                       <span v-else class="text-gray-400">-</span>
+                     </template>
+                   </el-table-column>
+
                    <el-table-column label="订舱单号" width="140">
                      <template #default="{row}">{{ row.deliveryBookingNo ?? '-' }}</template>
                    </el-table-column>
@@ -303,15 +337,15 @@
                       {{ row.allocatedAmountOriginal != null ? utils.formatter.money(row.allocatedAmountOriginal, {currency: row.currency}) : '-' }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="美元金额" width="120" align="right">
-                    <template #default="{row}">
-                      {{ row.allocatedAmountUsd != null ? utils.formatter.money(row.allocatedAmountUsd, {currency: 'USD'}) : '-' }}
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="mt-2 text-right font-medium">
-                  出运费用合计：{{ utils.formatter.money(row.totalFreightCostUsd ?? 0, {currency: 'USD'}) }}
-                </div>
+<el-table-column label="美元金额" width="120" align="right">
+                     <template #default="{row}">
+                       {{ row.allocatedAmountUsd != null ? utils.formatter.money(row.allocatedAmountUsd, {currency: 'USD', digits: 3}) : '-' }}
+                     </template>
+                   </el-table-column>
+                 </el-table>
+                 <div class="mt-2 text-right font-medium">
+                   出运费用合计：{{ utils.formatter.money(row.totalFreightCostUsd ?? 0, {currency: 'USD', digits: 3}) }}
+                 </div>
               </div>
               <div v-else class="p-4 text-center text-gray-400">暂无出运费用分摊</div>
             </template>
@@ -364,28 +398,31 @@
 <el-table-column label="开票单价" width="110" align="right">
               <template #default="{row}">{{ row.invoiceUnitPrice != null ? utils.formatter.money(row.invoiceUnitPrice, {currency: row.currency, digits: 4}) : '-' }}</template>
             </el-table-column>
-          <el-table-column label="总成本额" width="120" align="right">
-            <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {currency: row.currency, digits: 2}) : '-' }}</template>
-          </el-table-column>
-          <el-table-column label="币种" width="60" align="center">
+<el-table-column label="总成本额" width="120" align="right">
+             <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {currency: row.currency, digits: 2}) : '-' }}</template>
+           </el-table-column>
+           <el-table-column label="去税金额" width="120" align="right">
+             <template #default="{row}">{{ row.consumeAmountWithoutTax != null ? utils.formatter.money(row.consumeAmountWithoutTax, {currency: row.currency, digits: 2}) : '-' }}</template>
+           </el-table-column>
+           <el-table-column label="币种" width="60" align="center">
             <template #default="{row}">
               <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="物料成本(USD)" width="120" align="right">
-            <template #default="{row}">{{ row.consumeAmountUsd != null ? utils.formatter.money(row.consumeAmountUsd, {currency: 'USD', digits: 2}) : '-' }}</template>
-          </el-table-column>
-          <el-table-column label="出运费用(USD)" width="120" align="right">
-            <template #default="{row}">
-              {{ row.totalFreightCostUsd != null && row.totalFreightCostUsd > 0 ? utils.formatter.money(row.totalFreightCostUsd, {currency: 'USD', digits: 2}) : '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="总成本含运费(USD)" width="130" align="right">
-            <template #default="{row}">
-              {{ utils.formatter.money((row.consumeAmountUsd ?? 0) + (row.totalFreightCostUsd ?? 0), {currency: 'USD', digits: 2}) }}
-            </template>
-          </el-table-column>
+<el-table-column label="物料成本(USD)" width="120" align="right">
+             <template #default="{row}">{{ row.consumeAmountUsd != null ? utils.formatter.money(row.consumeAmountUsd, {currency: 'USD', digits: 3}) : '-' }}</template>
+           </el-table-column>
+           <el-table-column label="出运费用(USD)" width="120" align="right">
+             <template #default="{row}">
+               {{ row.totalFreightCostUsd != null && row.totalFreightCostUsd > 0 ? utils.formatter.money(row.totalFreightCostUsd, {currency: 'USD', digits: 3}) : '-' }}
+             </template>
+           </el-table-column>
+           <el-table-column label="总成本含运费(USD)" width="130" align="right">
+             <template #default="{row}">
+               {{ utils.formatter.money((row.consumeAmountUsd ?? 0) + (row.totalFreightCostUsd ?? 0), {currency: 'USD', digits: 3}) }}
+             </template>
+           </el-table-column>
         </el-table>
         <div v-else class="text-center py-8 text-gray-400">暂无物料成本明细</div>
       </app-panel>
@@ -436,15 +473,18 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="总成本(USD)" prop="processingCostUsd" width="110" align="right">
-            <template #default="{row}">{{ utils.formatter.money(row.processingCostUsd ?? 0, {currency: 'USD'}) }}</template>
-          </el-table-column>
+<el-table-column label="总成本(USD)" prop="processingCostUsd" width="110" align="right">
+             <template #default="{row}">{{ utils.formatter.money(row.processingCostUsd ?? 0, {currency: 'USD', digits: 3}) }}</template>
+           </el-table-column>
         </el-table>
         <div v-else class="text-center py-8 text-gray-400">暂无加工成本明细</div>
       </app-panel>
 
-      <app-panel :icon="Coin" title="出运费用明细">
-        <el-table :data="shipmentShippingCosts" border size="small" row-key="shipmentId">
+<app-panel :icon="Coin" title="出运费用明细">
+         <template #buttons>
+           <el-button v-if="detail.data?.otherFeeDetails?.length" :icon="List" size="small" @click="showOtherFeeDetail = true">查看其他费用</el-button>
+         </template>
+         <el-table :data="shipmentShippingCosts" border size="small" row-key="shipmentId">
           <el-table-column type="expand">
             <template #default="{row}">
               <div class="p-4 bg-gray-50">
@@ -472,26 +512,26 @@
                   <el-table-column label="汇率" width="80" align="center">
                     <template #default="{row}">{{ row.rate?.toFixed(4) ?? '-' }}</template>
                   </el-table-column>
-                  <el-table-column label="美元金额" width="100" align="right">
-                    <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd, {currency: 'USD'}) }}</template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="发票号" prop="invoiceNo" width="200"/>
-          <el-table-column label="大货订单号" prop="bulkOrderNo" width="190"/>
-          <el-table-column label="出货日期" prop="shipDate" width="140" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
-          <el-table-column label="出货数量" prop="shipQuantity" width="140" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="最后走货" width="120" align="center">
-            <template #default="{row}">
-              <span v-if="detail.data?.shipments?.find(s => s.id === row.shipmentId)?.isFinal">最后走货</span>
-              <span v-else>分批走货</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="出运费(USD)" width="180" align="right">
-            <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd, {currency: 'USD', digits: 2}) }}</template>
-          </el-table-column>
+<el-table-column label="美元金额" width="100" align="right">
+                     <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd, {currency: 'USD', digits: 3}) }}</template>
+                   </el-table-column>
+                 </el-table>
+               </div>
+             </template>
+           </el-table-column>
+           <el-table-column label="发票号" prop="invoiceNo" width="200"/>
+           <el-table-column label="大货订单号" prop="bulkOrderNo" width="190"/>
+           <el-table-column label="出货日期" prop="shipDate" width="140" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
+           <el-table-column label="出货数量" prop="shipQuantity" width="140" align="right" :formatter="appGridFormatter.number(0)"/>
+           <el-table-column label="最后走货" width="120" align="center">
+             <template #default="{row}">
+               <span v-if="detail.data?.shipments?.find(s => s.id === row.shipmentId)?.isFinal">最后走货</span>
+               <span v-else>分批走货</span>
+             </template>
+           </el-table-column>
+           <el-table-column label="出运费(USD)" width="180" align="right">
+             <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd, {currency: 'USD', digits: 3}) }}</template>
+           </el-table-column>
         </el-table>
         <div v-if="shipmentShippingCosts.length === 0" class="text-center py-8 text-gray-400">暂无出运费用明细</div>
       </app-panel>
@@ -534,12 +574,49 @@
         </div>
       </template>
     </el-dialog>
-  </app-page>
+
+<el-dialog v-model="showOtherFeeSelector" title="选择其他费用" width="1000px">
+        <div class="mb-2">
+          <el-input v-model="otherFeeNoFilter" clearable placeholder="单据编号筛选" style="width: 200px"/>
+        </div>
+        <el-table :data="filteredAvailableOtherFees" border row-key="id" @selection-change="handleOtherFeeSelectionChange">
+         <el-table-column type="selection" width="50" align="center" />
+         <el-table-column label="单据编号" prop="no" width="140" />
+         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
+         <el-table-column label="金额" width="130" align="right">
+           <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
+         </el-table-column>
+<el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+          <el-table-column label="付款方" prop="payerCompanyName" width="120" />
+          <el-table-column label="收款方类型" prop="payeeType" width="100" :formatter="appGridFormatter.dict(SysDictionary.PayeeType)" />
+          <el-table-column label="收款方" prop="payeeName" width="120" />
+          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip />
+       </el-table>
+       <template #footer>
+         <el-button @click="showOtherFeeSelector = false">取消</el-button>
+         <el-button :disabled="selectedOtherFeeIds.length === 0" :loading="savingOtherFees" type="primary" @click="handleConfirmOtherFees">确定添加</el-button>
+       </template>
+     </el-dialog>
+
+     <el-dialog v-model="showOtherFeeDetail" title="已关联其他费用" width="800px">
+       <el-table :data="detail.data?.otherFeeDetails ?? []" border row-key="id">
+         <el-table-column label="单据编号" prop="no" width="140" />
+         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
+         <el-table-column label="原币金额" width="130" align="right">
+           <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
+         </el-table-column>
+         <el-table-column label="美元金额" width="130" align="right">
+           <template #default="{row}">{{ utils.formatter.money(row.amountUsd ?? 0, {currency: 'USD', digits: 3}) }}</template>
+         </el-table-column>
+         <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip />
+       </el-table>
+     </el-dialog>
+   </app-page>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { Back, Check, Coin, Delete, Document, Edit, List, Plus, Refresh, RefreshLeft, Upload, Wallet } from '@element-plus/icons-vue'
+import { Back, Check, Coin, Delete, Document, Edit, List, Money, Plus, Refresh, RefreshLeft, Upload, Wallet } from '@element-plus/icons-vue'
 import type { FormInstance } from 'element-plus'
 import AppPage from '@/framework/layout/AppPage.vue'
 import AppPanel from '@/framework/component/AppPanel.vue'
@@ -559,6 +636,7 @@ import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShip
 import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
+import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto'
 import { get } from '@vueuse/core'
 
 const props = defineProps<{ id: number }>()
@@ -576,6 +654,20 @@ const loadingAvailable = ref(false)
 const addingShipments = ref(false)
 const recalculating = ref(false)
 const savingRates = ref(false)
+const showOtherFeeSelector = ref(false)
+const showOtherFeeDetail = ref(false)
+const availableOtherFees = ref<OtherFeeSimpleDto[]>([])
+const selectedOtherFeeIds = ref<number[]>([])
+const savingOtherFees = ref(false)
+const otherFeeNoFilter = ref('')
+
+const filteredAvailableOtherFees = computed(() => {
+  if (!otherFeeNoFilter.value) return availableOtherFees.value
+  const keyword = otherFeeNoFilter.value.toLowerCase()
+  return availableOtherFees.value.filter(f =>
+    f.no?.toLowerCase().includes(keyword)
+  )
+})
 
 const canEdit = computed(() => !!detail.data?.$action?.edit)
 const canAddShipment = computed(() => !!detail.data?.$action?.edit)
@@ -680,6 +772,16 @@ const load = async () => {
     detail.finishLoading()
   }
 }
+
+watch(() => showOtherFeeSelector.value, async (show) => {
+  if (show) {
+    try {
+      availableOtherFees.value = await bulkShipmentCostApi.listAvailableOtherFees(props.id)
+    } catch (e) {
+      console.error('加载可用费用失败:', e)
+    }
+  }
+})
 
 watch(() => detail.data?.version, () => {
   loadMaterialCosts()
@@ -850,6 +952,44 @@ const handleDelete = async () => {
     detail.startWriting()
     await bulkShipmentCostApi.delete(props.id)
     emits('deleted')
+  } finally {
+    detail.finishWriting()
+  }
+}
+
+const handleOtherFeeSelectionChange = (selection: OtherFeeSimpleDto[]) => {
+  selectedOtherFeeIds.value = selection.map(f => f.id!)
+}
+
+const handleConfirmOtherFees = async () => {
+  if (selectedOtherFeeIds.value.length === 0) return
+  try {
+    savingOtherFees.value = true
+    for (const otherFeeId of selectedOtherFeeIds.value) {
+      await bulkShipmentCostApi.linkOtherFee(props.id, otherFeeId)
+    }
+    showOtherFeeSelector.value = false
+    selectedOtherFeeIds.value = []
+    availableOtherFees.value = []
+    otherFeeNoFilter.value = ''
+    Notifier.messageSuccess('已关联其他费用')
+    await load()
+  } catch (error) {
+    console.error('关联其他费用失败:', error)
+  } finally {
+    savingOtherFees.value = false
+  }
+}
+
+const handleUnlinkOtherFee = async (row: OtherFeeSimpleDto) => {
+  await Notifier.messageConfirm('确定移除该费用登记？')
+  try {
+    detail.startWriting()
+    await bulkShipmentCostApi.unlinkOtherFee(props.id, row.id!)
+    Notifier.messageSuccess('已移除费用登记')
+    await load()
+  } catch (error) {
+    console.error('移除费用登记失败:', error)
   } finally {
     detail.finishWriting()
   }

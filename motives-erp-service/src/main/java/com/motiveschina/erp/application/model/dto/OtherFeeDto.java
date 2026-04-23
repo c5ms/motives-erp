@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.OtherFeeStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -102,6 +103,24 @@ public class OtherFeeDto {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private OtherFeeStatus status;
+
+    @Schema(description = "付款申请ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long paymentRequestId;
+
+    @Schema(description = "付款申请编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String paymentRequestNo;
+
+    @Schema(description = "是否已付款", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean isPaid;
+
+    @Schema(description = "成本计入状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private OtherFeeCostStatus costStatus;
+
+    @Schema(description = "关联成本单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long costId;
+
+    @Schema(description = "关联成本单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String costNo;
 
     @Schema(description = "业务人员名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String userName;

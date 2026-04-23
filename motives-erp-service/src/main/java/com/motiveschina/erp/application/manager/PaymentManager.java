@@ -5,6 +5,8 @@ import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
+import com.motiveschina.erp.domain.financial.OtherFee;
+import com.motiveschina.erp.domain.financial.OtherFeeRepository;
 import com.motiveschina.erp.domain.payment.PaymentRequest;
 import com.motiveschina.erp.domain.payment.PaymentRequestAdvanceOffsetRepository;
 import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
@@ -34,6 +36,7 @@ public class PaymentManager {
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
+    private final OtherFeeRepository otherFeeRepository;
 
     // ==================== 公开方法（付款金额计算） ====================
 
@@ -163,6 +166,15 @@ public class PaymentManager {
                 logisticsBillRequestRepository.save(bill);
             }
         }
+
+        // 5. 更新费用登记付款状态（仅费用登记付款）
+        if (paymentRequest.getBiz() == PaymentRequestBiz.OTHER_FEE) {
+            var otherFees = otherFeeRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var fee : otherFees) {
+                fee.setIsPaid(true);
+                otherFeeRepository.save(fee);
+            }
+        }
     }
 
     // ==================== 公开方法（结算解绑） ====================
@@ -213,6 +225,16 @@ public class PaymentManager {
             for (var bill : billsToUpdate) {
                 bill.updatePaidStatus();
                 logisticsBillRequestRepository.save(bill);
+            }
+        }
+
+        // 5. 解绑费用登记（仅费用登记付款）
+        if (paymentRequest.getBiz() == PaymentRequestBiz.OTHER_FEE) {
+            var otherFees = otherFeeRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var fee : otherFees) {
+                fee.setPaymentRequest(null);
+                fee.setIsPaid(false);
+                otherFeeRepository.save(fee);
             }
         }
     }

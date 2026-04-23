@@ -10,6 +10,9 @@ import type { MaterialPurchaseContractDto } from './MaterialPurchaseContractDto'
 import type { ProductionContractDto } from './ProductionContractDto';
 import type { LogisticsBillRequestDto } from './LogisticsBillRequestDto';
 import type { PaymentRequestLogisticsDeptDto } from './PaymentRequestLogisticsDeptDto';
+import type { OtherFeeDto } from './OtherFeeDto';
+
+export type PayeeType = 'SUPPLIER' | 'FACTORY' | 'CUSTOMER' | 'FORWARDER' | 'THIRD_COMPANY';
 
 export interface PaymentRequestAction {
   edit?: boolean;
@@ -34,6 +37,9 @@ export interface PaymentRequestDto {
   factory?: FactoryDto;
   forwarderId?: number;
   forwarder?: ForwarderDto;
+  payeeType?: PayeeType;
+  payeeId?: number;
+  payeeName?: string;
   currency?: string;
   paymentMethod?: string;
   totalAmount?: number;
@@ -58,6 +64,7 @@ export interface PaymentRequestDto {
   deliveryBookingSettlements?: DeliveryBookingSettlementDto[];
   logisticsBillRequests?: LogisticsBillRequestDto[];
   logisticsDepts?: PaymentRequestLogisticsDeptDto[];
+  otherFees?: OtherFeeDto[];
   advanceOffsets?: PaymentRequestAdvanceOffsetDto[];
   $action?: PaymentRequestAction;
 }

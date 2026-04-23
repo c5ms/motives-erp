@@ -94,7 +94,7 @@
       </app-panel>
 
       <PaymentRequestSettlements
-        v-if="!isAdvancePayment && !isLogisticsPayment && !isDeliveryBookingSettlementPayment"
+        v-if="!isAdvancePayment && !isLogisticsPayment && !isDeliveryBookingSettlementPayment && detail.data?.biz !== 'OTHER_FEE'"
         :can-edit="!!detail.data?.$action?.edit"
         :payment-request="detail.data!"
         @changed="load"
@@ -137,6 +137,29 @@
         </el-table>
         <div v-if="!detail.data?.deliveryBookingSettlements?.length" class="text-center py-8 text-gray-400">暂无船务结算单</div>
       </app-panel>
+
+      <app-panel v-if="isOtherFeePayment" :icon="List" title="费用登记明细">
+        <template v-if="detail.data?.$action?.edit" #buttons>
+          <el-button :icon="Plus" type="primary" @click="openOtherFeeSelector">添加费用登记</el-button>
+        </template>
+        <el-table :data="detail.data?.otherFees || []" border size="small" row-key="id">
+          <el-table-column label="费用单号" prop="no" width="140"/>
+          <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+          <el-table-column label="金额" prop="amount" width="130" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+          <el-table-column label="付款方" prop="payerCompanyName" min-width="120"/>
+          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip/>
+          <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
+            <template #default="{ row }">
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveOtherFee(row)"/>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!detail.data?.otherFees?.length" class="text-center py-8 text-gray-400">暂无费用登记</div>
+        <div class="mt-2 text-right font-semibold">
+          费用合计: {{ utils.formatter.money(detail.data?.totalAmount ?? 0, { currency: detail.data?.currency }) }}
+        </div>
+      </app-panel>
     </div>
 
     <el-dialog v-model="showLogisticsDeptFeeSelector" title="选择部门费用" width="900px">
@@ -164,6 +187,36 @@
       :payment-request-id="detail.data.id"
       @change="handleSelectDeliveryBookingSettlement"
     />
+
+    <el-dialog v-model="showOtherFeeSelector" title="选择费用登记" width="1200px" top="5vh">
+      <div class="mb-2">
+        <el-input v-model="otherFeeNoFilter" clearable placeholder="费用单号筛选" style="width: 200px"/>
+      </div>
+      <el-table
+        ref="availableOtherFeeTableRef"
+        :data="filteredOtherFees"
+        border
+        height="480px"
+        row-key="id"
+        @selection-change="handleOtherFeeSelectionChange"
+      >
+        <el-table-column type="selection" width="50" align="center"/>
+        <el-table-column label="费用单号" prop="no" width="140"/>
+        <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+        <el-table-column label="金额" width="130" align="right">
+          <template #default="{ row }">{{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || 'USD' }) }}</template>
+        </el-table-column>
+        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+        <el-table-column label="付款方" prop="payerCompanyName" width="120"/>
+        <el-table-column label="收款方类型" prop="payeeType" width="100" :formatter="appGridFormatter.dict(SysDictionary.PayeeType)"/>
+        <el-table-column label="收款方" prop="payeeName" width="120"/>
+        <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip/>
+      </el-table>
+      <template #footer>
+        <el-button @click="showOtherFeeSelector = false">取消</el-button>
+        <el-button :loading="addingOtherFee" type="primary" @click="handleAddOtherFees">确定</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
@@ -191,6 +244,7 @@ import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDt
 import type { PaymentRequestLogisticsDeptDto } from "@/application/model/dto/PaymentRequestLogisticsDeptDto";
 import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
 import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto";
+import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
 import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
 import DeliveryBookingSettlementSelectWindowForPayment from "@/application/view/support/select/DeliveryBookingSettlementSelectWindowForPayment.vue";
 
@@ -204,6 +258,11 @@ const availableLogisticsDeptFees = ref<LogisticsBillRequestDeptDto[]>([]);
 const selectedLogisticsDeptFeeIds = ref<number[]>([]);
 const addingLogisticsDeptFee = ref(false);
 const showDeliveryBookingSettlementSelector = ref(false);
+const showOtherFeeSelector = ref(false);
+const availableOtherFees = ref<OtherFeeSimpleDto[]>([]);
+const selectedOtherFeeIds = ref<number[]>([]);
+const addingOtherFee = ref(false);
+const otherFeeNoFilter = ref('');
 
 const payeeDisplayName = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
@@ -235,6 +294,18 @@ const isAdvancePayment = computed(() => {
 
 const isLogisticsPayment = computed(() => {
   return detail.data?.biz === 'LOGISTICS';
+});
+
+const isOtherFeePayment = computed(() => {
+  return detail.data?.biz === 'OTHER_FEE';
+});
+
+const filteredOtherFees = computed(() => {
+  if (!otherFeeNoFilter.value) return availableOtherFees.value;
+  const keyword = otherFeeNoFilter.value.toLowerCase();
+  return availableOtherFees.value.filter(f =>
+    f.no?.toLowerCase().includes(keyword)
+  );
 });
 
 const isDeliveryBookingSettlementPayment = computed(() => {
@@ -286,7 +357,7 @@ const handleCancelEdit = () => {
 };
 
 const handleSubmit = async () => {
-  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isDeliveryBookingSettlementPayment.value && !settlementsCount.value) {
+  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isDeliveryBookingSettlementPayment.value && !isOtherFeePayment.value && !settlementsCount.value) {
     Notifier.messageWarning("请添加结算单");
     return;
   }
@@ -296,6 +367,10 @@ const handleSubmit = async () => {
   }
   if (isDeliveryBookingSettlementPayment.value && !detail.data?.deliveryBookingSettlements?.length) {
     Notifier.messageWarning("请添加船务结算单");
+    return;
+  }
+  if (isOtherFeePayment.value && !detail.data?.otherFees?.length) {
+    Notifier.messageWarning("请添加费用登记");
     return;
   }
   if (detail.data?.biz === "PURCHASE" || detail.data?.biz === "PRODUCTION") {
@@ -447,6 +522,51 @@ const handleRemoveDeliveryBookingSettlement = async (settlement: DeliveryBooking
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.removeDeliveryBookingSettlement(props.id, settlement.id);
+    detail.merge(saved);
+    Notifier.messageSuccess("已移除");
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const openOtherFeeSelector = async () => {
+  const fees = await paymentRequestApi.listAvailableOtherFees(props.id);
+  availableOtherFees.value = fees;
+  selectedOtherFeeIds.value = [];
+  otherFeeNoFilter.value = '';
+  showOtherFeeSelector.value = true;
+};
+
+const handleOtherFeeSelectionChange = (selection: OtherFeeSimpleDto[]) => {
+  selectedOtherFeeIds.value = selection.map(f => f.id!);
+};
+
+const handleAddOtherFees = async () => {
+  if (!selectedOtherFeeIds.value.length) {
+    Notifier.messageWarning("请选择费用登记");
+    return;
+  }
+  try {
+    addingOtherFee.value = true;
+    for (const otherFeeId of selectedOtherFeeIds.value) {
+      const saved = await paymentRequestApi.addOtherFee(props.id, otherFeeId);
+      detail.merge(saved);
+    }
+    showOtherFeeSelector.value = false;
+    selectedOtherFeeIds.value = [];
+    otherFeeNoFilter.value = '';
+    Notifier.messageSuccess("已添加");
+  } finally {
+    addingOtherFee.value = false;
+  }
+};
+
+const handleRemoveOtherFee = async (fee: OtherFeeSimpleDto) => {
+  if (!fee.id) return;
+  await Notifier.messageConfirm("确定移除该费用登记吗？");
+  try {
+    detail.startWriting();
+    const saved = await paymentRequestApi.removeOtherFee(props.id, fee.id);
     detail.merge(saved);
     Notifier.messageSuccess("已移除");
   } finally {

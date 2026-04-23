@@ -302,6 +302,7 @@ function syncDraftFromServer() {
 
 async function loadAdvanceGroups() {
   if (!props.paymentRequest.id) return;
+  if (props.paymentRequest.biz !== 'PURCHASE' && props.paymentRequest.biz !== 'PRODUCTION') return;
   try {
     advanceLoading.value = true;
     advanceGroups.value = await paymentRequestApi.listContractAdvanceGroups(props.paymentRequest.id);

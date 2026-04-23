@@ -29,6 +29,9 @@ public class BulkMaterialCostDto {
 
     private BigDecimal consumeAmount;
 
+    @Schema(description = "去税金额（人民币）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal consumeAmountWithoutTax;
+
     private BigDecimal consumeAmountUsd;
 
     private String currency;

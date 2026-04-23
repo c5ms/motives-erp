@@ -83,6 +83,9 @@ public class CompanyDto {
     @Schema(description = "是否国外公司")
     private Boolean isOverseas;
 
+    @Schema(description = "显示排序")
+    private Integer displayOrder;
+
     @Schema(description = "状态")
     private CompanyStatus status;
 }
