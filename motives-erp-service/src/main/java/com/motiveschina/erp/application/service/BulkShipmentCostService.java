@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkShipmentCostConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.CostCalculator;
+import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
@@ -84,7 +85,7 @@ public class BulkShipmentCostService {
     private final DictionaryReader dictionaryReader;
     private final OtherFeeRepository otherFeeRepository;
     private final BulkShipmentCostOtherFeeRepository costOtherFeeRepository;
-    private final GarmentInvoiceCounterpartService garmentInvoiceCounterpartService;
+    private final GarmentInvoiceCounterpartManager garmentInvoiceCounterpartManager;
 
     @Transactional(readOnly = true)
     public Page<BulkShipmentCostDto> query(BulkShipmentCostQuery query, Pageable pageable) {
@@ -301,7 +302,7 @@ public class BulkShipmentCostService {
         costCalculator.generateSummary(cost);
 
         for (var shipment : shipments) {
-            garmentInvoiceCounterpartService.autoCreateIfNeeded(shipment);
+            garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
         }
 
         return converter.toDto(cost);
@@ -316,7 +317,7 @@ public class BulkShipmentCostService {
 
         var shipments = shipmentRepository.findByShipmentCost_Id(id);
         for (var shipment : shipments) {
-            garmentInvoiceCounterpartService.checkAndDeleteDraftCounterpart(shipment);
+            garmentInvoiceCounterpartManager.checkAndDeleteDraftCounterpart(shipment);
         }
 
         costCalculator.revokeShipmentCost(cost.getMaterialCosts());
