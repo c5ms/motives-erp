@@ -77,7 +77,8 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
            "LEFT JOIN FETCH s.style " +
            "LEFT JOIN FETCH s.settlementCompany " +
            "LEFT JOIN FETCH s.productionSchedule ps " +
-           "LEFT JOIN FETCH ps.bulkOrder " +
+           "LEFT JOIN FETCH ps.bulkOrder bo " +
+           "LEFT JOIN FETCH bo.budget " +
            "LEFT JOIN FETCH ps.contract c " +
            "LEFT JOIN FETCH c.productionFactory " +
            "LEFT JOIN FETCH s.emlHead " +

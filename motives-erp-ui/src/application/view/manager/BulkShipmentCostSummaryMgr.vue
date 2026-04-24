@@ -68,6 +68,10 @@
           <el-table-column label="基础资料" align="center" header-cell-class-name="block-base">
             <el-table-column label="" align="center" header-cell-class-name="empty-header">
               <el-table-column label="成本单编号" prop="costNo" width="120" :formatter="appGridFormatter.link(handleOpenCost)"/>
+              <el-table-column label="预算单号" width="120" v-slot="{row}">
+                <bulk-budget-link v-if="row.budgetId" :id="row.budgetId" :display="row.budgetNo"/>
+                <span v-else>-</span>
+              </el-table-column>
               <el-table-column label="部门" prop="costCreateByDeptName" width="100" fixed="left"/>
               <el-table-column label="创建人" prop="costCreateByName" width="80"/>
               <el-table-column label="走货往来账户" prop="settlementCompanyName" width="100"/>
@@ -216,6 +220,7 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto'
 import type { FeeTypeCate, GoodType } from '@/application/model/dto/BulkShipmentCompanyShippingCostDto'
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
+import BulkBudgetLink from '@/application/view/support/link/BulkBudgetLink.vue'
 
 const router = useRouter()
 const grid = useDataGrid<BulkShipmentCostSummaryItemDto>()

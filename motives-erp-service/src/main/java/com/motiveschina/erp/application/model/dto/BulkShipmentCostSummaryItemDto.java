@@ -27,6 +27,12 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "成本单号")
     private String costNo;
 
+    @Schema(description = "预算单ID")
+    private Long budgetId;
+
+    @Schema(description = "预算单号")
+    private String budgetNo;
+
     @Schema(description = "成本单创建人ID")
     private Long costCreateBy;
 

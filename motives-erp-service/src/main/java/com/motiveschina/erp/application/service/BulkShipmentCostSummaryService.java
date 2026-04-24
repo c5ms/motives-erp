@@ -223,6 +223,10 @@ public class BulkShipmentCostSummaryService {
             && shipment.getProductionSchedule().getBulkOrder() != null) {
             var order = shipment.getProductionSchedule().getBulkOrder();
             dto.setOrderPo(order.getPo());
+            if (order.getBudget() != null) {
+                dto.setBudgetId(order.getBudget().getId());
+                dto.setBudgetNo(order.getBudget().getNo() != null ? order.getBudget().getNo().toString() : null);
+            }
         }
 
         if (shipment.getProductionSchedule() != null

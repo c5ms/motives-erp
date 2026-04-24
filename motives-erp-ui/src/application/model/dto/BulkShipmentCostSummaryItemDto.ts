@@ -6,6 +6,8 @@ export interface BulkShipmentCostSummaryItemDto {
   shipmentCostId?: number
   costId?: number
   costNo?: string
+  budgetId?: number
+  budgetNo?: string
   costCreateBy?: number
   costCreateByName?: string
   costCreateByDeptName?: string
