@@ -1,7 +1,7 @@
-import type { CustomerDto } from "@/application/model/dto/CustomerDto";
-import type { StyleDto } from "@/application/model/dto/StyleDto";
-import type { VasBomItemDto } from "@/application/model/dto/VasBomItemDto";
-import type { VasBomSkuDto } from "@/application/model/dto/VasBomSkuDto";
+import type { CustomerDto } from '@/application/model/dto/CustomerDto';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
+import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto';
+import type { VasBomSkuDto } from '@/application/model/dto/VasBomSkuDto';
 
 export interface VasBomDto {
   id?: number;

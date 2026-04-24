@@ -1,9 +1,15 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
+import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialRequestQuery;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -13,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -21,6 +28,10 @@ public class ProductionMaterialRequestService {
 
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
+    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
+    private final MaterialTransferScheduleConverter transferScheduleConverter;
 
     @Transactional(readOnly = true)
     public Page<ProductionMaterialRequestDto> query(ProductionMaterialRequestQuery query, Pageable pageable) {
@@ -42,5 +53,21 @@ public class ProductionMaterialRequestService {
         request.setIsReady(isReady);
         var saved = productionMaterialRequestRepository.save(request);
         return productionMaterialRequestConverter.toDto(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseReceiptItemDto> listReceiptItems(Long pmrId) {
+        return receiptItemRepository.findByProductionMaterialRequestId(pmrId)
+            .stream()
+            .map(receiptItemConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialTransferScheduleDto> listTransferSchedules(Long pmrId) {
+        return materialTransferScheduleRepository.findByProductionMaterialRequestId(pmrId)
+            .stream()
+            .map(transferScheduleConverter::toDto)
+            .toList();
     }
 }

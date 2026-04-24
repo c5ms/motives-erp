@@ -1,5 +1,5 @@
-import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
-import OtherFeeStatus  from "@/application/model/enums/OtherFeeStatus.ts";
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
+import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
 
 const OtherFeeService = {
   canEdit(row?: OtherFeeDto | null) {
@@ -18,4 +18,3 @@ const OtherFeeService = {
 };
 
 export default OtherFeeService;
-

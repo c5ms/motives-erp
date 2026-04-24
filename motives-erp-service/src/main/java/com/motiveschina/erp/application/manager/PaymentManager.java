@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.financial.OtherFee;
@@ -47,16 +46,9 @@ public class PaymentManager {
      * <br>
      * 流程：计算结算单合计 → 计算预付款抵扣 → 计算净金额 → 设置付款金额
      * </p>
-     *
-     * <h3>计算规则</h3>
-     * <ul>
-     *   <li>采购/加工付款：总金额 = 结算单合计 − 预付款抵扣合计</li>
-     *   <li>物流付款：总金额 = 部门费用合计</li>
-     *   <li>船务结算付款：总金额 = 船务结算单合计</li>
-     *   <li>预付款申请：不由此方法改写总金额</li>
-     * </ul>
      */
     public void recalculateTotalAmount(PaymentRequest paymentRequest) {
+        // 规则：预付款申请不由此方法改写总金额
         if (paymentRequest.isAdvancePayment()) {
             return;
         }
@@ -66,6 +58,7 @@ public class PaymentManager {
         // 1. 采购结算单金额合计
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
+            // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
@@ -74,6 +67,7 @@ public class PaymentManager {
         // 2. 加工结算单金额合计
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
+            // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
@@ -82,6 +76,7 @@ public class PaymentManager {
         // 3. 物流部门费用合计
         var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var deptFee : deptFees) {
+            // 公式：gross += deptFee.amount
             if (deptFee.getAmount() != null) {
                 gross = NumberUtil.add(gross, deptFee.getAmount());
             }
@@ -90,6 +85,7 @@ public class PaymentManager {
         // 4. 船务结算单金额合计
         var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : deliveryBookingSettlements) {
+            // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
@@ -97,20 +93,25 @@ public class PaymentManager {
 
         // 5. 计算预付款抵扣（仅采购/加工）
         BigDecimal offsetSum = BigDecimal.ZERO;
-        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE 
+        // 规则：仅采购/加工付款计算预付款抵扣
+        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE
             || paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
             for (var o : advanceOffsetRepository.findBySettlementPaymentRequestIdOrderById(paymentRequest.getId())) {
+                // 公式：offsetSum += offset.amount
                 if (o.getAmount() != null) {
                     offsetSum = NumberUtil.add(offsetSum, o.getAmount());
                 }
             }
         }
 
+        // 公式：offsetRounded = offsetSum.round(2)
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
         // 6. 计算净金额：结算合计 − 预付抵扣
+        // 公式：net = gross - offsetSum
         BigDecimal net = NumberUtil.sub(gross, offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 规则：净金额不可为负（预付款抵扣超过结算金额）
         if (NumberUtil.isLess(net, BigDecimal.ZERO)) {
             throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
         }

@@ -52,7 +52,7 @@
             <div class="space-y-1 pr-24">
               <el-divider content-position="left">基本信息</el-divider>
               <el-form-item :rules="[{ required: true, message: '客户必填' }]" label="客户" prop="customerId">
-                <customer-select-v2 v-model="editor.data.customerId" @select="editor.data.customer = $event"/>
+                <customer-select-v2 v-model="editor.data.customerId" @select="editor.data.customer = $event ?? undefined"/>
               </el-form-item>
               <el-form-item :rules="coefficientRules" label="加价系数" prop="coefficient">
                 <el-input-number v-model="editor.data.coefficient" :min="0.0001" :precision="4" :step="0.01" controls-position="right"/>

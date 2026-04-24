@@ -1,4 +1,3 @@
-
 export const SystemPages = {
   dept_mgr: 'base.dept',
   role_mgr: 'base.role',
@@ -28,6 +27,8 @@ export const SystemPages = {
   bulk_order_mgr: 'bulk.order',
   bulk_budget_mgr: 'bulk.budget',
   bulk_bom_mgr: 'bulk.bom',
+  bulk_plan_mgr: 'bulk.bom',
+  bulk_technic_mgr: 'bulk.technic',
   vas_bom_mgr: 'bulk.vas-bom',
   bulk_shipment_mgr: 'bulk.shipment',
   production_schedule_mgr: 'production.schedule',
@@ -50,7 +51,7 @@ export const SystemPages = {
   material_stock_mgr: 'stock.material',
   garment_stock_mgr: 'stock.garment',
   sample_garment_stock_mgr: 'stock.sample-garment',
-  material_transfer_mgr: 'stock.transfer-tracking',
+  material_transfer_schedule_mgr: 'stock.transfer-schedule',
   stock_transfer_order_mgr: 'stock.transfer-order',
   stock_collate_order_mgr: 'stock.collate-order',
   material_purchase_settlement_mgr: 'finance.purchase-settlement',
@@ -61,6 +62,7 @@ export const SystemPages = {
   bulk_shipment_cost_mgr: 'finance.shipment-cost',
   bulk_shipment_cost_summary_mgr: 'finance.shipment-cost-summary',
   logistics_bill_request_mgr: 'finance.logistics-bill',
+  other_fee_mgr: 'finance.other-fee-bill',
   other_fee_bill_mgr: 'finance.other-fee-bill',
   invoice_mgr: 'finance.invoice',
   invoice_match_request_mgr: 'finance.invoice-match',
@@ -78,4 +80,4 @@ export const SystemPages = {
   production_overview: 'analysis.production',
   shipment_overview: 'analysis.shipment',
   cost_overview: 'analysis.cost',
-}
+};

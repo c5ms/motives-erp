@@ -1,7 +1,7 @@
-import client from "@/framework/util/apiClient.ts";
-import type { ProductionTransferDto } from "@/application/model/dto/ProductionTransferDto";
-import type { ProductionTransferQuery } from "@/application/model/query/ProductionTransferQuery";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { ProductionTransferDto } from '@/application/model/dto/ProductionTransferDto';
+import type { ProductionTransferQuery } from '@/application/model/query/ProductionTransferQuery';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const productionTransferApi = {
   getById(id: number) {
@@ -9,11 +9,11 @@ const productionTransferApi = {
   },
 
   query(query: ProductionTransferQuery, page: PageQuery) {
-    return client.get<PageResult<ProductionTransferDto>>("productionTransfer.query", { ...query, ...page });
+    return client.get<PageResult<ProductionTransferDto>>('productionTransfer.query', { ...query, ...page });
   },
 
   save(dto: ProductionTransferDto) {
-    return client.post<ProductionTransferDto>("productionTransfer.save", dto);
+    return client.post<ProductionTransferDto>('productionTransfer.save', dto);
   },
 
   submit(id: number) {

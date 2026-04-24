@@ -29,6 +29,7 @@ public class MaterialPurchaseReceiptItemConverter {
             dto.setReceiptId(item.getReceipt().getId());
             dto.setReceiptNo(item.getReceipt().getNo() != null ? item.getReceipt().getNo().toString() : null);
             dto.setReceiptBatchDate(item.getReceipt().getBatchDate());
+            dto.setReceiptStatus(item.getReceipt().getStatus() != null ? item.getReceipt().getStatus().name() : null);
         }
         if (item.getProductionMaterialRequest() != null) {
             dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());

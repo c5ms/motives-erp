@@ -27,12 +27,7 @@
             本月经营核心 KPI
           </h2>
           <div class="kpi-grid">
-            <div
-              v-for="k in kpiList"
-              :key="k.key"
-              class="kpi-card"
-              :class="k.status"
-            >
+            <div v-for="k in kpiList" :key="k.key" class="kpi-card" :class="k.status">
               <div class="kpi-label">{{ k.label }}</div>
               <div class="kpi-value">{{ k.value }}</div>
               <div class="kpi-target">目标 {{ k.target }}</div>
@@ -47,17 +42,10 @@
             风险预警
           </h2>
           <div class="risk-list">
-            <div
-              v-for="r in riskList"
-              :key="r.key"
-              class="risk-item"
-              :class="r.level"
-            >
+            <div v-for="r in riskList" :key="r.key" class="risk-item" :class="r.level">
               <div class="risk-item-head">
                 <span class="risk-item-name">{{ r.name }}</span>
-                <el-tag size="small" :type="r.level === 'fatal' ? 'danger' : r.level === 'serious' ? 'warning' : 'info'">
-                  {{ r.count }} 单
-                </el-tag>
+                <el-tag size="small" :type="r.level === 'fatal' ? 'danger' : r.level === 'serious' ? 'warning' : 'info'">{{ r.count }} 单</el-tag>
               </div>
               <div class="risk-item-desc">{{ r.desc }}</div>
               <el-button type="primary" link size="small" class="risk-item-link" @click="go(r.link)">处理</el-button>
@@ -92,8 +80,8 @@
 </template>
 
 <script lang="ts" setup>
-import {computed} from 'vue';
-import {useRouter} from 'vue-router';
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import AppPage from '@/framework/layout/AppPage.vue';
 
 const router = useRouter();
@@ -109,11 +97,11 @@ const updateTime = computed(() => {
 });
 
 const kpiList = [
-  {key: 'order', label: '本月订单总额', value: '¥ 285 万', target: '¥ 300 万', rate: 95, status: 'success' as const},
-  {key: 'margin', label: '毛利 / 毛利率', value: '¥ 73 万 (25.6%)', target: '≥24%', rate: 107, status: 'success' as const},
-  {key: 'material', label: '齐料率', value: '94%', target: '95%', rate: 99, status: 'warning' as const},
-  {key: 'ship', label: '出运准时率', value: '96%', target: '95%', rate: 101, status: 'success' as const},
-  {key: 'stock', label: '库存周转天数', value: '42 天', target: '≤45 天', rate: 93, status: 'success' as const},
+  { key: 'order', label: '本月订单总额', value: '¥ 285 万', target: '¥ 300 万', rate: 95, status: 'success' as const },
+  { key: 'margin', label: '毛利 / 毛利率', value: '¥ 73 万 (25.6%)', target: '≥24%', rate: 107, status: 'success' as const },
+  { key: 'material', label: '齐料率', value: '94%', target: '95%', rate: 99, status: 'warning' as const },
+  { key: 'ship', label: '出运准时率', value: '96%', target: '95%', rate: 101, status: 'success' as const },
+  { key: 'stock', label: '库存周转天数', value: '42 天', target: '≤45 天', rate: 93, status: 'success' as const },
 ];
 
 const todoColumns = [
@@ -123,8 +111,8 @@ const todoColumns = [
     count: 4,
     urgent: false,
     items: [
-      {id: 1, text: '待做 BOM · BO-2025-0132', meta: '客户 A', urgent: false},
-      {id: 2, text: '待工艺单 · BO-2025-0131', meta: '客户 B', urgent: true},
+      { id: 1, text: '待做 BOM · BO-2025-0132', meta: '客户 A', urgent: false },
+      { id: 2, text: '待工艺单 · BO-2025-0131', meta: '客户 B', urgent: true },
     ],
   },
   {
@@ -133,9 +121,9 @@ const todoColumns = [
     count: 6,
     urgent: true,
     items: [
-      {id: 3, text: '待确认 PO · 供应商 X', meta: '款号 ST-8801', urgent: true},
-      {id: 4, text: '来料待检 · 批次 20250207', meta: '面料', urgent: false},
-      {id: 5, text: '欠料跟进 · BO-2025-0125', meta: '里料 30%', urgent: true},
+      { id: 3, text: '待确认 PO · 供应商 X', meta: '款号 ST-8801', urgent: true },
+      { id: 4, text: '来料待检 · 批次 20250207', meta: '面料', urgent: false },
+      { id: 5, text: '欠料跟进 · BO-2025-0125', meta: '里料 30%', urgent: true },
     ],
   },
   {
@@ -144,17 +132,17 @@ const todoColumns = [
     count: 3,
     urgent: false,
     items: [
-      {id: 6, text: '待提报关资料 · SH-2025-0088', meta: '2 日内截关', urgent: true},
-      {id: 7, text: '待确认提单 · SH-2025-0085', meta: '船东 M', urgent: false},
+      { id: 6, text: '待提报关资料 · SH-2025-0088', meta: '2 日内截关', urgent: true },
+      { id: 7, text: '待确认提单 · SH-2025-0085', meta: '船东 M', urgent: false },
     ],
   },
 ];
 
 const riskList = [
-  {key: 'delay', name: '订单交期延误', count: 2, level: 'serious' as const, desc: '2 单已逾交期或 3 日内到期', link: '/BulkOrderMgr'},
-  {key: 'material', name: '物料采购欠料', count: 1, level: 'fatal' as const, desc: '1 单欠料影响排产', link: '/MaterialRequestMgr'},
-  {key: 'production', name: '生产进度滞后', count: 2, level: 'serious' as const, desc: '2 单排产进度落后计划', link: '/ProductionRequestMgr'},
-  {key: 'cost', name: '成本超支', count: 1, level: 'serious' as const, desc: '1 单成本超预算>10%', link: '/BulkOrderMgr'},
+  { key: 'delay', name: '订单交期延误', count: 2, level: 'serious' as const, desc: '2 单已逾交期或 3 日内到期', link: '/BulkOrderMgr' },
+  { key: 'material', name: '物料采购欠料', count: 1, level: 'fatal' as const, desc: '1 单欠料影响排产', link: '/MaterialRequestMgr' },
+  { key: 'production', name: '生产进度滞后', count: 2, level: 'serious' as const, desc: '2 单排产进度落后计划', link: '/ProductionRequestMgr' },
+  { key: 'cost', name: '成本超支', count: 1, level: 'serious' as const, desc: '1 单成本超预算>10%', link: '/BulkOrderMgr' },
 ];
 
 function go(path: string) {

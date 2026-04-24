@@ -1,13 +1,13 @@
-import client from "@/framework/util/apiClient.ts";
-import type {BulkOrderQuery} from "@/application/model/query/BulkOrderQuery"
-import type {BulkOrderDto} from "@/application/model/dto/BulkOrderDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
-import type {BulkOrderItemDto} from "@/application/model/dto/BulkOrderItemDto.ts";
-import type {BulkOrderSaveCommand} from "@/application/model/command/BulkOrderSaveCommand.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { BulkOrderQuery } from '@/application/model/query/BulkOrderQuery';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { BulkOrderSaveCommand } from '@/application/model/command/BulkOrderSaveCommand.ts';
 
 const bulkOrderApi = {
   query(params: BulkOrderQuery, page: PageQuery) {
-    return client.get<PageResult<BulkOrderDto>>("bulkOrder.query", {...params, ...page});
+    return client.get<PageResult<BulkOrderDto>>('bulkOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -15,7 +15,7 @@ const bulkOrderApi = {
   },
 
   search(keyword: string) {
-    return client.get<PageResult<BulkOrderDto>>("bulkOrder.query", { no: keyword || "", page: 0, size: 20 }).then(r => r?.items ?? []);
+    return client.get<PageResult<BulkOrderDto>>('bulkOrder.query', { no: keyword || '', page: 0, size: 20 }).then(r => r?.items ?? []);
   },
 
   getByNo(no: string) {
@@ -23,7 +23,7 @@ const bulkOrderApi = {
   },
 
   save(data: BulkOrderDto | BulkOrderSaveCommand) {
-    return client.post<BulkOrderDto>("bulkOrder.save", {
+    return client.post<BulkOrderDto>('bulkOrder.save', {
       id: data.id,
       orderDate: data.orderDate,
       styleId: data.styleId,
@@ -60,7 +60,7 @@ const bulkOrderApi = {
   },
 
   changeStyle(bulkOrderId: number, styleId: number) {
-    return client.post<BulkOrderDto>("bulkOrder.changeStyle", {bulkOrderId, styleId});
+    return client.post<BulkOrderDto>('bulkOrder.changeStyle', { bulkOrderId, styleId });
   },
 
   saveItems(orderId: number, items: BulkOrderItemDto[]) {
@@ -70,8 +70,6 @@ const bulkOrderApi = {
   deleteItems(orderId: number, itemIds: number[]) {
     return client.post(`bulkOrder.deleteItems?orderId=${orderId}`, itemIds);
   },
-
 };
 
 export default bulkOrderApi;
-

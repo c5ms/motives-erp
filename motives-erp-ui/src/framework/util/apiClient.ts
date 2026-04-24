@@ -1,7 +1,7 @@
-import qs from "qs";
-import axios, { type AxiosError, type AxiosInstance, type AxiosProgressEvent } from "axios";
-import { Exception } from "@/framework/util/Exception.ts";
-import notifier from "@/framework/util/Notifier.ts";
+import qs from 'qs';
+import axios, { type AxiosError, type AxiosInstance, type AxiosProgressEvent } from 'axios';
+import { Exception } from '@/framework/util/Exception.ts';
+import notifier from '@/framework/util/Notifier.ts';
 
 export class HttpProgress<T> {
   public percent: number = 0;
@@ -27,10 +27,10 @@ export class HttpProgress<T> {
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_AJAX_BASE_URL,
   timeout: import.meta.env.VITE_AJAX_TIMEOUT,
-  responseType: "json",
-  paramsSerializer: (params) =>
+  responseType: 'json',
+  paramsSerializer: params =>
     qs.stringify(params, {
-      arrayFormat: "repeat",
+      arrayFormat: 'repeat',
       indices: false,
       encode: true,
       skipNulls: true,
@@ -41,20 +41,16 @@ const axiosInstance: AxiosInstance = axios.create({
 function toHttpException(error: Error | AxiosError<unknown>): Exception {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<unknown>;
-    if (axiosError.code === "ERR_NETWORK") {
-      return Exception.networkError("网络连接失败", axiosError);
+    if (axiosError.code === 'ERR_NETWORK') {
+      return Exception.networkError('网络连接失败', axiosError);
     }
-    return Exception.httpError(
-      axiosError.response?.status ?? 0,
-      axiosError.message,
-      {
-        url: axiosError.config?.url,
-        method: axiosError.config?.method,
-        request: axiosError.config?.data,
-        response: axiosError.response?.data,
-        error: axiosError.code,
-      }
-    );
+    return Exception.httpError(axiosError.response?.status ?? 0, axiosError.message, {
+      url: axiosError.config?.url,
+      method: axiosError.config?.method,
+      request: axiosError.config?.data,
+      response: axiosError.response?.data,
+      error: axiosError.code,
+    });
   }
   return Exception.from(error);
 }
@@ -122,31 +118,31 @@ function upload<T>(url: string, data?: unknown): HttpProgress<T> {
     for (const entry of data.entries()) {
       form.append(entry[0], entry[1]);
     }
-  } else if (data && typeof data === "object") {
+  } else if (data && typeof data === 'object') {
     for (const key of Object.keys(data)) {
       const v = (data as Record<string, unknown>)[key];
-      form.append(key, v instanceof Blob ? v : String(v ?? ""));
+      form.append(key, v instanceof Blob ? v : String(v ?? ''));
     }
   }
   progress.promise = axiosInstance
     .post<T>(url, form, {
-      headers: { "Content-Type": "multipart/form-data" },
+      headers: { 'Content-Type': 'multipart/form-data' },
       onUploadProgress(event: AxiosProgressEvent) {
         progress.progress((event.progress ?? 0) * 100);
       },
     })
-    .then((resp) => {
+    .then(resp => {
       progress.response = resp.data;
       return resp.data;
     })
-    .catch((e) => handleException(e));
+    .catch(e => handleException(e));
   return progress;
 }
 
 async function download(url: string, params?: unknown): Promise<void> {
   const fullUrl = axiosInstance.getUri({ url, params });
-  const link = document.createElement("a");
-  link.download = "";
+  const link = document.createElement('a');
+  link.download = '';
   link.href = fullUrl;
   link.click();
   link.remove();

@@ -1,11 +1,11 @@
-import client from "@/framework/util/apiClient.ts";
-import type { StyleQuery } from "@/application/model/query/StyleQuery";
-import type { StyleDto } from "@/application/model/dto/StyleDto";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { StyleQuery } from '@/application/model/query/StyleQuery';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const styleApi = {
   query(params: StyleQuery, page: PageQuery) {
-    return client.get<PageResult<StyleDto>>("style.query", {...params, ...page});
+    return client.get<PageResult<StyleDto>>('style.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -13,11 +13,11 @@ const styleApi = {
   },
 
   search(keyword: string) {
-    return client.get<PageResult<StyleDto>>("style.search", { keyword: keyword || "" });
+    return client.get<PageResult<StyleDto>>('style.search', { keyword: keyword || '' });
   },
 
   save(style: StyleDto) {
-    return client.post<StyleDto>("style.save", style);
+    return client.post<StyleDto>('style.save', style);
   },
 
   delete(id: number) {

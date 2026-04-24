@@ -12,7 +12,6 @@ import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;

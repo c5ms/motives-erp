@@ -1,7 +1,7 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialQuery } from "@/application/model/query/MaterialQuery";
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialQuery } from '@/application/model/query/MaterialQuery';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 export interface MaterialSimilarQuery {
   supplierId?: number;
@@ -12,15 +12,15 @@ export interface MaterialSimilarQuery {
 
 const materialApi = {
   query(params: MaterialQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
+    return client.get<PageResult<MaterialDto>>('material.query', { ...params, ...page });
   },
 
   search(keyword: string, category?: string, supplierId?: number, customerId?: number) {
-    return client.get<PageResult<MaterialDto>>("material.search", {keyword: keyword || "", category, supplierId, customerId});
+    return client.get<PageResult<MaterialDto>>('material.search', { keyword: keyword || '', category, supplierId, customerId });
   },
 
   listSimilar(params: MaterialSimilarQuery) {
-    return client.get<MaterialDto[]>("material.listSimilar", params);
+    return client.get<MaterialDto[]>('material.listSimilar', params);
   },
 
   getById(id: number) {
@@ -28,7 +28,7 @@ const materialApi = {
   },
 
   save(material: MaterialDto) {
-    return client.post<MaterialDto>("material.save", material);
+    return client.post<MaterialDto>('material.save', material);
   },
 
   delete(id: number) {
@@ -46,8 +46,6 @@ const materialApi = {
   disable(id: number) {
     return client.post<MaterialDto>(`material.disable?id=${id}`);
   },
-
 };
 
 export default materialApi;
-

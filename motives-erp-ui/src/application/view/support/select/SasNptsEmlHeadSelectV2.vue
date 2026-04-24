@@ -1,12 +1,5 @@
 <template>
-  <el-input
-    v-model="display"
-    :disabled="disabled === true ? true : undefined"
-    clearable
-    placeholder="请选择加贸手册"
-    @clear="clear"
-    @dblclick.stop.prevent="showSelectWindow = true"
-  >
+  <el-input v-model="display" :disabled="disabled === true ? true : undefined" clearable placeholder="请选择加贸手册" @clear="clear" @dblclick.stop.prevent="showSelectWindow = true">
     <template #suffix>
       <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
@@ -17,7 +10,7 @@
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
-import { Search } from '@icon-park/vue-next';
+import { Search } from '@element-plus/icons-vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import SasNptsEmlHeadSelectWindow from '@/application/view/support/select/SasNptsEmlHeadSelectWindow.vue';
@@ -85,12 +78,11 @@ const debouncedLoad = useDebounceFn(load, 300);
 
 watch(
   modelValue,
-  (newId) => {
+  newId => {
     if (newId !== selected.value?.id) {
       debouncedLoad(newId!);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
-

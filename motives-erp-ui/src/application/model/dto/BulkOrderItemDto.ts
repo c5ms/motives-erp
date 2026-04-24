@@ -7,6 +7,8 @@ export interface BulkOrderItemDto {
   additionalQuantity?: number;
   additionalRate?: number;
   totalQuantity?: number;
+  scheduledQty?: number;
+  unscheduledQty?: number;
   remark?: string;
   sampleType?: string;
   deliveryDate?: string;

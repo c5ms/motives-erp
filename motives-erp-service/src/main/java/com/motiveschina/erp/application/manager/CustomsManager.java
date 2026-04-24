@@ -59,7 +59,7 @@ public class CustomsManager {
      * <p>
      * 场景：核注清单为料件进口（IMPORT + MATERIAL）
      * <br>
-     * 计算：进口数量 = 现有 + 申报数量（回退时做减法，clamp到0）
+     * 流程：遍历清单明细 → 计算进口数量 → 更新手册料件用量
      * </p>
      */
     public void syncMaterialImportUsage(SasInvtHead head, boolean rollback) {
@@ -81,8 +81,10 @@ public class CustomsManager {
             if (img == null) continue;
 
             BigDecimal dclQty = item.getDclQty();
+            // 公式：impQty = 现有 + 申报数量（回退时做减法，clamp到0）
             BigDecimal updated = adjust(NumberUtil.nullToZero(img.getImpQty()), dclQty, rollback, rollback);
             img.setImpQty(updated);
+            // 公式：theorRemainImpQty = dclQty - impQty
             if (img.getDclQty() != null) {
                 img.setTheorRemainImpQty(NumberUtil.sub(img.getDclQty(), updated));
             }
@@ -94,7 +96,7 @@ public class CustomsManager {
      * <p>
      * 场景：核注清单为成品出口（EXPORT + BULK）
      * <br>
-     * 计算：成品出口数量 + 料件消耗数量（按单耗×出口数量）
+     * 流程：遍历清单明细 → 计算成品出口数量 → 计算料件消耗数量 → 更新手册用量
      * </p>
      */
     public void syncBulkExportUsage(SasInvtHead head, boolean rollback) {
@@ -120,8 +122,10 @@ public class CustomsManager {
 
             SasNptsEmlExg exg = exgBySeqNo.get(putrecSeqNo);
             if (exg != null) {
+                // 公式：expQty = 现有 + 申报数量（回退时做减法，clamp到0）
                 BigDecimal updated = adjust(NumberUtil.nullToZero(exg.getExpQty()), dclQty, rollback, rollback);
                 exg.setExpQty(updated);
+                // 公式：theorRemainExpQty = dclQty - expQty
                 if (exg.getDclQty() != null) {
                     exg.setTheorRemainExpQty(NumberUtil.sub(exg.getDclQty(), updated));
                 }
@@ -135,12 +139,13 @@ public class CustomsManager {
                 SasNptsEmlImg img = imgBySeqNo.get(consume.getMtpckSeqNo());
                 if (img == null || img.getDclQty() == null) continue;
 
-                // 消耗数量 = 单耗 × 出口数量（四舍五入到2位小数）
+                // 公式：消耗数量 = 单耗 × 出口数量（四舍五入到2位小数）
                 BigDecimal consumeQty = NumberUtil.mul(consume.getMtpckUcnsQty(), dclQty);
                 consumeQty = NumberUtil.round(consumeQty, 2);
-                // expConsumeQty 历史上允许出现负数（用于对账回退/补录），保持原逻辑不做 clamp
+                // 规则：expConsumeQty 历史上允许出现负数（用于对账回退/补录），保持原逻辑不做 clamp
                 BigDecimal updatedConsume = adjust(NumberUtil.nullToZero(img.getExpConsumeQty()), consumeQty, rollback, false);
                 img.setExpConsumeQty(updatedConsume);
+                // 公式：theorRemainExpConsumeQty = dclQty - expConsumeQty
                 img.setTheorRemainExpConsumeQty(NumberUtil.sub(img.getDclQty(), img.getExpConsumeQty()));
             }
         }
@@ -151,7 +156,7 @@ public class CustomsManager {
      * <p>
      * 场景：核注清单为料件出口（EXPORT + MATERIAL）
      * <br>
-     * 计算：消耗数量 = 现有消耗 + 申报数量（回退时做减法）
+     * 流程：遍历清单明细 → 计算消耗数量 → 更新手册料件用量
      * </p>
      */
     public void syncMaterialExportUsage(SasInvtHead head, boolean rollback) {
@@ -173,8 +178,10 @@ public class CustomsManager {
             if (img == null || img.getDclQty() == null) continue;
 
             BigDecimal dclQty = item.getDclQty();
+            // 公式：expConsumeQty = 现有消耗 + 申报数量（回退时做减法）
             BigDecimal updatedConsume = adjust(NumberUtil.nullToZero(img.getExpConsumeQty()), dclQty, rollback, false);
             img.setExpConsumeQty(updatedConsume);
+            // 公式：theorRemainExpConsumeQty = dclQty - expConsumeQty
             img.setTheorRemainExpConsumeQty(NumberUtil.sub(img.getDclQty(), img.getExpConsumeQty()));
         }
     }
@@ -184,16 +191,18 @@ public class CustomsManager {
     /**
      * 增量/回退调整
      * <p>
-     * rollback=false → 加法；rollback=true → 减法
+     * 场景：核注清单导入/删除时，调整手册用量
      * <br>
-     * clampToZero=true → 结果不低于0（用于进口/出口数量）
+     * 流程：根据 rollback 标志决定加法或减法
      * </p>
      */
     private BigDecimal adjust(BigDecimal current, BigDecimal delta, boolean rollback, boolean clampToZero) {
         if (delta == null) return current;
-        BigDecimal updated = rollback 
-            ? NumberUtil.sub(current, delta) 
+        // 公式：rollback=false → 加法；rollback=true → 减法
+        BigDecimal updated = rollback
+            ? NumberUtil.sub(current, delta)
             : NumberUtil.add(current, delta);
+        // 规则：clampToZero=true → 结果不低于0（用于进口/出口数量）
         return clampToZero ? NumberUtil.max(updated, BigDecimal.ZERO) : updated;
     }
 

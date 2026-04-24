@@ -1,17 +1,17 @@
-import {Exception} from "@/framework/util/Exception.ts";
+import { Exception } from '@/framework/util/Exception.ts';
 
 let logId = 0;
 
-type OperationLogType = "primary" | "success" | "warning" | "info" | "error" | "default";
+type OperationLogType = 'primary' | 'success' | 'warning' | 'info' | 'error' | 'default';
 
 export default class Message {
-  id: number = 0
-  type: OperationLogType
-  message: string = ""
-  time: Date = new Date()
-  validationErrors: string[] = []
+  id: number = 0;
+  type: OperationLogType;
+  message: string = '';
+  time: Date = new Date();
+  validationErrors: string[] = [];
 
-  constructor(type: OperationLogType = "default", message: string = "") {
+  constructor(type: OperationLogType = 'default', message: string = '') {
     this.id = logId++;
     this.type = type;
     this.message = message;
@@ -38,17 +38,17 @@ export default class Message {
   }
 
   static error(err: string | Error) {
-    const error = Exception.from(err)
+    const error = Exception.from(err);
     const log = new Message('error', error.getUserMessage());
 
     log.validationErrors = [];
     if (!error.isHttpError) {
-      console.error(err)
+      console.error(err);
     }
 
     if (error.isClientError && error.httpResponse) {
-      log.type = "warning";
-      if (error.httpResponse.error === "validate_failed" && error.httpResponse.fields) {
+      log.type = 'warning';
+      if (error.httpResponse.error === 'validate_failed' && error.httpResponse.fields) {
         log.validationErrors = (error.httpResponse.fields as any[]).map(field => field.message);
       }
     }

@@ -1,6 +1,8 @@
-import {Dictionary} from "@/framework/util/Dictionary.ts";
+import { Dictionary } from '@/framework/util/Dictionary.ts';
+import MaterialCategory from '@/application/model/enums/MaterialCategory.ts';
 
 const BizDictionary = {
+  MaterialCategory: Dictionary.fromObject(MaterialCategory),
   Incoterms: Dictionary.fromSchema({
     code: 'Incoterms',
     label: '贸易术语',
@@ -34,7 +36,7 @@ const BizDictionary = {
   FeeType: Dictionary.fromSchema({
     code: 'FeeType',
     label: '费用类型',
-    extension: [{code:'cate',label:'类别', type :'string'}],
+    extension: [{ code: 'cate', label: '类别', type: 'string' }],
   }),
   SupplierNature: Dictionary.fromSchema({
     code: 'SupplierNature',
@@ -51,6 +53,6 @@ const BizDictionary = {
     label: '样品类型',
     extension: [],
   }),
-}
+};
 
 export default BizDictionary;

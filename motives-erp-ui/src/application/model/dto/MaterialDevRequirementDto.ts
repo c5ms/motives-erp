@@ -12,4 +12,8 @@ export interface MaterialDevRequirementDto {
   inspectionRequirement?: string;
   garmentPostProcess?: string;
   otherRequirement?: string;
+  unitConsumption?: number;
+  sampleQty?: number;
+  demandQty?: number;
+  supplier?: { id?: number; shortName?: string; name?: string };
 }

@@ -6,12 +6,12 @@
           <el-button :icon="Refresh" :loading="isSyncing" type="primary" @click="handleSyncDepartments">同步</el-button>
         </template>
         <div class="dept-tree-container">
-          <el-tree ref="deptTreeRef" :data="deptTree" :default-expanded-keys="defaultExpandedKeys" :expand-on-click-node="false" highlight-current node-key="id" @current-change="handleSelectDept"/>
+          <el-tree ref="deptTreeRef" :data="deptTree" :default-expanded-keys="defaultExpandedKeys" :expand-on-click-node="false" highlight-current node-key="id" @current-change="handleSelectDept" />
         </div>
       </app-panel>
 
       <div class="grow">
-        <el-empty v-if="!selectedDept" description="请选择部门以查看用户"/>
+        <el-empty v-if="!selectedDept" description="请选择部门以查看用户" />
         <app-grid-view v-if="selectedDept" :grid="userGrid" pagination show-query-form @query="queryUser">
           <template #form>
             <app-grid-param label="姓名">
@@ -35,8 +35,8 @@
 
           <template #data>
             <el-table :data="userGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-              <el-table-column align="right" label="ID" prop="id" width="60"/>
-              <el-table-column v-slot="{row}" align="center" label="头像" width="80">
+              <el-table-column align="right" label="ID" prop="id" width="60" />
+              <el-table-column v-slot="{ row }" align="center" label="头像" width="80">
                 <el-avatar v-if="row.avatar" :size="40" :src="row.avatar">
                   <template #error>
                     <div class="flex items-center justify-center w-full h-full bg-gray-200">
@@ -48,21 +48,21 @@
                   <span class="text-gray-500">{{ row.name?.charAt(0) || '?' }}</span>
                 </el-avatar>
               </el-table-column>
-              <el-table-column align="left" label="用户ID" prop="userId" width="150"/>
-              <el-table-column :formatter="appGridFormatter.link(handleEdit)" align="left" label="姓名" prop="name" width="100"/>
-              <el-table-column align="left" label="工号" prop="jobNumber" width="150"/>
-              <el-table-column align="left" label="邮箱" prop="email" width="180"/>
-              <el-table-column align="left" label="手机" prop="mobile" width="130"/>
-              <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
-              <el-table-column align="left" label="职位" prop="position" width="140"/>
-              <el-table-column v-slot="{row}" align="center" label="状态" width="80">
+              <el-table-column align="left" label="用户ID" prop="userId" width="150" />
+              <el-table-column :formatter="appGridFormatter.link(handleEdit)" align="left" label="姓名" prop="name" width="100" />
+              <el-table-column align="left" label="工号" prop="jobNumber" width="150" />
+              <el-table-column align="left" label="邮箱" prop="email" width="180" />
+              <el-table-column align="left" label="手机" prop="mobile" width="130" />
+              <el-table-column align="left" label="部门" prop="departmentName" width="160" />
+              <el-table-column align="left" label="职位" prop="position" width="140" />
+              <el-table-column v-slot="{ row }" align="center" label="状态" width="80">
                 <app-tag v-if="row.active" type="success">启用</app-tag>
                 <app-tag v-else type="warning">禁用</app-tag>
               </el-table-column>
-              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="入职日期" prop="hiredDate" width="130"/>
-              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
-              <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
-                <el-button :icon="Refresh" type="success" @click="handleSync(row)"/>
+              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="入职日期" prop="hiredDate" width="130" />
+              <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150" />
+              <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
+                <el-button :icon="Refresh" type="success" @click="handleSync(row)" />
               </el-table-column>
             </el-table>
           </template>
@@ -161,28 +161,28 @@
 </template>
 
 <script lang="ts" setup>
-import {nextTick, onMounted, ref, useTemplateRef} from "vue";
-import {Check, Document, Edit, Folder, Refresh, RefreshLeft, Search} from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import AppTag from "@/framework/component/AppTag.vue";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
-import type {DingUserDto} from "@/application/model/dto/DingUserDto";
-import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
-import type {RoleDto} from "@/application/model/dto/RoleDto.ts";
-import dingDeptApi from "@/application/api/dingDeptApi.ts";
-import dingUserApi from "@/application/api/dingUserApi.ts";
-import roleApi from "@/application/api/roleApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
+import { Check, Document, Edit, Folder, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppTag from '@/framework/component/AppTag.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import type { DingDeptDto } from '@/application/model/dto/DingDeptDto';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto';
+import type { DingUserQuery } from '@/application/model/query/DingUserQuery';
+import type { RoleDto } from '@/application/model/dto/RoleDto.ts';
+import dingDeptApi from '@/application/api/dingDeptApi.ts';
+import dingUserApi from '@/application/api/dingUserApi.ts';
+import roleApi from '@/application/api/roleApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
 
 declare interface DeptTreeNode {
   id: number;
@@ -207,7 +207,7 @@ const rolesEditing = ref(false);
 const roleIdsSnapshot = ref<number[]>([]);
 
 function roleNameById(id: number) {
-  return roleList.value.find((r) => r.id === id)?.name ?? id;
+  return roleList.value.find(r => r.id === id)?.name ?? id;
 }
 
 function startEditRoles() {
@@ -241,9 +241,7 @@ const convertToTreeNode = (dept: DingDeptDto): DeptTreeNode => {
     label: dept.name || '',
     deptId: dept.deptId,
     dept: dept,
-    children: dept.children && dept.children.length > 0
-      ? dept.children.map(child => convertToTreeNode(child))
-      : undefined
+    children: dept.children && dept.children.length > 0 ? dept.children.map(child => convertToTreeNode(child)) : undefined,
   };
   return node;
 };
@@ -306,7 +304,7 @@ const handleEdit = async (user: DingUserDto) => {
       userEditor.close();
       return;
     }
-    userEditor.edit({...detail, roleIds: detail.roleIds ?? []});
+    userEditor.edit({ ...detail, roleIds: detail.roleIds ?? [] });
     roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
     rolesEditing.value = false;
   } catch (e) {
@@ -321,9 +319,9 @@ const saveUserRoles = async () => {
   savingRoles.value = true;
   try {
     await dingUserApi.saveUserRoles(data.id, data.roleIds ?? []);
-    Notifier.messageSuccess("角色已保存");
+    Notifier.messageSuccess('角色已保存');
     const detail = await dingUserApi.getById(data.id);
-    userEditor.merge({...detail, roleIds: detail.roleIds ?? []});
+    userEditor.merge({ ...detail, roleIds: detail.roleIds ?? [] });
     roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
     rolesEditing.value = false;
   } catch (e) {

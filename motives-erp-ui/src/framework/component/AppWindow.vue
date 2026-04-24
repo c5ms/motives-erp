@@ -1,97 +1,84 @@
 <template>
-  <el-dialog v-model="visible"
-             append-to-body
-             destroy-on-close
-             close-on-press-escape
-             :show-close="false"
-             @closed="afterClosed"
-             @opened="onOpened"
-             header-class="hidden"
-             class="p-0 m-0"
-             style=" margin: 0;padding: 0;">
+  <el-dialog v-model="visible" append-to-body destroy-on-close close-on-press-escape :show-close="false" @closed="afterClosed" @opened="onOpened" header-class="hidden" class="p-0 m-0" style="margin: 0; padding: 0">
     <div class="app-window" v-if="visible">
       <div :style="[wrapStyle]" class="app-window--wrap" ref="$wrap">
         <div class="app-window--content">
           <div class="app-window--head" @dblclick.stop="handleFull">
             <div class="app-window--title">
-              <app-icon :icon="props.icon" v-if="props.icon"/>
-              <slot name="title"/>
+              <app-icon :icon="props.icon" v-if="props.icon" />
+              <slot name="title" />
               <span v-if="!$slots.title">{{ props.title }}</span>
             </div>
             <div class="app-window--button">
-              <slot name="buttons"/>
+              <slot name="buttons" />
               <span class="ml-2 select-none">&nbsp;</span>
-              <el-button link :icon="FullScreen" @click="handleFull" v-if="!state.full"/>
-              <el-button link :icon="Aim" @click="handleFull" v-if="state.full"/>
-              <el-button link :icon="Close" @click="requestClose"/>
+              <el-button link :icon="FullScreen" @click="handleFull" v-if="!state.full" />
+              <el-button link :icon="Aim" @click="handleFull" v-if="state.full" />
+              <el-button link :icon="Close" @click="requestClose" />
             </div>
           </div>
           <div class="app-window--body" @drag.prevent.stop>
-            <slot/>
+            <slot />
           </div>
           <div v-if="$slots.footer" class="app-window--footer">
-            <slot name="footer"/>
+            <slot name="footer" />
           </div>
         </div>
       </div>
     </div>
   </el-dialog>
-
 </template>
 
 <script lang="ts" setup>
-
-import {type Component, computed, reactive} from "vue";
-import {Aim, Close, FullScreen} from "@element-plus/icons-vue";
-import AppIcon from "@/framework/component/AppIcon.vue";
+import { type Component, computed, reactive } from 'vue';
+import { Aim, Close, FullScreen } from '@element-plus/icons-vue';
+import AppIcon from '@/framework/component/AppIcon.vue';
 
 const visible = defineModel<boolean>({ default: false });
 
 interface Props {
-  icon?: Component
-  title?: string
-  height?: string
-  width?: string
+  icon?: Component;
+  title?: string;
+  height?: string;
+  width?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   height: '90%',
-  width: '95%'
-})
+  width: '95%',
+});
 
-const emits = defineEmits(['close', 'open'])
+const emits = defineEmits(['close', 'open']);
 
 const state = reactive({
-  full: false
-})
-
+  full: false,
+});
 
 const wrapStyle = computed<any>(_ => {
   return {
     maxHeight: '99%',
     maxWidth: '99%',
     height: state.full ? '98%' : props.height,
-    width: state.full ? '98%' : props.width
-  }
-})
+    width: state.full ? '98%' : props.width,
+  };
+});
 
 const requestClose = () => {
-  visible.value = false
-}
+  visible.value = false;
+};
 
 const afterClosed = () => {
-  emits('close')
-  state.full = false
-}
+  emits('close');
+  state.full = false;
+};
 
 const onOpened = () => {
-  emits('open')
-}
+  emits('open');
+};
 
 const handleFull = () => {
   state.full = !state.full;
-}
-
+};
 </script>
 
 <style>
@@ -106,7 +93,7 @@ const handleFull = () => {
 }
 
 .app-window--content {
-  @apply w-full h-full flex flex-col  outline-0  bg-white ;
+  @apply w-full h-full flex flex-col  outline-0  bg-white;
 }
 
 .app-window--head {

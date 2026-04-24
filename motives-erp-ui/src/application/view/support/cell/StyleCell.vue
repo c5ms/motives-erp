@@ -1,5 +1,5 @@
 <template>
-  <div :class="{'rich-cell-box': border}">
+  <div :class="{ 'rich-cell-box': border }">
     <div class="font-semibold">
       <span>{{ props.style?.styleNo }}</span>
     </div>

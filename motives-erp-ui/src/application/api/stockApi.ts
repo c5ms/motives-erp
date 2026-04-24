@@ -27,7 +27,7 @@ const stockApi = {
 
   listTransactions(stockId: number) {
     return client.get<StockTransactionDto[]>(`stock.listTransactions?stockId=${stockId}`);
-  }
+  },
 };
 
 export default stockApi;

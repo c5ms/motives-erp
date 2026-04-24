@@ -3,16 +3,16 @@
     <app-grid-view :grid="grid" pagination query-form-label-width="5em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="编号">
-          <el-input v-model="params.query.no" clearable placeholder="编号"/>
+          <el-input v-model="params.query.no" clearable placeholder="编号" />
         </app-grid-param>
         <app-grid-param label="客户">
-          <customer-select-v2 v-model="params.query.customerId"/>
+          <customer-select-v2 v-model="params.query.customerId" />
         </app-grid-param>
         <app-grid-param label="款式">
-          <style-select-v2 v-model="params.query.styleId"/>
+          <style-select-v2 v-model="params.query.styleId" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部" />
         </app-grid-param>
       </template>
       <template #title>
@@ -24,23 +24,23 @@
       </template>
       <template #data>
         <el-table :data="grid.rows" border height="100%" row-key="id">
-          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)"/>
-          <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
-          <el-table-column label="客户" prop="customer.name"/>
-          <el-table-column label="款号" prop="style.styleNo" width="110"/>
-          <el-table-column label="款名" prop="style.styleName" width="150"/>
-          <el-table-column label="报价轮次" prop="quotationRound"/>
-          <el-table-column label="款季" prop="season" width="80"/>
-          <el-table-column label="颜色" prop="color" width="80"/>
-          <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="GP%" prop="gp" align="right" width="80" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
+          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)" />
+          <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
+          <el-table-column label="客户" prop="customer.name" />
+          <el-table-column label="款号" prop="style.styleNo" width="110" />
+          <el-table-column label="款名" prop="style.styleName" width="150" />
+          <el-table-column label="报价轮次" prop="quotationRound" />
+          <el-table-column label="款季" prop="season" width="80" />
+          <el-table-column label="颜色" prop="color" width="80" />
+          <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()" />
+          <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()" />
+          <el-table-column label="GP%" prop="gp" align="right" width="80" :formatter="appGridFormatter.number()" />
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
             <el-button-group>
-              <el-button :icon="CopyDocument" @click="handleCopy(row)"/>
-              <el-button v-if="BulkQuotationService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)"/>
-              <el-button v-if="BulkQuotationService.canRevoke(row)" :icon="RefreshLeft" @click="handleRevoke(row)"/>
-              <el-button :disabled="!BulkQuotationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
+              <el-button :icon="CopyDocument" @click="handleCopy(row)" />
+              <el-button v-if="BulkQuotationService.canSubmit(row)" :icon="CircleCheck" @click="handleSubmit(row)" />
+              <el-button v-if="BulkQuotationService.canRevoke(row)" :icon="RefreshLeft" @click="handleRevoke(row)" />
+              <el-button :disabled="!BulkQuotationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)" />
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -58,47 +58,47 @@
         </template>
         <template #default>
           <el-form ref="formRef" :model="editor.data" :disabled="!BulkQuotationService.canEdit(editor.data)" label-width="9em" class="grid grid-cols-2 p-6">
-            <el-form-item :rules="[{required:true,message:'客户必选'}]" label="客户" prop="customerId">
-              <customer-select-v2 v-model="editor.data!.customerId"/>
+            <el-form-item :rules="[{ required: true, message: '客户必选' }]" label="客户" prop="customerId">
+              <customer-select-v2 v-model="editor.data!.customerId" />
             </el-form-item>
-            <el-form-item :rules="[{required:true,message:'款式必填'}]" label="订单款式" prop="styleId">
-              <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect"/>
+            <el-form-item :rules="[{ required: true, message: '款式必填' }]" label="订单款式" prop="styleId">
+              <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect" />
             </el-form-item>
             <el-form-item label="款季" prop="season">
-              <el-input v-model.trim="editor.data!.season" clearable maxlength="50"/>
+              <el-input v-model.trim="editor.data!.season" clearable maxlength="50" />
             </el-form-item>
             <el-form-item label="品名" prop="productName">
-              <el-input v-model.trim="editor.data!.productName" clearable maxlength="100"/>
+              <el-input v-model.trim="editor.data!.productName" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="颜色" prop="color">
-              <el-input v-model.trim="editor.data!.color" clearable maxlength="100"/>
+              <el-input v-model.trim="editor.data!.color" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="数量" prop="qty">
-              <el-input type="number" v-model="editor.data!.qty" :controls="false"/>
+              <el-input type="number" v-model="editor.data!.qty" :controls="false" />
             </el-form-item>
             <el-form-item label="单件成本" prop="unitCost">
-              <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp"/>
+              <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp" />
             </el-form-item>
             <el-form-item label="单件报价" prop="unitPrice">
-              <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp"/>
+              <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp" />
             </el-form-item>
             <el-form-item label="GP%" prop="gp">
-              <el-input :model-value="editor.data!.gp" disabled/>
+              <el-input :model-value="editor.data!.gp" disabled />
             </el-form-item>
             <el-form-item label="币种" prop="currency">
-              <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable/>
+              <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable />
             </el-form-item>
             <el-form-item label="返单" prop="isReturn">
-              <el-checkbox v-model="editor.data!.isReturn"/>
+              <el-checkbox v-model="editor.data!.isReturn" />
             </el-form-item>
             <el-form-item label="价格条款" prop="incoterms">
-              <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable/>
+              <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable />
             </el-form-item>
             <el-form-item label="报价轮次" prop="quotationRound">
-              <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1"/>
+              <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1" />
             </el-form-item>
             <el-form-item label="备注" prop="remark" class="col-span-2">
-              <el-input v-model.trim="editor.data!.remark" :rows="3" clearable maxlength="500" type="textarea"/>
+              <el-input v-model.trim="editor.data!.remark" :rows="3" clearable maxlength="500" type="textarea" />
             </el-form-item>
           </el-form>
         </template>
@@ -108,31 +108,31 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, useTemplateRef} from "vue";
-import {Check, CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/layout/AppPage.vue";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
+import { onMounted, useTemplateRef } from 'vue';
+import { Check, CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts';
-import type {BulkQuotationDto} from '@/application/model/dto/BulkQuotationDto';
-import type {BulkQuotationQuery} from '@/application/model/query/BulkQuotationQuery';
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import Notifier from "@/framework/util/Notifier.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import BulkQuotationService from "@/application/service/BulkQuotationService.ts";
-import BulkQuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import StyleSelectV2 from "@/application/view/support/select/StyleSelectV2.vue";
-import type {StyleDto} from "@/application/model/dto/StyleDto.ts";
-import XEUtils from "xe-utils/ctor";
+import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto';
+import type { BulkQuotationQuery } from '@/application/model/query/BulkQuotationQuery';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import Notifier from '@/framework/util/Notifier.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import BulkQuotationService from '@/application/service/BulkQuotationService.ts';
+import BulkQuotationStatus from '@/application/model/enums/BulkQuotationStatus.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import XEUtils from 'xe-utils/ctor';
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const editor = useDataEditor<BulkQuotationDto>();
@@ -147,12 +147,11 @@ const calculateGp = () => {
 
 const handleStyleSelect = (style: StyleDto | null) => {
   if (!style) {
-    editor.data!.style = undefined
+    editor.data!.style = undefined;
 
-    return
+    return;
   }
-  editor.data!.style = {...style}
-
+  editor.data!.style = { ...style };
 };
 
 const query = async (reset = false) => {
@@ -166,7 +165,7 @@ const query = async (reset = false) => {
   }
 };
 
-const handleCreate = () => editor.edit({status: BulkQuotationStatus.DRAFT.name, quotationRound: 1, isReturn: false});
+const handleCreate = () => editor.edit({ status: BulkQuotationStatus.DRAFT.name, quotationRound: 1, isReturn: false });
 
 const handleEdit = async (row: BulkQuotationDto) => {
   editor.open();
@@ -199,7 +198,7 @@ const save = async () => {
     editor.startWriting();
     const res = await bulkQuotationApi.save(editor.data!);
     editor.merge(res);
-    editor.addSuccess("已保存");
+    editor.addSuccess('已保存');
     await query();
   } catch (e) {
     editor.addError(e as Error);
@@ -214,7 +213,7 @@ const handleDelete = async (row: BulkQuotationDto) => {
     editor.startWriting();
     await bulkQuotationApi.delete(row.id!);
     await query();
-    editor.addWarning("已删除");
+    editor.addWarning('已删除');
     editor.close();
   } catch (e) {
     editor.addError(e as Error);
@@ -230,7 +229,7 @@ const handleSubmit = async (row: BulkQuotationDto) => {
     editor.startWriting();
     const res = await bulkQuotationApi.submit(row.id!);
     editor.merge(res);
-    editor.addSuccess("已提交");
+    editor.addSuccess('已提交');
     await query();
   } catch (e) {
     editor.addError(e as Error);
@@ -246,7 +245,7 @@ const handleRevoke = async (row: BulkQuotationDto) => {
     editor.startWriting();
     const res = await bulkQuotationApi.revoke(row.id!);
     editor.merge(res);
-    editor.addSuccess("已撤销");
+    editor.addSuccess('已撤销');
     await query();
   } catch (e) {
     editor.addError(e as Error);

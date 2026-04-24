@@ -85,10 +85,7 @@
               <el-table-column label="数量" prop="shipQuantity" width="80" align="right" :formatter="appGridFormatter.number(0)"/>
               <el-table-column label="汇率" width="150" align="center">
                 <template #default="{row}">
-                  <span v-if="row.exchangeRates?.length">
-                    {{ row.exchangeRates.map(e => `${e.currency}=${e.rate?.toFixed(4)}`).join(', ') }}
-                  </span>
-                  <span v-else>-</span>
+                  {{ formatExchangeRates(row) }}
                 </template>
               </el-table-column>
             </el-table-column>
@@ -136,29 +133,29 @@
           </el-table-column>
 
           <el-table-column label="成本明细(美元)" align="center" header-cell-class-name="block-detail">
-            <el-table-column v-for="company in companies" :key="company.id" :label="company.shortName || company.name" align="center">
-              <el-table-column label="$面料" width="90" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id, 'FABRIC')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$辅料" width="90" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id, 'ACCESSORY')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$加工费" width="90" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id, 'PROCESSING')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$成衣启运港杂" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id, 'BULK', '启运港费用') ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$成衣目的港杂" width="110" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id, 'BULK', '目的港费用') ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$成衣运费" width="100" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id, 'BULK', '运费') ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-              <el-table-column label="$物料船务费" width="100" align="right">
-                <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id, 'MATERIAL') ?? 0, {currency: 'USD'}) }}</template>
-              </el-table-column>
-            </el-table-column>
+<el-table-column v-for="company in companies" :key="company.id" :label="company.shortName || company.name" align="center">
+               <el-table-column label="$面料" width="90" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'FABRIC')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$辅料" width="90" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'ACCESSORY')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$加工费" width="90" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'PROCESSING')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$成衣启运港杂" width="110" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '启运港费用') ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$成衣目的港杂" width="110" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '目的港费用') ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$成衣运费" width="100" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '运费') ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+               <el-table-column label="$物料船务费" width="100" align="right">
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'MATERIAL') ?? 0, {currency: 'USD'}) }}</template>
+               </el-table-column>
+             </el-table-column>
           </el-table-column>
 
           <el-table-column label="汇总" align="center" header-cell-class-name="block-summary">
@@ -245,6 +242,11 @@ const getCompanyShippingCost = (row: BulkShipmentCostSummaryItemDto, companyId: 
     return row.companyShippingCosts?.find(c => c.companyId === companyId && c.goodType === goodType && c.feeTypeCate === feeTypeCate)?.amountUsd
   }
   return row.companyShippingCosts?.filter(c => c.companyId === companyId && c.goodType === goodType).reduce((sum, c) => sum + (c.amountUsd ?? 0), 0)
+}
+
+const formatExchangeRates = (row: BulkShipmentCostSummaryItemDto) => {
+  if (!row.exchangeRates?.length) return '-'
+  return row.exchangeRates.map(e => `${e.currency}=${e.rate?.toFixed(4)}`).join(', ')
 }
 
 const handleOpenCost = (row: BulkShipmentCostSummaryItemDto) => {

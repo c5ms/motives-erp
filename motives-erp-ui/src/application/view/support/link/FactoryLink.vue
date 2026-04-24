@@ -9,7 +9,7 @@
         <el-descriptions-item :span="2" label="工厂名称">{{ factoryDetail.data.name }}</el-descriptions-item>
         <el-descriptions-item label="工厂简称">{{ factoryDetail.data.shortName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <app-dict-render :dictionary="SysDictionary.PartnerStatus" :value="factoryDetail.data.status"/>
+          <app-dict-render :dictionary="SysDictionary.PartnerStatus" :value="factoryDetail.data.status" />
         </el-descriptions-item>
         <el-descriptions-item label="统一信用代码">{{ factoryDetail.data.unifiedCode || '-' }}</el-descriptions-item>
         <el-descriptions-item label="地址">{{ factoryDetail.data.address || '-' }}</el-descriptions-item>
@@ -25,11 +25,11 @@
       <div v-if="factoryDetail.data.contacts && factoryDetail.data.contacts.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">联系人信息</div>
         <el-table :data="factoryDetail.data.contacts" border>
-          <el-table-column label="联系人姓名" prop="contactName" width="180"/>
-          <el-table-column label="联系电话" prop="contactPhone" width="180"/>
-          <el-table-column label="传真" prop="contactFax" width="180"/>
-          <el-table-column label="邮箱" prop="contactEmail" width="200"/>
-          <el-table-column label="备注" min-width="200" prop="contactRemark"/>
+          <el-table-column label="联系人姓名" prop="contactName" width="180" />
+          <el-table-column label="联系电话" prop="contactPhone" width="180" />
+          <el-table-column label="传真" prop="contactFax" width="180" />
+          <el-table-column label="邮箱" prop="contactEmail" width="200" />
+          <el-table-column label="备注" min-width="200" prop="contactRemark" />
         </el-table>
       </div>
     </div>
@@ -38,18 +38,18 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
-import type {FactoryDto} from "@/application/model/dto/FactoryDto"
-import factoryApi from "@/application/api/factoryApi.ts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import AppWindow from "@/framework/component/AppWindow.vue";
+import { ref, watch } from 'vue';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto';
+import factoryApi from '@/application/api/factoryApi.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import AppWindow from '@/framework/component/AppWindow.vue';
 
 const props = defineProps<{
   factoryId?: number | null;
   factoryName?: string;
-}>()
+}>();
 
 const showDialog = ref(false);
 const factoryDetail = useDataDetail<FactoryDto>();
@@ -67,7 +67,7 @@ const loadFactory = async () => {
   }
 };
 
-watch(showDialog, (newVal) => {
+watch(showDialog, newVal => {
   if (newVal) {
     loadFactory();
   }

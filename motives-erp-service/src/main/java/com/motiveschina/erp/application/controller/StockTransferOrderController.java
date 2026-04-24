@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
+import com.motiveschina.erp.application.model.command.StockTransferOrderConfirmCommand;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
 import com.motiveschina.erp.application.service.StockTransferOrderService;
@@ -54,13 +55,13 @@ public class StockTransferOrderController {
 
     @Operation(summary = "查询调拨单已绑定的物料调拨计划")
     @GetMapping("stockTransferOrder.listSchedules")
-    public List<MaterialTransferDto> listSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
+    public List<MaterialTransferScheduleDto> listSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
         return stockTransferOrderService.listSchedules(orderId);
     }
 
     @Operation(summary = "查询可加入调拨单的物料调拨计划")
     @GetMapping("stockTransferOrder.queryAvailableSchedules")
-    public List<MaterialTransferDto> queryAvailableSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
+    public List<MaterialTransferScheduleDto> queryAvailableSchedules(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
         return stockTransferOrderService.queryAvailableSchedules(orderId);
     }
 
@@ -78,10 +79,12 @@ public class StockTransferOrderController {
         return stockTransferOrderService.removeItem(orderId, scheduleId);
     }
 
-    @Operation(summary = "确认调拨单（扣减源库存并置为生效）")
+    @Operation(summary = "确认调拨单（扣减源库存、关联产线物料需求并置为生效）")
     @PostMapping("stockTransferOrder.confirm")
-    public StockTransferOrderDto confirm(@Parameter(description = "调拨单ID") @RequestParam Long orderId) {
-        return stockTransferOrderService.confirm(orderId);
+    public StockTransferOrderDto confirm(
+        @Parameter(description = "调拨单ID") @RequestParam Long orderId,
+        @RequestBody(required = false) StockTransferOrderConfirmCommand command) {
+        return stockTransferOrderService.confirm(orderId, command);
     }
 
     @Operation(summary = "撤销调拨单（回滚源库存并置为已撤销）")

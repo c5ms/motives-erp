@@ -1,7 +1,7 @@
-import client from "@/framework/util/apiClient.ts";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
-import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
-import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
+import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto.ts';
 
 export interface OtherFeeQuery {
   no?: string;
@@ -21,7 +21,7 @@ export interface OtherFeeQuery {
 
 const otherFeeApi = {
   query(params: OtherFeeQuery, page: PageQuery) {
-    return client.get<PageResult<OtherFeeDto>>("otherFee.query", { ...params, ...page });
+    return client.get<PageResult<OtherFeeDto>>('otherFee.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -29,7 +29,7 @@ const otherFeeApi = {
   },
 
   save(data: OtherFeeDto) {
-    return client.post<OtherFeeDto>("otherFee.save", data);
+    return client.post<OtherFeeDto>('otherFee.save', data);
   },
 
   delete(id: number) {
@@ -46,4 +46,3 @@ const otherFeeApi = {
 };
 
 export default otherFeeApi;
-

@@ -1,7 +1,3 @@
-import type { Stock } from './StockDto';
-import type { MaterialVo } from './vo/MaterialVo';
-import type { WarehouseVo } from './vo/WarehouseVo';
-
 export interface StockTransactionDto {
   id?: number;
   /** 变动方向：入库 / 出库 */

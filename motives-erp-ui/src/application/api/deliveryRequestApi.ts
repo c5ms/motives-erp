@@ -1,10 +1,10 @@
-import client from "@/framework/util/apiClient.ts";
-import type { DeliveryRequestDto } from "@/application/model/dto/DeliveryRequestDto"
-import type { DeliveryRequestQuery } from "@/application/model/query/DeliveryRequestQuery"
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto"
-import type { MaterialPurchaseReceiptItemDto } from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
-import type { MaterialPurchaseShipmentDto } from "@/application/model/dto/MaterialPurchaseShipmentDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
+import type { DeliveryRequestQuery } from '@/application/model/query/DeliveryRequestQuery';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto';
+import type { MaterialPurchaseShipmentDto } from '@/application/model/dto/MaterialPurchaseShipmentDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const deliveryRequestApi = {
   getById(id: number) {
@@ -12,11 +12,11 @@ const deliveryRequestApi = {
   },
 
   query(query: DeliveryRequestQuery, page: PageQuery) {
-    return client.get<PageResult<DeliveryRequestDto>>("deliveryRequest.query", {...query, ...page});
+    return client.get<PageResult<DeliveryRequestDto>>('deliveryRequest.query', { ...query, ...page });
   },
 
   save(dto: DeliveryRequestDto) {
-    return client.post<DeliveryRequestDto>("deliveryRequest.save", dto);
+    return client.post<DeliveryRequestDto>('deliveryRequest.save', dto);
   },
 
   addBulks(requestId: number, bulkShipmentIds: number[]) {

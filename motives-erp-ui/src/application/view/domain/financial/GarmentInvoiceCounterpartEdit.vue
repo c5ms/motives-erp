@@ -18,24 +18,24 @@
         <el-descriptions :column="4" border size="small">
           <el-descriptions-item label="出货单号">{{ data.shipmentNo }}</el-descriptions-item>
           <el-descriptions-item label="发票号">{{ data.invoiceNo || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="出货日期">{{ utils.formatter.date(data.shipmentDate, SystemConsts.format_date) }}</el-descriptions-item>
+          <el-descriptions-item label="出货日期">{{ utils.formatter.date(data.shipDate ?? '', SystemConsts.format_date) }}</el-descriptions-item>
           <el-descriptions-item label="出货数量">{{ data.shipQuantity }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ data.customer?.shortName || data.customer?.name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款式">{{ data.style?.code || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款式">{{ data.style?.styleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="出货工厂">{{ data.outboundFactory?.shortName || data.outboundFactory?.name || '-' }}</el-descriptions-item>
           <el-descriptions-item label="往来账户">{{ data.company?.name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="加工费单价">{{ utils.formatter.money(data.settledUnitPrice ?? 0, 'CNY') }}</el-descriptions-item>
-          <el-descriptions-item label="扣补款">{{ utils.formatter.money(data.totalFeeAmount ?? 0, 'CNY') }}</el-descriptions-item>
+          <el-descriptions-item label="加工费单价">{{ utils.formatter.money(data.settledUnitPrice ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
+          <el-descriptions-item label="扣补款">{{ utils.formatter.money(data.totalFeeAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
         </el-descriptions>
 
         <div class="mt-4 mb-2">
           <el-descriptions :column="4" border size="small">
-            <el-descriptions-item label="物料总金额">{{ utils.formatter.money(data.materialTotalAmount ?? 0, 'CNY') }}</el-descriptions-item>
-            <el-descriptions-item label="加工费金额">{{ utils.formatter.money(data.processingAmount ?? 0, 'CNY') }}</el-descriptions-item>
-            <el-descriptions-item label="对开发票金额">{{ utils.formatter.money(data.counterpartAmount ?? 0, 'CNY') }}</el-descriptions-item>
+            <el-descriptions-item label="物料总金额">{{ utils.formatter.money(data.materialTotalAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
+            <el-descriptions-item label="加工费金额">{{ utils.formatter.money(data.processingAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
+            <el-descriptions-item label="对开发票金额">{{ utils.formatter.money(data.counterpartAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
             <el-descriptions-item label="差额">
               <span :class="{ 'text-danger': data.differenceAmount && data.differenceAmount !== 0 }">
-                {{ utils.formatter.money(data.differenceAmount ?? 0, 'CNY') }}
+                {{ utils.formatter.money(data.differenceAmount ?? 0, { currency: 'CNY' }) }}
               </span>
             </el-descriptions-item>
             <el-descriptions-item label="开票状态">
@@ -125,7 +125,7 @@
         <div class="mt-4" v-if="data.status !== 'DRAFT'">
           <el-descriptions :column="2" border size="small">
             <el-descriptions-item label="操作人">{{ data.operator }}</el-descriptions-item>
-            <el-descriptions-item label="对开日期">{{ utils.formatter.date(data.counterpartDate, SystemConsts.format_date) }}</el-descriptions-item>
+            <el-descriptions-item label="对开日期">{{ utils.formatter.date(data.counterpartDate ?? '', SystemConsts.format_date) }}</el-descriptions-item>
           </el-descriptions>
         </div>
       </div>
@@ -158,16 +158,16 @@ const data = computed(() => editor.data);
 const editableItems = ref<GarmentInvoiceCounterpartItemDto[]>([]);
 
 const load = async () => {
-  if (!id) return;
+  if (!id.value) return;
   try {
-    loading.start();
-    const result = await garmentInvoiceCounterpartApi.getById(id);
+    loading.startLoading();
+    const result = await garmentInvoiceCounterpartApi.getById(id.value);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
     }
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 
@@ -180,7 +180,7 @@ const handleAmountChange = (row: GarmentInvoiceCounterpartItemDto) => {
 };
 
 const handleSave = async () => {
-  if (!id) return;
+  if (!id.value) return;
   try {
     editor.startWriting();
     const items: GarmentInvoiceCounterpartItemSaveCommand[] = editableItems.value.map(item => ({
@@ -188,7 +188,7 @@ const handleSave = async () => {
       counterpartAmount: item.counterpartAmount,
       remark: item.remark
     }));
-    const result = await garmentInvoiceCounterpartApi.save(id, items);
+    const result = await garmentInvoiceCounterpartApi.save(id.value, items);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
@@ -200,77 +200,77 @@ const handleSave = async () => {
 };
 
 const handleMarkAllCounterparted = async () => {
-  if (!id) return;
+  if (!id.value) return;
   try {
-    loading.start();
-    const result = await garmentInvoiceCounterpartApi.markAllCounterparted(id);
+    loading.startLoading();
+    const result = await garmentInvoiceCounterpartApi.markAllCounterparted(id.value);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
       Notifier.messageSuccess('已全部标记为对开');
     }
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 
 const handleMarkAllExcluded = async () => {
-  if (!id) return;
+  if (!id.value) return;
   try {
-    loading.start();
-    const result = await garmentInvoiceCounterpartApi.markAllExcluded(id);
+    loading.startLoading();
+    const result = await garmentInvoiceCounterpartApi.markAllExcluded(id.value);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
       Notifier.messageSuccess('已全部标记为不对开');
     }
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 
 const handleSubmit = async () => {
-  if (!id) return;
+  if (!id.value) return;
   await ElMessageBox.confirm('确认提交？提交后将更新台账。', '提示');
   try {
-    loading.start();
-    const result = await garmentInvoiceCounterpartApi.submit(id);
+    loading.startLoading();
+    const result = await garmentInvoiceCounterpartApi.submit(id.value);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
       Notifier.messageSuccess('提交成功');
     }
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 
 const handleRevoke = async () => {
-  if (!id) return;
+  if (!id.value) return;
   await ElMessageBox.confirm('确认撤销？撤销后将回滚台账。', '提示');
   try {
-    loading.start();
-    const result = await garmentInvoiceCounterpartApi.revoke(id);
+    loading.startLoading();
+    const result = await garmentInvoiceCounterpartApi.revoke(id.value);
     if (result) {
       editor.edit(result);
       editableItems.value = result.items ? [...result.items] : [];
       Notifier.messageSuccess('撤销成功');
     }
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 
 const handleDelete = async () => {
-  if (!id) return;
+  if (!id.value) return;
   await ElMessageBox.confirm('确认删除？', '提示');
   try {
-    loading.start();
-    await garmentInvoiceCounterpartApi.delete(id);
+    loading.startLoading();
+    await garmentInvoiceCounterpartApi.delete(id.value);
     Notifier.messageSuccess('删除成功');
-    openById(null);
+    openById(undefined);
   } finally {
-    loading.finish();
+    loading.finishLoading();
   }
 };
 

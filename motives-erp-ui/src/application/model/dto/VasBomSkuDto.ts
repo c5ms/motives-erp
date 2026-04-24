@@ -1,4 +1,4 @@
-import type { MaterialDto } from "@/application/model/dto/MaterialDto";
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 
 export type VasBomItemStatus = 'DRAFT' | 'CONFIRMED' | 'CANCELED';
 
@@ -20,4 +20,3 @@ export interface VasBomSkuDto {
     remark?: string;
   }>;
 }
-

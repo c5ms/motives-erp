@@ -1,4 +1,4 @@
-import {reactive} from "vue";
+import { reactive } from 'vue';
 
 export class UseDataSelector<Model> {
   public isOpening: boolean = false;
@@ -30,11 +30,9 @@ export class UseDataSelector<Model> {
   closeDialog() {
     this.isOpening = false;
   }
-
 }
 
 export default function useDataSelector<Model>() {
-  const selector = new UseDataSelector<Model>()
+  const selector = new UseDataSelector<Model>();
   return reactive(selector) as UseDataSelector<Model>;
 }
-

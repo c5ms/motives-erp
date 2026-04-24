@@ -1,15 +1,15 @@
-import client from "@/framework/util/apiClient.ts";
-import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto";
-import type {BulkQuotationQuery} from "@/application/model/query/BulkQuotationQuery";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto';
+import type { BulkQuotationQuery } from '@/application/model/query/BulkQuotationQuery';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const bulkQuotationApi = {
   search(keyword?: string, customerId?: number, page?: PageQuery) {
-    return client.get<PageResult<BulkQuotationDto>>('bulkQuotation.search', {keyword, customerId, ...page});
+    return client.get<PageResult<BulkQuotationDto>>('bulkQuotation.search', { keyword, customerId, ...page });
   },
 
   query(params: BulkQuotationQuery, page: PageQuery) {
-    return client.get<PageResult<BulkQuotationDto>>('bulkQuotation.query', {...params, ...page});
+    return client.get<PageResult<BulkQuotationDto>>('bulkQuotation.query', { ...params, ...page });
   },
 
   getById(id: number) {

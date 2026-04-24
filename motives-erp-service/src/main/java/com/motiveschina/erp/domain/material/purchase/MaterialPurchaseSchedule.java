@@ -104,12 +104,6 @@ public class MaterialPurchaseSchedule extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    @Column(name = "shipped_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shippedQty = BigDecimal.ZERO;
-
-    @Column(name = "is_shipped", columnDefinition = "boolean default false")
-    private Boolean isShipped = false;
-
     /**
      * 采购岗位（冗余字段，用于查询）
      */

@@ -140,12 +140,16 @@ public class ReviewManager {
     /**
      * 同步表单字段数据
      * <p>
-     * 规则：过滤钉钉API返回的字符串"null"（非Java null）
+     * 场景：从钉钉API同步审批表单字段
+     * <br>
+     * 流程：遍历表单值 → 过滤无效值 → 创建字段对象
+     * </p>
      */
     private void syncFields(DingApproval approval, ProcessInstanceTopVo vo) {
         List<DingApprovalField> fields = new ArrayList<>();
         if (vo.getFormComponentValues() != null) {
             for (FormComponentValueVo formValue : vo.getFormComponentValues()) {
+                // 规则：过滤钉钉API返回的字符串"null"（非Java null）
                 if (formValue != null && !"null".equals(formValue.getValue())) {
                     DingApprovalField field = approval.createField();
                     field.setFieldId(formValue.getId());
@@ -185,23 +189,26 @@ public class ReviewManager {
     /**
      * 计算执行人列表
      * <p>
-     * 业务规则：
-     * - allExecutedUserIds: 发起人 + 所有已参与审批的用户（用于权限判断）
-     * - waitExecutorUserIds: RUNNING状态任务的待审批用户（用于待办列表）
-     * - executedUserIds: 非RUNNING状态任务的已完成审批用户（用于进度展示）
+     * 场景：从钉钉API同步审批任务后，计算执行人列表
+     * <br>
+     * 流程：汇总发起人和所有审批用户 → 区分待审批和已完成用户
+     * </p>
      */
     private void calculateExecutors(DingApproval approval, ProcessInstanceTopVo vo) {
         List<DingApprovalTask> tasks = approval.getTasks();
 
+        // 规则：allExecutedUserIds = 发起人 + 所有已参与审批的用户（用于权限判断）
         List<String> allExecutedUserIds = Lists.newArrayList(vo.getOriginatorUserid());
         allExecutedUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
         approval.setAllExecutedUserIds(allExecutedUserIds);
 
+        // 规则：waitExecutorUserIds = RUNNING状态任务的待审批用户（用于待办列表）
         approval.setWaitExecutorUserIds(tasks.stream()
             .filter(task -> task.getTaskStatus() == DingApprovalTaskStatus.RUNNING)
             .map(DingApprovalTask::getUserId)
             .distinct().toList());
 
+        // 规则：executedUserIds = 非RUNNING状态任务的已完成审批用户（用于进度展示）
         approval.setExecutedUserIds(tasks.stream()
             .filter(task -> task.getTaskStatus() != DingApprovalTaskStatus.RUNNING)
             .map(DingApprovalTask::getUserId)
@@ -232,11 +239,13 @@ public class ReviewManager {
     /**
      * 枚举值转换
      * <p>
-     * 空值处理规则：
-     * - 钉钉API可能返回空字符串，视为无值而非错误
-     * - 返回null允许后续逻辑处理空值情况
+     * 场景：从钉钉API字符串转换为枚举值
+     * <br>
+     * 流程：检查空值 → 尝试转换 → 处理异常
+     * </p>
      */
     private <T extends Enum<T>> T parseEnum(Class<T> enumClass, String value) {
+        // 规则：空值或空字符串视为无值而非错误，返回null允许后续逻辑处理
         if (value == null || value.isEmpty()) {
             return null;
         }

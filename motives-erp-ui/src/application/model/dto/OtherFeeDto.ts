@@ -37,4 +37,3 @@ export interface OtherFeeDto {
   costId?: number;
   costNo?: string;
 }
-

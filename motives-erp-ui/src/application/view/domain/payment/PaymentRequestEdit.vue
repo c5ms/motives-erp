@@ -13,17 +13,19 @@
       <template #meta>
         <div class="space-x-1">
           <el-tooltip v-if="payeeContactInfo" placement="top">
-            <template #content><pre class="whitespace-pre-wrap">{{ payeeContactInfo }}</pre></template>
+            <template #content>
+              <pre class="whitespace-pre-wrap">{{ payeeContactInfo }}</pre>
+            </template>
             <span class="cursor-pointer">{{ payeeDisplayName }}</span>
           </el-tooltip>
           <span v-else>{{ payeeDisplayName }}</span>
           <span>·</span>
-          <app-dict-render :dictionary="SysDictionary.PaymentRequestBiz" :value="detail.data?.biz" text/>
+          <app-dict-render :dictionary="SysDictionary.PaymentRequestBiz" :value="detail.data?.biz" text />
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.PaymentRequestStatus" :value="detail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.PaymentRequestStatus" :value="detail.data?.status" text />
         </hero-stat>
         <hero-stat :label="isAdvancePayment ? '预付款金额' : '本次付款'">
           {{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}
@@ -37,9 +39,7 @@
         <hero-stat v-if="isAdvancePayment && detail.data?.status === 'PAID'" label="剩余可抵">
           {{ utils.formatter.money(detail.data?.advanceRemainingAmount ?? 0, { currency: detail.data?.currency }) }}
         </hero-stat>
-        <hero-stat v-if="detail.data?.advancePaymentRatio" label="预付款比例">
-          {{ detail.data.advancePaymentRatio }}%
-        </hero-stat>
+        <hero-stat v-if="detail.data?.advancePaymentRatio" label="预付款比例">{{ detail.data.advancePaymentRatio }}%</hero-stat>
         <hero-stat v-if="detail.data?.contractTotalAmount" label="合同总金额">
           {{ utils.formatter.money(detail.data?.contractTotalAmount, { currency: detail.data?.currency }) }}
         </hero-stat>
@@ -70,8 +70,8 @@
 
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
           <el-form-item label="付款方" prop="companyId">
-            <app-dict-render v-if="!detail.isEditing" :value="detail.data?.company?.name"/>
-            <company-select v-else v-model="detail.data.companyId" disabled/>
+            <app-dict-render v-if="!detail.isEditing" :value="detail.data?.company?.name" />
+            <company-select v-else v-model="detail.data.companyId" disabled />
           </el-form-item>
           <el-form-item label="收款方" prop="payee">
             <span>{{ payeeDisplayName }}</span>
@@ -80,15 +80,15 @@
             <span>{{ contractNo }}</span>
           </el-form-item>
           <el-form-item label="币种" prop="currency">
-            <app-dict-render v-if="!detail.isEditing || isLogisticsPayment" :dictionary="BizDictionary.Currency" :value="detail.data?.currency"/>
-            <app-dict-select v-else v-model="detail.data.currency" :dictionary="BizDictionary.Currency"/>
+            <app-dict-render v-if="!detail.isEditing || isLogisticsPayment" :dictionary="BizDictionary.Currency" :value="detail.data?.currency" />
+            <app-dict-select v-else v-model="detail.data.currency" :dictionary="BizDictionary.Currency" />
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
-            <app-dict-render v-if="!detail.isEditing" :dictionary="BizDictionary.PaymentMethod" :value="detail.data?.paymentMethod"/>
-            <app-dict-select v-else v-model="detail.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod"/>
+            <app-dict-render v-if="!detail.isEditing" :dictionary="BizDictionary.PaymentMethod" :value="detail.data?.paymentMethod" />
+            <app-dict-select v-else v-model="detail.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" />
           </el-form-item>
           <el-form-item class="col-span-4" label="备注" prop="remark">
-            <el-input v-model="detail.data.remark" :rows="2" type="textarea"/>
+            <el-input v-model="detail.data.remark" :rows="2" type="textarea" />
           </el-form-item>
         </el-form>
       </app-panel>
@@ -105,12 +105,12 @@
           <el-button :icon="Plus" type="primary" @click="openLogisticsDeptFeeSelector">添加部门费用</el-button>
         </template>
         <el-table :data="detail.data?.logisticsDepts || []" border size="small" row-key="id">
-          <el-table-column label="账单编号" prop="logisticsBillRequestNo" width="140"/>
-          <el-table-column label="部门" prop="deptName" width="120"/>
-          <el-table-column label="金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="账单编号" prop="logisticsBillRequestNo" width="140" />
+          <el-table-column label="部门" prop="deptName" width="120" />
+          <el-table-column label="金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.money()" />
           <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button :icon="Delete" link type="danger" @click="handleRemoveLogisticsDeptFee(row)"/>
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveLogisticsDeptFee(row)" />
             </template>
           </el-table-column>
         </el-table>
@@ -122,16 +122,16 @@
           <el-button :icon="Plus" type="primary" @click="showDeliveryBookingSettlementSelector = true">添加结算单</el-button>
         </template>
         <el-table :data="detail.data?.deliveryBookingSettlements || []" border size="small" row-key="id">
-          <el-table-column label="结算单编号" prop="no" min-width="130"/>
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingSettlementStatus)"/>
-          <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120"/>
-          <el-table-column label="付款方" prop="payer.name" min-width="120"/>
-          <el-table-column label="收款方" prop="payee.shortName" min-width="100"/>
-          <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
+          <el-table-column label="结算单编号" prop="no" min-width="130" />
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingSettlementStatus)" />
+          <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120" />
+          <el-table-column label="付款方" prop="payer.name" min-width="120" />
+          <el-table-column label="收款方" prop="payee.shortName" min-width="100" />
+          <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+          <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />
           <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button :icon="Delete" link type="danger" @click="handleRemoveDeliveryBookingSettlement(row)"/>
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveDeliveryBookingSettlement(row)" />
             </template>
           </el-table-column>
         </el-table>
@@ -163,17 +163,11 @@
     </div>
 
     <el-dialog v-model="showLogisticsDeptFeeSelector" title="选择部门费用" width="900px">
-      <el-table
-        ref="availableLogisticsDeptTableRef"
-        :data="availableLogisticsDeptFees"
-        border
-        row-key="id"
-        @selection-change="handleLogisticsDeptSelectionChange"
-      >
-        <el-table-column type="selection" width="50" align="center"/>
-        <el-table-column label="账单编号" prop="logisticsBillRequestNo" width="140"/>
-        <el-table-column label="部门" prop="deptName" width="120"/>
-        <el-table-column label="金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.money()"/>
+      <el-table ref="availableLogisticsDeptTableRef" :data="availableLogisticsDeptFees" border row-key="id" @selection-change="handleLogisticsDeptSelectionChange">
+        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="账单编号" prop="logisticsBillRequestNo" width="140" />
+        <el-table-column label="部门" prop="deptName" width="120" />
+        <el-table-column label="金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.money()" />
       </el-table>
       <template #footer>
         <el-button @click="showLogisticsDeptFeeSelector = false">取消</el-button>
@@ -249,10 +243,10 @@ import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
 import DeliveryBookingSettlementSelectWindowForPayment from "@/application/view/support/select/DeliveryBookingSettlementSelectWindowForPayment.vue";
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits(["deleted", "saved"]);
+const emits = defineEmits(['deleted', 'saved']);
 
 const detail = useDataDetail<PaymentRequestDto>();
-const formRef = useTemplateRef<FormInstance>("formRef");
+const formRef = useTemplateRef<FormInstance>('formRef');
 const showLogisticsDeptFeeSelector = ref(false);
 const availableLogisticsDeptFees = ref<LogisticsBillRequestDeptDto[]>([]);
 const selectedLogisticsDeptFeeIds = ref<number[]>([]);
@@ -266,19 +260,17 @@ const otherFeeNoFilter = ref('');
 
 const payeeDisplayName = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
-  if (!partner) return "-";
-  return partner.shortName 
-    ? `${partner.shortName} (${partner.code ?? ''})` 
-    : partner.name ?? "-";
+  if (!partner) return '-';
+  return partner.shortName ? `${partner.shortName} (${partner.code ?? ''})` : (partner.name ?? '-');
 });
 
 const payeeContactInfo = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory;
-  if (!partner) return "";
+  if (!partner) return '';
   const parts: string[] = [];
   if (partner.contactName) parts.push(`联系人: ${partner.contactName}`);
   if (partner.contactPhone) parts.push(`电话: ${partner.contactPhone}`);
-  return parts.join("\n");
+  return parts.join('\n');
 });
 
 const settlementsCount = computed(() => {
@@ -313,7 +305,7 @@ const isDeliveryBookingSettlementPayment = computed(() => {
 });
 
 const showAdvanceOffsetSummary = computed(() => {
-  return detail.data?.biz === "PURCHASE" || detail.data?.biz === "PRODUCTION";
+  return detail.data?.biz === 'PURCHASE' || detail.data?.biz === 'PRODUCTION';
 });
 
 const advanceOffsetTotalAmount = computed(() => {
@@ -344,8 +336,8 @@ const handleSave = async () => {
     detail.merge(saved);
     detail.endEdit();
     formRef.value?.clearValidate();
-    Notifier.messageSuccess("已保存");
-    emits("saved");
+    Notifier.messageSuccess('已保存');
+    emits('saved');
   } finally {
     detail.finishWriting();
   }
@@ -362,11 +354,11 @@ const handleSubmit = async () => {
     return;
   }
   if (isLogisticsPayment.value && !detail.data?.logisticsDepts?.length) {
-    Notifier.messageWarning("请添加部门费用而非物流账单");
+    Notifier.messageWarning('请添加部门费用而非物流账单');
     return;
   }
   if (isDeliveryBookingSettlementPayment.value && !detail.data?.deliveryBookingSettlements?.length) {
-    Notifier.messageWarning("请添加船务结算单");
+    Notifier.messageWarning('请添加船务结算单');
     return;
   }
   if (isOtherFeePayment.value && !detail.data?.otherFees?.length) {
@@ -379,82 +371,63 @@ const handleSubmit = async () => {
     for (const g of groups) {
       if (!g.eligibleAdvances?.length) continue;
       const need = Number(g.settlementTotalAmount ?? 0);
-      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce(
-        (s, a) => s + (Number(a.advanceRemainingAmount ?? a.totalAmount) || 0),
-        0
-      );
+      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce((s, a) => s + (Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
       const pool = g.eligiblePrepaymentTotalAmount ?? poolFromAdvances;
-      const expected =
-        g.expectedOffsetTotalAmount ?? expectedAdvanceOffsetTotal(need, pool);
+      const expected = g.expectedOffsetTotalAmount ?? expectedAdvanceOffsetTotal(need, pool);
       const biz = detail.data?.biz;
-      const sum = (detail.data?.advanceOffsets ?? [])
-        .filter((o) =>
-          biz === "PURCHASE"
-            ? o.advanceMaterialPurchaseContractId === g.contractId
-            : o.advanceProductionContractId === g.contractId
-        )
-        .reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advanceMaterialPurchaseContractId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       if (!moneyAmountEquals(sum, expected)) {
-        const zeroHint =
-          expected === 0
-            ? "。应抵扣为 0 时，表示本合同下「已付款」预付款的剩余可抵扣合计为 0（或无可抵预付），此时已抵扣也应为 0"
-            : "";
-        Notifier.messageWarning(
-          `合同「${g.contractNo ?? g.contractId}」预付款抵扣须满足规则（应抵扣 ${expected}）${zeroHint}，请保存后再提交`
-        );
+        const zeroHint = expected === 0 ? '。应抵扣为 0 时，表示本合同下「已付款」预付款的剩余可抵扣合计为 0（或无可抵预付），此时已抵扣也应为 0' : '';
+        Notifier.messageWarning(`合同「${g.contractNo ?? g.contractId}」预付款抵扣须满足规则（应抵扣 ${expected}）${zeroHint}，请保存后再提交`);
         return;
       }
     }
   }
-  await Notifier.messageConfirm("确定提交该付款申请吗？");
+  await Notifier.messageConfirm('确定提交该付款申请吗？');
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.submit(props.id);
     detail.merge(saved);
-    Notifier.messageSuccess("已提交");
-    emits("saved");
+    Notifier.messageSuccess('已提交');
+    emits('saved');
   } finally {
     detail.finishWriting();
   }
 };
 
 const handleRevoke = async () => {
-  await Notifier.messageConfirm("确定撤销该付款申请吗？撤销后可重新编辑和提交。");
+  await Notifier.messageConfirm('确定撤销该付款申请吗？撤销后可重新编辑和提交。');
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.revoke(props.id);
     detail.merge(saved);
-    Notifier.messageSuccess("已撤销");
-    emits("saved");
+    Notifier.messageSuccess('已撤销');
+    emits('saved');
   } finally {
     detail.finishWriting();
   }
 };
 
 const handleConfirmPayment = async () => {
-  await Notifier.messageConfirm(
-    Number(detail.data?.totalAmount ?? 0) <= 0
-      ? "本单预付款已足额冲抵结算（核销），无需再付。确认后将标记结算单为已付款，是否继续？"
-      : "确认付款吗？确认后将标记结算单为已付款。"
-  );
+  await Notifier.messageConfirm(Number(detail.data?.totalAmount ?? 0) <= 0 ? '本单预付款已足额冲抵结算（核销），无需再付。确认后将标记结算单为已付款，是否继续？' : '确认付款吗？确认后将标记结算单为已付款。');
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.confirmPayment(props.id);
     detail.merge(saved);
-    Notifier.messageSuccess("已确认付款");
-    emits("saved");
+    Notifier.messageSuccess('已确认付款');
+    emits('saved');
   } finally {
     detail.finishWriting();
   }
 };
 
 const handleDelete = async () => {
-  await Notifier.messageConfirm("确定删除该付款申请吗？删除后不可恢复。");
+  await Notifier.messageConfirm('确定删除该付款申请吗？删除后不可恢复。');
   try {
     detail.startWriting();
     await paymentRequestApi.delete(props.id);
-    Notifier.messageSuccess("已删除");
-    emits("deleted");
+    Notifier.messageSuccess('已删除');
+    emits('deleted');
   } finally {
     detail.finishWriting();
   }
@@ -466,7 +439,7 @@ const handleRemoveLogisticsDeptFee = async (deptFee: PaymentRequestLogisticsDept
     detail.startWriting();
     const saved = await paymentRequestApi.removeLogisticsDeptFee(props.id, deptFee.logisticsBillRequestDeptId);
     detail.merge(saved);
-    Notifier.messageSuccess("已移除");
+    Notifier.messageSuccess('已移除');
   } finally {
     detail.finishWriting();
   }
@@ -478,7 +451,7 @@ const handleLogisticsDeptSelectionChange = (selection: LogisticsBillRequestDeptD
 
 const handleAddLogisticsDeptFees = async () => {
   if (!selectedLogisticsDeptFeeIds.value.length) {
-    Notifier.messageWarning("请选择部门费用");
+    Notifier.messageWarning('请选择部门费用');
     return;
   }
   try {
@@ -489,7 +462,7 @@ const handleAddLogisticsDeptFees = async () => {
     }
     showLogisticsDeptFeeSelector.value = false;
     selectedLogisticsDeptFeeIds.value = [];
-    Notifier.messageSuccess("已添加");
+    Notifier.messageSuccess('已添加');
   } finally {
     addingLogisticsDeptFee.value = false;
   }
@@ -510,7 +483,7 @@ const handleSelectDeliveryBookingSettlement = async (settlement: DeliveryBooking
     detail.startWriting();
     const saved = await paymentRequestApi.addDeliveryBookingSettlement(props.id, settlement.id);
     detail.merge(saved);
-    Notifier.messageSuccess("已添加");
+    Notifier.messageSuccess('已添加');
   } finally {
     detail.finishWriting();
   }
@@ -518,12 +491,12 @@ const handleSelectDeliveryBookingSettlement = async (settlement: DeliveryBooking
 
 const handleRemoveDeliveryBookingSettlement = async (settlement: DeliveryBookingSettlementDto) => {
   if (!settlement.id) return;
-  await Notifier.messageConfirm("确定移除该船务结算单吗？");
+  await Notifier.messageConfirm('确定移除该船务结算单吗？');
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.removeDeliveryBookingSettlement(props.id, settlement.id);
     detail.merge(saved);
-    Notifier.messageSuccess("已移除");
+    Notifier.messageSuccess('已移除');
   } finally {
     detail.finishWriting();
   }
@@ -576,5 +549,3 @@ const handleRemoveOtherFee = async (fee: OtherFeeSimpleDto) => {
 
 load();
 </script>
-
-

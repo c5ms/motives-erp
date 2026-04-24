@@ -1,3 +1,5 @@
+import type { DeliveryBookingSettlementFeeDto } from './DeliveryBookingSettlementFeeDto';
+
 export interface DeliveryBookingSettlementDto {
   id?: number;
   version?: number;

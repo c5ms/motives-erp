@@ -1,20 +1,20 @@
-import client from "@/framework/util/apiClient.ts";
-import type { PurchasePositionDto } from "@/application/model/dto/PurchasePositionDto.ts";
-import type { PurchasePositionQuery } from "@/application/model/query/PurchasePositionQuery.ts";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
+import type { PurchasePositionQuery } from '@/application/model/query/PurchasePositionQuery.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 export default {
   list() {
-    return client.get<PurchasePositionDto[]>("purchasePosition.list");
+    return client.get<PurchasePositionDto[]>('purchasePosition.list');
   },
   getById(id: number) {
     return client.get<PurchasePositionDto>(`purchasePosition.getById?id=${id}`);
   },
   query(params: PurchasePositionQuery, page: PageQuery) {
-    return client.get<PageResult<PurchasePositionDto>>("purchasePosition.query", { ...params, ...page });
+    return client.get<PageResult<PurchasePositionDto>>('purchasePosition.query', { ...params, ...page });
   },
   save(dto: PurchasePositionDto) {
-    return client.post<PurchasePositionDto>("purchasePosition.save", dto);
+    return client.post<PurchasePositionDto>('purchasePosition.save', dto);
   },
   enable(id: number) {
     return client.post<PurchasePositionDto>(`purchasePosition.enable?id=${id}`);

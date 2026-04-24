@@ -1,13 +1,12 @@
-import {ElMessage, ElMessageBox, ElNotification} from "element-plus";
+import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
 
 export default {
-
   /**
    *  消息提示
    * @param message 提示消息
    */
   messageInfo(message: string) {
-    ElMessage.info({message});
+    ElMessage.info({ message });
   },
 
   /**
@@ -15,25 +14,23 @@ export default {
    * @param message 提示消息
    */
   messageSuccess(message: string) {
-    ElMessage.success({message});
+    ElMessage.success({ message });
   },
-
 
   /**
    *  警告消息提示
    * @param message 提示消息
    */
   messageWarning(message: string) {
-    ElMessage.warning({message});
+    ElMessage.warning({ message });
   },
-
 
   /**
    *  错误消息提示
    * @param message 提示消息
    */
   messageError(message: string) {
-    ElMessage.error({message});
+    ElMessage.error({ message });
   },
 
   /**
@@ -41,7 +38,7 @@ export default {
    * @param message 提示消息
    */
   notifySuccess(message: string) {
-    ElNotification.success({message});
+    ElNotification.success({ message });
   },
 
   /**
@@ -49,7 +46,7 @@ export default {
    * @param message 提示消息
    */
   notifyWarning(message: string) {
-    ElNotification.warning({message});
+    ElNotification.warning({ message });
   },
 
   /**
@@ -57,7 +54,7 @@ export default {
    * @param message 提示消息
    */
   notifyInformation(message: string) {
-    ElNotification.info({message});
+    ElNotification.info({ message });
   },
 
   /**
@@ -65,7 +62,7 @@ export default {
    * @param message 提示消息
    */
   notifyError(message: string) {
-    ElNotification.error({message})
+    ElNotification.error({ message });
   },
 
   /**
@@ -79,27 +76,25 @@ export default {
     // return;
 
     let result;
-    await ElMessageBox.confirm(message, '温馨提示',
-      {
-        buttonSize: "default",
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-    ).then(_ => {
-      result = true;
-    }).catch(_ => {
-      result = false;
+    await ElMessageBox.confirm(message, '温馨提示', {
+      buttonSize: 'default',
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
     })
+      .then(_ => {
+        result = true;
+      })
+      .catch(_ => {
+        result = false;
+      });
     if (!result) {
-      throw new Error("操作被取消")
+      throw new Error('操作被取消');
     }
     return result;
 
     // if(!window.confirm(message)){
     //   throw "用户取消操作"
     // }
-  }
-}
-
-
+  },
+};

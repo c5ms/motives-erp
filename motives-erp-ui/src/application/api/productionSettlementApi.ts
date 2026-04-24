@@ -1,17 +1,17 @@
-import client from "@/framework/util/apiClient.ts";
-import type { ProductionSettlementDto } from "@/application/model/dto/ProductionSettlementDto.ts";
-import type { ProductionSettlementFeeDto } from "@/application/model/dto/ProductionSettlementFeeDto.ts";
-import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto.ts";
-import type { ProductionSettlementQuery } from "@/application/model/query/ProductionSettlementQuery.ts";
-import type { PageQuery, PageResult } from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { ProductionSettlementQuery } from '@/application/model/query/ProductionSettlementQuery.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const productionSettlementApi = {
   query(params: ProductionSettlementQuery, page: PageQuery) {
-    return client.get<PageResult<ProductionSettlementDto>>("productionSettlement.query", { ...params, ...page });
+    return client.get<PageResult<ProductionSettlementDto>>('productionSettlement.query', { ...params, ...page });
   },
 
   getById(id: number) {
-    return client.get<ProductionSettlementDto>("productionSettlement.getById", { id });
+    return client.get<ProductionSettlementDto>('productionSettlement.getById', { id });
   },
 
   create(contractId: number) {
@@ -19,7 +19,7 @@ const productionSettlementApi = {
   },
 
   save(dto: ProductionSettlementDto) {
-    return client.post<ProductionSettlementDto>("productionSettlement.save", dto);
+    return client.post<ProductionSettlementDto>('productionSettlement.save', dto);
   },
 
   delete(id: number) {
@@ -27,11 +27,11 @@ const productionSettlementApi = {
   },
 
   listAvailableShipments(settlementId: number) {
-    return client.get<BulkShipmentDto[]>("productionSettlement.listAvailableShipments", { settlementId });
+    return client.get<BulkShipmentDto[]>('productionSettlement.listAvailableShipments', { settlementId });
   },
 
   listBoundShipments(settlementId: number) {
-    return client.get<BulkShipmentDto[]>("productionSettlement.listBoundShipments", { settlementId });
+    return client.get<BulkShipmentDto[]>('productionSettlement.listBoundShipments', { settlementId });
   },
 
   addShipment(settlementId: number, shipmentId: number) {

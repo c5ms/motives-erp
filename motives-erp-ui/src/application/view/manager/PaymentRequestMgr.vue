@@ -3,16 +3,16 @@
     <app-grid-view :grid="grid" pagination query-form-label-width="6em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="申请编号">
-          <el-input v-model="params.query.no" clearable placeholder="请输入申请编号"/>
+          <el-input v-model="params.query.no" clearable placeholder="请输入申请编号" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.PaymentRequestStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.PaymentRequestStatus" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="业务类型">
-          <app-dict-select v-model="params.query.biz" :dictionary="SysDictionary.PaymentRequestBiz" clearable placeholder="全部"/>
+          <app-dict-select v-model="params.query.biz" :dictionary="SysDictionary.PaymentRequestBiz" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="付款方">
-          <company-select v-model="params.query.companyId" clearable placeholder="全部"/>
+          <company-select v-model="params.query.companyId" clearable placeholder="全部" />
         </app-grid-param>
       </template>
 
@@ -27,9 +27,9 @@
 
       <template #data>
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
-          <el-table-column fixed label="申请编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)"/>
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestStatus)"/>
-          <el-table-column label="业务类型" prop="biz" align="center" width="110" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestBiz)"/>
+          <el-table-column fixed label="申请编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)" />
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestStatus)" />
+          <el-table-column label="业务类型" prop="biz" align="center" width="110" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestBiz)" />
           <el-table-column label="合同编号" min-width="130">
             <template #default="{ row }">
               {{ row.materialPurchaseContract?.no ?? row.productionContract?.no ?? '' }}
@@ -40,19 +40,19 @@
               {{ row.supplier?.shortName ?? row.factory?.shortName ?? row.forwarder?.shortName ?? row.payeeName ?? '' }}
             </template>
           </el-table-column>
-          <el-table-column align="right" label="付款金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
+          <el-table-column align="right" label="付款金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />
           <el-table-column label="预付款比例" align="center" width="100">
             <template #default="{ row }">
               {{ row.advancePaymentRatio ? `${row.advancePaymentRatio}%` : '' }}
             </template>
           </el-table-column>
-          <el-table-column label="付款方" prop="company.name" min-width="100"/>
-          <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
-          <el-table-column label="提交时间" prop="submittedAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-          <el-table-column label="付款时间" prop="paidAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
-          <el-table-column label="备注" min-width="140" prop="remark"/>
-          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="付款方" prop="company.name" min-width="100" />
+          <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+          <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
+          <el-table-column label="提交时间" prop="submittedAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="付款时间" prop="paidAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="备注" min-width="140" prop="remark" />
+          <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
         </el-table>
       </template>
     </app-grid-view>
@@ -61,38 +61,33 @@
   <app-editor-window :editor="createEditor" title="创建付款申请" width="640px" height="520px">
     <app-editor-view :editor="createEditor" @save="saveCreate">
       <el-form ref="createForm" :model="createEditor.data" label-width="7em" class="p-4 pr-6">
-        <el-form-item :rules="[{required:true,message:'请选择业务类型'}]" label="业务类型" prop="biz">
-          <app-dict-select v-model="createEditor.data.biz" :dictionary="SysDictionary.PaymentRequestBiz" placeholder="请选择业务类型" @change="handleBizChange"/>
+        <el-form-item :rules="[{ required: true, message: '请选择业务类型' }]" label="业务类型" prop="biz">
+          <app-dict-select v-model="createEditor.data.biz" :dictionary="SysDictionary.PaymentRequestBiz" placeholder="请选择业务类型" @change="handleBizChange" />
         </el-form-item>
-        
+
         <template v-if="isAdvancePayment">
-          <el-form-item :rules="[{required:true,message:'请选择合同'}]" label="合同" prop="contractId">
+          <el-form-item :rules="[{ required: true, message: '请选择合同' }]" label="合同" prop="contractId">
             <el-select v-model="createEditor.data.contractId" filterable placeholder="请选择合同" style="width: 100%">
-              <el-option
-                v-for="contract in availableContracts"
-                :key="contract.id"
-                :label="formatAdvanceContractNo(contract)"
-                :value="contract.id!"
-              />
+              <el-option v-for="contract in availableContracts" :key="contract.id" :label="formatAdvanceContractNo(contract)" :value="contract.id!" />
             </el-select>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请输入预付款金额'}]" label="预付款金额" prop="amount">
-            <el-input-number v-model="createEditor.data.amount" :min="0" :precision="2" placeholder="请输入预付款金额" style="width: 100%"/>
+          <el-form-item :rules="[{ required: true, message: '请输入预付款金额' }]" label="预付款金额" prop="amount">
+            <el-input-number v-model="createEditor.data.amount" :min="0" :precision="2" placeholder="请输入预付款金额" style="width: 100%" />
           </el-form-item>
         </template>
-        
+
         <template v-else>
-          <el-form-item :rules="[{required:true,message:'请选择付款方'}]" label="付款方" prop="companyId">
-            <company-select v-model="createEditor.data.companyId" placeholder="请选择付款方"/>
+          <el-form-item :rules="[{ required: true, message: '请选择付款方' }]" label="付款方" prop="companyId">
+            <company-select v-model="createEditor.data.companyId" placeholder="请选择付款方" />
           </el-form-item>
-          <el-form-item v-if="createEditor.data.biz === 'PURCHASE'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
-            <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商"/>
+          <el-form-item v-if="createEditor.data.biz === 'PURCHASE'" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
+            <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商" />
           </el-form-item>
-          <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
-            <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂"/>
+          <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
+            <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂" />
           </el-form-item>
-          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT.name" :rules="[{required:true,message:'请选择收款方'}]" label="收款方" prop="payeeId">
-            <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代"/>
+          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
+            <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代" />
           </el-form-item>
           
           <template v-if="createEditor.data.biz === PaymentRequestBiz.OTHER_FEE.name">
@@ -119,8 +114,8 @@
           <el-form-item :rules="[{required:true,message:'请选择币种'}]" label="币种" prop="currency">
             <app-dict-select v-model="createEditor.data.currency" :dictionary="BizDictionary.Currency" placeholder="请选择币种"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'请选择付款方式'}]" label="付款方式" prop="paymentMethod">
-            <app-dict-select v-model="createEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" placeholder="请选择付款方式"/>
+          <el-form-item :rules="[{ required: true, message: '请选择付款方式' }]" label="付款方式" prop="paymentMethod">
+            <app-dict-select v-model="createEditor.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" placeholder="请选择付款方式" />
           </el-form-item>
         </template>
       </el-form>
@@ -130,7 +125,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <PaymentRequestEdit v-if="id" :id="id!" @saved="handleSaved" @deleted="handleDeleted"/>
+  <PaymentRequestEdit v-if="id" :id="id!" @saved="handleSaved" @deleted="handleDeleted" />
 </template>
 
 <script lang="ts" setup>
@@ -236,7 +231,7 @@ const handleBizChange = async () => {
   createEditor.data.contractId = null;
   createEditor.data.amount = null;
   availableContracts.value = [];
-  
+
   if (createEditor.data.biz === PaymentRequestBiz.PURCHASE_ADVANCE.name) {
     try {
       availableContracts.value = await paymentRequestApi.listAvailableContractsForPurchaseAdvance();
@@ -258,7 +253,7 @@ const handlePayeeTypeChange = () => {
 
 const saveCreate = async () => {
   await createForm.value?.validate();
-  
+
   if (isAdvancePayment.value) {
     if (!createEditor.data.contractId) {
       Notifier.messageWarning('请选择合同');
@@ -270,11 +265,7 @@ const saveCreate = async () => {
     }
     try {
       createEditor.startWriting();
-      const paymentRequest = await paymentRequestApi.createAdvancePayment(
-        createEditor.data.biz,
-        createEditor.data.contractId!,
-        createEditor.data.amount!
-      );
+      const paymentRequest = await paymentRequestApi.createAdvancePayment(createEditor.data.biz, createEditor.data.contractId!, createEditor.data.amount!);
       createEditor.close();
       openById(paymentRequest.id);
     } finally {

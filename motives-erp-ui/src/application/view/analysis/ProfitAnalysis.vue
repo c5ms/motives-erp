@@ -36,7 +36,7 @@
         <div class="kpi-card">
           <div class="kpi-label">目标达成率</div>
           <div class="kpi-value">{{ kpi.achievementRate }}%</div>
-          <el-progress :percentage="kpi.achievementRate" :stroke-width="6" :color="kpi.achievementRate >= 100 ? '#10b981' : '#f59e0b'"/>
+          <el-progress :percentage="kpi.achievementRate" :stroke-width="6" :color="kpi.achievementRate >= 100 ? '#10b981' : '#f59e0b'" />
         </div>
       </section>
 
@@ -57,7 +57,7 @@
                 <span class="cost-percent">{{ item.percent }}%</span>
               </div>
               <div class="cost-amount">¥ {{ item.amount }}万</div>
-              <el-progress :percentage="item.percent" :stroke-width="6" :color="item.color"/>
+              <el-progress :percentage="item.percent" :stroke-width="6" :color="item.color" />
             </div>
           </div>
         </div>
@@ -102,8 +102,8 @@
           <el-button type="primary" size="small" @click="viewAllRiskOrders">查看全部</el-button>
         </div>
         <el-table :data="riskOrders" style="width: 100%" stripe>
-          <el-table-column label="订单编号" prop="orderNo" width="130"/>
-          <el-table-column label="客户" prop="customer" min-width="150"/>
+          <el-table-column label="订单编号" prop="orderNo" width="130" />
+          <el-table-column label="客户" prop="customer" min-width="150" />
           <el-table-column label="收入" width="100" align="right">
             <template #default="{ row }">¥ {{ row.revenue }}万</template>
           </el-table-column>
@@ -112,19 +112,15 @@
           </el-table-column>
           <el-table-column label="毛利率" width="100" align="center">
             <template #default="{ row }">
-              <el-tag :type="row.margin >= 0 ? 'warning' : 'danger'" size="small">
-                {{ row.margin >= 0 ? row.margin : row.margin }}%
-              </el-tag>
+              <el-tag :type="row.margin >= 0 ? 'warning' : 'danger'" size="small">{{ row.margin >= 0 ? row.margin : row.margin }}%</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="毛利润" width="100" align="right">
             <template #default="{ row }">
-              <span :style="{ color: row.profit >= 0 ? '#f59e0b' : '#ef4444', fontWeight: 600 }">
-                {{ row.profit >= 0 ? '+' : '' }}¥ {{ row.profit }}万
-              </span>
+              <span :style="{ color: row.profit >= 0 ? '#f59e0b' : '#ef4444', fontWeight: 600 }">{{ row.profit >= 0 ? '+' : '' }}¥ {{ row.profit }}万</span>
             </template>
           </el-table-column>
-          <el-table-column label="原因分析" prop="reason" min-width="180"/>
+          <el-table-column label="原因分析" prop="reason" min-width="180" />
           <el-table-column label="操作" width="80" fixed="right">
             <template #default="{ row }">
               <el-button type="primary" link size="small" @click="viewOrderDetail(row.orderId)">详情</el-button>
@@ -165,8 +161,8 @@
               <span class="rank-badge" :class="getRankClass($index + 1)">{{ $index + 1 }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="订单编号" prop="orderNo" width="130"/>
-          <el-table-column label="客户" prop="customer" min-width="150"/>
+          <el-table-column label="订单编号" prop="orderNo" width="130" />
+          <el-table-column label="客户" prop="customer" min-width="150" />
           <el-table-column label="收入" width="100" align="right">
             <template #default="{ row }">¥ {{ row.revenue }}万</template>
           </el-table-column>
@@ -190,7 +186,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
+import { onMounted, ref } from 'vue';
 import * as echarts from 'echarts';
 import AppPage from '@/framework/layout/AppPage.vue';
 
@@ -201,42 +197,42 @@ const kpi = ref({
   grossProfit: 730,
   grossMargin: 25.6,
   targetMargin: 24,
-  achievementRate: 107
+  achievementRate: 107,
 });
 
 // 成本结构
 const costStructure = ref([
-  {name: '面料成本', amount: 980, percent: 45, color: '#3b82f6'},
-  {name: '加工费', amount: 720, percent: 35, color: '#10b981'},
-  {name: '辅料', amount: 280, percent: 12, color: '#f59e0b'},
-  {name: '物流', amount: 100, percent: 5, color: '#8b5cf6'},
-  {name: '其他', amount: 60, percent: 3, color: '#6b7280'}
+  { name: '面料成本', amount: 980, percent: 45, color: '#3b82f6' },
+  { name: '加工费', amount: 720, percent: 35, color: '#10b981' },
+  { name: '辅料', amount: 280, percent: 12, color: '#f59e0b' },
+  { name: '物流', amount: 100, percent: 5, color: '#8b5cf6' },
+  { name: '其他', amount: 60, percent: 3, color: '#6b7280' },
 ]);
 
 // 利润分布
 const profitDist = ref({
-  high: {count: 8, percent: 32},
-  normal: {count: 12, percent: 48},
-  low: {count: 6, percent: 24},
-  risk: {count: 2, percent: 8}
+  high: { count: 8, percent: 32 },
+  normal: { count: 12, percent: 48 },
+  low: { count: 6, percent: 24 },
+  risk: { count: 2, percent: 8 },
 });
 
 // 风险订单
 const riskOrders = ref([
-  {orderId: 1, orderNo: 'BO-2025-0118', customer: 'ABC Apparel', revenue: 72, cost: 77, margin: -6.9, profit: -5, reason: '面料价格上涨 15%'},
-  {orderId: 2, orderNo: 'BO-2025-0125', customer: 'XYZ Textiles', revenue: 95, cost: 108, margin: -13.7, profit: -13, reason: '生产返工增加成本'},
-  {orderId: 3, orderNo: 'BO-2025-0122', customer: 'Fashion Corp', revenue: 68, cost: 78, margin: 14.7, profit: -10, reason: '报价偏低'},
-  {orderId: 4, orderNo: 'BO-2025-0120', customer: 'Style Co.', revenue: 52, cost: 58, margin: 11.5, profit: -6, reason: '物流成本超支'},
-  {orderId: 5, orderNo: 'BO-2025-0115', customer: 'Trend Ltd.', revenue: 45, cost: 50, margin: 11.1, profit: -5, reason: '原材料涨价'}
+  { orderId: 1, orderNo: 'BO-2025-0118', customer: 'ABC Apparel', revenue: 72, cost: 77, margin: -6.9, profit: -5, reason: '面料价格上涨 15%' },
+  { orderId: 2, orderNo: 'BO-2025-0125', customer: 'XYZ Textiles', revenue: 95, cost: 108, margin: -13.7, profit: -13, reason: '生产返工增加成本' },
+  { orderId: 3, orderNo: 'BO-2025-0122', customer: 'Fashion Corp', revenue: 68, cost: 78, margin: 14.7, profit: -10, reason: '报价偏低' },
+  { orderId: 4, orderNo: 'BO-2025-0120', customer: 'Style Co.', revenue: 52, cost: 58, margin: 11.5, profit: -6, reason: '物流成本超支' },
+  { orderId: 5, orderNo: 'BO-2025-0115', customer: 'Trend Ltd.', revenue: 45, cost: 50, margin: 11.1, profit: -5, reason: '原材料涨价' },
 ]);
 
 // 高利润订单
 const topProfitOrders = ref([
-  {orderNo: 'BO-2025-0130', customer: 'ABC Apparel', revenue: 128.5, cost: 92.5, margin: 28, profit: 36},
-  {orderNo: 'BO-2025-0128', customer: 'Global Textiles', revenue: 86, cost: 64, margin: 26, profit: 22},
-  {orderNo: 'BO-2025-0126', customer: 'Fashion Corp', revenue: 72, cost: 54, margin: 25, profit: 18},
-  {orderNo: 'BO-2025-0124', customer: 'Style Co.', revenue: 65, cost: 50, margin: 23, profit: 15},
-  {orderNo: 'BO-2025-0121', customer: 'Trend Ltd.', revenue: 58, cost: 45, margin: 22, profit: 13}
+  { orderNo: 'BO-2025-0130', customer: 'ABC Apparel', revenue: 128.5, cost: 92.5, margin: 28, profit: 36 },
+  { orderNo: 'BO-2025-0128', customer: 'Global Textiles', revenue: 86, cost: 64, margin: 26, profit: 22 },
+  { orderNo: 'BO-2025-0126', customer: 'Fashion Corp', revenue: 72, cost: 54, margin: 25, profit: 18 },
+  { orderNo: 'BO-2025-0124', customer: 'Style Co.', revenue: 65, cost: 50, margin: 23, profit: 15 },
+  { orderNo: 'BO-2025-0121', customer: 'Trend Ltd.', revenue: 58, cost: 45, margin: 22, profit: 13 },
 ]);
 
 // 图表
@@ -265,26 +261,28 @@ function initCharts() {
   if (costPieChartRef.value) {
     const chart = echarts.init(costPieChartRef.value);
     chart.setOption({
-      tooltip: {trigger: 'item', formatter: '{b}: ¥{c}万 ({d}%)'},
-      legend: {top: 'bottom', textStyle: {color: '#6b7280'}},
-      series: [{
-        type: 'pie',
-        radius: ['40%', '70%'],
-        center: ['50%', '45%'],
-        itemStyle: {
-          borderRadius: 6,
-          borderColor: '#fff',
-          borderWidth: 2
+      tooltip: { trigger: 'item', formatter: '{b}: ¥{c}万 ({d}%)' },
+      legend: { top: 'bottom', textStyle: { color: '#6b7280' } },
+      series: [
+        {
+          type: 'pie',
+          radius: ['40%', '70%'],
+          center: ['50%', '45%'],
+          itemStyle: {
+            borderRadius: 6,
+            borderColor: '#fff',
+            borderWidth: 2,
+          },
+          label: { color: '#374151', fontSize: 12 },
+          data: [
+            { value: 980, name: '面料成本', itemStyle: { color: '#3b82f6' } },
+            { value: 720, name: '加工费', itemStyle: { color: '#10b981' } },
+            { value: 280, name: '辅料', itemStyle: { color: '#f59e0b' } },
+            { value: 100, name: '物流', itemStyle: { color: '#8b5cf6' } },
+            { value: 60, name: '其他', itemStyle: { color: '#6b7280' } },
+          ],
         },
-        label: {color: '#374151', fontSize: 12},
-        data: [
-          {value: 980, name: '面料成本', itemStyle: {color: '#3b82f6'}},
-          {value: 720, name: '加工费', itemStyle: {color: '#10b981'}},
-          {value: 280, name: '辅料', itemStyle: {color: '#f59e0b'}},
-          {value: 100, name: '物流', itemStyle: {color: '#8b5cf6'}},
-          {value: 60, name: '其他', itemStyle: {color: '#6b7280'}}
-        ]
-      }]
+      ],
     });
   }
 
@@ -292,34 +290,42 @@ function initCharts() {
   if (profitTrendChartRef.value) {
     const chart = echarts.init(profitTrendChartRef.value);
     chart.setOption({
-      tooltip: {trigger: 'axis'},
-      grid: {left: 60, right: 20, top: 20, bottom: 30},
+      tooltip: { trigger: 'axis' },
+      grid: { left: 60, right: 20, top: 20, bottom: 30 },
       xAxis: {
         type: 'category',
         data: ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02'],
-        axisLine: {lineStyle: {color: '#e5e7eb'}},
-        axisLabel: {color: '#6b7280'}
+        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLabel: { color: '#6b7280' },
       },
       yAxis: {
         type: 'value',
         name: '万元',
-        nameTextStyle: {color: '#6b7280'},
-        axisLine: {show: false},
-        splitLine: {lineStyle: {color: '#f3f4f6'}},
-        axisLabel: {color: '#6b7280'}
+        nameTextStyle: { color: '#6b7280' },
+        axisLine: { show: false },
+        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { color: '#6b7280' },
       },
-      series: [{
-        type: 'bar',
-        data: [580, 620, 680, 720, 710, 730],
-        itemStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [{offset: 0, color: '#10b981'}, {offset: 1, color: '#34d399'}]
+      series: [
+        {
+          type: 'bar',
+          data: [580, 620, 680, 720, 710, 730],
+          itemStyle: {
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: '#10b981' },
+                { offset: 1, color: '#34d399' },
+              ],
+            },
+            borderRadius: [4, 4, 0, 0],
           },
-          borderRadius: [4, 4, 0, 0]
-        }
-      }]
+        },
+      ],
     });
   }
 
@@ -327,40 +333,48 @@ function initCharts() {
   if (marginTrendChartRef.value) {
     const chart = echarts.init(marginTrendChartRef.value);
     chart.setOption({
-      tooltip: {trigger: 'axis'},
-      grid: {left: 60, right: 20, top: 20, bottom: 30},
+      tooltip: { trigger: 'axis' },
+      grid: { left: 60, right: 20, top: 20, bottom: 30 },
       xAxis: {
         type: 'category',
         data: ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02'],
-        axisLine: {lineStyle: {color: '#e5e7eb'}},
-        axisLabel: {color: '#6b7280'}
+        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLabel: { color: '#6b7280' },
       },
       yAxis: {
         type: 'value',
         name: '%',
         min: 20,
         max: 30,
-        nameTextStyle: {color: '#6b7280'},
-        axisLine: {show: false},
-        splitLine: {lineStyle: {color: '#f3f4f6'}},
-        axisLabel: {color: '#6b7280'}
+        nameTextStyle: { color: '#6b7280' },
+        axisLine: { show: false },
+        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { color: '#6b7280' },
       },
-      series: [{
-        type: 'line',
-        data: [23.5, 24.2, 24.8, 25.0, 24.9, 25.6],
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: {width: 2, color: '#3b82f6'},
-        itemStyle: {color: '#3b82f6'},
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [{offset: 0, color: 'rgba(59, 130, 246, 0.2)'}, {offset: 1, color: 'rgba(59, 130, 246, 0.02)'}]
-          }
-        }
-      }]
+      series: [
+        {
+          type: 'line',
+          data: [23.5, 24.2, 24.8, 25.0, 24.9, 25.6],
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 6,
+          lineStyle: { width: 2, color: '#3b82f6' },
+          itemStyle: { color: '#3b82f6' },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(59, 130, 246, 0.2)' },
+                { offset: 1, color: 'rgba(59, 130, 246, 0.02)' },
+              ],
+            },
+          },
+        },
+      ],
     });
   }
 }

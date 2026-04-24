@@ -2,6 +2,7 @@ export interface ForwarderDto {
   id?: number;
   version?: number;
   name?: string;
+  code?: string;
   nameEn?: string;
   shortName?: string;
   country?: string;

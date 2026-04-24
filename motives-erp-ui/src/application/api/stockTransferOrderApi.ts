@@ -1,7 +1,8 @@
 import client from '@/framework/util/apiClient.ts';
 import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
 import type { StockTransferOrderQuery } from '@/application/model/query/StockTransferOrderQuery.ts';
-import type { MaterialTransferDto } from '@/application/model/dto/MaterialTransferDto.ts';
+import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
+import type { StockTransferOrderConfirmCommand } from '@/application/model/command/StockTransferOrderConfirmCommand.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const stockTransferOrderApi = {
@@ -22,11 +23,11 @@ const stockTransferOrderApi = {
   },
 
   listSchedules(orderId: number) {
-    return client.get<MaterialTransferDto[]>(`stockTransferOrder.listSchedules?orderId=${orderId}`);
+    return client.get<MaterialTransferScheduleDto[]>(`stockTransferOrder.listSchedules?orderId=${orderId}`);
   },
 
   queryAvailableSchedules(orderId: number) {
-    return client.get<MaterialTransferDto[]>(`stockTransferOrder.queryAvailableSchedules?orderId=${orderId}`);
+    return client.get<MaterialTransferScheduleDto[]>(`stockTransferOrder.queryAvailableSchedules?orderId=${orderId}`);
   },
 
   addItemsFromSchedules(orderId: number, scheduleIds: number[]) {
@@ -37,8 +38,8 @@ const stockTransferOrderApi = {
     return client.post<StockTransferOrderDto>(`stockTransferOrder.removeItem?orderId=${orderId}&scheduleId=${scheduleId}`);
   },
 
-  confirm(orderId: number) {
-    return client.post<StockTransferOrderDto>(`stockTransferOrder.confirm?orderId=${orderId}`);
+  confirm(orderId: number, command?: StockTransferOrderConfirmCommand) {
+    return client.post<StockTransferOrderDto>('stockTransferOrder.confirm?orderId=' + orderId, command ?? {});
   },
 
   revoke(orderId: number) {

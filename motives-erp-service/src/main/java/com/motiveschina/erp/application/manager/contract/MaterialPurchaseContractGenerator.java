@@ -10,7 +10,6 @@ import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee;
-
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AmountUtil;

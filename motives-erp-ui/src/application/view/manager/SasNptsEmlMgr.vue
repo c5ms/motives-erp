@@ -6,16 +6,16 @@
       </template>
       <template #form>
         <app-grid-param label="预录入统一编号">
-          <el-input v-model="gridParams.query.seqNo" clearable placeholder="预录入统一编号"/>
+          <el-input v-model="gridParams.query.seqNo" clearable placeholder="预录入统一编号" />
         </app-grid-param>
         <app-grid-param label="手册编号">
-          <el-input v-model="gridParams.query.emlNo" clearable placeholder="手册编号"/>
+          <el-input v-model="gridParams.query.emlNo" clearable placeholder="手册编号" />
         </app-grid-param>
         <app-grid-param label="经营企业名称">
-          <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称"/>
+          <el-input v-model="gridParams.query.bizopEtpsNm" clearable placeholder="经营企业名称" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="gridParams.query.status" :dictionary="SysDictionary.SasNptsEmlHeadStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="gridParams.query.status" :dictionary="SysDictionary.SasNptsEmlHeadStatus" clearable placeholder="全部" />
         </app-grid-param>
       </template>
 
@@ -26,78 +26,64 @@
       </template>
 
       <template #data>
-        <el-table
-          :data="grid.rows"
-          border
-          height="100%"
-          highlight-current-row
-          row-key="id"
-          show-overflow-tooltip
-        >
-          <el-table-column label="预录入统一编号" prop="seqNo" width="160" show-overflow-tooltip/>
-          <el-table-column label="手册编号" prop="emlNo" width="140" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasNptsEmlHeadDto) => row.id != null && openById(row.id))"/>
-          <el-table-column label="手册类型" prop="emlType" width="90"/>
+        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="预录入统一编号" prop="seqNo" width="160" show-overflow-tooltip />
+          <el-table-column label="手册编号" prop="emlNo" width="140" show-overflow-tooltip :formatter="appGridFormatter.link((row: SasNptsEmlHeadDto) => row.id != null && openById(row.id))" />
+          <el-table-column label="手册类型" prop="emlType" width="90" />
           <el-table-column label="加工厂" prop="factory" width="140" show-overflow-tooltip>
             <template #default="{ row }">
               {{ row.factory?.shortName || row.factory?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="收发货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip/>
-          <el-table-column label="申报时间" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)"/>
+          <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="收发货企业名称" prop="rcvgdEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="申报企业名称" prop="dclEtpsNm" min-width="160" show-overflow-tooltip />
+          <el-table-column label="申报时间" prop="dclTime" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
           <el-table-column label="状态" prop="status" width="100">
             <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="row.status"/>
+              <app-dict-render :dictionary="SysDictionary.SasNptsEmlHeadStatus" :value="row.status" />
             </template>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="90">
-            <el-button
-              :icon="Delete"
-              :disabled="row.status !== SasNptsEmlHeadStatus.DRAFT.name"
-              type="danger"
-              @click.stop="handleDelete(row)"
-            >
-              删除
-            </el-button>
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="90">
+            <el-button :icon="Delete" :disabled="row.status !== SasNptsEmlHeadStatus.DRAFT.name" type="danger" @click.stop="handleDelete(row)">删除</el-button>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
   </app-page>
 
-  <sas-npts-eml-edit v-if="id" :id="id" @back="backToList"/>
+  <sas-npts-eml-edit v-if="id" :id="id" @back="backToList" />
 
-  <factory-select-window v-model="factorySelectVisible" @change="handleFactorySelected"/>
+  <factory-select-window v-model="factorySelectVisible" @change="handleFactorySelected" />
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
-import {Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
+import { onMounted, ref } from 'vue';
+import { Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
-import type {SasNptsEmlHeadDto} from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import type {SasNptsEmlQuery} from '@/application/model/query/SasNptsEmlQuery.ts';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
-import {useOpenById} from '@/framework/util/useOpenById.ts';
+import { useOpenById } from '@/framework/util/useOpenById.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SasNptsEmlEdit from '@/application/view/domain/customs/SasNptsEmlEdit.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
 import FactorySelectWindow from '@/application/view/support/select/FactorySelectWindow.vue';
-import type {FactoryDto} from '@/application/model/dto/FactoryDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 const grid = useDataGrid<SasNptsEmlHeadDto>();
 const gridParams = useDataGridParams<SasNptsEmlQuery>({});
-const {id, backToList, openById, onBackToList} = useOpenById();
+const { id, backToList, openById, onBackToList } = useOpenById();
 const factorySelectVisible = ref(false);
 
 const query = async (reset = false) => {

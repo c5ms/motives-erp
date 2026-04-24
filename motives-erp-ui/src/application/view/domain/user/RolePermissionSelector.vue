@@ -6,7 +6,7 @@
       </template>
       <el-checkbox-group v-model="selected" class="flex flex-wrap">
         <el-checkbox v-for="item in group.items" :key="item.code" :label="item.code">
-          <span class="inline-block min-w-[4em] ">{{ item.label }}</span>
+          <span class="inline-block min-w-[4em]">{{ item.label }}</span>
         </el-checkbox>
       </el-checkbox-group>
     </app-panel>
@@ -14,34 +14,34 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, watch} from "vue";
-import permissions from "@/application/common/Permissions";
-import type {Permission} from "@/framework/util/Security.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
+import { computed, watch } from 'vue';
+import type { Permission } from '@/framework/util/Security.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import Permissions from '@/application/common/Permissions';
 
 const props = defineProps<{ modelValue: string[] }>();
-const emit = defineEmits<{ "update:modelValue": [value: string[]] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: string[]] }>();
 
-const permissionList = Object.values(permissions) as Permission[];
-const validCodeSet = new Set(permissionList.map((p) => p.code));
+const permissionList = Object.values(Permissions) as Permission[];
+const validCodeSet = new Set(permissionList.map(p => p.code));
 
 function onlyValid(codes: string[]): string[] {
-  return codes.filter((c) => validCodeSet.has(c));
+  return codes.filter(c => validCodeSet.has(c));
 }
 
 const selected = computed({
   get: () => onlyValid(props.modelValue ?? []),
-  set: (v: string[]) => emit("update:modelValue", v),
+  set: (v: string[]) => emit('update:modelValue', v),
 });
 
 watch(
   () => props.modelValue,
-  (val) => {
+  val => {
     const list = val ?? [];
     const filtered = onlyValid(list);
-    if (filtered.length !== list.length) emit("update:modelValue", filtered);
+    if (filtered.length !== list.length) emit('update:modelValue', filtered);
   },
-  {immediate: true},
+  { immediate: true },
 );
 
 const groups = computed(() => {
@@ -50,7 +50,7 @@ const groups = computed(() => {
     const key = p.group;
     let g = map.get(key);
     if (!g) {
-      g = {key, label: key, items: []};
+      g = { key, label: key, items: [] };
       map.set(key, g);
     }
     g.items.push(p);
@@ -59,13 +59,13 @@ const groups = computed(() => {
 });
 
 function isGroupAllChecked(group: { items: { code: string }[] }): boolean {
-  const codes = group.items.map((i) => i.code);
-  return codes.length > 0 && codes.every((c) => selected.value.includes(c));
+  const codes = group.items.map(i => i.code);
+  return codes.length > 0 && codes.every(c => selected.value.includes(c));
 }
 
 function isGroupIndeterminate(group: { items: { code: string }[] }): boolean {
-  const codes = group.items.map((i) => i.code);
-  const n = codes.filter((c) => selected.value.includes(c)).length;
+  const codes = group.items.map(i => i.code);
+  const n = codes.filter(c => selected.value.includes(c)).length;
   return n > 0 && n < codes.length;
 }
 
@@ -75,6 +75,6 @@ function toggleGroup(group: { items: { code: string }[] }, checked: boolean): vo
     if (checked) codes.add(item.code);
     else codes.delete(item.code);
   }
-  emit("update:modelValue", Array.from(codes));
+  emit('update:modelValue', Array.from(codes));
 }
 </script>

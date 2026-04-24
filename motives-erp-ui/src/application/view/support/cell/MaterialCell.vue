@@ -1,9 +1,9 @@
 <template>
-  <div v-loading="loading" :class="{'rich-cell-box':border}">
+  <div v-loading="loading" :class="{ 'rich-cell-box': border }">
     <div class="flex flex-col h-full">
       <div v-if="material" class="w-full space-y-1">
-        <div  class=" flex items-center gap-3">
-          <div class=" space-x-0.5 text-xs">
+        <div class="flex items-center gap-3">
+          <div class="space-x-0.5 text-xs">
             <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="material?.category" />
           </div>
 
@@ -13,12 +13,12 @@
             <span>{{ material?.supplierArticle }}</span>
           </div>
 
-          <div class="text-orange-500  space-x-0.5 text-xs">
+          <div class="text-orange-500 space-x-0.5 text-xs">
             <span>{{ material.price }}</span>
             <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
           </div>
         </div>
-        <div  class="text-xs flex flex-wrap space-x-2 ">
+        <div class="text-xs flex flex-wrap space-x-2">
           <div v-if="showMain" class="text-nowrap" title="品名">
             <span class="text-gray-400">品名：</span>
             <span>{{ material?.invoiceName || '-' }}</span>
@@ -44,7 +44,7 @@
             <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
-            <div class=" space-x-0.5">
+            <div class="space-x-0.5">
               <span class="text-gray-400">转换：</span>
               <span>1</span>
               <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
@@ -61,41 +61,28 @@
       <div v-if="!editable && showId" class="flex w-full mt-0.5 border rounded px-2 border-gray-300">
         <div class="w-full bg-gray-50" @dblclick.stop>#{{ material?.id }}</div>
       </div>
-      <el-input v-if="editable"
-                ref="quickInputRef"
-                v-model.number="quickIdInput"
-                :placeholder="material?.id??''+''"
-                autofocus
-                tabindex="1"
-                @blur="handleQuickSet"
-                @keyup.enter="handleQuickSet"
-                @keydown.tab="handleQuickSet">
+      <el-input v-if="editable" ref="quickInputRef" v-model.number="quickIdInput" :placeholder="material?.id ?? '' + ''" autofocus tabindex="1" @blur="handleQuickSet" @keyup.enter="handleQuickSet" @keydown.tab="handleQuickSet">
         <template #prefix>
           <span class="text-gray-400 text-xs">#</span>
         </template>
         <template #suffix>
-          <el-button :icon="Search" link @click="showSelectWindow = true"/>
-          <el-button :icon="CircleClose" link @click="clear"/>
+          <el-button :icon="Search" link @click="showSelectWindow = true" />
+          <el-button :icon="CircleClose" link @click="clear" />
         </template>
       </el-input>
     </div>
-    <material-select-window v-if="editable"
-                            v-model="showSelectWindow"
-                            :category="filterCategory"
-                            :customer-id="filterCustomerId"
-                            :supplier-id="filterSupplierId"
-                            @change="handleMaterialChange"/>
+    <material-select-window v-if="editable" v-model="showSelectWindow" :category="filterCategory" :customer-id="filterCustomerId" :supplier-id="filterSupplierId" @change="handleMaterialChange" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import {nextTick, ref, useTemplateRef} from "vue";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto"
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
-import materialApi from "@/application/api/materialApi.ts";
-import {CircleClose, Search} from "@element-plus/icons-vue";
-import notifier from "@/framework/util/Notifier.ts";
+import { nextTick, ref, useTemplateRef } from 'vue';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
+import materialApi from '@/application/api/materialApi.ts';
+import { CircleClose, Search } from '@element-plus/icons-vue';
+import notifier from '@/framework/util/Notifier.ts';
 import sysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -104,88 +91,85 @@ const props = defineProps<{
   material?: MaterialDto | null;
   materialId?: number | null;
   border?: boolean;
-  showId?: boolean
-  showMain?: boolean
-  showOthers?: boolean
-  columns?: number
+  showId?: boolean;
+  showMain?: boolean;
+  showOthers?: boolean;
+  columns?: number;
   editable?: boolean;
   filterCategory?: string;
   filterSupplierId?: number;
   filterCustomerId?: number;
-}>()
+}>();
 
-const showSelectWindow = ref(false)
-const quickIdInput = ref<number | null>(props.materialId || props.material?.id || null)
-const loading = ref(false)
-const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').ElInput>>('quickInputRef')
+const showSelectWindow = ref(false);
+const quickIdInput = ref<number | null>(props.materialId || props.material?.id || null);
+const loading = ref(false);
+const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').ElInput>>('quickInputRef');
 
 const emits = defineEmits<{
-  'update:material': [material: MaterialDto | null]
-  'update:materialId': [material: number | null]
-  select: [material: MaterialDto | null]
-}>()
+  'update:material': [material: MaterialDto | null];
+  'update:materialId': [material: number | null];
+  select: [material: MaterialDto | null];
+}>();
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
-  emits('update:material', mat as MaterialDto | null)
-  emits('update:materialId', mat?.id || null)
-  emits('select', mat)
-  quickIdInput.value = mat?.id!
-}
+  emits('update:material', mat as MaterialDto | null);
+  emits('update:materialId', mat?.id || null);
+  emits('select', mat);
+  quickIdInput.value = mat?.id!;
+};
 
 const clear = () => {
-  handleMaterialChange(null)
+  handleMaterialChange(null);
   quickIdInput.value = null;
-}
+};
 
 const triggerNextQuickSelect = () => {
   nextTick(() => {
-    const inputElement = quickInputRef.value?.$el?.querySelector('input') as HTMLInputElement
+    const inputElement = quickInputRef.value?.$el?.querySelector('input') as HTMLInputElement;
     if (!inputElement) {
-      return
+      return;
     }
 
-    const allQuickSelectInputs = Array.from(
-      document.querySelectorAll('.mat-quick-elect input')
-    ) as HTMLInputElement[]
+    const allQuickSelectInputs = Array.from(document.querySelectorAll('.mat-quick-elect input')) as HTMLInputElement[];
 
-    const currentIndex = allQuickSelectInputs.indexOf(inputElement)
+    const currentIndex = allQuickSelectInputs.indexOf(inputElement);
 
     if (currentIndex >= 0 && currentIndex < allQuickSelectInputs.length - 1) {
-      const nextInput = allQuickSelectInputs[currentIndex + 1]
+      const nextInput = allQuickSelectInputs[currentIndex + 1];
       if (nextInput) {
-        nextInput.focus()
+        nextInput.focus();
       }
     }
-  })
-}
+  });
+};
 
 const handleQuickSet = async () => {
-  const id = quickIdInput.value
+  const id = quickIdInput.value;
   if (!id) {
-    return
+    return;
   }
 
   if (id === props.material?.id || props.materialId === id) {
-    return
+    return;
   }
 
   if (loading.value) {
-    return
+    return;
   }
 
-  loading.value = true
+  loading.value = true;
   try {
-    const materialDto = await materialApi.getById(id)
+    const materialDto = await materialApi.getById(id);
     if (materialDto) {
-      handleMaterialChange(materialDto)
-      notifier.messageSuccess(`物料 #${id} 设置成功`)
-      triggerNextQuickSelect()
+      handleMaterialChange(materialDto);
+      notifier.messageSuccess(`物料 #${id} 设置成功`);
+      triggerNextQuickSelect();
     } else {
-      notifier.messageWarning(`未找到物料 #${id}`)
+      notifier.messageWarning(`未找到物料 #${id}`);
     }
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 </script>
-

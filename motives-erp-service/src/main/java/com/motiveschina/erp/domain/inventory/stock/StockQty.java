@@ -69,6 +69,32 @@ public class StockQty {
     }
 
     /**
+     * 锁定数量
+     * 场景：调拨计划创建时锁定源库存
+     * 规则：lockedQty增加，availableQty减少
+     */
+    public void lock(BigDecimal qty) {
+        if (qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
+        this.lockedQty = this.lockedQty.add(qty);
+        this.availableQty = this.availableQty.subtract(qty);
+    }
+
+    /**
+     * 解锁数量
+     * 场景：调拨计划撤销或删除时解锁源库存
+     * 规则：lockedQty减少，availableQty增加
+     */
+    public void unlock(BigDecimal qty) {
+        if (qty == null || qty.compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
+        this.lockedQty = this.lockedQty.subtract(qty);
+        this.availableQty = this.availableQty.add(qty);
+    }
+
+    /**
      * 清零所有数量
      */
     public void reset() {

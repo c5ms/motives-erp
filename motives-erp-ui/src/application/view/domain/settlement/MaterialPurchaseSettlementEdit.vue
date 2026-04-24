@@ -12,7 +12,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseSettlementStatus" :value="detail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseSettlementStatus" :value="detail.data?.status" text />
         </hero-stat>
         <hero-stat label="付款">
           <app-tag v-if="detail.data?.isPaid" type="success" text>已付款</app-tag>
@@ -34,83 +34,48 @@
     </template>
 
     <div class="space-y-1">
-      <MaterialPurchaseSettlementInfo
-        :can-edit="canEdit"
-        :remark="detail.data?.remark"
-        :invoice-remark="detail.data?.invoiceRemark"
-        :settlement-date="detail.data?.settlementDate"
-        :settlement-id="id"
-        :settler="detail.data?.settler"
-        @changed="load"
-      />
+      <MaterialPurchaseSettlementInfo :can-edit="canEdit" :remark="detail.data?.remark" :invoice-remark="detail.data?.invoiceRemark" :settlement-date="detail.data?.settlementDate" :settlement-id="id" :settler="detail.data?.settler" @changed="load" />
 
-      <MaterialPurchaseSettlementContractInfo :settlement="detail.data"/>
+      <MaterialPurchaseSettlementContractInfo :settlement="detail.data" />
 
-      <MaterialPurchaseSettlementReceipts
-        v-if="hasContractId"
-        :can-edit="canEdit"
-        :contract-id="detail.data!.contractId"
-        :receipts="detail.data?.receipts"
-        :settlement-id="id"
-        :version="detail.data?.version"
-        @changed="load"
-      />
+      <MaterialPurchaseSettlementReceipts v-if="hasContractId" :can-edit="canEdit" :contract-id="detail.data!.contractId" :receipts="detail.data?.receipts" :settlement-id="id" :version="detail.data?.version" @changed="load" />
 
-      <MaterialPurchaseSettlementReceiptItems
-        v-if="hasContractId"
-        :can-edit="canEdit"
-        :contract-id="detail.data!.contractId"
-        :currency="detail.data?.contract?.currency"
-        :settlement-id="id"
-        :version="detail.data?.version"
-        @changed="load"
-      />
+      <MaterialPurchaseSettlementReceiptItems v-if="hasContractId" :can-edit="canEdit" :contract-id="detail.data!.contractId" :currency="detail.data?.contract?.currency" :settlement-id="id" :version="detail.data?.version" @changed="load" />
 
-      <MaterialPurchaseSettlementContractFees
-        :can-edit="canEdit"
-        :contract-fee-ids="detail.data?.contractFeeIds"
-        :contract-fees="detail.data?.contractFees"
-        :currency="detail.data?.contract?.currency"
-        :settlement-id="id"
-        @changed="load"
-      />
+      <MaterialPurchaseSettlementContractFees :can-edit="canEdit" :contract-fee-ids="detail.data?.contractFeeIds" :contract-fees="detail.data?.contractFees" :currency="detail.data?.contract?.currency" :settlement-id="id" @changed="load" />
 
-      <MaterialPurchaseSettlementFees
-        :currency="detail.data?.contract?.currency"
-        :settlement-id="id"
-        :version="detail.data?.version"
-      />
+      <MaterialPurchaseSettlementFees :currency="detail.data?.contract?.currency" :settlement-id="id" :version="detail.data?.version" />
 
-      <MaterialPurchaseInvoiceNotice :settlement="detail.data"/>
+      <MaterialPurchaseInvoiceNotice :settlement="detail.data" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import { computed } from "vue";
-import { Check, Delete, RefreshLeft } from "@element-plus/icons-vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import useDataDetail from "@/framework/util/useDataDetail";
-import Notifier from "@/framework/util/Notifier";
-import utils from "@/framework/util/Utils";
-import SysDictionary from "@/application/dictionary/SysDictionary";
-import BizDictionary from "@/application/dictionary/BizDictionary";
-import materialPurchaseSettlementApi from "@/application/api/materialPurchaseSettlementApi";
-import type { MaterialPurchaseSettlementDto } from "@/application/model/dto/MaterialPurchaseSettlementDto";
-import MaterialPurchaseSettlementContractInfo from "./MaterialPurchaseSettlementContractInfo.vue";
-import MaterialPurchaseSettlementInfo from "./MaterialPurchaseSettlementInfo.vue";
-import MaterialPurchaseSettlementReceipts from "./MaterialPurchaseSettlementReceipts.vue";
-import MaterialPurchaseSettlementReceiptItems from "./MaterialPurchaseSettlementReceiptItems.vue";
-import MaterialPurchaseSettlementContractFees from "./MaterialPurchaseSettlementContractFees.vue";
-import MaterialPurchaseSettlementFees from "./MaterialPurchaseSettlementFees.vue";
-import MaterialPurchaseInvoiceNotice from "./MaterialPurchaseInvoiceNotice.vue";
+import { computed } from 'vue';
+import { Check, Delete, RefreshLeft } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import useDataDetail from '@/framework/util/useDataDetail';
+import Notifier from '@/framework/util/Notifier';
+import utils from '@/framework/util/Utils';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
+import materialPurchaseSettlementApi from '@/application/api/materialPurchaseSettlementApi';
+import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import MaterialPurchaseSettlementContractInfo from './MaterialPurchaseSettlementContractInfo.vue';
+import MaterialPurchaseSettlementInfo from './MaterialPurchaseSettlementInfo.vue';
+import MaterialPurchaseSettlementReceipts from './MaterialPurchaseSettlementReceipts.vue';
+import MaterialPurchaseSettlementReceiptItems from './MaterialPurchaseSettlementReceiptItems.vue';
+import MaterialPurchaseSettlementContractFees from './MaterialPurchaseSettlementContractFees.vue';
+import MaterialPurchaseSettlementFees from './MaterialPurchaseSettlementFees.vue';
+import MaterialPurchaseInvoiceNotice from './MaterialPurchaseInvoiceNotice.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 
 const props = defineProps<{ id: number }>();
-const emits = defineEmits<{ (e: "saved"): void; (e: "deleted"): void }>();
+const emits = defineEmits<{ (e: 'saved'): void; (e: 'deleted'): void }>();
 
 const detail = useDataDetail<MaterialPurchaseSettlementDto>();
 

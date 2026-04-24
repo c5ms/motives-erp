@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
@@ -13,21 +14,18 @@ import com.motiveschina.erp.domain.inventory.transaction.StockTransactionReposit
 import com.motiveschina.erp.domain.inventory.transaction.StockTransactionType;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-
-import cn.hutool.core.util.NumberUtil;
-
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -50,6 +48,7 @@ public class StockManager {
     private final StockTransactionRepository stockTransactionRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
 
     // ==================== 库存整理 ====================
 
@@ -84,12 +83,6 @@ public class StockManager {
      * <br>
      * 流程：遍历收料明细 → 匹配采购计划 → 创建库存 → 创建入库交易 → 整理余额
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>仅处理备料类型的合同明细</li>
-     *   <li>收料数量 > 0 才创建库存</li>
-     * </ul>
      */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
@@ -100,6 +93,7 @@ public class StockManager {
 
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
             BigDecimal receiveQty = item.getReceiveQty();
+            // 规则：收料数量 > 0 才创建库存
             if (receiveQty == null || receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
@@ -107,6 +101,7 @@ public class StockManager {
 
             AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于 0");
 
+            // 规则：仅处理备料类型的合同明细
             if (item.getContractEntry() == null || !item.getContractEntry().isPrepareMaterial()) {
                 continue;
             }
@@ -162,11 +157,47 @@ public class StockManager {
     // ==================== 库存调拨 ====================
 
     /**
+     * 为调拨计划锁定源库存
+     * <p>
+     * 场景：调拨计划创建时锁定源库存，防止重复调拨
+     * <br>
+     * 流程：校验库存可锁定 → 锁定数量 → 保存库存
+     * </p>
+     */
+    public void lockForTransfer(MaterialTransferSchedule schedule) {
+        if (schedule == null || schedule.getStockId() == null || schedule.getTransferQty() == null) {
+            return;
+        }
+        var stock = stockRepository.require(schedule.getStockId());
+        var lockQty = schedule.getTransferQty();
+        // 规则：locked=false 且 availableQty >= transferQty
+        stock.validateCanLock(lockQty);
+        stock.getQuantity().lock(lockQty);
+        stockRepository.save(stock);
+    }
+
+    /**
+     * 解锁调拨计划锁定的源库存
+     * 场景：调拨计划删除或撤销时解锁源库存
+     * 流程：解锁数量 → 保存库存
+     */
+    public void unlockTransfer(MaterialTransferSchedule schedule) {
+        if (schedule == null || schedule.getStockId() == null || schedule.getTransferQty() == null) {
+            return;
+        }
+        var stock = stockRepository.findById(schedule.getStockId()).orElse(null);
+        if (stock == null || stock.getQuantity() == null) {
+            return;
+        }
+        var unlockQty = schedule.getTransferQty();
+        stock.getQuantity().unlock(unlockQty);
+        stockRepository.save(stock);
+    }
+
+    /**
      * 确认调拨单
      * <p>
-     * 场景：调拨单确认时，执行所有调拨计划
-     * <br>
-     * 流程：遍历调拨计划 → 执行单笔调拨
+     * 场景：调拨单确认时，执行所有调拨计划（库存出入库）
      * </p>
      */
     public void confirmStockTransferOrder(StockTransferOrder stockTransferOrder) {
@@ -177,25 +208,29 @@ public class StockManager {
         if (CollectionUtils.isEmpty(schedules)) {
             return;
         }
-        for (MaterialTransferSchedule materialTransfer : schedules) {
-            if (materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
-                || materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
+
+        for (MaterialTransferSchedule schedule : schedules) {
+            if (schedule.getStockId() == null || schedule.getTransferQty() == null
+                || schedule.getTransferQty().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-            confirmTransfer(materialTransfer);
+            confirmTransfer(schedule);
         }
     }
 
     /**
      * 撤销调拨单
      * <p>
-     * 场景：调拨单撤销时，删除所有出库和入库交易
+     * 场景：调拨单撤销时，删除所有出库和入库交易，状态变为 ORDER_DRAFT
      * </p>
      */
     public void cancelStockTransferOrder(StockTransferOrder stockTransferOrder) {
         if (stockTransferOrder == null || stockTransferOrder.getId() == null) {
             return;
         }
+
+        var schedules = materialTransferScheduleRepository.findByStockTransferOrder_Id(stockTransferOrder.getId());
+
         var outLogs = stockTransactionRepository.findByDirectionAndBizAndStockTransferOrder_Id(
             StockTransactionType.OUT, StockTransactionBiz.MATERIAL_TRANSFER, stockTransferOrder.getId());
         for (StockTransaction tx : outLogs) {
@@ -209,8 +244,14 @@ public class StockManager {
             var stock = stockRepository.require(tx.getStock().getId());
             stockTransactionRepository.delete(tx);
             tidyStock(stock);
-
         }
+
+        for (var schedule : schedules) {
+            schedule.setTransferStatus(MaterialTransferScheduleStatus.ORDER_DRAFT);
+            lockForTransfer(schedule);
+        }
+
+        materialTransferScheduleRepository.saveAll(schedules);
     }
 
     /**
@@ -220,12 +261,6 @@ public class StockManager {
      * <br>
      * 流程：锁定检查 → 源库存出库 → 目标库存入库
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>源库存不可锁定</li>
-     *   <li>源库存可用数量 ≥ 调拨数量</li>
-     * </ul>
      */
     public void confirmTransfer(MaterialTransferSchedule materialTransfer) {
         if (materialTransfer == null || materialTransfer.getStockId() == null || materialTransfer.getTransferQty() == null
@@ -234,7 +269,9 @@ public class StockManager {
         }
         var sourceStock = stockRepository.require(materialTransfer.getStockId());
         var transferQty = materialTransfer.getTransferQty();
+        // 规则：源库存不可锁定
         AssertionUtils.must(!Boolean.TRUE.equals(sourceStock.getLocked()), "库存已被锁定，无法调拨");
+        // 规则：源库存可用数量 ≥ 调拨数量
         AssertionUtils.must(sourceStock.getQuantity() != null && sourceStock.getQuantity().getAvailableQty() != null
                 && sourceStock.getQuantity().getAvailableQty().compareTo(transferQty) >= 0,
             "调拨扣减失败：源库存可用数量不足，stockId=%s 需数量=%s".formatted(sourceStock.getId(), transferQty));
@@ -378,7 +415,7 @@ public class StockManager {
 
         // 撤销 IN 交易（扣除生成的余料库存）
         List<StockTransaction> inTransactions = stockTransactionRepository.findByDirectionAndBizAndProductionReturn_Id(
-                StockTransactionType.IN, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, returnDoc.getId());
+            StockTransactionType.IN, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, returnDoc.getId());
         for (StockTransaction inTx : inTransactions) {
             var stock = inTx.getStock();
             var rollbackOutTx = StockTransaction.out(stock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, inTx.getChangeQty().abs(), inTx.getBusinessDate());

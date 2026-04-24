@@ -5,23 +5,25 @@
   </app-tag>
 </template>
 
-
 <script lang="ts" setup>
-import {computed} from "vue";
-import {Dictionary, type DictionaryEntry, type DictionaryType} from "@/framework/util/Dictionary.ts";
-import AppTag from "@/framework/component/AppTag.vue";
+import { computed } from 'vue';
+import { Dictionary, type DictionaryEntry, type DictionaryType } from '@/framework/util/Dictionary.ts';
+import AppTag from '@/framework/component/AppTag.vue';
 
-const props = withDefaults(defineProps<{
-  dictionary?: Dictionary | Array<DictionaryEntry> | Object | null,
-  value?: string | null | undefined,
-  showValue?: boolean,
-  plain?: boolean,
-  type?: DictionaryType
-  text?: boolean
-}>(), {
-  text: false,
-  showValue: false,
-})
+const props = withDefaults(
+  defineProps<{
+    dictionary?: Dictionary | Array<DictionaryEntry> | object | null;
+    value?: string | null | undefined;
+    showValue?: boolean;
+    plain?: boolean;
+    type?: DictionaryType;
+    text?: boolean;
+  }>(),
+  {
+    text: false,
+    showValue: false,
+  },
+);
 
 const dict = computed(() => {
   const d = props.dictionary;
@@ -46,8 +48,5 @@ const entry = computed<DictionaryEntry>(() => {
     } as DictionaryEntry;
   }
   return entry as DictionaryEntry;
-})
-
-
+});
 </script>
-

@@ -8,6 +8,7 @@ export interface SasNptsEmlHeadDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
+  no?: string;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
   status?: string;

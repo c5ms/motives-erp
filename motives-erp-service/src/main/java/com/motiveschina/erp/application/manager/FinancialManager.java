@@ -2,13 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequestItem;
-import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetail;
-import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetailRepository;
-import com.motiveschina.erp.domain.financial.InvoiceRepository;
-import com.motiveschina.erp.domain.financial.InvoiceUsageDetail;
-import com.motiveschina.erp.domain.financial.InvoiceUsageDetailRepository;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
@@ -17,12 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -40,6 +29,53 @@ public class FinancialManager {
     private final MaterialLedgerRepository ledgerRepository;
 
     // ==================== 发票剩余金额计算 ====================
+
+    /**
+     * 汇总每张发票的已匹配金额
+     */
+    private static Map<Long, BigDecimal> summarizeMatchedAmount(List<InvoiceUsageDetail> usageDetails) {
+        Map<Long, BigDecimal> matchedAmountByInvoiceId = new HashMap<>();
+        if (CollUtil.isEmpty(usageDetails)) return matchedAmountByInvoiceId;
+        for (var detail : usageDetails) {
+            if (detail == null || detail.getInvoiceId() == null) continue;
+            if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(detail.getUsedAmountWithTax()), BigDecimal.ZERO)) continue;
+            var current = matchedAmountByInvoiceId.getOrDefault(detail.getInvoiceId(), BigDecimal.ZERO);
+            matchedAmountByInvoiceId.put(detail.getInvoiceId(), NumberUtil.add(current, detail.getUsedAmountWithTax()));
+        }
+        return matchedAmountByInvoiceId;
+    }
+
+    /**
+     * 提取匹配项关联的发票ID列表
+     */
+    private static List<Long> extractInvoiceIds(InvoiceMatchRequestItem matchItem) {
+        if (matchItem == null || CollUtil.isEmpty(matchItem.getInvoiceDetails())) return List.of();
+        return matchItem.getInvoiceDetails().stream()
+            .map(InvoiceUsageDetail::getInvoiceId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toList());
+    }
+
+    // ==================== 收料明细开票状态计算 ====================
+
+    /**
+     * 转换使用明细为收料使用明细快照
+     */
+    private static InvoiceReceiptUsageDetail toReceiptUsage(InvoiceUsageDetail usageDetail) {
+        var item = usageDetail.getMatchItem();
+        var u = new InvoiceReceiptUsageDetail();
+        var invoice = new Invoice();
+        invoice.setId(usageDetail.getInvoiceId());
+        u.setInvoice(invoice);
+        u.setMaterialPurchaseSettlementId(item.getMaterialPurchaseSettlementId());
+        u.setMaterialPurchaseReceiptId(item.getMaterialPurchaseReceiptId());
+        u.setMaterialPurchaseReceiptItemId(item.getMaterialPurchaseReceiptItemId());
+        u.setUsedAmountWithTax(usageDetail.getUsedAmountWithTax());
+        return u;
+    }
+
+    // ==================== 台账发票信息同步 ====================
 
     /**
      * 刷新单个匹配项关联发票的剩余金额
@@ -105,7 +141,7 @@ public class FinancialManager {
         invoiceRepository.saveAll(invoices);
     }
 
-    // ==================== 收料明细开票状态计算 ====================
+    // ==================== 私有方法（内部实现） ====================
 
     /**
      * 计算收料明细的开票金额和状态
@@ -136,8 +172,6 @@ public class FinancialManager {
 
         materialPurchaseReceiptItemRepository.save(receiptItem);
     }
-
-    // ==================== 台账发票信息同步 ====================
 
     /**
      * 同步台账发票信息（从匹配生效）
@@ -195,73 +229,22 @@ public class FinancialManager {
         ledgerRepository.save(ledger);
     }
 
-    // ==================== 私有方法（内部实现） ====================
-
-    /**
-     * 汇总每张发票的已匹配金额
-     */
-    private static Map<Long, BigDecimal> summarizeMatchedAmount(List<InvoiceUsageDetail> usageDetails) {
-        Map<Long, BigDecimal> matchedAmountByInvoiceId = new HashMap<>();
-        if (CollUtil.isEmpty(usageDetails)) return matchedAmountByInvoiceId;
-        for (var detail : usageDetails) {
-            if (detail == null || detail.getInvoiceId() == null) continue;
-            if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(detail.getUsedAmountWithTax()), BigDecimal.ZERO)) continue;
-            var current = matchedAmountByInvoiceId.getOrDefault(detail.getInvoiceId(), BigDecimal.ZERO);
-            matchedAmountByInvoiceId.put(detail.getInvoiceId(), NumberUtil.add(current, detail.getUsedAmountWithTax()));
-        }
-        return matchedAmountByInvoiceId;
-    }
-
-    /**
-     * 提取匹配项关联的发票ID列表
-     */
-    private static List<Long> extractInvoiceIds(InvoiceMatchRequestItem matchItem) {
-        if (matchItem == null || CollUtil.isEmpty(matchItem.getInvoiceDetails())) return List.of();
-        return matchItem.getInvoiceDetails().stream()
-            .map(InvoiceUsageDetail::getInvoiceId)
-            .filter(Objects::nonNull)
-            .distinct()
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * 转换使用明细为收料使用明细快照
-     */
-    private static InvoiceReceiptUsageDetail toReceiptUsage(InvoiceUsageDetail usageDetail) {
-        var item = usageDetail.getMatchItem();
-        var u = new InvoiceReceiptUsageDetail();
-        var invoice = new Invoice();
-        invoice.setId(usageDetail.getInvoiceId());
-        u.setInvoice(invoice);
-        u.setMaterialPurchaseSettlementId(item.getMaterialPurchaseSettlementId());
-        u.setMaterialPurchaseReceiptId(item.getMaterialPurchaseReceiptId());
-        u.setMaterialPurchaseReceiptItemId(item.getMaterialPurchaseReceiptItemId());
-        u.setUsedAmountWithTax(usageDetail.getUsedAmountWithTax());
-        return u;
-    }
-
     /**
      * 确定开票状态
-     * <p>
-     * 规则：
-     * <ul>
-     *   <li>开票金额 ≤ 0 或 结算金额 ≤ 0 → NONE</li>
-     *   <li>开票金额 ≈ 结算金额（误差≤0.01） → FULL</li>
-     *   <li>其他情况 → PARTIAL</li>
-     * </ul>
-     * </p>
      */
     private MaterialPurchaseReceiptInvoiceStatus determineInvoiceStatus(BigDecimal invoicedAmount, BigDecimal settledAmount) {
+        // 规则：开票金额 ≤ 0 或 结算金额 ≤ 0 → NONE
         if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(invoicedAmount), BigDecimal.ZERO)) {
             return MaterialPurchaseReceiptInvoiceStatus.NONE;
         }
         if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(settledAmount), BigDecimal.ZERO)) {
             return MaterialPurchaseReceiptInvoiceStatus.NONE;
         }
-        // 规则：开票金额 ≈ 结算金额（误差≤0.01元）视为全额开票
+        // 规则：开票金额 ≈ 结算金额（误差≤0.01元）视为全额开票 → FULL
         if (NumberUtil.sub(invoicedAmount, settledAmount).abs().compareTo(BigDecimal.valueOf(0.01)) <= 0) {
             return MaterialPurchaseReceiptInvoiceStatus.FULL;
         }
+        // 规则：其他情况 → PARTIAL
         return MaterialPurchaseReceiptInvoiceStatus.PARTIAL;
     }
 }

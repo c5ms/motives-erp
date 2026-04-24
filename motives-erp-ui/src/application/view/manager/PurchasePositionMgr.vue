@@ -20,9 +20,9 @@
 
       <template #data>
         <el-table :data="purchasePositionGrid.rows" border height="100%" highlight-current-row row-key="id">
-          <el-table-column label="ID" prop="id" align="right" width="70"/>
-          <el-table-column label="岗位名称" prop="name" width="150" :formatter="appGridFormatter.link(handleEdit)"/>
-          <el-table-column label="描述" prop="description" min-width="200"/>
+          <el-table-column label="ID" prop="id" align="right" width="70" />
+          <el-table-column label="岗位名称" prop="name" width="150" :formatter="appGridFormatter.link(handleEdit)" />
+          <el-table-column label="描述" prop="description" min-width="200" />
           <el-table-column label="状态" prop="status" width="80" align="center">
             <template #default="{ row }">
               <app-tag v-if="row.status === 'DRAFT'" type="info">草稿</app-tag>
@@ -33,9 +33,9 @@
           <el-table-column label="操作" align="center" fixed="right" width="120">
             <template #default="{ row }">
               <el-button-group>
-                <el-button v-if="row.status === 'DRAFT' || row.status === 'DISABLED'" :icon="CircleCheck" @click="handleEnable(row)"/>
-                <el-button v-if="row.status === 'ENABLED'" :icon="CircleClose" @click="handleDisable(row)"/>
-                <el-button :icon="Delete" @click="deletePurchasePosition(row)"/>
+                <el-button v-if="row.status === 'DRAFT' || row.status === 'DISABLED'" :icon="CircleCheck" @click="handleEnable(row)" />
+                <el-button v-if="row.status === 'ENABLED'" :icon="CircleClose" @click="handleDisable(row)" />
+                <el-button :icon="Delete" @click="deletePurchasePosition(row)" />
               </el-button-group>
             </template>
           </el-table-column>
@@ -57,10 +57,10 @@
           <div class="p-4 space-y-4">
             <el-form ref="purchasePositionFormRef" :model="purchasePositionEditor.data" label-width="6em" @submit.prevent>
               <el-form-item label="岗位名称" prop="name" :rules="[{ required: true, message: '岗位名称必填' }]">
-                <el-input v-model.trim="purchasePositionEditor.data.name" clearable maxlength="100" placeholder="岗位显示名称"/>
+                <el-input v-model.trim="purchasePositionEditor.data.name" clearable maxlength="100" placeholder="岗位显示名称" />
               </el-form-item>
               <el-form-item label="描述" prop="description">
-                <el-input v-model.trim="purchasePositionEditor.data.description" clearable maxlength="500" placeholder="岗位描述" type="textarea" :rows="3"/>
+                <el-input v-model.trim="purchasePositionEditor.data.description" clearable maxlength="500" placeholder="岗位描述" type="textarea" :rows="3" />
               </el-form-item>
             </el-form>
           </div>
@@ -70,16 +70,12 @@
 
     <el-dialog v-model="replacementDialogVisible" title="选择替代采购岗位" width="500px">
       <div class="space-y-4">
-        <div class="text-orange-600">
-          该采购岗位已分配给 {{ materialCount }} 个物料，禁用前需要选择一个替代采购岗位来接管这些物料。
-        </div>
-        <div v-if="availableReplacementPositions.length === 0" class="text-red-600">
-          没有可用的替代采购岗位。请先启用其他采购岗位，或将物料分配给其他岗位后再禁用此岗位。
-        </div>
+        <div class="text-orange-600">该采购岗位已分配给 {{ materialCount }} 个物料，禁用前需要选择一个替代采购岗位来接管这些物料。</div>
+        <div v-if="availableReplacementPositions.length === 0" class="text-red-600">没有可用的替代采购岗位。请先启用其他采购岗位，或将物料分配给其他岗位后再禁用此岗位。</div>
         <el-form v-else label-width="100px">
           <el-form-item label="替代岗位" required>
             <el-select v-model="replacementPositionId" class="w-full" placeholder="请选择替代采购岗位">
-              <el-option v-for="position in availableReplacementPositions" :key="position.id" :label="position.name" :value="position.id!"/>
+              <el-option v-for="position in availableReplacementPositions" :key="position.id" :label="position.name" :value="position.id!" />
             </el-select>
           </el-form-item>
         </el-form>
@@ -93,25 +89,25 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, Delete, Plus, RefreshLeft, Search} from "@element-plus/icons-vue";
-import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/layout/AppPage.vue";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParam from "@/framework/component/AppGridParam.vue";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppTag from "@/framework/component/AppTag.vue";
-import Notifier from "@/framework/util/Notifier.ts";
-import purchasePositionApi from "@/application/api/purchasePositionApi.ts";
-import type {PurchasePositionDto} from "@/application/model/dto/PurchasePositionDto.ts";
-import type {PurchasePositionQuery} from "@/application/model/query/PurchasePositionQuery.ts";
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { Check, CircleCheck, CircleClose, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import AppTag from '@/framework/component/AppTag.vue';
+import Notifier from '@/framework/util/Notifier.ts';
+import purchasePositionApi from '@/application/api/purchasePositionApi.ts';
+import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
+import type { PurchasePositionQuery } from '@/application/model/query/PurchasePositionQuery.ts';
 
-const purchasePositionFormRef = useTemplateRef<FormInstance>("purchasePositionFormRef");
+const purchasePositionFormRef = useTemplateRef<FormInstance>('purchasePositionFormRef');
 const purchasePositionEditor = useDataEditor<PurchasePositionDto>();
 const purchasePositionGrid = useDataGrid<PurchasePositionDto>();
 const purchasePositionGridParams = useDataGridParams<PurchasePositionQuery>({});
@@ -124,9 +120,7 @@ const allPurchasePositions = ref<PurchasePositionDto[]>([]);
 
 const availableReplacementPositions = computed(() => {
   if (!currentDisablingPosition.value) return [];
-  return allPurchasePositions.value.filter(p => 
-    p.id !== currentDisablingPosition.value?.id && p.status === 'ENABLED'
-  );
+  return allPurchasePositions.value.filter(p => p.id !== currentDisablingPosition.value?.id && p.status === 'ENABLED');
 });
 
 const loadAllPurchasePositions = async () => {
@@ -149,14 +143,14 @@ const queryPurchasePosition = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  purchasePositionEditor.edit({name: "", description: "", status: "DRAFT"});
+  purchasePositionEditor.edit({ name: '', description: '', status: 'DRAFT' });
 };
 
 const handleEdit = async (row: PurchasePositionDto) => {
   try {
     const detail = await purchasePositionApi.getById(row.id!);
     if (!detail) {
-      purchasePositionEditor.addError(new Error("采购岗位不存在"));
+      purchasePositionEditor.addError(new Error('采购岗位不存在'));
       return;
     }
     purchasePositionEditor.edit(detail);
@@ -171,7 +165,7 @@ const savePurchasePosition = async () => {
     purchasePositionEditor.startWriting();
     const resp = await purchasePositionApi.save(purchasePositionEditor.data);
     purchasePositionEditor.merge(resp);
-    purchasePositionEditor.addSuccess("已保存");
+    purchasePositionEditor.addSuccess('已保存');
     await queryPurchasePosition();
   } catch (e) {
     purchasePositionEditor.addError(e as Error);
@@ -182,13 +176,13 @@ const savePurchasePosition = async () => {
 
 const handleEnable = async (row: PurchasePositionDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定要启用该采购岗位吗？");
+  await Notifier.messageConfirm('确定要启用该采购岗位吗？');
   try {
     purchasePositionEditor.startWriting();
     const resp = await purchasePositionApi.enable(row.id);
     purchasePositionEditor.merge(resp);
-    purchasePositionEditor.addSuccess("已启用");
-    Notifier.messageSuccess("已启用");
+    purchasePositionEditor.addSuccess('已启用');
+    Notifier.messageSuccess('已启用');
     await queryPurchasePosition();
   } catch (e) {
     purchasePositionEditor.addError(e as Error);
@@ -199,7 +193,7 @@ const handleEnable = async (row: PurchasePositionDto) => {
 
 const handleDisable = async (row: PurchasePositionDto) => {
   if (!row?.id) return;
-  
+
   try {
     const count = await purchasePositionApi.countMaterials(row.id);
     if (count > 0) {
@@ -212,14 +206,14 @@ const handleDisable = async (row: PurchasePositionDto) => {
   } catch (e) {
     console.error('查询物料数量失败', e);
   }
-  
-  await Notifier.messageConfirm("确定要禁用该采购岗位吗？");
+
+  await Notifier.messageConfirm('确定要禁用该采购岗位吗？');
   try {
     purchasePositionEditor.startWriting();
     const resp = await purchasePositionApi.disable(row.id);
     purchasePositionEditor.merge(resp);
-    purchasePositionEditor.addSuccess("已禁用");
-    Notifier.messageSuccess("已禁用");
+    purchasePositionEditor.addSuccess('已禁用');
+    Notifier.messageSuccess('已禁用');
     await queryPurchasePosition();
   } catch (e) {
     purchasePositionEditor.addError(e as Error);
@@ -230,14 +224,14 @@ const handleDisable = async (row: PurchasePositionDto) => {
 
 const confirmDisableWithReplacement = async () => {
   if (!currentDisablingPosition.value?.id || !replacementPositionId.value) return;
-  
+
   try {
     replacementLoading.value = true;
     const resp = await purchasePositionApi.disableWithReplacement(currentDisablingPosition.value.id, replacementPositionId.value);
     replacementDialogVisible.value = false;
     purchasePositionEditor.merge(resp);
-    purchasePositionEditor.addSuccess("已禁用并完成物料移交");
-    Notifier.messageSuccess("已禁用并完成物料移交");
+    purchasePositionEditor.addSuccess('已禁用并完成物料移交');
+    Notifier.messageSuccess('已禁用并完成物料移交');
     await queryPurchasePosition();
   } catch (e) {
     purchasePositionEditor.addError(e as Error);
@@ -247,12 +241,12 @@ const confirmDisableWithReplacement = async () => {
 };
 
 const deletePurchasePosition = async (row: PurchasePositionDto) => {
-  await Notifier.messageConfirm("确定要删除该采购岗位吗？");
+  await Notifier.messageConfirm('确定要删除该采购岗位吗？');
   try {
     purchasePositionEditor.startWriting();
     await purchasePositionApi.delete(row.id!);
     await queryPurchasePosition();
-    purchasePositionEditor.addWarning("采购岗位已删除");
+    purchasePositionEditor.addWarning('采购岗位已删除');
     purchasePositionEditor.close();
   } catch (e) {
     purchasePositionEditor.addError(e as Error);

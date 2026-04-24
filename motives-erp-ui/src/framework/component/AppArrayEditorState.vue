@@ -1,12 +1,10 @@
 <script setup lang="ts">
-
-import AppTag from "@/framework/component/AppTag.vue";
-import {EditableItem} from "@/framework/util/useArrayEditor.ts";
+import AppTag from '@/framework/component/AppTag.vue';
+import { EditableItem } from '@/framework/util/useArrayEditor.ts';
 
 const props = defineProps<{
-  item: EditableItem<any>
-}>()
-
+  item: EditableItem<any>;
+}>();
 </script>
 
 <template>
@@ -18,6 +16,4 @@ const props = defineProps<{
   </div>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>

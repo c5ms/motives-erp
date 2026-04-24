@@ -4,13 +4,12 @@
     <div v-else-if="detail.isReady && detail.data" class="space-y-4 p-4">
       <app-panel title="台账信息" :icon="House">
         <el-descriptions :column="2" border label-width="7em">
-          <el-descriptions-item label="订单号">{{ detail.data.bulkOrder?.no || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="订单号">{{ detail.data.bulkOrder?.orderNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="合同编号">{{ detail.data.contract?.no || '-' }}</el-descriptions-item>
           <el-descriptions-item label="供应商">{{ detail.data.supplier?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data.customer?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ detail.data.factory?.shortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="PO号">{{ detail.data.bulkOrder?.po || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="PO子单号">{{ detail.data.bulkOrder?.poItem || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款号">{{ detail.data.style?.styleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="款号">{{ detail.data.style?.styleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式名称">{{ detail.data.style?.styleName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="季节">{{ detail.data.style?.styleSeason || '-' }}</el-descriptions-item>
@@ -139,7 +138,7 @@ const formatNumber = (value?: number | null) => {
   return utils.formatter.number(value, { digits: 2 })
 }
 
-const bizTypeConfig: Record<string, { label: string; type: string }> = {
+const bizTypeConfig: Record<string, { label: string; type: 'primary' | 'success' | 'warning' | 'danger' | 'info' }> = {
   SETTLEMENT: { label: '结算入账', type: 'success' },
   BULK_SHIPMENT: { label: '成衣出货', type: 'warning' },
   MATERIAL_SHIPMENT: { label: '物料出运', type: 'warning' },

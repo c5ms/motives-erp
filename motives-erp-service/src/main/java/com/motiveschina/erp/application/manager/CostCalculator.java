@@ -43,10 +43,10 @@ import java.util.stream.Collectors;
  *
  * <h3>核心概念</h3>
  * <ul>
- *   <li>消耗数量 = 台账数量 × 换算率</li>
- *   <li>成本金额 = 台账数量 × 开票单价</li>
- *   <li>FIFO：按结算日期排序，先入先出扣减台账余额</li>
- *   <li>末次出货：清空所有台账余额，不计消耗数量</li>
+ *   <li>公式：消耗数量 = 台账数量 × 换算率</li>
+ *   <li>公式：成本金额 = 台账数量 × 开票单价</li>
+ *   <li>规则：FIFO按结算日期排序，先入先出扣减台账余额</li>
+ *   <li>规则：末次出货清空所有台账余额，不计消耗数量</li>
  * </ul>
  *
  * <h3>触发场景</h3>
@@ -78,12 +78,6 @@ public class CostCalculator {
      * <br>
      * 流程：解析BOM物料 → 区分末次/普通出货 → FIFO计算成本明细
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>末次出货：清空该排产所有台账余额，生成成本明细</li>
-     *   <li>普通出货：按需求消耗数量，FIFO扣减台账余额</li>
-     * </ul>
      */
     public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment bulkShipment) {
         AssertionUtils.must(bulkShipment != null, "出货单不能为空");
@@ -98,6 +92,7 @@ public class CostCalculator {
         var scheduleId = schedule.getId();
         var isFinal = Boolean.TRUE.equals(bulkShipment.getIsFinal());
 
+        // 规则：末次出货清空该排产所有台账余额，生成成本明细
         if (isFinal) {
             return calculateFinalShipmentCosts(scheduleId, materialCalculator.resolveMaterialIds(bulkMaterials, items));
         }
@@ -119,16 +114,11 @@ public class CostCalculator {
      * <br>
      * 流程：校验未重复生效 → 设置出货日期 → 台账出库登记 → 保存交易记录
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>每条成本明细只能生效一次</li>
-     *   <li>台账不存在时抛异常阻断（确保数据一致性）</li>
-     * </ul>
      */
     public void applyShipmentCost(List<BulkMaterialCost> materialCosts, LocalDate shipDate) {
         for (var cost : materialCosts) {
             var existing = transactionRepository.findByBulkMaterialCostId(cost.getId());
+            // 规则：每条成本明细只能生效一次
             AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
 
             cost.setShipDate(shipDate);
@@ -230,7 +220,9 @@ public class CostCalculator {
     /**
      * FIFO成本计算
      * <p>
-     * 规则：按结算日期升序，先入先出扣减台账余额
+     * 场景：普通出货时，按FIFO算法计算成本明细
+     * <br>
+     * 流程：查找台账 → 按结算日期排序 → 先入先出扣减 → 生成成本明细
      * </p>
      */
     private List<BulkMaterialCost> calculateFifoCosts(Long scheduleId, Long materialId, BigDecimal requiredConsumeQty) {
@@ -238,6 +230,7 @@ public class CostCalculator {
         if (ledgers.isEmpty()) return List.of();
 
         var conversionRate = getConversionRate(ledgers);
+        // 公式：remainingLedgerQty = requiredConsumeQty / conversionRate
         var remainingLedgerQty = NumberUtil.div(requiredConsumeQty, conversionRate);
 
         List<BulkMaterialCost> result = new ArrayList<>();
@@ -245,10 +238,13 @@ public class CostCalculator {
             var availableQty = ledger.getBalanceQty();
             if (NumberUtil.isLessOrEqual(availableQty, BigDecimal.ZERO)) continue;
 
+            // 公式：deductLedgerQty = min(remainingLedgerQty, availableQty)
             var deductLedgerQty = NumberUtil.min(remainingLedgerQty, availableQty);
+            // 公式：deductConsumeQty = deductLedgerQty × conversionRate
             var deductConsumeQty = NumberUtil.mul(deductLedgerQty, conversionRate);
             result.add(buildMaterialCost(ledger, deductConsumeQty, deductLedgerQty, conversionRate));
 
+            // 公式：remainingLedgerQty = remainingLedgerQty - deductLedgerQty
             remainingLedgerQty = NumberUtil.sub(remainingLedgerQty, deductLedgerQty);
             if (NumberUtil.isLessOrEqual(remainingLedgerQty, BigDecimal.ZERO)) break;
         }
@@ -258,7 +254,9 @@ public class CostCalculator {
     /**
      * 末次出货成本计算
      * <p>
-     * 规则：清空该排产所有台账余额，不计消耗数量约束
+     * 场景：末次出货时，清空该排产所有台账余额
+     * <br>
+     * 流程：查找台账 → 清空余额 → 生成成本明细
      * </p>
      */
     private List<BulkMaterialCost> calculateFinalShipmentCosts(Long scheduleId, Set<Long> materialIds) {
@@ -270,8 +268,10 @@ public class CostCalculator {
             var conversionRate = getConversionRate(ledgers);
             for (var ledger : ledgers) {
                 var ledgerQty = ledger.getBalanceQty();
+                // 规则：余额 > 0 才生成成本明细
                 if (NumberUtil.isLessOrEqual(ledgerQty, BigDecimal.ZERO)) continue;
 
+                // 公式：consumeQty = ledgerQty × conversionRate
                 var consumeQty = NumberUtil.mul(ledgerQty, conversionRate);
                 result.add(buildMaterialCost(ledger, consumeQty, ledgerQty, conversionRate));
             }
@@ -282,7 +282,9 @@ public class CostCalculator {
     /**
      * 构建物料成本明细
      * <p>
-     * 规则：从台账继承收料明细的所有业务属性
+     * 场景：FIFO/末次出货时，构建成本明细对象
+     * <br>
+     * 流程：从台账继承业务属性 → 设置数量和金额 → 计算成本
      * </p>
      */
     private BulkMaterialCost buildMaterialCost(MaterialLedger ledger, BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
@@ -325,6 +327,7 @@ public class CostCalculator {
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
         cost.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
+        // 规则：从台账继承收料明细的所有业务属性
         cost.calculateAmount();
 
         return cost;
@@ -356,8 +359,9 @@ public class CostCalculator {
     /**
      * 构建出货单的各主体费用明细
      * <p>
-     * 规则：按公司分组物料成本，区分面料/辅料/加工费/出运费用
-     * 人民币扣税转USD，非人民币直接转USD
+     * 场景：成本汇总时，为每个出货单生成各主体费用明细
+     * <br>
+     * 流程：按公司分组 → 区分面料/辅料/加工费/出运费用 → 计算USD金额
      * </p>
      */
     private void buildCompanyCosts(
@@ -465,6 +469,7 @@ public class CostCalculator {
             }
         }
 
+        // 规则：加工费存在才生成费用明细
         if (shipment.getSettlementCompany() != null && shipment.getProcessingCost() != null) {
             var company = shipment.getSettlementCompany();
             var companyName = company.getShortName() != null
@@ -475,6 +480,7 @@ public class CostCalculator {
                 && shipment.getProductionSchedule().getContract() != null
                 ? shipment.getProductionSchedule().getContract().getTaxRate() : BigDecimal.ZERO;
             var amount = shipment.getProcessingCost();
+            // 规则：人民币扣税转USD，非人民币直接转USD
             BigDecimal amountUsd = calculateAmountUsd(amount, currency, processingTaxRate, rate);
             BigDecimal amountRmbWithoutTax = calculateRmbWithoutTax(amount, currency, processingTaxRate);
             BigDecimal amountRmbWithTax = calculateRmbWithTax(amount, currency);

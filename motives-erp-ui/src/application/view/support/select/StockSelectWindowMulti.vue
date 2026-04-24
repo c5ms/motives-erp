@@ -1,21 +1,10 @@
 <template>
   <el-dialog v-model="visible" append-to-body width="85%" title="选择库存（可多选）" @close="handleClose">
     <div class="p-2 size-full h-[680px]">
-      <app-grid-view
-        :grid="stockGrid"
-        pagination
-        query-form-label-width="6em"
-        show-query-form
-        @query="queryStocks"
-      >
+      <app-grid-view :grid="stockGrid" pagination query-form-label-width="6em" show-query-form @query="queryStocks">
         <template #form>
           <app-grid-param label="物料品号">
-            <el-input
-              v-model.trim="stockGridParams.query.materialCodeKeyword"
-              clearable
-              placeholder="按物料品号/编码筛选"
-              @keyup.enter="queryStocks()"
-            />
+            <el-input v-model.trim="stockGridParams.query.materialCodeKeyword" clearable placeholder="按物料品号/编码筛选" @keyup.enter="queryStocks()" />
           </app-grid-param>
         </template>
 
@@ -25,31 +14,22 @@
         </template>
 
         <template #data>
-          <el-table
-            ref="tableRef"
-            :data="stockGrid.rows"
-            border
-            height="100%"
-            row-key="id"
-            highlight-current-row
-            @row-click="handleRowClick"
-            @selection-change="(selection: StockDto[]) => (selectedRows = selection)"
-          >
-            <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="ID" prop="id" width="70" align="center"/>
+          <el-table ref="tableRef" :data="stockGrid.rows" border height="100%" row-key="id" highlight-current-row @row-click="handleRowClick" @selection-change="(selection: StockDto[]) => (selectedRows = selection)">
+            <el-table-column type="selection" width="55" align="center" />
+            <el-table-column label="ID" prop="id" width="70" align="center" />
             <el-table-column label="物料" min-width="260">
               <template #default="{ row }">
-                <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border/>
+                <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border />
               </template>
             </el-table-column>
             <el-table-column label="供应商" min-width="140">
               <template #default="{ row }">
-                <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
+                <supplier-cell v-if="row.supplier" :supplier="row.supplier" border />
               </template>
             </el-table-column>
             <el-table-column label="工厂" min-width="140">
               <template #default="{ row }">
-                <factory-cell v-if="row.factory" :factory="row.factory" border/>
+                <factory-cell v-if="row.factory" :factory="row.factory" border />
               </template>
             </el-table-column>
             <el-table-column label="可用数量" width="120" align="right">
@@ -144,7 +124,7 @@ const handleClose = () => {
   visible.value = false;
 };
 
-watch(visible, (v) => {
+watch(visible, v => {
   if (v) {
     selectedRows.value = [];
     queryStocks(true);

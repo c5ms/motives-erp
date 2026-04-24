@@ -1,11 +1,11 @@
-import client from "@/framework/util/apiClient.ts";
-import type { CustomerQuery } from "@/application/model/query/CustomerQuery";
-import type { CustomerDto } from "@/application/model/dto/CustomerDto";
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { CustomerQuery } from '@/application/model/query/CustomerQuery';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const customerApi = {
   query(params: CustomerQuery, page: PageQuery) {
-    return client.get<PageResult<CustomerDto>>("customer.query", {...params, ...page});
+    return client.get<PageResult<CustomerDto>>('customer.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -13,11 +13,11 @@ const customerApi = {
   },
 
   search(keyword: string) {
-    return client.get<PageResult<CustomerDto>>("customer.search", { keyword });
+    return client.get<PageResult<CustomerDto>>('customer.search', { keyword });
   },
 
   save(customer: CustomerDto) {
-    return client.post<CustomerDto>("customer.save", customer);
+    return client.post<CustomerDto>('customer.save', customer);
   },
 
   delete(id: number) {

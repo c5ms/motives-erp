@@ -16,4 +16,5 @@ export const SystemConsts = {
   quick_action_create_bulk_bom: 'quick-action-create-bulk-bom',
   quick_action_create_bulk_budget: 'quick-action-create-bulk-budget',
   quick_action_create_vas_bom: 'quick-action-create-vas-bom',
-}
+  quick_action_create_transfer_order: 'quick-action-create-transfer-order',
+};

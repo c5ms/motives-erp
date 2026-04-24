@@ -9,4 +9,3 @@ export interface InvoiceQuery {
   /** 为 true 时仅返回余量大于 0 的发票 */
   surplusPositiveOnly?: boolean;
 }
-

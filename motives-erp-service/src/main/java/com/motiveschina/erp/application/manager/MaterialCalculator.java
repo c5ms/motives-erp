@@ -44,9 +44,9 @@ import java.util.stream.Collectors;
  *
  * <h3>核心概念</h3>
  * <ul>
- *   <li>采购需求 = 订单数量 × 采购单耗 → 采购计划</li>
- *   <li>生产需求 = 排产数量 × 大货单耗 → 生产发料</li>
- *   <li>采购分发需求 = 排产数量 × 采购单耗 → 分发计算</li>
+ *   <li>公式：采购需求 = 订单数量 × 采购单耗 → 采购计划</li>
+ *   <li>公式：生产需求 = 排产数量 × 大货单耗 → 生产发料</li>
+ *   <li>公式：采购分发需求 = 排产数量 × 采购单耗 → 分发计算</li>
  * </ul>
  *
  * <h3>触发场景</h3>
@@ -348,6 +348,11 @@ public class MaterialCalculator {
 
     /**
      * 计算核料理论消耗
+     * <p>
+     * 场景：核料时计算理论消耗数量
+     * <br>
+     * 流程：遍历需求明细 → 计算每项消耗 → 累加总消耗
+     * </p>
      */
     public BigDecimal calculateExpectedConsumeQty(ProductionMaterialRequest request) {
         if (request.getItems() == null || request.getItems().isEmpty()) {
@@ -369,6 +374,7 @@ public class MaterialCalculator {
                 continue;
             }
 
+            // 公式：itemConsumeQty = deliveredQty × productionConsumption
             BigDecimal itemConsumeQty = BigDecimal.valueOf(deliveredQty).multiply(consumption);
             totalConsumeQty = totalConsumeQty.add(itemConsumeQty);
         }
@@ -398,6 +404,11 @@ public class MaterialCalculator {
 
     /**
      * 计算走货成本物料消耗量
+     * <p>
+     * 场景：走货成本计算时，计算物料消耗量
+     * <br>
+     * 流程：遍历走货明细 → 解析物料 → 计算消耗量 → 累加结果
+     * </p>
      */
     public Map<Long, BigDecimal> calculateMaterialConsumption(List<BulkMaterial> bulkMaterials, List<BulkShipmentItem> items) {
 
@@ -405,6 +416,7 @@ public class MaterialCalculator {
 
         for (var item : items) {
             var itemQty = item.getShipQuantity();
+            // 规则：走货数量 > 0 才计算消耗
             if (itemQty == null || itemQty <= 0) {
                 continue;
             }
@@ -425,6 +437,7 @@ public class MaterialCalculator {
                     continue;
                 }
 
+                // 公式：consume = productionConsumption × shipQuantity
                 var consume = NumberUtil.mul(productionConsumption, BigDecimal.valueOf(itemQty));
                 result.merge(resolved.get().getId(), consume, BigDecimal::add);
             }
@@ -434,42 +447,6 @@ public class MaterialCalculator {
     }
 
     // ==================== 计算结果对象 ====================
-
-    public record PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
-        public PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
-            this.savedRequests = savedRequests != null ? savedRequests : List.of();
-            this.removedCount = removedCount;
-        }
-
-        public static PurchaseDemandResult empty() {
-            return new PurchaseDemandResult(List.of(), 0);
-        }
-    }
-
-    public record ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
-        public ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
-            this.savedRequests = savedRequests != null ? savedRequests : List.of();
-            this.clearedCount = clearedCount;
-            this.removedCount = removedCount;
-        }
-
-        public static ProductionDemandResult empty() {
-            return new ProductionDemandResult(List.of(), 0, 0);
-        }
-    }
-
-    public record VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
-        public VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
-            this.materialRequests = materialRequests != null ? materialRequests : List.of();
-            this.productionMaterialRequests = productionMaterialRequests != null ? productionMaterialRequests : List.of();
-        }
-
-        public static VasDemandResult empty() {
-            return new VasDemandResult(List.of(), List.of());
-        }
-    }
-
-    // ==================== 私有方法（内部实现） ====================
 
     /**
      * 计算采购需求（单物料单订单）
@@ -646,6 +623,8 @@ public class MaterialCalculator {
         return requests.size();
     }
 
+    // ==================== 私有方法（内部实现） ====================
+
     /**
      * 清理已解绑订单的需求
      */
@@ -799,8 +778,6 @@ public class MaterialCalculator {
         }
     }
 
-    // ==================== VAS 物料需求计算 ====================
-
     /**
      * 计算 VAS 物料需求（采购 + 生产）
      * <p>
@@ -933,6 +910,8 @@ public class MaterialCalculator {
         return BigDecimal.valueOf(totalQty);
     }
 
+    // ==================== VAS 物料需求计算 ====================
+
     /**
      * 计算 SKU 在排产计划中的数量
      */
@@ -975,5 +954,39 @@ public class MaterialCalculator {
      */
     private String buildVasProductionKey(VasBomItem vasBomItem, ProductionSchedule schedule) {
         return vasBomItem.getId() + ":" + schedule.getFactory().getId() + ":" + schedule.getId();
+    }
+
+    public record PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
+        public PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
+            this.savedRequests = savedRequests != null ? savedRequests : List.of();
+            this.removedCount = removedCount;
+        }
+
+        public static PurchaseDemandResult empty() {
+            return new PurchaseDemandResult(List.of(), 0);
+        }
+    }
+
+    public record ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
+        public ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
+            this.savedRequests = savedRequests != null ? savedRequests : List.of();
+            this.clearedCount = clearedCount;
+            this.removedCount = removedCount;
+        }
+
+        public static ProductionDemandResult empty() {
+            return new ProductionDemandResult(List.of(), 0, 0);
+        }
+    }
+
+    public record VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
+        public VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
+            this.materialRequests = materialRequests != null ? materialRequests : List.of();
+            this.productionMaterialRequests = productionMaterialRequests != null ? productionMaterialRequests : List.of();
+        }
+
+        public static VasDemandResult empty() {
+            return new VasDemandResult(List.of(), List.of());
+        }
     }
 }

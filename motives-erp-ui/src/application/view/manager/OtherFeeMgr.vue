@@ -27,21 +27,8 @@
           <el-input v-if="!params.query.payeeType" disabled placeholder="请先选择收款方类型" />
         </app-grid-param>
         <app-grid-param label="业务人员">
-          <el-select
-            v-model="params.query.userId"
-            filterable
-            clearable
-            placeholder="请选择业务人员"
-            class="w-full"
-            :loading="userLoading"
-            @focus="loadUsers"
-          >
-            <el-option
-              v-for="user in userOptions"
-              :key="user.id"
-              :label="user.name"
-              :value="user.id"
-            >
+          <el-select v-model="params.query.userId" filterable clearable placeholder="请选择业务人员" class="w-full" :loading="userLoading" @focus="loadUsers">
+            <el-option v-for="user in userOptions" :key="user.id" :label="user.name" :value="user.id">
               <div class="flex items-center justify-between">
                 <span>{{ user.name }}</span>
                 <span v-if="user.departmentName" class="text-xs text-gray-400 ml-2">{{ user.departmentName }}</span>
@@ -119,7 +106,7 @@
                 <app-tag v-if="row.payeeType" size="small" text>
                   {{ SysDictionary.PayeeType.findLabel(row.payeeType) }}
                 </app-tag>
-                <span>{{ getPayeeName(row) || "-" }}</span>
+                <span>{{ getPayeeName(row) || '-' }}</span>
               </div>
             </template>
           </el-table-column>
@@ -131,12 +118,12 @@
           </el-table-column>
           <el-table-column label="客户" prop="bulkOrderCustomerName" min-width="120">
             <template #default="{ row }">
-              <span>{{ row.bulkOrderCustomerName || "-" }}</span>
+              <span>{{ row.bulkOrderCustomerName || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="业务人员" prop="userName" width="100" />
           <el-table-column label="备注" prop="remark" min-width="160" show-overflow-tooltip />
-<el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
              <el-button-group>
                <el-button v-if="canCreatePayment(row)" :icon="Money" type="primary" @click="handleCreatePayment(row)" />
                <el-button :icon="CopyDocument" @click="handleCopy(row)" />
@@ -280,7 +267,7 @@ const handleSave = async () => {
     editor.startWriting();
     const saved = await otherFeeApi.save(editor.data as OtherFeeDto);
     editor.merge(saved);
-    editor.addSuccess("费用登记已保存");
+    editor.addSuccess('费用登记已保存');
     await query();
   } finally {
     editor.finishWriting();
@@ -294,11 +281,11 @@ const handleSubmitted = async () => {
 
 const handleDelete = async (row: OtherFeeDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定删除该费用登记？");
+  await Notifier.messageConfirm('确定删除该费用登记？');
   try {
     editor.startWriting();
     await otherFeeApi.delete(row.id);
-    editor.addWarning("费用登记已删除");
+    editor.addWarning('费用登记已删除');
     await query();
   } finally {
     editor.finishWriting();
@@ -307,12 +294,12 @@ const handleDelete = async (row: OtherFeeDto) => {
 
 const handleSubmit = async (row: OtherFeeDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm("确定提交该费用登记？");
+  await Notifier.messageConfirm('确定提交该费用登记？');
   try {
     editor.startWriting();
     const res = await otherFeeApi.submit(row.id);
     editor.merge(res);
-    editor.addSuccess("费用登记已提交");
+    editor.addSuccess('费用登记已提交');
     await query();
   } finally {
     editor.finishWriting();

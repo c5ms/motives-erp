@@ -1,6 +1,5 @@
 <template>
   <app-page :is-loading="contractDetail.isLoading" :is-ready="contractDetail.isReady">
-
     <hero-header :title="contractDetail.data!.no ?? '采购合同'">
       <template #meta>
         <div class="space-x-1">
@@ -16,12 +15,12 @@
         <hero-stat label="客户指定">{{ contractDetail.data!.isCustomerSpecified ? '客户指定' : '否' }}</hero-stat>
         <hero-stat label="采购原因">{{ SysDictionary.MaterialPurchasePurpose.findLabel(contractDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text/>
+          <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data!.status" text />
         </hero-stat>
         <hero-stat label="结算">
-          <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data!.settlementStatus" text/>
+          <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="contractDetail.data!.settlementStatus" text />
         </hero-stat>
-        <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, {currency: contractDetail.data!.currency}) || '-' }}</hero-stat>
+        <hero-stat label="含税总额">{{ utils.formatter.money(contractDetail.data!.totalAmountWithTax, { currency: contractDetail.data!.currency }) || '-' }}</hero-stat>
       </template>
     </hero-header>
 
@@ -42,91 +41,91 @@
         </template>
         <el-form ref="contractForm" :disabled="formDisabled" :model="contractDetail.data" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
           <el-form-item label="往来帐户" prop="companyId">
-            <company-select v-model="contractDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange"/>
+            <company-select v-model="contractDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange" />
           </el-form-item>
           <el-form-item label="签约地点" prop="signingPlace">
-            <el-input v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
+            <el-input v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50" />
           </el-form-item>
           <el-form-item :rules="signingDateRules" label="签订日期" prop="signingDate">
-            <el-date-picker v-model="contractDetail.data.signingDate" clearable placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD"/>
+            <el-date-picker v-model="contractDetail.data.signingDate" clearable placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
             <el-input v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" :precision="2" type="number">
               <template #suffix>%</template>
             </el-input>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="paymentTerm">
-            <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="50"/>
+          <el-form-item :rules="[{ required: true, message: '合同账期必填' }]" label="合同账期" prop="paymentTerm">
+            <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="50" />
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'价格条款必填'}]" label="价格条款" prop="incoterms">
-            <app-dict-select v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择价格条款"/>
+          <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
+            <app-dict-select v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择价格条款" />
           </el-form-item>
           <el-form-item label="对色光源" prop="lightSource">
-            <el-input v-model.trim="contractDetail.data.lightSource" clearable maxlength="50"/>
+            <el-input v-model.trim="contractDetail.data.lightSource" clearable maxlength="50" />
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
-            <app-dict-select v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式"/>
+            <app-dict-select v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式" />
           </el-form-item>
         </el-form>
       </app-panel>
       <el-tabs type="border-card">
         <el-tab-pane label="采购明细">
-          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+          <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract" />
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :contract="contractDetail.data"/>
+          <purchase-contract-entries v-if="contractDetail.data" :contract="contractDetail.data" />
         </el-tab-pane>
         <el-tab-pane label="附加费用">
-          <material-purchase-contract-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+          <material-purchase-contract-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract" />
         </el-tab-pane>
       </el-tabs>
-      <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+      <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, useTemplateRef} from "vue";
-import HeroStat from "@/application/view/common/HeroStat.vue";
-import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
+import { computed, useTemplateRef } from 'vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto.ts';
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi.ts';
-import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, CircleCheck, Close, Delete, Document, Edit} from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import bizDictionary from "@/application/dictionary/BizDictionary.ts";
-import type {FormInstance} from "element-plus";
-import {get} from "@vueuse/core";
-import useDataDetail from "@/framework/util/useDataDetail.ts";
-import PurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
-import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
-import utils from "@/framework/util/Utils.ts";
-import type {CompanyDto} from "@/application/model/dto/CompanyDto"
-import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractSchedules.vue";
-import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
-import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppPage from "@/framework/layout/AppPage.vue";
-import HeroHeader from "@/application/view/common/HeroHeader.vue";
-import MaterialPurchaseContractFees from "./MaterialPurchaseContractFees.vue";
+import notifier from '@/framework/util/Notifier.ts';
+import { Back, Check, CircleCheck, Close, Delete, Document, Edit } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import PurchaseContractStatus from '@/application/model/enums/MaterialPurchaseContractStatus.ts';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
+import utils from '@/framework/util/Utils.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto';
+import PurchaseContractItems from '@/application/view/domain/material/MaterialPurchaseContractSchedules.vue';
+import PurchaseContractFile from '@/application/view/domain/material/MaterialPurchaseContractFile.vue';
+import PurchaseContractEntries from '@/application/view/domain/material/MaterialPurchaseContractEntries.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import MaterialPurchaseContractFees from './MaterialPurchaseContractFees.vue';
 
 const props = defineProps<{
   id: number;
-}>()
+}>();
 
-const emits = defineEmits(['saved', 'deleted', 'revoked'])
+const emits = defineEmits(['saved', 'deleted', 'revoked']);
 
-const contractDetail = useDataDetail<MaterialPurchaseContractDto>()
-const contractForm = useTemplateRef<FormInstance>('contractForm')
-const formDisabled = computed(() => !contractDetail.isEditing)
-const signingDateRules = computed(() => [{required: true, message: '签订日期必填'}])
+const contractDetail = useDataDetail<MaterialPurchaseContractDto>();
+const contractForm = useTemplateRef<FormInstance>('contractForm');
+const formDisabled = computed(() => !contractDetail.isEditing);
+const signingDateRules = computed(() => [{ required: true, message: '签订日期必填' }]);
 
 const loadContract = async () => {
   try {
     contractDetail.startLoading();
     const contract = await materialPurchaseContractApi.getById(props.id);
-    contractDetail.load(contract)
+    contractDetail.load(contract);
     if (contract.status === PurchaseContractStatus.REVIEW.name && contractDetail.isEditing) {
       contractDetail.endEdit();
     }
@@ -143,7 +142,7 @@ const handleCompanyChange = (profile: CompanyDto) => {
 const handleCancelEdit = () => {
   contractDetail.cancelEdit();
   get(contractForm)?.clearValidate();
-}
+};
 
 const handleSaveContract = async () => {
   try {
@@ -151,14 +150,14 @@ const handleSaveContract = async () => {
     contractDetail.startWriting();
     const savedContract = await materialPurchaseContractApi.save(contractDetail.data);
     contractDetail.merge(savedContract);
-    contractDetail.endEdit()
+    contractDetail.endEdit();
     get(contractForm)?.clearValidate();
-    notifier.messageSuccess("采购合同信息已保存");
+    notifier.messageSuccess('采购合同信息已保存');
     emits('saved');
   } finally {
     contractDetail.finishWriting();
   }
-}
+};
 
 const handleReview = async () => {
   try {
@@ -203,5 +202,5 @@ const handleDelete = async () => {
   }
 };
 
-loadContract()
+loadContract();
 </script>

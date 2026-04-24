@@ -16,6 +16,7 @@ export interface MaterialDto {
   customerArticle?: string;
   isCustomerSpecified?: boolean;
   purchaseUnit?: string;
+  unit?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;

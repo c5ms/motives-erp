@@ -1,36 +1,36 @@
-import dayjs from "dayjs";
-import weekday from 'dayjs/plugin/weekday'
-import localeData from 'dayjs/plugin/localeData'
-import utc from 'dayjs/plugin/utc'
-import timezone from 'dayjs/plugin/timezone'
-import isBetween from 'dayjs/plugin/isBetween'
-import quarterOfYear from 'dayjs/plugin/quarterOfYear'
-import ElevenNotifier from "@/framework/util/Notifier.ts";
-import {format as formatTimeAgo} from "timeago.js";
-import XEUtils from "xe-utils/ctor";
-import objectMethods from "xe-utils/object";
-import arrayMethods from "xe-utils/array";
-import baseMethods from "xe-utils/base";
-import numberMethods from "xe-utils/number";
-import dateMethods from "xe-utils/date";
-import stringMethods from "xe-utils/string";
-import functionMethods from "xe-utils/function";
-import urlMethods from "xe-utils/url";
-import webMethods from "xe-utils/web";
+import dayjs from 'dayjs';
+import weekday from 'dayjs/plugin/weekday';
+import localeData from 'dayjs/plugin/localeData';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+import isBetween from 'dayjs/plugin/isBetween';
+import quarterOfYear from 'dayjs/plugin/quarterOfYear';
+import ElevenNotifier from '@/framework/util/Notifier.ts';
+import { format as formatTimeAgo } from 'timeago.js';
+import XEUtils from 'xe-utils/ctor';
+import objectMethods from 'xe-utils/object';
+import arrayMethods from 'xe-utils/array';
+import baseMethods from 'xe-utils/base';
+import numberMethods from 'xe-utils/number';
+import dateMethods from 'xe-utils/date';
+import stringMethods from 'xe-utils/string';
+import functionMethods from 'xe-utils/function';
+import urlMethods from 'xe-utils/url';
+import webMethods from 'xe-utils/web';
 
-dayjs.extend(weekday)
-dayjs.extend(localeData)
-dayjs.extend(utc)
-dayjs.extend(timezone)
-dayjs.extend(isBetween)
-dayjs.extend(quarterOfYear)
+dayjs.extend(weekday);
+dayjs.extend(localeData);
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.extend(isBetween);
+dayjs.extend(quarterOfYear);
 
 /**
  * 日期范围
  */
 export interface DateRange {
-  begin: Date
-  end: Date
+  begin: Date;
+  end: Date;
 }
 
 /**
@@ -40,33 +40,33 @@ export interface FileSelectConfig {
   /**
    * 多选
    */
-  multiple?: boolean
+  multiple?: boolean;
   /**
    * 接受文件类型 例如： 'image/*' ，参考 <input type='file' accept/>
    */
-  accept?: string
+  accept?: string;
   /**
    * 最大文件大小单位 byte
    */
-  maxSize?: number
+  maxSize?: number;
 }
 
 /**
  * 货币格式化配置
  */
 export interface CurrencyConfig {
-  currency?: string
-  digits?: number
-  locale?: string
+  currency?: string;
+  digits?: number;
+  locale?: string;
 }
 
 /**
  * 数量格式化配置
  */
 export interface NumberConfig {
-  digits?: number
-  locale?: string
-  unit?: string
+  digits?: number;
+  locale?: string;
+  unit?: string;
 }
 
 /**
@@ -77,7 +77,7 @@ class FileUtils {
    * 弹出文件选择框，选择文件
    * @param config 配置
    */
-  static select(config: FileSelectConfig = {multiple: false, maxSize: 0}): Promise<File[]> {
+  static select(config: FileSelectConfig = { multiple: false, maxSize: 0 }): Promise<File[]> {
     return new Promise<File[]>((resolve, reject) => {
       const input = document.createElement('input');
       input.value = '选择文件';
@@ -127,7 +127,7 @@ class FileUtils {
       const reader = new FileReader();
 
       reader.onerror = () => reject(new Error('文件读取失败'));
-      reader.onloadend = (event) => {
+      reader.onloadend = event => {
         const result = event.target?.result as string;
         if (result) {
           resolve(result);
@@ -145,7 +145,7 @@ class FileUtils {
    * @param filename 文件名
    */
   static getExtension(filename: string): string {
-    return filename.slice((filename.lastIndexOf('.') - 1 >>> 0) + 2);
+    return filename.slice(((filename.lastIndexOf('.') - 1) >>> 0) + 2);
   }
 
   /**
@@ -173,7 +173,7 @@ class DateUtils {
   static getThisWeek(): DateRange {
     const begin = dayjs().startOf('week').add(1, 'days').toDate();
     const end = dayjs().endOf('week').add(1, 'days').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -182,7 +182,7 @@ class DateUtils {
   static getPreviousWeek(): DateRange {
     const begin = dayjs().subtract(1, 'weeks').startOf('week').add(1, 'days').toDate();
     const end = dayjs().subtract(1, 'weeks').endOf('week').add(1, 'days').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -191,7 +191,7 @@ class DateUtils {
   static getThisMonth(): DateRange {
     const begin = dayjs().startOf('month').toDate();
     const end = dayjs().endOf('month').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -200,7 +200,7 @@ class DateUtils {
   static getPreviousMonth(): DateRange {
     const begin = dayjs().subtract(1, 'month').startOf('month').toDate();
     const end = dayjs().subtract(1, 'month').endOf('month').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -210,7 +210,7 @@ class DateUtils {
     const currentQuarter = Math.ceil((dayjs().month() + 1) / 3);
     const begin = dayjs().quarter(currentQuarter).startOf('quarter').toDate();
     const end = dayjs().quarter(currentQuarter).endOf('quarter').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -219,7 +219,7 @@ class DateUtils {
   static getThisYear(): DateRange {
     const begin = dayjs().startOf('year').toDate();
     const end = dayjs().endOf('year').toDate();
-    return {begin, end};
+    return { begin, end };
   }
 
   /**
@@ -312,7 +312,7 @@ class FormatterUtils {
   }
 
   static timeAge(time: Date | string): string {
-    return formatTimeAgo(time, 'zh_CN', {minInterval: 1000});
+    return formatTimeAgo(time, 'zh_CN', { minInterval: 1000 });
   }
 
   /**
@@ -320,13 +320,16 @@ class FormatterUtils {
    * @param number 数字
    * @param config 配置
    */
-  static number(number: number, config: NumberConfig = {}): string {
-    const {digits = 2, locale = navigator.language, unit = ''} = config;
+  static number(number?: number, config: NumberConfig = {}): string {
+    if (!number) {
+      return '';
+    }
+    const { digits = 2, locale = navigator.language, unit = '' } = config;
 
     const formatter = new Intl.NumberFormat(locale, {
       style: 'decimal',
       minimumFractionDigits: 0,
-      maximumFractionDigits: digits
+      maximumFractionDigits: digits,
     });
 
     return formatter.format(number) + unit;
@@ -338,10 +341,10 @@ class FormatterUtils {
    * @param config 配置
    */
   static money(amount?: number, config: CurrencyConfig = {}): string {
-    if (!amount && amount !==0) {
+    if (!amount && amount !== 0) {
       return '';
     }
-    const {currency = 'CNY', digits = 2, locale = navigator.language} = config;
+    const { currency = 'CNY', digits = 2, locale = navigator.language } = config;
 
     try {
       const formatter = new Intl.NumberFormat(locale, {
@@ -354,8 +357,8 @@ class FormatterUtils {
 
       return formatter.format(amount);
     } catch (e) {
-      console.error(e)
-      return ''
+      console.error(e);
+      return '';
     }
   }
 
@@ -368,7 +371,7 @@ class FormatterUtils {
     const formatter = new Intl.NumberFormat(navigator.language, {
       style: 'percent',
       minimumFractionDigits: digits,
-      maximumFractionDigits: digits
+      maximumFractionDigits: digits,
     });
 
     return formatter.format(value / 100);
@@ -458,7 +461,6 @@ class FormatterUtils {
     return (isNegative ? '负' : '') + result;
   }
 
-
   /**
    * 电话号码格式化
    * @param phone 电话号码
@@ -476,20 +478,8 @@ class FormatterUtils {
    * 地址格式化
    * @param address 地址对象
    */
-  static address(address: {
-    country?: string
-    region?: string
-    city?: string
-    address?: string
-    postalCode?: string
-  }): string {
-    const parts = [
-      address.address,
-      address.city,
-      address.region,
-      address.postalCode,
-      address.country
-    ].filter(Boolean);
+  static address(address: { country?: string; region?: string; city?: string; address?: string; postalCode?: string }): string {
+    const parts = [address.address, address.city, address.region, address.postalCode, address.country].filter(Boolean);
 
     return parts.join(', ');
   }
@@ -514,12 +504,7 @@ const utils = {
 
 export default utils;
 
-export {
-  FileUtils,
-  DateUtils,
-  FormatterUtils,
-};
-
+export { FileUtils, DateUtils, FormatterUtils };
 
 XEUtils.mixin(
   // Object
@@ -540,5 +525,4 @@ XEUtils.mixin(
   urlMethods,
   // Web
   webMethods,
-)
-
+);

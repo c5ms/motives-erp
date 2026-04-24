@@ -205,6 +205,24 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private SasNptsEmlHead emlHead;
 
     /**
+     * 班组人数（用户备注字段）
+     */
+    @Column(name = "team_size")
+    private Integer teamSize;
+
+    /**
+     * 班组产量（用户备注字段）
+     */
+    @Column(name = "team_output")
+    private Integer teamOutput;
+
+    /**
+     * 人均产量（用户备注字段）
+     */
+    @Column(name = "per_capita_output")
+    private Integer perCapitaOutput;
+
+    /**
      * 创建空白排产记录（大货订单提交时自动创建）
      *
      * @param bulkOrder 大货订单

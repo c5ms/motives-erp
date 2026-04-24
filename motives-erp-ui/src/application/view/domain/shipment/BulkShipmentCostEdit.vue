@@ -24,7 +24,7 @@
         <hero-stat label="出货单数">{{ detail.data?.totalShipQuantity ?? detail.data?.shipments?.length ?? 0 }}</hero-stat>
         <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }}</hero-stat>
         <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCostUsd, {digits: 2}) }} USD</hero-stat>
-        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.unitCostUsd, {digits: 2}) }} USD</hero-stat>
+        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.totalCostUsd && detail.data?.totalShipQuantity ? detail.data.totalCostUsd / detail.data.totalShipQuantity : 0, {digits: 2}) }} USD</hero-stat>
       </template>
     </hero-header>
 
@@ -858,7 +858,6 @@ const handleSaveCost = async () => {
       commissionRate2: detail.data!.commissionRate2 ?? 0,
       customsDeclarationDate: detail.data!.customsDeclarationDate,
       otherCost: detail.data!.otherCost ?? 0,
-      materialExportCostUsd: detail.data!.materialExportCostUsd ?? 0,
     })
     detail.merge(saved)
     detail.endEdit()

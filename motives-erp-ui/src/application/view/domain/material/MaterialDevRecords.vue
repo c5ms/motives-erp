@@ -8,20 +8,20 @@
     </template>
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无采购记录" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column v-slot="{ row }" label="供应商" prop="item.supplier" width="140">
-        <supplier-select-v2 v-if="row.isEditing && canHandle" v-model="row.item.supplierId" class="w-full" @select="onSupplierSelect(row, $event)"/>
+        <supplier-select-v2 v-if="row.isEditing && canHandle" v-model="row.item.supplierId" class="w-full" @select="onSupplierSelect(row, $event)" />
         <span v-else>{{ row.item.supplier?.shortName || '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{ row }" label="开发类别" min-width="100" prop="item.devCategory">
-        <rich-cell-editor v-model="row.item.devCategory" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)"/>
+        <rich-cell-editor v-model="row.item.devCategory" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)" />
       </el-table-column>
       <el-table-column v-slot="{ row }" label="情况说明" min-width="180" prop="item.situationRemark">
-        <rich-cell-editor v-model="row.item.situationRemark" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)"/>
+        <rich-cell-editor v-model="row.item.situationRemark" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)" />
       </el-table-column>
       <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="130">
-        <app-array-editor-state :item="row"/>
+        <app-array-editor-state :item="row" />
         <el-button-group>
-          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="CopyDocument" type="primary" @click="copyOne(row)"/>
-          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
+          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="CopyDocument" type="primary" @click="copyOne(row)" />
+          <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Delete" type="warning" @click="markDeleted(row)" />
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -29,46 +29,33 @@
 </template>
 
 <script lang="ts" setup>
-import {computed} from "vue";
-import {Back, Check, CopyDocument, Delete, Edit, Plus, Tickets} from "@element-plus/icons-vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import type {MaterialDevOrderDto} from "@/application/model/dto/MaterialDevOrderDto"
-import type {MaterialDevRecordDto} from "@/application/model/dto/MaterialDevRecordDto"
-import Notifier from "@/framework/util/Notifier.ts";
-import {useLoading} from "@/framework/util/UseLoading.ts";
-import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import XEUtils from "xe-utils/ctor";
-import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import type {SupplierDto} from "@/application/model/dto/SupplierDto"
+import { computed } from 'vue';
+import { Back, Check, CopyDocument, Delete, Edit, Plus, Tickets } from '@element-plus/icons-vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import materialDevOrderApi from '@/application/api/materialDevOrderApi.ts';
+import type { MaterialDevOrderDto } from '@/application/model/dto/MaterialDevOrderDto';
+import type { MaterialDevRecordDto } from '@/application/model/dto/MaterialDevRecordDto';
+import Notifier from '@/framework/util/Notifier.ts';
+import { useLoading } from '@/framework/util/UseLoading.ts';
+import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor.ts';
+import XEUtils from 'xe-utils/ctor';
+import MaterialDevOrderService from '@/application/service/MaterialDevOrderService.ts';
+import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
+import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
+import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto';
 
 const props = defineProps<{
   order: MaterialDevOrderDto;
 }>();
 
 const loading = useLoading();
-const emits = defineEmits(["saved"]);
+const emits = defineEmits(['saved']);
 
 const itemList = computed(() => props.order?.records ?? []);
 const canHandle = computed(() => MaterialDevOrderService.canHandle(props.order));
 
-const {
-  markChanged,
-  markDeleted,
-  startEdit,
-  startEditAll,
-  addItem,
-  insertItem,
-  getChangedItems,
-  merge,
-  restore,
-  editableItems,
-  isAnyEditing,
-  isAnyChange,
-} = useArrayEditor<MaterialDevRecordDto>(itemList);
+const { markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<MaterialDevRecordDto>(itemList);
 
 const onItemChanged = (row: EditableItem<MaterialDevRecordDto>) => {
   markChanged(row);
@@ -76,7 +63,7 @@ const onItemChanged = (row: EditableItem<MaterialDevRecordDto>) => {
 
 const onSupplierSelect = (row: EditableItem<MaterialDevRecordDto>, supplier: SupplierDto | null) => {
   if (supplier) {
-    row.item.supplier = {id: supplier.id, shortName: supplier.shortName, name: supplier.name};
+    row.item.supplier = { id: supplier.id, shortName: supplier.shortName, name: supplier.name };
   } else {
     row.item.supplier = undefined;
   }
@@ -85,7 +72,7 @@ const onSupplierSelect = (row: EditableItem<MaterialDevRecordDto>, supplier: Sup
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
-    await Notifier.messageConfirm("您对采购记录有更改未保存，确认要取消编辑吗？");
+    await Notifier.messageConfirm('您对采购记录有更改未保存，确认要取消编辑吗？');
   }
   restore();
 };
@@ -93,7 +80,7 @@ const cancelEdit = async () => {
 const saveAll = async () => {
   try {
     loading.startLoading();
-    const {deleted, changed} = getChangedItems();
+    const { deleted, changed } = getChangedItems();
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
@@ -105,11 +92,11 @@ const saveAll = async () => {
       XEUtils.merge(changed!, saved);
     }
 
-    emits("saved");
+    emits('saved');
     merge();
-    Notifier.messageSuccess("采购记录已保存");
+    Notifier.messageSuccess('采购记录已保存');
   } catch (e) {
-    Notifier.messageError("保存失败: " + (e as Error).message);
+    Notifier.messageError('保存失败: ' + (e as Error).message);
   } finally {
     loading.finishLoading();
   }
@@ -132,7 +119,7 @@ const handleRowDblClick = (row: EditableItem<MaterialDevRecordDto>) => {
   }
 };
 
-const getRowClass = ({row}: { row: EditableItem<MaterialDevRecordDto> }) => {
-  return row.isDeleted ? "text-gray-300 line-through" : "";
+const getRowClass = ({ row }: { row: EditableItem<MaterialDevRecordDto> }) => {
+  return row.isDeleted ? 'text-gray-300 line-through' : '';
 };
 </script>

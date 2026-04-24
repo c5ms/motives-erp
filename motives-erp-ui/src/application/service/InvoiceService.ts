@@ -1,5 +1,5 @@
-import type {InvoiceDto} from "@/application/model/dto/InvoiceDto.ts";
-import InvoiceStatus from "@/application/model/enums/InvoiceStatus.ts";
+import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
+import InvoiceStatus from '@/application/model/enums/InvoiceStatus.ts';
 
 const InvoiceService = {
   isDraft(row?: InvoiceDto | null) {

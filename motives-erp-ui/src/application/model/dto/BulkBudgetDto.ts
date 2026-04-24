@@ -9,6 +9,7 @@ export interface BulkBudgetDto {
   createAt?: string;
   updateAt?: string;
   no?: string;
+  bulkOrderId?: number;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   styleId?: number;

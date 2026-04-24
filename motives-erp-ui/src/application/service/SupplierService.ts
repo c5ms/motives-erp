@@ -1,12 +1,9 @@
-import type { SupplierDto } from "@/application/model/dto/SupplierDto"
-import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
+import type { SupplierDto } from '@/application/model/dto/SupplierDto';
+import PartnerStatus from '@/application/model/enums/PartnerStatus.ts';
+import { allTrue, isExisting, isStatusEqual } from '@/framework/util/Checks.ts';
 
 function canDelete(supplier: SupplierDto) {
-  return allTrue([
-    isExisting(supplier.id),
-    isStatusEqual(supplier.status, PartnerStatus.DRAFT)
-  ]);
+  return allTrue([isExisting(supplier.id), isStatusEqual(supplier.status, PartnerStatus.DRAFT)]);
 }
 
 function canEdit(supplier: SupplierDto) {
@@ -14,24 +11,15 @@ function canEdit(supplier: SupplierDto) {
 }
 
 function canDisable(supplier: SupplierDto) {
-  return allTrue([
-    isExisting(supplier.id),
-    isStatusEqual(supplier.status, PartnerStatus.ENABLED)
-  ]);
+  return allTrue([isExisting(supplier.id), isStatusEqual(supplier.status, PartnerStatus.ENABLED)]);
 }
 
 function canEnable(supplier: SupplierDto) {
-  return allTrue([
-    isExisting(supplier.id),
-    isStatusEqual(supplier.status, PartnerStatus.DISABLED)
-  ]);
+  return allTrue([isExisting(supplier.id), isStatusEqual(supplier.status, PartnerStatus.DISABLED)]);
 }
 
 function canSubmit(supplier: SupplierDto) {
-  return allTrue([
-    isExisting(supplier.id),
-    isStatusEqual(supplier.status, PartnerStatus.DRAFT)
-  ]);
+  return allTrue([isExisting(supplier.id), isStatusEqual(supplier.status, PartnerStatus.DRAFT)]);
 }
 
 export default {

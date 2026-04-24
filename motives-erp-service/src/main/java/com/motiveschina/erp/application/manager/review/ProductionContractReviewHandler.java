@@ -11,11 +11,7 @@ import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
-import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -23,7 +19,6 @@ import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.RoundingMode;
@@ -59,7 +54,7 @@ public class ProductionContractReviewHandler
 
     @Override
     public boolean supports(DingApproval approval) {
-       return StrUtil.equals(approval.getBasicInfo().getNo().getType(), DomainConstants.BIZ_PRODUCTION_CONTRACT);
+        return StrUtil.equals(approval.getBasicInfo().getNo().getType(), DomainConstants.BIZ_PRODUCTION_CONTRACT);
     }
 
     @Override

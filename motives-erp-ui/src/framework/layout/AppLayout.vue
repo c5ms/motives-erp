@@ -2,73 +2,63 @@
   <div class="top-menu-bar-layout">
     <div class="top-menu-bar">
       <div class="top-menu-bar-extra">
-        <slot name="menuHeader"/>
+        <slot name="menuHeader" />
       </div>
       <div class="top-menu-bar-content">
-        <div v-for="(group, groupIndex) in menus"
-             :key="group.label"
-             class="top-menu-bar-group"
-             @mouseenter="handleGroupEnter(groupIndex)"
-             @mouseleave="handleGroupLeave(groupIndex)">
+        <div v-for="(group, groupIndex) in menus" :key="group.label" class="top-menu-bar-group" @mouseenter="handleGroupEnter(groupIndex)" @mouseleave="handleGroupLeave(groupIndex)">
           <div class="top-menu-bar-item">
-            <app-icon v-if="group.icon" :icon="group.icon" class="mr-1"/>
+            <app-icon v-if="group.icon" :icon="group.icon" class="mr-1" />
             <span>{{ group.label }}</span>
           </div>
-          <div v-if="hoveredGroupIndex === groupIndex && group.children"
-               class="top-menu-bar-dropdown"
-               @mouseenter="handleGroupEnter(groupIndex)"
-               @mouseleave="handleGroupLeave(groupIndex)">
-            <div v-for="menu in group.children" :key="menu.name || menu.path"
-                 class="top-menu-bar-dropdown-item"
-                 :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden,'is-active': route.name === menu.name  }"
-                 @click="handleMenuClick(menu)"
-                 @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)">
-              <app-icon :icon="Link" class="mr-2"/>
+          <div v-if="hoveredGroupIndex === groupIndex && group.children" class="top-menu-bar-dropdown" @mouseenter="handleGroupEnter(groupIndex)" @mouseleave="handleGroupLeave(groupIndex)">
+            <div
+              v-for="menu in group.children"
+              :key="menu.name || menu.path"
+              class="top-menu-bar-dropdown-item"
+              :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden, 'is-active': route.name === menu.name }"
+              @click="handleMenuClick(menu)"
+              @mousedown.ctrl.stop.prevent="handleOpenMenuInNewTab(menu)"
+            >
+              <app-icon :icon="Link" class="mr-2" />
               <span class="flex-1">{{ menu.label }}</span>
-              <span v-if="menu.isForbidden" class="text-xs text-gray-400 ">未授权</span>
-              <span v-else-if="menu.isDeveloping" class="text-xs text-gray-400 ">开发中</span>
-              <el-button
-                link
-                type="primary"
-                class="top-menu-bar-dropdown-item-icon"
-                @click.stop="handleOpenMenuInNewTab(menu)"
-                title="在新标签页中打开">
-                <app-icon :icon="Share" size="0.9em"/>
+              <span v-if="menu.isForbidden" class="text-xs text-gray-400">未授权</span>
+              <span v-else-if="menu.isDeveloping" class="text-xs text-gray-400">开发中</span>
+              <el-button link type="primary" class="top-menu-bar-dropdown-item-icon" @click.stop="handleOpenMenuInNewTab(menu)" title="在新标签页中打开">
+                <app-icon :icon="Share" size="0.9em" />
               </el-button>
             </div>
           </div>
         </div>
       </div>
       <div class="top-menu-bar-extra">
-        <slot name="menuUser"/>
+        <slot name="menuUser" />
       </div>
     </div>
     <div class="top-menu-bar-body">
-      <router-view v-slot="{ Component }" v-if="!isRefreshing  && !isForbidden" :key="route.name">
-        <component :is="Component"/>
+      <router-view v-slot="{ Component }" v-if="!isRefreshing && !isForbidden" :key="route.name">
+        <component :is="Component" />
       </router-view>
-      <el-result icon="warning" v-if="isForbidden" title="未授权" sub-title="您无权访问">
-      </el-result>
+      <el-result icon="warning" v-if="isForbidden" title="未授权" sub-title="您无权访问"></el-result>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {computed, nextTick, provide, ref, watch} from "vue";
-import AppIcon from "@/framework/component/AppIcon.vue";
-import {useRoute, useRouter} from "vue-router";
-import {Link, Paperclip, Share} from "@element-plus/icons-vue";
-import type Menu from "@/framework/util/Menu.ts";
-import type {UserDetails} from "@/framework/util/Security.ts";
+import { computed, nextTick, provide, ref, watch } from 'vue';
+import AppIcon from '@/framework/component/AppIcon.vue';
+import { useRoute, useRouter } from 'vue-router';
+import { Link, Paperclip, Share } from '@element-plus/icons-vue';
+import type Menu from '@/framework/util/Menu.ts';
 
 const router = useRouter();
 const route = useRoute();
 
-
-withDefaults(defineProps<{
-  menus: Array<Menu>,
-  userDetails: UserDetails,
-}>(), {});
+withDefaults(
+  defineProps<{
+    menus: Array<Menu>;
+  }>(),
+  {},
+);
 
 const hoveredGroupIndex = ref<number | null>(null);
 const isRefreshing = ref(false);
@@ -119,12 +109,12 @@ const handleMenuClick = (menu: Menu) => {
   if (menu.isForbidden) return;
 
   if (menu.name && router.hasRoute(menu.name)) {
-    router.push({name: menu.name});
+    router.push({ name: menu.name });
   } else if (menu.path) {
     router.push(menu.path);
   }
   // 清除所有定时器并立即关闭
-  closeTimers.forEach((timer) => {
+  closeTimers.forEach(timer => {
     clearTimeout(timer);
   });
   closeTimers.clear();
@@ -137,7 +127,7 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   let url = '';
   if (menu.name && router.hasRoute(menu.name)) {
     // 使用路由名称构建 URL
-    const route = router.resolve({name: menu.name});
+    const route = router.resolve({ name: menu.name });
     url = route.href;
   } else if (menu.path) {
     url = menu.path;
@@ -158,10 +148,8 @@ window.document.body.addEventListener('refresh_app_page', () => {
   isRefreshing.value = true;
   nextTick(() => {
     isRefreshing.value = false;
-  })
-})
-
-
+  });
+});
 </script>
 
 <style>
@@ -172,11 +160,11 @@ window.document.body.addEventListener('refresh_app_page', () => {
 }
 
 .top-menu-bar {
-  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2 ;
+  @apply bg-gray-900 text-white h-10 flex items-center justify-between px-2;
 }
 
 .top-menu-bar-content {
-  @apply flex items-center  flex-1 ;
+  @apply flex items-center  flex-1;
 }
 
 .top-menu-bar-group {
@@ -224,6 +212,4 @@ window.document.body.addEventListener('refresh_app_page', () => {
 .top-menu-bar-body {
   @apply h-full box-border grow flex flex-col relative overflow-auto;
 }
-
-
 </style>

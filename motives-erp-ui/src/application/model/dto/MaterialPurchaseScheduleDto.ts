@@ -6,6 +6,7 @@ import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialP
 import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { MaterialPurchaseContractFeeDto } from '@/application/model/dto/MaterialPurchaseContractFeeDto.ts';
 
 export interface MaterialPurchaseScheduleDto {
   id?: number;
@@ -24,7 +25,6 @@ export interface MaterialPurchaseScheduleDto {
   style?: Partial<StyleDto>;
   purchaseQuantity?: number;
   effectiveQty?: number;
-  shippedQty?: number;
   unitPrice?: number;
   currency?: string;
   purchaseAmount?: number;
@@ -35,6 +35,8 @@ export interface MaterialPurchaseScheduleDto {
   totalAmountWithTax?: number;
   contractTotalAmount?: number;
   taxAmount?: number;
+  totalAmount?: number;
+  fees?: Array<MaterialPurchaseContractFeeDto>;
   purchasePositionId?: number;
   purchaseRole?: Partial<PurchasePositionDto>;
 }

@@ -56,7 +56,7 @@
                         style="width: 100px"
                         @change="handleItemAmountChange(parentRow, itemRow)"
                       />
-                      <span v-else>{{ appGridFormatter.money()(null, null, itemRow.counterpartAmount) }}</span>
+                      <span v-else>{{ utils.formatter.money(itemRow.counterpartAmount ?? 0) }}</span>
                     </template>
                   </el-table-column>
                   <el-table-column label="已开票金额" align="right" width="100">
@@ -91,7 +91,7 @@
           </el-table-column>
           <el-table-column label="款式" min-width="100">
             <template #default="{ row }">
-              {{ row.style?.code || '' }}
+              {{ row.style?.styleNo || '' }}
             </template>
           </el-table-column>
           <el-table-column label="出货工厂" min-width="100">

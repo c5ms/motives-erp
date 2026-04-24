@@ -58,18 +58,10 @@ public class LedgerManager {
     /**
      * 创建结算台账并同步出运台账
      * <p>
-     * 场景：采购结算生效后，为每条收料明细创建台账 <br>
-     * 流程：
-     * 1. 遍历收料明细 → 过滤有效结算数量 → 创建台账 → 入库登记 → 保存
-     * 2. 查找同一合同下同一物料的出运台账 → 同步出账记录
+     * 场景：采购结算生效后，为每条收料明细创建台账
+     * <br>
+     * 流程：遍历收料明细 → 过滤有效结算数量 → 创建台账 → 入库登记 → 同步出运台账
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>采购结算台账入库方向（IN），业务类型 SETTLEMENT</li>
-     *   <li>同一合同下同一物料如存在出运台账，采购结算台账需添加出账记录</li>
-     *   <li>出账数量 = 出运台账的入账数量，出账金额 = 出运台账的入账金额</li>
-     * </ul>
      */
     public void createLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
         AssertionUtils.must(settlement != null, "结算单不能为空");
@@ -77,12 +69,14 @@ public class LedgerManager {
 
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
+                // 规则：结算数量 > 0 才创建台账
                 if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(item.getSettledQty()), BigDecimal.ZERO)) {
                     continue;
                 }
 
                 var ledger = new MaterialLedger();
                 ledger.syncFromReceiptItem(item);
+                // 公式：inAmount = settledQty × invoiceUnitPrice
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
                 ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
                 ledgerRepository.save(ledger);
@@ -95,8 +89,9 @@ public class LedgerManager {
     /**
      * 撤销结算台账
      * <p>
-     * 场景：采购结算撤销后，删除台账 <br>
-     * 前置条件：台账无出库记录（已消耗物料不可撤销）
+     * 场景：采购结算撤销后，删除台账
+     * <br>
+     * 流程：遍历收料明细 → 查找台账 → 校验无出库记录 → 删除台账
      * </p>
      */
     public void deleteLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
@@ -105,6 +100,7 @@ public class LedgerManager {
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
                 ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(ledger -> {
+                    // 规则：台账无出库记录才可撤销（已消耗物料不可撤销）
                     AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO),
                         "台账已有出库记录，无法撤销");
                     ledgerRepository.delete(ledger);
@@ -118,22 +114,16 @@ public class LedgerManager {
     /**
      * 创建物料出口出运台账并同步采购结算台账
      * <p>
-     * 场景：出运订舱提交（DRAFT → PENDING），货物类型为 MATERIAL，报关类型为 EXPORT <br>
-     * 流程：
-     * 1. 获取出运委托 → 获取物料出运明细 → 创建台账 → 入库登记 → 保存
-     * 2. 查找同一合同下同一物料的采购结算台账 → 同步出账记录
+     * 场景：出运订舱提交（DRAFT → PENDING），货物类型为 MATERIAL，报关类型为 EXPORT
+     * <br>
+     * 流程：获取出运委托 → 获取物料出运明细 → 创建台账 → 入库登记 → 同步采购结算台账
      * </p>
-     *
-     * <h3>业务规则</h3>
-     * <ul>
-     *   <li>出运台账入库方向（IN），业务类型 SHIPMENT</li>
-     *   <li>同一合同下同一物料如存在采购结算台账，采购结算台账需添加出账记录</li>
-     *   <li>出账数量 = 出运数量，出账金额 = 出运金额</li>
-     * </ul>
      */
     public void createLedgersForExport(DeliveryBooking booking) {
         AssertionUtils.must(booking != null, "出运订舱不能为空");
+        // 规则：货物类型必须为物料
         AssertionUtils.must(booking.getGoodType() == DeliveryGoodType.MATERIAL, "货物类型必须为物料");
+        // 规则：报关类型必须为出口
         AssertionUtils.must(booking.getTradeMode() == DeliveryTradeMode.EXPORT, "报关类型必须为出口");
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
@@ -196,11 +186,9 @@ public class LedgerManager {
     /**
      * 删除物料出口出运台账
      * <p>
-     * 场景：出运订舱撤回（从 EFFECTIVE 状态撤回到 DRAFT） <br>
-     * 流程：
-     * 1. 根据出运订舱ID获取所有出运台账，提取 materialShipmentId 列表
-     * 2. 查找采购结算台账上与这些 materialShipmentId 关联的出账记录，删除并重新计算余额
-     * 3. 删除出运台账本身
+     * 场景：出运订舱撤回（从 EFFECTIVE 状态撤回到 DRAFT）
+     * <br>
+     * 流程：获取出运台账 → 删除采购结算台账上的出账记录 → 删除出运台账
      * </p>
      */
     public void deleteLedgersForExport(DeliveryBooking booking) {
@@ -237,9 +225,7 @@ public class LedgerManager {
      * <p>
      * 场景：采购结算生效后，查找同一合同下同一物料的出运台账
      * <br>
-     * 规则：如有出运台账，采购结算台账添加出账记录
-     * <br>
-     * 数量=出运台账入账数量，金额=出运数量×采购结算台账入账单价（保持与入账金额一致，避免负数余额）
+     * 流程：查找出运台账 → 计算出账数量和金额 → 添加出账记录
      * </p>
      */
     private void syncShipmentLedgerToSettlementLedger(MaterialLedger settlementLedger, LocalDate businessDate) {
@@ -254,11 +240,13 @@ public class LedgerManager {
 
         for (var shipmentLedger : shipmentLedgers) {
             var shipmentInQty = shipmentLedger.getInQty();
+            // 规则：出运台账入账数量 > 0 才同步
             if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(shipmentInQty), BigDecimal.ZERO)) {
                 continue;
             }
 
             var unitPrice = settlementLedger.getInvoiceUnitPrice();
+            // 公式：outAmount = shipmentInQty × invoiceUnitPrice（保持与入账金额一致，避免负数余额）
             var outAmount = NumberUtil.mul(shipmentInQty, NumberUtil.nullToZero(unitPrice));
 
             settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentInQty, outAmount,
@@ -272,9 +260,7 @@ public class LedgerManager {
      * <p>
      * 场景：出运提交后，查找同一合同下同一物料的采购结算台账
      * <br>
-     * 规则：如有采购结算台账，采购结算台账添加出账记录
-     * <br>
-     * 数量=出运数量，金额=出运数量×采购结算台账入账单价（保持与入账金额一致，避免负数余额）
+     * 流程：查找采购结算台账 → 计算出账数量和金额 → 添加出账记录
      * </p>
      */
     private void syncShipmentLedgerToSettlementLedger(MaterialPurchaseShipment shipment, LocalDate businessDate) {
@@ -288,12 +274,14 @@ public class LedgerManager {
             contract.getId(), material.getId());
 
         var shipmentQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+        // 规则：出运数量 > 0 才同步
         if (NumberUtil.isLessOrEqual(shipmentQty, BigDecimal.ZERO)) {
             return;
         }
 
         for (var settlementLedger : settlementLedgers) {
             var unitPrice = settlementLedger.getInvoiceUnitPrice();
+            // 公式：outAmount = shipmentQty × invoiceUnitPrice（保持与入账金额一致，避免负数余额）
             var outAmount = NumberUtil.mul(shipmentQty, NumberUtil.nullToZero(unitPrice));
             settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentQty, outAmount,
                 businessDate, shipment.getId());

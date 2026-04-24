@@ -2,19 +2,13 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
-import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
-import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
+import com.motiveschina.erp.domain.material.purchase.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -46,7 +40,6 @@ public class PurchaseManager {
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final VasBomRepository vasBomRepository;
     private final VasBomItemRepository vasBomItemRepository;
 
     // ==================== 采购合同 ====================
@@ -125,28 +118,30 @@ public class PurchaseManager {
         }
     }
 
-    /**
-     * 业务效果：
-     * 场景	    需求量	采购量	            调拨量	旧结果	    新结果
-     * 场景1	    1000	200（生效合同）	    0	    已采购 ❌	待采购 ✅
-     * 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
-     * 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
-     */
+
+     // 业务效果：
+     // 场景	        需求量	采购量	            调拨量	旧结果	    新结果
+     // 场景1	    1000	200（生效合同）	    0	    已采购 ❌	待采购 ✅
+     // 场景2	    1000	1000（生效合同）	    0	    已采购 ✅	已采购 ✅
+     // 场景3	    1000	500	                500	    待采购 ❌	已采购 ✅
     /**
      * 判断采购是否完成
      * <p>
-     * 只有合同生效的采购计划才计入完成数量
+     * 场景：采购计划变更时，判断物料需求是否采购完成
+     * <br>
+     * 流程：计算需求量 → 计算生效采购量 → 计算调拨量 → 判断是否完成
      * </p>
      */
     private boolean isPurchaseCompleted(MaterialRequest request) {
         var demandQty = request.getQuantity().getDemandQty();
         var transferQty = request.getQuantity().getTransferQty();
 
+        // 规则：需求量 > 0 才判断采购完成
         if (demandQty == null || !NumberUtil.isGreater(demandQty, BigDecimal.ZERO)) {
             return false;
         }
 
-        // 只计算合同生效的采购计划数量
+        // 规则：只有合同生效的采购计划才计入完成数量
         var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
         var effectivePurchaseQty = allPurchaseSchedules.stream()
             .filter(p -> p.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE)
@@ -154,11 +149,13 @@ public class PurchaseManager {
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // 公式：totalQty = effectivePurchaseQty + transferQty
         var totalQty = NumberUtil.add(
             effectivePurchaseQty,
             transferQty != null ? transferQty : BigDecimal.ZERO
         );
 
+        // 规则：totalQty >= demandQty 视为采购完成
         return NumberUtil.isGreaterOrEqual(totalQty, demandQty);
     }
 
@@ -287,12 +284,15 @@ public class PurchaseManager {
 
     /**
      * 创建采购计划并同步物料需求
-     * 1. 校验物料需求是否有效
-     * 2. 保存采购计划
-     * 3. 更新物料需求数量
+     * <p>
+     * 场景：创建采购计划时，同步物料需求数量
+     * <br>
+     * 流程：校验物料需求有效 → 保存采购计划 → 更新物料需求数量
+     * </p>
      */
     public void createSchedule(MaterialPurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
+        // 规则：物料需求有效才允许创建采购计划
         if (!request.isEffective()) {
             throw BusinessException.of("物料采购需求已作废，不允许创建采购计划");
         }
@@ -304,10 +304,11 @@ public class PurchaseManager {
 
     /**
      * 删除采购计划并同步物料需求
-     * 1. 删除采购计划
-     * 2. 更新物料需求数量
-     * 3. 清理无效的物料需求
-     * 4. 同步采购完成状态
+     * <p>
+     * 场景：删除采购计划时，同步物料需求数量和状态
+     * <br>
+     * 流程：删除采购计划 → 更新物料需求数量 → 清理无效需求 → 同步采购完成状态
+     * </p>
      */
     public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
@@ -318,6 +319,7 @@ public class PurchaseManager {
         request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
 
+        // 规则：需求为空时，已采购清空明细保留记录，未采购直接删除
         if (request.isEmpty()) {
             if (!request.isNew()) {
                 if (request.hasPurchaseAny()) {
@@ -341,15 +343,18 @@ public class PurchaseManager {
 
     /**
      * 标记物料需求采购完成，联动更新大货物料/BOM 进度
-     * 1. 更新需求状态为采购完成
-     * 2. 检查并更新大货物料进度
-     * 3. 更新大货 BOM 采购进度
+     * <p>
+     * 场景：采购完成时，更新物料需求状态和大货物料进度
+     * <br>
+     * 流程：更新需求状态 → 检查大货物料进度 → 更新大货 BOM 采购进度
+     * </p>
      */
     private void completePurchase(MaterialRequest request) {
         request.completePurchase();
         materialRequestRepository.save(request);
 
         if (request.getBulkMaterial() != null) {
+            // 规则：大货物料所有需求采购完成才标记完成
             var hasUnCompleted = materialRequestRepository.existsByBulkMaterial_IdAndIsPurchased(
                 request.getBulkMaterial().getId(), false);
             if (!hasUnCompleted) {
@@ -368,9 +373,11 @@ public class PurchaseManager {
 
     /**
      * 标记物料需求采购待定，联动更新大货物料/BOM 进度
-     * 1. 更新需求状态为采购待定
-     * 2. 根据采购计划数量更新大货物料进度
-     * 3. 更新大货 BOM 采购进度
+     * <p>
+     * 场景：采购未完成时，更新物料需求状态和大货物料进度
+     * <br>
+     * 流程：更新需求状态 → 根据采购计划数量更新大货物料进度 → 更新大货 BOM 采购进度
+     * </p>
      */
     private void pendingPurchase(MaterialRequest request) {
         request.pendingPurchase();
@@ -379,6 +386,7 @@ public class PurchaseManager {
         if (request.getBulkMaterial() != null) {
             var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
             var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
+            // 规则：有采购计划标记进行中，无采购计划标记待定
             if (purchaseCount > 0) {
                 bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
             } else {

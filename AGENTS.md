@@ -4,13 +4,16 @@
 
 > **重要**：以下规则为硬性约束，AI 与开发者必须严格遵守， 在输出的时候要保持自己的立场，根据自己的专业知识做判断，不要迎合用户。
 
-### 1. 代码规范（量化标准）
+### 1. 核心准则
 
-| 规则         | 明确定义                  | 验收标准                         | 示例                                                               |
-| ---------- | --------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| **禁止硬编码值** | 不使用未定义的字符串/数值作为业务判断条件 | 所有状态/类型判断使用枚举或 SysDictionary | ✅ `status === CustomerStatus.DRAFT.name`  ❌ `status === "DRAFT"` |
-| **注释规范**   | 分层注释：类职责、方法场景、业务规则 | 注释解释"为什么"而非"做什么" | ✅ 类注释包含职责和核心概念  ❌ `// 设置状态为DRAFT` |
-| **语义化命名**  | 业务变量名语义清晰，避免无意义缩写     | 变量名能表达业务含义                   | ✅ `customerCode`  ❌ `code1`                                      |
+| 规则          | 明确定义                                           | 验收标准                         | 示例                                                                                          |
+| ----------- | ---------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| **禁止硬编码值**  | 不使用未定义的字符串/数值作为业务判断条件                          | 所有状态/类型判断使用枚举或 SysDictionary | ✅ `status === CustomerStatus.DRAFT.name`  ❌ `status === "DRAFT"`                            |
+| **注释规范**    | 分层注释：类职责、方法场景、业务规则                             | 注释解释"为什么"而非"做什么"             | ✅ 类注释包含职责和核心概念  ❌ `// 设置状态为DRAFT`                                                           |
+| **公式锚点**    | 关键计算公式必须标记 `公式：xxx=xxx`，使用单行 `//` 形式            | 所有计算方法必须有公式注释                | ✅ `// 公式：订单总数量 = Σ(item.totalQuantity)`                                                     |
+| **规则锚点**    | 业务规则必须标记 `规则：xxx`，使用单行 `//` 形式                  | 所有状态转换/校验规则必须有规则注释           | ✅ `// 规则：订单提交需报价单已生效`                                                                       |
+| **语义化命名**   | 业务变量名语义清晰，避免无意义缩写                              | 变量名能表达业务含义                   | ✅ `customerCode`  ❌ `code1`                                                                 |
+| **禁止无意义换行** | 非链式调用场景禁止将逻辑上属于同一行的代码换行书写；方法入参少于 5 个禁止换行；不考虑行长 | 方法调用、方法签名、条件表达式等保持在一行        | ✅ `AssertionUtils.must(condition, "错误信息")`  ❌ `AssertionUtils.must(condition,\n    "错误信息")` |
 
 ### 2. 输出规范
 
@@ -139,22 +142,19 @@
 
 ***
 
-## 三、编译与测试命令
+## 三、代码完成检查清单
 
-### 前端命令
+> **重要**：每次写完代码必须执行以下检查，确保代码质量。
+>
+> <br />
 
-| 命令                  | 说明              | 执行目录           |
-| ------------------- | --------------- | -------------- |
-| `npm run dev`       | 启动开发服务器         | motives-erp-ui |
-| `npm run build`     | 构建生产版本          | motives-erp-ui |
-| `npm run typecheck` | TypeScript 类型检查 | motives-erp-ui |
+| 检查项  | 命令                  | 执行目录                | 说明                 |
+| ---- | ------------------- | ------------------- | ------------------ |
+| 后台检查 | `./mvnw test`       | motives-erp-service | **必须执行**，确保测试通过    |
+| 前台检查 | `npm run typecheck` | motives-erp-ui      | **必须执行**，确保类型正确    |
+| 注释完善 | <br />              | <br />              | 符合注释要求，关键规则和注释带有锚点 |
 
-### 后端命令
-
-| 命令                                               | 说明          | 执行时机                     | 执行目录                |
-| ------------------------------------------------ | ----------- | ------------------------ | ------------------- |
-| `./mvnw compile`                                 | 编译项目（不含测试） | 通常不需要执行       | motives-erp-service |
-| `./mvnw test`                                    | 运行单元测试（含编译） | **完成后端代码修改后必须执行**           | motives-erp-service |
+<br />
 
 ***
 
@@ -175,21 +175,22 @@
 
 ### 后端开发场景
 
-| 场景       | 文档                               | 说明                            |
-| -------- | -------------------------------- | ----------------------------- |
-| 创建实体     | `doc/backend/entity.md`          | 定义领域实体/字段映射/枚举定义              |
-| 业务用例     | `doc/backend/service.md`         | Service层开发/事务控制/权限校验          |
-| REST API | `doc/backend/controller.md`      | Controller层开发/参数校验/响应封装       |
-| 定义 Model | `doc/backend/model.md`           | DTO/VO/Query/Command/Action定义 |
-| DTO 转换   | `doc/backend/converter.md`       | 实体↔DTO转换/MapStruct使用          |
-| 跨模块协调    | `doc/backend/manager.md`         | Manager层开发/复杂业务流程协调           |
-| 查询接口     | `doc/backend/query.md`           | 动态查询构建/Specification规范        |
-| 注释规范     | `doc/backend/comment-conventions.md` | 分层注释规范和检查清单                |
-| 常见问题     | `doc/backend/common-patterns.md` | 事务控制/实体操作/常见错误                |
+| 场景       | 文档                                   | 说明                            |
+| -------- | ------------------------------------ | ----------------------------- |
+| 创建实体     | `doc/backend/entity.md`              | 定义领域实体/字段映射/枚举定义              |
+| 业务用例     | `doc/backend/service.md`             | Service层开发/事务控制/权限校验          |
+| REST API | `doc/backend/controller.md`          | Controller层开发/参数校验/响应封装       |
+| 定义 Model | `doc/backend/model.md`               | DTO/VO/Query/Command/Action定义 |
+| DTO 转换   | `doc/backend/converter.md`           | 实体↔DTO转换/MapStruct使用          |
+| 跨模块协调    | `doc/backend/manager.md`             | Manager层开发/复杂业务流程协调           |
+| 查询接口     | `doc/backend/query.md`               | 动态查询构建/Specification规范        |
+| 注释规范     | `doc/backend/comment-conventions.md` | 分层注释规范和检查清单                   |
+| 常见问题     | `doc/backend/common-patterns.md`     | 事务控制/实体操作/常见错误                |
 
 ***
 
 <!-- gitnexus:start -->
+
 # GitNexus — Code Intelligence
 
 This project is indexed by GitNexus as **motives-erp** (23696 symbols, 55855 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
@@ -199,7 +200,7 @@ This project is indexed by GitNexus as **motives-erp** (23696 symbols, 55855 rel
 ## Always Do
 
 - **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
+- **MUST run** **`gitnexus_detect_changes()`** **before committing** to verify your changes only affect expected symbols and execution flows.
 - **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
 - When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
 - When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
@@ -213,22 +214,22 @@ This project is indexed by GitNexus as **motives-erp** (23696 symbols, 55855 rel
 
 ## Resources
 
-| Resource | Use for |
-|----------|---------|
-| `gitnexus://repo/motives-erp/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/motives-erp/clusters` | All functional areas |
-| `gitnexus://repo/motives-erp/processes` | All execution flows |
-| `gitnexus://repo/motives-erp/process/{name}` | Step-by-step execution trace |
+| Resource                                     | Use for                                  |
+| -------------------------------------------- | ---------------------------------------- |
+| `gitnexus://repo/motives-erp/context`        | Codebase overview, check index freshness |
+| `gitnexus://repo/motives-erp/clusters`       | All functional areas                     |
+| `gitnexus://repo/motives-erp/processes`      | All execution flows                      |
+| `gitnexus://repo/motives-erp/process/{name}` | Step-by-step execution trace             |
 
 ## CLI
 
-| Task | Read this skill file |
-|------|---------------------|
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
-| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
-| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
-| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
-| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
+| Task                                         | Read this skill file                                        |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md`       |
+| Blast radius / "What breaks if I change X?"  | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?"             | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md`       |
+| Rename / extract / split / refactor          | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md`     |
+| Tools, resources, schema reference           | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md`           |
+| Index, status, clean, wiki CLI commands      | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md`             |
 
 <!-- gitnexus:end -->

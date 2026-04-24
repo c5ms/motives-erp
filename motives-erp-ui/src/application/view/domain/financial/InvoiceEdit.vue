@@ -134,13 +134,12 @@
       <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700 flex justify-between items-center">
         <span>使用情况</span>
         <span class="text-sm font-normal text-gray-500">
-          共 {{ usageCount }} 笔，合计 <span class="font-medium">{{ moneyCn(totalUsedAmount) }}</span>
+          共 {{ usageCount }} 笔，合计
+          <span class="font-medium">{{ moneyCn(totalUsedAmount) }}</span>
         </span>
       </div>
       <div class="p-4">
-        <div v-if="!editor.data.usageDetails?.length" class="text-center text-gray-400 py-6 text-sm">
-          暂无使用记录
-        </div>
+        <div v-if="!editor.data.usageDetails?.length" class="text-center text-gray-400 py-6 text-sm">暂无使用记录</div>
         <el-table v-else :data="editor.data.usageDetails" border size="small" max-height="200">
           <el-table-column label="结算单号" min-width="120">
             <template #default="{ row }">{{ row.settlementNo || '-' }}</template>
@@ -167,35 +166,27 @@
     <div class="border border-gray-200 mb-4">
       <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 font-medium text-gray-700">备注</div>
       <div class="p-4">
-        <el-input
-          v-model.trim="editor.data.remarks"
-          :disabled="!canEdit"
-          clearable
-          maxlength="500"
-          placeholder="请输入备注"
-          type="textarea"
-          :rows="2"
-          show-word-limit
-        />
+        <el-input v-model.trim="editor.data.remarks" :disabled="!canEdit" clearable maxlength="500" placeholder="请输入备注" type="textarea" :rows="2" show-word-limit />
       </div>
     </div>
 
     <!-- 文件信息 -->
     <div v-if="editor.data.fileName" class="text-sm text-gray-500 mb-4">
-      <span class="text-gray-700">源文件：</span>{{ editor.data.fileName }}
+      <span class="text-gray-700">源文件：</span>
+      {{ editor.data.fileName }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import type { UseDataEditor } from "@/framework/util/useDataEditor.ts";
-import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import { SystemConsts } from "@/application/common/SystemConsts";
-import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import utils from "@/framework/util/Utils.ts";
-import InvoiceService from "@/application/service/InvoiceService.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
+import { computed } from 'vue';
+import type { UseDataEditor } from '@/framework/util/useDataEditor.ts';
+import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import utils from '@/framework/util/Utils.ts';
+import InvoiceService from '@/application/service/InvoiceService.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{ editor: UseDataEditor<InvoiceDto> }>();
 
@@ -205,7 +196,7 @@ const canEdit = computed(() => InvoiceService.isDraft(props.editor.data));
 
 const surplusClass = computed(() => {
   const surplus = props.editor.data?.surplusAmount ?? 0;
-  return surplus <= 0 ? "text-green-600" : "text-orange-600";
+  return surplus <= 0 ? 'text-green-600' : 'text-orange-600';
 });
 
 const usageCount = computed(() => props.editor.data?.usageDetails?.length ?? 0);

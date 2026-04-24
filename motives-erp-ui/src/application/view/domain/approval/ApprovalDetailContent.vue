@@ -1,16 +1,16 @@
 <template>
   <app-panel :allow-maximize="true" title="审批内容">
     <div ref="containerRef" class="approval-content-container" @wheel.prevent="handleWheel">
-      <div :style="{transform: `scale(${scale})`, transformOrigin: 'top left'}" class="approval-content-wrapper">
+      <div :style="{ transform: `scale(${scale})`, transformOrigin: 'top left' }" class="approval-content-wrapper">
         <div v-if="detail.formComponentValues && Object.keys(detail.formComponentValues).length > 0">
-          <el-table :data="Object.entries(detail.formComponentValues).map(([key, value]) => ({key, value}))" border>
-            <el-table-column label="字段名称" prop="key" width="200"/>
+          <el-table :data="Object.entries(detail.formComponentValues).map(([key, value]) => ({ key, value }))" border>
+            <el-table-column label="字段名称" prop="key" width="200" />
             <el-table-column label="字段内容" min-width="300" prop="value">
-              <template #default="{row}">
+              <template #default="{ row }">
                 <div v-if="isMultiLineText(row.value) && parseTableData(row.value).length > 0">
                   <el-table :data="parseTableData(row.value)" border size="small">
                     <el-table-column v-for="(col, index) in getTableColumns(parseTableData(row.value))" :key="index" :label="col" :prop="col" min-width="130">
-                      <template #default="{row: tableRow}">
+                      <template #default="{ row: tableRow }">
                         <span class="whitespace-pre-wrap break-words">{{ tableRow[col] || '' }}</span>
                       </template>
                     </el-table-column>
@@ -19,7 +19,7 @@
                 <span v-else-if="row.key === '多选框'">
                   <pre class="whitespace-pre-wrap m-0 break-words">{{ formatJsonValue(row.value) }}</pre>
                 </span>
-                <span v-else class="whitespace-pre-wrap break-words">{{ (row.value === null || row.value === undefined || row.value === 'null') ? '' : row.value }}</span>
+                <span v-else class="whitespace-pre-wrap break-words">{{ row.value === null || row.value === undefined || row.value === 'null' ? '' : row.value }}</span>
               </template>
             </el-table-column>
           </el-table>
@@ -31,9 +31,9 @@
 </template>
 
 <script lang="ts" setup>
-import {ref} from "vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type {DingApprovalDetailDto} from "@/application/model/dto/DingApprovalDetailDto"
+import { ref } from 'vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
 
 const props = defineProps<{
   detail: DingApprovalDetailDto;
@@ -88,10 +88,13 @@ const parseTableData = (value: any): any[] => {
   if (lines.length < 2) return [];
 
   const firstLine = lines[0];
-  const separator = firstLine.includes('\t') ? '\t' : (firstLine.includes(',') ? ',' : null);
+  const separator = firstLine.includes('\t') ? '\t' : firstLine.includes(',') ? ',' : null;
   if (!separator) return [];
 
-  const headers = firstLine.split(separator).map(h => h.trim()).filter(h => h);
+  const headers = firstLine
+    .split(separator)
+    .map(h => h.trim())
+    .filter(h => h);
   if (headers.length < 2) return [];
 
   const data = [];

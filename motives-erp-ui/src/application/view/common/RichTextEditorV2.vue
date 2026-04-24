@@ -1,45 +1,39 @@
 <script lang="ts" setup>
-import {ref} from 'vue'
-import {QuillEditor} from '@vueup/vue-quill'
+import { ref } from 'vue';
+import { QuillEditor } from '@vueup/vue-quill';
 
 const model = defineModel<string>({
-  default: ''
-})
+  default: '',
+});
 
-const quillEditor = ref<InstanceType<typeof QuillEditor>>()
+const quillEditor = ref<InstanceType<typeof QuillEditor>>();
 
 const toolbarOptions = [
-  [{'header': [1, 2, 3, 4, 5, 6, false]}],
-  [{'font': []}],
-  [{'size': ['small', false, 'large', 'huge']}],
+  [{ header: [1, 2, 3, 4, 5, 6, false] }],
+  [{ font: [] }],
+  [{ size: ['small', false, 'large', 'huge'] }],
   ['bold', 'italic', 'underline', 'strike'],
-  [{'color': []}, {'background': []}],
-  [{'script': 'sub'}, {'script': 'super'}],
-  [{'list': 'ordered'}, {'list': 'bullet'}],
-  [{'indent': '-1'}, {'indent': '+1'}],
-  [{'direction': 'rtl'}],
-  [{'align': []}],
+  [{ color: [] }, { background: [] }],
+  [{ script: 'sub' }, { script: 'super' }],
+  [{ list: 'ordered' }, { list: 'bullet' }],
+  [{ indent: '-1' }, { indent: '+1' }],
+  [{ direction: 'rtl' }],
+  [{ align: [] }],
   ['link'],
-  ['clean']
-]
+  ['clean'],
+];
 
 const editorOptions = {
   theme: 'snow',
   placeholder: '请输入内容...',
   modules: {
     toolbar: toolbarOptions,
-  }
-}
+  },
+};
 </script>
 
 <template>
-  <QuillEditor
-    ref="quillEditor"
-    v-model:content="model"
-    :options="editorOptions"
-    class="grow overflow-auto custom-quill-editor"
-    content-type="html"
-  />
+  <QuillEditor ref="quillEditor" v-model:content="model" :options="editorOptions" class="grow overflow-auto custom-quill-editor" content-type="html" />
 </template>
 
 <style>

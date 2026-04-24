@@ -11,6 +11,7 @@ export interface ProductionScheduleDto {
   id?: number;
   $action?: {
     schedule: boolean;
+    submit?: boolean;
     createMaterialReturn: boolean;
     cancelSchedule: boolean;
     report: boolean;
@@ -29,7 +30,7 @@ export interface ProductionScheduleDto {
   producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;
-  contractNo?:string;
+  contractNo?: string;
   actualCuttingDate?: string;
   materialReadyDate?: string;
   materialReleaseDate?: string;
@@ -47,6 +48,9 @@ export interface ProductionScheduleDto {
   extraAmount?: number;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
+  teamSize?: number;
+  teamOutput?: number;
+  perCapitaOutput?: number;
   /** 排产明细（按订单条目） */
   items?: Array<ProductionScheduleItemDto>;
 }

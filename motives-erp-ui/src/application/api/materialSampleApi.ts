@@ -1,12 +1,12 @@
-import client from "@/framework/util/apiClient.ts";
-import type { MaterialSampleOrderQuery } from "@/application/model/query/MaterialSampleOrderQuery"
-import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
-import type { MaterialDevOrderItemDto } from "@/application/model/dto/MaterialDevOrderItemDto"
-import type {PageQuery, PageResult} from "@/framework/util/Query.ts";
+import client from '@/framework/util/apiClient.ts';
+import type { MaterialSampleOrderQuery } from '@/application/model/query/MaterialSampleOrderQuery';
+import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
+import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialSampleApi = {
   query(params: MaterialSampleOrderQuery, page: PageQuery) {
-    return client.get<PageResult<MaterialSampleOrderDto>>("materialSampleOrder.query", { ...params, ...page });
+    return client.get<PageResult<MaterialSampleOrderDto>>('materialSampleOrder.query', { ...params, ...page });
   },
 
   getById(id: number) {
@@ -14,7 +14,7 @@ const materialSampleApi = {
   },
 
   save(dto: MaterialSampleOrderDto) {
-    return client.post<MaterialSampleOrderDto>("materialSampleOrder.save", dto);
+    return client.post<MaterialSampleOrderDto>('materialSampleOrder.save', dto);
   },
 
   delete(id: number) {
@@ -33,8 +33,8 @@ const materialSampleApi = {
     return client.post<MaterialSampleOrderDto>(`materialSampleOrder.complete?id=${id}`);
   },
 
-  saveItems(orderId: number, items: MaterialDevOrderItemDto[]) {
-    return client.post<MaterialDevOrderItemDto[]>(`materialSampleOrder.saveItems?orderId=${orderId}`, items);
+  saveItems(orderId: number, items: MaterialDevRequirementDto[]) {
+    return client.post<MaterialDevRequirementDto[]>(`materialSampleOrder.saveItems?orderId=${orderId}`, items);
   },
 
   deleteItems(orderId: number, itemIds: number[]) {

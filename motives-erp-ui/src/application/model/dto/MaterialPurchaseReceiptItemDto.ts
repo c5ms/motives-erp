@@ -12,6 +12,17 @@ import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
 import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto.ts';
+import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto.ts';
+
+export interface MaterialPurchaseReceiptDistributionDto {
+  id?: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
+  receiptItemId?: number;
+  dispatchQty?: number;
+  remark?: string;
+}
 
 export interface MaterialPurchaseReceiptItemDto {
   id?: number;
@@ -21,6 +32,7 @@ export interface MaterialPurchaseReceiptItemDto {
   receiptId?: number;
   receiptNo?: string;
   receiptBatchDate?: string;
+  receiptStatus?: string;
   contractEntryId?: number;
   materialId?: number;
   material?: Partial<MaterialDto>;
@@ -65,6 +77,5 @@ export interface MaterialPurchaseReceiptItemDto {
   totalReceiveQty?: number;
   distributions?: Array<MaterialPurchaseReceiptDistributionDto>;
   batchDate?: string;
-  isShipped?: boolean;
   company?: Partial<CompanyDto>;
 }

@@ -1,8 +1,6 @@
-import type { OrderNo } from "../common/OrderNo";
-
 export interface MaterialPurchaseReceiptVo {
   id: number;
-  no: OrderNo;
+  no: string;
   batchDate: string;
   materialCategory: string;
   contractId: number;

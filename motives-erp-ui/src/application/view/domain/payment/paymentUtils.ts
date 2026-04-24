@@ -11,13 +11,10 @@ export function roundMoneyAmount(n: number): number {
   return Math.round(Number(n) * 100) / 100;
 }
 
-export function netPayableBySettlementIdForContract(
-  settlements: ReadonlyArray<{ id?: number; totalAmount?: number }>,
-  contractOffsetTotal: number
-): Map<number, number> {
+export function netPayableBySettlementIdForContract(settlements: ReadonlyArray<{ id?: number; totalAmount?: number }>, contractOffsetTotal: number): Map<number, number> {
   const map = new Map<number, number>();
   const list = settlements
-    .filter((s) => s.id != null)
+    .filter(s => s.id != null)
     .slice()
     .sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
   const gross = list.reduce((a, s) => a + roundMoneyAmount(Number(s.totalAmount ?? 0)), 0);

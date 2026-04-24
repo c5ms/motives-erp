@@ -1,4 +1,4 @@
-import type { BulkShipmentCostDto } from "@/application/model/dto/BulkShipmentCostDto";
+import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto';
 
 export class BulkShipmentCostService {
   static canSchedule(cost: BulkShipmentCostDto) {

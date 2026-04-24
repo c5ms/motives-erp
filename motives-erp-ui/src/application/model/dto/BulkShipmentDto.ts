@@ -8,6 +8,7 @@ import type { ProductionScheduleDto } from '@/application/model/dto/ProductionSc
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
+import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
@@ -127,4 +128,6 @@ export interface BulkShipmentDto {
   quotedGp?: number;
   /** 预算GP（来自预算明细） */
   budgetGp?: number;
+  /** 出货明细 */
+  items?: Array<BulkShipmentItemDto>;
 }

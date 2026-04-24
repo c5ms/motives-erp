@@ -1,9 +1,9 @@
-import type { BulkOrderDto } from "@/application/model/dto/BulkOrderDto";
-import type { CustomerDto } from "@/application/model/dto/CustomerDto";
-import type { FactoryDto } from "@/application/model/dto/FactoryDto";
-import type { ProductionScheduleDto } from "@/application/model/dto/ProductionScheduleDto";
-import type { SasNptsEmlHeadDto } from "@/application/model/dto/SasNptsEmlHeadDto";
-import type { StyleDto } from "@/application/model/dto/StyleDto";
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
 
 export interface ProductionTransferDto {
   id?: number;

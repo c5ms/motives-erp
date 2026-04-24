@@ -35,6 +35,7 @@ export interface MaterialPurchaseReceiptDto {
   purpose?: string;
   receiver?: string;
   batchDate?: string;
+  receiveDate?: string;
   remark?: string;
   items?: Array<MaterialPurchaseReceiptItemDto>;
   deliveryInfos?: Array<DeliveryInfo>;

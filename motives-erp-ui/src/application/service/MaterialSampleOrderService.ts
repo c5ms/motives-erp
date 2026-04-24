@@ -1,12 +1,9 @@
-import type { MaterialSampleOrderDto } from "@/application/model/dto/MaterialSampleOrderDto"
-import { allTrue, anyTrue, isExisting, isStatusEqual } from "@/framework/util/Checks.ts";
-import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
+import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
+import { allTrue, anyTrue, isExisting, isStatusEqual } from '@/framework/util/Checks.ts';
+import MaterialSampleOrderStatus from '@/application/model/enums/MaterialSampleOrderStatus.ts';
 
 function canEdit(row: MaterialSampleOrderDto) {
-  return anyTrue([
-    !row?.id,
-    isStatusEqual(row?.status, MaterialSampleOrderStatus.DRAFT),
-  ]);
+  return anyTrue([!row?.id, isStatusEqual(row?.status, MaterialSampleOrderStatus.DRAFT)]);
 }
 
 function canDelete(row: MaterialSampleOrderDto) {
@@ -22,11 +19,11 @@ function canStart(row: MaterialSampleOrderDto) {
 }
 
 function canComplete(row: MaterialSampleOrderDto) {
-  return allTrue([isExisting(row?.id), isStatusEqual(row?.status, MaterialSampleOrderStatus.DEVELOPING)]);
+  return allTrue([isExisting(row?.id), isStatusEqual(row?.status, MaterialSampleOrderStatus.ONGOING)]);
 }
 
 function canHandle(row: MaterialSampleOrderDto) {
-  return isStatusEqual(row?.status, MaterialSampleOrderStatus.DEVELOPING);
+  return isStatusEqual(row?.status, MaterialSampleOrderStatus.ONGOING);
 }
 
 export default {
@@ -35,5 +32,5 @@ export default {
   canSubmit,
   canStart,
   canComplete,
-  canHandle ,
+  canHandle,
 };

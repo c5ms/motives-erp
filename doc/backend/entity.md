@@ -97,6 +97,22 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
 ## 4. 生命周期方法
 
+### 聚合原则（先原子，后汇总）
+
+| 原则 | 说明 |
+|------|------|
+| **原子数据先计算** | 子实体（如 Item）的数据先计算 |
+| **汇总数据后聚合** | 主实体（如 Order）从子实体汇总 |
+| **数据流向：细→粗** | SKU → 订单，明细 → 汇总 |
+
+**正确示例**：
+1. 先调用 `orderItem.updateScheduleProgress()`（SKU 维度计算）
+2. 再调用 `order.updateScheduleProgress()`（订单维度汇总）
+
+**反例（禁止）**：
+- 订单维度单独计算排产进度（不汇总 SKU）
+- 两套数据独立计算（可能导致不一致）
+
 ### 规则清单（必须遵守）
 
 | 规则 | 明确定义 | 代码示例 |

@@ -126,13 +126,13 @@
     <material-purchase-receipt-add-dialog
       ref="addDialogRef"
       :receipt-id="detail.data?.id"
-      :entry="addDialog.currentEntry"
+      :entry="addDialog.currentEntry ?? undefined"
       @success="handleAddSuccess"/>
 
     <material-prepare-receipt-dialog
       ref="prepareDialogRef"
       :receipt-id="detail.data?.id"
-      :entry="addDialog.currentEntry"
+      :entry="addDialog.currentEntry ?? undefined"
       @success="handleAddSuccess"/>
 
     <material-purchase-receipt-delivery-dialog

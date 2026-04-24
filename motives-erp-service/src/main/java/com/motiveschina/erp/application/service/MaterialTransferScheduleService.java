@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.MaterialTransferConverter;
-import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
-import com.motiveschina.erp.application.model.query.MaterialTransferQuery;
+import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
+import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.query.MaterialTransferScheduleQuery;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
@@ -11,6 +13,7 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -28,47 +31,40 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class MaterialTransferService {
+public class MaterialTransferScheduleService {
 
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final FactoryRepository factoryRepository;
     private final StyleRepository styleRepository;
 
-    private final MaterialTransferConverter materialTransferConverter;
+    private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
+    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
     private final StockRepository stockRepository;
     private final StockManager stockManager;
 
     @Transactional(readOnly = true)
-    public Page<MaterialTransferDto> query(MaterialTransferQuery query, Pageable pageable) {
+    public Page<MaterialTransferScheduleDto> query(MaterialTransferScheduleQuery query, Pageable pageable) {
         var spec = buildTransferSpec(query.getSupplierId(), query.getBulkOrderId(), query.getBulkOrderNo(),
-            query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId(), null);
-        return materialTransferScheduleRepository.findAll(spec, pageable).map(materialTransferConverter::toDto);
+            query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId(), query.getTransferStatus(), null);
+        return materialTransferScheduleRepository.findAll(spec, pageable).map(materialTransferScheduleConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialTransferDto> listByPlanId(Long planId) {
+    public List<MaterialTransferScheduleDto> listByPlanId(Long planId) {
         return materialTransferScheduleRepository.findByRequestId(planId).stream()
-            .map(materialTransferConverter::toDto)
+            .map(materialTransferScheduleConverter::toDto)
             .toList();
     }
 
-    /**
-     * 保存调拨计划。流程：同厂（调出=调入）则保存时立即完成调拨并扣减库存；
-     * 跨厂则仅保存为待入调拨单，需通过调拨单确认后扣减并完成。
-     */
     @Transactional(rollbackFor = Exception.class)
-    public MaterialTransferDto saveTransfer(Long planId, MaterialTransferDto dto) {
+    public MaterialTransferScheduleDto saveSchedule(Long planId, MaterialTransferScheduleDto dto) {
         AssertionUtils.must(dto.getStockId() != null, "请选择库存（v2）进行调拨");
         return saveTransferFromStock(planId, dto);
     }
 
-    /**
-     * 使用库存 v2（Stock）创建/更新调拨计划。
-     * 同厂（调出工厂=收料工厂）：保存时立即扣减源库存并置为已收料；
-     * 跨厂：仅保存为待入调拨单，由调拨单确认后扣减并完成。
-     */
-    private MaterialTransferDto saveTransferFromStock(Long planId, MaterialTransferDto dto) {
+    private MaterialTransferScheduleDto saveTransferFromStock(Long planId, MaterialTransferScheduleDto dto) {
         var plan = materialRequestRepository.require(planId);
         Stock stock = stockRepository.require(dto.getStockId());
         var material = stock.getMaterial();
@@ -97,28 +93,20 @@ public class MaterialTransferService {
         request.updateTransferQuantity(allTransfers);
         materialRequestRepository.save(request);
 
-        boolean sameFactory = transfer.getOriginalFactory() != null && receiveFactory != null
-            && transfer.getOriginalFactory().getId().equals(receiveFactory.getId());
-        if (sameFactory) {
-            // 同厂：保存即完成，立即扣减源库存
-            stockManager.confirmTransfer(transfer);
-            transfer.setReceivedQty(transfer.getEffectiveQty());
-            transfer.setTransferStatus(MaterialTransferScheduleStatus.ORDER_EFFECTIVE);
-        } else {
-            // 跨厂：待入调拨单，由调拨单确认后推进
-            transfer.setReceivedQty(java.math.BigDecimal.ZERO);
-            transfer.setTransferStatus(MaterialTransferScheduleStatus.ORDER_PENDING);
-        }
+        stockManager.lockForTransfer(transfer);
+        transfer.setTransferStatus(MaterialTransferScheduleStatus.ORDER_PENDING);
         materialTransferScheduleRepository.save(transfer);
 
-        return materialTransferConverter.toDto(transfer);
+        return materialTransferScheduleConverter.toDto(transfer);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteTransfer(Long id) {
+    public void deleteSchedule(Long id) {
         var transfer = materialTransferScheduleRepository.require(id);
         AssertionUtils.must(transfer.getTransferStatus() != MaterialTransferScheduleStatus.ORDER_EFFECTIVE, "已收料的调拨计划不能删除");
         AssertionUtils.must(transfer.getStockTransferOrder() == null, "请先从调拨单移除调拨计划，再删除");
+
+        stockManager.unlockTransfer(transfer);
         if (transfer.getStockId() != null) {
             stockManager.cancelTransfer(transfer);
         }
@@ -148,15 +136,16 @@ public class MaterialTransferService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialTransferDto> queryAvailableForTransferOrder(MaterialTransferQuery query, Pageable pageable) {
+    public Page<MaterialTransferScheduleDto> queryAvailableForTransferOrder(MaterialTransferScheduleQuery query, Pageable pageable) {
         var spec = buildTransferSpec(query.getSupplierId(), query.getBulkOrderId(), query.getBulkOrderNo(),
-            query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId(), true);
-        return materialTransferScheduleRepository.findAll(spec, pageable).map(materialTransferConverter::toDto);
+            query.getMaterialId(), query.getSourceFactoryId(), query.getTargetFactoryId(), query.getTransferStatus(), true);
+        return materialTransferScheduleRepository.findAll(spec, pageable).map(materialTransferScheduleConverter::toDto);
     }
 
-    private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedule> buildTransferSpec(Long supplierId, Long bulkOrderId, String bulkOrderNo,
-                                                                                                   Long materialId, Long sourceFactoryId, Long targetFactoryId,
-                                                                                                   Boolean stockTransferOrderIdIsNull) {
+private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedule> buildTransferSpec(Long supplierId, Long bulkOrderId, String bulkOrderNo,
+                                                                                                    Long materialId, Long sourceFactoryId, Long targetFactoryId,
+                                                                                                    MaterialTransferScheduleStatus transferStatus,
+                                                                                                    Boolean stockTransferOrderIdIsNull) {
         return Specifications.query(MaterialTransferSchedule.class)
             .and(Objects.nonNull(supplierId), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.supplier).get("id"), supplierId))
             .and(Objects.nonNull(bulkOrderId), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.bulkOrderId), bulkOrderId))
@@ -171,7 +160,77 @@ public class MaterialTransferService {
             .and(Objects.nonNull(materialId), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.material).get("id"), materialId))
             .and(Objects.nonNull(sourceFactoryId), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.originalFactory).get("id"), sourceFactoryId))
             .and(Objects.nonNull(targetFactoryId), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.receiveFactory).get("id"), targetFactoryId))
+            .and(Objects.nonNull(transferStatus), (root, q, b) -> b.equal(root.get(MaterialTransferSchedule.Fields.transferStatus), transferStatus))
             .getSpec();
+    }
+
+    /**
+     * 查询调拨计划可关联的产线物料需求
+     * 场景：调拨单确认时选择产线物料需求
+     * 流程：从调拨计划提取条件（工厂+物料+订单）→ 查询匹配的 PMR
+     */
+    @Transactional(readOnly = true)
+    public List<ProductionMaterialRequestDto> queryAvailableProductionMaterialRequests(Long scheduleId) {
+        var schedule = materialTransferScheduleRepository.require(scheduleId);
+
+        Long factoryId = schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null;
+        Long bulkMaterialId = schedule.getBulkMaterialId();
+        Long bulkOrderId = schedule.getBulkOrderId();
+
+        if (factoryId == null || bulkMaterialId == null || bulkOrderId == null) {
+            return List.of();
+        }
+
+        var requests = productionMaterialRequestRepository.findByFactoryIdAndBulkMaterialIdAndBulkOrderId(
+            factoryId, bulkMaterialId, bulkOrderId);
+        return productionMaterialRequestConverter.toDtoList(requests);
+    }
+
+    /**
+     * 查询调拨计划可分配的产线物料需求
+     * 场景：调拨单分配产线时按BOM物料锁定范围
+     * 条件：同一 BOM 物料 + 同一大货订单（不限制工厂）
+     */
+    @Transactional(readOnly = true)
+    public List<ProductionMaterialRequestDto> queryAvailableForAllocation(Long scheduleId) {
+        var schedule = materialTransferScheduleRepository.require(scheduleId);
+
+        Long bulkMaterialId = schedule.getBulkMaterialId();
+        Long bulkOrderId = schedule.getBulkOrderId();
+
+        if (bulkMaterialId == null || bulkOrderId == null) {
+            return List.of();
+        }
+
+        var requests = productionMaterialRequestRepository.findByBulkMaterialIdAndBulkOrderId(bulkMaterialId, bulkOrderId);
+        return productionMaterialRequestConverter.toDtoList(requests);
+    }
+
+    /**
+     * 更新调拨计划的产线物料需求
+     * 场景：调拨单分配产线时使用
+     * 流程：校验状态 → 校验匹配 → 更新产线需求 → 同步收料工厂 → 保存
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialTransferScheduleDto updateProductionMaterialRequest(Long scheduleId, Long pmrId) {
+        var schedule = materialTransferScheduleRepository.require(scheduleId);
+        AssertionUtils.must(schedule.getStockTransferOrder() != null, "调拨计划未关联调拨单");
+        AssertionUtils.must(schedule.getTransferStatus() == MaterialTransferScheduleStatus.ORDER_DRAFT,
+            "只有草稿状态的调拨单可编辑产线需求");
+
+        var pmr = productionMaterialRequestRepository.require(pmrId);
+
+        AssertionUtils.must(
+            Objects.equals(schedule.getBulkMaterialId(), pmr.getBulkMaterial().getId()),
+            "产线物料需求的BOM物料不匹配");
+        AssertionUtils.must(
+            Objects.equals(schedule.getBulkOrderId(), pmr.getBulkOrder().getId()),
+            "产线物料需求的订单不匹配");
+
+        schedule.setProductionMaterialRequest(pmr);
+        schedule.setReceiveFactory(pmr.getFactory());
+
+        return materialTransferScheduleConverter.toDto(materialTransferScheduleRepository.save(schedule));
     }
 
 }

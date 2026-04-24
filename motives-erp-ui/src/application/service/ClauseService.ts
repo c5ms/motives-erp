@@ -1,12 +1,9 @@
-import type { ClauseDto } from "@/application/model/dto/ClauseDto"
-import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
-import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
+import type { ClauseDto } from '@/application/model/dto/ClauseDto';
+import ClauseStatus from '@/application/model/enums/ClauseStatus.ts';
+import { allTrue, isExisting, isStatusEqual } from '@/framework/util/Checks.ts';
 
 function canDelete(clause: ClauseDto) {
-  return allTrue([
-    isExisting(clause.id),
-    isStatusEqual(clause.status, ClauseStatus.DRAFT)
-  ]);
+  return allTrue([isExisting(clause.id), isStatusEqual(clause.status, ClauseStatus.DRAFT)]);
 }
 
 function canEdit(clause: ClauseDto) {
@@ -14,24 +11,15 @@ function canEdit(clause: ClauseDto) {
 }
 
 function canSubmit(clause: ClauseDto) {
-  return allTrue([
-    isExisting(clause.id),
-    isStatusEqual(clause.status, ClauseStatus.DRAFT)
-  ]);
+  return allTrue([isExisting(clause.id), isStatusEqual(clause.status, ClauseStatus.DRAFT)]);
 }
 
 function canEnable(clause: ClauseDto) {
-  return allTrue([
-    isExisting(clause.id),
-    isStatusEqual(clause.status, ClauseStatus.DISABLED)
-  ]);
+  return allTrue([isExisting(clause.id), isStatusEqual(clause.status, ClauseStatus.DISABLED)]);
 }
 
 function canDisable(clause: ClauseDto) {
-  return allTrue([
-    isExisting(clause.id),
-    isStatusEqual(clause.status, ClauseStatus.ENABLED)
-  ]);
+  return allTrue([isExisting(clause.id), isStatusEqual(clause.status, ClauseStatus.ENABLED)]);
 }
 
 export default {
