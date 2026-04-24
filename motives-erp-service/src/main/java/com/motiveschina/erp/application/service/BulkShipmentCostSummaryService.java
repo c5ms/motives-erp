@@ -353,9 +353,11 @@ public class BulkShipmentCostSummaryService {
 
         dto.setTotalCostUsd(totalCost);
 
+        // 公式：利润(USD) = 收汇金额 - 总成本(USD)
         var profitUsd = forexUsd.subtract(totalCost);
         dto.setProfitUsd(profitUsd);
 
+        // 公式：利润率 = 利润 / 收汇金额 × 100
         if (forexUsd.compareTo(BigDecimal.ZERO) > 0) {
             dto.setProfitRate(profitUsd
                 .divide(forexUsd, 4, RoundingMode.HALF_UP)

@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 @FieldNameConstants
-public class BulkShipmentCost extends AbstractDomainRoot {
+    public class BulkShipmentCost extends AbstractDomainRoot {
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -156,6 +156,8 @@ public class BulkShipmentCost extends AbstractDomainRoot {
         this.materialCosts.removeIf(cost -> cost.hasTheSameId(materialCostId));
     }
 
+    // 公式：物料成本 = Σ(materialCosts.consumeAmountUsd)
+    // 公式：总成本 = 物料成本 + 加工成本 + 出运成本 + 佣金成本1
     public void calculateTotalCost() {
         this.materialCost = this.materialCosts.stream()
             .map(BulkMaterialCost::getConsumeAmountUsd)
@@ -196,6 +198,9 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             ));
     }
 
+    // 公式：物料成本(USD) = Σ(mc.consumeAmountUsd + mc.freightCostUsd)
+    // 公式：美金成本合计 = 物料成本(USD) + 加工成本(USD) + 出运成本
+    // 公式：总成本(USD) = 美金成本合计 + 税金 + 佣金1 + 佣金2 + 其他杂费
     public void calculateUsdTotals() {
         this.materialCostUsd = this.materialCosts.stream()
             .map(mc -> {
@@ -224,6 +229,8 @@ public class BulkShipmentCost extends AbstractDomainRoot {
         return this.exchangeRates.stream().allMatch(CurrencyExchangeRate::hasRate);
     }
 
+    // 公式：利润 = 收汇金额 - 总成本(USD)
+    // 公式：利润率 = 利润 / 收汇金额 × 100
     public void calculateProfit() {
         if (this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0) {
             this.profit = this.foreignExchangeAmount.subtract(this.totalCostUsd != null ? this.totalCostUsd : BigDecimal.ZERO);
@@ -237,6 +244,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
         }
     }
 
+    // 公式：佣金成本 = 收汇金额 × 佣金比例 / 100
     public void calculateCommissionCosts() {
         var forex = this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0
             ? this.foreignExchangeAmount : BigDecimal.ZERO;
@@ -261,6 +269,7 @@ public class BulkShipmentCost extends AbstractDomainRoot {
             .sum();
     }
 
+    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出口费用到出货单，末条出货取剩余金额（尾差处理）
     public void allocateCostsToShipments(List<BulkShipment> shipments) {
         if (shipments == null || shipments.isEmpty()) return;
 

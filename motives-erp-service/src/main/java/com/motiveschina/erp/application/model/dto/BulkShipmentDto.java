@@ -220,7 +220,7 @@ public class BulkShipmentDto {
     @Schema(description = "FOB金额(USD) = 物料成本 + 加工成本 + 人民币出运费用")
     private BigDecimal fobAmountUsd;
 
-    @Schema(description = "清关单价(USD) = FOB金额 ÷ 出货数量")
+    @Schema(description = "报关单价(USD) = FOB金额 ÷ 出货数量")
     private BigDecimal customsUnitPrice;
 
     @Schema(description = "出运单价")
@@ -229,7 +229,7 @@ public class BulkShipmentDto {
     @Schema(description = "报关税率(%)，用户输入")
     private BigDecimal customsTaxRate;
 
-    @Schema(description = "报关税金(USD) = 清关单价 × 税率 × 数量")
+    @Schema(description = "报关税金(USD) = 报关单价 × 税率 × 数量")
     private BigDecimal customsTaxAmountUsd;
 
     @Schema(description = "物料出口费用分摊(USD)")

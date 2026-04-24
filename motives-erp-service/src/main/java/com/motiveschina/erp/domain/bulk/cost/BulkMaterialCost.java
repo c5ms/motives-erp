@@ -194,6 +194,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    // 公式：总成本额(原币) = 台帐数量 × 开票单价
     public void calculateAmount() {
         this.consumeAmount = NumberUtil.mul(this.ledgerQty, this.invoiceUnitPrice);
     }

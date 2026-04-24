@@ -264,7 +264,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fobAmountUsd = BigDecimal.ZERO;
 
-    // 清关单价（美元）= FOB金额 ÷ 出货数量
+    // 报关单价（美元）= FOB金额 ÷ 出货数量
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice = BigDecimal.ZERO;
 
@@ -276,7 +276,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxRate = BigDecimal.ZERO;
 
-    // 报关税金（美元）= 清关单价 × 报关税率 × 出货数量
+    // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量
     @Column(name = "customs_tax_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxAmountUsd = BigDecimal.ZERO;
 
@@ -410,6 +410,7 @@ public class BulkShipment extends AbstractDomainRoot {
         this.tidy();
     }
 
+    // 公式：总成本(USD) = 物料成本 + 运输成本 + 佣金1 + 佣金2 + 税金 + 其他杂费
     public void calculateTotalCostUsd() {
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,

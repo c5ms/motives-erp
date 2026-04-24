@@ -107,7 +107,7 @@
             <span>{{ utils.formatter.money(calculatedCommissionCost2, {currency: 'USD'}) }} (自动计算)</span>
           </el-form-item>
 <el-form-item label="其他杂费">
-              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }} (由费用明细汇算)</span>
+              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>
             </el-form-item>
             <el-form-item label="其他费用">
               <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>

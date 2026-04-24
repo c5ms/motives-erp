@@ -78,7 +78,6 @@ public class BulkShipmentCostService {
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
     private final ExchangeRateProvider exchangeRateProvider;
-    private final DeliveryBookingRepository deliveryBookingRepository;
     private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
@@ -902,6 +901,9 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
         }
     }
 
+    // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD) + 启运港费用(USD)
+    // 公式：报关单价(USD) = FOB金额 / 出货数量
+    // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量 / 100
     private void calculateFobAmounts(BulkShipmentCost cost, List<BulkShipment> shipments) {
         var shippingDetails = cost.getShippingCostDetails();
         if (shippingDetails == null || shipments.isEmpty()) return;
@@ -955,9 +957,9 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
      *
      * <h3>分摊规则</h3>
      * <ul>
-     *   <li>分摊金额 = 物料出运费用总额 × (本次消耗数量 / 物料出运总数量)</li>
-     *   <li>末次出货或最后一条明细取剩余金额（尾差处理）</li>
-     *   <li>按费用类型分别存储明细</li>
+     *   <li>规则：分摊金额 = 物料出运费用 × (本次消耗数量 / 物料出运总数量)</li>
+     *   <li>规则：末次出货或最后一条明细取剩余金额（尾差处理）</li>
+     *   <li>规则：按费用类型分别存储明细</li>
      * </ul>
      */
     private void allocateMaterialFreightCosts(BulkShipmentCost cost, List<BulkShipment> shipments) {
@@ -1042,7 +1044,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
 
             // 判断是否包含末次出货
             boolean hasFinalShipment = materialCosts.stream()
-                .anyMatch(mc -> mc.getBulkShipment() != null 
+                .anyMatch(mc -> mc.getBulkShipment() != null
                     && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal()));
 
             // 遍历每条费用分摊记录，单独进行二次分摊
@@ -1056,7 +1058,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
 
                     var feeType = fee.getFeeType();
                     var sourceCurrency = allocation.getCurrency();
-                    var totalFeeOriginal = allocation.getAllocatedAmount() != null 
+                    var totalFeeOriginal = allocation.getAllocatedAmount() != null
                         ? allocation.getAllocatedAmount() : BigDecimal.ZERO;
 
                     if (totalFeeOriginal.compareTo(BigDecimal.ZERO) <= 0) {
@@ -1080,7 +1082,7 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
 
                     for (int i = 0; i < materialCosts.size(); i++) {
                         var mc = materialCosts.get(i);
-                        var isFinal = mc.getBulkShipment() != null 
+                        var isFinal = mc.getBulkShipment() != null
                             && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal());
 
                         BigDecimal consumeLedgerQty = mc.getLedgerQty() != null ? mc.getLedgerQty() : BigDecimal.ZERO;
@@ -1200,8 +1202,8 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
                 dto.setRemark(f.getRemark());
                 if (f.getPayerCompany() != null) {
                     dto.setPayerCompanyId(f.getPayerCompany().getId());
-                    dto.setPayerCompanyName(f.getPayerCompany().getShortName() != null 
-                        ? f.getPayerCompany().getShortName() 
+                    dto.setPayerCompanyName(f.getPayerCompany().getShortName() != null
+                        ? f.getPayerCompany().getShortName()
                         : f.getPayerCompany().getName());
                 }
                 dto.setPayeeType(f.getPayeeType());
