@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
-import com.motiveschina.erp.application.model.vo.MarkupCoefficientChangeCheckResult;
+import com.motiveschina.erp.application.model.vo.MarkupProfitRateChangeCheckResult;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
 import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -65,9 +65,9 @@ public class DeliveryBookingController {
         return deliveryBookingService.submit(id, force);
     }
 
-    @Operation(summary = "提交前检查系数变化情况")
+    @Operation(summary = "提交前检查成本率+汇率变化情况")
     @GetMapping("deliveryBooking.checkBeforeSubmit")
-    public MarkupCoefficientChangeCheckResult checkBeforeSubmit(@Parameter(description = "ID") @RequestParam Long id) {
+    public MarkupProfitRateChangeCheckResult checkBeforeSubmit(@Parameter(description = "ID") @RequestParam Long id) {
         return deliveryBookingService.checkBeforeSubmit(id);
     }
 

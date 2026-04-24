@@ -10,8 +10,8 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "加价系数变化检查结果")
-public class MarkupCoefficientChangeCheckResult {
+@Schema(description = "成本率变化检查结果")
+public class MarkupProfitRateChangeCheckResult {
 
     @Schema(description = "是否需要确认")
     private Boolean needConfirm;
@@ -19,14 +19,14 @@ public class MarkupCoefficientChangeCheckResult {
     @Schema(description = "提示消息")
     private String message;
 
-    @Schema(description = "旧系数")
-    private BigDecimal oldCoefficient;
+    @Schema(description = "旧成本率")
+    private BigDecimal oldProfitRate;
 
-    @Schema(description = "新系数")
-    private BigDecimal newCoefficient;
+    @Schema(description = "新成本率")
+    private BigDecimal newProfitRate;
 
-    @Schema(description = "影响的明细数量")
-    private Integer affectedCount;
+    @Schema(description = "成本率影响的明细数量")
+    private Integer profitRateAffectedCount;
 
     @Schema(description = "旧汇率（CNY）")
     private BigDecimal oldExchangeRate;

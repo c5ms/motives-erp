@@ -109,6 +109,12 @@ export interface BulkShipmentDto {
   customsTaxAmountUsd?: number;
   /** 物料出口费用分摊(USD) */
   allocatedMaterialExportCostUsd?: number;
+  /** 单件平均成本（美元） */
+  costUnitPrice?: number;
+  /** 成本率 */
+  costRate?: number;
+  /** 出口单价（美元）= 成本价 / 成本率 */
+  adjustedUnitPrice?: number;
   currency?: string;
   /** 是否已完成加工费结算 */
   isSettled?: boolean;

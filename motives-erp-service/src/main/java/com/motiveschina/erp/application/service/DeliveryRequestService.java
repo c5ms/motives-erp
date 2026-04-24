@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
@@ -44,7 +45,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -71,6 +71,7 @@ public class DeliveryRequestService {
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
     private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
+    private final PriceCalculator priceCalculator;
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
@@ -406,27 +407,7 @@ public class DeliveryRequestService {
                     .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
                 if (profitRateOpt.isPresent() && profitRateOpt.get().getCostRate() != null
                     && NumberUtil.isGreater(profitRateOpt.get().getCostRate(), BigDecimal.ZERO)) {
-                    var profitRate = profitRateOpt.get();
-                    var costRate = profitRate.getCostRate();
-                    
-                    var receiptItem = shipment.getReceiptItem();
-                    var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
-                    var baseUnitPrice = invoiceUnitPrice != null 
-                        && NumberUtil.isGreater(invoiceUnitPrice, BigDecimal.ZERO)
-                        ? invoiceUnitPrice
-                        : shipment.getContractUnitPrice();
-                    
-                    if (baseUnitPrice != null && NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO)) {
-                        // 公式：出口单价 = 基础单价 / 成本率
-                        var adjustedUnitPrice = baseUnitPrice.divide(costRate, 2, RoundingMode.HALF_UP);
-                        shipment.setAdjustedUnitPrice(adjustedUnitPrice);
-                        shipment.setProfitRateId(profitRate.getId());
-                        
-                        if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
-                            var adjustedAmount = adjustedUnitPrice.multiply(shipment.getShipQuantity()).setScale(2, RoundingMode.HALF_UP);
-                            shipment.setAdjustedAmount(adjustedAmount);
-                        }
-                    }
+                    priceCalculator.calculateMaterialExportPrice(shipment, profitRateOpt.get());
                 }
             }
 

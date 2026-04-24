@@ -52,6 +52,15 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="纸箱箱型" prop="cartonType" width="90" />
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量" prop="cartonQuantity" width="85" />
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95" />
+      <el-table-column align="right" label="成本价" width="95">
+        <template #default="{ row }">{{ row.costUnitPrice != null ? utils.formatter.number(row.costUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="成本率" width="80">
+        <template #default="{ row }">{{ row.costRate != null ? utils.formatter.number(row.costRate, {digits: 4}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="出口单价" width="95">
+        <template #default="{ row }">{{ row.adjustedUnitPrice != null ? utils.formatter.number(row.adjustedUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90" />
@@ -102,6 +111,7 @@ import { ref, useTemplateRef, watch } from 'vue';
 import { Back, Check, Delete, Edit, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import utils from '@/framework/util/Utils.ts';
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';

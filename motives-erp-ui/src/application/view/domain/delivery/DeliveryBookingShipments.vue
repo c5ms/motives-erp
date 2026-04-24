@@ -130,6 +130,15 @@
       <el-table-column label="总价值" width="95" align="right">
         <template #default="{row}">{{ utils.formatter.number(row.shipment.totalAmount, {digits: 2}) }}</template>
       </el-table-column>
+      <el-table-column label="成本价" width="95" align="right">
+        <template #default="{row}">{{ row.shipment.costUnitPrice != null ? utils.formatter.number(row.shipment.costUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column label="成本率" width="80" align="right">
+        <template #default="{row}">{{ row.shipment.costRate != null ? utils.formatter.number(row.shipment.costRate, {digits: 4}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column label="出口单价" width="95" align="right">
+        <template #default="{row}">{{ row.shipment.adjustedUnitPrice != null ? utils.formatter.number(row.shipment.adjustedUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
       <el-table-column label="总纸箱" width="95" align="right">
         <template #default="{row}">{{ utils.formatter.number(row.shipment.cartonQuantity, {digits: 2}) }}</template>
       </el-table-column>

@@ -1,21 +1,28 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
+import com.motiveschina.erp.domain.customer.ProfitRateBizType;
+import com.motiveschina.erp.domain.customer.ProfitRateRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import org.apache.commons.collections4.CollectionUtils;
 
 @Component
 @RequiredArgsConstructor
@@ -24,6 +31,8 @@ public class BulkShipmentConverter {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final ProductionReportRepository productionReportRepository;
+    private final PriceCalculator priceCalculator;
+    private final ProfitRateRepository profitRateRepository;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
         if (shipment == null) return null;
@@ -107,6 +116,23 @@ public class BulkShipmentConverter {
         dto.setCustomsTaxRate(shipment.getCustomsTaxRate());
         dto.setCustomsTaxAmountUsd(shipment.getCustomsTaxAmountUsd());
         dto.setCurrency(shipment.getCurrency());
+
+        // 成本价计算（已做成本单时）
+        var costUnitPrice = priceCalculator.calculateBulkShipmentCostUnitPrice(shipment);
+        dto.setCostUnitPrice(costUnitPrice);
+
+        // 成本率和出口单价计算（国外买方时）
+        if (costUnitPrice != null && shipment.getCustomer() != null) {
+            var profitRateOpt = profitRateRepository.findByCustomerIdAndEffectiveDateAndBizType(
+                shipment.getCustomer().getId(), LocalDate.now(), ProfitRateBizType.BULK);
+            if (profitRateOpt.isPresent() && profitRateOpt.get().getCostRate() != null
+                && NumberUtil.isGreater(profitRateOpt.get().getCostRate(), BigDecimal.ZERO)) {
+                var costRate = profitRateOpt.get().getCostRate();
+                dto.setCostRate(costRate);
+                // 公式：出口单价 = 成本价 / 成本率
+                dto.setAdjustedUnitPrice(costUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+            }
+        }
 
         return dto;
     }
