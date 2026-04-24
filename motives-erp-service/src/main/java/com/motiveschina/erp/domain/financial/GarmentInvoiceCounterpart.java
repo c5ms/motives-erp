@@ -90,19 +90,20 @@ public class GarmentInvoiceCounterpart extends AbstractDomainRoot {
         this.items.add(item);
     }
 
+    // 公式：物料总金额 = Σ明细.对开金额
+    // 公式：对开总金额 = 物料对开金额 + 加工费
     public void calculateTotals() {
-        // 物料总金额 = 汇总明细的对开金额
         this.materialTotalAmount = items.stream()
             .map(GarmentInvoiceCounterpartItem::getCounterpartAmount)
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 对开总金额 = 物料对开金额 + 加工费
         this.counterpartAmount = materialTotalAmount.add(
             this.processingAmount != null ? this.processingAmount : BigDecimal.ZERO
         );
     }
 
+    // 规则：全部对开时，对开金额 = 单价 × 数量
     public void markAllCounterparted() {
         for (var item : items) {
             if (item.getUnitPrice() != null && item.getQty() != null) {
@@ -112,6 +113,7 @@ public class GarmentInvoiceCounterpart extends AbstractDomainRoot {
         calculateTotals();
     }
 
+    // 规则：全部排除时，对开金额 = 0
     public void markAllExcluded() {
         for (var item : items) {
             item.setCounterpartAmountWithCalculation(BigDecimal.ZERO);
@@ -119,6 +121,7 @@ public class GarmentInvoiceCounterpart extends AbstractDomainRoot {
         calculateTotals();
     }
 
+    // 规则：只有草稿可提交，提交后状态变为EFFECTIVE，记录操作人和日期
     public void submit(String operatorName) {
         AssertionUtils.must(this.status == GarmentInvoiceCounterpartStatus.DRAFT, "只有草稿可提交");
         this.status = GarmentInvoiceCounterpartStatus.EFFECTIVE;
@@ -126,6 +129,7 @@ public class GarmentInvoiceCounterpart extends AbstractDomainRoot {
         this.operator = operatorName;
     }
 
+    // 规则：只有生效可撤销，撤销后状态变为DRAFT，清除操作人和日期
     public void revoke(String operatorName) {
         AssertionUtils.must(this.status == GarmentInvoiceCounterpartStatus.EFFECTIVE, "只有已生效可撤销");
         this.status = GarmentInvoiceCounterpartStatus.DRAFT;

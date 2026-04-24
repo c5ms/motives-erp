@@ -27,6 +27,12 @@ import java.util.List;
  * - 工厂开成衣发票给外贸企业（物料 + 加工费 = 成衣）
  * - 外贸企业开物料发票给工厂（用于工厂的进项抵扣）
  * </p>
+ *
+ * <h3>校验规则</h3>
+ * <ul>
+ *   <li>规则：差额在0.01内视为BALANCED（平衡）</li>
+ *   <li>规则：差额>0为SURPLUS（溢出），差额<0为DEFICIT（不足）</li>
+ * </ul>
  */
 @Entity
 @Table(name = "material_invoice_counterpart_register")
@@ -100,6 +106,8 @@ public class MaterialInvoiceCounterpartRegister extends AbstractDomainRoot {
         this.items.removeIf(item -> item.hasTheSameId(itemId));
     }
 
+    // 公式：差额 = 物料发票金额 + 加工费发票金额 - 成衣发票金额
+    // 规则：差额在0.01内视为BALANCED，差额>0为SURPLUS，差额<0为DEFICIT
     public void calculateDifference() {
         BigDecimal totalInput = BigDecimal.ZERO;
         if (this.materialInvoiceAmount != null) {
@@ -123,10 +131,12 @@ public class MaterialInvoiceCounterpartRegister extends AbstractDomainRoot {
         }
     }
 
+    // 规则：只有草稿可提交，提交后状态变为EFFECTIVE
     public void submit() {
         this.status = MaterialInvoiceCounterpartRegisterStatus.EFFECTIVE;
     }
 
+    // 规则：撤销后状态变为CANCELLED
     public void revoke() {
         this.status = MaterialInvoiceCounterpartRegisterStatus.CANCELLED;
     }

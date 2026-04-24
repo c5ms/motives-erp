@@ -280,6 +280,7 @@ public class GarmentInvoiceCounterpartService {
         repository.delete(counterpart);
     }
 
+    // 公式：加工费 = 结算金额 + 扣补款总额
     private BigDecimal calculateProcessingAmount(BulkShipment shipment) {
         BigDecimal amount = BigDecimal.ZERO;
         if (shipment.getSettledAmount() != null) {
@@ -319,9 +320,7 @@ public class GarmentInvoiceCounterpartService {
         repository.delete(counterpart);
     }
 
-    /**
-     * 检查出货单是否满足对开条件
-     */
+    // 规则：出货工厂为国内工厂 + 已结算 + 已做成本 + 加工合同币种为CNY，方可创建对开记录
     private boolean canCreateCounterpart(BulkShipment shipment) {
         if (shipment.getOutboundFactory() == null || Boolean.TRUE.equals(shipment.getOutboundFactory().getIsOversea())) {
             return false;
