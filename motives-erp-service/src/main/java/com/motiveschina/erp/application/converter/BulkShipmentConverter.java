@@ -117,8 +117,12 @@ public class BulkShipmentConverter {
         dto.setCustomsTaxAmountUsd(shipment.getCustomsTaxAmountUsd());
         dto.setCurrency(shipment.getCurrency());
 
-        // 成本价计算（已做成本单时）
+        // 成本价计算
         var costUnitPrice = priceCalculator.calculateBulkShipmentCostUnitPrice(shipment);
+        if (costUnitPrice == null) {
+            // 无成本单时，使用预估成本价
+            costUnitPrice = priceCalculator.calculateBulkShipmentEstimatedCostUnitPrice(shipment);
+        }
         dto.setCostUnitPrice(costUnitPrice);
 
         // 成本率和出口单价计算（国外买方时）
